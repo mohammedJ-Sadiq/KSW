@@ -128,18 +128,56 @@
         <field name="comment">Can perform the HR step of annual leave approval (penalty / iqama renewal / flight ticket).</field>
     </record>
 
+    <!--
+        The accounting tier stopped being company-wide in September 2026,
+        for the same reason and in the same shape as the GM tier below:
+        an accountant who handles one department was reading, and being
+        notified about, every other department's requests. Authority comes
+        from `hr.department.x_effective_accountant_ids`, so scope follows it
+        and `group_leave_officer` — whose rule is [(1,'=',1)] — is
+        deliberately NOT implied.
+
+        `(6, 0, [...])` rather than `(4, ...)`: an implication already
+        written to the database survives its removal from this file, so the
+        list must be set outright to actively drop `group_leave_officer`
+        (Odoo 19 Pitfalls #3). `hr_holidays.group_hr_holidays_user` is named
+        explicitly because it used to arrive via the Officer tier and
+        carries the Time Off menus and the hr.leave ACL — losing it would
+        leave the accountant with a scoped rule over a model he cannot open.
+    -->
     <record id="group_annual_leave_acc" model="res.groups">
         <field name="name">Accounting Approver</field>
         <field name="privilege_id" ref="privilege_annual_leave_approval"/>
-        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('group_leave_officer'))]"/>
-        <field name="comment">Can approve annual leave requests at the accounting step (additional commissions, remaining loans).</field>
+        <field name="implied_ids" eval="[(6, 0, [
+            ref('base.group_user'),
+            ref('hr_holidays.group_hr_holidays_user'),
+        ])]"/>
+        <field name="comment">Can approve annual leave requests at the accounting step (additional commissions, remaining loans), for the departments they are set as Accounting Approver of.</field>
     </record>
 
+    <!--
+        The GM tier is the one approval group that is NOT company-wide.
+        Authority comes from `hr.department.x_effective_gm_id`, so scope has
+        to follow it: `group_leave_officer` is deliberately NOT implied here,
+        because its rule is [(1,'=',1)] and would hand every GM every
+        department's requests — the exact behaviour this tier replaces.
+
+        `(6, 0, [...])` rather than `(4, ...)`: an implication already
+        written to the database survives its removal from this file, so the
+        list must be set outright to actively drop `group_leave_officer`
+        (Odoo 19 Pitfalls #3). `hr_holidays.group_hr_holidays_user` is named
+        explicitly because it used to arrive via the Officer tier and carries
+        the Time Off menus and the hr.leave ACL — losing it would leave the
+        GM with a scoped rule over a model he cannot open.
+    -->
     <record id="group_annual_leave_gm" model="res.groups">
         <field name="name">GM Approver</field>
         <field name="privilege_id" ref="privilege_annual_leave_approval"/>
-        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('group_leave_officer'))]"/>
-        <field name="comment">Can perform Initial and Final approval of annual leave requests.</field>
+        <field name="implied_ids" eval="[(6, 0, [
+            ref('base.group_user'),
+            ref('hr_holidays.group_hr_holidays_user'),
+        ])]"/>
+        <field name="comment">Can perform Initial and Final approval of annual leave requests, for the departments they are set as General Manager of.</field>
     </record>
 
     <!-- ============================================================ -->
@@ -197,6 +235,333 @@
     </record>
 
     <!-- ============================================================ -->
+    <!-- Record Rules — hr.leave, Department GM                        -->
+    <!-- ============================================================ -->
+    <!--
+        The GM's scope is the departments he is General Manager of, and
+        nothing else. There is no company-wide fallback on purpose: a GM who
+        is not named on a department has no business reading its requests,
+        which is the same answer the approve buttons give.
+
+        `x_effective_gm_id` is a stored compute on hr.department, so this is
+        a plain join. It already folds in the parent-department climb and the
+        company default, so a department left blank still resolves to
+        somebody and the domain needs no OR branch for it.
+
+        Employees with NO department are reachable through the company
+        default GM only, and that cannot be expressed here (there is no
+        department row to join). They are covered by the second rule below.
+
+        Write, not just read: the GM has to stamp the approval state. No
+        create and no unlink — a GM approves requests, he does not raise or
+        destroy them.
+    -->
+    <record id="hr_leave_rule_department_gm" model="ir.rule">
+        <field name="name">KSW Leave: department GM (own departments)</field>
+        <field name="model_id" ref="hr_holidays.model_hr_leave"/>
+        <field name="groups" eval="[(4, ref('group_annual_leave_gm'))]"/>
+        <field name="domain_force">[('employee_id.department_id.x_effective_gm_id.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!--
+        103 active employees have no department at all. Their requests fall
+        back to the company default GM in `_department_gm_user`, so the same
+        person must be able to see them here or the chain stalls on a
+        request nobody can open.
+    -->
+    <record id="hr_leave_rule_department_gm_no_department" model="ir.rule">
+        <field name="name">KSW Leave: default GM (employees with no department)</field>
+        <field name="model_id" ref="hr_holidays.model_hr_leave"/>
+        <field name="groups" eval="[(4, ref('group_annual_leave_gm'))]"/>
+        <field name="domain_force">[
+            ('employee_id.department_id', '=', False),
+            ('company_id.x_default_gm_id.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="hr_leave_allocation_rule_view_department_gm" model="ir.rule">
+        <field name="name">KSW Allocation: department GM (own departments)</field>
+        <field name="model_id" ref="hr_holidays.model_hr_leave_allocation"/>
+        <field name="groups" eval="[(4, ref('group_annual_leave_gm'))]"/>
+        <field name="domain_force">[('employee_id.department_id.x_effective_gm_id.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="ksw_annual_leave_rule_department_gm" model="ir.rule">
+        <field name="name">KSW Annual Leave: department GM (own departments)</field>
+        <field name="model_id" ref="model_ksw_annual_leave"/>
+        <field name="groups" eval="[(4, ref('group_annual_leave_gm'))]"/>
+        <field name="domain_force">[('employee_id.department_id.x_effective_gm_id.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="hr_leave_commission_line_rule_department_gm" model="ir.rule">
+        <field name="name">KSW Leave Commission: department GM (own departments)</field>
+        <field name="model_id" ref="model_hr_leave_commission_line"/>
+        <field name="groups" eval="[(4, ref('group_annual_leave_gm'))]"/>
+        <field name="domain_force">[('leave_id.employee_id.department_id.x_effective_gm_id.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="hr_leave_deduction_line_rule_department_gm" model="ir.rule">
+        <field name="name">KSW Leave Other Deduction: department GM (own departments)</field>
+        <field name="model_id" ref="model_hr_leave_deduction_line"/>
+        <field name="groups" eval="[(4, ref('group_annual_leave_gm'))]"/>
+        <field name="domain_force">[('leave_id.employee_id.department_id.x_effective_gm_id.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- Record Rules — Department Accounting Approver                 -->
+    <!-- ============================================================ -->
+    <!--
+        The mirror of the GM block above, one step later in the chain, with
+        two deliberate differences.
+
+        First, the accountant WRITES at his step: he fills the additional
+        commissions, the other deductions and the remaining loan figures, so
+        the two line models are full CRUD for him where the GM — who only
+        reviews — gets read.
+
+        Second, it is a Many2many. A department has one GM but an accounting
+        TEAM, so the domains traverse `x_effective_accountant_ids` rather
+        than comparing one id. What narrows is which departments a person
+        appears on: somebody named on a single department is in that
+        department's list and no other.
+
+        `x_effective_accountant_ids` is a stored compute on hr.department, so
+        every domain here is a plain join. It already folds in the
+        parent-department climb and the company default, so a department
+        left blank still resolves to somebody and needs no OR branch.
+
+        Employees with NO department cannot be reached through a department
+        join at all — there is no row to join to — so each model gets a
+        second rule keyed on the company default. The GM block only has that
+        second rule on hr.leave itself; for the accountant it has to cover
+        the line models too, or he opens such a request and cannot fill in
+        the figures his step exists for.
+    -->
+    <record id="hr_leave_rule_department_acc" model="ir.rule">
+        <field name="name">KSW Leave: department accountant (own departments)</field>
+        <field name="model_id" ref="hr_holidays.model_hr_leave"/>
+        <field name="groups" eval="[(4, ref('group_annual_leave_acc'))]"/>
+        <field name="domain_force">[('employee_id.department_id.x_effective_accountant_ids.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="hr_leave_rule_department_acc_no_department" model="ir.rule">
+        <field name="name">KSW Leave: default accountant (employees with no department)</field>
+        <field name="model_id" ref="hr_holidays.model_hr_leave"/>
+        <field name="groups" eval="[(4, ref('group_annual_leave_acc'))]"/>
+        <field name="domain_force">[
+            ('employee_id.department_id', '=', False),
+            ('company_id.x_default_accountant_ids.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="hr_leave_allocation_rule_view_department_acc" model="ir.rule">
+        <field name="name">KSW Allocation: department accountant (own departments)</field>
+        <field name="model_id" ref="hr_holidays.model_hr_leave_allocation"/>
+        <field name="groups" eval="[(4, ref('group_annual_leave_acc'))]"/>
+        <field name="domain_force">[('employee_id.department_id.x_effective_accountant_ids.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="hr_leave_allocation_rule_view_default_acc" model="ir.rule">
+        <field name="name">KSW Allocation: default accountant (employees with no department)</field>
+        <field name="model_id" ref="hr_holidays.model_hr_leave_allocation"/>
+        <field name="groups" eval="[(4, ref('group_annual_leave_acc'))]"/>
+        <field name="domain_force">[
+            ('employee_id.department_id', '=', False),
+            ('employee_id.company_id.x_default_accountant_ids.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="ksw_annual_leave_rule_department_acc" model="ir.rule">
+        <field name="name">KSW Annual Leave: department accountant (own departments)</field>
+        <field name="model_id" ref="model_ksw_annual_leave"/>
+        <field name="groups" eval="[(4, ref('group_annual_leave_acc'))]"/>
+        <field name="domain_force">[('employee_id.department_id.x_effective_accountant_ids.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="ksw_annual_leave_rule_default_acc" model="ir.rule">
+        <field name="name">KSW Annual Leave: default accountant (employees with no department)</field>
+        <field name="model_id" ref="model_ksw_annual_leave"/>
+        <field name="groups" eval="[(4, ref('group_annual_leave_acc'))]"/>
+        <field name="domain_force">[
+            ('employee_id.department_id', '=', False),
+            ('employee_id.company_id.x_default_accountant_ids.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="hr_leave_commission_line_rule_department_acc" model="ir.rule">
+        <field name="name">KSW Leave Commission: department accountant (own departments)</field>
+        <field name="model_id" ref="model_hr_leave_commission_line"/>
+        <field name="groups" eval="[(4, ref('group_annual_leave_acc'))]"/>
+        <field name="domain_force">[('leave_id.employee_id.department_id.x_effective_accountant_ids.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="hr_leave_commission_line_rule_default_acc" model="ir.rule">
+        <field name="name">KSW Leave Commission: default accountant (employees with no department)</field>
+        <field name="model_id" ref="model_hr_leave_commission_line"/>
+        <field name="groups" eval="[(4, ref('group_annual_leave_acc'))]"/>
+        <field name="domain_force">[
+            ('leave_id.employee_id.department_id', '=', False),
+            ('leave_id.employee_id.company_id.x_default_accountant_ids.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="hr_leave_deduction_line_rule_department_acc" model="ir.rule">
+        <field name="name">KSW Leave Other Deduction: department accountant (own departments)</field>
+        <field name="model_id" ref="model_hr_leave_deduction_line"/>
+        <field name="groups" eval="[(4, ref('group_annual_leave_acc'))]"/>
+        <field name="domain_force">[('leave_id.employee_id.department_id.x_effective_accountant_ids.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="hr_leave_deduction_line_rule_default_acc" model="ir.rule">
+        <field name="name">KSW Leave Other Deduction: default accountant (employees with no department)</field>
+        <field name="model_id" ref="model_hr_leave_deduction_line"/>
+        <field name="groups" eval="[(4, ref('group_annual_leave_acc'))]"/>
+        <field name="domain_force">[
+            ('leave_id.employee_id.department_id', '=', False),
+            ('leave_id.employee_id.company_id.x_default_accountant_ids.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- Record Rules — hr.leave, Manager Assistant (delegated)        -->
+    <!-- ============================================================ -->
+    <!--
+        The assistant is NOT a tier on the ladder above. Their scope
+        comes from a delegation named by the manager
+        (res.users.x_assistant_ids, KSW_base_security), so the domain
+        resolves `user._ksw_assisted_manager_ids()` to a flat id list at
+        rule-compile time. An undelegated user gets [], i.e. matches
+        nothing — the correct fallback.
+
+        Read and write are split into two rules (the same pattern as
+        ksw_deduction_rule_officer / _officer_write) so the assistant
+        can FOLLOW a request through the whole chain but only EDIT it
+        while it is still at its first pending step:
+
+          * ('state', 'in', ['draft', 'confirm'])
+                does the work for ordinary leave types, whose progress
+                lives in `state`.
+          * ('x_annual_approval_state', 'in', [False, 'pending_dm'])
+                does the work for the KSW multi-step chains, whose
+                `state` stays 'confirm' all the way past GM final
+                approval, and whose progress lives here instead.
+                Ordinary types leave this field NULL (it has no
+                default), so the clause is vacuously true for them.
+
+        The two clauses are AND-ed, never OR-ed: OR would wave a
+        pending_gm_final annual leave straight through. And the
+        positive `in [False, ...]` form is deliberate — `not in` on a
+        nullable column is the classic SQL trap (NULL NOT IN (...)
+        is NULL, not TRUE).
+
+        Both the parent_id and the leave_manager_id disjunct are needed:
+        action_dm_approve keys on leave_manager_id while the tier rules
+        key on parent_id. They usually coincide, but where they diverge
+        the assistant must still cover everything their manager will be
+        asked to approve.
+
+        There is deliberately NO ('employee_id.user_id', 'in', ...)
+        disjunct — the manager's own requests are out of scope; the
+        manager files those personally.
+
+        perm_unlink is False on the read rule (August 2026: still not
+        delegated for every state — an assistant has no business undoing
+        something already approved). It is True on the prepare rule below:
+        an assistant who raised a request on their manager's behalf may
+        also withdraw it, but only while it is still sitting at its first
+        pending step (same domain as edit — before the DM, or before the
+        first KSW chain step, has acted). Once that step is signed off the
+        domain here no longer matches and deletion falls back to whatever
+        broader tier (if any) the assistant separately holds.
+    -->
+    <record id="hr_leave_rule_manager_assistant_read" model="ir.rule">
+        <field name="name">KSW Leave: manager assistant (delegated team, read all states)</field>
+        <field name="model_id" ref="hr_holidays.model_hr_leave"/>
+        <field name="groups" eval="[(4, ref('KSW_base_security.group_manager_assistant'))]"/>
+        <field name="domain_force">['|',
+            ('employee_id.parent_id.user_id', 'in', user._ksw_assisted_manager_ids()),
+            ('employee_id.leave_manager_id', 'in', user._ksw_assisted_manager_ids())]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="hr_leave_rule_manager_assistant_prepare" model="ir.rule">
+        <field name="name">KSW Leave: manager assistant (prepare/edit before any approval)</field>
+        <field name="model_id" ref="hr_holidays.model_hr_leave"/>
+        <field name="groups" eval="[(4, ref('KSW_base_security.group_manager_assistant'))]"/>
+        <field name="domain_force">[
+            ('state', 'in', ['draft', 'confirm']),
+            ('x_annual_approval_state', 'in', [False, 'pending_dm']),
+            '|',
+                ('employee_id.parent_id.user_id', 'in', user._ksw_assisted_manager_ids()),
+                ('employee_id.leave_manager_id', 'in', user._ksw_assisted_manager_ids())]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- ============================================================ -->
     <!-- Record Rules — hr.leave.allocation (read cascade)             -->
     <!-- ============================================================ -->
     <!--
@@ -247,6 +612,25 @@
         <field name="perm_unlink" eval="False"/>
     </record>
 
+    <!--
+        Same reason as the supervisor rule above: without read on the
+        delegated team's allocations, `has_valid_allocation` silently
+        drops annual-vacation types from the leave-type dropdown and
+        the assistant simply cannot file one.
+    -->
+    <record id="hr_leave_allocation_rule_view_manager_assistant" model="ir.rule">
+        <field name="name">KSW Allocation: view manager assistant (delegated team)</field>
+        <field name="model_id" ref="hr_holidays.model_hr_leave_allocation"/>
+        <field name="groups" eval="[(4, ref('KSW_base_security.group_manager_assistant'))]"/>
+        <field name="domain_force">['|',
+            ('employee_id.parent_id.user_id', 'in', user._ksw_assisted_manager_ids()),
+            ('employee_id.leave_manager_id', 'in', user._ksw_assisted_manager_ids())]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
 
     <!-- ============================================================ -->
     <!-- Record Rules — ksw.annual.leave (Dashboard)                   -->
@@ -277,6 +661,22 @@
         <field name="model_id" ref="model_ksw_annual_leave"/>
         <field name="groups" eval="[(4, ref('group_leave_officer'))]"/>
         <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <!-- Explicit read-only, unlike the tier rules above which leave the
+         perm_* flags at their default and rely on the ACL alone. The
+         assistant tier is display-only on every satellite model. -->
+    <record id="ksw_annual_leave_rule_manager_assistant" model="ir.rule">
+        <field name="name">KSW Annual Leave: manager assistant (delegated team)</field>
+        <field name="model_id" ref="model_ksw_annual_leave"/>
+        <field name="groups" eval="[(4, ref('KSW_base_security.group_manager_assistant'))]"/>
+        <field name="domain_force">['|',
+            ('employee_id.parent_id.user_id', 'in', user._ksw_assisted_manager_ids()),
+            ('employee_id.leave_manager_id', 'in', user._ksw_assisted_manager_ids())]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
     </record>
 
     <!-- ============================================================ -->
@@ -310,6 +710,19 @@
         <field name="domain_force">[(1, '=', 1)]</field>
     </record>
 
+    <record id="hr_leave_commission_line_rule_manager_assistant" model="ir.rule">
+        <field name="name">KSW Leave Commission: manager assistant (delegated team)</field>
+        <field name="model_id" ref="model_hr_leave_commission_line"/>
+        <field name="groups" eval="[(4, ref('KSW_base_security.group_manager_assistant'))]"/>
+        <field name="domain_force">['|',
+            ('leave_id.employee_id.parent_id.user_id', 'in', user._ksw_assisted_manager_ids()),
+            ('leave_id.employee_id.leave_manager_id', 'in', user._ksw_assisted_manager_ids())]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
     <!-- ============================================================ -->
     <!-- Record Rules — hr.leave.deduction.line                        -->
     <!-- Mirrors the commission-line rules exactly.                    -->
@@ -340,6 +753,19 @@
         <field name="model_id" ref="model_hr_leave_deduction_line"/>
         <field name="groups" eval="[(4, ref('group_leave_officer'))]"/>
         <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <record id="hr_leave_deduction_line_rule_manager_assistant" model="ir.rule">
+        <field name="name">KSW Leave Other Deduction: manager assistant (delegated team)</field>
+        <field name="model_id" ref="model_hr_leave_deduction_line"/>
+        <field name="groups" eval="[(4, ref('KSW_base_security.group_manager_assistant'))]"/>
+        <field name="domain_force">['|',
+            ('leave_id.employee_id.parent_id.user_id', 'in', user._ksw_assisted_manager_ids()),
+            ('leave_id.employee_id.leave_manager_id', 'in', user._ksw_assisted_manager_ids())]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
     </record>
 
     <!-- ============================================================ -->
@@ -480,6 +906,21 @@
     <function model="res.groups" name="write">
         <value eval="[ref('group_leave_officer')]"/>
         <value eval="{'user_ids': [(4, ref('base.user_root')), (4, ref('base.user_admin'))]}"/>
+    </function>
+
+    <!--
+        Same problem, structurally: the Settings Administrator is the only
+        role allowed to reverse a finalised request
+        (hr.leave._check_final_reversal_rights) or return one to any
+        approval step, so it must be able to *reach* every request. The
+        user_ids write above only covers the two built-in accounts and says
+        nothing about an administrator created later, who would hold the
+        authority in Python and no record-rule scope to exercise it on.
+        Implying the Officer tier closes that gap once and for all.
+    -->
+    <function model="res.groups" name="write">
+        <value eval="[ref('base.group_system')]"/>
+        <value eval="{'implied_ids': [(4, ref('group_leave_officer'))]}"/>
     </function>
 
 </odoo>

@@ -131,6 +131,19 @@ class TestCombinedLeave(TransactionCase):
         # ── Daily wage ──
         cls.daily_wage = 6000.0 / 30.0  # 200.0
 
+        # The accounting step follows the employee's department since Sep 2026,
+        # so holding the group is no longer enough to reach a request. Put the
+        # approver on the company-wide accounting team, which every department
+        # with no accountants of its own inherits. Last in setUpClass on
+        # purpose: it reuses whatever employee the fixture already made for
+        # that user, and only creates one when there is none.
+        _acc_emp = cls.env['hr.employee'].sudo().search(
+            [('user_id', '=', cls.user_acc.id)], limit=1)
+        if not _acc_emp:
+            _acc_emp = cls.env['hr.employee'].sudo().create({
+                'name': cls.user_acc.name, 'user_id': cls.user_acc.id})
+        cls.env.company.sudo().x_default_accountant_ids = [(4, _acc_emp.id)]
+
     # ------------------------------------------------------------------
     # Helpers
     # ------------------------------------------------------------------
@@ -565,6 +578,33 @@ class TestCombinedLeave(TransactionCase):
         self.assertIn('VACATION_BAL', inputs_by_code)
         self.assertAlmostEqual(
             inputs_by_code['VACATION_BAL'].amount, expected_vac, places=2)
+
+    def test_custom_consumption_payslip_settles_the_admin_figure(self):
+        """VACATION_BAL settles the administrator's Days to Consume, not the
+        calendar days of the request."""
+        self._create_annual_balance()
+        self.assertGreater(self._get_actual_balance(), 14)
+        leave = self._create_leave(
+            date_from=date(2026, 6, 1), date_to=date(2026, 6, 10))
+        leave.sudo().write({
+            'x_is_custom_consumption': True,
+            'x_custom_consumption_days': 14,
+        })
+        self.assertAlmostEqual(leave.number_of_days, 14, places=4)
+
+        # The class fixture's HR user predates the HR-step group guard.
+        self.user_hr.group_ids = [(4, self.env.ref(
+            'KSW_annual_leave.group_annual_leave_hr').id)]
+        self._approve_through_step(leave, 'acc')
+        leave.with_user(self.user_gm).sudo().action_gm_final_approve()
+
+        inputs_by_code = {
+            i.code: i for i in leave.x_vacation_payslip_id.input_line_ids}
+        self.assertIn('VACATION_BAL', inputs_by_code)
+        self.assertIn('Custom Consumption', inputs_by_code['VACATION_BAL'].name)
+        self.assertAlmostEqual(
+            inputs_by_code['VACATION_BAL'].amount, 14 * self.daily_wage,
+            places=2)
 
     # ==================================================================
     # ACCRUAL IMPACT — UNPAID PORTION REDUCES SERVICE DAYS

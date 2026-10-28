@@ -1,0 +1,90 @@
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
+
+
+class KswFleetVehicle(models.Model):
+    _name = 'ksw.fleet.vehicle'
+    _description = 'Vehicle'
+    _order = 'name'
+
+    name = fields.Char(string='Fleet No.', required=True)
+    # A client is a res.partner carrying the customer role, exactly as in
+    # Odoo core (sale/repair/pos) and in KSW_commissions. The company's own
+    # partner is stamped customer_rank=1 by _post_init_hook / the 19.0.2.1.0
+    # migration so the default below stays inside this domain.
+    client_id = fields.Many2one(
+        'res.partner', string='Client', required=True,
+        domain="[('customer_rank', '>', 0)]",
+        default=lambda self: self.env.company.partner_id,
+    )
+    vehicle_type = fields.Selection([
+        # The truck head, T###. Called "Trailer" (تريلا) because that is what
+        # the workshop and the supervisors call it (a "Tractor Unit" label was
+        # tried on 2026-10-14 and got mixed up with the tedder within hours).
+        ('trailer', 'Trailer (تريلا)'),
+        ('isuzu', 'Isuzu'),
+        # The tanker semi-trailer the head pulls, carrying the 32 m³ tank:
+        # «تيدر 68», the name BAS and the workshop both use.
+        ('tank', 'Tedder (تيدر)'),
+        ('other', 'Other'),
+    ], string='Vehicle Type')
+
+    tank_number = fields.Char(string='Tank Number')
+    plate_number = fields.Char(string='Plate Number')
+
+    driver_id = fields.Many2one('hr.employee', string='Default Driver')
+    driver_name = fields.Char(
+        string='Driver Name', compute='_compute_driver_name', store=True, readonly=False,
+    )
+
+    brand = fields.Char()
+    model = fields.Char()
+    year = fields.Integer()
+
+    state = fields.Selection([
+        ('draft', 'Draft'),
+        ('confirmed', 'Confirmed'),
+    ], default='confirmed', copy=False, required=True)
+
+    active = fields.Boolean(default=True)
+
+    _name_uniq = models.Constraint(
+        'unique(client_id, name)',
+        'A vehicle with this fleet number already exists for this client.',
+    )
+
+    @api.depends('name', 'brand', 'model')
+    def _compute_display_name(self):
+        for vehicle in self:
+            label = ' '.join(part for part in (vehicle.brand, vehicle.model) if part)
+            vehicle.display_name = f'{vehicle.name} — {label}' if label else vehicle.name
+
+    @api.depends('driver_id')
+    def _compute_driver_name(self):
+        for vehicle in self:
+            if vehicle.driver_id:
+                vehicle.driver_name = vehicle.driver_id.name
+            # else: leave whatever was typed manually untouched
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        # The fleet is a fixed list (Oct 2026): a requester typing "141" into
+        # the vehicle picker created a second T141 that nobody could tell
+        # apart. Only the system administrator adds vehicles; everyone else
+        # picks. The ACL says the same; this gives the reason in words.
+        if not self.env.su and not self.env.user.has_group('base.group_system'):
+            raise UserError(_(
+                'Only the system administrator can add a vehicle. Pick it from the '
+                'list, or ask the administrator to add it.'))
+        for vals in vals_list:
+            if not vals.get('state'):
+                vals['state'] = 'confirmed'
+        return super().create(vals_list)
+
+    def action_confirm(self):
+        if not self.env.su and not self.env.user.has_group('hr.group_hr_user'):
+            raise UserError(_('Only a fleet/workshop manager can confirm a draft vehicle.'))
+        for vehicle in self:
+            if vehicle.state != 'draft':
+                raise UserError(_('Only draft vehicles can be confirmed.'))
+        self.write({'state': 'confirmed'})

@@ -40,9 +40,19 @@ class TestGmReturnApprover(TransactionCase):
         cls.emp_hr  = cls.env['hr.employee'].create({'name': 'Ret HR Emp',  'user_id': cls.user_hr.id})
         cls.emp_acc = cls.env['hr.employee'].create({'name': 'Ret Acc Emp', 'user_id': cls.user_acc.id})
         cls.emp_gm  = cls.env['hr.employee'].create({'name': 'Ret GM Emp',  'user_id': cls.user_gm.id})
+
+        # The GM steps follow the employee's department, not the GM group, so
+        # the fixture GM has to be named on the department the requester sits
+        # in — holding group_annual_leave_gm alone no longer authorises
+        # anything. See tests/test_department_gm.py for that contract.
+        cls.department = cls.env['hr.department'].create({
+            'name': 'GM Return Test Dept',
+            'x_gm_id': cls.emp_gm.id,
+        })
         cls.employee = cls.env['hr.employee'].create({
             'name': 'Requesting Employee Return',
             'leave_manager_id': cls.user_dm.id,
+            'department_id': cls.department.id,
         })
 
         # requires_allocation=False (bool) so _check_validity skips the
@@ -53,6 +63,19 @@ class TestGmReturnApprover(TransactionCase):
             'leave_validation_type': 'annual_multi',
             'is_annual_leave': True,
         })
+
+        # The accounting step follows the employee's department since Sep 2026,
+        # so holding the group is no longer enough to reach a request. Put the
+        # approver on the company-wide accounting team, which every department
+        # with no accountants of its own inherits. Last in setUpClass on
+        # purpose: it reuses whatever employee the fixture already made for
+        # that user, and only creates one when there is none.
+        _acc_emp = cls.env['hr.employee'].sudo().search(
+            [('user_id', '=', cls.user_acc.id)], limit=1)
+        if not _acc_emp:
+            _acc_emp = cls.env['hr.employee'].sudo().create({
+                'name': cls.user_acc.name, 'user_id': cls.user_acc.id})
+        cls.env.company.sudo().x_default_accountant_ids = [(4, _acc_emp.id)]
 
     # ------------------------------------------------------------------
     # Helpers
@@ -103,13 +126,17 @@ class TestGmReturnApprover(TransactionCase):
             if leave.x_annual_approval_state == target_state:
                 break
 
+    def _step(self, code):
+        """The return-target record for a chain state."""
+        return self.env.ref('KSW_annual_leave.return_step_%s' % code)
+
     def _return_via_wizard(self, leave, target_state, reason='Fix this.'):
         """Open and confirm the return wizard as the GM user."""
         wiz = self.env['ksw.gm.return.approver.wizard'].with_user(
             self.user_gm
         ).create({
             'leave_id': leave.id,
-            'target_state': target_state,
+            'target_step_id': self._step(target_state).id,
             'reason': reason,
         })
         wiz.action_confirm()
@@ -147,7 +174,7 @@ class TestGmReturnApprover(TransactionCase):
         # sudo() to bypass wizard ACL so we can test the method-level guard
         wiz = self.env['ksw.gm.return.approver.wizard'].sudo().create({
             'leave_id': leave.id,
-            'target_state': 'pending_hr',
+            'target_step_id': self._step('pending_hr').id,
             'reason': 'Fix it.',
         })
         with self.assertRaises(UserError):
@@ -159,7 +186,7 @@ class TestGmReturnApprover(TransactionCase):
         self._advance_to(leave, 'pending_gm_initial')
         wiz = self.env['ksw.gm.return.approver.wizard'].sudo().create({
             'leave_id': leave.id,
-            'target_state': 'pending_dm',
+            'target_step_id': self._step('pending_dm').id,
             'reason': 'Fix it.',
         })
         with self.assertRaises(UserError):
@@ -171,7 +198,7 @@ class TestGmReturnApprover(TransactionCase):
         self._advance_to(leave, 'pending_gm_final')
         wiz = self.env['ksw.gm.return.approver.wizard'].sudo().create({
             'leave_id': leave.id,
-            'target_state': 'pending_hr',
+            'target_step_id': self._step('pending_hr').id,
             'reason': 'Fix it.',
         })
         with self.assertRaises(UserError):

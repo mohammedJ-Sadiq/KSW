@@ -47,6 +47,38 @@
                 </div>
             </xpath>
 
+            <!-- ===== Right column: balance panel instead of the summary ===== -->
+            <!-- The annual view replaced Odoo's hr_leave_stats widget with a
+                 pair of divs switched on x_is_annual_leave_type.  An EOS type
+                 is NOT flagged annual, so it fell through to the generic
+                 summary — which reports an allocation an EOS type does not
+                 use (requires_allocation=False) and says nothing about the
+                 balance being settled.  Hand EOS the annual panel instead. -->
+            <xpath expr="//div[@name='ksw_core_leave_stats']" position="attributes">
+                <attribute name="invisible">x_is_annual_leave_type or x_is_eos_leave</attribute>
+            </xpath>
+            <xpath expr="//div[@name='ksw_annual_info_panel']" position="attributes">
+                <attribute name="invisible">not x_is_annual_leave_type and not x_is_eos_leave</attribute>
+            </xpath>
+
+            <!-- "Total Days Requested" is the span the employee asked to be
+                 away.  An EOS request is a single termination date, so the
+                 figure is always 1 and reads as a mistake next to a 38-day
+                 balance.  Hide it rather than explain it. -->
+            <xpath expr="//group[@name='ksw_annual_balance']/field[@name='x_requested_days']"
+                   position="attributes">
+                <attribute name="invisible">x_is_eos_leave</attribute>
+            </xpath>
+
+            <!-- Options are request-time choices about a vacation period:
+                 Full Balance Clearance and Accept Excess as Unpaid.  Neither
+                 exists for EOS — _build_vacation_input_lines pays out the
+                 whole remaining balance unconditionally on the EOS branch, so
+                 the toggles would be controls that change nothing. -->
+            <xpath expr="//group[@name='ksw_annual_options']" position="attributes">
+                <attribute name="invisible">x_is_eos_leave</attribute>
+            </xpath>
+
             <!-- ===== Hide the standard HR Review tab for EOS leaves ===== -->
             <!-- EOS has its own dedicated tab instead. -->
             <xpath expr="//page[@name='hr_review']" position="attributes">
@@ -77,6 +109,16 @@
                          Backed server-side by the write() guard — the
                          readonly= below is cosmetic on its own. -->
                     <group string="HR Inputs">
+                        <!-- Counted by the system; the button lists the
+                             leaves behind the figure. -->
+                        <label for="x_eos_system_unpaid_days"/>
+                        <div class="o_row">
+                            <field name="x_eos_system_unpaid_days" readonly="1"/>
+                            <button name="action_view_eos_unpaid_leaves"
+                                    type="object" string="View Leaves"
+                                    icon="fa-list" class="btn-link p-0"
+                                    invisible="not x_eos_system_unpaid_days"/>
+                        </div>
                         <field name="x_eos_unpaid_days"
                                readonly="not x_eos_inputs_editable"/>
                         <field name="x_eos_adjusted_service_years" readonly="1"/>
@@ -139,5 +181,37 @@
 
         </field>
     </record>
+
+    <!-- List behind the System Unpaid Days figure on the EOS Review tab.
+         Unpaid Days Counted is the part of each leave that left the service
+         period: an annual leave shows only its accepted excess. -->
+    <record id="hr_leave_view_list_eos_unpaid" model="ir.ui.view">
+        <field name="name">hr.leave.list.eos.unpaid</field>
+        <field name="model">hr.leave</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0">
+                <field name="employee_id"/>
+                <field name="holiday_status_id"/>
+                <field name="request_date_from"/>
+                <field name="request_date_to"/>
+                <field name="number_of_days" string="Duration (Days)"/>
+                <field name="x_eos_unpaid_days_counted" sum="Total"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Annual Vacation Report: End-of-Service Data belongs to an EOS
+         request only. KSW_payroll computes the figures for every annual
+         leave (the form keeps them as a reference panel, gotcha #30), so
+         without this an ordinary vacation printed an EOS section. -->
+    <template id="report_annual_vacation_eos_only"
+              inherit_id="KSW_payroll.report_annual_vacation">
+        <xpath expr="//t[@t-if='o.x_eos_service_years or o.x_eos_last_wage']"
+               position="attributes">
+            <attribute name="t-if">o.x_is_eos_leave and (o.x_eos_service_years or o.x_eos_last_wage)</attribute>
+        </xpath>
+    </template>
 
 </odoo>

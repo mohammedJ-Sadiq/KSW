@@ -1,7 +1,7 @@
 from markupsafe import Markup
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 
 class KswAttendanceSheetLine(models.Model):
@@ -41,6 +41,21 @@ class KswAttendanceSheetLine(models.Model):
         """
         return self
 
+    @api.constrains('date', 'sheet_id')
+    def _check_date_within_employment(self):
+        """Hard gate: a day outside the month or before the joining date
+        can never sit on a sheet, whichever route tries to put it there."""
+        for line in self:
+            first, last = line.sheet_id._expected_line_dates()
+            if not first <= line.date <= last:
+                raise ValidationError(_(
+                    '%(date)s is outside the period %(employee)s is '
+                    'employed in on this sheet (%(first)s to %(last)s).',
+                    date=line.date,
+                    employee=line.sheet_id.employee_id.name,
+                    first=first, last=last,
+                ))
+
     @api.depends('date')
     def _compute_day_name(self):
         for line in self:
@@ -74,7 +89,29 @@ class KswAttendanceSheetLine(models.Model):
             if workday_changes:
                 workday_changes.mapped('sheet_id')._recompute_off_day_pay(
                     workday_changes)
+            # A system write (leave approval, off-day re-derivation) is the
+            # only thing that can reach an already-confirmed sheet. When it
+            # does, the figures the supervisor released to payroll are no
+            # longer the figures on the sheet — withdraw the confirmation.
+            self._reopen_confirmed_sheets(old_values)
+            # Toggling a day can create or clear a contradiction with an
+            # approved leave, so the "needs attention" flags follow it.
+            self.mapped('sheet_id')._recompute_blocked()
         return result
+
+    def _reopen_confirmed_sheets(self, old_values):
+        """Withdraw confirmation on any confirmed sheet whose days changed."""
+        changed = self.filtered(
+            lambda l: old_values.get(l.id) != l.is_attended)
+        for sheet in changed.mapped('sheet_id').filtered(
+                lambda s: s.state == 'confirmed'):
+            dates = sorted(
+                changed.filtered(lambda l: l.sheet_id == sheet).mapped('date'))
+            sheet._reopen_for_change(_(
+                '%(count)s day(s) changed after confirmation: %(days)s',
+                count=len(dates),
+                days=', '.join(d.strftime('%d %b') for d in dates),
+            ))
 
     def _log_attendance_change(self, old_values):
         """Post a chatter message on the sheet for each day that changed."""

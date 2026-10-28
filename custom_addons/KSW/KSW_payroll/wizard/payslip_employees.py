@@ -5,7 +5,7 @@ class HrPayslipEmployees(models.TransientModel):
     """Override the standard 'Generate Payslips' wizard to:
 
     1. Pre-check each employee for blocking conditions before creating a
-       payslip (no active contract, unresolved vacation return).
+       payslip (no active contract, unconfirmed return from leave).
     2. Skip problematic employees instead of raising a hard error for the
        whole batch.
     3. Record the skipped employees + reasons on the batch
@@ -33,7 +33,12 @@ class HrPayslipEmployees(models.TransientModel):
 
         Checks (in order):
         1. No active contract / version for the period.
-        2. Unresolved annual-leave return pending HR confirmation.
+        2. A leave (annual or unpaid) whose return the direct manager has
+           not confirmed — the system does not know which days were worked.
+        3. A confirmed payslip already covers the period — the slip would
+           be created but could never be confirmed
+           (``hr.payslip._check_duplicate_done_period``).  Corrections go
+           through "Issue Revision" on the confirmed payslip instead.
         """
         HrPayslip = self.env['hr.payslip']
 
@@ -57,9 +62,67 @@ class HrPayslipEmployees(models.TransientModel):
                 )
                 for l in unresolved
             )
-            return _('Unresolved vacation return pending HR confirmation: %s') % details
+            manager = employee.sudo().leave_manager_id
+            return _(
+                'Return not confirmed — waiting on %(manager)s to press '
+                '"Confirm Return" on: %(details)s',
+                manager=(manager.name if manager
+                         else _('the Time Off manager')),
+                details=details,
+            )
+
+        # -- Already-confirmed period ----------------------------------------
+        # Mirrors hr.payslip._check_duplicate_done_period: a confirmed
+        # vacation payslip whose return the direct manager has confirmed
+        # does not block the rest of the month.
+        confirmed = HrPayslip.sudo().search([
+            ('employee_id', '=', employee.id),
+            ('state', '=', 'done'),
+            ('date_from', '<=', to_date),
+            ('date_to', '>=', from_date),
+        ])
+        blocking = confirmed.filtered(
+            lambda s: not s._is_settled_vacation_payslip())
+        if blocking:
+            return _(
+                'A confirmed payslip already exists for this period (%s). '
+                'Use "Issue Revision" on it if a correction is needed.'
+            ) % ', '.join(
+                s.number or s.name or str(s.id) for s in blocking)
 
         return ''
+
+    @api.model
+    def _check_employee_warnings(self, employee, from_date, to_date):
+        """Return a warning string for an employee that WILL be processed
+        but whose figures need a human look, or '' when there is nothing
+        to flag.
+
+        Unlike _check_employee_for_batch this never skips anyone — the
+        payslip is still generated. It exists so payroll can see *why* a net
+        collapsed, instead of discovering it on the bank file.
+        """
+        if not employee.sudo().x_is_attendance_sheet:
+            return ''
+
+        sheet = self.env['ksw.attendance.sheet'].sudo().search([
+            ('employee_id', '=', employee.id),
+            ('month', '=', str(from_date.month)),
+            ('year', '=', from_date.year),
+        ], limit=1)
+        if sheet and sheet.state == 'confirmed':
+            return ''
+
+        manager = sheet.manager_id.name if sheet else ''
+        if not sheet:
+            return _(
+                'No attendance sheet exists for this month — the payslip '
+                'was computed as zero attendance.')
+        return _(
+            'Attendance sheet not sent to payroll%(by)s — the payslip was '
+            'computed as zero attendance.',
+            by=(' (%s)' % manager) if manager else '',
+        )
 
     # ------------------------------------------------------------------
     # Override generate action
@@ -88,7 +151,8 @@ class HrPayslipEmployees(models.TransientModel):
         run.x_skip_line_ids.unlink()
 
         payslips = payslip_model
-        skipped = []  # list of (employee, reason)
+        skipped = []   # list of (employee, reason)
+        warned = []    # list of (employee, reason) — processed anyway
 
         is_admin = self.env.user.has_group('base.group_system')
         for employee in self.env['hr.employee'].browse(data['employee_ids']):
@@ -98,6 +162,11 @@ class HrPayslipEmployees(models.TransientModel):
             if reason:
                 skipped.append((employee, reason))
                 continue
+
+            warning = self._check_employee_warnings(
+                employee, from_date, to_date)
+            if warning:
+                warned.append((employee, warning))
 
             # Employee is eligible — create the payslip
             slip_data = payslip_model.onchange_employee_id(
@@ -123,29 +192,46 @@ class HrPayslipEmployees(models.TransientModel):
         if payslips:
             payslips.compute_sheet()
 
-        # Persist skip log on the batch
-        if skipped:
-            skip_vals = [
-                {
-                    'run_id': active_id,
-                    'employee_id': emp.id,
-                    'reason': rsn,
-                }
-                for emp, rsn in skipped
-            ]
-            self.env['ksw.payslip.run.skip.line'].create(skip_vals)
+        # Persist skip + warning log on the batch
+        log_vals = [
+            {
+                'run_id': active_id,
+                'employee_id': emp.id,
+                'reason': rsn,
+                'line_type': line_type,
+            }
+            for entries, line_type in ((skipped, 'skipped'),
+                                       (warned, 'warning'))
+            for emp, rsn in entries
+        ]
+        if log_vals:
+            self.env['ksw.payslip.run.skip.line'].create(log_vals)
 
+        if skipped or warned:
             # Return a sticky warning notification so the user notices
-            skipped_names = ', '.join(e.name for e, _ in skipped)
+            parts = []
+            if skipped:
+                parts.append(_(
+                    'Skipped (no payslip): %s',
+                    ', '.join(e.name for e, _r in skipped)))
+            if warned:
+                parts.append(_(
+                    'Paid as zero attendance (sheet not confirmed): %s',
+                    ', '.join(e.name for e, _r in warned)))
             return {
                 'type': 'ir.actions.client',
                 'tag': 'display_notification',
                 'params': {
-                    'title': _('Batch Generated — %d Employee(s) Skipped') % len(skipped),
-                    'message': _(
-                        'The following employee(s) were skipped: %s.\n'
-                        'Open the "Skipped Employees" tab on the batch for details.'
-                    ) % skipped_names,
+                    'title': _(
+                        'Batch Generated — %(skipped)d Skipped, '
+                        '%(warned)d Need Review',
+                        skipped=len(skipped), warned=len(warned),
+                    ),
+                    'message': '%s\n%s' % (
+                        '\n'.join(parts),
+                        _('Open the "Skipped Employees" tab on the batch '
+                          'for details.'),
+                    ),
                     'type': 'warning',
                     'sticky': True,
                     'next': {'type': 'ir.actions.act_window_close'},

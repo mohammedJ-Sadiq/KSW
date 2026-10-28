@@ -22,22 +22,45 @@
                             type="object" class="btn-secondary"
                             invisible="state == 'draft'"
                             groups="KSW_commissions.group_commission_accountant"/>
+                    <button name="action_pull_from_bas"
+                            string="Pull from BAS"
+                            type="object" class="btn-secondary"
+                            icon="fa-refresh"
+                            invisible="state != 'draft'"
+                            title="Pull achieved sales &amp; collection for this period directly from BAS, using the rep BAS assigns to each customer (see BAS Sales Reps)"/>
                     <button name="action_open_import_wizard"
                             string="Import from Excel"
                             type="object" class="btn-secondary"
                             icon="fa-upload"
                             invisible="state != 'draft'"
-                            title="Import achieved sales &amp; collection amounts from the accountant's Excel files"/>
+                            title="Fallback: import achieved sales &amp; collection amounts from the accountant's Excel files"/>
                     <statusbar statusfield="state"
                                statusbar_visible="draft,confirmed"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_bas_detail"
+                                type="object" class="oe_stat_button"
+                                icon="fa-table"
+                                invisible="x_bas_detail_count == 0">
+                            <field name="x_bas_detail_count"
+                                   widget="statinfo" string="BAS Detail"/>
+                        </button>
+                        <button name="action_open_bas_sales_reps"
+                                type="object" class="oe_stat_button"
+                                icon="fa-user-plus"
+                                invisible="x_unmapped_rep_count == 0">
+                            <field name="x_unmapped_rep_count"
+                                   widget="statinfo"
+                                   string="BAS Reps to Link"/>
+                        </button>
+                    </div>
                     <div class="oe_title">
                         <h1><field name="name" readonly="1"/></h1>
                     </div>
                     <group>
                         <group>
-                            <field name="period"
+                            <field name="period" options="{'min_precision': 'months'}"
                                    readonly="state != 'draft'"/>
                         </group>
                         <group>
@@ -67,6 +90,14 @@
                                     <field name="achieved_sales"/>
                                     <field name="sales_pct" string="Sales %"/>
                                     <field name="target_collection"/>
+                                    <field name="x_sales_adjustment"
+                                           optional="hide"/>
+                                    <field name="x_sales_adjustment_note"
+                                           optional="hide"/>
+                                    <field name="x_target_collection_adjustment"
+                                           optional="hide"/>
+                                    <field name="x_target_adjustment_note"
+                                           optional="hide"/>
                                     <field name="achieved_collection"/>
                                     <field name="collection_pct" string="Coll. %"/>
                                     <field name="sales_commission_amount"
@@ -100,6 +131,11 @@
                                             class="text-muted"
                                             invisible="not x_condition_override"
                                             groups="KSW_commissions.group_sales_commission_manager"/>
+                                    <button name="action_open_full_form"
+                                            string="Adjustments"
+                                            type="object"
+                                            icon="fa-external-link"
+                                            title="Open this line's own page to add addition/deduction lines"/>
                                     <field name="sales_rule_id"
                                            string="Sales Rule" optional="hide"/>
                                     <field name="collection_rule_id"
@@ -123,6 +159,12 @@
                                                 class="btn-secondary"
                                                 invisible="not x_condition_override"
                                                 groups="KSW_commissions.group_sales_commission_manager"/>
+                                        <button name="action_open_full_form"
+                                                string="Open Adjustments"
+                                                type="object"
+                                                class="btn-secondary"
+                                                icon="fa-external-link"
+                                                title="Open this line on its own page to add addition/deduction lines"/>
                                     </header>
                                     <sheet>
                                         <div class="alert alert-warning"
@@ -170,9 +212,16 @@
                                                 <field name="sales_commission_amount" readonly="1"/>
                                                 <field name="collection_commission_amount" readonly="1"/>
                                                 <field name="combined_commission_amount" readonly="1"/>
+                                                <field name="x_total_additions" readonly="1"/>
+                                                <field name="x_total_deductions" readonly="1"/>
                                                 <field name="total_commission" readonly="1"/>
                                             </group>
                                         </group>
+                                        <div class="alert alert-info col-12" role="alert">
+                                            <i class="fa fa-info-circle me-2"/>
+                                            Use <b>Open Adjustments</b> above to add addition/deduction lines
+                                            on this employee's own page.
+                                        </div>
                                         <field name="notes"/>
                                         <field name="currency_id" invisible="1"/>
                                     </sheet>
@@ -193,6 +242,103 @@
         </field>
     </record>
 
+    <!-- ================================================================ -->
+    <!-- Commission Line — standalone full-page form (Adjustments)        -->
+    <!-- Opened via action_open_full_form(), NOT nested inside the        -->
+    <!-- sheet's line_ids dialog: a one2many field (Addition/Deduction    -->
+    <!-- Lines) nested two levels deep inside that dialog hits an Odoo    -->
+    <!-- web-client bug ("View props should have a resModel key"). A      -->
+    <!-- real top-level page keeps the nesting to one level and renders   -->
+    <!-- fine. See KSW-Brain Odoo 19 Pitfalls.                            -->
+    <!-- ================================================================ -->
+    <record id="view_ksw_sales_commission_line_form_full" model="ir.ui.view">
+        <field name="name">ksw.sales.commission.line.form.full</field>
+        <field name="model">ksw.sales.commission.line</field>
+        <field name="arch" type="xml">
+            <form string="Sales/Collection Commission Line">
+                <header>
+                    <button name="action_open_override_wizard"
+                            string="Override Condition"
+                            type="object"
+                            class="btn-warning"
+                            invisible="x_condition_override"
+                            groups="KSW_commissions.group_sales_commission_manager"/>
+                    <button name="action_revoke_override"
+                            string="Revoke Override"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="not x_condition_override"
+                            groups="KSW_commissions.group_sales_commission_manager"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="employee_id" readonly="1"/>
+                        </h1>
+                        <field name="period" readonly="1"/>
+                    </div>
+                    <div class="alert alert-warning"
+                         role="alert"
+                         invisible="not x_condition_override">
+                        <i class="fa fa-shield me-2"
+                           title="Override" role="img" aria-label="Override"/>
+                        <strong>Condition overridden by Sales Manager.</strong>
+                        <field name="x_override_by" readonly="1" nolabel="1" class="d-inline ms-2"/>
+                        <span class="mx-1">·</span>
+                        <field name="x_override_date" readonly="1" nolabel="1" class="d-inline"/>
+                        <br/>
+                        <b>Reason:</b>
+                        <field name="x_override_reason" readonly="1" nolabel="1" class="d-inline ms-1"/>
+                    </div>
+                    <field name="x_condition_override" invisible="1"/>
+                    <field name="sheet_id" invisible="1"/>
+                    <group>
+                        <group string="Targets &amp; Achieved">
+                            <field name="target_sales"/>
+                            <field name="achieved_sales"/>
+                            <field name="sales_pct" readonly="1"/>
+                            <field name="target_collection"/>
+                            <field name="achieved_collection"/>
+                            <field name="collection_pct" readonly="1"/>
+                        </group>
+                        <group string="Computed Amounts">
+                            <field name="sales_commission_amount" readonly="1"/>
+                            <field name="collection_commission_amount" readonly="1"/>
+                            <field name="combined_commission_amount" readonly="1"/>
+                            <field name="x_total_additions" readonly="1"/>
+                            <field name="x_total_deductions" readonly="1"/>
+                            <field name="total_commission" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Adjustments">
+                            <separator string="Additions"/>
+                            <field name="x_addition_line_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name" string="Description"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                            <separator string="Deductions"/>
+                            <field name="x_deduction_line_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name" string="Description"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                    <field name="notes"/>
+                    <field name="currency_id" invisible="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
     <record id="view_ksw_sales_commission_sheet_list" model="ir.ui.view">
         <field name="name">ksw.sales.commission.sheet.list</field>
         <field name="model">ksw.sales.commission.sheet</field>
@@ -201,7 +347,7 @@
                   decoration-muted="state == 'draft'"
                   import="0">
                 <field name="name"/>
-                <field name="period"/>
+                <field name="period" options="{'min_precision': 'months'}"/>
                 <field name="total_sales_commission" sum="Sales"/>
                 <field name="total_collection_commission" sum="Collection"/>
                 <field name="total_combined_commission" sum="Combined" optional="show"/>
@@ -217,7 +363,7 @@
         <field name="arch" type="xml">
             <search>
                 <field name="name"/>
-                <field name="period"/>
+                <field name="period" options="{'min_precision': 'months'}"/>
                 <filter name="draft" string="Draft"
                         domain="[('state', '=', 'draft')]"/>
                 <filter name="confirmed" string="Confirmed"

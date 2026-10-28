@@ -1,11 +1,20 @@
+import logging
 from calendar import monthrange
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
+from time import monotonic  # `time` above is datetime.time
+
+from markupsafe import Markup
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools import float_compare
+
+_logger = logging.getLogger(__name__)
 
 # Group allowed to reverse a payslip (reject / reset to draft / refund).
 PAYROLL_MANAGER_GROUP = 'om_hr_payroll.group_hr_payroll_manager'
+# Group allowed to issue a revision (additive — pays a shortfall).
+PAYROLL_OFFICER_GROUP = 'om_hr_payroll.group_hr_payroll_user'
 
 
 def _days_in_month(d):
@@ -99,9 +108,35 @@ class HrPayslipWorkedDays(models.Model):
 class HrPayslipLine(models.Model):
     _inherit = 'hr.payslip.line'
 
+    # om_hr_payroll orders payslip lines by `version_id, sequence`, and
+    # ordering on a Many2one falls through to the comodel's own `_order`
+    # — `hr.version._order` is `date_version`, a field carrying
+    # `groups="hr.group_hr_user"`. The ORDER BY therefore runs
+    # `_check_field_access` on a restricted field, so **reading
+    # `payslip.line_ids` at all** raises AccessError for every user who is
+    # not an HR Officer: the payroll Officer tier only escapes it because
+    # it implies `hr.group_hr_user`. That silently broke the read-only
+    # tiers (Only Self / Supervisor / Cascade) — an ordinary employee
+    # opening their own payslip saw no lines, just the access dialog.
+    # Ordering by the payslip instead dereferences `hr.payslip._order`
+    # ('id desc'), which is unrestricted, and matches what the sibling
+    # models (worked days, inputs) already do. Within one payslip the
+    # displayed order is unchanged: `version_id` is constant there, so
+    # `sequence` decides either way.
+    _order = 'slip_id, sequence'
+
     amount = fields.Float(digits=(16, 0))
     quantity = fields.Float(digits=(16, 0))
     total = fields.Float(digits=(16, 0))
+
+    department_id = fields.Many2one(
+        'hr.department', related='employee_id.department_id', store=True,
+        help='Mirrors the employee\'s department for pivot/graph grouping.',
+    )
+    payslip_date = fields.Date(
+        related='slip_id.date_from', store=True,
+        help='Mirrors the payslip start date for date-range filtering.',
+    )
 
 
 # ======================================================================
@@ -110,6 +145,11 @@ class HrPayslipLine(models.Model):
 
 class HrPayslip(models.Model):
     _inherit = 'hr.payslip'
+
+    department_id = fields.Many2one(
+        'hr.department', related='employee_id.department_id', store=True,
+        help='Mirrors the employee\'s department for pivot/graph grouping.',
+    )
 
     # ------------------------------------------------------------------
     # Reverse link to the leave that generated this vacation payslip
@@ -129,6 +169,193 @@ class HrPayslip(models.Model):
              'still change; it is cancelled and replaced by the definitive '
              'payslip when the GM gives final approval.',
     )
+
+    # No model-level ``groups=``: referenced in ``invisible=`` on the
+    # payslip form ribbon, which leave approvers without payroll ACLs can
+    # reach (pitfall #31).
+    x_vacation_auto_confirmed = fields.Boolean(
+        string='Auto-confirmed at Approval', readonly=True, copy=False,
+        help='This vacation / EOS payslip was confirmed automatically the '
+             'moment the leave cleared its approval chain, so its loan and '
+             'deduction installments are consumed straight away. It was NOT '
+             'confirmed by a payroll officer asserting the money was paid — '
+             'which is why reversing the leave may release it again.',
+    )
+
+    def _ksw_auto_confirm_leave_payslip(self):
+        """Confirm a freshly generated definitive vacation / EOS payslip.
+
+        Left in draft, the payslip's KSW deduction inputs are computed but
+        never *settled*: ``_sync_deductions_on_done`` only fires on the
+        transition into ``done``, so the loans and deductions the leave
+        settlement is supposed to collect stay pending and get taken again
+        by the next monthly run. Confirming at generation is what consumes
+        them.
+
+        ``action_payslip_done`` is used rather than a raw state write so an
+        auto-confirmed payslip is indistinguishable from one a payroll
+        officer confirmed by hand: same guards, same payslip email (still
+        gated per employee by ``x_auto_send_payslip``), same bank totals.
+        The redundant ``compute_sheet`` it performs is idempotent.
+
+        ``sudo()`` throughout: the GM / HR approver who triggers the
+        approval chain holds no payroll ACLs, and the caller
+        (``_create_vacation_payslip``) already runs elevated.
+        """
+        for slip in self.sudo():
+            if slip.state == 'done':
+                continue
+            # Stamped first so anything reading it during the transition —
+            # the reversal hooks included — already sees how it got there.
+            slip.write({'x_vacation_auto_confirmed': True})
+            slip.action_payslip_done()
+            _logger.info(
+                'Vacation/EOS payslip #%s auto-confirmed on approval of '
+                'leave #%s; deduction installments settled.',
+                slip.id, slip.x_leave_id.id,
+            )
+
+    # ------------------------------------------------------------------
+    # Revision payslip — re-issue a period that was already paid
+    # ------------------------------------------------------------------
+    # None of these carry a model-level ``groups=``: ``x_is_revision`` is
+    # referenced in ``invisible=`` on the header button, which would trip
+    # the OWL "field is undefined" crash for any user who can see the
+    # button but not the field (pitfall #31).  Visibility is view-level.
+
+    x_is_revision = fields.Boolean(
+        string='Revision', readonly=True, copy=False,
+        help='This payslip re-issues a period that was already confirmed '
+             'and paid.  It recomputes the whole period with current data '
+             'and subtracts everything already paid, so its NET is the '
+             'difference still owed to the employee.',
+    )
+
+    x_revised_payslip_id = fields.Many2one(
+        'hr.payslip', string='Revision Of', readonly=True, copy=False,
+        help='The confirmed payslip this revision was issued from.',
+    )
+
+    x_revision_ids = fields.One2many(
+        'hr.payslip', 'x_revised_payslip_id', string='Revisions',
+        readonly=True, copy=False,
+    )
+
+    x_revision_count = fields.Integer(
+        string='Revision Count', compute='_compute_revision_count',
+    )
+
+    # ------------------------------------------------------------------
+    # Auto-email queue
+    # ------------------------------------------------------------------
+    # No model-level ``groups=``: ``x_email_state`` is referenced in
+    # ``invisible=`` on the "Re-send Payslip Email" button, which would trip
+    # the OWL "field is undefined" crash for a user who can see the button
+    # but not the field (pitfall #31).  Visibility is view-level.
+
+    x_email_state = fields.Selection(
+        [
+            ('queued', 'Queued'),
+            ('sent', 'Sent'),
+            ('failed', 'Failed'),
+        ],
+        string='Payslip Email', readonly=True, copy=False, index=True,
+        help='Set to Queued when the payslip is confirmed for an employee '
+             'with Auto-Email Payslip enabled.  The "KSW Payroll: Send '
+             'queued payslip emails" cron renders the PDF and sends it, '
+             'then stamps Sent.  Empty means no email was ever asked for.',
+    )
+
+    x_email_error = fields.Char(
+        string='Email Error', readonly=True, copy=False,
+        help='Why the last send attempt failed.  Use "Re-send Payslip '
+             'Email" to put it back in the queue once the cause is fixed.',
+    )
+
+    x_prior_net_paid = fields.Float(
+        string='Already Paid', readonly=True, copy=False, digits=(16, 0),
+        help='Total NET already paid to the employee for this period by '
+             'the payslip(s) this revision supersedes.',
+    )
+
+    x_deserved_net = fields.Float(
+        string='Deserved Net', compute='_compute_deserved_net',
+        digits=(16, 0),
+        help='What the employee should have received for this period in '
+             'total — the difference payable plus what was already paid.',
+    )
+
+    # ------------------------------------------------------------------
+    # Revision requests raised against this payslip
+    # ------------------------------------------------------------------
+    # No model-level ``groups=``: ``x_revision_request_count`` is read by
+    # an ``invisible=`` on the self-service banner, which is shown to the
+    # employee tier (pitfall #31).
+
+    x_revision_request_ids = fields.One2many(
+        'ksw.payslip.revision.request', 'payslip_id',
+        string='Revision Requests', readonly=True, copy=False,
+    )
+
+    x_revision_request_count = fields.Integer(
+        string='Revision Request Count',
+        compute='_compute_revision_request_count',
+    )
+
+    x_has_open_revision_request = fields.Boolean(
+        compute='_compute_revision_request_count',
+    )
+
+    @api.depends('x_revision_request_ids.state')
+    def _compute_revision_request_count(self):
+        for slip in self:
+            requests = slip.x_revision_request_ids
+            slip.x_revision_request_count = len(requests)
+            slip.x_has_open_revision_request = bool(requests.filtered(
+                lambda r: r.state not in ('refused', 'cancelled')))
+
+    def action_request_revision(self):
+        """Open a new revision request against this payslip.
+
+        The employee's own route in. ``action_issue_revision`` is the
+        payroll team's route and stays where it is: this one raises a
+        *complaint*, which HR then accepts (and only then is a revision
+        payslip built).
+        """
+        self.ensure_one()
+        Request = self.env['ksw.payslip.revision.request']
+        # Fails fast with an explanation rather than letting the form open
+        # and the save blow up on the same guard.
+        Request._check_can_file(self.sudo())
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Request a Salary Revision'),
+            'res_model': 'ksw.payslip.revision.request',
+            'view_mode': 'form',
+            'target': 'current',
+            'context': {'default_payslip_id': self.id},
+        }
+
+    def action_open_revision_requests(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Revision Requests'),
+            'res_model': 'ksw.payslip.revision.request',
+            'view_mode': 'list,form',
+            'domain': [('payslip_id', '=', self.id)],
+            'context': {'default_payslip_id': self.id},
+        }
+
+    @api.depends('x_revision_ids')
+    def _compute_revision_count(self):
+        for slip in self:
+            slip.x_revision_count = len(slip.x_revision_ids)
+
+    @api.depends('x_net_wage', 'x_prior_net_paid')
+    def _compute_deserved_net(self):
+        for slip in self:
+            slip.x_deserved_net = slip.x_net_wage + slip.x_prior_net_paid
 
     # ------------------------------------------------------------------
     # Daily / Hourly wage (read-only info fields)
@@ -227,8 +454,11 @@ class HrPayslip(models.Model):
             #  - there is a vacation return (use return date as new start), OR
             #  - the structure is absence-only, OR
             #  - this is a vacation/EOS payslip (attendance window must be
-            #    capped to the day before leave starts)
-            if (return_date or absence_only or effective_to is not None) \
+            #    capped to the day before leave starts), OR
+            #  - this is a revision — re-reading live attendance is the
+            #    entire point of re-issuing the period.
+            if (return_date or absence_only or effective_to is not None
+                    or payslip.x_is_revision) \
                     and payslip.worked_days_line_ids:
                 payslip.worked_days_line_ids.unlink()
 
@@ -237,6 +467,12 @@ class HrPayslip(models.Model):
                                          effective_to=effective_to,
                                          absence_only=absence_only)
 
+            # PRIOR_NET already carries everything the revised payslip
+            # paid, so its own HRA / GOSI must not be subtracted twice —
+            # but an allowance paid by a *different* document (a vacation
+            # payslip's advance) is exactly what makes this month's HRA
+            # undeserved here.  _inject_prior_hra_input knows the
+            # difference; see its revision branch.
             self._inject_prior_hra_input(payslip)
         res = super().compute_sheet()
         # Re-derive NET from the already-rounded (digits=(16,0)) GROSS and DED
@@ -434,6 +670,10 @@ class HrPayslip(models.Model):
             ('state', 'in', ('verify', 'done')),
             ('date_from', '<=', payslip.date_to),
             ('date_to', '>=', payslip.date_from),
+            # A revision re-states the whole period rather than adding to
+            # it; its HRA/GOSI are the same ones this payslip already
+            # carries, so counting them as "prior" would subtract twice.
+            ('x_is_revision', '=', False),
         ]
         if payslip.id:
             domain.append(('id', '!=', payslip.id))
@@ -461,7 +701,25 @@ class HrPayslip(models.Model):
                         and vac_slip.date_to >= payslip.date_from):
                     prior_slips |= vac_slip
 
-        if not prior_slips:
+        # A vacation payslip carries no HRA / GOSI line at all — both rules
+        # are suppressed on it (`not payslip.x_leave_id`).  Its housing
+        # allowance is one lump VACATION_HRA advance covering several
+        # months, and those months reach past its own period: a September
+        # vacation payslip can hold October's and November's housing.  So
+        # the advance is looked up by what it covers, not by period
+        # overlap — the search above would never return it.
+        this_month = (payslip.date_from.year, payslip.date_from.month)
+        advance_slips = self._ksw_advance_payslips(payslip, this_month)
+
+        if payslip.x_is_revision:
+            # A revision re-states the payslip it revises: everything that
+            # payslip paid is already subtracted through PRIOR_NET, so only
+            # a *different* document's advance may reduce what is deserved
+            # here — and never the revised payslip's own.
+            prior_slips = self.env['hr.payslip']
+            advance_slips -= payslip.x_revised_payslip_id
+
+        if not prior_slips and not advance_slips:
             return
 
         # Sum HRA and GOSI already paid in prior payslips
@@ -474,6 +732,11 @@ class HrPayslip(models.Model):
                 elif line.code == 'GOSI' and line.total < 0:
                     prior_gosi += line.total  # negative value
 
+        for slip in advance_slips:
+            prior_hra += slip._ksw_advance_share('VACATION_HRA', this_month)
+            # prior_gosi accumulates negatives; the advance is a deduction.
+            prior_gosi -= slip._ksw_advance_share('VACATION_GOSI', this_month)
+
         version_id = (
             payslip.version_id.id
             or (payslip.employee_id.current_version_id
@@ -482,7 +745,8 @@ class HrPayslip(models.Model):
         if not version_id:
             return
 
-        slip_refs = ', '.join(prior_slips.mapped('number') or prior_slips.mapped('name'))
+        settling = prior_slips | advance_slips
+        slip_refs = ', '.join(settling.mapped('number') or settling.mapped('name'))
 
         if prior_hra > 0:
             self.env['hr.payslip.input'].sudo().create({
@@ -506,6 +770,78 @@ class HrPayslip(models.Model):
                 'sequence': 6,
             })
 
+    def _ksw_advance_payslips(self, payslip, month):
+        """Issued vacation payslips whose multi-month advance covers ``month``.
+
+        Searched by the leave payslips of the employee rather than by
+        period overlap, because an advance deliberately reaches forward
+        into months the payslip that carries it never covers.  The window
+        is a pre-filter only — ``_ksw_advance_share`` decides.
+
+        Revisions are excluded: ``x_leave_id`` is copied onto a revision,
+        so counting one would subtract the same advance twice.
+        """
+        # 18 months back from the month in question: comfortably longer
+        # than the longest leave that could still be advancing into it.
+        ordinal = month[0] * 12 + month[1] - 1 - 18
+        window_start = date(ordinal // 12, ordinal % 12 + 1, 1)
+        slips = self.env['hr.payslip'].sudo().search([
+            ('employee_id', '=', payslip.employee_id.id),
+            ('state', 'in', ('verify', 'done')),
+            ('x_leave_id', '!=', False),
+            ('x_is_vacation_preview', '=', False),
+            ('x_is_revision', '=', False),
+            ('date_from', '>=', window_start),
+            ('date_from', '<=', payslip.date_to),
+        ])
+        if payslip.id:
+            slips = slips.filtered(lambda s: s.id != payslip.id)
+        return slips.filtered(lambda s: (
+            s._ksw_advance_share('VACATION_HRA', month)
+            or s._ksw_advance_share('VACATION_GOSI', month)
+        ))
+
+    def _ksw_advance_months(self, code):
+        """The months a multi-month advance on this payslip pays for.
+
+        Read from the input line, which records them when the advance is
+        built.  An advance created before that field existed falls back to
+        the leave's span — what the builder used at the time.
+        """
+        self.ensure_one()
+        inp = self.input_line_ids.filtered(lambda i: i.code == code)[:1]
+        if inp and inp.x_ksw_advance_months:
+            return inp._ksw_advance_month_list()
+        leave = self.sudo().x_leave_id
+        if not leave:
+            return []
+        Leave = self.env['hr.leave']
+        return (Leave._paid_months(leave) if code == 'VACATION_HRA'
+                else Leave._all_vacation_months(leave))
+
+    def _ksw_advance_share(self, code, month):
+        """How much of a multi-month advance on this payslip belongs to
+        ``month`` — 0.0 when it carries no such advance, or the advance
+        does not cover that month.
+
+        Only an **issued** payslip settles anything.  A provisional
+        calculation, or a definitive vacation payslip still sitting in
+        draft, has paid nobody: counting it would zero the monthly
+        allowance against money that never left.
+        """
+        self.ensure_one()
+        if self.state not in ('verify', 'done') or self.x_is_vacation_preview:
+            return 0.0
+        if not self.sudo().x_leave_id:
+            return 0.0
+        line = self.line_ids.filtered(lambda l: l.code == code)[:1]
+        if not line or not line.total:
+            return 0.0
+        months = self._ksw_advance_months(code)
+        if month not in months:
+            return 0.0
+        return abs(line.total) / len(months)
+
     # ------------------------------------------------------------------
     # Vacation-return guard
     # ------------------------------------------------------------------
@@ -513,8 +849,16 @@ class HrPayslip(models.Model):
     @api.model
     def _get_unresolved_vacation_leaves(self, employee_id, date_to,
                                         exclude_payslip_id=None):
-        """Return validated annual-leave records whose return is still
-        pending (x_return_state == 'on_vacation').
+        """Return validated leaves whose return is still pending
+        (x_return_state == 'on_vacation').
+
+        No leave-type clause on purpose.  `x_return_state` only ever leaves
+        'not_applicable' on a type that uses the return system — annual
+        leave, and unpaid leave since Sep 2026 — so the state IS the filter,
+        and any type adopting the system is covered without touching this
+        query again.  Naming `is_annual_leave` here is what let a month of
+        unpaid leave through the batch with nobody confirming the employee
+        was ever back.
 
         :param employee_id: int — employee DB id
         :param date_to: date — payslip end date
@@ -527,7 +871,6 @@ class HrPayslip(models.Model):
         unresolved = self.env['hr.leave'].sudo().search([
             ('employee_id', '=', employee_id),
             ('state', '=', 'validate'),
-            ('holiday_status_id.is_annual_leave', '=', True),
             ('x_return_state', '=', 'on_vacation'),
             ('request_date_from', '<=', date_to),
         ])
@@ -560,15 +903,17 @@ class HrPayslip(models.Model):
                 )
                 for l in unresolved
             )
+            manager = payslip.employee_id.sudo().leave_manager_id
             raise ValidationError(_(
                 "Cannot compute payslip for %(employee)s.\n\n"
-                "The following annual leave(s) have not been fully "
-                "confirmed (HR return confirmation is still pending):\n"
+                "Nobody has confirmed that this employee came back from:\n"
                 "%(details)s\n\n"
-                "Please resolve the vacation return before processing "
-                "payroll.",
+                "Waiting on %(manager)s (the Time Off manager) to open the "
+                "request, set the Return Date and press \"Confirm Return\". "
+                "Until then the system does not know which days were worked.",
                 employee=payslip.employee_id.name,
                 details=details,
+                manager=manager.name if manager else _('the Time Off manager'),
             ))
 
     # ------------------------------------------------------------------
@@ -805,6 +1150,25 @@ class HrPayslip(models.Model):
     # ------------------------------------------------------------------
 
     @api.model
+    @api.model
+    def get_versions(self, employee, date_from, date_to):
+        """Same versions as om_hr_payroll, but the one in effect at the end
+        of the period first.
+
+        Every caller takes ``ids[0]`` as the payslip's version, and
+        ``hr.version`` sorts oldest first, so a change saved as a new
+        version mid-month (e.g. Other Allowance from 10 Sep) was ignored
+        in favour of the original 2022 terms. A version dated after the
+        period is not in effect yet and goes last.
+        """
+        ids = super().get_versions(employee, date_from, date_to)
+        d_to = fields.Date.to_date(date_to)
+        versions = self.env['hr.version'].sudo().browse(ids)
+        return versions.sorted(
+            lambda v: (bool(v.date_version and v.date_version > d_to),
+                       -(v.date_version or date.min).toordinal())
+        ).ids
+
     def get_worked_day_lines(self, versions, date_from, date_to):
         """Build worked-day lines from actual hr.attendance records.
 
@@ -898,11 +1262,30 @@ class HrPayslip(models.Model):
     def _worked_day_lines_sheet(self, version, employee, attendances,
                                 date_from, date_to):
         """For attendance-sheet employees only attended vs absent matters.
-        No late / early-leave tracking."""
+        No late / early-leave tracking.
+
+        A sheet-employee's month is a supervisor's assertion, not a
+        measurement — there are no punches behind it. So it only counts once
+        the supervisor has actually made that assertion by confirming the
+        sheet. An unconfirmed (or missing) sheet is read as **zero
+        attendance**: every calendar day in the window becomes absent.
+        Nothing should be paid on attendance nobody signed for.
+        """
         lines = []
 
-        attended_count = len(attendances)
-        attended_hours = sum(a.worked_hours or 0.0 for a in attendances)
+        sheet = self.env['ksw.attendance.sheet'].sudo().search([
+            ('employee_id', '=', employee.id),
+            ('month', '=', str(date_from.month)),
+            ('year', '=', date_from.year),
+        ], limit=1)
+        sheet_released = bool(sheet) and sheet.state == 'confirmed'
+
+        if sheet_released:
+            attended_count = len(attendances)
+            attended_hours = sum(a.worked_hours or 0.0 for a in attendances)
+        else:
+            attended_count = 0
+            attended_hours = 0.0
 
         lines.append({
             'name': _('Attended Days'),
@@ -916,17 +1299,11 @@ class HrPayslip(models.Model):
         # --- Absent days ---
         # Prefer the attendance-sheet lines for accuracy; fall back to a
         # simple calendar-days-minus-attended calculation.
-        sheet = self.env['ksw.attendance.sheet'].sudo().search([
-            ('employee_id', '=', employee.id),
-            ('month', '=', str(date_from.month)),
-            ('year', '=', date_from.year),
-        ], limit=1)
-
         calendar = self.env['ksw.attendance.sheet']._get_employee_calendar(
             employee)
         sat_required = bool(calendar and calendar.x_saturday_required)
 
-        if sheet:
+        if sheet_released:
             absent_lines = sheet.line_ids.filtered(
                 lambda l: date_from <= l.date <= date_to
                 and not l.is_attended
@@ -937,6 +1314,8 @@ class HrPayslip(models.Model):
                 if sat_required else 0
             )
         else:
+            # No sheet, or one the supervisor never released. attended_count
+            # is 0 in the unconfirmed case, so this is the whole window.
             calendar_days = (date_to - date_from).days + 1
             absent_count = max(0, calendar_days - attended_count)
             sat_absent_count = 0
@@ -1425,9 +1804,442 @@ class HrPayslip(models.Model):
         rows.sort(key=lambda r: r['date'])
         return rows
 
+    # ==================================================================
+    # Revision payslips
+    # ==================================================================
+    #
+    # Problem.  A payslip is confirmed and paid; the employee complains it
+    # was short; the complaint turns out to be justified (a time-off
+    # request approved late, a lost weekend grant, attendance that had not
+    # synced yet).  Simply issuing a second payslip for the month does not
+    # work: HRA and GOSI are per-period amounts that have already been
+    # paid/deducted once, the loan installments have already been
+    # collected, and nothing states the one number that matters — how much
+    # more the employee is owed.
+    #
+    # A revision rebuilds the payslip the employee *should* have received
+    # for the period, using today's data and including the deductions that
+    # were legitimately collected, then subtracts everything already paid
+    # via the PRIOR_NET rule.  Its NET line *is* the difference payable.
+
+    def _overlapping_slips_domain(self, states=None):
+        """Domain for other payslips of the same employee covering any part
+        of this payslip's period.  ``self`` is always excluded."""
+        self.ensure_one()
+        domain = [
+            ('employee_id', '=', self.employee_id.id),
+            ('date_from', '<=', self.date_to),
+            ('date_to', '>=', self.date_from),
+        ]
+        if states:
+            domain.append(('state', 'in', list(states)))
+        if self.id:
+            domain.append(('id', '!=', self.id))
+        return domain
+
+    # ------------------------------------------------------------------
+    # A period can only be confirmed once
+    # ------------------------------------------------------------------
+
+    def _check_duplicate_done_period(self):
+        """Refuse to confirm a second payslip for a period that already has
+        a confirmed one.
+
+        Called from every route into ``done`` (``action_payslip_done`` goes
+        through ``write``), because view-level guards and a single button
+        are not the only way in — see pitfall #37.
+
+        Three exemptions:
+
+        * the slip being confirmed is a **revision** — that is the
+          sanctioned way to re-issue a paid period;
+        * **every** blocking slip is an auto-generated vacation / EOS
+          payslip whose leave return has been confirmed by the employee's
+          direct manager (``x_return_state == 'hr_confirmed'`` — the value
+          is historically named for HR but is written by
+          ``action_confirm_return_manager``).  The employee is back, so the
+          rest of the month is genuinely owed as a separate payslip;
+        * ``self.env.su`` — consistent with ``_check_payroll_manager``, so
+          crons and migrations are not broken.
+        """
+        if self.env.su:
+            return
+        for slip in self:
+            if slip.x_is_revision or not slip.employee_id:
+                continue
+            blocking = self.sudo().search(
+                slip._overlapping_slips_domain(states=('done',)))
+            if not blocking:
+                continue
+            unresolved = blocking.filtered(
+                lambda s: not s._is_settled_vacation_payslip())
+            if not unresolved:
+                continue
+            raise UserError(_(
+                "A confirmed payslip already exists for %(employee)s "
+                "covering %(date_from)s → %(date_to)s: %(slips)s.\n\n"
+                "A period cannot be confirmed twice. If that payslip was "
+                "wrong, open it and press \"Issue Revision\" — the revision "
+                "recomputes the period with current data and pays only the "
+                "difference.",
+                employee=slip.employee_id.name,
+                date_from=slip.date_from,
+                date_to=slip.date_to,
+                slips=', '.join(
+                    s.number or s.name or str(s.id) for s in unresolved),
+            ))
+
+    def _is_settled_vacation_payslip(self):
+        """True when this payslip is a definitive vacation / EOS payslip
+        whose leave return has been confirmed by the direct manager."""
+        self.ensure_one()
+        leave = self.sudo().x_leave_id
+        return bool(
+            leave
+            and not self.x_is_vacation_preview
+            and leave.x_return_state == 'hr_confirmed'
+        )
+
+    # ------------------------------------------------------------------
+    # Issue a revision
+    # ------------------------------------------------------------------
+
+    def action_issue_revision(self):
+        """Create (or reopen) the revision payslip for this period."""
+        self.ensure_one()
+        # Sept 2026: a revision is raised only through a Salary Revision
+        # Request (employee/DM -> HR step -> GM -> accounting pays), whose HR
+        # step issues it via _create_revision_payslip() under sudo. This
+        # direct door is closed to people; only system code may use it.
+        if not self.env.su:
+            raise UserError(_(
+                'Payslip revisions are raised through a Salary Revision '
+                'Request. HR approves its HR step, which issues the revision '
+                'payslip; the GM approves it and Accounting pays it.'))
+        self._check_payroll_officer(_('issue a payslip revision'))
+
+        if self.state != 'done':
+            raise UserError(_(
+                'Only a confirmed payslip can be revised. This payslip is '
+                'in state "%s".'
+            ) % self.state)
+        if self.credit_note:
+            raise UserError(_('A refund payslip cannot be revised.'))
+        if self.x_is_revision:
+            raise UserError(_(
+                'This payslip is itself a revision. Confirm it first, then '
+                'revise it again if a further correction is needed.'))
+
+        # One open revision at a time — reopen rather than fork the period.
+        existing = self.sudo().search(
+            self._overlapping_slips_domain(states=('draft', 'verify'))
+            + [('x_is_revision', '=', True)], limit=1)
+        if existing:
+            return self._action_open_payslip(
+                existing, _('Revision (already open)'))
+
+        revision = self._create_revision_payslip()
+        return self._action_open_payslip(revision, _('Payslip Revision'))
+
+    def _create_revision_payslip(self):
+        """Build the revision: same period and structure, the one-time
+        inputs of every superseded payslip, the installments those payslips
+        already collected (frozen), and a PRIOR_NET line for the total
+        already paid."""
+        self.ensure_one()
+        Payslip = self.env['hr.payslip'].sudo()
+        InputLine = self.env['hr.payslip.input'].sudo()
+
+        prior_slips = self._revision_prior_slips()
+        prior_net = sum(
+            self._get_net_total(slip) for slip in prior_slips)
+        slip_refs = ', '.join(
+            s.number or s.name or str(s.id) for s in prior_slips)
+
+        # The version in effect for the period, not the one the paid slip
+        # was computed on: a change saved as a new version after the slip
+        # was generated is exactly what a revision exists to pay.
+        effective = Payslip.get_versions(
+            self.employee_id, self.date_from, self.date_to)[:1]
+        version = (
+            Payslip.env['hr.version'].browse(effective)
+            or self.version_id
+            or self.employee_id.sudo().current_version_id
+        )
+        revision = Payslip.create({
+            'employee_id': self.employee_id.id,
+            'name': _('Revision — %(employee)s — %(month)s/%(year)s (of %(source)s)',
+                      employee=self.employee_id.name,
+                      month=self.date_from.month,
+                      year=self.date_from.year,
+                      source=self.number or self.name or self.id),
+            'date_from': self.date_from,
+            'date_to': self.date_to,
+            'struct_id': self.struct_id.id,
+            'version_id': version.id,
+            'company_id': self.company_id.id,
+            # Preserve the vacation/EOS link so the attendance window is
+            # capped exactly as it was on the payslip being revised.
+            'x_leave_id': self.sudo().x_leave_id.id,
+            'x_is_revision': True,
+            'x_revised_payslip_id': self.id,
+            'x_prior_net_paid': prior_net,
+        })
+
+        input_vals = self._build_revision_inputs(
+            revision, prior_slips, prior_net, slip_refs)
+        if input_vals:
+            InputLine.create(input_vals)
+
+        revision.compute_sheet()
+
+        self.sudo().message_post(
+            body=Markup(
+                '<strong>🧾 Revision issued</strong><br/>'
+                '<b>Revision:</b> %(revision)s<br/>'
+                '<b>Already paid this period:</b> %(paid).2f<br/>'
+                '<b>By:</b> %(user)s'
+            ) % {
+                'revision': revision.name,
+                'paid': prior_net,
+                'user': self.env.user.name,
+            },
+            subtype_xmlid='mail.mt_note',
+        )
+        return revision
+
+    def _revision_prior_slips(self):
+        """Every payslip whose NET this revision must subtract: the payslip
+        being revised and any earlier confirmed revision of it.
+
+        Including earlier revisions is what makes a revision-of-a-revision
+        self-consistent — the second one subtracts the original *and* the
+        first one, so its NET is again the outstanding difference.
+
+        A **vacation payslip for the same period is deliberately excluded**,
+        even though it overlaps.  A revision answers one question — what
+        this payslip paid versus what it should have paid — and the two
+        documents are not two halves of one statement: each pays a full
+        gross and deducts the days the other covers, on its own attendance
+        window.  Folding the vacation payslip's NET into PRIOR_NET while
+        the recompute credits only this payslip's window subtracts a
+        fortnight of legitimately paid salary (KSWCO SLIP/13712 came out at
+        −2445 instead of −1000 that way).  What the vacation payslip paid
+        changes what is *deserved* here — its advance suppresses this
+        month's HRA via PRIOR_HRA — not what has been paid on this
+        document.
+        """
+        self.ensure_one()
+        others = self.sudo().search(
+            self._overlapping_slips_domain(states=('verify', 'done'))
+            + [('x_is_revision', '=', True)])
+        return (self | others).sudo()
+
+    @api.model
+    def _get_net_total(self, payslip):
+        net_lines = payslip.sudo().line_ids.filtered(lambda l: l.code == 'NET')
+        return sum(net_lines.mapped('total'))
+
+    def _build_revision_inputs(self, revision, prior_slips, prior_net,
+                               slip_refs):
+        """Input lines for a revision payslip.
+
+        Three groups:
+
+        1. **One-time inputs** carried over from every superseded payslip
+           (VACATION_BAL, FLIGHT_TICKET, PENALTY, commissions, EOS…),
+           summed per code — the revision re-states the whole period, so
+           each of these must appear exactly once.
+        2. **Frozen installments** ``KSW_DEDP_<line_id>`` for every
+           installment the superseded payslips already collected.  The
+           deliberate ``P`` keeps them clear of ``'KSW_DED_'``, which
+           ``_inject_ksw_deduction_inputs``, ``_ksw_apply_deduction_priority``
+           and ``_sync_deductions_on_done`` all key off — so they count
+           towards the deserved net without the ledger being touched.
+           Installments still *pending* are injected separately by
+           KSW_deduction as ordinary ``KSW_DED_`` inputs and are collected
+           out of the difference.
+        3. **PRIOR_NET** — everything already paid for the period.
+        """
+        self.ensure_one()
+        version_id = (
+            revision.version_id.id
+            or (self.employee_id.sudo().current_version_id
+                and self.employee_id.sudo().current_version_id.id)
+        )
+        if not version_id:
+            return []
+
+        skip_codes = ('PRIOR_HRA', 'PRIOR_GOSI', 'PRIOR_NET')
+        carried = {}  # code -> {'name': str, 'amount': float, 'sequence': int}
+        for slip in prior_slips:
+            for inp in slip.sudo().input_line_ids:
+                code = inp.code or ''
+                if not code or code in skip_codes or code.startswith('KSW_DED'):
+                    continue
+                entry = carried.setdefault(
+                    code, {'name': inp.name, 'amount': 0.0,
+                           'sequence': inp.sequence})
+                entry['amount'] += inp.amount
+
+        vals = [
+            {
+                'payslip_id': revision.id,
+                'version_id': version_id,
+                'name': entry['name'],
+                'code': code,
+                'amount': entry['amount'],
+                'sequence': entry['sequence'],
+            }
+            for code, entry in carried.items()
+        ]
+
+        vals += self._revision_frozen_deduction_inputs(
+            revision, prior_slips, version_id)
+
+        if prior_net:
+            vals.append({
+                'payslip_id': revision.id,
+                'version_id': version_id,
+                'name': _('Already paid in %s') % slip_refs,
+                'code': 'PRIOR_NET',
+                'amount': prior_net,
+                'sequence': 190,
+            })
+        return vals
+
+    def _revision_frozen_deduction_inputs(self, revision, prior_slips,
+                                          version_id):
+        """Input values reproducing the installments the superseded payslips
+        already collected.
+
+        Hook only — ``ksw.deduction.line`` lives in KSW_deduction, which
+        depends on this module.  It is also not yet in the registry while
+        this module's own tests run, so it must never be referenced from
+        here directly.  See the override in
+        ``KSW_deduction/models/hr_payslip.py``.
+        """
+        return []
+
+    def _action_open_payslip(self, payslip, name):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': name,
+            'res_model': 'hr.payslip',
+            'view_mode': 'form',
+            'res_id': payslip.id,
+            'target': 'current',
+        }
+
+    def action_open_revisions(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Revisions'),
+            'res_model': 'hr.payslip',
+            'view_mode': 'list,form',
+            'domain': [('id', 'in', self.x_revision_ids.ids)],
+        }
+
+    # ------------------------------------------------------------------
+    # Over-payment: never pay a negative net, recover it instead
+    # ------------------------------------------------------------------
+
+    def _overpaid_revisions(self):
+        """Revisions whose recomputation shows the employee was over-paid."""
+        return self.filtered(
+            lambda s: s.x_is_revision and s.x_net_wage < 0)
+
+    def _handle_overpaid_revisions(self):
+        """Cancel each over-paid revision and open a draft deduction to
+        recover the difference.
+
+        Deliberately does **not** raise: a ``UserError`` would roll the
+        transaction back, taking the ``ksw.deduction`` we just created with
+        it.  The batch-generation wizard uses the same
+        cancel-and-notify shape.
+        """
+        recovered = []
+        for slip in self:
+            amount = abs(slip.x_net_wage)
+            deduction = slip._create_overpayment_deduction(amount)
+            slip.sudo().write({'state': 'cancel'})
+            slip.sudo().message_post(
+                body=Markup(
+                    '<strong>⚠️ Over-payment — revision cancelled</strong><br/>'
+                    'Recomputing this period shows the employee was '
+                    '<b>over-paid by %(amount).2f</b>. A payslip cannot pay '
+                    'a negative amount, so this revision was cancelled and a '
+                    'recovery deduction was opened instead.<br/>'
+                    '<b>Recovery deduction:</b> %(deduction)s<br/>'
+                    '<b>By:</b> %(user)s'
+                ) % {
+                    'amount': amount,
+                    'deduction': deduction.name if deduction
+                                 else _('could not be created'),
+                    'user': self.env.user.name,
+                },
+                subtype_xmlid='mail.mt_note',
+            )
+            recovered.append((slip, amount, deduction))
+
+        details = '\n'.join(
+            '• %s — %.2f (%s)' % (
+                s.employee_id.name, amt,
+                d.name if d else _('deduction not created — set the '
+                                   'recovery type in Payroll Settings'))
+            for s, amt, d in recovered
+        )
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': _('Over-payment — %d revision(s) cancelled')
+                         % len(recovered),
+                'message': _(
+                    'The recomputed period is lower than what was already '
+                    'paid, so nothing is payable. A draft recovery '
+                    'deduction was opened instead:\n%s'
+                ) % details,
+                'type': 'warning',
+                'sticky': True,
+            },
+        }
+
+    def _create_overpayment_deduction(self, amount):
+        """Open a deduction recovering an over-payment.
+
+        Hook only — ``ksw.deduction`` lives in KSW_deduction, which depends
+        on this module, so the real implementation is the override in
+        ``KSW_deduction/models/hr_payslip.py``.  Same shape as
+        ``_create_vacation_payslip``, whose no-op hook sits in
+        KSW_annual_leave.  Returning a falsy value is handled by the caller.
+        """
+        self.ensure_one()
+        _logger.warning(
+            'KSW_deduction is not installed — revision %s cancelled '
+            'without a recovery deduction for %.2f.', self.id, amount)
+        return None
+
     # ------------------------------------------------------------------
     # Reversal actions restricted to the Payroll Manager
     # ------------------------------------------------------------------
+
+    def _check_payroll_officer(self, what):
+        """Guard actions open to the whole payroll team.
+
+        Issuing a revision is additive — it pays a shortfall rather than
+        undoing a confirmed payslip — so it sits with the Officer tier, not
+        the Manager tier that owns Cancel / Set to Draft / Refund.  The
+        view-level ``groups=`` is cosmetic; this is the check that holds
+        over RPC (pitfall #15).
+        """
+        if self.env.su:
+            return
+        if not self.env.user.has_group(PAYROLL_OFFICER_GROUP):
+            raise UserError(_(
+                'Only the payroll team may %s.'
+            ) % what)
 
     def _check_payroll_manager(self, what):
         """Guard the three actions that undo a payslip.
@@ -1458,26 +2270,197 @@ class HrPayslip(models.Model):
         self._check_payroll_manager(_('refund a payslip'))
         return super().refund_sheet()
 
+    def _ksw_net_amount(self):
+        """The payslip's NET as currently stored, 0.0 if not computed yet.
+
+        Used to tell whether a recompute actually moved the money — the
+        figure that reaches the bank file, and the only one worth warning
+        a payroll officer about.
+        """
+        self.ensure_one()
+        return float(sum(
+            self.line_ids.filtered(lambda l: l.code == 'NET').mapped('amount')))
+
+    # ------------------------------------------------------------------
+    # Which bank account actually paid this payslip
+    # ------------------------------------------------------------------
+    # Deliberately a plain stored field stamped once at confirmation, NOT a
+    # related/computed reach through `employee_id.x_salary_bank_account_id`.
+    # The employee field is *current* configuration; this one is *history*.
+    #
+    # KSWCO batch 250: EMAD ALY was paid 800 SAR from Kawther Raj Cards in the
+    # 2 Sep file, then moved to a Kawther WPS IBAN on 6 Sep. Because every
+    # consumer resolved the account live off the employee, an already-paid
+    # August payslip silently changed bank file four days after the money
+    # left — the card total lost 800 and the WPS total gained it, and no
+    # re-export could ever reproduce the file that was actually sent.
+    # A field whose whole job is to survive a later change to its source must
+    # never be a compute over that source (same rule as pitfall #50).
+    x_paid_bank_account_id = fields.Many2one(
+        'res.partner.bank', string='Paid From (Bank Account)',
+        readonly=True, copy=False, ondelete='restrict', index=True,
+        help='The company bank account this payslip was actually paid from, '
+             'stamped when it was confirmed. Changing the employee\'s salary '
+             'paying account afterwards does not move an already-paid '
+             'payslip to another bank file.',
+    )
+
+    def _stamp_paid_bank_account(self):
+        """Freeze the paying bank account on slips entering `done`.
+
+        Called from `write()` so it covers both routes in — the button and a
+        raw `write({'state': 'done'})`, which is how a historical payslip is
+        restored (see pitfall #49's repair notes). Never overwrites an
+        existing stamp: re-confirming a reopened batch must not restate
+        where a payment already went.
+        """
+        for slip in self:
+            if slip.x_paid_bank_account_id:
+                continue
+            bank = (
+                slip.employee_id.sudo().x_salary_bank_account_id
+                or slip.payslip_run_id.x_salary_bank_account_id
+            )
+            if bank:
+                slip.with_context(
+                    _ksw_skip_bank_refresh=True,
+                ).sudo().x_paid_bank_account_id = bank.id
+
     # ------------------------------------------------------------------
     # Auto-email payslip PDF on confirmation
     # ------------------------------------------------------------------
 
     def action_payslip_done(self):
-        res = super().action_payslip_done()
-        self._send_auto_payslip_email()
+        # Revisions carry the over-payment check.  Recompute them first so
+        # the decision is made on final figures, not on whatever was on
+        # screen when the officer opened the form.  Already-`done` slips
+        # are excluded throughout this method — confirming is meant to be
+        # idempotent, and re-running it on a settled payslip would call
+        # `compute_sheet()` a second time on a document whose deduction
+        # installments (and, for a revision, its own collections) are
+        # already reconciled (pitfall #49). A caller that mixes draft and
+        # already-done slips (e.g. a batch reopened to add one late
+        # payslip) must only confirm the ones still pending.
+        #
+        # Confirming never recomputes a payslip that already has figures.
+        # This shop exports the bank file and pays BEFORE pressing Confirm,
+        # so the figures on the payslip are what the employee was paid;
+        # base `action_payslip_done` recomputing them is how batch 250
+        # (August 2026) and the September batch moved NETs after the money
+        # had left. Anything that changed since (a loan disbursed, a new
+        # contract version, attendance) belongs to a Payslip Revision or
+        # the next month, never to the confirmation. A payslip with no
+        # figures at all has paid nothing yet, so it is still computed.
+        # Revisions are the exception, unchanged: the officer adds what was
+        # missed to the draft revision and its confirmation computes it.
+        revisions = self.filtered(
+            lambda s: s.x_is_revision and s.state != 'done')
+        overpaid = self.env['hr.payslip']
+        notification = None
+        if revisions:
+            # Unless it was already exported in a bank batch: then it is
+            # frozen like any other payslip (payslip_bank_freeze).
+            revisions.filtered(
+                lambda s: not s.x_bank_exported_date).compute_sheet()
+            overpaid = revisions._overpaid_revisions()
+            if overpaid:
+                notification = overpaid._handle_overpaid_revisions()
+
+        payable = (self - overpaid).filtered(lambda s: s.state != 'done')
+        if not payable:
+            return notification
+        computed = payable.filtered(
+            lambda s: s.line_ids and (
+                not s.x_is_revision or s.x_bank_exported_date))
+        net_before = {s.id: s._ksw_net_amount() for s in computed}
+        res = True
+        if payable - computed:
+            res = super(HrPayslip, payable - computed).action_payslip_done()
+        if computed:
+            res = computed.write({'state': 'done'})
+            # Backstop: nothing on the way into `done` may move the money.
+            moved = computed.filtered(lambda s: float_compare(
+                s._ksw_net_amount(), net_before[s.id], precision_digits=2))
+            if moved:
+                raise UserError(_(
+                    'Confirming would change what these employees were '
+                    'paid, so nothing was confirmed:\n%(rows)s',
+                    rows='\n'.join(
+                        '• %s: %.2f → %.2f' % (
+                            s.employee_id.name, net_before[s.id],
+                            s._ksw_net_amount())
+                        for s in moved[:20])))
+        payable._queue_auto_payslip_email()
         if not self.env.context.get('_ksw_skip_bank_refresh'):
-            runs = self.mapped('payslip_run_id').filtered(bool)
+            runs = payable.mapped('payslip_run_id').filtered(bool)
             if runs:
                 runs._refresh_bank_totals()
-        return res
+        # A partly over-paid batch: the warning is the more useful return.
+        return notification or res
 
     def write(self, vals):
+        # Guard both routes into `done` from one place — `action_payslip_done`
+        # lands here too (pitfall #37).
+        entering_done = self.env['hr.payslip']
+        if vals.get('state') == 'done':
+            entering = self.filtered(lambda s: s.state != 'done')
+            if entering:
+                entering._check_duplicate_done_period()
+                entering._check_revision_payable()
+                entering_done = entering
         res = super().write(vals)
+        # After super(), so the slip is really `done` before its payment
+        # history is frozen — and after the guards above, which can refuse.
+        if entering_done:
+            entering_done._stamp_paid_bank_account()
+            entering_done.filtered(
+                lambda s: s.x_leave_id and not s.x_is_vacation_preview
+            )._ksw_drop_superseded_batch_slips()
         if 'payslip_run_id' in vals:
             runs = self.mapped('payslip_run_id').filtered(bool)
             if runs:
                 runs._refresh_bank_totals()
         return res
+
+    def _ksw_drop_superseded_batch_slips(self):
+        """``self``: vacation / EOS payslips that were just confirmed.
+
+        They settle their month, so the monthly slip already generated for
+        that month in a draft batch would pay it a second time. Hand those
+        slips to the batch, which re-applies its own eligibility rules
+        (``hr.payslip.run._ksw_drop_superseded_slips``).
+        """
+        if not self:
+            return
+        drafts = self.sudo().search([
+            ('employee_id', 'in', self.employee_id.ids),
+            ('state', '=', 'draft'),
+            ('payslip_run_id', '!=', False),
+            ('date_from', '<=', max(self.mapped('date_to'))),
+            ('date_to', '>=', min(self.mapped('date_from'))),
+        ])
+        if drafts:
+            drafts.payslip_run_id._ksw_drop_superseded_slips(drafts)
+
+    def _check_revision_payable(self):
+        """Backstop for the raw ``write({'state': 'done'})`` RPC route.
+
+        ``action_payslip_done`` handles an over-paid revision gracefully
+        (cancel + recovery deduction + notification).  A direct write
+        cannot return a notification, so it simply refuses — the outcome
+        that matters is the same: a negative net is never confirmed.
+        """
+        if self.env.su:
+            return
+        overpaid = self._overpaid_revisions()
+        if overpaid:
+            raise UserError(_(
+                "This revision shows the employee was over-paid by "
+                "%(amount).2f, so there is nothing to pay.\n\n"
+                "Use the \"Confirm\" button on the revision instead — it "
+                "opens a recovery deduction for the amount automatically.",
+                amount=abs(overpaid[0].x_net_wage),
+            ))
 
     def unlink(self):
         runs = self.mapped('payslip_run_id').filtered(bool)
@@ -1486,13 +2469,115 @@ class HrPayslip(models.Model):
             runs._refresh_bank_totals()
         return res
 
-    def _send_auto_payslip_email(self):
+    # ------------------------------------------------------------------
+    # Auto-email queue
+    # ------------------------------------------------------------------
+    # ``send_mail`` renders the payslip PDF *synchronously* — ``force_send``
+    # defers delivery, not the attachment.  At ~3s a slip that is fine for
+    # one payslip and fatal for a batch: the August 2026 run (376 slips, 21
+    # of them auto-emailed) spent ~63s of its budget in wkhtmltopdf, blew
+    # through ``limit_time_real`` and, because prod runs ``workers = 0``,
+    # reloaded the entire server and rolled the whole confirmation back.
+    # So the button only stamps the queue; the cron does the rendering, a
+    # bounded slice at a time.
+    #
+    # The cron is NOT exempt from the limit.  ``limit_time_real_cron = -1``
+    # reads like "unlimited" and is not: ``server.py`` only substitutes it
+    # when it is ``> 0``, so -1 falls through to ``limit_time_real`` — the
+    # same 120s (and the prefork path spells it out:
+    # ``if self.cron_timeout == -1: self.cron_timeout = self.timeout``).
+    # Hence a wall-clock budget, not just a row count: whichever comes
+    # first, and the queue is drained over as many runs as it takes.
+
+    _EMAIL_CRON_BATCH = 30
+    _EMAIL_CRON_SECONDS = 60
+
+    def _queue_auto_payslip_email(self):
+        """Mark confirmed payslips for the emailing cron.
+
+        Nothing is rendered or sent here — see the note above.
+        """
+        to_queue = self.filtered(
+            lambda s: s.state == 'done'
+            and s.employee_id.sudo().x_auto_send_payslip
+            and s.employee_id.sudo().work_email
+        )
+        if to_queue:
+            to_queue.write({'x_email_state': 'queued', 'x_email_error': False})
+
+    @api.model
+    def _cron_send_payslip_emails(self, limit=None, commit=True):
+        """Render and send the payslips waiting in the queue.
+
+        Commits per slip so a reload costs at most one re-render: the state
+        is stamped in the same transaction as the send, so a slip is never
+        emailed twice.  One failing slip is recorded and stepped over rather
+        than stopping the queue behind it.
+
+        Stops at ``_EMAIL_CRON_BATCH`` slips or ``_EMAIL_CRON_SECONDS`` of
+        wall clock, whichever comes first, leaving headroom under
+        ``limit_time_real``; the rest waits for the next run.
+
+        ``commit=False`` for callers inside an HTTP request, and for tests,
+        where Odoo forbids committing outright (same convention as
+        ``biometric.attendance.sync._generate_absences_date_range``).
+        """
         template = self.env.ref(
             'KSW_payroll.mail_template_payslip_auto', raise_if_not_found=False)
         if not template:
-            return
+            _logger.warning(
+                'Payslip auto-email template is missing; queue not processed.')
+            return False
+        slips = self.search(
+            [('x_email_state', '=', 'queued'), ('state', '=', 'done')],
+            limit=limit or self._EMAIL_CRON_BATCH, order='id',
+        )
+        sent = 0
+        deadline = monotonic() + self._EMAIL_CRON_SECONDS
+        for slip in slips:
+            if monotonic() > deadline:
+                _logger.info(
+                    'Payslip email queue: time budget reached, %s slip(s) '
+                    'left for the next run.', len(slips) - sent)
+                break
+            sent += 1
+            try:
+                # A savepoint keeps the cursor usable so the failure below
+                # can actually be written.
+                with self.env.cr.savepoint():
+                    template.sudo().send_mail(slip.id, force_send=False)
+            except Exception as err:  # one bad slip must not block the queue
+                _logger.exception(
+                    'Payslip auto-email failed for %s (id %s)',
+                    slip.number, slip.id)
+                slip.write({
+                    'x_email_state': 'failed',
+                    'x_email_error': str(err)[:500],
+                })
+            else:
+                slip.write({'x_email_state': 'sent', 'x_email_error': False})
+            if commit:
+                self.env.cr.commit()
+        return True
+
+    def action_requeue_payslip_email(self):
+        """Put a confirmed payslip back in the emailing queue.
+
+        The route back after a failure, and the way to re-send a payslip the
+        employee never received.  Deliberately ignores
+        ``x_auto_send_payslip``: asking for this is an explicit act.
+        """
+        if not self.env.su and not self.env.user.has_group(
+                PAYROLL_OFFICER_GROUP):
+            raise UserError(_(
+                'Only a payroll user may re-send a payslip email.'))
         for slip in self:
-            employee = slip.employee_id
-            if slip.state == 'done' and employee.x_auto_send_payslip and employee.work_email:
-                template.sudo().send_mail(
-                    slip.id, force_send=False)
+            if slip.state != 'done':
+                raise UserError(_(
+                    'Only a confirmed payslip can be emailed.'))
+            if not slip.employee_id.sudo().work_email:
+                raise UserError(_(
+                    '%s has no Work Email address, so there is nowhere to '
+                    'send the payslip.', slip.employee_id.name))
+        self.write({'x_email_state': 'queued', 'x_email_error': False})
+        return True

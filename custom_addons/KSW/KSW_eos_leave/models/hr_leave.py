@@ -24,6 +24,11 @@ _EOS_HR_FIELDS = frozenset({
 # (see _VALID_RETURN_TARGETS in KSW_annual_leave/wizard/).
 _EOS_INPUT_STATE = 'pending_hr'
 
+# Up to and including HR's step the System Unpaid Days figure is counted live.
+# Leaving it freezes the figure HR approved; returning to one of these
+# (GM return wizard, chain reset) thaws it again.
+_EOS_UNPAID_LIVE_STATES = (False, 'pending_dm', 'pending_hr')
+
 
 class HrLeave(models.Model):
     _inherit = 'hr.leave'
@@ -39,17 +44,76 @@ class HrLeave(models.Model):
         help='True when the leave type is flagged as an EOS request.',
     )
 
+    x_eos_employee_archived = fields.Boolean(
+        string='Employee Archived by This Request',
+        readonly=True,
+        copy=False,
+        help='True when GM final approval on THIS request is what archived '
+             'the employee. Reversing the request restores the employee only '
+             'when this is set — an employee archived for any other reason '
+             'stays archived, because provenance is recorded here rather '
+             'than guessed from the fact that they are inactive.',
+    )
+
+    # ------------------------------------------------------------------
+    # Annual leave balance panel (right column)
+    # ------------------------------------------------------------------
+    # An EOS request consumes no balance — it settles all of it in cash as
+    # the VACATION_BAL line on the terminal payslip.  The approver therefore
+    # needs the same balance panel the annual form shows, in place of Odoo's
+    # generic leave-stats summary (which reports an allocation an EOS type
+    # does not even use).  Both hooks live in KSW_annual_leave.
+    # ------------------------------------------------------------------
+
+    def _shows_annual_balance(self, leave):
+        return super()._shows_annual_balance(leave) or leave.x_is_eos_leave
+
+    def _balance_panel_as_of(self, leave):
+        if leave.x_is_eos_leave:
+            # Same pin as _build_vacation_input_lines: accrue to the
+            # termination date, so the number the GM approved is the number
+            # the payslip pays, however long the chain took.
+            return leave.request_date_from
+        return super()._balance_panel_as_of(leave)
+
     # ------------------------------------------------------------------
     # HR-filled EOS fields (only writable by HR at pending_hr state)
     # ------------------------------------------------------------------
 
     x_eos_unpaid_days = fields.Float(
-        string='Unpaid Vacations to be Deducted (Days)',
+        string='Extra Unpaid Days',
         digits=(10, 2),
         copy=False,
-        help='Number of unpaid leave days taken during the service period. '
-             'These days are excluded from the service period before recomputing '
-             'the Article 84/85 EOS entitlement.',
+        help='Unpaid days the system does not record (e.g. before go-live, '
+             'or agreed with the employee). Added to the System Unpaid Days; '
+             'both are excluded from the service period before recomputing '
+             'the Article 84/85 EOS entitlement. Do not repeat days the '
+             'system already counts.',
+    )
+    x_eos_system_unpaid_days = fields.Float(
+        string='System Unpaid Days',
+        compute='_compute_eos_system_unpaid_days',
+        digits=(10, 2),
+        help='Unpaid days recorded in the system between the joining date '
+             'and the termination date: validated unpaid leaves, plus the '
+             'excess accepted as unpaid on annual leaves. Same rule as the '
+             'annual leave balance. Counted live up to the HR Approval step '
+             'and frozen once HR approves.',
+    )
+    # Plain stored fields, never computes: a snapshot that recomputes is not
+    # a snapshot. Set by write() on the approval-state transition.
+    x_eos_system_unpaid_locked = fields.Boolean(
+        string='System Unpaid Days Frozen', copy=False, readonly=True,
+    )
+    x_eos_system_unpaid_snapshot = fields.Float(
+        string='System Unpaid Days (Frozen)', digits=(10, 2),
+        copy=False, readonly=True,
+    )
+    x_eos_unpaid_days_counted = fields.Float(
+        string='Unpaid Days Counted',
+        compute='_compute_eos_unpaid_days_counted',
+        digits=(10, 2),
+        help='Days of this leave that do not count as service.',
     )
     x_eos_termination_reason = fields.Selection(
         selection=[
@@ -208,9 +272,65 @@ class HrLeave(models.Model):
             leave.x_eos_termination_amount = term
             leave.x_eos_resignation_amount = resig
 
+    def _eos_system_unpaid_leaves(self, leave):
+        """Validated leaves of the EOS employee that reduce service, from
+        joining up to the termination date (sudo recordset)."""
+        if not leave.x_is_eos_leave or not leave.employee_id:
+            return self.env['hr.leave']
+        emp = leave.employee_id.sudo()
+        starts = emp.version_ids.filtered('contract_date_start').mapped(
+            'contract_date_start')
+        if not starts:
+            return self.env['hr.leave']
+        as_of = leave.request_date_from or fields.Date.context_today(self)
+        leaves = self.env['ksw.annual.leave'].sudo()._get_unpaid_leaves(
+            emp.id, since_date=min(starts))
+        return leaves.filtered(
+            lambda l: l.request_date_from and l.request_date_from < as_of)
+
+    @api.depends('x_is_eos_leave', 'employee_id', 'request_date_from',
+                 'x_eos_system_unpaid_locked', 'x_eos_system_unpaid_snapshot')
+    def _compute_eos_system_unpaid_days(self):
+        Annual = self.env['ksw.annual.leave'].sudo()
+        for leave in self:
+            if leave.x_eos_system_unpaid_locked:
+                leave.x_eos_system_unpaid_days = (
+                    leave.x_eos_system_unpaid_snapshot)
+                continue
+            leave.x_eos_system_unpaid_days = sum(
+                Annual._unpaid_days_of(l)
+                for l in self._eos_system_unpaid_leaves(leave))
+
+    @api.depends('holiday_status_id', 'number_of_days',
+                 'x_excess_days_accepted', 'x_unpaid_portion_days')
+    def _compute_eos_unpaid_days_counted(self):
+        Annual = self.env['ksw.annual.leave'].sudo()
+        for leave in self:
+            leave.x_eos_unpaid_days_counted = Annual._unpaid_days_of(
+                leave.sudo())
+
+    def action_view_eos_unpaid_leaves(self):
+        self.ensure_one()
+        leaves = self._eos_system_unpaid_leaves(self)
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Unpaid Days — %s', self.employee_id.name),
+            'res_model': 'hr.leave',
+            'view_mode': 'list,form',
+            'views': [
+                (self.env.ref('KSW_eos_leave.hr_leave_view_list_eos_unpaid').id,
+                 'list'),
+                (False, 'form'),
+            ],
+            'domain': [('id', 'in', leaves.ids)],
+            'context': {'create': False},
+            'target': 'current',
+        }
+
     @api.depends(
         'x_is_eos_leave',
         'x_eos_unpaid_days',
+        'x_eos_system_unpaid_days',
         'request_date_from',
         'employee_id',
         'employee_id.version_ids.contract_date_start',
@@ -238,7 +358,9 @@ class HrLeave(models.Model):
 
             joining = min(versions.mapped('contract_date_start'))
             total_days = max((as_of - joining).days, 0)
-            adjusted_days = max(total_days - (leave.x_eos_unpaid_days or 0.0), 0.0)
+            unpaid_days = (
+                leave.x_eos_system_unpaid_days + (leave.x_eos_unpaid_days or 0.0))
+            adjusted_days = max(total_days - unpaid_days, 0.0)
             years, term, resig = self._eos_calc(adjusted_days, wage)
 
             leave.x_eos_adjusted_service_years = years
@@ -336,11 +458,39 @@ class HrLeave(models.Model):
                 and self._will_all_be_eos(vals)):
             vals = dict(vals, request_date_to=vals['request_date_from'])
 
+        # System Unpaid Days: read the live figure *before* the request
+        # leaves HR's hands, freeze it after.
+        to_freeze = {}
+        if ('x_annual_approval_state' in vals
+                and vals['x_annual_approval_state']
+                not in _EOS_UNPAID_LIVE_STATES):
+            to_freeze = {
+                leave: leave.x_eos_system_unpaid_days
+                for leave in self.filtered(
+                    lambda l: l.x_is_eos_leave
+                    and not l.x_eos_system_unpaid_locked)
+            }
+
         result = super().write(vals)
 
         if {'holiday_status_id', 'request_date_from',
                 'request_date_to'} & vals.keys():
             self._sync_eos_dates()
+
+        for leave, days in to_freeze.items():
+            leave.sudo().write({
+                'x_eos_system_unpaid_locked': True,
+                'x_eos_system_unpaid_snapshot': days,
+            })
+        if ('x_annual_approval_state' in vals
+                and vals['x_annual_approval_state']
+                in _EOS_UNPAID_LIVE_STATES):
+            thawed = self.filtered('x_eos_system_unpaid_locked')
+            if thawed:
+                thawed.sudo().write({
+                    'x_eos_system_unpaid_locked': False,
+                    'x_eos_system_unpaid_snapshot': 0.0,
+                })
 
         return result
 
@@ -416,6 +566,9 @@ class HrLeave(models.Model):
                 'departure_reason_id': departure_reason.id if departure_reason else False,
                 'departure_date': termination_date,
             })
+            # Record that THIS request is what archived them — the only
+            # thing that makes the reversal below safe.
+            leave.sudo().write({'x_eos_employee_archived': True})
             leave.sudo().message_post(
                 body=Markup(
                     '<strong>🏢 Employee Archived</strong><br/>'
@@ -432,21 +585,44 @@ class HrLeave(models.Model):
             )
         return result
 
-    # ------------------------------------------------------------------
-    # DM step: suppress attendance-sheet wizard for EOS leaves
-    # ------------------------------------------------------------------
+    def _sync_gm_final_state(self):
+        """Put the employee back on staff when GM final approval is undone.
 
-    def action_dm_approve(self):
-        result = super().action_dm_approve()
-        # EOS leaves don't need attendance-sheet marking — the employee is
-        # leaving, not going on vacation.
-        if (
-            len(self) == 1
-            and self.x_is_eos_leave
-            and isinstance(result, dict)
-            and result.get('res_model') == 'ksw.leave.attendance.wizard'
-        ):
-            return True
+        The archive is the EOS equivalent of 'On Vacation': it starts at GM
+        final approval, so it has to end wherever that approval does —
+        refuse, cancel, reset to draft, back to approval, or the GM returning
+        the request to an earlier step. Riding on the annual chain's rule
+        rather than repeating the list means a seventh route out only has to
+        be taught about ``_sync_gm_final_state``, once, for both.
+
+        Guarded on ``x_eos_employee_archived`` rather than on ``not
+        employee.active``: an employee archived by HR for an unrelated reason
+        must not be resurrected by someone rejecting a stale EOS draft.
+        """
+        result = super()._sync_gm_final_state()
+        for leave in self.filtered('x_eos_employee_archived'):
+            if leave._is_past_gm_final():
+                continue
+            employee = leave.employee_id.sudo()
+            if employee and not employee.active:
+                employee.with_context(no_wizard=True).action_unarchive()
+            if employee:
+                # Both were written by action_gm_final_approve on this same
+                # request; the employee has not left after all.
+                employee.write({
+                    'departure_reason_id': False,
+                    'departure_date': False,
+                })
+            leave.sudo().write({'x_eos_employee_archived': False})
+            leave.sudo().message_post(
+                body=Markup(
+                    '<strong>&#8617; Employee Restored</strong><br/>'
+                    '<b>Employee:</b> %(emp)s<br/>'
+                    '<b>Reason:</b> The End-of-Service request is no longer '
+                    'approved, so the termination has been undone.'
+                ) % {'emp': leave.employee_id.name},
+                subtype_xmlid='mail.mt_note',
+            )
         return result
 
     # ------------------------------------------------------------------
@@ -618,6 +794,13 @@ class HrLeave(models.Model):
 
             payslip.compute_sheet()
 
+            # Definitive EOS run: confirm on generation so the employee's
+            # outstanding loans and deductions are consumed by the final
+            # settlement. Previews stay draft — see the twin comment in
+            # KSW_payroll._create_vacation_payslip.
+            if not preview:
+                payslip._ksw_auto_confirm_leave_payslip()
+
             _logger.info(
                 'EOS payslip #%s created for employee %s '
                 '(leave #%s, month %s/%s).',
@@ -666,6 +849,25 @@ class HrLeave(models.Model):
         return vals_list
 
     # ------------------------------------------------------------------
+    # Finalised requests (KSW_annual_leave._check_final_reversal_rights)
+    # ------------------------------------------------------------------
+
+    def _has_confirmed_payslip(self):
+        """True when the EOS settlement payslip is confirmed."""
+        if super()._has_confirmed_payslip():
+            return True
+        slip = self.sudo().x_eos_payslip_id
+        return bool(slip and slip.state == 'done')
+
+    def _is_finalised(self):
+        """An EOS request whose payslip is confirmed is finalised.
+
+        Same rule as the vacation payslip in KSW_payroll — once the
+        settlement is paid, reversing the leave would cancel a paid slip.
+        """
+        return super()._is_finalised() or self._has_confirmed_payslip()
+
+    # ------------------------------------------------------------------
     # Cancel EOS payslip on refuse / reset-to-draft / back-to-approval
     # ------------------------------------------------------------------
 
@@ -681,6 +883,33 @@ class HrLeave(models.Model):
             if leave.x_eos_payslip_id and leave.x_eos_payslip_id.state != 'cancel':
                 leave.x_eos_payslip_id.write({'state': 'cancel'})
             if leave.x_eos_payslip_id:
+                leave.write({'x_eos_payslip_id': False})
+
+    def _release_payslips_for_reversal(self, what):
+        """Same rule as the vacation settlement, for the EOS payslip.
+
+        ``super()`` (KSW_payroll) does the work — the EOS slip hangs off the
+        same ``x_leave_id`` one2many, so it is released there — but it does
+        not clear ``x_eos_payslip_id``, and the manual-confirmation refusal
+        reads better naming the EOS slip. ``_cancel_eos_payslip`` is
+        deliberately NOT called: it cancels the slip in any state, and a
+        draft provisional EOS calculation must survive a mid-chain return.
+        """
+        for leave in self.filtered('x_is_eos_leave').sudo():
+            slip = leave.x_eos_payslip_id
+            if (slip and slip.state == 'done'
+                    and not slip.x_vacation_auto_confirmed):
+                raise UserError(_(
+                    'This end-of-service request has a payslip a payroll '
+                    'officer confirmed by hand (%(slip)s), so it is treated '
+                    'as paid. Handle the payslip first — the request cannot '
+                    'be %(what)s until then.',
+                    slip=slip.number or slip.name or str(slip.id),
+                    what=what,
+                ))
+        super()._release_payslips_for_reversal(what)
+        for leave in self.filtered('x_is_eos_leave').sudo():
+            if leave.x_eos_payslip_id.state == 'cancel':
                 leave.write({'x_eos_payslip_id': False})
 
     def action_refuse(self):

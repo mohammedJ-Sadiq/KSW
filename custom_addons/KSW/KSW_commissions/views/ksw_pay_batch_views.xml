@@ -1,0 +1,569 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ================================================================ -->
+    <!-- Pay Batch — the one screen a supervisor works in                  -->
+    <!-- ================================================================ -->
+    <record id="view_ksw_pay_batch_form" model="ir.ui.view">
+        <field name="name">ksw.pay.batch.form</field>
+        <field name="model">ksw.pay.batch</field>
+        <field name="arch" type="xml">
+            <form string="Pay Entries">
+                <field name="state" invisible="1"/>
+                <field name="is_locked" invisible="1"/>
+                <field name="scope" invisible="1"/>
+                <field name="calculation" invisible="1"/>
+                <field name="has_options" invisible="1"/>
+                <field name="needs_date" invisible="1"/>
+                <field name="x_dated_by_calendar" invisible="1"/>
+                <field name="needs_location" invisible="1"/>
+                <field name="importer" invisible="1"/>
+                <field name="entries_import_only" invisible="1"/>
+                <field name="x_entries_readonly" invisible="1"/>
+                <field name="x_vacation_hold_warning" invisible="1"/>
+                <field name="x_vacation_settled_note" invisible="1"/>
+                <field name="x_can_reopen" invisible="1"/>
+                <field name="submission_state" invisible="1"/>
+                <field name="entry_count" invisible="1"/>
+
+                <header>
+                    <button name="action_submit" string="Submit"
+                            type="object" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <!-- Nothing to pull in for a component whose lines
+                         only ever come from its import. -->
+                    <button name="action_add_recurring" string="Add Recurring"
+                            type="object" class="btn-secondary"
+                            invisible="state != 'draft' or entries_import_only"
+                            title="Pull in this component's recurring entries for the month"/>
+                    <button name="action_import" string="Import"
+                            type="object" class="btn-secondary"
+                            invisible="state != 'draft' or not importer"/>
+                    <!-- Some employees of this component, for some days,
+                         to the GM now (e.g. before a vacation), without
+                         locking this batch. One dialog: pick, send. -->
+                    <button name="action_send_early" string="Send Early…"
+                            type="object" class="btn-secondary"
+                            icon="fa-paper-plane"
+                            groups="KSW_commissions.group_commission_supervisor"
+                            invisible="state != 'draft' or not id"
+                            title="Send some employees of this component to the General Manager now, without locking this batch"/>
+                    <!-- Available in every state, not just Draft:
+                         the reason to export an approved batch (file it,
+                         check it against BAS) outlives the entry window. -->
+                    <button name="action_export_xlsx" string="Export to Excel"
+                            type="object" class="btn-secondary"
+                            icon="fa-file-excel-o"
+                            invisible="entry_count == 0"
+                            title="Download these entries as a spreadsheet"/>
+                    <!-- Correcting your own work before anyone has looked at
+                         it should not need a request, so this stays open to
+                         the supervisor right up until his department is
+                         handed over. After that it is the GM's to return. -->
+                    <button name="action_reset_to_draft" string="Reopen"
+                            type="object" class="btn-secondary"
+                            invisible="not x_can_reopen"/>
+                    <statusbar statusfield="state"
+                               statusbar_visible="draft,submitted,approved"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not return_reason or state != 'draft'">
+                        <strong>Returned by the General Manager:</strong>
+                        <field name="return_reason" readonly="1" nolabel="1"/>
+                    </div>
+
+                    <div class="alert alert-info" role="alert"
+                         invisible="not x_vacation_settled_note">
+                        <strong>Already paid on a vacation payslip: not paid
+                        again this month.</strong>
+                        <field name="x_vacation_settled_note" readonly="1"
+                               nolabel="1"/>
+                    </div>
+                    <div class="alert alert-danger" role="alert"
+                         invisible="not x_vacation_hold_warning">
+                        <strong>Already paid on a vacation request.</strong>
+                        <field name="x_vacation_hold_warning" readonly="1"
+                               nolabel="1"/>
+                    </div>
+
+                    <field name="x_overlap_count" invisible="1"/>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not x_overlap_count">
+                        <strong>Possible double payment.</strong>
+                        <field name="x_overlap_count" readonly="1"
+                               class="oe_inline"/>
+                        row(s) pay an employee for something he also has in
+                        a sub-batch, or in another one: the same day, the
+                        same days, or the same monthly allowance. See
+                        <b>Also In</b> on the rows, and remove whichever
+                        should not be paid.
+                    </div>
+
+                    <field name="handed_over_date" invisible="1"/>
+                    <div class="alert alert-info" role="alert"
+                         invisible="not handed_over_date or state != 'submitted' or submission_state == 'submitted'">
+                        <strong>Sent to the General Manager on its own.</strong>
+                        The other components stay open. Reopen this one to
+                        take it back while he has not acted on it.
+                    </div>
+                    <div class="alert alert-info" role="alert"
+                         invisible="submission_state != 'submitted' or state == 'approved'">
+                        <strong>Handed over to the General Manager.</strong>
+                        This batch is frozen because
+                        <field name="submission_id" readonly="1" nolabel="1"
+                               class="oe_inline"/>
+                        has been submitted. Open it to take the submission
+                        back, or ask the GM to return it.
+                    </div>
+
+                    <group>
+                        <group string="What and when">
+                            <field name="component_id" readonly="is_locked"
+                                   options="{'no_create': True}"/>
+                            <field name="period" options="{'min_precision': 'months'}" readonly="is_locked"/>
+                        </group>
+                        <group string="For whom">
+                            <field name="allowed_department_ids" invisible="1"/>
+                            <field name="department_locked" invisible="1"/>
+                            <!-- Narrowed to the departments this user runs;
+                                 when there is only one it is chosen for him
+                                 and locked, because one option is not a
+                                 choice. -->
+                            <field name="department_id"
+                                   readonly="is_locked or department_locked"
+                                   invisible="scope != 'department'"
+                                   required="scope == 'department'"
+                                   options="{'no_create': True}"/>
+                            <field name="site_id"
+                                   readonly="is_locked"
+                                   invisible="scope != 'site'"
+                                   required="scope == 'site'"
+                                   options="{'no_create': True}"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Entries" name="entries">
+                            <!-- readonly hides "Add a line" and the row
+                                 delete as well as freezing the cells, which
+                                 is the whole behaviour wanted for an
+                                 import-only component. The server-side twin
+                                 is ksw.pay.entry._check_import_only. -->
+                            <field name="entry_ids"
+                                   readonly="is_locked or x_entries_readonly"
+                                   context="{'default_batch_id': id}">
+                                <list editable="bottom"
+                                      decoration-warning="is_overridden or x_overlap_note"
+                                      decoration-danger="x_vacation_hold"
+                                      decoration-muted="state == 'approved'">
+                                    <!-- Carries the picker's domain: the
+                                         batch's own scope plus whoever
+                                         reports to this supervisor. -->
+                                    <field name="allowed_employee_ids"
+                                           column_invisible="1"/>
+                                    <field name="employee_id"
+                                           readonly="state != 'draft'"
+                                           options="{'no_create': True}"/>
+                                    <!-- Why this row is red. Read-only and
+                                         always shown when set: the row may
+                                         predate the guard, and the money it
+                                         carries will simply not be paid. -->
+                                    <field name="x_vacation_hold"
+                                           string="On Vacation" readonly="1"
+                                           optional="show"/>
+                                    <!-- Paid with a vacation settlement:
+                                         kept as the record, never paid by
+                                         the run, and locked server-side. -->
+                                    <field name="x_vacation_settlement"
+                                           readonly="1" optional="show"
+                                           decoration-info="x_vacation_settlement"/>
+                                    <!-- Off the parent, not off the line's
+                                         own component_id: that one is a
+                                         stored related, and a line the user
+                                         has not saved yet has no batch to
+                                         read it from — the picker would come
+                                         up empty exactly when it is needed. -->
+                                    <field name="option_id"
+                                           readonly="state != 'draft'"
+                                           domain="[('component_id', '=', parent.component_id)]"
+                                           column_invisible="not parent.has_options"
+                                           required="parent.has_options"
+                                           options="{'no_create': True}"/>
+                                    <!-- A holiday bonus shows its day,
+                                         filled from Public Holidays and
+                                         never typed. -->
+                                    <field name="date"
+                                           readonly="state != 'draft' or parent.x_dated_by_calendar"
+                                           column_invisible="not parent.needs_date and not parent.x_dated_by_calendar"/>
+                                    <!-- The days an imported figure covers:
+                                         a month paid in pieces (sub-batch,
+                                         then the rest) shows each piece. -->
+                                    <field name="x_window_from" readonly="1"
+                                           column_invisible="not parent.importer"
+                                           optional="show"/>
+                                    <field name="x_window_to" readonly="1"
+                                           column_invisible="not parent.importer"
+                                           optional="show"/>
+                                    <field name="quantity_ref"
+                                           readonly="state != 'draft'"
+                                           column_invisible="not parent.qty_ref_label"
+                                           optional="show"/>
+                                    <field name="quantity"
+                                           readonly="state != 'draft'"
+                                           column_invisible="parent.calculation == 'fixed'"
+                                           sum="Total"/>
+                                    <field name="threshold_qty"
+                                           readonly="state != 'draft'"
+                                           column_invisible="parent.calculation != 'tiered'"
+                                           optional="show"/>
+                                    <field name="location_id"
+                                           readonly="state != 'draft'"
+                                           column_invisible="not parent.needs_location"
+                                           options="{'no_create': True}"/>
+                                    <field name="reason"
+                                           readonly="state != 'draft'"/>
+                                    <field name="details"
+                                           readonly="state != 'draft'" optional="hide"/>
+                                    <field name="rate" readonly="1"
+                                           column_invisible="parent.calculation == 'fixed'"
+                                           optional="show"/>
+                                    <field name="amount_computed" readonly="1"
+                                           column_invisible="parent.calculation == 'fixed'"
+                                           optional="hide"/>
+                                    <field name="amount_override"
+                                           readonly="state != 'draft'"
+                                           column_invisible="parent.calculation == 'fixed'"
+                                           optional="hide"/>
+                                    <field name="is_overridden"
+                                           column_invisible="1"/>
+                                    <field name="amount"
+                                           readonly="parent.calculation != 'fixed' or state != 'draft'"
+                                           sum="Total Amount"/>
+                                    <button name="action_explain" type="object"
+                                            icon="fa-calculator"
+                                            title="How was this worked out?"
+                                            column_invisible="parent.calculation == 'fixed'"/>
+                                    <button name="action_duplicate_line"
+                                            type="object" icon="fa-copy"
+                                            title="Duplicate this line"
+                                            invisible="parent.state != 'draft' or parent.x_entries_readonly"/>
+                                    <!-- The row's own status: with
+                                         sub-batches and partial returns a
+                                         row can be with the GM, or approved,
+                                         while this batch is still open. -->
+                                    <field name="state" widget="badge"
+                                           optional="show"
+                                           decoration-info="state == 'submitted'"
+                                           decoration-success="state == 'approved'"/>
+                                    <field name="x_sub_batch_id"
+                                           optional="show"
+                                           options="{'no_open': True}"/>
+                                    <field name="x_sub_batch_left_out"
+                                           widget="boolean_toggle" readonly="1"
+                                           optional="hide"/>
+                                    <button name="action_put_back_in_sub_batch"
+                                            type="object" icon="fa-sign-in"
+                                            string="Put Back"
+                                            title="Put this pay type back into the employee's sub-batch"
+                                            invisible="not x_sub_batch_left_out or state != 'draft'"/>
+                                    <field name="x_overlap_note"
+                                           readonly="1" optional="show"
+                                           decoration-warning="x_overlap_note"/>
+                                    <field name="x_return_reason"
+                                           optional="hide"/>
+                                    <field name="currency_id"
+                                           column_invisible="1"/>
+                                </list>
+                            </field>
+                            <div class="alert alert-info mt-2" role="status"
+                                 invisible="not x_entries_readonly">
+                                These lines are imported, not typed. Press
+                                <b>Import</b> to fill or refresh them, then
+                                review. The <b>calculator</b> icon shows how
+                                each amount was worked out. If a figure is
+                                wrong the cause is in the source data, not in
+                                this batch — contact technical support rather
+                                than correcting it here.
+                            </div>
+                            <div class="text-muted mt-2"
+                                 invisible="calculation == 'fixed' or x_entries_readonly">
+                                Each new line starts as a copy of the one
+                                before it — change what differs. The
+                                <b>calculator</b> icon shows how an amount was
+                                worked out; <b>Override Amount</b> pays a
+                                different figure and survives a later edit to
+                                the quantity.
+                            </div>
+                        </page>
+
+                        <page string="By Employee" name="by_employee">
+                            <field name="entry_ids" readonly="1" nolabel="1">
+                                <list create="false" delete="false"
+                                      default_group_by="employee_id"
+                                      decoration-danger="x_vacation_hold">
+                                    <field name="employee_id"/>
+                                    <field name="x_vacation_hold"
+                                           string="On Vacation"
+                                           optional="show"/>
+                                    <field name="x_vacation_settlement"
+                                           optional="show"/>
+                                    <field name="option_id" optional="show"
+                                           column_invisible="not parent.has_options"/>
+                                    <field name="date" optional="show"/>
+                                    <field name="quantity" sum="Total"/>
+                                    <field name="reason" optional="show"/>
+                                    <field name="amount" sum="Total Amount"/>
+                                    <field name="currency_id"
+                                           column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Not Imported" name="not_imported"
+                              invisible="not skip_line_ids">
+                            <div name="skip_page_title" class="mb-2">
+                                <span class="fw-bold">
+                                    What the last import left out:
+                                </span>
+                                <field name="skipped_count" readonly="1"
+                                       class="oe_inline"/>
+                                <span> not imported, </span>
+                                <field name="review_count" readonly="1"
+                                       class="oe_inline"/>
+                                <span> imported but worth a look.</span>
+                            </div>
+                            <div class="alert alert-warning" role="alert">
+                                <b>Not imported</b> — no line was created at
+                                all. Fix what the reason says and press
+                                Import again to include them.
+                                <b>Imported, needs review</b> — the line IS
+                                there, but something about it is unusual and
+                                the figure should be looked at before this
+                                batch is handed over.
+                                <div class="text-muted">
+                                    Rebuilt from scratch on every import, so
+                                    it always describes the last run.
+                                </div>
+                            </div>
+                            <field name="skip_line_ids" readonly="1"
+                                   nolabel="1">
+                                <list string="Not Imported"
+                                      create="false" delete="false"
+                                      decoration-danger="outcome == 'skipped'"
+                                      decoration-warning="outcome == 'warning'"
+                                      default_order="outcome, employee_id">
+                                    <field name="employee_id"/>
+                                    <field name="line_type" widget="badge"/>
+                                    <field name="reason"/>
+                                    <field name="outcome" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <div>
+                                <button name="action_clear_skip_log"
+                                        type="object"
+                                        string="Clear Import Log"
+                                        icon="fa-trash"
+                                        class="btn-sm btn-secondary"
+                                        invisible="state != 'draft'"
+                                        confirm="Remove the import log from this batch?"/>
+                            </div>
+                        </page>
+
+                        <page string="Notes" name="notes">
+                            <field name="note" nolabel="1"
+                                   readonly="is_locked"
+                                   placeholder="Anything the approver should know…"/>
+                        </page>
+                    </notebook>
+
+                    <group class="oe_subtotal_footer oe_right">
+                        <field name="entry_count" string="Entries" readonly="1"/>
+                        <field name="employee_count" string="Employees" readonly="1"/>
+                        <field name="total_quantity" readonly="1"
+                               invisible="calculation == 'fixed'"/>
+                        <field name="total_amount" readonly="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ksw_pay_batch_list" model="ir.ui.view">
+        <field name="name">ksw.pay.batch.list</field>
+        <field name="model">ksw.pay.batch</field>
+        <field name="arch" type="xml">
+            <list string="Pay Entry Batches"
+                  decoration-muted="state == 'approved'"
+                  decoration-info="state == 'submitted'">
+                <field name="name"/>
+                <field name="component_id"/>
+                <field name="department_id" optional="show"/>
+                <field name="site_id" optional="hide"/>
+                <field name="period" options="{'min_precision': 'months'}"/>
+                <field name="entry_count" string="Records"/>
+                <field name="employee_count" string="Employees" optional="show"/>
+                <field name="total_amount" sum="Total"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'submitted'"
+                       decoration-success="state == 'approved'"/>
+                <field name="submission_state" widget="badge" optional="show"
+                       decoration-success="submission_state in ['submitted', 'approved']"
+                       decoration-warning="submission_state == 'returned'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ksw_pay_batch_search" model="ir.ui.view">
+        <field name="name">ksw.pay.batch.search</field>
+        <field name="model">ksw.pay.batch</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="component_id"/>
+                <field name="department_id"/>
+                <field name="period" options="{'min_precision': 'months'}"/>
+                <filter name="draft" string="Draft"
+                        domain="[('state','=','draft')]"/>
+                <filter name="submitted" string="Submitted"
+                        domain="[('state','=','submitted')]"/>
+                <group>
+                    <filter string="Period" name="grp_period" domain="[]"
+                            context="{'group_by': 'period'}"/>
+                    <filter string="Component" name="grp_component" domain="[]"
+                            context="{'group_by': 'component_id'}"/>
+                    <filter string="Department" name="grp_department" domain="[]"
+                            context="{'group_by': 'department_id'}"/>
+                    <filter string="Status" name="grp_state" domain="[]"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ksw_pay_batch" model="ir.actions.act_window">
+        <field name="name">Pay Entries</field>
+        <field name="res_model">ksw.pay.batch</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_ksw_pay_batch_search"/>
+        <field name="context">{'search_default_grp_period': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Record this month's extra pay
+            </p>
+            <p>
+                A batch covers one kind of pay for one month — Overtime for
+                Maintenance in August, say. Add a row per occurrence, then
+                submit it for the General Manager to approve with the rest of
+                the month.
+            </p>
+        </field>
+    </record>
+
+    <!-- ================================================================ -->
+    <!-- "How was this worked out?" — the justification behind an amount   -->
+    <!-- ================================================================ -->
+    <record id="view_ksw_pay_entry_explain_form" model="ir.ui.view">
+        <field name="name">ksw.pay.entry.explain.form</field>
+        <field name="model">ksw.pay.entry</field>
+        <field name="arch" type="xml">
+            <form string="How this amount was worked out" create="false"
+                  edit="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id" readonly="1"/>
+                            <field name="component_id" readonly="1"/>
+                            <field name="option_id" readonly="1"
+                                   invisible="not option_id"/>
+                            <field name="date" readonly="1"
+                                   invisible="not date"/>
+                        </group>
+                        <group>
+                            <field name="location_id" readonly="1"
+                                   invisible="not location_id"/>
+                            <field name="reason" readonly="1"
+                                   invisible="not reason"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="explanation" nolabel="1" readonly="1"/>
+                </sheet>
+                <footer>
+                    <button string="Close" class="btn-primary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ================================================================ -->
+    <!-- Pay Entry — standalone list, for reporting across batches         -->
+    <!-- ================================================================ -->
+    <record id="view_ksw_pay_entry_list" model="ir.ui.view">
+        <field name="name">ksw.pay.entry.list</field>
+        <field name="model">ksw.pay.entry</field>
+        <field name="arch" type="xml">
+            <list string="Pay Entries" create="false"
+                  decoration-danger="x_vacation_hold">
+                <field name="employee_id"/>
+                <field name="x_vacation_hold" string="On Vacation"
+                       optional="show"/>
+                <field name="x_vacation_settlement" optional="show"/>
+                <field name="component_id"/>
+                <field name="option_id" optional="show"/>
+                <field name="department_id" optional="show"/>
+                <field name="period" options="{'min_precision': 'months'}"/>
+                <field name="date" optional="hide"/>
+                <field name="quantity" sum="Total"/>
+                <field name="reason" optional="hide"/>
+                <field name="amount" sum="Total Amount"/>
+                <field name="state" widget="badge" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ksw_pay_entry_search" model="ir.ui.view">
+        <field name="name">ksw.pay.entry.search</field>
+        <field name="model">ksw.pay.entry</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="component_id"/>
+                <field name="option_id"/>
+                <field name="department_id"/>
+                <field name="period" options="{'min_precision': 'months'}"/>
+                <group>
+                    <filter string="Employee" name="grp_employee" domain="[]"
+                            context="{'group_by': 'employee_id'}"/>
+                    <filter string="Component" name="grp_component" domain="[]"
+                            context="{'group_by': 'component_id'}"/>
+                    <filter string="Type" name="grp_option" domain="[]"
+                            context="{'group_by': 'option_id'}"/>
+                    <filter string="Department" name="grp_department" domain="[]"
+                            context="{'group_by': 'department_id'}"/>
+                    <filter string="Period" name="grp_period" domain="[]"
+                            context="{'group_by': 'period'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ksw_pay_entry" model="ir.actions.act_window">
+        <field name="name">All Entries</field>
+        <field name="res_model">ksw.pay.entry</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_ksw_pay_entry_search"/>
+        <field name="context">{'search_default_grp_employee': 1}</field>
+    </record>
+
+</odoo>

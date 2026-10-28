@@ -74,6 +74,19 @@ class TestEosLeave(TransactionCase):
             'time_type': 'leave',
         })
 
+        # The accounting step follows the employee's department since Sep 2026,
+        # so holding the group is no longer enough to reach a request. Put the
+        # approver on the company-wide accounting team, which every department
+        # with no accountants of its own inherits. Last in setUpClass on
+        # purpose: it reuses whatever employee the fixture already made for
+        # that user, and only creates one when there is none.
+        _acc_emp = cls.env['hr.employee'].sudo().search(
+            [('user_id', '=', cls.user_acc.id)], limit=1)
+        if not _acc_emp:
+            _acc_emp = cls.env['hr.employee'].sudo().create({
+                'name': cls.user_acc.name, 'user_id': cls.user_acc.id})
+        cls.env.company.sudo().x_default_accountant_ids = [(4, _acc_emp.id)]
+
     # ------------------------------------------------------------------
     # Helpers
     # ------------------------------------------------------------------
@@ -673,7 +686,8 @@ class TestEosLeave(TransactionCase):
         wizard = self.env['ksw.gm.return.approver.wizard'].with_user(
             self.user_gm).sudo().create({
                 'leave_id': leave.id,
-                'target_state': 'pending_hr',
+                'target_step_id': self.env.ref(
+                    'KSW_annual_leave.return_step_pending_hr').id,
                 'reason': 'Wrong termination reason — please correct.',
             })
         wizard.action_confirm()
@@ -693,3 +707,167 @@ class TestEosLeave(TransactionCase):
 
         self.assertEqual(leave.x_annual_approval_state, 'approved')
         self.assertFalse(leave.with_user(self.user_hr).x_eos_inputs_editable)
+
+    # ==================================================================
+    # Employee restoration when GM final approval is undone
+    # ==================================================================
+
+    def test_archive_is_stamped_on_the_request(self):
+        """The request records that it is what archived the employee.
+
+        Nothing else makes the restoration below safe: 'the employee is
+        inactive' is also true of everyone HR archived for their own reasons.
+        """
+        leave = self._make_leave(offset=27)
+        leave.sudo().write({'x_eos_termination_reason': '84'})
+        self._advance_to(leave, 'pending_employee_signature')
+        self.assertTrue(leave.x_eos_employee_archived)
+
+    def test_refuse_restores_the_employee(self):
+        leave = self._make_leave(offset=28)
+        leave.sudo().write({'x_eos_termination_reason': '84'})
+        self._advance_to(leave, 'pending_employee_signature')
+        emp = leave.employee_id.with_context(active_test=False)
+        self.assertFalse(emp.active)
+
+        leave.sudo().action_refuse()
+
+        self.assertTrue(emp.active)
+        self.assertFalse(emp.departure_reason_id)
+        self.assertFalse(emp.departure_date)
+        self.assertFalse(leave.x_eos_employee_archived)
+
+    def test_draft_restores_the_employee(self):
+        leave = self._make_leave(offset=29)
+        leave.sudo().write({'x_eos_termination_reason': '85'})
+        self._advance_to(leave, 'pending_employee_signature')
+        leave.sudo().action_draft()
+        self.assertTrue(leave.employee_id.with_context(active_test=False).active)
+
+    def test_cancel_restores_the_employee(self):
+        leave = self._make_leave(offset=30)
+        leave.sudo().write({'x_eos_termination_reason': '84'})
+        self._advance_to(leave, 'pending_employee_signature')
+        leave.sudo()._action_user_cancel('Termination called off.')
+        self.assertTrue(leave.employee_id.with_context(active_test=False).active)
+
+    def test_gm_return_restores_the_employee(self):
+        """Sent back for revision: the employee is on staff again meanwhile."""
+        leave = self._make_leave(offset=31)
+        leave.sudo().write({'x_eos_termination_reason': '84'})
+        self._advance_to(leave, 'pending_employee_signature')
+        wizard = self.env['ksw.gm.return.approver.wizard'].with_user(
+            self.user_gm).sudo().create({
+                'leave_id': leave.id,
+                'target_step_id': self.env.ref(
+                    'KSW_annual_leave.return_step_pending_hr').id,
+                'reason': 'Wrong termination reason — please correct.',
+            })
+        wizard.action_confirm()
+
+        self.assertEqual(leave.x_annual_approval_state, 'pending_hr')
+        self.assertTrue(leave.employee_id.with_context(active_test=False).active)
+        self.assertFalse(leave.x_eos_employee_archived)
+
+    def test_reapproval_archives_again(self):
+        leave = self._make_leave(offset=32)
+        leave.sudo().write({'x_eos_termination_reason': '84'})
+        self._advance_to(leave, 'pending_employee_signature')
+        leave.sudo().action_draft()
+        self.assertTrue(leave.employee_id.with_context(active_test=False).active)
+
+        leave.sudo().write({'x_eos_termination_reason': '84'})
+        self._advance_to(leave, 'pending_employee_signature')
+        self.assertFalse(leave.employee_id.with_context(active_test=False).active)
+        self.assertTrue(leave.x_eos_employee_archived)
+
+    def test_unrelated_archive_is_not_undone(self):
+        """An employee archived by HR is not resurrected by a stale EOS draft.
+
+        The flag is what authorises the restore, so a request that never got
+        as far as GM final approval leaves them exactly as they were.
+        """
+        leave = self._make_leave(offset=33)
+        leave.sudo().write({'x_eos_termination_reason': '84'})
+        self._advance_to(leave, 'pending_acc')
+        emp = leave.employee_id
+        emp.sudo().with_context(no_wizard=True).action_archive()
+
+        leave.sudo().action_refuse()
+
+        self.assertFalse(leave.x_eos_employee_archived)
+        self.assertFalse(emp.with_context(active_test=False).active)
+
+    # ==================================================================
+    # System Unpaid Days: live until HR approves, then frozen
+    # ==================================================================
+
+    def _validated_unpaid(self, date_from, date_to):
+        unpaid_type = self.env['hr.leave.type'].create({
+            'name': 'Unpaid (EOS freeze test)',
+            'requires_allocation': False,
+            'leave_validation_type': 'manager',
+            'request_unit': 'day',
+            'is_unpaid_leave': True,
+        })
+        leave = self.env['hr.leave'].with_context(
+            tracking_disable=True, mail_create_nosubscribe=True,
+        ).create({
+            'employee_id': self.employee.id,
+            'holiday_status_id': unpaid_type.id,
+            'request_date_from': date_from,
+            'request_date_to': date_to,
+        })
+        leave.with_context(leave_skip_state_check=True).write(
+            {'state': 'validate'})
+        return leave
+
+    def test_system_unpaid_days_frozen_at_hr_approval(self):
+        self._validated_unpaid(date(2024, 3, 1), date(2024, 3, 10))
+        leave = self._make_leave(offset=40)
+        self._advance_to(leave, 'pending_hr')
+        self.assertFalse(leave.x_eos_system_unpaid_locked)
+        self.assertAlmostEqual(leave.x_eos_system_unpaid_days, 10.0, places=2)
+
+        leave.sudo().write({'x_eos_termination_reason': '84'})
+        self._advance_to(leave, 'pending_gm_initial')
+        self.assertTrue(leave.x_eos_system_unpaid_locked)
+        self.assertAlmostEqual(
+            leave.x_eos_system_unpaid_snapshot, 10.0, places=2)
+        payout = leave.x_eos_payout_amount
+
+        # A leave recorded after HR approved must not move the figure.
+        self._validated_unpaid(date(2025, 3, 1), date(2025, 3, 5))
+        leave.invalidate_recordset()
+        self.assertAlmostEqual(leave.x_eos_system_unpaid_days, 10.0, places=2)
+        self.assertAlmostEqual(leave.x_eos_payout_amount, payout, places=2)
+
+    def test_system_unpaid_days_recounted_when_returned_to_hr(self):
+        self._validated_unpaid(date(2024, 3, 1), date(2024, 3, 10))
+        leave = self._make_leave(offset=41)
+        leave.sudo().write({'x_eos_termination_reason': '84'})
+        self._advance_to(leave, 'pending_gm_initial')
+        self._validated_unpaid(date(2025, 3, 1), date(2025, 3, 5))
+
+        wiz = self.env['ksw.gm.return.approver.wizard'].sudo().create({
+                'leave_id': leave.id,
+                'target_step_id': self.env.ref(
+                    'KSW_annual_leave.return_step_pending_hr').id,
+                'reason': 'Re-check the unpaid days.',
+            })
+        wiz.action_confirm()
+        self.assertEqual(leave.x_annual_approval_state, 'pending_hr')
+        self.assertFalse(leave.x_eos_system_unpaid_locked)
+        self.assertAlmostEqual(leave.x_eos_system_unpaid_days, 15.0, places=2)
+
+    def test_frozen_legacy_request_keeps_zero(self):
+        """What the migration leaves on a request already past HR."""
+        self._validated_unpaid(date(2024, 3, 1), date(2024, 3, 10))
+        leave = self._make_leave(offset=42)
+        leave.sudo().write({'x_eos_termination_reason': '84'})
+        self._advance_to(leave, 'pending_gm_initial')
+        leave.sudo().write({'x_eos_system_unpaid_snapshot': 0.0})
+        before = leave.x_eos_payout_amount
+        self._advance_to(leave, 'pending_gm_final')
+        self.assertEqual(leave.x_eos_system_unpaid_days, 0.0)
+        self.assertAlmostEqual(leave.x_eos_payout_amount, before, places=2)

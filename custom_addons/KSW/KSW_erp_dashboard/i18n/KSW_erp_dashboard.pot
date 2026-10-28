@@ -1,0 +1,586 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-24 11:45+0000\n"
+"PO-Revision-Date: 2026-10-24 11:45+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "/ year"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-python
+#: code:addons/KSW_erp_dashboard/models/erp_dashboard.py:0
+msgid "1–30 days"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "30 days of supply or less"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-python
+#: code:addons/KSW_erp_dashboard/models/erp_dashboard.py:0
+msgid "31–60 days"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-python
+#: code:addons/KSW_erp_dashboard/models/erp_dashboard.py:0
+msgid "61–90 days"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.js:0
+#: model:ir.actions.client,name:KSW_erp_dashboard.action_ksw_finance_dashboard
+#: model:spreadsheet.dashboard,name:KSW_erp_dashboard.hub_dashboard_finance
+msgid "Accounting Overview"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#: model:ir.model,name:KSW_erp_dashboard.model_ksw_erp_dashboard
+msgid "Accounting and Inventory Overview"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#: model:ir.model.fields,help:KSW_erp_dashboard.field_spreadsheet_dashboard__x_client_action_tag
+msgid ""
+"An arbitrary string, interpreted by the client according to its own needs "
+"and wishes. There is no central tag repository across clients."
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-python
+#: code:addons/KSW_erp_dashboard/models/erp_dashboard.py:0
+msgid "Bills due within 7 days"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.xml:0
+msgid "Cash by account"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.js:0
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.xml:0
+msgid "Cash position"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#: model:ir.model.fields,field_description:KSW_erp_dashboard.field_spreadsheet_dashboard__x_client_action_tag
+msgid "Client action tag"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-python
+#: code:addons/KSW_erp_dashboard/models/erp_dashboard.py:0
+msgid "Customer invoices overdue"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "Days of supply left"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.xml:0
+msgid "Days payable outstanding"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.xml:0
+msgid "Days sales outstanding"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.js:0
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "Dead stock"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "Dead stock (largest value)"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#: model:ir.model.fields,field_description:KSW_erp_dashboard.field_ksw_erp_dashboard__display_name
+#: model:ir.model.fields,field_description:KSW_erp_dashboard.field_spreadsheet_dashboard__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-python
+#: code:addons/KSW_erp_dashboard/models/erp_dashboard.py:0
+msgid "Draft entries to post"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.js:0
+msgid "Expenses"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.xml:0
+msgid "Expenses by cost centre, this period"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#: model:ir.model.fields,field_description:KSW_erp_dashboard.field_ksw_erp_dashboard__id
+#: model:ir.model.fields,field_description:KSW_erp_dashboard.field_spreadsheet_dashboard__id
+msgid "ID"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.js:0
+#: model:ir.actions.client,name:KSW_erp_dashboard.action_ksw_inventory_dashboard
+#: model:spreadsheet.dashboard,name:KSW_erp_dashboard.hub_dashboard_inventory
+msgid "Inventory Overview"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.js:0
+msgid "Issued"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "Issued to vehicles and cost centres, this period"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.js:0
+msgid "Journals"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/common/dashboard_common.js:0
+msgid "Last month"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.xml:0
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "Loading…"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.xml:0
+msgid "Most overdue customers"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "No dead stock."
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "No issues this period."
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "No open operations."
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "No slow movers."
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.xml:0
+msgid "No tagged expenses."
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-python
+#: code:addons/KSW_erp_dashboard/models/erp_dashboard.py:0
+msgid "No warehouse"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-python
+#: code:addons/KSW_erp_dashboard/models/erp_dashboard.py:0
+msgid "Not due"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.xml:0
+msgid "Nothing overdue."
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "Nothing runs out within 30 days."
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.xml:0
+msgid "Open payables ÷ last 90 days' costs"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.xml:0
+msgid "Open receivables ÷ last 90 days' sales"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.js:0
+msgid "Operations"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "Operations waiting"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.js:0
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "Out of stock"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-python
+#: code:addons/KSW_erp_dashboard/models/erp_dashboard.py:0
+msgid "Over 90 days"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.js:0
+msgid "Overdue payables"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.js:0
+msgid "Overdue receivables"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#: model:ir.model.fields,field_description:KSW_erp_dashboard.field_spreadsheet_dashboard__x_client_action_id
+msgid "Overview Page"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.js:0
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.xml:0
+msgid "Payables"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.js:0
+msgid "Payables aging"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-python
+#: code:addons/KSW_erp_dashboard/models/erp_dashboard.py:0
+msgid "Payments not fully matched"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.xml:0
+msgid "Previous"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.js:0
+msgid "Profit"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.xml:0
+msgid "Profit and loss"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.xml:0
+msgid "Profit, this period"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.js:0
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.xml:0
+msgid "Receivables"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.js:0
+msgid "Receivables aging"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.js:0
+msgid "Received"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.js:0
+msgid "Received and issued by day (value)"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.js:0
+msgid "Received and issued by month (value)"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.js:0
+msgid "Received and issued by week (value)"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.js:0
+msgid "Revenue"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.js:0
+msgid "Revenue and expenses, by day"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.js:0
+msgid "Revenue and expenses, by month"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.js:0
+msgid "Revenue and expenses, by week"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.js:0
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "Running low"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.js:0
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "Slow moving"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#: model:ir.model,name:KSW_erp_dashboard.model_spreadsheet_dashboard
+msgid "Spreadsheet Dashboard"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.js:0
+msgid "Stock on hand"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "Stock turnover"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "Stock value"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "Stock value by category"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "Stock value by warehouse"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/common/dashboard_common.js:0
+msgid "This month"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.xml:0
+msgid "This period"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/common/dashboard_common.js:0
+msgid "This quarter"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/common/dashboard_common.js:0
+msgid "This year"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.xml:0
+msgid "Vendors overdue to pay"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.xml:0
+msgid "Work waiting"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.xml:0
+msgid "Year to date"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.xml:0
+msgid "bank and cash accounts"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-python
+#: code:addons/KSW_erp_dashboard/models/erp_dashboard.py:0
+msgid "company_id"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.xml:0
+msgid "days"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "days of inventory on hand"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "items in stock"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "items, last issue 90–180 days ago"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "items, no issue for 180+ days"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "late"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "negative"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.xml:0
+msgid "overdue"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "ready"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "used in the last 90 days, none left"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/inventory/inventory_dashboard.xml:0
+msgid "waiting"
+msgstr ""
+
+#. module: KSW_erp_dashboard
+#. odoo-javascript
+#: code:addons/KSW_erp_dashboard/static/src/finance/finance_dashboard.xml:0
+msgid "· Year"
+msgstr ""

@@ -5,10 +5,17 @@ amounts. Each month the accountant opens (or auto-creates) one sheet
 and adds one row per salesperson with the achieved sales /
 collection amounts pulled from their external accountant module.
 
-On confirm, the per-line amounts are pushed to the matching
-``ksw.commission.sheet`` (mirror of the driver-commission +
-location-allowance flow).
+**Not part of the commission request.** Until 19.0.2.0.0 confirming this
+sheet pushed its amounts onto the employee's ``ksw.commission.sheet``, so
+sales commission was paid on the general commission bank file. It is now
+managed and paid separately: nothing here reaches the commission sheet, and
+this is not an entry type on the Monthly Commission Run.
 """
+from datetime import timedelta
+
+from dateutil.relativedelta import relativedelta
+from markupsafe import Markup, escape
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
@@ -16,6 +23,24 @@ from .ksw_salesperson_profile import ROLE_SELECTION
 
 
 class KswSalesCommissionSheet(models.Model):
+    """Sales / collection commission — deliberately NOT a commission entry type.
+
+    This used to push its amounts onto the employee's monthly
+    ``ksw.commission.sheet``, so it was paid on the general commission bank
+    file. As of 19.0.2.0.0 sales and collection are **not part of the
+    commission request**: the sheet stands alone, it contributes nothing, and
+    it is not a card on the Monthly Commission Run.
+
+    Concretely that means this model does *not* inherit
+    ``ksw.commission.source.mixin`` — inheriting it IS the registration — and
+    keeps its own sequence / state / confirm-reset implementation below.
+
+    Historical amounts are untouched: the three deprecated
+    ``*_commission_amount`` shims on ``ksw.commission.sheet`` are still
+    backfilled by migration 19.0.2.0.0, so sheets that already included a
+    sales commission keep the total they were paid on. Only new
+    contributions stop.
+    """
     _name = 'ksw.sales.commission.sheet'
     _description = 'KSW Sales / Collection Commission Sheet'
     _inherit = ['mail.thread', 'mail.activity.mixin']
@@ -32,12 +57,20 @@ class KswSalesCommissionSheet(models.Model):
         default='draft', required=True, copy=False, tracking=True,
     )
     is_locked = fields.Boolean(readonly=True, copy=False)
+    x_bas_detail_ids = fields.One2many(
+        'ksw.sales.commission.bas.line', 'sheet_id', string='BAS Detail')
+    x_bas_detail_count = fields.Integer(compute='_compute_bas_detail_count')
+    x_unmapped_rep_count = fields.Integer(
+        'BAS Reps to Link', compute='_compute_unmapped_rep_count',
+        help='BAS rep codes with customers but no employee linked: their '
+             'sales and collections are credited to nobody.')
+    currency_id = fields.Many2one(
+        'res.currency', required=True,
+        default=lambda s: s.env.company.currency_id,
+    )
+
     line_ids = fields.One2many(
         'ksw.sales.commission.line', 'sheet_id', copy=True,
-    )
-    currency_id = fields.Many2one(
-        'res.currency', default=lambda s: s.env.company.currency_id,
-        required=True,
     )
     total_commission = fields.Monetary(
         compute='_compute_total', store=True,
@@ -72,42 +105,45 @@ class KswSalesCommissionSheet(models.Model):
             rec.total_commission = sum(
                 rec.line_ids.mapped('total_commission'))
 
+    # ------------------------------------------------------------------
+    # CRUD + state (standalone — this model is not an entry type)
+    # ------------------------------------------------------------------
     @api.model_create_multi
     def create(self, vals_list):
         Seq = self.env['ir.sequence']
         for v in vals_list:
             if not v.get('name') or v['name'] == 'New':
                 v['name'] = (
-                    Seq.next_by_code('ksw.sales.commission.sheet')
-                    or 'New'
-                )
+                    Seq.next_by_code('ksw.sales.commission.sheet') or 'New')
             if v.get('period'):
-                d = fields.Date.to_date(v['period'])
-                v['period'] = d.replace(day=1)
+                v['period'] = fields.Date.to_date(
+                    v['period']).replace(day=1)
         return super().create(vals_list)
 
-    # ------------------------------------------------------------------
-    # State transitions
-    # ------------------------------------------------------------------
+    def _check_sales_sheet_group(self):
+        if self.env.su or self.env.user.has_group(
+                'KSW_commissions.group_entry_sales'):
+            return
+        raise UserError(_(
+            "You are not allowed to confirm or reset a sales/collection "
+            "commission sheet."))
+
     def action_confirm(self):
+        self._check_sales_sheet_group()
         for rec in self:
             if rec.state != 'draft':
-                raise UserError(_(
-                    "Only draft sheets can be confirmed."))
+                raise UserError(_("Only draft sheets can be confirmed."))
             rec.write({'state': 'confirmed', 'is_locked': True})
-            rec._sync_to_commission_sheets()
             rec.message_post(
-                body=_(
-                    'Sales/collection commission sheet confirmed. '
-                    'Total: %(t).2f', t=rec.total_commission,
-                ),
+                body=_('Sales/collection commission sheet confirmed. '
+                       'Total: %(t).2f', t=rec.total_commission),
                 subtype_xmlid='mail.mt_note',
             )
 
     def action_reset_to_draft(self):
+        self._check_sales_sheet_group()
         for rec in self:
             rec.write({'state': 'draft', 'is_locked': False})
-            rec._sync_to_commission_sheets()
 
     def action_open_import_wizard(self):
         """Open the Excel import wizard pre-filled with this sheet."""
@@ -123,34 +159,673 @@ class KswSalesCommissionSheet(models.Model):
             },
         }
 
-    # ------------------------------------------------------------------
-    # Commission-sheet sync
-    # ------------------------------------------------------------------
-    def _sync_to_commission_sheets(self):
-        """Recompute sales / collection / combined amounts on the
-        matching commission sheets. Auto-creates a draft commission
-        sheet for any newly added salesperson lacking one this period.
-        """
-        Sheet = self.env['ksw.commission.sheet']
+    def _compute_bas_detail_count(self):
         for rec in self:
-            for line in rec.line_ids:
-                if not line.employee_id:
-                    continue
-                sheet = Sheet.sudo().search([
-                    ('employee_id', '=', line.employee_id.id),
-                    ('period', '=', rec.period),
+            rec.x_bas_detail_count = len(rec.x_bas_detail_ids)
+
+    def _compute_unmapped_rep_count(self):
+        count = self.env['ksw.bas.sales.rep'].sudo().search_count(
+            [('state', '=', 'todo')])
+        for rec in self:
+            rec.x_unmapped_rep_count = count
+
+    def action_open_bas_sales_reps(self):
+        action = self.env['ir.actions.act_window']._for_xml_id(
+            'KSW_commissions.action_ksw_bas_sales_rep')
+        action['context'] = {'search_default_todo': 1}
+        return action
+
+    # ------------------------------------------------------------------
+    # Pull achieved sales/collection directly from BAS
+    # ------------------------------------------------------------------
+    def action_pull_from_bas(self):
+        """Read this month's sales, collections and collection targets from
+        the BAS customer ledger and write them onto the sheet's lines.
+
+        How each figure is built (which documents, VAT, which ledgers, who
+        gets credited, how the target is worked out) is configuration —
+        see ``ksw.sales.commission.bas`` and Settings > KSW Commissions >
+        Sales & Collection from BAS. Sales targets still come from the
+        salesperson profiles; BAS has none.
+
+        Every customer the figures came from is written to the sheet's
+        BAS Detail tab, credited or not, so the month reconciles.
+        """
+        self.ensure_one()
+        if self.state != 'draft':
+            raise UserError(_(
+                'The commission sheet must be in draft state to pull '
+                'from BAS.'))
+        if not self.period:
+            raise UserError(_('Set the period before pulling from BAS.'))
+
+        # New rep codes and renamed labels first, so attribution never runs
+        # on a stale mapping.
+        Rep = self.env['ksw.bas.sales.rep']
+        Rep._sync_from_bas_customers()
+        self.env['ksw.bas.customer'].sudo()._recompute_effective_reps()
+        house = Rep._house_codes()
+
+        figures = self.env['ksw.sales.commission.bas']._period_figures(
+            self.period)
+        date_from, date_to = figures['start'], figures['end']
+
+        # One bucket per (employee, commission type): the workbook pays a
+        # person separately as Salesman, Collector and Salesman & Collector,
+        # each on its own customers.
+        buckets = {}
+        gaps = {'house': {}, 'unmapped': {}, 'role': {}}
+        detail = []
+
+        def _bucket(row):
+            return buckets.setdefault(
+                (row['employee'], row['ctype']),
+                {'sales': 0.0, 'by_account': {}, 'collected': 0.0,
+                 'target': 0.0})
+
+        def _status(row):
+            if row['employee']:
+                return 'credited'
+            if row.get('blocked'):
+                return 'role'
+            return 'house' if row['code'] in house else 'unmapped'
+
+        def _gap(row, idx):
+            name = row['rep_name'] or (
+                row['customer'].seller_name if idx == 0
+                else row['customer'].collector_name) or ''
+            if row.get('blocked'):
+                bucket = gaps['role'].setdefault(
+                    (row['code'], name), [0.0, 0.0, set()])
+                bucket[2].add(row['account'])
+            elif row['code'] in house:
+                bucket = gaps['house'].setdefault(name or row['code'],
+                                                  [0.0, 0.0])
+            else:
+                bucket = gaps['unmapped'].setdefault(
+                    (row['code'], name), [0.0, 0.0, set()])
+                bucket[2].add(row['account'])
+            bucket[idx] += row['net']
+
+        for row in figures['sales']:
+            if row['employee']:
+                b = _bucket(row)
+                b['sales'] += row['net']
+                acc = row['account'].lower()
+                b['by_account'][acc] = b['by_account'].get(acc, 0.0) + row['net']
+            else:
+                _gap(row, 0)
+            detail.append(('sales', row))
+
+        grand_collected = 0.0
+        for row in figures['collections']:
+            grand_collected += row['net']
+            if row['employee']:
+                _bucket(row)['collected'] += row['net']
+            else:
+                _gap(row, 1)
+            detail.append(('collection', row))
+
+        grand_target = 0.0
+        if figures['cfg']['target_method'] == 'due_balance':
+            for row in figures['targets']:
+                # A No Commission code (defaulted accounts) stays out of the
+                # company-wide target, as in the workbook's "without
+                # defaulted" total.
+                if row['code'] not in house:
+                    grand_target += row['net']
+                if row['employee']:
+                    _bucket(row)['target'] += row['net']
+                detail.append(('target', row))
+        else:
+            grand_target = None
+
+        excluded = self._apply_sales_exclusions(buckets)
+        imported_lines = self._apply_bas_typed(
+            buckets, grand_collected, grand_target)
+        self._write_bas_detail(detail, _status, excluded)
+        self._post_bas_pull_summary(
+            date_from, date_to, imported_lines, gaps, figures['cfg'])
+
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': 'ksw.sales.commission.sheet',
+            'res_id': self.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }
+
+    def _apply_sales_exclusions(self, buckets):
+        """Take out of each employee's sales the customers his profile
+        lists under Sales Left Out. Returns ``{(employee_id, account)}``."""
+        excluded = set()
+        year = fields.Date.to_date(self.period).year
+        Profile = self.env['ksw.salesperson.profile'].sudo()
+        for (employee, _ctype), bucket in buckets.items():
+            profile = Profile.search([
+                ('employee_id', '=', employee.id), ('year', '=', year),
+                ('active', '=', True)], limit=1)
+            accounts = {a.strip().lower() for a in (
+                profile.x_sales_excluded_accounts or '').split(',')
+                if a.strip()}
+            for acc in accounts & set(bucket['by_account']):
+                bucket['sales'] -= bucket['by_account'].pop(acc)
+                excluded.add((employee.id, acc))
+        return excluded
+
+    def _apply_bas_typed(self, buckets, grand_collected, grand_target):
+        """Write one line per (employee, commission type) from the pull.
+
+        The month is rebuilt from BAS: every line's BAS figures are cleared
+        first, manual adjustments are kept and re-applied, an employee's
+        pre-type line (from before 19.0.4.51.0) is taken over by his first
+        type, and a leftover pre-type line with nothing manual on it is
+        removed. Split lines and the Collection-Based-on-Total line work as
+        before.
+        """
+        self.ensure_one()
+        Line = self.env['ksw.sales.commission.line']
+        Profile = self.env['ksw.salesperson.profile'].sudo()
+        year = fields.Date.to_date(self.period).year
+        imported = []
+
+        for line in self.line_ids:
+            line.write({
+                'achieved_sales': 0.0 if line.split_id
+                else max(0.0, line.x_sales_adjustment),
+                'achieved_collection': 0.0})
+
+        general = self.line_ids.filtered(lambda l: not l.split_id)
+        untyped = general.filtered(lambda l: not l.x_commission_type)
+        order = {'both': 0, 'sales': 1, 'collect': 2}
+        for (employee, ctype), b in sorted(
+                buckets.items(),
+                key=lambda kv: (kv[0][0].name or '', order[kv[0][1]])):
+            line = general.filtered(
+                lambda l: l.employee_id == employee
+                and l.x_commission_type == ctype)[:1]
+            status = 'updated'
+            if not line:
+                line = untyped.filtered(
+                    lambda l: l.employee_id == employee)[:1]
+                if line:
+                    untyped -= line
+                    line.x_commission_type = ctype
+                else:
+                    line = Line.create({
+                        'sheet_id': self.id, 'employee_id': employee.id,
+                        'x_commission_type': ctype})
+                    general |= line
+                    status = 'created'
+            line.write({
+                'achieved_sales': max(0.0, b['sales'] + line.x_sales_adjustment),
+                'achieved_collection': b['collected'],
+            })
+            imported.append((
+                f"{employee.display_name} — "
+                f"{dict(ROLE_SELECTION)[ctype]}",
+                b['sales'], b['collected'], b['target'], status, [], []))
+
+        # Pre-type lines nobody took over: gone unless something manual
+        # sits on them.
+        for line in untyped:
+            if not (line.x_addition_line_ids or line.x_deduction_line_ids
+                    or line.x_condition_override or line.x_sales_adjustment
+                    or line.x_target_collection_adjustment):
+                line.unlink()
+
+        # Client splits: their clients' sales, across every type.
+        by_emp = {}
+        for (employee, _ctype), b in buckets.items():
+            acc_map = by_emp.setdefault(employee, {})
+            for acc, amt in b['by_account'].items():
+                acc_map[acc] = acc_map.get(acc, 0.0) + amt
+        for employee, acc_map in by_emp.items():
+            profile = Profile.search([
+                ('employee_id', '=', employee.id), ('year', '=', year),
+                ('active', '=', True)], limit=1)
+            for split in profile.split_ids:
+                accounts = {
+                    (p.x_client_account_number or '').strip().lower()
+                    for p in split.rule_id.partner_ids
+                    if p.x_client_account_number}
+                split_sales = sum(a for k, a in acc_map.items()
+                                  if k in accounts)
+                line = self.line_ids.filtered(
+                    lambda l: l.employee_id == employee
+                    and l.split_id == split)[:1]
+                if not line:
+                    line = Line.create({
+                        'sheet_id': self.id, 'employee_id': employee.id,
+                        'split_id': split.id})
+                line.achieved_sales = split_sales
+                imported.append((
+                    f"{employee.display_name} [{split.label}]",
+                    split_sales, None, None, 'updated (split)', [], []))
+
+        # Collection Based on Total: the company's whole month.
+        for profile in Profile.search([
+                ('year', '=', year), ('active', '=', True),
+                ('x_collection_based_on_total', '=', True)]):
+            employee = profile.employee_id
+            line = self.line_ids.filtered(
+                lambda l: l.employee_id == employee and not l.split_id
+                and l.x_commission_type == profile.role)[:1]
+            if not line:
+                line = Line.create({
+                    'sheet_id': self.id, 'employee_id': employee.id,
+                    'x_commission_type': profile.role})
+            line.achieved_collection = grand_collected
+            imported.append((
+                f"{employee.display_name} [Total Collection]",
+                None, grand_collected, grand_target, 'updated', [], []))
+
+        # Role and both targets follow the profile and the BAS figures as
+        # they are now.
+        self.line_ids._compute_role_and_targets()
+        for profile in Profile.search([
+                ('year', '=', year), ('active', '=', True),
+                ('x_collection_based_on_total', '=', True)]):
+            line = self.line_ids.filtered(
+                lambda l: l.employee_id == profile.employee_id
+                and not l.split_id
+                and l.x_commission_type == profile.role)[:1]
+            if line and grand_target is not None:
+                line.target_collection = max(
+                    0.0, grand_target + line.x_target_collection_adjustment)
+        return imported
+
+    def _write_bas_detail(self, detail, status, excluded=()):
+        """Replace this sheet's BAS Detail rows with what was just read."""
+        self.ensure_one()
+        Detail = self.env['ksw.sales.commission.bas.line'].sudo()
+        Detail.search([('sheet_id', '=', self.id)]).unlink()
+        vals = []
+        for kind, row in detail:
+            customer = row['customer']
+            vals.append({
+                'sheet_id': self.id,
+                'kind': kind,
+                'employee_id': row['employee'].id or False,
+                'status': 'excluded' if kind == 'sales' and (
+                    row['employee'].id, row['account'].lower()) in excluded
+                    else status(row),
+                'rep_code': row['code'],
+                'commission_type': row.get('ctype'),
+                'rep_name': row['rep_name'] or (
+                    customer.collector_name if kind != 'sales'
+                    else customer.seller_name) if customer else row['rep_name'],
+                'account': row['account'],
+                'customer_name': (customer.name_ar or customer.name_en)
+                if customer else '',
+                'term_days': row.get('term_days', 0),
+                'balance': row.get('balance', 0.0),
+                'not_due': row.get('not_due', 0.0),
+                'gross': row['gross'],
+                'net': row['net'],
+                'doc_count': row.get('count', 0),
+            })
+        Detail.create(vals)
+
+    def action_open_bas_detail(self):
+        self.ensure_one()
+        action = self.env['ir.actions.act_window']._for_xml_id(
+            'KSW_commissions.action_ksw_sales_commission_bas_line')
+        action['domain'] = [('sheet_id', '=', self.id)]
+        action['context'] = {'search_default_group_employee': 1,
+                             'search_default_group_type': 1,
+                             'search_default_group_kind': 1}
+        action['name'] = _('BAS Detail: %s', self.name)
+        return action
+
+    # ------------------------------------------------------------------
+    # Shared upsert logic — used by both the Excel import wizard and
+    # action_pull_from_bas().
+    # ------------------------------------------------------------------
+    def _apply_commission_data(self, sales_by_employee, collection_by_employee,
+                                collection_grand_totals=None):
+        """Upsert commission lines from aggregated sales/collection data.
+
+        ``sales_by_employee``: ``{hr.employee: {'total': float,
+        'by_account': {account_lower: amt}, 'by_customer': {name_lower: amt}}}``
+
+        ``collection_by_employee``: ``{hr.employee: {'collected': float,
+        'target': float or None}}`` — ``target`` is ``None`` when the data
+        source (e.g. BAS) has no target concept; the existing
+        ``target_collection`` value (computed from the salesperson
+        profile) is then left untouched.
+
+        ``collection_grand_totals``: optional ``(collected, target)`` tuple
+        used for the "Collection Based on Total" manager pass — the target
+        may be ``None`` for the same reason as above.
+
+        Returns the ``imported_lines`` list consumed by
+        :meth:`_format_commission_lines_html` for the caller's chatter
+        summary.
+        """
+        self.ensure_one()
+        Line = self.env['ksw.sales.commission.line']
+        Profile = self.env['ksw.salesperson.profile']
+        imported_lines = []
+        sheet_year = (
+            fields.Date.to_date(self.period).year if self.period else None
+        )
+        all_employees = set(sales_by_employee) | set(collection_by_employee)
+
+        for employee in sorted(all_employees, key=lambda e: e.name or ''):
+            emp_sales = sales_by_employee.get(employee)
+            coll_data = collection_by_employee.get(employee)
+            coll_amt = coll_data['collected'] if coll_data else None
+            target_amt = coll_data.get('target') if coll_data else None
+
+            # ----------------------------------------------------------
+            # Fetch profile splits for this employee / year
+            # ----------------------------------------------------------
+            splits = self.env['ksw.salesperson.profile.client.split']
+            if sheet_year:
+                profile = Profile.sudo().search([
+                    ('employee_id', '=', employee.id),
+                    ('year', '=', sheet_year),
+                    ('active', '=', True),
                 ], limit=1)
-                if not sheet:
-                    sheet = Sheet.sudo().create({
-                        'employee_id': line.employee_id.id,
-                        'period': rec.period,
+                if profile:
+                    splits = profile.split_ids
+
+            # ----------------------------------------------------------
+            # Handle split lines (each covers a named client bucket)
+            # ----------------------------------------------------------
+            for split in splits:
+                acc_keys = {}    # acc_lower → partner display label
+                name_keys = {}   # name_lower → partner display label
+                for p in split.rule_id.partner_ids:
+                    acc = (p.x_client_account_number or '').strip().lower()
+                    alias = (p.x_commission_import_name or '').strip().lower()
+                    pname = (p.name or '').strip().lower()
+                    if p.x_client_account_number:
+                        label = f"{p.x_client_account_number} — {p.name or ''}"
+                    else:
+                        label = p.name or '?'
+                    if acc:
+                        acc_keys[acc] = label
+                    elif alias:
+                        name_keys[alias] = label
+                    elif pname:
+                        name_keys[pname] = label
+
+                split_sales = 0.0
+                matched_detail = []
+                unmatched_partners = [
+                    p.x_client_account_number or p.name
+                    for p in split.rule_id.partner_ids
+                ]
+                if emp_sales:
+                    for acc_lower, amt in emp_sales.get('by_account', {}).items():
+                        if acc_lower in acc_keys:
+                            split_sales += amt
+                            lbl = acc_keys[acc_lower]
+                            matched_detail.append((lbl, amt))
+                            if lbl in unmatched_partners:
+                                unmatched_partners.remove(lbl)
+                    for cust_lower, amt in emp_sales.get('by_customer', {}).items():
+                        if cust_lower in name_keys:
+                            split_sales += amt
+                            lbl = name_keys[cust_lower]
+                            matched_detail.append((lbl, amt))
+                            if lbl in unmatched_partners:
+                                unmatched_partners.remove(lbl)
+
+                existing_split = Line.search([
+                    ('sheet_id', '=', self.id),
+                    ('employee_id', '=', employee.id),
+                    ('split_id', '=', split.id),
+                ], limit=1)
+                split_vals = {}
+                if emp_sales is not None:
+                    split_vals['achieved_sales'] = split_sales
+
+                if existing_split:
+                    if split_vals:
+                        existing_split.write(split_vals)
+                    status = 'updated (split)'
+                else:
+                    new_line = Line.create({
+                        'sheet_id': self.id,
+                        'employee_id': employee.id,
+                        'split_id': split.id,
                     })
-                sheet.sudo()._compute_sales_commission()
-                sheet.sudo().flush_recordset([
-                    'sales_commission_amount',
-                    'collection_commission_amount',
-                    'combined_commission_amount',
-                ])
+                    if split_vals:
+                        new_line.write(split_vals)
+                    status = 'created (split)'
+                imported_lines.append((
+                    f"{employee.display_name} [{split.label}]",
+                    split_sales if emp_sales is not None else None,
+                    None, None, status,
+                    matched_detail, unmatched_partners,
+                ))
+
+            # ----------------------------------------------------------
+            # General line — receives the FULL total sales (not reduced)
+            # and all collection data.  The split lines calculate extra
+            # commission on their client subset independently.
+            # ----------------------------------------------------------
+            general_sales = None
+            if emp_sales is not None:
+                general_sales = emp_sales['total']
+
+            existing_general = Line.search([
+                ('sheet_id', '=', self.id),
+                ('employee_id', '=', employee.id),
+                ('split_id', '=', False),
+            ], limit=1)
+
+            gen_vals = {}
+            if general_sales is not None:
+                gen_vals['achieved_sales'] = max(0.0, general_sales + (
+                    existing_general.x_sales_adjustment
+                    if existing_general else 0.0))
+            if coll_amt is not None:
+                gen_vals['achieved_collection'] = coll_amt
+            if target_amt is not None:
+                gen_vals['target_collection'] = max(0.0, target_amt + (
+                    existing_general.x_target_collection_adjustment
+                    if existing_general else 0.0))
+
+            if gen_vals:
+                if existing_general:
+                    existing_general.write(gen_vals)
+                    imported_lines.append((
+                        employee.display_name, general_sales,
+                        coll_amt, target_amt, 'updated', [], []))
+                else:
+                    new_line = Line.create({
+                        'sheet_id': self.id,
+                        'employee_id': employee.id,
+                    })
+                    new_line.write(gen_vals)
+                    imported_lines.append((
+                        employee.display_name, general_sales,
+                        coll_amt, target_amt, 'created', [], []))
+
+        # -- Collection Manager: total-collection pass --------------------
+        # Employees whose profile has x_collection_based_on_total=True
+        # receive the grand total of ALL collections (and targets, when
+        # known) for the period, regardless of which rep each collection
+        # was attributed to.
+        if collection_grand_totals and sheet_year:
+            grand_collected, grand_target = collection_grand_totals
+            mgr_profiles = Profile.sudo().search([
+                ('year', '=', sheet_year),
+                ('active', '=', True),
+                ('x_collection_based_on_total', '=', True),
+            ])
+            for profile in mgr_profiles:
+                employee = profile.employee_id
+                existing = Line.search([
+                    ('sheet_id', '=', self.id),
+                    ('employee_id', '=', employee.id),
+                    ('split_id', '=', False),
+                ], limit=1)
+                mgr_vals = {'achieved_collection': grand_collected}
+                if grand_target is not None:
+                    mgr_vals['target_collection'] = grand_target
+                if existing:
+                    existing.write(mgr_vals)
+                    action_lbl = 'updated'
+                else:
+                    new_line = Line.create({
+                        'sheet_id': self.id,
+                        'employee_id': employee.id,
+                    })
+                    new_line.write(mgr_vals)
+                    action_lbl = 'created'
+                imported_lines.append((
+                    f"{employee.display_name} [Total Collection]",
+                    None, grand_collected, grand_target,
+                    action_lbl, [], [],
+                ))
+
+        return imported_lines
+
+    # ------------------------------------------------------------------
+    # Chatter summaries
+    # ------------------------------------------------------------------
+    def _format_commission_lines_html(self, imported_lines):
+        """Shared <ul> renderer for import/pull chatter summaries."""
+        self.ensure_one()
+        lines_html = Markup('')
+        for entry in imported_lines:
+            emp_name, sales, coll, target, action = entry[:5]
+            matched_detail = entry[5] if len(entry) > 5 else []
+            unmatched_partners = entry[6] if len(entry) > 6 else []
+
+            s_str = f'SAR {sales:,.2f}' if sales is not None else '—'
+            c_str = f'SAR {coll:,.2f}' if coll is not None else '—'
+            t_str = f'SAR {target:,.2f}' if target is not None else '—'
+
+            # Per-client breakdown for split lines (skip zero-amount rows)
+            detail_html = Markup('')
+            active_rows = [(lbl, amt) for lbl, amt in matched_detail if amt]
+            if active_rows:
+                rows = Markup('').join(
+                    Markup(
+                        '<tr>'
+                        '<td style="padding:2px 10px;">{lbl}</td>'
+                        '<td style="padding:2px 10px;text-align:right;'
+                        'font-family:monospace;">SAR {amt}</td>'
+                        '</tr>'
+                    ).format(lbl=lbl, amt=f'{amt:,.2f}')
+                    for lbl, amt in sorted(active_rows, key=lambda x: -x[1])
+                )
+                detail_html += Markup(
+                    '<table style="margin:4px 0 4px 16px;font-size:0.9em;'
+                    'border-collapse:collapse;">'
+                    '<thead><tr style="border-bottom:1px solid #ccc;">'
+                    '<th style="text-align:left;padding:2px 10px;">'
+                    'Client</th>'
+                    '<th style="text-align:right;padding:2px 10px;">'
+                    'Amount</th>'
+                    '</tr></thead>'
+                    '<tbody>{rows}</tbody>'
+                    '</table>'
+                ).format(rows=rows)
+            if unmatched_partners:
+                missing = Markup(', ').join(
+                    escape(str(x)) for x in unmatched_partners
+                )
+                detail_html += Markup(
+                    '<div style="margin-left:16px;font-size:0.85em;'
+                    'color:#c0392b;">⚠ Not found in source: {m}</div>'
+                ).format(m=missing)
+
+            lines_html += Markup(
+                '<li><b>{name}</b> [{action}] '
+                'Sales: {s} | Target Coll: {t} | Collected: {c}'
+                '{detail}</li>'
+            ).format(
+                name=escape(emp_name), action=escape(action),
+                s=s_str, t=t_str, c=c_str,
+                detail=detail_html,
+            )
+        return lines_html
+
+    def _post_bas_pull_summary(self, date_from, date_to, imported_lines,
+                                gaps, cfg):
+        """Post a chatter note summarising an action_pull_from_bas() run."""
+        self.ensure_one()
+        lines_html = self._format_commission_lines_html(imported_lines)
+
+        def _sar(amount):
+            return f'SAR {amount:,.2f}'
+
+        warn_html = Markup('')
+        if gaps['unmapped']:
+            items = Markup('').join(
+                Markup('<li><b>{name}</b> (BAS code {code}, {n} customer(s)) '
+                       '— Sales: {s} | Collected: {c}</li>').format(
+                    name=name or _('(no name in BAS)'), code=code or '—',
+                    n=len(custs), s=_sar(s_amt), c=_sar(c_amt))
+                for (code, name), (s_amt, c_amt, custs) in sorted(
+                    gaps['unmapped'].items(),
+                    key=lambda kv: -(kv[1][0] + kv[1][1])))
+            warn_html += Markup(
+                '<br/><b>⚠ BAS reps not linked to an employee — not '
+                'credited to anyone:</b><ul>{items}</ul>'
+                'Link them once under <i>Sales &amp; Collection ▸ BAS Sales '
+                'Reps</i> (or mark them <i>No Commission</i>), then pull '
+                'again.<br/>'
+            ).format(items=items)
+        if gaps.get('role'):
+            items = Markup('').join(
+                Markup('<li><b>{name}</b> (BAS code {code}, {n} customer(s)) '
+                       '— Sales: {s} | Collected: {c}</li>').format(
+                    name=name or code, code=code or '—', n=len(custs),
+                    s=_sar(s_amt), c=_sar(c_amt))
+                for (code, name), (s_amt, c_amt, custs) in sorted(
+                    gaps['role'].items(),
+                    key=lambda kv: -(kv[1][0] + kv[1][1])))
+            warn_html += Markup(
+                '<br/><b>⚠ Not credited — not that rep\'s role (salesman / '
+                'collector on the profile) and the customer\'s own rep '
+                'could not take it either:</b><ul>{items}</ul>'
+            ).format(items=items)
+        info = []
+        if gaps['house']:
+            for name, (s_amt, c_amt) in sorted(gaps['house'].items()):
+                info.append(Markup(
+                    '<li>House account <b>{name}</b> (no commission) — '
+                    'Sales: {s} | Collected: {c}</li>').format(
+                        name=name, s=_sar(s_amt), c=_sar(c_amt)))
+        if info:
+            warn_html += Markup('<br/><b>Not commissionable:</b>'
+                                '<ul>{items}</ul>').format(
+                items=Markup('').join(info))
+
+        basis = Markup(
+            '<i>Amounts excl. VAT ({vat}%) · sales: doc {sd} · collections: '
+            'doc {cd} · ledgers {lg} · credited by {att} · target: {tm}. '
+            'Customer detail: BAS Detail button.</i>'
+        ).format(
+            vat=f"{cfg['vat_rate']:g}", sd=', '.join(cfg['sales_doc_types']),
+            cd=', '.join(cfg['collection_doc_types']),
+            lg=', '.join(cfg['ledger_prefixes']) or _('all'),
+            att=_('rep on each document') if cfg['attribution'] == 'document'
+            else _("customer's current rep"),
+            tm=_('due balance') if cfg['target_method'] == 'due_balance'
+            else _('FIFO aging'))
+        body = Markup(
+            '<b>🔄 BAS Pull completed</b> '
+            '(Period: {frm} – {to})<br/>{basis}<br/>'
+            '<b>{n} line(s) updated/created:</b>'
+            '<ul>{lines}</ul>'
+            '{warn}'
+        ).format(basis=basis,
+            frm=date_from.strftime('%Y-%m-%d'),
+            to=(date_to - timedelta(days=1)).strftime('%Y-%m-%d'),
+            n=len(imported_lines),
+            lines=lines_html,
+            warn=warn_html,
+        )
+        self.message_post(body=body, subtype_xmlid='mail.mt_note')
 
 
 class KswSalesCommissionLine(models.Model):
@@ -165,7 +840,6 @@ class KswSalesCommissionLine(models.Model):
     sequence = fields.Integer(default=10)
     employee_id = fields.Many2one(
         'hr.employee', required=True, ondelete='restrict',
-        domain="[('x_is_attendance_sheet', '=', True)]",
     )
     department_id = fields.Many2one(
         related='employee_id.department_id', store=True, readonly=True,
@@ -206,6 +880,28 @@ class KswSalesCommissionLine(models.Model):
         compute='_compute_role_and_targets', store=True, readonly=False,
     )
 
+    x_commission_type = fields.Selection(
+        ROLE_SELECTION, string='Type', readonly=True, copy=False,
+        index=True,
+        help='Set by Pull from BAS: which of the employee\'s commissions '
+             'this line is. Salesman = customers he sells to and somebody '
+             'else collects; Collector = customers he collects from and '
+             'somebody else sold to; Salesman & Collector = both. One '
+             'employee can have a line of each type, each with its own '
+             'customers and rule.')
+    x_sales_adjustment = fields.Monetary(
+        string='Sales Adjustment',
+        help='Added to the sales BAS gives (negative to reduce it) and kept '
+             'across pulls — e.g. part of one BAS invoice that belongs to '
+             'another rep or is not commissionable.')
+    x_sales_adjustment_note = fields.Char(string='Sales Adjustment Reason')
+    x_target_collection_adjustment = fields.Monetary(
+        string='Target Adjustment',
+        help='Added to the collection target BAS gives (negative to '
+             'reduce it), e.g. a retention the client holds until the '
+             'project ends. Kept across pulls.')
+    x_target_adjustment_note = fields.Char(string='Adjustment Reason')
+
     achieved_sales = fields.Monetary(default=0.0)
     achieved_collection = fields.Monetary(default=0.0)
 
@@ -245,6 +941,29 @@ class KswSalesCommissionLine(models.Model):
     notes = fields.Char()
 
     # ------------------------------------------------------------------
+    # Accountant-entered manual adjustments — one-off bonus/reward
+    # additions and penalty/correction deductions on top of the
+    # rule-computed commission. Mirrors the "Additional Commissions
+    # Detail" / "Additional Deductions Detail" pattern already used on
+    # annual leave / EOS approval (KSW_annual_leave hr_leave_commission_line
+    # / hr_leave_deduction_line).
+    # ------------------------------------------------------------------
+    x_addition_line_ids = fields.One2many(
+        'ksw.sales.commission.addition.line', 'line_id', copy=False,
+        string='Addition Lines',
+    )
+    x_total_additions = fields.Monetary(
+        compute='_compute_adjustment_totals', store=True,
+    )
+    x_deduction_line_ids = fields.One2many(
+        'ksw.sales.commission.deduction.line', 'line_id', copy=False,
+        string='Deduction Lines',
+    )
+    x_total_deductions = fields.Monetary(
+        compute='_compute_adjustment_totals', store=True,
+    )
+
+    # ------------------------------------------------------------------
     # Sales-manager override
     # ------------------------------------------------------------------
     # When True, the rule's condition gate is bypassed in
@@ -282,7 +1001,8 @@ class KswSalesCommissionLine(models.Model):
     # ------------------------------------------------------------------
     # Computes
     # ------------------------------------------------------------------
-    @api.constrains('sheet_id', 'employee_id', 'split_id')
+    @api.constrains('sheet_id', 'employee_id', 'split_id',
+                    'x_commission_type')
     def _check_unique_line(self):
         for rec in self:
             domain = [
@@ -290,6 +1010,7 @@ class KswSalesCommissionLine(models.Model):
                 ('employee_id', '=', rec.employee_id.id),
                 ('id', '!=', rec.id),
                 ('split_id', '=', rec.split_id.id if rec.split_id else False),
+                ('x_commission_type', '=', rec.x_commission_type or False),
             ]
             if self.search_count(domain):
                 if rec.split_id:
@@ -299,10 +1020,11 @@ class KswSalesCommissionLine(models.Model):
                     ))
                 else:
                     raise ValidationError(_(
-                        "A general commission line for %(e)s already exists "
-                        "on this sheet.", e=rec.employee_id.name,
+                        "A commission line of this type for %(e)s already "
+                        "exists on this sheet.", e=rec.employee_id.name,
                     ))
-    @api.depends('employee_id', 'sheet_id.period', 'split_id')
+    @api.depends('employee_id', 'sheet_id.period', 'split_id',
+                 'x_target_collection_adjustment', 'x_commission_type')
     def _compute_role_and_targets(self):
         Profile = self.env['ksw.salesperson.profile']
         for rec in self:
@@ -319,10 +1041,35 @@ class KswSalesCommissionLine(models.Model):
                 rec.target_collection = 0.0
             else:
                 sales_t, coll_t, profile = Profile._get_targets(
-                    rec.employee_id, rec.sheet_id.period)
-                rec.role = profile.role if profile else (rec.role or 'sales')
+                    rec.employee_id, rec.sheet_id.period,
+                    ctype=rec.x_commission_type or None)
+                if rec.x_commission_type:
+                    # A BAS-typed line IS its type; the sales target sits
+                    # on the line of the type the profile names.
+                    rec.role = rec.x_commission_type
+                    if profile and rec._sales_target_line_type(
+                            profile.role) != rec.x_commission_type:
+                        sales_t = 0.0
+                else:
+                    rec.role = (profile.role if profile
+                                else (rec.role or 'sales'))
                 rec.target_sales = sales_t
-                rec.target_collection = coll_t
+                rec.target_collection = max(
+                    0.0, coll_t + rec.x_target_collection_adjustment)
+
+    def _sales_target_line_type(self, profile_role):
+        """Which of this employee's typed lines on the sheet carries his
+        sales target: the one of his profile's role, else the nearest one
+        that exists (Salesman & Collector, then Salesman, then Collector)."""
+        self.ensure_one()
+        types = set(self.sheet_id.line_ids.filtered(
+            lambda l: l.employee_id == self.employee_id and not l.split_id
+            and l.x_commission_type).mapped('x_commission_type'))
+        types.add(self.x_commission_type)
+        for t in (profile_role, 'both', 'sales', 'collect'):
+            if t in types:
+                return t
+        return profile_role
 
     def _get_profile_rule(self, rec, kind):
         """Return the commission rule for this line, using the priority:
@@ -352,6 +1099,17 @@ class KswSalesCommissionLine(models.Model):
                 ('year', '=', fields.Date.to_date(rec.sheet_id.period).year),
                 ('active', '=', True),
             ], limit=1)
+            if profile and rec.x_commission_type:
+                typed = profile.x_type_rule_ids.filtered(
+                    lambda t: t.commission_type == rec.x_commission_type
+                    and t.rule_id.kind == kind)[:1].rule_id
+                if typed:
+                    return typed
+                if profile.x_type_rule_ids.filtered(
+                        lambda t: t.commission_type == rec.x_commission_type):
+                    # Rules are set per type for this employee and none of
+                    # this kind: this type earns nothing of this kind.
+                    return Rule
             if profile:
                 explicit = {
                     'sales': profile.sales_rule_id,
@@ -363,10 +1121,16 @@ class KswSalesCommissionLine(models.Model):
         # Fall back to generic scope-based resolution.
         return Rule._resolve_rule(rec.employee_id, kind, rec.partner_id)
 
+    @api.depends('x_addition_line_ids.amount', 'x_deduction_line_ids.amount')
+    def _compute_adjustment_totals(self):
+        for rec in self:
+            rec.x_total_additions = sum(rec.x_addition_line_ids.mapped('amount'))
+            rec.x_total_deductions = sum(rec.x_deduction_line_ids.mapped('amount'))
+
     @api.depends('role', 'target_sales', 'target_collection',
                  'achieved_sales', 'achieved_collection',
                  'employee_id', 'partner_id', 'split_id', 'sheet_id.period',
-                 'x_condition_override')
+                 'x_condition_override', 'x_total_additions', 'x_total_deductions')
     def _compute_commission(self):
         Rule = self.env['ksw.sales.commission.rule']
         for rec in self:
@@ -427,38 +1191,13 @@ class KswSalesCommissionLine(models.Model):
             rec.sales_commission_amount = sales_amt
             rec.collection_commission_amount = coll_amt
             rec.combined_commission_amount = comb_amt
-            rec.total_commission = sales_amt + coll_amt + comb_amt
+            rec.total_commission = (
+                sales_amt + coll_amt + comb_amt
+                + rec.x_total_additions - rec.x_total_deductions)
 
-    # ------------------------------------------------------------------
-    # CRUD — auto-sync confirmed sheets when achieved figures change
-    # ------------------------------------------------------------------
-    @api.model_create_multi
-    def create(self, vals_list):
-        lines = super().create(vals_list)
-        confirmed = lines.mapped('sheet_id').filtered(
-            lambda s: s.state == 'confirmed')
-        confirmed._sync_to_commission_sheets()
-        return lines
-
-    def write(self, vals):
-        res = super().write(vals)
-        watched = {
-            'achieved_sales', 'achieved_collection',
-            'target_sales', 'target_collection',
-            'employee_id', 'partner_id', 'split_id', 'role',
-        }
-        if watched & set(vals):
-            confirmed = self.mapped('sheet_id').filtered(
-                lambda s: s.state == 'confirmed')
-            confirmed._sync_to_commission_sheets()
-        return res
-
-    def unlink(self):
-        confirmed_sheets = self.mapped('sheet_id').filtered(
-            lambda s: s.state == 'confirmed')
-        res = super().unlink()
-        confirmed_sheets._sync_to_commission_sheets()
-        return res
+    # No _ksw_contributions and no CRUD sync: sales and collection are paid
+    # outside the commission request, so nothing here reaches
+    # ksw.commission.sheet.
 
     # ------------------------------------------------------------------
     # Validation
@@ -485,6 +1224,29 @@ class KswSalesCommissionLine(models.Model):
         raise UserError(_(
             "Only a Sales Manager can override the commission "
             "condition on a line."))
+
+    def action_open_full_form(self):
+        """Open this line on its own full page (target='current'), not as
+        a dialog nested inside the sheet's ``line_ids`` — a one2many field
+        (Addition/Deduction Lines) nested two levels deep inside that
+        dialog hits an Odoo web-client bug ("View props should have a
+        resModel key"). A real top-level page keeps the nesting to one
+        level and renders fine.
+        """
+        self.ensure_one()
+        return {
+            'name': _("Sales/Collection Commission Line"),
+            'type': 'ir.actions.act_window',
+            'res_model': 'ksw.sales.commission.line',
+            'res_id': self.id,
+            'view_mode': 'form',
+            'views': [
+                (self.env.ref(
+                    'KSW_commissions.view_ksw_sales_commission_line_form_full'
+                ).id, 'form'),
+            ],
+            'target': 'current',
+        }
 
     def action_open_override_wizard(self):
         """Open the override-reason wizard for the manager to capture
@@ -527,10 +1289,6 @@ class KswSalesCommissionLine(models.Model):
                 ),
                 subtype_xmlid='mail.mt_note',
             )
-        # Re-sync any commission sheets that were already pushed.
-        confirmed = self.mapped('sheet_id').filtered(
-            lambda s: s.state == 'confirmed')
-        confirmed._sync_to_commission_sheets()
 
     def _apply_override(self, reason):
         """Internal: stamp the override fields and chatter the sheet.
@@ -555,8 +1313,6 @@ class KswSalesCommissionLine(models.Model):
             ),
             subtype_xmlid='mail.mt_note',
         )
-        if self.sheet_id.state == 'confirmed':
-            self.sheet_id._sync_to_commission_sheets()
 
 
 

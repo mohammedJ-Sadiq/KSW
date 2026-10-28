@@ -13,7 +13,7 @@
 | Server IP | `192.168.1.82` (Hyper-V vEthernet; DC-1 physical NIC 192.168.1.200 is unreachable) |
 | Port | `59090` (named instance DC-1\NEWSERVER_2022; discovered via SQL Browser UDP 1434) |
 | Database | `bas9ss` (current year — 2026) |
-| Read-only login | `odoo_reader` / `OdooRead@KSW2024!` (db_datareader role) |
+| Read-only login | stored in System Parameters `ksw_bas.user` / `ksw_bas.password` (db_datareader role) — never in files |
 | Driver | `pymssql` 2.3.13 (in both `.venv` and `odoo19env`) |
 
 ### Multi-Year Architecture
@@ -110,7 +110,7 @@ This is BAS's unified chart of accounts. It serves triple duty:
 | `DNAME` | nvarchar(200) | Arabic name |
 | `DNAME2` | nvarchar(200) | English/secondary name |
 | `DACC_TYPE` | nvarchar(2) | Account type code (see below) |
-| `DOLDACC` | float | Opening balance (debit=positive) |
+| `DOLDACC` | float | Opening balance, **CREDIT-positive** (assets negative — see `KSW_bas_gl_import` opening-balance import). Verified 2026-10-07: `2107010005` has `DOLDACC=+1,315,157` = `DOLDACC2` (credit opening). Debit-positive balance = `DDACC - DCACC - DOLDACC` |
 | `DOLDACC1` | float | Opening debit |
 | `DOLDACC2` | float | Opening credit |
 | `DCACC` | float | Cumulative credit (total credit transactions) |
@@ -122,6 +122,8 @@ This is BAS's unified chart of accounts. It serves triple duty:
 | `DSTOP` | bit | Account is blocked/stopped |
 | `DACC_TYPE2` | nvarchar(2) | Secondary account type |
 | `DCREDIT_LIMT` | float | Credit limit |
+| `INVDAYS` | float | **Payment term in days** — copied onto every customer document as `VOU10.DUTY_DAY` (verified 2026-10-04: 99.3% of 86,905 credit docs since Jan 2026). Mostly 30/60/90; **1500/2000/2500** on ~300 accounts (H1, Jubail camp, Isuzu ledgers) and BAS really applies them. Synced as `ksw.bas.customer.invoice_term_days` → contact's Customer Payment Terms |
+| `LIMT_DAYS` | float | Day limit, **not** the invoice term (equals DUTY_DAY on only 4.6%); probably the credit-stop age. Synced as `credit_term_days`, used by KSW_commissions' collection target |
 | `BADGE_NO` | nvarchar(20) | **Employee badge number — EMPTY in this BAS instance** |
 | `TCODE` | nvarchar(35) | Linked account code |
 | `EMAIL` | nvarchar(100) | Email address |
@@ -133,10 +135,21 @@ This is BAS's unified chart of accounts. It serves triple duty:
 
 #### DACC_TYPE Values (Account Types)
 
+**Correction (verified live 2026-08-11, for the `ksw.bas.customer` sync in `KSW_ext_sync`):**
+`DACC_TYPE='10'` is **NOT** customer accounts — it's depreciation accounts
+(`اهلاك ...`). The real trade-customer ledger is **`DACC_TYPE='01' AND
+DLEVEL=5 AND DCODE1 LIKE '1203%'`** (762 leaf rows) — spot-checked 25
+random rows, all genuine companies/shops/institutions. `DACC_TYPE='01'`
+alone is not sufficient (it also covers internal cash/treasury accounts
+under `1201*` and unrelated personal-debt/accident accounts under
+`1207*`, both leaf-level, same type). The counts below are kept for
+reference but the "Meaning" column for `01`/`10` was wrong in the
+original write-up.
+
 | Code | Count | Meaning |
 |---|---|---|
-| `01` | 1,419 | General ledger accounts (revenue, AR, cash, etc.) |
-| `10` | 782 | Customer accounts |
+| `01` | 1,419 | General ledger accounts — a mix of cash/treasury (`1201*`), **customer accounts (`1203*` leaf only)**, other receivables (`1207*` etc.) |
+| `10` | 782 | Depreciation accounts (`اهلاك ...`) — **not customers**, despite the name suggesting otherwise |
 | `14` | 782 | Unknown (same count as type 10 — likely matched pairs) |
 | `02` | 782 | Supplier/vendor accounts |
 | `03` | 385 | Liability accounts (loans, payables) |
@@ -148,12 +161,21 @@ This is BAS's unified chart of accounts. It serves triple duty:
 
 #### Account Ranges Relevant to Odoo Integration
 
+**Correction (verified live 2026-08-11):** the original `1201*`/`1203*` labels
+below were swapped relative to reality. `1201*` leaf accounts are internal
+cash/treasury (`حساب الصندوق`, `عهدة الصندوق`, `شيكات بالخزينة`) — **not**
+customers. `1203*` leaf accounts (`DACC_TYPE='01', DLEVEL=5`) are the real
+customer ledger, synced into Odoo as `ksw.bas.customer` and matched/created
+as `res.partner` records (`res.partner.x_client_account_number`) via
+"Match / Create Contacts" on **BAS Sync > Customers**.
+
 | Account Prefix | Arabic Name | Purpose |
 |---|---|---|
 | `120501*` | سلف العاملين شركة الكوثر | **Employee salary advances** (the KSW deduction source) |
-| `1201*` | مديني المبيعات | Accounts receivable (customer accounts) |
+| `1201*` | — | Internal cash/treasury accounts (main safe, branch petty cash, cheques in treasury) — **not customers** |
 | `1202*` | البنوك | Bank accounts (e.g., 1202010015 = specific bank account) |
-| `1203*` | Other current assets | |
+| `1203*` | مديني المبيعات | **Accounts receivable — the real customer ledger** (`ksw.bas.customer` source, 762 leaf accounts) |
+| `1207*` | — | Vehicle-accident liability / individual "مديونية" debt accounts — not trade customers, excluded from the customer sync |
 | `2102*` | قروض قصيرة الاجل | **Short-term bank loans** |
 | `2102010001` | قرض الرياض مليون ريال | Riyad Bank loan 1M SAR |
 | `2105*` | قروض طويلة الاجل | Long-term bank loans |
@@ -167,7 +189,7 @@ Individual employee advances follow the pattern `1205010NNN` where NNN is a sequ
 - `1205010001` = سلف كاظم علي كاظم الاحمر (DCACC=23,683 SAR, DDACC=28,129 SAR)
 - `1205010002` = سلف / مجدي سماحه
 
-**Balance formula**: `outstanding_advance = DDACC - DCACC` (positive = employee owes company)
+**Balance formula**: `outstanding_advance = DDACC - DCACC - DOLDACC` (positive = employee owes company; the opening terms are 0 for most advance accounts, which is why `DDACC - DCACC` usually works)
 
 ---
 
@@ -310,7 +332,7 @@ Also exists as: `VOU50` (71K), `VOU25` (11K), `VOU35` (15K), `VOU61` (1,709)
 | `600` | 2 | 314,834 | POS sale journal lines |
 | `600` | 3 | 110,010 | POS sale journal lines (secondary terminal) |
 | `018` | 0 | 51,710 | **Cash receipts** (قبض نقدي) — MAIN PAYMENT TYPE |
-| `002` | 3 | 8,505 | Sales return journal lines |
+| `002` | 3 | 8,505 | **Month-end customer invoice** — NOT a return. One line per credit customer per month debiting the `1203*` account (VAT incl., `TAX_AMOUNT`, `SELLER`/`SELLERNAME` = rep, `DUTY_DAY` = term). These are credit customers' real sales: the daily 600 tickets post 0 to the customer. Matched the March 2026 commission workbook 408/408 (2026-10-21). Mirrored in `ksw.bas.ledger.line` |
 | `001` | 0 | 6,389 | Standard invoice journal lines |
 | `001` | 3 | 6,249 | Standard invoice journal lines |
 | `015` | 0 | 1,075 | **Bank receipts** (قبض بنكي) |
@@ -584,7 +606,7 @@ ORDER BY FDATE DESC
 
 ```sql
 -- Current balance of an account (debit positive)
-SELECT DCODE1, DNAME, DDACC - DCACC AS balance
+SELECT DCODE1, DNAME, DDACC - DCACC - DOLDACC AS balance
 FROM cod10
 WHERE DCODE1 LIKE '120501%'
   AND DLEVEL >= 4  -- leaf accounts only
@@ -615,8 +637,15 @@ ORDER BY DCODE1
 | Odoo Model | Source Tables | Filter | Rows Synced |
 |---|---|---|---|
 | `ksw.bas.account` | `cod10` | DCODE1 LIKE '120501%' OR '2102%' OR '2105%' | ~333 accounts |
+| `ksw.bas.customer` | `cod10` | DACC_TYPE='01', DLEVEL=5, DCODE1 LIKE '1203%' | 762 customers (added 2026-08-11) |
 | `ksw.bas.invoice` | `inv10` + `str10` (600) + `vou10` (001) | FTYPE IN ('600','001'), DATE1 >= last_sync | ~109K+ invoices |
 | `ksw.bas.payment` | `vou10` | FTYPE IN ('018','015'), TCODE NOT NULL | ~8,392 payments |
+
+**Note on `ksw.bas.invoice.to_account`/`from_account` (verified 2026-08-11):**
+for sales, the *customer* is `from_account` (FCODE, `1203*` format) — `to_account`
+(TCODE) is the revenue GL account credited (e.g. `4101*`), not the customer.
+For `ksw.bas.payment`, `to_account` (TCODE) *is* the customer/account credited,
+consistent with the original documentation.
 
 ---
 
@@ -671,10 +700,43 @@ Source of the KSW driver-commission report (BAS menu: بيانات وحركات 
   **`vou10.COST_CENTER2` = driver cost center** («مركز تكلفة الموظف», e.g.
   `WAHAB JAN1387`).
 - **عدد الردود = COUNT of item-11032 lines** (each load ≈ 1).
-- **الرد المضاعف = Σ `cod10.FACTORE`** of each line's customer — **`cod10.FACTORE`
-  is the per-customer distance multiplier** (e.g. NEOM/International Energy 2.14,
-  Jafurah 2.5, near sites 1.0, some 0.75; NULL ⇒ 0). Join `STR10.FCODE =
-  cod10.DCODE1`.
+- **الرد المضاعف = Σ `cod10.FACTORE`** of each line's customer — the
+  per-customer distance multiplier (NEOM/International Energy 2.14, Jafurah 2.5,
+  near sites 1.0, some 0.75; NULL ⇒ 0). Join `STR10.FCODE = cod10.DCODE1`.
+  **⚠️ Superseded Sep 2026 — do not use for money.** It is a *live* value:
+  changing a customer's ratio silently rewrites every month ever computed from
+  it, including months already paid.
+- **رد الفاتورة = Σ `vou10.PHRDIS`** (header) — the same multiplier **as it stood when
+  the invoice was issued**. Until 6 Sep 2026 BAS also wrote it on the line as
+  `STR10.TAXES_5` (identical wherever both set, Jan–Aug 2026); from 6 Sep only
+  `PHRDIS` is written. Read `PHRDIS` (fixed 2026-10-04). A legacy tax column BAS reuses;
+  the name means nothing here. Values are the ordinary ladder (0.75, 1, 1.25,
+  1.5, 2, 2.14, 2.5, 3, 6). Shown in «الحركة التجارية للأصناف». **This is what
+  `KSW_commissions` pays on** (`INVOICE_FACTOR_COLUMN` in
+  `models/ksw_pay_import_bas.py`).
+  - Confirmed on doc **172/9026417** (20 Aug 2026, شركة ناصر سعيد الهاجري):
+    line reads **2.5**, `cod10.FACTORE` had since been moved to **2.0**.
+  - In Aug 2026 the two disagreed on **13%** of item-11032 lines.
+  - **⚠️ BAS stopped writing `TAXES_5` on 6 Sep 2026 (`PHRDIS` continues)** — 0 of 8,652 lines from
+    6–22 Sep carry a value, after tapering 1–5 Sep. Until that is fixed on the
+    BAS side, September onward has nothing to weight. The importer skips such a
+    driver and names him rather than counting his loads as zero.
+  - Populated Jan–5 Sep 2026: Σ 22,914 (Jan) … 26,843 (Aug), ~98.7% of lines.
+  - **Coverage by month** (item 11032, FTYPE 600): Jan 99.4%, Feb 99.4%,
+    Mar 99.4%, Apr 99.8%, May 99.7%, Jun 99.5%, Jul 99.5%, Aug 98.7%,
+    **Sep 16.1%** (all of it 1–5 Sep; 0% from the 6th).
+  - The switch is **dated, not global**: `INVOICE_FACTOR_FROM_DEFAULT`
+    (`2026-09-06`, overridable via `ir.config_parameter`
+    `ksw_commissions.invoice_factor_from`). Loads invoiced **before** it keep
+    «الرد المضاعف»; from it on they use «رد الفاتورة». Chosen **per line by
+    document date**, so a month straddling the cutover splits at the right
+    day. August therefore imports exactly as it always has — re-basing a
+    month the week it is about to be paid is the same retroactive move the
+    change exists to stop.
+  - Measured on KSWCO 22 Sep 2026: August Σ 13,293.17 with the cutover,
+    identical to the old basis (0 lines on the new side). September would be
+    Σ 1,961.15 against 8,706.67 — 4,032 of its 5,172 driver loads are on the
+    new basis and **every one is unweighted**.
 - The `OROOD_NUMBER/PRICE/TYPE` "الردة" columns on bin/vou/STR are **empty** in
   this instance — do NOT use them. The `Trans_*` transport tables are also empty.
 - Validated: the query reproduces the driver report exactly for 2026-07-22
@@ -685,10 +747,62 @@ Source of the KSW driver-commission report (BAS menu: بيانات وحركات 
   are configurable via `ir.config_parameter` `ksw_commissions.orood_item_codes`
   (default `11032`) and `ksw_commissions.orood_ftypes` (default `600`).
 
-Cost-center master: **`cost_c`** (`code` category, `mcost`, `name`) — 617 rows
-(trailers/tankers «تيدر/تريلا», customer cars). Equipment cost centers are the
-`T###` codes carried on the movement rows, not a separate table.
+Cost-center master: **`WREF10`** (verified 2026-10-04), NOT `cost_c`.
+`WREF10` = `CODE` (unique), `MCOST` (parent CODE; blank on the two roots
+`1` الكوثر / `2` الحياة), `NAME`, `DLEVEL` 1-4, plus running balances — 1,120
+rows, 52 group nodes. The `COST_CENTER*` columns on `vou10` hold the cost
+centre's **NAME** as free text, not its code; `WREF10` covers 100% of
+`COST_CENTER` lines and 99.9% of `COST_CENTER2`. `COST_CENTER3` is 82% —
+the rest are warehouse/site names («مستودع القدية الرياض», «kawthar jubail
+factory») that are not in any cost-centre list.
+`cost_c` (`code` = level, `mcost`, `name`, 617 rows) is a stale partial copy:
+only 83 of the ~900 names vou10 carries are in it.
+Other branches keep their own trees (`WREF20/25/35/50`, codes like `0001`
+that collide with each other). Imported into Odoo as analytic accounts by
+`KSW_bas_gl_import.action_import_cost_centres` (branch 10 only).
 
 ---
 
 *This reference was built by querying `bas9ss` directly via pymssql. Last updated: 2026-07-23.*
+
+### Revenue account of a credit delivery note (verified 2026-10-04)
+
+The customer line of a `VOU10` FTYPE 600 document has an **empty** `TCODE`; the
+revenue sits on the same document's credit line (`TCODE LIKE '4%'`). It is
+decided by **branch (`CODE2`) × item (`STR10.ICODE`)**, not by item alone:
+item 11032 posts to 11 accounts, one per branch ("مبيعات فرع X (تريلات)"), while
+`(CODE2, ICODE)` lands on one account for 99.85% of lines (64 pairs, 10 with a
+stray minority). Ex-factory items (11001) go to the branch's "ارض المصنع" account,
+trailer items to its "(تريلات)" one.
+
+### Accrued commissions and how deductions are offset (verified 2026-10-07)
+
+- Accrued commissions are **pooled per category, not per employee**:
+  `2107010001` مصروفات مستحقة عمولات سائقين التريلات (trailer drivers) and
+  `2107010005` عمولات مستحقة - مناديب البيع والتحصيل (sales/collection reps).
+  `2104010006` / `2104010029` exist but are unused (zero). The pooled lines carry
+  no REMARK, COST_CENTER or employee reference, so an employee's share is only
+  recoverable by pairing serials inside the month-end voucher.
+- The month-end accrual voucher (FTYPE 018, e.g. `26008282` on 2026-08-31) books,
+  per employee: Dr `3203020007` commission + Dr `3201010005` allowance →
+  Cr `1205010NNN` advance (whatever he owes *on that date*) + Cr `2107010001` (rest).
+  So deduct-from-commission is already practised, but only for debts that exist
+  at the accrual date.
+- The only per-employee account is the advance `1205010NNN`, and it collects
+  everything the employee owes: loans, government fees charged back (paid from
+  `1202010004` Rajhi gov-fees bank), internal penalties (Cr `2104010004` صندوق الجزاءات),
+  spare parts.
+- Commission payouts land as one bulk Dr `2107010001` line in a bank voucher
+  (e.g. `26009099` 2026-09-27, 176,613), roughly two months after the accrual.
+
+### Vehicle spare parts live in «المرجع» = `VOU10.REF` (verified 2026-10-13)
+
+Vehicle parts are not ITM10 items (only tyres 33xxx and desalination parts 15xxx are). The
+workshop custodies expense them directly in FTYPE 018 vouchers, debiting `3102020001` قطع غيار
+السيارات (also `3102020005` صيانة, `3205010023` H1, `3102020008`, `3206010005`, `3102020006`),
+and the part is free text in `REF`, which the BAS screen shows as «المرجع»:
+`<parts joined by +> <vehicle: ت 135 / تيدر 128 / تريلا 186 / س 9986> ف <invoice no.>`, with an
+optional `عدد2` quantity. `REMARK` and `ICODE` are empty on these lines; `VOUREF` names the custody
+(«عهدة عصام جابر»), and `COST_CENTER` holds the vehicle's cost-centre **name** (`T135`, `تيدررقم 128`).
+The 2025 year is in `bas9ss_2025`. 2024 (`bas9ss_2024`) used a different chart.
+Parsed into the Odoo catalogue by `KSW_workshop_stock` (see KSW-Brain «Vehicle Spare Parts Catalogue from BAS»).

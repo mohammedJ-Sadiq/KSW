@@ -13,6 +13,16 @@ class HrAttendance(models.Model):
         string='Related Leaves',
     )
 
+    x_public_holiday_id = fields.Many2one(
+        'resource.calendar.leaves',
+        string='Public Holiday',
+        ondelete='set null',
+        index='btree_not_null',
+        readonly=True,
+        help='Set on the full scheduled day written to grant this public '
+             'holiday.  Cleared when a real punch lands on that day.',
+    )
+
     x_is_covered = fields.Boolean(
         string='Covered by Time Off',
         compute='_compute_is_covered',
@@ -51,16 +61,22 @@ class HrAttendance(models.Model):
         help='Worked hours including time covered by approved time-off.',
     )
 
-    @api.depends('x_leave_ids', 'x_leave_ids.state')
+    @api.depends('x_leave_ids', 'x_leave_ids.state',
+                 'x_leave_ids.holiday_status_id')
     def _compute_is_covered(self):
         for att in self:
-            att.x_is_covered = bool(
-                att.x_leave_ids.filtered(lambda l: l.state == 'validate'))
+            validated = att.x_leave_ids.filtered(
+                lambda l: l.state == 'validate')
+            # "Covered" means the day is excused *and paid*.  An unpaid leave
+            # is linked to the absence too — that is how the day is explained —
+            # but it must stay absent so ATTDED deducts it.
+            att.x_is_covered = bool(validated._excuses_absence())
 
     @api.depends(
         'x_late_minutes', 'x_early_leave_minutes', 'x_is_absent', 'worked_hours',
         'employee_id.x_check_in_only',
         'x_leave_ids.state',
+        'x_leave_ids.holiday_status_id',
         'x_leave_ids.x_attendance_line_ids.accepted_minutes',
         'x_leave_ids.x_attendance_line_ids.issue_type',
         'x_leave_ids.x_attendance_line_ids.attendance_id',
@@ -76,9 +92,12 @@ class HrAttendance(models.Model):
             approved_leaves = att.x_leave_ids.filtered(
                 lambda l: l.state == 'validate'
             )
+            # Only a *paid* leave turns an absent day into a worked one.
+            excusing_leaves = approved_leaves._excuses_absence()
             for leave in approved_leaves:
                 # Check if this leave covers absence
-                if att.x_is_absent and not absent_covered:
+                if (att.x_is_absent and not absent_covered
+                        and leave in excusing_leaves):
                     if leave.x_attendance_ids and att.id in leave.x_attendance_ids.ids:
                         absent_covered = True
                         covering_leave = leave
@@ -114,7 +133,38 @@ class HrAttendance(models.Model):
         absent_new = records.filtered(lambda a: a.x_is_absent and a.check_in and a.employee_id)
         if absent_new:
             absent_new._auto_link_regular_leave_coverage()
+        real_new = records.filtered(
+            lambda a: a.check_in and a.employee_id and not a.x_is_absent)
+        if real_new:
+            real_new._relink_attendance_issue_lines()
         return records
+
+    def _relink_attendance_issue_lines(self):
+        """Re-attach orphaned late/early-leave excuse lines to a re-downloaded punch.
+
+        Deleting hr.attendance to clear-and-redownload a period cascades the
+        hr_leave_attendance_rel row (an ordinary m2m junction, always
+        ON DELETE CASCADE), and only sets hr.leave.attendance.line.attendance_id
+        to NULL (see that model: ondelete='set null') so the accepted_minutes
+        an HR user already approved is not destroyed along with it. The
+        re-downloaded punch gets a brand-new id, so without this nothing
+        re-attaches the still-validated leave to it — the excuse silently
+        stops applying and its deduction reappears. Matched on employee + the
+        line's stored `date` (survives the cascade because it's set by a raw
+        DB-level FK action, not an ORM write, so the compute never re-runs).
+        """
+        Line = self.env['hr.leave.attendance.line'].sudo()
+        for att in self:
+            orphans = Line.search([
+                ('attendance_id', '=', False),
+                ('date', '=', att.check_in.date()),
+                ('leave_id.employee_id', '=', att.employee_id.id),
+                ('leave_id.state', '=', 'validate'),
+            ])
+            if not orphans:
+                continue
+            orphans.write({'attendance_id': att.id})
+            orphans.leave_id.sudo().write({'x_attendance_ids': [(4, att.id)]})
 
     def _auto_link_regular_leave_coverage(self):
         """Link new absence records to any validated regular leave already covering the date.
@@ -199,7 +249,9 @@ class HrAttendance(models.Model):
             issues = []
             details = []
 
-            if rec.x_net_is_absent:
+            if rec.x_public_holiday_id:
+                issues.append(f'Public Holiday ({rec.x_public_holiday_id.name})')
+            elif rec.x_net_is_absent:
                 issues.append('Absent')
                 details.append('Full Day')
             elif rec.x_is_absent and not rec.x_net_is_absent:

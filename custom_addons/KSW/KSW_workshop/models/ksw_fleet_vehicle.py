@@ -1,0 +1,58 @@
+from odoo import _, api, fields, models
+
+
+class KswFleetVehicle(models.Model):
+    """Workshop-side extension of the fleet vehicle.
+
+    Lives in KSW_workshop, not KSW_fleet: the dependency runs
+    KSW_workshop -> KSW_fleet, so the vehicle module must not know about
+    workshop requests.
+    """
+    _inherit = 'ksw.fleet.vehicle'
+
+    # Narrowed to registered workshop clients, from this side of the
+    # dependency: ksw.workshop.client is this module's model, so KSW_fleet
+    # cannot express the domain itself. It must stay byte-identical to
+    # ksw.workshop.request.client_id's — vehicle_id's domain joins on
+    # client_id, so a client offered on one form and not the other would be a
+    # picker that leads nowhere. A test asserts the equality.
+    client_id = fields.Many2one(
+        domain="[('customer_rank', '>', 0), ('x_workshop_client_ids.active', '=', True)]",
+    )
+
+    workshop_request_count = fields.Integer(
+        string='Workshop Visits', compute='_compute_workshop_request_count',
+    )
+
+    def _compute_workshop_request_count(self):
+        # read_group in one query rather than a search_count per record —
+        # the vehicle list is opened with 300+ rows.
+        counts = self.env['ksw.workshop.request']._read_group(
+            [('vehicle_id', 'in', self.ids)], ['vehicle_id'], ['__count'],
+        )
+        count_map = {vehicle.id: count for vehicle, count in counts}
+        for vehicle in self:
+            vehicle.workshop_request_count = count_map.get(vehicle.id, 0)
+
+    def action_view_workshop_requests(self):
+        """This vehicle's workshop history: the Vehicle History report, by year."""
+        self.ensure_one()
+        action = self.env['ir.actions.act_window']._for_xml_id(
+            'KSW_workshop.action_ksw_workshop_report_vehicle')
+        action.update({
+            'display_name': _('Workshop Visits — %s', self.display_name),
+            'domain': [('vehicle_id', '=', self.id)],
+            # no default vehicle_id: the request form derives it from the
+            # client/vehicle-type cascade, and forcing it here would fight
+            # _compute_vehicle_id.
+            'context': {'group_by': ['create_date:year'], 'create': False},
+        })
+        return action
+
+    def action_workshop_history_report(self):
+        """Open the Vehicle History report already set to this vehicle."""
+        self.ensure_one()
+        action = self.env['ir.actions.act_window']._for_xml_id(
+            'KSW_workshop.action_ksw_workshop_report_wizard_vehicle')
+        action['context'] = {'default_report_type': 'vehicle', 'default_vehicle_id': self.id}
+        return action

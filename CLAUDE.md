@@ -336,6 +336,60 @@ KSW_payroll access-tier feature. Know them before doing similar work again.
     "Generate All Absences" (or call `sync._generate_weekend_records(employees,
     date_from, date_to)` directly in a shell) once all punch data is present.
 
+50. **A DB-level FK cascade still fires a compute's dependency trigger — a
+    field that must survive a related record's deletion cannot be a
+    `compute=` on a path through that relation, even with `ondelete='set
+    null'`.** `hr.leave.attendance.line.attendance_id` used `ondelete='cascade'`,
+    so deleting an `hr.attendance` row (the sanctioned repair: delete +
+    re-download a period) destroyed the line that recorded an HR-approved
+    late/early-leave excuse's `accepted_minutes` — and the m2m junction row
+    (`hr_leave_attendance_rel`, always `ON DELETE CASCADE` on both columns,
+    can't be changed) went with it regardless. The re-downloaded punch gets a
+    new id; nothing re-attaches the leave to it, so the excuse silently
+    stopped applying and its deduction came back (KSWCO leave 4839, employee
+    9940, 5 Jul 2026 — confirmed via `hr_leave_attendance_rel`/
+    `hr_leave_attendance_line` both empty for a leave still `state='validate'`).
+    Switching `attendance_id` to `ondelete='set null'` was only half the fix:
+    `Model.unlink()` calls `self.modified(self._fields, before=True)`
+    *before* the DB delete, which walks the dependency graph and re-triggers
+    every `compute=` reachable through the relation — so a `date = fields.Date
+    (compute='_compute_date', ..., depends='attendance_id.check_in')` field
+    got recomputed to `False` the moment `attendance_id` changed, even though
+    the column value itself would otherwise have survived untouched.
+    **Fix, two parts:**
+    ```python
+    # hr_leave_attendance_line.py — no compute, set once at creation
+    attendance_id = fields.Many2one('hr.attendance', ondelete='set null')  # was 'cascade'
+    date = fields.Date()  # was compute='_compute_date', store=True
+
+    # hr_leave.py::_generate_attendance_lines — the only place lines are built
+    new_lines.append((0, 0, {
+        'attendance_id': att_id, 'date': check_date, ...   # date added
+    }))
+
+    # hr_attendance.py — re-attach on the next real punch for that employee+date
+    def _relink_attendance_issue_lines(self):
+        orphans = Line.search([
+            ('attendance_id', '=', False), ('date', '=', att.check_in.date()),
+            ('leave_id.employee_id', '=', att.employee_id.id),
+            ('leave_id.state', '=', 'validate'),
+        ])
+        orphans.write({'attendance_id': att.id})
+        orphans.leave_id.sudo().write({'x_attendance_ids': [(4, att.id)]})
+    ```
+    called from `hr.attendance.create()` for every new non-absent record.
+    **Rule: any field whose only job is to survive a related record's
+    deletion and let you re-link later must be a plain field set explicitly
+    at creation — never `compute=` on a path through the relation being
+    deleted, even a stored one, even with `ondelete='set null'` on the FK.**
+    A day-based attendance-issue leave type (full-day absence excuse, no
+    `hr.leave.attendance.line` at all — just the bare `x_attendance_ids` m2m)
+    has the same exposure with *no* surviving row to relink from at all;
+    `KSW_attendance_leave._check_absence_for_date` already skips recreating
+    the absence when such a leave covers the date, so that day just goes
+    missing from the sheet instead of resurfacing a deduction — a different,
+    not-yet-fixed failure mode, flagged for follow-up rather than fixed here.
+
 ## KSW_deduction architecture notes
 
 ### managed_by field
@@ -844,3 +898,381 @@ allocation is needed. All test leave types that do not require allocation must u
     compute the pass reads from the DB; and pass `commit=False`, because the
     pass commits per employee as a cron checkpoint and you are inside an open
     HTTP transaction.
+
+37. **A finalised record has more than one way out — guarding the button you
+    were shown is not locking it.** Locking approved time off (Aug 2026) meant
+    closing **six** routes, not one: `action_refuse`, `action_draft`,
+    `_move_validate_leave_to_confirm` ("Back to Approval"), the Cancel wizard
+    (`_action_user_cancel` → `_force_cancel`), `unlink`
+    (`_unlink_if_correct_states`), and a raw `write({'state': 'refuse'})` over
+    RPC — core's `_check_approval_update` lets the employee's own
+    `leave_manager_id` do that last one on a *validated* leave. Two subtleties:
+    `_force_cancel` writes the state through `sudo()`, so a `write()` guard
+    that exempts `env.su` (as it must, or crons break) never sees the Cancel
+    wizard — it needs its own override; and the KSW chains keep
+    `state == 'confirm'` all the way past GM final approval, so any
+    `state`-based check waves a fully-approved request straight through.
+    Pattern: **one predicate, one guard, called from every route** —
+    `hr.leave._is_finalised()` (extended by KSW_payroll / KSW_eos_leave to
+    cover a `done` payslip) + `_check_final_reversal_rights(what)` gating on
+    `base.group_system`, with `env.su` exempt. Button-visibility computes
+    (`can_refuse`, `can_cancel`, `can_back_to_approve`) follow the guard and
+    need `@api.depends_context('uid')` (gotcha #14). Audit command before
+    declaring a state locked:
+    ```bash
+    grep -rn "def action_.*\(refuse\|cancel\|draft\|reject\|reset\|reopen\)" custom_addons/KSW --include=*.py
+    grep -rn "_unlink_if_correct_states\|_force_cancel\|write({'state'" addons/<core_module>
+    ```
+
+38. **Authority in Python and scope in `ir.rule` are different systems — a guard
+    that names a group is worthless if that group cannot reach the records.**
+    `KSW_annual_leave/security/security.xml` deliberately neutralises Odoo's own
+    `hr.leave` rules (the stock *Time Off Administrator* rule is rewritten to
+    `[(0, '=', 1)]`) so the KSW tiers own 100% of the CRUD scope, and it
+    compensated by writing `group_leave_officer` onto **`base.user_root` and
+    `base.user_admin` via `user_ids`** — the two built-in accounts only. So
+    `base.group_system`, made the sole holder of the leave-reversal rights in
+    Aug 2026, had no `hr.leave` access whatsoever; `admin` only worked because
+    it happens to be one of those two accounts. Before making a group the sole
+    holder of an action, verify it can reach the model — and note an
+    `ir.model.access` row reading `1,1,1,1` proves nothing when an `ir.rule`
+    is neutralised:
+    ```bash
+    psql -d odoo_dev -c "select r.name, r.domain_force, r.perm_unlink from ir_rule r \
+      join ir_model m on m.id=r.model_id where m.model='hr.leave' and r.active;"
+    ```
+    Fix with an **implication**, not a per-user patch: `user_ids` covers the
+    accounts that exist today, `implied_ids` covers the role
+    (`base.group_system` now implies `group_leave_officer`). Same pass: a wizard
+    opened to a new audience needs its **own `ir.model.access` row** (record
+    rules are not the only gate), and any flow that posts to the chatter needs
+    `sudo()` after the auth check because `mail.message` create is gated on
+    access to the document (gotcha #11).
+
+39. **A dynamic `selection=` method cannot depend on the record — the web
+    client strips the context and caches the payload.**
+    `view_service.js::loadViews` filters the context down to `lang` and
+    `*_view_ref` before calling `get_views`, then caches the result on disk
+    (IndexedDB) per model. So `fields.Selection(selection='_method')` reading
+    `default_x_id` from `self.env.context` always takes its no-context branch,
+    and even if a key survived, the second dialog in a session would reuse the
+    first one's options. **This is invisible from `odoo shell`**: calling
+    `Model.with_context(default_x_id=1).get_views(...)` by hand returns a
+    perfectly filtered list and "proves" a feature that is broken in the
+    browser — when verifying view-layer behaviour from the shell, strip the
+    context exactly as the client does.
+    **Fix: make it relational.** `radio_field.js` reads
+    `record.fields[name].selection` for a Selection (cached), but calls
+    `getFieldDomain(props.record, ...)` for a Many2one — resolved against the
+    record, every time:
+    ```python
+    allowed_step_ids = fields.Many2many('ksw.leave.return.step', compute='...')
+    target_step_id = fields.Many2one(
+        'ksw.leave.return.step', required=True,
+        domain="[('id', 'in', allowed_step_ids)]")
+    ```
+    Costs a small reference model + data file; per-record correct. Options that
+    vary per *record* need a relational field with a domain; a dynamic
+    `selection=` may only vary by what survives into `get_views` (user, groups,
+    `lang`, installed modules). The client's disk cache is namespaced by
+    `session.registry_hash`, which changes on `-u`, so a page reload suffices
+    after an upgrade — but a tab left open across it keeps the old view.
+
+40. **A wizard compute that depends on a field needs that field in the form
+    arch — `default_x_id` reaching `default_get` is not the same as reaching
+    the client's record.** The client builds its record from the fields the
+    *view* asks for. `ksw.gm.return.approver.wizard` never listed `leave_id`
+    in its arch: harmless for a year, because `action_confirm` reads
+    `self.leave_id` off the **saved** record where `default_get` does apply the
+    default — but the moment a *computed* field depended on it at render time,
+    the dialog went blank. The client's onchange simply omitted `leave_id`, so
+    the compute ran against an empty leave and returned nothing. Fix:
+    `<field name="leave_id" invisible="1"/>`.
+    **Every shell probe passed** (`create({'leave_id': ...})`,
+    `new(default_get(...))`, `onchange(...)` with an explicit spec) because
+    they all supplied `leave_id` themselves. To verify a dialog, drive it:
+    `HttpCase.browser_js` runs real Chrome, but needs `websocket-client`, which
+    lives **only in the project `.venv`** — with `odoo19env` the test *silently
+    skips* and prints "0 failed":
+    ```bash
+    .venv/bin/python odoo-bin -c KSW_dev.conf --http-port=18077 --test-enable \
+      --test-tags /KSW_annual_leave:TestReturnWizardUI -u KSW_annual_leave --stop-after-init
+    ```
+    The run's CDP log contains the client's exact RPC payloads — that is where
+    the missing `leave_id` was visible. Pattern in
+    `KSW_annual_leave/tests/test_return_wizard_ui.py`.
+
+41. **A menu's effective `groups=` is the INTERSECTION of its own and every
+    ancestor's — a child under a narrower parent is orphaned.**
+    `ir_ui_menu._visible_menu_ids` walks a menu's ancestors into the visible
+    set with `while menu_id not in visible_ids and menu_id in menu_ids`, where
+    `menu_ids` is already filtered by the user's groups. A parent that failed
+    that filter is not in `menu_ids`, the walk stops, and the child — still in
+    `visible_ids` — has no visible parent to render under. Hit by
+    `menu_ksw_pay_recurring`, which was `groups=group_commission_officer` under
+    a Configuration parent gated to `group_commission_admin`: **an Officer who
+    was not an Admin never saw it**, with nothing in the data or logs to say
+    so. Symptom: "role X can't find the menu", while the ACL, the record rules
+    and the item's own `groups=` all name role X. Before putting an item under
+    an existing section, walk `parent=` upward and check every `groups=` on the
+    way. Related to gotcha #1 (menuitem overrides) and #38 (a group in a guard
+    with no rule to reach the records).
+
+42. **Inside a `compute_sudo` compute, `env.su` is not evidence of privilege —
+    and neither is any helper you call from it.** The module already knew to
+    read authority from the user's *group* rather than `env.su` in such a
+    compute (gotcha in `ksw.pay.batch._allowed_employees`). The part that bites
+    is one level down: `ksw.pay.batch._allowed_departments()` opens with
+    `if self.env.su or user.has_group(officer): return <every department>`, so
+    calling it from a `compute_sudo` field handed every supervisor all ~400
+    employees — inverting the very picker the field exists to narrow.
+    ```python
+    # WRONG inside a compute_sudo compute — env.su is true for everybody
+    departments = self.env['ksw.pay.batch']._allowed_departments()
+    # RIGHT — ask the authority question as the user; the reads inside are
+    # already sudo()'d, so nothing is lost
+    Batch = self.env['ksw.pay.batch'].with_env(self.env(su=False))
+    departments = Batch._allowed_departments()
+    ```
+    `ksw.pay.batch` never hit it because its own `_allowed_employees` branches
+    on `self.department_id` first and only reaches the helper in the fallback
+    branch — **the trap was dormant, not absent**. When reusing a scope helper
+    in a new context, check what it does with `env.su`, not just what it
+    returns. And assert the *negative* in the test (`assertNotIn(outsider, …)`)
+    — the positive half passed throughout.
+
+43. **A client is a *role on `res.partner`*, never a second table and never an
+    app-owned checkbox.** SAP S/4HANA (one Business Partner + additive **BP
+    roles** `FLCU00`/`FLVN00`/`BUP003`), Oracle Fusion TCA (one `HZ_PARTIES`
+    row + **party usages**), Dynamics 365 (`DirPartyTable` + `CustTable`/
+    `VendTable`/`HcmWorker`) and Odoo all converge on **one party master, many
+    roles** — because a client can also be a vendor and an employee can also be
+    a customer. Odoo deleted the `customer`/`supplier` booleans in v13 for
+    exactly this reason. **Every KSW partner picker uses Odoo's native marker:**
+    ```python
+    # model — single source of truth
+    client_id = fields.Many2one(
+        'res.partner', domain="[('customer_rank', '>', 0)]")   # vendors: supplier_rank
+    ```
+    ```xml
+    <!-- view — a STATIC context dict; a dynamic context on the field
+         definition crashes web_read during onchange -->
+    <field name="client_id" context="{'res_partner_search_mode': 'customer'}"/>
+    ```
+    `res_partner_search_mode` both orders the picker by rank **and** stamps
+    `customer_rank = 1` on anything quick-created from it
+    (`addons/account/models/partner.py:356-363` and `:769-780`), so "the client
+    isn't in the list" needs no wizard. Never add
+    `x_is_<app>_client` — Accounting, Supply Chain and Production would each
+    repeat it. Three traps: `customer_rank` lives in **`account`**, so a module
+    depending only on `hr` must add it; a field defaulting to
+    `env.company.partner_id` falls **outside its own domain** unless that
+    partner is stamped (`KSW_fleet._post_init_hook` does this for every
+    `res.company`, not just `env.company`); and a Many2one `domain=` is a UI
+    hint, not an ORM constraint — test the **domain and what it selects**, not
+    a write that fails. Full writeup: Odoo 19 Pitfalls #101.
+
+44. **"Covered by Time Off" answers two questions at once — so an unpaid leave
+    paid the employee in full.** `_auto_link_absence_attendance()` links the
+    absence rows of *any* validated non-attendance-issue leave to that leave,
+    and the link sets `hr.attendance.x_is_covered`, which payroll reads as
+    **excused *and paid***: `x_net_is_absent` clears, a full scheduled day is
+    credited to `x_net_worked_hours`, `x_deduction_amount` goes to 0, and
+    `_worked_day_lines_biometric` counts the day in **WORK100** instead of
+    `ATT_ABS`. Unpaid leave travelled that path unchanged (KSWCO payslip 18099
+    / leave 4838: WORK100 24 days, ATT_ABS 7 — the whole point of the leave
+    inverted), and the Fridays inside the block were granted on top, because
+    `_generate_weekend_records` counts a *covered* absence as an attended
+    adjacent workday (#36).
+    **The link is right; only the payment half was wrong.** Attaching the
+    absence says *why the day is empty*; that is not the same question as
+    *is he paid for it*. Split them with a hook — `is_unpaid_leave` lives on
+    `hr.leave.type` in KSW_unpaid_leave, which **depends on**
+    KSW_attendance_leave, so the compute cannot name the flag:
+    ```python
+    # KSW_attendance_leave/models/hr_leave.py — every type pays by default
+    def _excuses_absence(self):
+        return self
+    # KSW_unpaid_leave/models/hr_leave.py — this one does not
+    def _excuses_absence(self):
+        return super()._excuses_absence().filtered(
+            lambda l: not self._is_unpaid_leave(l))
+    ```
+    `_compute_is_covered` / `_compute_net_minutes` run the validated leaves
+    through it; `x_attendance_ids` stays populated either way. Two follow-ons:
+    `x_is_covered` is a **stored** compute, so old rows keep the wrong value
+    until something recomputes them (`KSW_unpaid_leave/migrations/19.0.1.2.0`
+    re-runs `_recompute_deductions()` + `_regenerate_weekends_for_leaves()`),
+    and a `done` payslip is a paid document — repairing one is a Payslip
+    Revision, not a data fix. Same pass: `_validate_leave_request` gated on
+    `self.filtered('x_attendance_ids')` instead of `_attendance_issue_leaves()`
+    (#33), so an ordinary leave validated a *second* time skipped `super()`.
+
+45. **A `post-migrate` runs right after its OWN module is loaded, so a field
+    declared by a module further down the dependency chain is not in the
+    registry — `modified()` notifies nothing and raises nothing.** The
+    KSW_unpaid_leave `19.0.1.2.0` post-migrate un-covered 38 KSWCO attendance
+    rows and called `_recompute_deductions()`; the flags came out right and
+    `x_deduction_amount` stayed **0** on every one of them, because that field
+    belongs to `KSW_payroll`, which loads later in the same run
+    (`Loading module KSW_unpaid_leave (105/110)` … `KSW_payroll` after it).
+    Half a repair reads exactly like a whole one until you check the value the
+    consumer reads rather than the flag you set.
+    **Use `end-migrate` for anything touching a lower module** — it runs after
+    *every* module is loaded (`odoo/modules/loading.py`, "STEP 3.5: execute
+    migration end-scripts"). Ask "which module declares this field?" before
+    choosing `pre`/`post`/`end`, and guard it anyway:
+    ```python
+    if 'x_deduction_amount' not in env['hr.attendance']._fields:
+        _logger.info('KSW_payroll not loaded yet — end-migrate finishes this.')
+    ```
+    Migrations fire only on a **version change**, so finishing a job that
+    already ran needs a new version folder (`19.0.1.2.1/end-migrate.py`); write
+    the pass idempotent and running both costs nothing.
+
+46. **`x_return_state` is the return-confirmation gate for ANY leave type, not
+    just annual — never re-add a `holiday_status_id.is_annual_leave` clause
+    next to it.** `hr.payslip._get_unresolved_vacation_leaves` is read by three
+    places at once (the `compute_sheet` guard, the batch skip in
+    `hr.payslip.employees._check_employee_for_batch`, and the attendance
+    sheet's `_confirmation_blockers`), and its type clause made all three blind
+    to unpaid leave: an employee was paid for a month nobody had confirmed he
+    came back from. The field only ever leaves `'not_applicable'` on a type
+    that uses the system, so **the state is the filter** — that is also why the
+    punch alert (`KSW_annual_leave/models/hr_attendance.py`) and
+    `attendance_sheet._leave_coverage_end` no longer name a type.
+    Unpaid leave (Sep 2026) stamps `on_vacation` in `_action_validate` and
+    calls `_notify_return_confirmation_due()` — one message to the DM at
+    approval, never a recurring chase.
+    **The two flows differ on exactly one thing: what shortening means.** An
+    annual vacation is paid up front, so `_shorten_to_confirmed_return`
+    deliberately preserves the duration and only moves the covered period; an
+    unpaid leave is deducted in arrears, so its duration **must** shrink —
+    every trimmed day is a day paid again. And
+    `KSW_unpaid_leave._apply_confirmed_return` must **never** call
+    `_sync_opening_reset_to_return`: that restarts the annual accrual from zero
+    on the return date, which is right for a vacation and would wipe an
+    employee's whole balance for taking leave that paid them nothing. A type
+    flagged both annual and unpaid keeps the annual path —
+    `_uses_unpaid_return()` is the switch.
+
+47. **View inheritance may not use a translated attribute as an xpath
+    selector.** `//widget[@name='web_ribbon'][@title='🏖️ On Vacation']` raises
+    `ValidationError: View inheritance may not use attribute 'title' as a
+    selector` — `ir_ui_view._valid_inheritance` rejects `TRANSLATED_ATTRS`
+    (`title`, `string`, `help`, `placeholder`, `confirm`…) because the selector
+    would stop matching in Arabic and fail silently in that language only.
+    Give the target a non-translated handle in the view that owns it
+    (`class="o_ksw_ribbon_on_vacation"`) and select with `hasclass()` — not
+    `[@class='…']`, which Odoo warns about separately since a class list is not
+    an identity. Comment it as a selector handle or the next reader deletes it
+    as dead CSS.
+
+48. **A status marker belongs where the real-world event happens, not where the
+    record finalises — and `x_annual_approval_state` outlives the request.**
+    `x_return_state = 'on_vacation'` was stamped in `_action_validate`, i.e. at
+    **Step 6** when HR files the signed form. The employee leaves at **Step 5**,
+    when the GM signs, and the KSW chain sits in `state == 'confirm'` across the
+    whole gap — so for days nothing flagged the employee as away: no ribbon, no
+    punch alert, and `attendance_sheet._leave_coverage_end` saw an ordinary
+    month. The two moments coincide on stock Odoo flows and never on a
+    multi-step chain. Two traps when fixing it:
+    ```python
+    def _is_past_gm_final(self):
+        if self.state in ('refuse', 'cancel', 'draft'):
+            return False   # a CANCELLED request still reads 'approved'
+        if self._uses_multi_step_chain(self):
+            return self.x_annual_approval_state in self._REFUSE_LOCKED_STATES
+        return self.state == 'validate'
+    ```
+    and: the forward stamp needs the same one-predicate-called-from-every-route
+    treatment as the backward guard (#37). Seven routes touch this state (GM
+    final, validate, refuse, draft, back to approval, the Cancel wizard, the GM
+    return wizard) — `_sync_gm_final_state()` re-derives it from all seven, so
+    "returning *to* Step 6 keeps the marker, every earlier target clears it"
+    falls out instead of being a seventh rule. When a sibling module has a side
+    effect at the same moment, hang it on the same hook: `KSW_eos_leave`
+    overrides `_sync_gm_final_state()` for the **employee archive** (which also
+    began at GM final and was never undone), guarded on a recorded
+    `x_eos_employee_archived` — never on `not employee.active`, or refusing a
+    stale draft resurrects someone HR archived for their own reasons. Order at
+    the set point: `_create_vacation_payslip()` runs **before** the stamp,
+    because `x_return_state` is the payslip guard.
+
+49. **"Confirm" on a batch/action method must be idempotent — never assume
+    every record passed in is still in the state the method expects.**
+    `hr.payslip.run.done_payslip_run()` looped over `self.slip_ids`
+    unconditionally: `for line in self.slip_ids: line.action_payslip_done()`.
+    Reopening a *closed* batch back to `draft` (`draft_payslip_run`, Payroll
+    Manager only — e.g. to add one late employee) does **not** touch the
+    individual slips' own state; they stay `done`. Re-clicking "Mark As
+    Done" then swept every already-`done` slip through
+    `action_payslip_done()` again, which (base `om_hr_payroll`) always calls
+    `compute_sheet()` first. KSW_deduction's `compute_sheet()` override
+    unconditionally deletes+re-searches `KSW_DED_*` inputs, but only for
+    `state='pending'` installments — an installment already settled
+    (`state='paid'`, `payslip_id` set) doesn't match, so it silently
+    vanished from the payslip's Other Inputs and the recomputed NET, while
+    `ksw.deduction.line` kept correctly saying it was collected under that
+    exact payslip. Symptom: payslip shows no loan/deduction, but the
+    deduction record says the installment was settled by that very payslip
+    — the two disagreeing is the tell, not an error anywhere. Hit KSWCO
+    payslip 18441 (August 2026 batch) this way; confirmed via a full-batch
+    reconciliation query that only 1 of 376 slips was affected (the batch
+    hadn't been mass-reopened, just this one late addition).
+    **Fix, three independent layers (defense in depth — any one alone
+    would have prevented this incident, keep all three):**
+    ```python
+    # 1) KSW_payroll/models/hr_payslip_run.py — only confirm slips still
+    #    draft; an already-done slip inside a reopened batch is skipped.
+    def done_payslip_run(self):
+        pending = self.slip_ids.filtered(lambda s: s.state != 'done')
+        for line in pending:
+            line.with_context(_ksw_skip_bank_refresh=True).action_payslip_done()
+        ...
+
+    # 2) KSW_payroll/models/hr_payslip.py — action_payslip_done() is a
+    #    no-op on an already-done slip, from ANY caller, not just the batch.
+    payable = (self - overpaid).filtered(lambda s: s.state != 'done')
+    if not payable:
+        return notification
+
+    # 3) KSW_deduction/models/hr_payslip.py — the real backstop: even if
+    #    compute_sheet() DOES get called on a done payslip (any future
+    #    caller, not just these two), its KSW_DED_* inputs must never move.
+    live = self.filtered(lambda s: s.state != 'done')
+    for payslip in live:
+        self._inject_ksw_deduction_inputs(payslip)   # skipped when done
+    res = super().compute_sheet()   # still runs for ALL self — rebuilds
+    # other salary lines from the (untouched) existing inputs, so a done
+    # payslip's NET keeps reflecting a settlement it already made.
+    ```
+    Layer 3 is the one that actually matters long-term: layers 1–2 close
+    the two call paths found this time, but the next unknown caller of
+    `compute_sheet()` on a `done` payslip is neutralized by layer 3 alone.
+    **Test pattern** (`KSW_deduction/tests/test_critical_fixes.py::
+    TestPayrollPriority.test_done_payslip_recompute_preserves_settled_deduction`):
+    settle a line by a **raw** `write({'state': 'done'})` rather than
+    through `action_payslip_done()`'s own capping pass — this class's
+    fully-attended-sheet fixture currently can't produce an affordable NET
+    (pre-existing, unrelated staleness: ATTDED comes out as the whole
+    wage), so routing settlement through the real capping logic makes the
+    test fail for the wrong reason. Bypassing it isolates exactly the
+    property being guarded: does a second `compute_sheet()` /
+    `action_payslip_done()` on an already-`done` payslip leave a settled
+    installment alone. Verified via failing-set diff (gotcha-standard
+    practice): identical 14/57 pre-existing KSW_deduction/KSW_payroll
+    failures with or without the fix — this test is the only one whose
+    outcome flips (fails on baseline, passes fixed) — before touching
+    production. **Data repair for an already-corrupted payslip** (18441):
+    do **not** re-run `compute_sheet()` blindly — it won't re-inject a
+    `paid` installment either. Instead: temporarily reopen the installment
+    (`state='pending'`, clear `payslip_id`), run `compute_sheet()` (now
+    picks it up correctly and rebuilds NET), then re-settle via the
+    module's own `_sync_deductions_on_done(slip)` — reuses real ORM logic
+    instead of hand-writing `hr.payslip.line` rows (many required fields,
+    hidden invariants). Confirm which NET the bank actually paid **before**
+    touching any figure — this shop marks a payslip `done` only *after*
+    issuing the transfer, so `done` implies the stored NET matches what
+    left the bank; that ordering is what makes the repair safe rather than
+    a second, silent discrepancy.

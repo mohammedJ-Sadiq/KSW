@@ -1,126 +1,259 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
 
-    <!-- ── App root ──────────────────────────────────────────────── -->
+    <!--
+        Five dropdowns. A supervisor lands on Pay Entries and works there;
+        the month, the reports and the configuration are for the roles that
+        need them.
+
+        Every <menuitem> repeats BOTH name= and parent=, including on
+        overrides: _tag_menuitem defaults parent_id to False and name to the
+        literal xml id whenever the attribute is absent, which silently
+        detaches the menu into its own app (CLAUDE.md gotcha #1).
+    -->
+
     <menuitem id="menu_ksw_commissions_root"
               name="Commissions"
               sequence="85"
               web_icon="KSW_commissions,static/description/icon.png"/>
 
-    <!-- ══ 1. Commissions and Other Allowances ══════════════════════ -->
-    <menuitem id="menu_ksw_commissions_section"
-              name="Commissions and Other Allowances"
+    <!-- ══ 1. Where the supervisor works ════════════════════════════ -->
+    <menuitem id="menu_ksw_pay_entries_section"
+              name="Pay Entries"
               parent="menu_ksw_commissions_root"
-              sequence="10"/>
-
-    <menuitem id="menu_ksw_commissions_my"
-              name="My Subordinates' Sheets"
-              parent="menu_ksw_commissions_section"
-              action="action_ksw_commission_sheet_my"
               sequence="10"
               groups="KSW_commissions.group_commission_supervisor"/>
 
-    <menuitem id="menu_ksw_commissions_all"
-              name="All Sheets"
-              parent="menu_ksw_commissions_section"
-              action="action_ksw_commission_sheet_all"
+    <menuitem id="menu_ksw_pay_batch"
+              name="My Batches"
+              parent="menu_ksw_pay_entries_section"
+              action="action_ksw_pay_batch"
+              sequence="10"
+              groups="KSW_commissions.group_commission_supervisor"/>
+
+    <menuitem id="menu_ksw_pay_entry_all"
+              name="All Entries"
+              parent="menu_ksw_pay_entries_section"
+              action="action_ksw_pay_entry"
               sequence="20"
               groups="KSW_commissions.group_commission_officer"/>
 
-    <menuitem id="menu_ksw_commission_batches"
-              name="Commission Batches"
-              parent="menu_ksw_commissions_section"
-              action="action_ksw_commission_batch"
+    <!--
+        Recurring entries live here, with the supervisor who maintains them,
+        and NOT under Configuration. A menu whose parent is filtered out by
+        groups is orphaned: _visible_menu_ids only walks an ancestor into the
+        visible set `while … menu_id in menu_ids`, so a Configuration parent
+        gated to Admin hid this item even from the Officer it was gated to.
+        Check the whole ancestor chain, not just the item.
+    -->
+    <menuitem id="menu_ksw_pay_recurring"
+              name="Recurring Entries"
+              parent="menu_ksw_pay_entries_section"
+              action="action_ksw_pay_recurring"
               sequence="30"
-              groups="KSW_commissions.group_commission_accountant"/>
-
-    <menuitem id="menu_ksw_commissions_templates"
-              name="Commission Templates"
-              parent="menu_ksw_commissions_section"
-              action="action_ksw_commission_template"
-              sequence="40"
               groups="KSW_commissions.group_commission_supervisor"/>
 
-    <!-- ══ 2. Driver Commissions ════════════════════════════════════ -->
-    <menuitem id="menu_ksw_driver_section"
-              name="Driver Commissions"
+    <!--
+        `groups=` on a menuitem is ADDITIVE — _tag_menuitem emits (4, id) per
+        group — so the Officer group this menu used to carry survives its
+        removal from the file (CLAUDE.md gotcha #3), and the DB ends up saying
+        "Supervisor, Officer" while the file says "Supervisor". Harmless here
+        (Officer implies Supervisor), but a file and a database that disagree
+        is how the next person loses an afternoon. Set the list outright.
+    -->
+    <function model="ir.ui.menu" name="write">
+        <value eval="[ref('menu_ksw_pay_recurring')]"/>
+        <value eval="{'group_ids': [(6, 0, [
+            ref('KSW_commissions.group_commission_supervisor')])]}"/>
+    </function>
+
+    <!-- ══ 2. The month ═════════════════════════════════════════════ -->
+    <!--
+        The month itself is everyone's: the supervisor hands his department
+        over here, the GM approves it and the accountant exports it. None of
+        the three had a menu of their own before: the GM and the accountant
+        reached it only through the Supervisor / Administrator groups they
+        happened to also hold, so a GM-only user opened the app to nothing.
+
+        One dropdown, in the order the month moves: handover, early
+        handovers, the run, releases, then what accounting posts after it.
+        The header has no groups= of its own: a folder menu shows while any
+        child is visible, so it cannot orphan the GM or the accountant
+        (gotcha #41); each item keeps its own gate.
+    -->
+    <menuitem id="menu_ksw_pay_month_section"
+              name="Monthly Pay"
               parent="menu_ksw_commissions_root"
               sequence="20"/>
+    <menuitem id="menu_ksw_pay_run"
+              name="Monthly Pay Run"
+              parent="menu_ksw_pay_month_section"
+              action="action_ksw_pay_run"
+              sequence="30"
+              groups="KSW_commissions.group_commission_supervisor,KSW_commissions.group_commission_gm,KSW_commissions.group_commission_accountant"/>
 
-    <menuitem id="menu_ksw_driver_commission"
-              name="Driver Commission Sheets"
-              parent="menu_ksw_driver_section"
-              action="action_ksw_driver_commission_sheet"
+    <!-- The accountant's: the month voucher proves the commission, these
+         post what happened to it afterwards (payments, later deductions). -->
+    <menuitem id="menu_ksw_pay_settlement"
+              name="BAS Settlement Vouchers"
+              parent="menu_ksw_pay_month_section"
+              action="action_ksw_pay_settlement"
+              sequence="50"
+              groups="KSW_commissions.group_commission_accountant,KSW_commissions.group_commission_officer"/>
+
+    <menuitem id="menu_ksw_pay_submission"
+              name="Department Submissions"
+              parent="menu_ksw_pay_month_section"
+              action="action_ksw_pay_submission"
               sequence="10"
-              groups="KSW_commissions.group_commission_supervisor"/>
+              groups="KSW_commissions.group_commission_supervisor,KSW_commissions.group_commission_gm"/>
 
-    <!-- ══ 2b. Technician Location Allowance ════════════════════════ -->
-    <menuitem id="menu_ksw_location_allowance_section"
-              name="Technician Location Allowance"
+    <!-- Some employees' month handed over ahead of the rest. Beside the
+         department handovers, and gated the same way, so a GM reaches the
+         ones waiting on him without going through the month. -->
+    <menuitem id="menu_ksw_pay_sub_batch"
+              name="Sub-Batches"
+              parent="menu_ksw_pay_month_section"
+              action="action_ksw_pay_sub_batch"
+              sequence="20"
+              groups="KSW_commissions.group_commission_supervisor,KSW_commissions.group_commission_gm"/>
+
+    <!--
+        Under the month, not under Configuration: a menu's effective
+        groups are the INTERSECTION of its own and every ancestor's, and
+        Configuration is gated to the Administrator — which would orphan
+        this item for the General Manager, who is the one who releases a
+        month (gotcha #41).
+    -->
+    <menuitem id="menu_ksw_pay_vacation_release"
+              name="Vacation Releases"
+              parent="menu_ksw_pay_month_section"
+              action="action_ksw_pay_vacation_release"
+              sequence="40"
+              groups="KSW_commissions.group_commission_gm,KSW_commissions.group_commission_officer"/>
+
+    <!-- ══ 3. Reports ═══════════════════════════════════════════════ -->
+    <!--
+        Widened together with the Payment Register below it: a menu's
+        effective groups are the INTERSECTION of its own and every
+        ancestor's, so a section still gated to Administrator would orphan
+        a register the GM and the accountant can now see (gotcha #41).
+    -->
+    <menuitem id="menu_ksw_reports_section"
+              name="Reports"
               parent="menu_ksw_commissions_root"
-              sequence="25"/>
+              sequence="30"
+              groups="KSW_commissions.group_commission_officer,KSW_commissions.group_commission_gm,KSW_commissions.group_commission_accountant"/>
 
-    <menuitem id="menu_ksw_location_allowance_sheet"
-              name="Location Allowance Sheets"
-              parent="menu_ksw_location_allowance_section"
-              action="action_ksw_location_allowance_sheet"
+    <menuitem id="menu_ksw_pay_settlement_item"
+              name="BAS Settlement Lines"
+              parent="menu_ksw_reports_section"
+              action="action_ksw_pay_settlement_item"
+              sequence="20"
+              groups="KSW_commissions.group_commission_accountant,KSW_commissions.group_commission_officer"/>
+
+    <menuitem id="menu_ksw_pay_run_line"
+              name="Payment Register"
+              parent="menu_ksw_reports_section"
+              action="action_ksw_pay_run_line"
               sequence="10"
-              groups="KSW_commissions.group_commission_supervisor"/>
+              groups="KSW_commissions.group_commission_officer,KSW_commissions.group_commission_gm,KSW_commissions.group_commission_accountant"/>
 
-    <!-- ══ 2c. Sales / Collection Commissions ═══════════════════════ -->
+    <!-- ══ 4. Sales & Collection — paid separately, not a component ══ -->
     <menuitem id="menu_ksw_sales_commission_section"
-              name="Sales &amp; Collection Commissions"
+              name="Sales &amp; Collection"
               parent="menu_ksw_commissions_root"
-              sequence="30"/>
+              sequence="40"
+              groups="KSW_commissions.group_entry_sales"/>
 
     <menuitem id="menu_ksw_sales_commission_sheet"
               name="Monthly Sheets"
               parent="menu_ksw_sales_commission_section"
               action="action_ksw_sales_commission_sheet"
               sequence="10"
-              groups="KSW_commissions.group_commission_accountant"/>
+              groups="KSW_commissions.group_entry_sales"/>
 
-    <menuitem id="menu_ksw_salesperson_profile"
-              name="Salesperson Profiles"
+    <menuitem id="menu_ksw_bas_sales_rep"
+              name="BAS Sales Reps"
               parent="menu_ksw_sales_commission_section"
-              action="action_ksw_salesperson_profile"
+              action="action_ksw_bas_sales_rep"
               sequence="20"
-              groups="KSW_commissions.group_commission_admin"/>
+              groups="KSW_commissions.group_entry_sales"/>
 
-    <!-- ══ 3. Configuration ══════════════════════════════════════════ -->
+    <!-- ══ 5. Configuration ═════════════════════════════════════════ -->
+    <!--
+        The database carries an extra Accountant group on this menu from an
+        earlier install. `groups=` is ADDITIVE, so removing it from the file
+        never removed it from the database (gotcha #3): set the list outright.
+        The accountant who maintains this sheet holds the Sales & Collection
+        privilege now, like everybody else who works on it.
+    -->
+    <function model="ir.ui.menu" name="write">
+        <value eval="[ref('menu_ksw_sales_commission_sheet')]"/>
+        <value eval="{'group_ids': [(6, 0, [
+            ref('KSW_commissions.group_entry_sales')])]}"/>
+    </function>
+
     <menuitem id="menu_ksw_commissions_config"
               name="Configuration"
               parent="menu_ksw_commissions_root"
               sequence="100"
-              groups="KSW_commissions.group_commission_admin"/>
+              groups="KSW_commissions.group_commission_officer"/>
 
-    <menuitem id="menu_ksw_commissions_categories"
-              name="Commission Categories"
+    <menuitem id="menu_ksw_pay_component"
+              name="Pay Components"
               parent="menu_ksw_commissions_config"
-              action="action_ksw_commission_category"
+              action="action_ksw_pay_component"
               sequence="10"
-              groups="KSW_commissions.group_commission_admin"/>
+              groups="KSW_commissions.group_commission_officer"/>
+
+    <menuitem id="menu_ksw_pay_employee_rate"
+              name="Employee Rates"
+              parent="menu_ksw_commissions_config"
+              action="action_ksw_pay_employee_rate"
+              sequence="20"
+              groups="KSW_commissions.group_commission_officer"/>
 
     <menuitem id="menu_ksw_commissions_sites"
               name="Work Sites"
               parent="menu_ksw_commissions_config"
               action="action_ksw_site"
-              sequence="20"
-              groups="KSW_commissions.group_commission_admin"/>
+              sequence="30"
+              groups="KSW_commissions.group_commission_officer"/>
+
+    <menuitem id="menu_ksw_trip_settings"
+              name="Driver Trip Settings"
+              parent="menu_ksw_commissions_config"
+              action="action_ksw_trip_settings"
+              sequence="35"
+              groups="KSW_commissions.group_commission_officer"/>
+
+    <menuitem id="menu_ksw_pay_cash_band"
+              name="Cash Load Bands"
+              parent="menu_ksw_commissions_config"
+              action="action_ksw_pay_cash_band"
+              sequence="36"
+              groups="KSW_commissions.group_commission_officer"/>
+
+    <menuitem id="menu_ksw_salesperson_profile"
+              name="Salesperson Profiles"
+              parent="menu_ksw_commissions_config"
+              action="action_ksw_salesperson_profile"
+              sequence="40"
+              groups="KSW_commissions.group_commission_officer"/>
 
     <menuitem id="menu_ksw_sales_commission_rules"
               name="Sales/Collection Commission Rules"
               parent="menu_ksw_commissions_config"
               action="action_ksw_sales_commission_rule"
-              sequence="25"
-              groups="KSW_commissions.group_commission_admin"/>
+              sequence="50"
+              groups="KSW_commissions.group_commission_officer"/>
 
     <menuitem id="menu_ksw_commissions_settings"
               name="General Settings"
               parent="menu_ksw_commissions_config"
               action="action_ksw_commissions_config_settings"
-              sequence="30"
-              groups="KSW_commissions.group_commission_admin"/>
+              sequence="60"
+              groups="KSW_commissions.group_commission_officer"/>
 
 </odoo>
-

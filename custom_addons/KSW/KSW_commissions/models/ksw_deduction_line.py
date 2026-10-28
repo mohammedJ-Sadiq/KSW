@@ -6,7 +6,7 @@ Adds three fields used by KSW_commissions:
   the originally-scheduled installment amount (kept for traceability
   even though the new "park-for-commission" flow no longer relies on
   it for the live loans figure).
-* ``x_paid_via_commission_sheet_id`` — set on each pending installment
+* ``x_paid_via_pay_run_line_id`` — set on each pending installment
   when a commission sheet's ``done`` action consumes it. Lets the
   reset path unwind the offset cleanly.
 * ``x_awaiting_commission`` — accountant-set Boolean on a PENDING line
@@ -19,8 +19,12 @@ Adds three fields used by KSW_commissions:
 We also override ``_generate_installment_lines`` (on the parent
 ``ksw.deduction``) to populate ``x_original_amount`` at creation time.
 """
+from markupsafe import Markup
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+
+from .ksw_commission_lock import gm_for_department
 
 
 class KswDeductionLine(models.Model):
@@ -34,13 +38,13 @@ class KswDeductionLine(models.Model):
              'a slice of this month is being routed to the commission '
              'sheet — this field is kept purely for traceability.',
     )
-    x_paid_via_commission_sheet_id = fields.Many2one(
-        'ksw.commission.sheet', readonly=True, copy=False,
+    x_paid_via_pay_run_line_id = fields.Many2one(
+        'ksw.pay.run.line', readonly=True, copy=False,
         ondelete='restrict',
-        string='Paid via Commission Sheet',
-        help='Set when a KSW Commissions sheet finalised this '
-             'installment as paid. Lets the sheet reset path unwind '
-             'the offset.',
+        string='Paid via Pay Run',
+        help='Set when an approved monthly pay run settled this '
+             'installment out of the commission payment. Lets the '
+             'reopen path unwind the offset.',
     )
     x_awaiting_commission = fields.Boolean(
         string='Awaiting Commission',
@@ -57,25 +61,107 @@ class KswDeductionLine(models.Model):
     # awaiting-commission line (matched by employee + year + month).
     # Computed only when ``x_awaiting_commission`` is True and the
     # line is still pending — once finalise stamps
-    # ``x_paid_via_commission_sheet_id``, that field is the
+    # ``x_paid_via_pay_run_line_id``, that field is the
     # authoritative link instead.
-    x_pending_commission_sheet_id = fields.Many2one(
-        'ksw.commission.sheet',
-        string='Pending Commission Sheet',
-        compute='_compute_pending_commission_sheet', store=True,
-        help='The (existing) commission sheet that will settle this '
-             'parked installment when finalised. Empty if no sheet '
-             'exists yet for that employee/month.',
+    x_pending_pay_run_id = fields.Many2one(
+        'ksw.pay.run',
+        string='Pending Pay Run',
+        compute='_compute_pending_pay_run', store=True,
+        help='The (existing) monthly pay run that will settle this '
+             'parked installment when approved. Empty if no run '
+             'exists yet for that month.',
     )
 
+    # ------------------------------------------------------------------
+    # Recovery from a chosen commission month
+    # ------------------------------------------------------------------
+    # The month an installment is *due* and the commission it is *recovered
+    # from* are two different facts. Matching by (year, month) made them
+    # one, so taking a September penalty out of the still-unpaid August
+    # commission meant relabelling the penalty as August, and the August
+    # journal (dated 31 Aug) then credited a debt that did not exist yet.
+    # The commission month is a field of its own, set automatically for
+    # non-loan deductions by ``ksw.deduction._recover_from_unpaid_commission``.
+    x_recover_from_run_id = fields.Many2one(
+        'ksw.pay.run', string='Recover from Commission',
+        readonly=True, copy=False, index=True, ondelete='restrict',
+        help='The approved, unpaid commission month this installment was '
+             'taken from. The installment keeps its own due month.',
+    )
+    x_recovery_date = fields.Date(
+        string='Recovery Decided On', readonly=True, copy=False,
+    )
+    x_recovery_by = fields.Many2one(
+        'res.users', string='Recovery Decided By', readonly=True, copy=False,
+    )
+    def _recovery_posting_date(self):
+        """The date this recovery is posted on.
+
+        The commission is first credited in full to the accrual pool on the
+        month end. A deduction that already existed then is taken off in
+        that same voucher. One charged later is taken off on its own
+        voucher, dated the day it was charged. So the date is the later of
+        the two, and never before either the debt or the accrual exists.
+        """
+        self.ensure_one()
+        run = self.x_recover_from_run_id.sudo()
+        candidates = [d for d in (
+            self.deduction_id.sudo().x_charge_date,
+            run.period and run._bas_journal_date(),
+        ) if d]
+        return max(candidates) if candidates else fields.Date.context_today(self)
+
+    def _recompute_draft_payslips_after_recovery(self):
+        """A draft payslip computed before the recovery still carries the
+        installment (``KSW_DED_<id>``); recompute it so it stops collecting
+        what the commission has just collected. Revisions are frozen."""
+        codes = ['KSW_DED_%d' % l.id
+                 for l in self.sudo().deduction_id.line_ids]
+        slips = self.env['hr.payslip.input'].sudo().search([
+            ('code', 'in', codes),
+            ('payslip_id.state', '=', 'draft'),
+            ('payslip_id.x_is_revision', '=', False),
+        ]).payslip_id
+        for slip in slips:
+            slip.compute_sheet()
+
+    def _release_recovery(self, reason):
+        """Hand a reservation back to payroll, saying why on the deduction."""
+        released = self.filtered('x_recover_from_run_id')
+        for line in released:
+            run = line.x_recover_from_run_id.sudo()
+            line.deduction_id.sudo().message_post(
+                body=Markup(
+                    '<strong>%(title)s</strong><br/>'
+                    '<b>%(l_month)s</b> %(month)s<br/>'
+                    '<b>%(l_amt)s</b> %(amt).2f<br/>%(reason)s'
+                ) % {
+                    'title': _('Commission recovery released to payroll'),
+                    'l_month': _('Commission month:'),
+                    'month': run.display_name or '',
+                    'l_amt': _('Amount:'), 'amt': line.amount,
+                    'reason': reason,
+                },
+                subtype_xmlid='mail.mt_note',
+            )
+        released.sudo().with_context(_skip_installment_total_check=True).write({
+            'x_awaiting_commission': False,
+            'x_recover_from_run_id': False,
+            'x_recovery_date': False,
+            'x_recovery_by': False,
+        })
+
     @api.depends('x_awaiting_commission', 'state', 'employee_id',
-                 'year', 'month')
-    def _compute_pending_commission_sheet(self):
-        Sheet = self.env['ksw.commission.sheet'].sudo()
+                 'year', 'month', 'x_recover_from_run_id')
+    def _compute_pending_pay_run(self):
+        Run = self.env['ksw.pay.run'].sudo()
         # Group lines by (employee_id, year, month) for batched search.
         by_key = {}
         for line in self:
-            line.x_pending_commission_sheet_id = False
+            line.x_pending_pay_run_id = False
+            if line.x_recover_from_run_id and line.state == 'pending':
+                line.x_pending_pay_run_id = line.x_recover_from_run_id
+                continue
             if not (line.x_awaiting_commission and line.state == 'pending'
                     and line.employee_id and line.year and line.month):
                 continue
@@ -84,54 +170,74 @@ class KswDeductionLine(models.Model):
                     '%04d-%02d-01' % (line.year, line.month))
             except ValueError:
                 continue
-            by_key.setdefault(
-                (line.employee_id.id, period), self.browse()
-            )
-            by_key[(line.employee_id.id, period)] |= line
+            by_key.setdefault(period, self.browse())
+            by_key[period] |= line
         if not by_key:
             return
-        # One search per distinct (employee, period) — typically very
-        # few keys per recordset render.
-        for (emp_id, period), lines in by_key.items():
-            sheet = Sheet.search([
-                ('employee_id', '=', emp_id),
-                ('period', '=', period),
-            ], limit=1)
+        # One search per distinct period. Each GM has his own run per month
+        # (Oct 2026): the one that will settle an installment is the run
+        # already carrying the employee, else his department GM's.
+        for period, lines in by_key.items():
+            runs = Run.search([('period', '=', period)])
+            carrying = {
+                l.employee_id.id: l.run_id
+                for l in runs.line_ids
+            } if len(runs) > 1 else {}
             for line in lines:
-                line.x_pending_commission_sheet_id = sheet.id or False
+                run = carrying.get(line.employee_id.id)
+                if not run and len(runs) > 1:
+                    gm = gm_for_department(
+                        self.env, line.employee_id.sudo().department_id)
+                    run = runs.filtered(lambda r, g=gm: r.gm_id == g)[:1]
+                line.x_pending_pay_run_id = (run or runs[:1]).id or False
 
     # ------------------------------------------------------------------
     # Settlement label override — show parked / commission-paid states.
     # ------------------------------------------------------------------
-    @api.depends('x_awaiting_commission', 'x_paid_via_commission_sheet_id',
-                 'x_paid_via_commission_sheet_id.name',
-                 'x_pending_commission_sheet_id',
-                 'x_pending_commission_sheet_id.name')
+    @api.depends('x_awaiting_commission', 'x_paid_via_pay_run_line_id',
+                 'x_paid_via_pay_run_line_id.display_name',
+                 'x_recover_from_run_id',
+                 'x_pending_pay_run_id',
+                 'x_pending_pay_run_id.display_name')
     def _compute_settlement_label(self):
         super()._compute_settlement_label()
         for line in self:
             # 1) Already finalised by a commission sheet — overrides
             #    every other label, including the parent's "Manual
-            #    by ..." since x_paid_via_commission_sheet_id is the
+            #    by ..." since x_paid_via_pay_run_line_id is the
             #    authoritative settlement.
-            if line.x_paid_via_commission_sheet_id:
+            # sudo(): the deduction owner names the run without having
+            # access to commission records (same reason as the payslip
+            # reference in KSW_deduction's own label).
+            if line.x_paid_via_pay_run_line_id:
+                run_name = (line.x_paid_via_pay_run_line_id.sudo()
+                            .run_id.display_name or '')
+                if line.x_recover_from_run_id:
+                    line.settlement_label = _(
+                        'Recovered from the %(run)s commission',
+                        run=run_name)
+                else:
+                    line.settlement_label = _(
+                        'Paid via the %s commission run', run_name)
+                continue
+            if line.x_recover_from_run_id and line.state == 'pending':
                 line.settlement_label = _(
-                    'Paid via Commission Sheet %s',
-                    line.x_paid_via_commission_sheet_id.name or '',
-                )
+                    'Reserved for the %(run)s commission',
+                    run=line.x_recover_from_run_id.sudo().display_name or '')
                 continue
             # 2) Pending and parked for the commission — show the
             #    matching sheet ref if one exists, otherwise just
             #    flag it as awaiting.
             if line.x_awaiting_commission and line.state == 'pending':
-                sheet = line.x_pending_commission_sheet_id
-                if sheet:
+                run = line.x_pending_pay_run_id.sudo()
+                if run:
                     line.settlement_label = _(
-                        'Awaiting Commission Sheet %s', sheet.name or '',
+                        'Awaiting the %s commission run',
+                        run.display_name or '',
                     )
                 else:
                     line.settlement_label = _(
-                        'Awaiting Commission Sheet (not yet created)',
+                        'Awaiting the commission run (not yet created)',
                     )
 
     # ------------------------------------------------------------------
@@ -155,7 +261,9 @@ class KswDeductionLine(models.Model):
         # fires for genuine accountant-driven creates.
         flagged = [v for v in vals_list if v.get('x_awaiting_commission')]
         if not flagged or self.env.context.get('_ksw_auto_generating'):
-            return super().create(vals_list)
+            records = super().create(vals_list)
+            records._refresh_pay_run_estimates()
+            return records
         # Process the two groups separately so each goes through the
         # right code path on the parent.
         normal_vals = [v for v in vals_list if not v.get('x_awaiting_commission')]
@@ -190,6 +298,45 @@ class KswDeductionLine(models.Model):
         results |= super(KswDeductionLine, self.with_context(
             _ksw_auto_generating=True,
         )).create(flagged)
+        results._refresh_pay_run_estimates()
         return results
 
+    # ------------------------------------------------------------------
+    # Keep an open month's Loans column in step with its installments.
+    # ------------------------------------------------------------------
+    _PAY_RUN_ESTIMATE_FIELDS = frozenset({
+        'x_awaiting_commission', 'amount', 'year', 'month', 'state',
+        'deduction_id', 'x_recover_from_run_id',
+    })
 
+    def _pay_run_estimate_keys(self):
+        keys = {(l.employee_id.id, l.year, l.month) for l in self}
+        # A reserved row weighs on the month it is recovered from, not the
+        # month it is due in.
+        keys |= {
+            (l.employee_id.id, l.x_recover_from_run_id.sudo().period.year,
+             l.x_recover_from_run_id.sudo().period.month)
+            for l in self if l.x_recover_from_run_id
+        }
+        return keys
+
+    def _refresh_pay_run_estimates(self, keys=None):
+        if keys is None:
+            keys = self._pay_run_estimate_keys()
+        self.env['ksw.pay.run.line']._refresh_loan_estimates_for(keys)
+
+    def write(self, vals):
+        if not self._PAY_RUN_ESTIMATE_FIELDS.intersection(vals):
+            return super().write(vals)
+        # Before as well as after: a row moved from September to August
+        # changes both months.
+        keys = self._pay_run_estimate_keys()
+        res = super().write(vals)
+        self._refresh_pay_run_estimates(keys | self._pay_run_estimate_keys())
+        return res
+
+    def unlink(self):
+        keys = self._pay_run_estimate_keys()
+        res = super().unlink()
+        self._refresh_pay_run_estimates(keys)
+        return res

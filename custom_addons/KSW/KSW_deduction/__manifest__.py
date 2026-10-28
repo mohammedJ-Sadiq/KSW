@@ -1,6 +1,6 @@
 {
     'name': 'KSW Deductions',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.13.1',
     'summary': 'Manage employee deductions (loans, penalties, advances, etc.)',
     'description': """
 Centralized deduction management for KSW payroll.
@@ -30,15 +30,33 @@ via the KSW_DEDUCTIONS salary rule (regular + vacation payslips).
         'data/sequence.xml',
         'data/deduction_type_data.xml',
         'data/salary_rule_deduction.xml',
+        'data/loan_return_steps.xml',
         'views/ksw_deduction_type_views.xml',
+        # Loaded before the deduction and employee forms: both carry a
+        # "Statement of Account" button that resolves this action's xml id
+        # at load time via %(...)d, which fails if the record does not
+        # exist yet.
+        'wizard/ksw_deduction_statement_wizard_views.xml',
         'views/ksw_deduction_views.xml',
         'views/ksw_deduction_line_views.xml',
         'views/hr_employee_views.xml',
+        'views/hr_payslip_views.xml',
+        'views/hr_leave_views.xml',
+        'views/res_config_settings_views.xml',
         'wizard/loan_request_wizard_views.xml',
         'wizard/loan_refuse_wizard_views.xml',
         'wizard/ksw_loan_payment_wizard_views.xml',
+        'wizard/ksw_deduction_reschedule_wizard_views.xml',
+        'wizard/ksw_loan_return_approver_wizard_views.xml',
+        'report/ksw_deduction_statement_templates.xml',
+        'report/ksw_deduction_coverage_templates.xml',
         'views/menu.xml',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'KSW_deduction/static/src/**/*',
+        ],
+    },
     'installable': True,
     'application': True,
     'license': 'LGPL-3',

@@ -15,7 +15,7 @@ from datetime import date, timedelta
 from odoo.tests.common import TransactionCase
 
 
-class TestLeaveAttendanceSheet(TransactionCase):
+class LeaveAttendanceSheetCommon(TransactionCase):
 
     @classmethod
     def setUpClass(cls):
@@ -81,6 +81,19 @@ class TestLeaveAttendanceSheet(TransactionCase):
             'is_annual_leave': True,
         })
 
+        # The accounting step follows the employee's department since Sep 2026,
+        # so holding the group is no longer enough to reach a request. Put the
+        # approver on the company-wide accounting team, which every department
+        # with no accountants of its own inherits. Last in setUpClass on
+        # purpose: it reuses whatever employee the fixture already made for
+        # that user, and only creates one when there is none.
+        _acc_emp = cls.env['hr.employee'].sudo().search(
+            [('user_id', '=', cls.user_acc.id)], limit=1)
+        if not _acc_emp:
+            _acc_emp = cls.env['hr.employee'].sudo().create({
+                'name': cls.user_acc.name, 'user_id': cls.user_acc.id})
+        cls.env.company.sudo().x_default_accountant_ids = [(4, _acc_emp.id)]
+
     # ------------------------------------------------------------------
     # Helpers
     # ------------------------------------------------------------------
@@ -134,95 +147,17 @@ class TestLeaveAttendanceSheet(TransactionCase):
         })
         leave.sudo().write({'x_attachment_ids': [(4, att.id)]})
 
-    # ------------------------------------------------------------------
-    # Test: Wizard appears for attendance-sheet employee at DM approval
-    # ------------------------------------------------------------------
 
-    def test_dm_approve_returns_wizard_for_sheet_employee(self):
-        """action_dm_approve returns a wizard action for attendance-sheet employees."""
-        # July 2027: leave July 7-20
-        sheet = self._make_sheet(self.sheet_emp, 2027, 7)
-        leave = self._make_leave(self.sheet_emp, date(2027, 7, 7), date(2027, 7, 20))
 
+class TestLeaveAttendanceSheet(LeaveAttendanceSheetCommon):
+
+    def test_dm_approve_opens_no_dialog(self):
+        """The DM is no longer asked to mark the sheet at Step 1."""
+        leave = self._make_leave(self.sheet_emp, date(2027, 9, 5), date(2027, 9, 9))
         result = leave.with_user(self.user_dm).sudo().action_dm_approve()
-
-        self.assertIsNotNone(result, "action_dm_approve must return a wizard action")
-        self.assertEqual(result.get('type'), 'ir.actions.act_window')
-        self.assertEqual(result.get('res_model'), 'ksw.leave.attendance.wizard')
-        # Leave state must already be advanced regardless of wizard
-        leave.invalidate_recordset()
-        self.assertEqual(leave.x_annual_approval_state, 'pending_hr')
-
-        sheet.sudo().unlink()
-
-    def test_non_sheet_employee_no_wizard(self):
-        """action_dm_approve returns nothing (no wizard) for non-sheet employees."""
-        leave = self._make_leave(self.plain_emp, date(2027, 8, 1), date(2027, 8, 10))
-        result = leave.with_user(self.user_dm).sudo().action_dm_approve()
-        # No wizard — result should be None or not an attendance wizard
-        self.assertFalse(
-            result and result.get('res_model') == 'ksw.leave.attendance.wizard',
-            "No wizard should be returned for non-attendance-sheet employees",
-        )
-
-    # ------------------------------------------------------------------
-    # Test: Wizard action_mark_absent
-    # ------------------------------------------------------------------
-
-    def test_wizard_mark_absent_marks_workdays(self):
-        """Wizard action_mark_absent marks workday lines in the leave period as absent."""
-        sheet = self._make_sheet(self.sheet_emp, 2027, 7)
-        leave = self._make_leave(self.sheet_emp, date(2027, 7, 7), date(2027, 7, 20))
-        leave.with_user(self.user_dm).sudo().action_dm_approve()
-
-        wiz = self.env['ksw.leave.attendance.wizard'].sudo().create({
-            'leave_id': leave.id,
-        })
-        wiz.action_mark_absent()
-
-        # Workday lines in the leave period must be absent
-        period_workday_lines = sheet.sudo().line_ids.filtered(
-            lambda l: date(2027, 7, 7) <= l.date <= date(2027, 7, 20) and l.is_workday
-        )
-        self.assertTrue(period_workday_lines, "There must be workday lines in the leave period")
-        absent = period_workday_lines.filtered(lambda l: not l.is_attended)
-        self.assertEqual(len(absent), len(period_workday_lines),
-                         "All workday lines in the leave period must be marked absent")
-
-        # Lines outside the period must still be attended
-        outside_lines = sheet.sudo().line_ids.filtered(
-            lambda l: (l.date < date(2027, 7, 7) or l.date > date(2027, 7, 20)) and l.is_workday
-        )
-        if outside_lines:
-            self.assertTrue(all(l.is_attended for l in outside_lines),
-                            "Lines outside the leave period must remain attended")
-
-        # A chatter note must be posted on the leave
-        msgs = leave.sudo().message_ids.filtered(
-            lambda m: 'Attendance Sheet Updated by DM' in (m.body or ''))
-        self.assertTrue(msgs, "A chatter note about the attendance update must be posted")
-
-        sheet.sudo().unlink()
-
-    def test_wizard_dismiss_leaves_sheet_unchanged(self):
-        """Wizard action_dismiss leaves sheet lines unchanged."""
-        sheet = self._make_sheet(self.sheet_emp, 2027, 9)
-        leave = self._make_leave(self.sheet_emp, date(2027, 9, 7), date(2027, 9, 20))
-        leave.with_user(self.user_dm).sudo().action_dm_approve()
-
-        wiz = self.env['ksw.leave.attendance.wizard'].sudo().create({
-            'leave_id': leave.id,
-        })
-        wiz.action_dismiss()
-
-        period_workday_lines = sheet.sudo().line_ids.filtered(
-            lambda l: date(2027, 9, 7) <= l.date <= date(2027, 9, 20) and l.is_workday
-        )
-        self.assertTrue(period_workday_lines)
-        self.assertTrue(all(l.is_attended for l in period_workday_lines),
-                        "Dismiss must not mark any lines absent")
-
-        sheet.sudo().unlink()
+        self.assertFalse(isinstance(result, dict)
+                         and result.get('res_model') == 'ksw.leave.attendance.wizard')
+        self.assertNotIn('ksw.leave.attendance.wizard', self.env)
 
     # ------------------------------------------------------------------
     # Test: Safety-net auto-mark at final validation
@@ -233,10 +168,11 @@ class TestLeaveAttendanceSheet(TransactionCase):
         sheet = self._make_sheet(self.sheet_emp, 2027, 10)
         leave = self._make_leave(self.sheet_emp, date(2027, 10, 7), date(2027, 10, 20))
 
-        # Advance to pending_employee_signature (DM approval returns wizard but we ignore it)
+        # Advance to pending_employee_signature
         self._advance_to(leave, 'pending_employee_signature')
 
-        # Workday lines must still be attended (wizard was never confirmed)
+        # Workday lines are still attended here (at_install: the GM-final
+        # settlement lives in KSW_unpaid_leave, loaded after this module)
         period_workday_lines = sheet.sudo().line_ids.filtered(
             lambda l: date(2027, 10, 7) <= l.date <= date(2027, 10, 20) and l.is_workday
         )
@@ -255,19 +191,17 @@ class TestLeaveAttendanceSheet(TransactionCase):
         sheet.sudo().unlink()
 
     def test_final_validation_noop_when_already_marked(self):
-        """Safety-net is a no-op when wizard already marked all lines absent."""
+        """Safety-net is a no-op when the days are already absent."""
         sheet = self._make_sheet(self.sheet_emp, 2027, 11)
         leave = self._make_leave(self.sheet_emp, date(2027, 11, 3), date(2027, 11, 14))
 
-        # DM approves via wizard: marks all absent
+        # The days are already absent (e.g. settled at GM final approval)
         leave.with_user(self.user_dm).sudo().action_dm_approve()
-        wiz = self.env['ksw.leave.attendance.wizard'].sudo().create({'leave_id': leave.id})
-        wiz.action_mark_absent()
-
         period_workday_lines = sheet.sudo().line_ids.filtered(
             lambda l: date(2027, 11, 3) <= l.date <= date(2027, 11, 14) and l.is_workday
         )
-        # All already absent after wizard
+        period_workday_lines.with_context(ksw_system_write=True).write(
+            {'is_attended': False})
         self.assertTrue(all(not l.is_attended for l in period_workday_lines))
 
         # Complete the approval chain

@@ -7,10 +7,12 @@ class KswLoanRequestWizard(models.TransientModel):
     """Self-service loan-request wizard for plain employees.
 
     Plain employees (`group_deduction_user` only, no officer / approver
-    role) have read-only access to `ksw.deduction`. They cannot create
-    deduction records directly — creating any deduction is a privileged
-    action reserved for officers. This wizard is the ONLY route they
-    have to submit a loan request for themselves.
+    role) cannot create deduction records directly — creating any
+    deduction is a privileged action reserved for officers. This wizard
+    is the ONLY route they have to submit a loan request for themselves.
+    (They may edit or delete the resulting request afterwards, but only
+    while it is still waiting for the first approval — see
+    ksw.deduction._is_own_request_before_approval.)
 
     Flow:
       1. User opens the wizard via the "Request a Loan" menu (visible
@@ -158,20 +160,11 @@ class KswLoanRequestWizard(models.TransientModel):
         if self.installments < 1:
             raise ValidationError(_("Installments must be at least 1."))
 
-        # One personal loan at a time — surface a friendly message before
-        # creating the draft (action_submit re-checks server-side).
-        if self.env['ksw.deduction'].sudo().search_count([
-            ('employee_id', '=', self.employee_id.id),
-            ('is_loan', '=', True),
-            '|',
-                ('approval_state', 'in', [
-                    'pending_dm', 'pending_hr', 'pending_acc', 'pending_gm']),
-                '&', ('state', '=', 'active'), ('total_pending', '>', 0),
-        ]):
-            raise UserError(_(
-                "You already have a personal loan in progress. A new loan "
-                "can only be requested once the current one is fully paid."
-            ))
+        # An employee carrying another personal loan is no longer blocked
+        # from requesting one. `action_submit` posts the concurrent-loan
+        # warning on the new request, and each approver from HR to GM Final
+        # has to accept it before their own approval will go through
+        # (ksw.deduction._check_concurrent_loan_ack).
 
         Deduction = self.env['ksw.deduction'].sudo()
         deduction = Deduction.create({

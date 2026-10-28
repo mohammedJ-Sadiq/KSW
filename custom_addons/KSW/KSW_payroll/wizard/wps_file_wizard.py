@@ -20,6 +20,7 @@ class WpsFileWizard(models.TransientModel):
     def action_generate(self):
         self.ensure_one()
         batch = self.payslip_run_id
+        batch._ksw_drop_superseded_slips()
         if not batch.slip_ids:
             raise UserError(_('No payslips in this batch to export.'))
         groups = batch._group_slips_by_bank_account()
@@ -86,7 +87,10 @@ class WpsFileWizard(models.TransientModel):
     # Text-file builders
     # ------------------------------------------------------------------
     def _build_wps_text(self, bank_account, slips):
-        valid = self.payslip_run_id._sorted_export_slips(slips.filtered(
+        # `_drop_unpayable_slips` first: a cancelled payslip must never be
+        # written to the bank, whatever its NET says (see that method).
+        payable = self.payslip_run_id._drop_unpayable_slips(slips)
+        valid = self.payslip_run_id._sorted_export_slips(payable.filtered(
             lambda s: self._get_line_total(s, 'NET') > 0
         ))
         if not valid:

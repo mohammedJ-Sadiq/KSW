@@ -1,11 +1,18 @@
 import calendar as _cal
+from datetime import timedelta
 
 from markupsafe import Markup
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
+from odoo.fields import Domain
 from odoo.tools import float_round
 from odoo.osv import expression as odoo_expr
+
+# Reversing a finalised request (refuse / back to approval / reset to draft /
+# cancel / delete) is reserved for this group alone — see
+# HrLeave._check_final_reversal_rights.
+SETTINGS_ADMIN_GROUP = 'base.group_system'
 
 ANNUAL_MULTI_STATES = [
     ('pending_dm', 'Pending DM Approval'),
@@ -41,6 +48,18 @@ class HrLeave(models.Model):
     #   * Create=Officer  -> all employees
     #   * Create=Supervisor -> own + parent_id descendants
     #   * Create=Self    -> own only
+    #
+    # The Manager Assistant delegation is ADDITIVE on top of whichever
+    # tier the user holds, because an assistant very often has a tier of
+    # their own as well. It is also a Create tier — the assistant may
+    # file for the delegated team — so the invariant above still holds.
+    #
+    # NOTE this method is a security boundary, not just UX: an assistant
+    # with no hr.employee ACL row has their queries answered by
+    # hr.employee.public, whose only rule is multi-company. So this
+    # domain is the only thing restricting the picker. The create record
+    # rule in security.xml is the backstop; the two must always be
+    # changed together.
     def _get_employee_domain(self):
         domain = [
             ('active', '=', True),
@@ -53,14 +72,53 @@ class HrLeave(models.Model):
             # `child_of` on hr.employee traverses _parent_name (= parent_id)
             # and includes the anchor itself, so this returns the user's
             # own employee record + every descendant in the org chart.
-            domain += [
+            scope = [
                 '|',
                 ('user_id', '=', user.id),
                 ('id', 'child_of', user.employee_ids.ids),
             ]
         else:
-            domain += [('user_id', '=', user.id)]
-        return domain
+            scope = [('user_id', '=', user.id)]
+        # Direct reports of every manager who nominated this user as their
+        # assistant. Empty list (the undelegated case) leaves scope alone.
+        manager_ids = user._ksw_assisted_manager_ids()
+        if manager_ids:
+            scope = odoo_expr.OR([scope, [
+                '|',
+                ('parent_id.user_id', 'in', manager_ids),
+                ('leave_manager_id', 'in', manager_ids),
+            ]])
+        return domain + scope
+
+    def _check_assistant_employee_scope(self, employee):
+        """Block a Manager Assistant from targeting an employee outside
+        their delegation.
+
+        Record rules are evaluated on the PRE-write values only (there is
+        no post-write re-check in BaseModel.write), so the scope-gated
+        write rule cannot by itself stop an assistant re-pointing an
+        in-scope request at an out-of-scope employee. Reusing
+        `_get_employee_domain()` keeps this guard and the picker
+        provably identical.
+
+        Also called from create() so the assistant gets a readable
+        UserError instead of a bare AccessError.
+        """
+        user = self.env.user
+        if self.env.su:
+            return
+        if not user.has_group('KSW_base_security.group_manager_assistant'):
+            return
+        if user.has_group('KSW_annual_leave.group_leave_officer'):
+            return
+        if not employee:
+            return
+        allowed = self.env['hr.employee'].sudo().search_count(
+            self._get_employee_domain() + [('id', '=', employee.id)])
+        if not allowed:
+            raise UserError(_(
+                'You may only prepare requests for the direct reports of '
+                'the managers you assist.'))
 
     # ------------------------------------------------------------------
     # Override `validation_type` to be readonly to prevent propagating
@@ -94,6 +152,29 @@ class HrLeave(models.Model):
             leave.holiday_status_id
             and leave.holiday_status_id.is_annual_leave
         )
+
+    def _settles_annual_balance(self):
+        """Leaves in ``self`` that are paid out of the annual leave balance.
+
+        Their end (or confirmed return) is a legitimate accrual restart
+        point: taking them consumes the entitlement. Read by
+        ``ksw.annual.leave._check_opening_reset_is_a_settlement``.
+        """
+        return self.filtered(self._is_annual_leave)
+
+    def _blocks_annual_reset(self):
+        """Leaves in ``self`` that must NEVER be used as a restart point.
+
+        Empty here: this module knows no leave type that gets mistaken for a
+        settlement. KSW_unpaid_leave adds the unpaid ones — an unpaid leave
+        pays the employee nothing, so it cannot have consumed a balance.
+
+        Kept separate from ``_settles_annual_balance`` on purpose: most leave
+        types (a missed punch, an early-leave excuse) are neither, and a
+        restart date that merely lands on one of those days is nobody's
+        business to block.
+        """
+        return self.browse()
 
     def _is_annual_multi(self, leave):
         """Check if the leave type uses multi-step approval."""
@@ -185,15 +266,40 @@ class HrLeave(models.Model):
              'deducted by this leave.',
     )
 
-    @api.depends('employee_id', 'holiday_status_id', 'state', 'number_of_days')
+    def _shows_annual_balance(self, leave):
+        """True when the balance panel is meaningful for this leave.
+
+        An annual request is judged against the balance it consumes.
+        KSW_eos_leave widens this to EOS requests, which consume no balance
+        but settle all of it in cash on the terminal payslip — so the figure
+        is what the approver is actually signing off on.
+        """
+        return self._is_annual_leave(leave)
+
+    def _balance_panel_as_of(self, leave):
+        """Date the panel's balance figure is accrued up to (None = today).
+
+        An ordinary request is judged on today's accrual. KSW_eos_leave pins
+        it to the termination date so the panel shows the same figure
+        ``_build_vacation_input_lines`` settles as VACATION_BAL, rather than
+        drifting upward every day the request sits in the chain.
+        """
+        return None
+
+    @api.depends('employee_id', 'holiday_status_id', 'state', 'number_of_days',
+                 'request_date_from')
     def _compute_balance_at_request(self):
         for leave in self:
-            if not leave.employee_id or not self._is_annual_leave(leave):
+            if not leave.employee_id or not self._shows_annual_balance(leave):
                 leave.x_balance_at_request = 0.0
                 continue
-            raw = self._get_remaining_balance(leave)
-            if leave.state == 'validate':
-                # Allocation already deducted — add back to show pre-request balance
+            raw = self._get_remaining_balance(
+                leave, self._balance_panel_as_of(leave))
+            if leave.state == 'validate' and self._is_annual_leave(leave):
+                # Allocation already deducted — add back to show pre-request
+                # balance.  Only annual types deduct: an EOS type carries
+                # requires_allocation=False, so adding its one calendar day
+                # back would inflate the figure by a day that never left.
                 leave.x_balance_at_request = raw + leave.number_of_days
             else:
                 leave.x_balance_at_request = raw
@@ -504,6 +610,30 @@ class HrLeave(models.Model):
     )
 
     # ------------------------------------------------------------------
+    # Custom Balance Consumption (System Administrator only)
+    # ------------------------------------------------------------------
+    # The two options above are the ends of a range: consume the days
+    # requested, or consume the whole balance. This one picks any figure
+    # in between and is charged exactly like Full Balance Clearance
+    # (number_of_days = the figure, the vacation payslip settles it, the
+    # employee is still away only the requested dates).
+
+    x_is_custom_consumption = fields.Boolean(
+        string='Custom Balance Consumption',
+        default=False, copy=False, tracking=True,
+        help='System Administrator only. When checked, this leave consumes '
+             'the number of days entered in Days to Consume, from the days '
+             'requested up to the whole remaining balance.',
+    )
+    x_custom_consumption_days = fields.Float(
+        string='Days to Consume',
+        digits=(10, 4), copy=False, tracking=True,
+        help='Days charged to the annual leave balance and settled on the '
+             'vacation payslip. At least the days requested, at most the '
+             'remaining balance.',
+    )
+
+    # ------------------------------------------------------------------
     # Excess Days (Combined Annual + Unpaid)
     # ------------------------------------------------------------------
 
@@ -712,6 +842,13 @@ class HrLeave(models.Model):
     x_can_acc_approve = fields.Boolean(compute='_compute_approval_role_gates')
     x_can_gm_final_approve = fields.Boolean(compute='_compute_approval_role_gates')
     x_can_gm_return = fields.Boolean(compute='_compute_approval_role_gates')
+    # No model-level groups= on purpose: it is read by an invisible=
+    # expression on a button every user can see (gotcha #31).
+    x_can_admin_return = fields.Boolean(
+        compute='_compute_approval_role_gates',
+        help='True for the Settings Administrator, who may return a request '
+             'to any approval step at any time.',
+    )
     x_is_hr_approver = fields.Boolean(compute='_compute_approval_role_gates')
     x_is_acc_approver = fields.Boolean(compute='_compute_approval_role_gates')
 
@@ -725,13 +862,14 @@ class HrLeave(models.Model):
     )
 
     @api.depends_context('uid')
-    @api.depends('x_annual_approval_state', 'employee_id', 'employee_id.leave_manager_id')
+    @api.depends('x_annual_approval_state', 'employee_id',
+                 'employee_id.leave_manager_id',
+                 'employee_id.department_id.x_effective_gm_id',
+                 'employee_id.department_id.x_effective_accountant_ids')
     def _compute_is_pending_my_action(self):
         user = self.env.user
         uid = user.id
         is_hr = user.has_group('KSW_annual_leave.group_annual_leave_hr')
-        is_gm = user.has_group('KSW_annual_leave.group_annual_leave_gm')
-        is_acc = user.has_group('KSW_annual_leave.group_annual_leave_acc')
         for leave in self:
             s = leave.x_annual_approval_state
             if not s or not leave.id:
@@ -745,9 +883,11 @@ class HrLeave(models.Model):
             elif s == 'pending_hr':
                 leave.x_is_pending_my_action = is_hr
             elif s in ('pending_gm_initial', 'pending_gm_final'):
-                leave.x_is_pending_my_action = is_gm
+                leave.x_is_pending_my_action = (
+                    self._department_gm_user(leave) == user)
             elif s == 'pending_acc':
-                leave.x_is_pending_my_action = is_acc
+                leave.x_is_pending_my_action = (
+                    user in self._department_accountant_users(leave))
             elif s == 'pending_employee_signature':
                 leave.x_is_pending_my_action = is_hr
             else:
@@ -774,13 +914,29 @@ class HrLeave(models.Model):
         user = self.env.user
         uid = user.id
         is_hr = user.has_group('KSW_annual_leave.group_annual_leave_hr')
-        is_gm = user.has_group('KSW_annual_leave.group_annual_leave_gm')
-        is_acc = user.has_group('KSW_annual_leave.group_annual_leave_acc')
 
         parts = [
             # DM step: current user is the configured leave manager
             [('x_annual_approval_state', '=', 'pending_dm'),
              ('employee_id.leave_manager_id', '=', uid)],
+            # GM steps: not "am I a GM" but "am I THIS department's GM".
+            # No group gate — being named on the department is the whole
+            # qualification, and x_effective_gm_id is stored so this is a
+            # plain join rather than a Python-built id list.
+            [('x_annual_approval_state', 'in',
+              ['pending_gm_initial', 'pending_gm_final']),
+             ('employee_id.department_id.x_effective_gm_id.user_id', '=', uid)],
+            # Accounting step: same shape, same reasoning.
+            [('x_annual_approval_state', '=', 'pending_acc'),
+             ('employee_id.department_id.x_effective_accountant_ids.user_id',
+              '=', uid)],
+            # An employee with no department resolves to the company
+            # default accountant, and there is no department row to join
+            # through — so it needs its own branch or the fallback is
+            # invisible in "Waiting For Me" while the button is live.
+            [('x_annual_approval_state', '=', 'pending_acc'),
+             ('employee_id.department_id', '=', False),
+             ('company_id.x_default_accountant_ids.user_id', '=', uid)],
         ]
         if is_hr:
             parts.extend([
@@ -790,10 +946,6 @@ class HrLeave(models.Model):
                 [('x_annual_approval_state', '=', 'pending_hr')],
                 [('x_annual_approval_state', '=', 'pending_employee_signature')],
             ])
-        if is_gm:
-            parts.append([('x_annual_approval_state', 'in', ['pending_gm_initial', 'pending_gm_final'])])
-        if is_acc:
-            parts.append([('x_annual_approval_state', '=', 'pending_acc')])
 
         positive = odoo_expr.OR(parts)
         if positive_wanted:
@@ -802,15 +954,33 @@ class HrLeave(models.Model):
         return [('id', 'not in', matching_ids)]
 
     @api.depends_context('uid')
-    @api.depends('x_annual_approval_state')
+    @api.depends('x_annual_approval_state', 'state', 'holiday_status_id',
+                 'employee_id',
+                 'employee_id.department_id.x_effective_gm_id',
+                 'employee_id.department_id.x_effective_accountant_ids')
     def _compute_approval_role_gates(self):
         user = self.env.user
         is_hr = user.has_group('KSW_annual_leave.group_annual_leave_hr')
-        is_acc = user.has_group('KSW_annual_leave.group_annual_leave_acc')
-        is_gm = user.has_group('KSW_annual_leave.group_annual_leave_gm')
+        is_admin = self.env.su or user.has_group(SETTINGS_ADMIN_GROUP)
+        wizard = self.env['ksw.gm.return.approver.wizard']
         for leave in self:
             s = leave.x_annual_approval_state
             has_id = bool(leave.id)
+            # The administrator may return a request from *any* state, on
+            # every leave type — but only where there is somewhere earlier to
+            # send it back to. A request still sitting at the first step has
+            # no return target, so the button stays hidden.
+            leave.x_can_admin_return = bool(
+                is_admin and has_id and wizard._allowed_targets(leave))
+            # Per record, not per user: whether this caller is a GM at all is
+            # the wrong question — the only one that matters is whether he is
+            # the GM of THIS employee's department.
+            is_gm = has_id and self._department_gm_user(leave) == user
+            # Same question for accounting: not "is he an accountant" but
+            # "is he THIS department's accountant". x_is_acc_approver gates
+            # the readonly= on the accounting fields, so it has to narrow
+            # with the button or a stranger can still type in the figures.
+            is_acc = has_id and user in self._department_accountant_users(leave)
             leave.x_can_hr_approve = is_hr and s == 'pending_hr' and has_id
             leave.x_can_gm_initial_approve = is_gm and s == 'pending_gm_initial' and has_id
             leave.x_can_acc_approve = is_acc and s == 'pending_acc' and has_id
@@ -859,6 +1029,7 @@ class HrLeave(models.Model):
     # ==================================================================
 
     @api.depends('holiday_status_id', 'x_is_full_clearance', 'x_excess_days_accepted',
+                 'x_is_custom_consumption', 'x_custom_consumption_days',
                  'request_date_from', 'request_date_to',
                  'date_from', 'date_to',
                  'employee_id', 'resource_calendar_id')
@@ -876,6 +1047,8 @@ class HrLeave(models.Model):
                     leave.with_context(_skip_toggle_validity=True).x_is_full_clearance = False
                 if leave.x_excess_days_accepted:
                     leave.with_context(_skip_toggle_validity=True).x_excess_days_accepted = False
+                if leave.x_is_custom_consumption:
+                    leave.with_context(_skip_toggle_validity=True).x_is_custom_consumption = False
 
         for leave in annual:
             cal_days, cal_hours = self._annual_cal_days(leave)
@@ -895,6 +1068,10 @@ class HrLeave(models.Model):
             # When days > balance the user must use "Accept Excess as Unpaid".
             if exceeds and leave.x_is_full_clearance:
                 leave.with_context(_skip_toggle_validity=True).x_is_full_clearance = False
+            # Same for a custom figure: its range (requested days up to the
+            # balance) is empty once the request exceeds the balance.
+            if exceeds and leave.x_is_custom_consumption:
+                leave.with_context(_skip_toggle_validity=True).x_is_custom_consumption = False
 
             if leave.x_is_full_clearance and cal_days > 0:
                 if balance > 0:
@@ -908,6 +1085,18 @@ class HrLeave(models.Model):
                     leave.x_actual_vacation_days = cal_days
                     leave.x_clearance_balance = 0
                 # Clear excess fields when full clearance
+                leave.x_annual_portion_days = 0
+                leave.x_unpaid_portion_days = 0
+
+            elif leave.x_is_custom_consumption and cal_days > 0:
+                # Charged like a full clearance, only the figure is the
+                # administrator's. _check_custom_consumption keeps it within
+                # [cal_days, balance].
+                days = leave.x_custom_consumption_days or cal_days
+                leave.number_of_days = days
+                leave.number_of_hours = days * daily_hours
+                leave.x_actual_vacation_days = cal_days
+                leave.x_clearance_balance = 0
                 leave.x_annual_portion_days = 0
                 leave.x_unpaid_portion_days = 0
 
@@ -955,6 +1144,10 @@ class HrLeave(models.Model):
             if leave.x_is_full_clearance and leave.x_clearance_balance > 0:
                 result[leave.id] = (leave.x_clearance_balance,
                                     leave.x_clearance_balance * daily_hours)
+            elif (leave.x_is_custom_consumption
+                  and leave.x_custom_consumption_days > 0):
+                result[leave.id] = (leave.x_custom_consumption_days,
+                                    leave.x_custom_consumption_days * daily_hours)
             elif leave.x_excess_days_accepted and leave.x_annual_portion_days > 0:
                 result[leave.id] = (leave.x_annual_portion_days,
                                     leave.x_annual_portion_days * daily_hours)
@@ -978,6 +1171,10 @@ class HrLeave(models.Model):
                     balance = self._get_remaining_balance(self)
                     if balance > 0:
                         return {'days': balance, 'hours': balance * daily_hours}
+                elif (self.x_is_custom_consumption
+                      and self.x_custom_consumption_days > 0):
+                    days = self.x_custom_consumption_days
+                    return {'days': days, 'hours': days * daily_hours}
                 elif self.x_excess_days_accepted:
                     balance = self._get_remaining_balance(self)
                     if balance > 0 and cal_days > balance:
@@ -1035,12 +1232,21 @@ class HrLeave(models.Model):
         help='True for the employee leave manager, who may correct the '
              'return date even after the return has been confirmed.',
     )
+    x_return_punch_notified_on = fields.Datetime(
+        string='Employee Notified of Unconfirmed Return',
+        readonly=True, copy=False,
+        help='When the employee was told that they had punched in while '
+             'this vacation was still open. Stamped once per leave so a '
+             'bulk device sync cannot send the same alert repeatedly.',
+    )
 
     @api.depends('state', 'x_return_state')
     def _compute_is_on_vacation(self):
+        # 'confirm' is in the list because a KSW chain stays there through
+        # pending_employee_signature — the employee is already away.
         for leave in self:
             leave.x_is_on_vacation = (
-                leave.state == 'validate'
+                leave.state in ('confirm', 'validate')
                 and leave.x_return_state == 'on_vacation'
             )
 
@@ -1063,6 +1269,135 @@ class HrLeave(models.Model):
                 and leave.employee_id.leave_manager_id.id == uid
             )
 
+    _RETURN_TRACKING_FIELDS = {
+        'x_return_state': 'not_applicable',
+        'x_return_date': False,
+        'x_manager_return_confirmed_by': False,
+        'x_manager_return_date': False,
+        'x_hr_return_confirmed_by': False,
+        'x_hr_return_date': False,
+        'x_return_punch_notified_on': False,
+    }
+
+    def _reset_return_tracking(self):
+        """Clear the return-confirmation stamps on these leaves.
+
+        The leave is no longer a granted absence (refused, sent back, reset),
+        so there is no return to confirm and nothing should be blocking the
+        employee's payslip.  Extracted from the two call sites below because
+        KSW_unpaid_leave now stamps the same fields — one dict, or the two
+        modules drift apart the first time a field is added here.
+        """
+        stamped = self.filtered(
+            lambda l: l.x_return_state != 'not_applicable')
+        if stamped:
+            stamped.write(dict(self._RETURN_TRACKING_FIELDS))
+
+    def _is_past_gm_final(self):
+        """True while GM final approval stands on this request.
+
+        This — not the Odoo ``state`` — is the moment the employee actually
+        leaves: on the KSW chains the request sits in ``state == 'confirm'``
+        all the way through ``pending_employee_signature`` while HR files the
+        signed form, which can take days.  Leave types with no KSW chain have
+        no such gap, so for them the finish line is still ``validate``.
+
+        The three backwards states are named first because
+        ``x_annual_approval_state`` is *not* cleared by every route out —
+        a cancelled request keeps ``'approved'`` — so asking the chain alone
+        would report a terminated request as still running.
+        """
+        self.ensure_one()
+        if self.state in ('refuse', 'cancel', 'draft'):
+            return False
+        if self._uses_multi_step_chain(self):
+            return self.x_annual_approval_state in self._REFUSE_LOCKED_STATES
+        return self.state == 'validate'
+
+    def _sync_gm_final_state(self):
+        """Re-derive everything that begins at GM final approval.
+
+        Written as one desired-vs-actual rule rather than a stamp bolted onto
+        each step, because a finalised request has more than one way out
+        (refuse, cancel, back to approval, reset to draft, and the GM's
+        return-to-approver wizard) and remembering to undo the stamp on each
+        of them is exactly the bookkeeping that goes stale — gotcha #37.
+        Every one of those routes calls this instead, and asks the same
+        question again.
+
+        Here that means the vacation return: 'On Vacation' opens at GM final
+        approval and closes when the direct manager confirms the return.
+        KSW_eos_leave extends it with the employee archive, which starts at
+        the same point.
+
+        A return the manager has already confirmed is never re-opened.
+        """
+        moved = self.browse()
+        for leave in self.filtered(self._is_annual_leave):
+            if leave.x_return_state == 'hr_confirmed':
+                continue
+            was_away = leave.x_return_state == 'on_vacation'
+            if leave._is_past_gm_final():
+                if leave.x_return_state != 'on_vacation':
+                    leave.write({'x_return_state': 'on_vacation'})
+            else:
+                leave._reset_return_tracking()
+            if was_away != (leave.x_return_state == 'on_vacation'):
+                moved |= leave
+        # 'On Vacation' is what exempts a still-'confirm' request from a
+        # public holiday, so its start and end re-open that decision too.
+        if moved:
+            moved._recheck_public_holidays()
+
+    @api.model
+    def _public_holiday_exempt_domain(self):
+        # The employee leaves at GM final approval, while the KSW chain is
+        # still state == 'confirm' (gotcha #48).
+        return super()._public_holiday_exempt_domain() | Domain([
+            ('state', '=', 'confirm'),
+            ('x_return_state', '=', 'on_vacation'),
+        ])
+
+    def _notify_return_confirmation_due(self):
+        """Tell the direct manager, once, that this return is theirs to close.
+
+        Not a chase — the daily manager reminder was deleted in Aug 2026
+        precisely because nagging the party who is already not acting achieves
+        nothing.  What was missing is telling them at the moment the leave is
+        granted: what they will have to do, and that payroll skips the
+        employee entirely until they do it.  After that the enforcement is
+        structural (the batch skip, and the employee's own punch alert), not
+        a reminder.
+        """
+        for leave in self:
+            dm_user = leave.employee_id.leave_manager_id
+            partner = dm_user.partner_id if dm_user else False
+            if not partner:
+                continue
+            leave.sudo().message_post(
+                body=Markup(
+                    '<strong>&#9203; Action Required — Confirm the Return'
+                    '</strong><br/>'
+                    '<b>Employee:</b> %(employee)s<br/>'
+                    '<b>Leave Type:</b> %(leave_type)s<br/>'
+                    '<b>Period:</b> %(date_from)s &#8594; %(date_to)s<br/>'
+                    '<br/>'
+                    'When %(employee)s is back at work, open this request, '
+                    'set the <b>Return Date</b> to the day they actually '
+                    'returned and press <b>Confirm Return</b>.<br/>'
+                    '<i>Until you do, payroll cannot produce a payslip for '
+                    'this employee at all — they are skipped from the '
+                    'monthly batch.</i>'
+                ) % {
+                    'employee': leave.employee_id.name or '',
+                    'leave_type': leave.holiday_status_id.display_name or '',
+                    'date_from': leave.request_date_from,
+                    'date_to': leave.request_date_to,
+                },
+                partner_ids=[partner.id],
+                subtype_xmlid='mail.mt_comment',
+            )
+
     def _check_can_edit_return_date(self):
         """Only the leave manager may amend an already-confirmed return date."""
         self.ensure_one()
@@ -1074,6 +1409,264 @@ class HrLeave(models.Model):
                     manager.name if manager else 'the leave manager'
                 )
             )
+
+    # Figures that represent money already paid out. They are restored
+    # verbatim after the request period is corrected — see
+    # _shorten_to_confirmed_return.
+    _PAID_DURATION_FIELDS = (
+        'number_of_days', 'number_of_hours', 'x_annual_portion_days',
+        'x_unpaid_portion_days', 'x_clearance_balance',
+    )
+
+    def _shorten_to_confirmed_return(self):
+        """End the vacation on the day the employee actually came back.
+
+        The employee is paid up front for every day requested, so an early
+        return refunds nothing — **the money figures are not recomputed**.
+        What does change is the period the request *covers*: from the
+        confirmed return date the employee is attending and is paid as
+        attended, not as on vacation.
+
+        It also has to change, or the balance can never recover: a request
+        that still covers those days keeps consuming the restarted
+        allocation, pinning the remaining balance at zero (KSWCO leave 4787
+        would have read 0 for ~14 months).
+
+        Writing `request_date_to` re-runs `_compute_duration`, which
+        re-derives the charged days from *today's* already-depleted balance
+        (measured on 4787: 46.7671 → 0.8028 days). So the paid figures are
+        captured first and written straight back afterwards.
+
+        Returns the previous end date when it shortened, else False.
+        """
+        self.ensure_one()
+        if not (self.x_return_date and self.request_date_from
+                and self.request_date_to):
+            return False
+        if not self._is_annual_leave(self):
+            return False
+
+        new_end = self.x_return_date - timedelta(days=1)
+        if new_end >= self.request_date_to:
+            # Returned on or after the planned end — nothing to shorten, and
+            # a late return is not a vacation extension.
+            return False
+        if new_end < self.request_date_from:
+            # Returned before the vacation started; too odd to fix silently.
+            return False
+
+        old_end = self.request_date_to
+        # _skip_toggle_validity: suppress the _check_validity re-run this
+        # module's own write() does on a date change.  That check asks "does
+        # this request fit the employee's allocation", which is a question
+        # for a new or edited *request* — not for recording that the employee
+        # came back early.  It cannot pass here anyway: once the balance has
+        # been settled at the planned return, the allocation starts *after*
+        # the vacation began (true for 8 of 9 KSWCO records), so any write
+        # touching these dates raises "You do not have any allocation for
+        # this time off type" for reasons that predate the correction.
+        # Shortening the covered period can only reduce what the leave
+        # consumes, and the charged days are restored verbatim below.
+        leave = self.sudo().with_context(_skip_toggle_validity=True)
+        paid = {f: leave[f] for f in self._PAID_DURATION_FIELDS}
+
+        leave.write({'request_date_to': new_end})
+        leave.env.flush_all()
+
+        restore = dict(paid)
+        restore['x_actual_vacation_days'] = (
+            new_end - self.request_date_from).days + 1
+        leave.write(restore)
+        return old_end
+
+    def _apply_confirmed_return(self):
+        """Make the whole record agree with the date the manager confirmed.
+
+        Order matters: the request period is corrected first (it needs the
+        pre-restart allocation to still cover the leave), then the accrual is
+        restarted on the return date.
+        """
+        self.ensure_one()
+        old_end = self._shorten_to_confirmed_return()
+        if old_end:
+            self.sudo().message_post(
+                body=Markup(
+                    '<strong>✂️ Vacation Period Shortened to the Actual '
+                    'Return</strong><br/>'
+                    '<b>Ends:</b> %(old_end)s → %(new_end)s<br/>'
+                    '<b>Days on vacation:</b> %(actual).0f<br/>'
+                    '<i>Paid days are unchanged (%(paid).4f charged to the '
+                    'balance): the employee was paid up front for the days '
+                    'requested, and an early return refunds nothing. From '
+                    '%(return_date)s the employee is recorded as attending, '
+                    'so the request no longer covers those days.</i>'
+                ) % {
+                    'old_end': old_end,
+                    'new_end': self.request_date_to,
+                    'actual': self.x_actual_vacation_days,
+                    'paid': self.number_of_days,
+                    'return_date': self.x_return_date,
+                },
+                subtype_xmlid='mail.mt_note',
+            )
+        # Compare against the period as requested, not as just shortened:
+        # otherwise the reset this very call is about to write looks like a
+        # "more recent" one and the guard below rejects it.
+        self._sync_opening_reset_to_return(period_end=old_end or None)
+
+    def _sync_opening_reset_to_return(self, period_end=None):
+        """Move the employee's accrual restart date onto the confirmed return.
+
+        HR sets ``ksw.annual.leave.x_opening_reset_date`` when it settles a
+        vacation, using the *planned* return (``request_date_to + 1``).  When
+        the manager confirms a different actual return date, the accrual would
+        otherwise keep restarting on the planned date — an employee who came
+        back early loses those days of accrual (and one who came back late
+        gains them).
+
+        Accrual restarts on the confirmed return date, and whatever the
+        vacation did not spend is carried into `x_opening_extra_days` — see
+        `_unspent_balance_at_return`.  Only a Full Balance Clearance or an
+        Accept-Excess-as-Unpaid request consumes the whole balance.
+
+        This used to clear the carry-over unconditionally, on the theory that
+        a vacation settles the entitlement.  It does not: a plain request
+        charges only its own days.  KSWCO leave 5099 took 10 days against
+        ~32.5 and the restart wiped the other ~22.5 (and leave 5007, 5 days
+        against ~24.6, lost ~19.6).
+
+        The single exception is a reset dated *after* this vacation — it
+        belongs to a more recent settlement, and letting an old leave (or a
+        late amendment to one) rewrite it would corrupt the newer return date
+        rather than protect an old balance.
+
+        `x_opening_is_locked` does not block the write.  That lock guards
+        against accidental manual edits to the go-live figures; a restart onto
+        a date the manager explicitly confirmed is not one, and 75% of the
+        balance records are locked.  The override is named in the note.
+        """
+        self.ensure_one()
+        if not (self.x_return_date
+                and self.request_date_from
+                and self.request_date_to):
+            return
+        if not self._is_annual_leave(self):
+            return
+
+        ksw_rec = self._get_ksw_annual_rec(self.employee_id)
+        if not ksw_rec:
+            return
+
+        current = ksw_rec.x_opening_reset_date
+        # ``period_end`` is the vacation's end *as requested*; the caller
+        # passes it when the period has just been shortened to the return.
+        planned_return = (period_end or self.request_date_to) + timedelta(days=1)
+        if current and current == self.x_return_date:
+            # Already aligned — nothing to do and nothing to report.
+            return
+
+        if current and current > planned_return:
+            # A later settlement already governs the balance — never let an
+            # older vacation (or a late amendment to one) walk it back.
+            self.sudo().message_post(
+                body=Markup(
+                    '<strong>ℹ️ Balance Restart Date Unchanged</strong><br/>'
+                    '<b>Accrual restarts on:</b> %(current)s<br/>'
+                    '<b>Confirmed return date:</b> %(return_date)s<br/>'
+                    '<i>The restart date is later than this vacation, so it '
+                    'belongs to a more recent return and was left '
+                    'untouched.</i>'
+                ) % {
+                    'current': current,
+                    'return_date': self.x_return_date,
+                },
+                subtype_xmlid='mail.mt_note',
+            )
+            return
+
+        was_locked = ksw_rec.x_opening_is_locked
+        old_extra = ksw_rec.x_opening_extra_days or 0.0
+        carry = self._unspent_balance_at_return(ksw_rec, planned_return)
+        dropped = old_extra if old_extra > 0 and not carry else 0.0
+
+        # This write() triggers _refresh_accrual(), which resyncs
+        # x_effective_start_date, total_accrued_days and the allocation.
+        # The context key lets it through the opening-data lock — see the
+        # docstring for why that is the right call here.
+        ksw_rec.sudo().with_context(
+            ksw_allow_locked_opening_write=True,
+        ).write({
+            'x_opening_reset_date': self.x_return_date,
+            'x_opening_extra_days': carry,
+        })
+
+        body = Markup(
+            '<strong>🔄 Accrual Restarted on the Confirmed Return</strong><br/>'
+            '<b>Was:</b> %(old)s<br/>'
+            '<b>Now:</b> %(new)s<br/>'
+            '<b>Unused days carried forward:</b> %(carry).4f<br/>'
+            '<b>Remaining balance:</b> %(balance).4f days<br/>'
+            '<i>The annual leave balance now accrues from the confirmed '
+            'return date, on top of the days this vacation did not use.'
+            '</i><br/>'
+        ) % {
+            'old': current or _('not set'),
+            'new': self.x_return_date,
+            'carry': carry,
+            'balance': ksw_rec.remaining_balance or 0.0,
+        }
+        if dropped:
+            body += Markup(
+                '<i>⚠️ %(dropped).4f carry-over day(s) were cleared by the '
+                'restart.</i><br/>'
+            ) % {'dropped': dropped}
+        if was_locked:
+            body += Markup(
+                '<i>⚠️ The balance record was locked; the restart date was '
+                'updated anyway because the direct manager confirmed this '
+                'return date.</i>'
+            )
+        self.sudo().message_post(body=body, subtype_xmlid='mail.mt_note')
+
+    def _unspent_balance_at_return(self, ksw_rec, planned_return):
+        """Days of entitlement this vacation leaves behind, carried across the restart.
+
+        Two shapes of baseline exist:
+
+        - HR already settled *this* vacation (its reset date is on or after
+          the vacation start, usually the planned return).  Its carry-over is
+          already net of the vacation, so it is kept as it is — moving the
+          restart date only shifts accrual by the early/late days.
+        - The baseline predates the vacation (go-live date, an older return).
+          Nothing has settled this vacation yet: carry the balance accrued up
+          to the return, minus the annual leave taken since that baseline.
+          Accrual is capped at the planned return so a late return earns
+          nothing for days not worked.
+
+        A Full Balance Clearance or an Accept-Excess-as-Unpaid request charged
+        the whole balance by design, so nothing is left to carry.  Never
+        negative: an overdraft is not carried into the new period.
+        """
+        self.ensure_one()
+        if self.x_is_full_clearance or self.x_excess_days_accepted:
+            return 0.0
+        current = ksw_rec.x_opening_reset_date
+        if current and current >= self.request_date_from:
+            return ksw_rec.x_opening_extra_days or 0.0
+
+        as_of = min(self.x_return_date, planned_return)
+        accrued = ksw_rec._compute_accrued_as_of(as_of)
+        baseline = ksw_rec.x_effective_start_date or ksw_rec.joining_date
+        taken_domain = [
+            ('employee_id', '=', self.employee_id.id),
+            ('holiday_status_id.is_annual_leave', '=', True),
+            ('request_date_from', '<', self.x_return_date),
+            '|', ('state', '=', 'validate'), ('id', '=', self.id),
+        ]
+        if baseline:
+            taken_domain.append(('request_date_from', '>=', baseline))
+        taken = sum(self.sudo().search(taken_domain).mapped('number_of_days'))
+        return max(round(accrued - taken, 4), 0.0)
 
     def action_confirm_return_manager(self):
         for leave in self:
@@ -1115,6 +1708,90 @@ class HrLeave(models.Model):
                 },
                 subtype_xmlid='mail.mt_note',
             )
+            # Shorten first, then restart the accrual: while the request
+            # still covers the days after the return it consumes the new
+            # allocation, and the shortening itself needs the old allocation
+            # to still cover the leave.
+            leave._apply_confirmed_return()
+
+    # ------------------------------------------------------------------
+    # The employee punched in while the vacation is still open
+    # ------------------------------------------------------------------
+
+    def _notify_unconfirmed_return_punch(self, attendance):
+        """Tell the EMPLOYEE their return has not been confirmed.
+
+        The punch is the evidence: the employee is physically back, but the
+        record still says they are away, and the payslip stays blocked until
+        the direct manager confirms the return date. Chasing the manager was
+        the old design and it failed for the obvious reason — the manager is
+        the party already not acting. The employee has the incentive, so the
+        employee gets told.
+
+        Sent once per leave, stamped by x_return_punch_notified_on, so a
+        bulk historical device sync cannot fire the same alert repeatedly.
+        """
+        self.ensure_one()
+        if self.x_return_punch_notified_on:
+            return False
+
+        employee = self.employee_id
+        partner = employee.sudo().user_id.partner_id
+        manager = employee.sudo().leave_manager_id
+        punch_date = attendance.check_in.date() if attendance.check_in else None
+
+        body = Markup(
+            '<strong>\u23f0 Your Return Has Not Been Confirmed</strong><br/>'
+            '<b>Attendance recorded:</b> %(punch)s<br/>'
+            '<b>Your vacation:</b> %(date_from)s \u2192 %(date_to)s<br/>'
+            '<i>The system still shows you as on vacation. Your direct '
+            'manager, %(manager)s, has to confirm the date you actually '
+            'returned. Until they do, your monthly payslip cannot be '
+            'processed \u2014 please ask them to open this request and '
+            'press <b>Confirm Return</b>.</i>'
+        ) % {
+            'punch': punch_date or '',
+            'date_from': self.request_date_from,
+            'date_to': self.request_date_to,
+            'manager': manager.name if manager else _('your direct manager'),
+        }
+
+        notified = False
+        if partner:
+            # Inbox item on the leave itself, so the employee can open it.
+            self.sudo().message_notify(
+                partner_ids=partner.ids,
+                subject=_('Your return from vacation is not confirmed'),
+                body=body,
+            )
+            notified = True
+
+        # message_notify delivers to inbox OR email depending on the
+        # recipient's notification_type, so the email is sent separately to
+        # reach an employee who never signs in to Odoo.
+        notified = self._send_return_punch_email(punch_date) or notified
+
+        if notified:
+            self.sudo().write({
+                'x_return_punch_notified_on': fields.Datetime.now(),
+            })
+        return notified
+
+    def _send_return_punch_email(self, punch_date):
+        """Email the employee's work address. False when there is none."""
+        self.ensure_one()
+        if not self.employee_id.sudo().work_email:
+            return False
+        template = self.env.ref(
+            'KSW_annual_leave.mail_template_return_punch_unconfirmed',
+            raise_if_not_found=False,
+        )
+        if not template:
+            return False
+        template.sudo().with_context(
+            ksw_punch_date=punch_date,
+        ).send_mail(self.id, force_send=False)
+        return True
 
     # ==================================================================
     # Multi-Step Approval: can_approve / can_validate overrides
@@ -1145,6 +1822,7 @@ class HrLeave(models.Model):
     # remain. Refuse no longer applies from here on.
     _REFUSE_LOCKED_STATES = frozenset({'pending_employee_signature', 'approved'})
 
+    @api.depends_context('uid')
     @api.depends('state', 'employee_id', 'department_id',
                  'x_annual_approval_state', 'holiday_status_id')
     def _compute_can_refuse(self):
@@ -1154,8 +1832,12 @@ class HrLeave(models.Model):
         still reject the request outright instead of advancing it. Once GM
         final approval is done (pending_employee_signature or approved),
         refusing no longer makes sense.
+
+        The Settings Administrator keeps the button — they are the only role
+        allowed to undo a finalised request (_check_final_reversal_rights).
         """
-        annual_multi_done = self.filtered(
+        is_admin = self.env.su or self.env.user.has_group(SETTINGS_ADMIN_GROUP)
+        annual_multi_done = self.env['hr.leave'] if is_admin else self.filtered(
             lambda l: self._is_annual_multi(l)
             and l.x_annual_approval_state in self._REFUSE_LOCKED_STATES
         )
@@ -1164,6 +1846,170 @@ class HrLeave(models.Model):
             super(HrLeave, remaining)._compute_can_refuse()
         for leave in annual_multi_done:
             leave.can_refuse = False
+
+    @api.depends_context('uid')
+    @api.depends('state', 'employee_id', 'x_annual_approval_state',
+                 'holiday_status_id', 'first_approver_id', 'second_approver_id')
+    def _compute_can_cancel(self):
+        """Hide 'Cancel' once anybody has approved the request.
+
+        Odoo lets an employee cancel their own *approved* leave through the
+        Cancel wizard. KSW policy is the opposite: the request stops being
+        the employee's the moment an approver acts on it, and once it is
+        finalised only the Settings Administrator may undo it.
+        """
+        super()._compute_can_cancel()
+        if self.env.su or self.env.user.has_group(SETTINGS_ADMIN_GROUP):
+            # The mirror case: core only offers Cancel on the user's **own**
+            # leave (`is_own_leave` in _get_next_states_by_state), so without
+            # this the administrator we just made the sole owner of the
+            # reversal routes cannot cancel anybody else's request.
+            for leave in self:
+                if not leave.can_cancel and leave.state in (
+                        'validate1', 'validate', 'refuse'):
+                    leave.can_cancel = True
+            return
+        for leave in self:
+            if leave.can_cancel and (
+                    leave._is_finalised() or leave._has_approver_action()):
+                leave.can_cancel = False
+
+    @api.depends_context('uid')
+    @api.depends('state', 'employee_id', 'department_id')
+    def _compute_can_back_to_approve(self):
+        """'Back to Approval' only exists on a validated leave — i.e. always
+        on a finalised one — so it is Settings-Administrator only."""
+        super()._compute_can_back_to_approve()
+        if self.env.su or self.env.user.has_group(SETTINGS_ADMIN_GROUP):
+            return
+        for leave in self:
+            if leave.can_back_to_approve and leave._is_finalised():
+                leave.can_back_to_approve = False
+
+    # ==================================================================
+    # Finalised requests: reversal restricted to the Settings Administrator
+    # ==================================================================
+
+    # Every ``state`` transition that walks a request *backwards*. Guarded in
+    # write() so RPC callers cannot sidestep the action methods below.
+    _REVERSAL_STATES = frozenset({'refuse', 'cancel', 'confirm', 'draft'})
+
+    def _is_finalised(self):
+        """True once the request may no longer be undone by a normal user.
+
+        Two independent finish lines, because the KSW chains do not use the
+        stock ``state`` field to record their progress:
+
+        * ``state == 'validate'`` — covers every ordinary leave type
+          (sick, business trip, umrah, the stock 1/2-step flows);
+        * a KSW multi-step chain (annual / unpaid / EOS) that cleared **GM
+          final approval** — those sit in ``state == 'confirm'`` right up
+          until HR confirms the signed form, so ``state`` alone sees nothing.
+
+        KSW_payroll and KSW_eos_leave extend this with "the leave already has
+        a confirmed (done) payslip".
+        """
+        self.ensure_one()
+        if self.state == 'validate':
+            return True
+        return bool(
+            self._uses_multi_step_chain(self)
+            and self.x_annual_approval_state in self._REFUSE_LOCKED_STATES
+        )
+
+    def _has_confirmed_payslip(self):
+        """True when a **confirmed (done)** payslip hangs off this request.
+
+        Overridden in KSW_payroll (vacation payslip) and KSW_eos_leave (EOS
+        payslip), exactly like `_is_finalised`. Split out from it because the
+        admin return needs to refuse *only* this case: reversing a request
+        whose slip is already paid would strand a paid payslip on a
+        mid-chain request, and cancelling it re-collects its installments
+        next month (KSWCO SLIP/11307).
+        """
+        self.ensure_one()
+        return False
+
+    def _release_payslips_for_reversal(self, what):
+        """Hook: clear a confirmed settlement payslip out of a reversal's way.
+
+        Base is a no-op — without payroll installed there is no payslip to
+        release. KSW_payroll (vacation) and KSW_eos_leave (EOS) override it
+        to **cancel an auto-confirmed settlement**, which puts its loan and
+        deduction installments back to pending so a later payroll run
+        collects them, and to **refuse outright** when a payroll officer
+        confirmed the slip by hand — that is a person asserting the money
+        was paid, and releasing those installments would re-collect them
+        from an employee who already paid (KSWCO SLIP/11307).
+
+        :param what: what the caller is doing, for the error message.
+        """
+        return
+
+    def _has_approver_action(self):
+        """True once any approver has confirmed a step on this request.
+
+        Used for the employee's own delete/cancel window: it closes as soon
+        as somebody in the chain has acted, not only at final approval.
+        """
+        self.ensure_one()
+        if self._uses_multi_step_chain(self):
+            # The chain starts at 'pending_dm'; anything beyond it means a
+            # step was signed off. A GM return-to-approver that lands back on
+            # 'pending_dm' clears every stamp, so it reopens the window too.
+            return self.x_annual_approval_state not in (False, 'pending_dm')
+        return bool(
+            self.state in ('validate1', 'validate')
+            or self.first_approver_id
+            or self.second_approver_id
+        )
+
+    def _check_final_reversal_rights(self, what):
+        """Guard every route that undoes a finalised time off request.
+
+        Same rationale as ``hr.payslip._check_payroll_manager``: view-level
+        ``invisible=`` / ``can_refuse`` is cosmetic, this is the check that
+        holds over RPC. ``self.env.su`` stays exempt so internal flows
+        (payslip cancellation, employee archiving, crons) keep working —
+        ``sudo()`` is not reachable from the web client.
+        """
+        if self.env.su or self.env.user.has_group(SETTINGS_ADMIN_GROUP):
+            return
+        if any(leave._is_finalised() for leave in self):
+            raise UserError(_(
+                'This time off request is already approved and can no longer '
+                'be %s. Only the system administrator can do that.'
+            ) % what)
+
+    def _action_user_cancel(self, reason=None):
+        """The Cancel wizard is another way out of an approved request.
+
+        ``_force_cancel`` writes the state through ``sudo()``, so the write()
+        guard never sees it — check here instead.
+        """
+        self._check_final_reversal_rights(_('cancelled'))
+        is_admin = self.env.su or self.env.user.has_group(SETTINGS_ADMIN_GROUP)
+        if not (is_admin or self.env.user.has_group(
+                'KSW_annual_leave.group_leave_officer')):
+            if any(leave._has_approver_action() for leave in self):
+                raise UserError(_(
+                    'This time off request has already been approved by one '
+                    'of the approvers and can no longer be cancelled. Ask HR '
+                    'to refuse it instead.'))
+        if is_admin and not self.env.su:
+            # Cancelling posts to the chatter, and mail.message create is
+            # gated on access to the document. The administrator's leave
+            # scope depends on which HR tier they hold; this action must not
+            # (auth was settled above — gotcha #11).
+            result = super(HrLeave, self.sudo())._action_user_cancel(reason)
+        else:
+            result = super()._action_user_cancel(reason)
+        # A cancelled request keeps its x_annual_approval_state ('approved'),
+        # so only the state change says GM final no longer stands — which is
+        # precisely what _is_past_gm_final reads first.  sudo() for the same
+        # reason as above: _force_cancel already ran elevated.
+        self.sudo()._sync_gm_final_state()
+        return result
 
     # ==================================================================
     # Write override — re-check allocation validity on toggle changes
@@ -1179,6 +2025,136 @@ class HrLeave(models.Model):
         'x_remaining_loans', 'x_remaining_loans_description',
         'x_flight_ticket_amount', 'x_flight_ticket_description',
     })
+    # Fields that only the System Administrator may set to meaningful
+    # values. Clearing them stays open to everyone, like the role fields
+    # above: _compute_duration and _reset_annual_multi_fields clear them.
+    _ADMIN_ONLY_FIELDS = frozenset({
+        'x_is_custom_consumption', 'x_custom_consumption_days',
+    })
+
+    def _check_custom_consumption_rights(self, vals):
+        if self.env.su or self.env.user.has_group(SETTINGS_ADMIN_GROUP):
+            return
+        if any(vals[k] for k in self._ADMIN_ONLY_FIELDS & set(vals)):
+            raise UserError(_(
+                'Only the System Administrator can set a custom number of '
+                'days to consume from the annual leave balance.'))
+
+    @api.constrains('x_is_custom_consumption', 'x_custom_consumption_days',
+                    'x_is_full_clearance', 'x_excess_days_accepted',
+                    'request_date_from', 'request_date_to', 'holiday_status_id')
+    def _check_custom_consumption(self):
+        for leave in self.filtered('x_is_custom_consumption'):
+            # Settle the duration first: _compute_duration clears the flag
+            # when the request no longer fits the balance or is no longer
+            # annual, exactly as it clears Full Balance Clearance.
+            leave.number_of_days
+            if not leave.x_is_custom_consumption:
+                continue
+            if not self._is_annual_leave(leave):
+                raise ValidationError(_(
+                    'A custom balance consumption is only possible on an '
+                    'annual leave request.'))
+            if leave.x_is_full_clearance or leave.x_excess_days_accepted:
+                raise ValidationError(_(
+                    'Custom Balance Consumption cannot be combined with Full '
+                    'Balance Clearance or Accept Excess as Unpaid. Choose one.'))
+            requested = self._annual_cal_days(leave)[0]
+            balance = self._get_remaining_balance(leave)
+            if leave.state == 'validate':
+                # Already deducted from the allocation: add it back, the
+                # same reconstruction as x_balance_at_request.
+                balance += leave.number_of_days
+            days = leave.x_custom_consumption_days
+            # 4 dp, the precision the balance is accrued in.
+            if (float_round(days - requested, 4) < 0
+                    or float_round(days - balance, 4) > 0):
+                raise ValidationError(_(
+                    'Days to Consume must be between the days requested '
+                    '(%(requested)s) and the remaining balance (%(balance)s). '
+                    'You entered %(days)s.',
+                    requested='%g' % requested,
+                    balance='%.2f' % balance,
+                    days='%g' % days))
+
+    @api.onchange('x_is_custom_consumption')
+    def _onchange_custom_consumption(self):
+        # Start from the days requested: the lower end of the range.
+        for leave in self:
+            if leave.x_is_custom_consumption and not leave.x_custom_consumption_days:
+                leave.x_custom_consumption_days = self._annual_cal_days(leave)[0]
+
+    # ── The employee's own request, once somebody has signed it ─────────
+    # What the approvers put their names to. After the first approval the
+    # employee may no longer change it (KSW chains stay in state 'confirm'
+    # all the way to HR's Step 6, so the record rule alone let them edit
+    # dates after GM final approval).
+    _OWNER_FROZEN_FIELDS = frozenset({
+        'employee_id', 'holiday_status_id',
+        'request_date_from', 'request_date_to', 'date_from', 'date_to',
+        'request_unit_half', 'request_unit_hours', 'request_date_from_period',
+        'request_hour_from', 'request_hour_to',
+        'x_is_full_clearance', 'x_excess_days_accepted',
+        'x_is_custom_consumption', 'x_custom_consumption_days',
+    })
+    # Figures the system derives. Never the employee's to set, at any step.
+    _DERIVED_FIELDS = frozenset({
+        'number_of_days', 'number_of_hours',
+        'x_annual_portion_days', 'x_unpaid_portion_days',
+        'x_actual_vacation_days', 'x_clearance_balance',
+    })
+    # Filled by an approver role. The role guard below stops anyone else
+    # *setting* them; the employee may not clear them either.
+    _OWNER_UNTOUCHABLE_FIELDS = frozenset({
+        'x_financial_consideration_excess',
+        'x_financial_consideration_excess_description',
+        'x_eos_unpaid_days', 'x_eos_termination_reason',
+        'x_eos_previous_payments', 'x_eos_notice_pay',
+    })
+
+    def _owned_by_current_user(self):
+        user = self.env.user
+        return self.sudo().filtered(
+            lambda l: l.employee_id.user_id == user).with_env(self.env)
+
+    def _left_owners_hands(self):
+        """True once any approver has signed this request."""
+        self.ensure_one()
+        leave = self.sudo()
+        if self._uses_multi_step_chain(leave):
+            return leave.x_annual_approval_state not in (
+                False, 'draft', 'pending_dm')
+        return leave.state not in ('draft', 'confirm')
+
+    def _check_owner_edit(self, vals):
+        """Refuse the employee changing what approvers already decided."""
+        if self.env.su:
+            return
+        owned = self._owned_by_current_user()
+        if not owned:
+            return
+        guarded = (self._DERIVED_FIELDS | self._OWNER_UNTOUCHABLE_FIELDS
+                   | self._ACC_ONLY_FIELDS | self._HR_ONLY_FIELDS)
+        for leave in owned.sudo():
+            frozen = guarded | (self._OWNER_FROZEN_FIELDS
+                                if leave._left_owners_hands() else frozenset())
+            changed = []
+            for fname in set(vals) & frozen:
+                if fname not in leave._fields:
+                    continue
+                field = leave._fields[fname]
+                new = field.convert_to_record(
+                    field.convert_to_cache(vals[fname], leave), leave)
+                if new != leave[fname]:
+                    changed.append(field.string or fname)
+            if changed:
+                raise UserError(_(
+                    'You cannot change %(fields)s on your own time off request '
+                    '%(leave)s. Once an approver has signed it, the request can '
+                    'only be changed by returning it; calculated and approver '
+                    'figures are never yours to set.',
+                    fields=', '.join(sorted(changed)),
+                    leave=leave.display_name))
 
     def write(self, vals):
         """Re-trigger allocation validity on save for annual leaves.
@@ -1208,6 +2184,22 @@ class HrLeave(models.Model):
         when auto-clearing stale toggles — those internal clears should
         NOT trigger validity checks (the compute is still in progress).
         """
+        self._check_owner_edit(vals)
+
+        # Walking a finalised request backwards is Settings-Administrator
+        # only. Guarding write() and not just the action_* methods closes the
+        # direct-RPC route: core's own _check_approval_update happily lets the
+        # employee's leave manager write state='refuse' on a validated leave.
+        if vals.get('state') in self._REVERSAL_STATES:
+            self._check_final_reversal_rights(_('reversed'))
+
+        # Record rules only see the pre-write values, so re-pointing a
+        # request at somebody outside the delegation would otherwise slip
+        # past the scope-gated assistant rule.
+        if vals.get('employee_id'):
+            self._check_assistant_employee_scope(
+                self.env['hr.employee'].sudo().browse(vals['employee_id']))
+
         # Enforce role-based write restrictions for sensitive fields.
         # Clearing fields to 0/False (e.g. from _reset_annual_multi_fields)
         # is allowed for all roles; only *setting* meaningful values is guarded.
@@ -1232,6 +2224,7 @@ class HrLeave(models.Model):
                 raise UserError(
                     'Only Accounting Approvers can fill in commission, '
                     'other deduction, loan, and flight ticket fields.')
+            self._check_custom_consumption_rights(vals)
 
         # A confirmed return date may still be corrected, but only by the
         # employee's leave manager (the same person who confirmed it).
@@ -1274,6 +2267,9 @@ class HrLeave(models.Model):
                 },
                 subtype_xmlid='mail.mt_note',
             )
+            # A corrected return date moves the covered period and the
+            # accrual restart with it.
+            leave._apply_confirmed_return()
 
         # Keep the multi-step chain in sync with the leave type. Runs AFTER
         # super() so holiday_status_id (and the stored relateds derived from
@@ -1293,6 +2289,7 @@ class HrLeave(models.Model):
             'request_date_from', 'request_date_to',
             'date_from', 'date_to',
             'x_excess_days_accepted', 'x_is_full_clearance',
+            'x_is_custom_consumption', 'x_custom_consumption_days',
         }
         if revalidate_keys & vals.keys():
             annual_to_check = self.filtered(
@@ -1433,6 +2430,25 @@ class HrLeave(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        # Checked before super() so a Manager Assistant filing for someone
+        # outside their delegation gets an explanatory UserError rather
+        # than the bare AccessError the create record rule would raise.
+        for vals in vals_list:
+            if vals.get('employee_id'):
+                self._check_assistant_employee_scope(
+                    self.env['hr.employee'].sudo().browse(vals['employee_id']))
+        if not self.env.su:
+            # A stored compute takes a value given at create as-is, so an
+            # employee could file a request with his own number_of_days.
+            # Drop the derived and approver figures; the computes and the
+            # approvers fill them.
+            own_employee_ids = set(self.env.user.employee_ids.ids)
+            strip = self._DERIVED_FIELDS | self._OWNER_UNTOUCHABLE_FIELDS
+            for vals in vals_list:
+                if vals.get('employee_id') in own_employee_ids:
+                    for fname in strip & set(vals):
+                        vals.pop(fname)
+                self._check_custom_consumption_rights(vals)
         records = super().create(vals_list)
         for leave in records:
             # Deliberately _is_annual_multi, NOT _uses_multi_step_chain:
@@ -1534,29 +2550,12 @@ class HrLeave(models.Model):
             )
             self._notify_pending_approvers(leave, 'pending_hr')
 
-        # If a single attendance-sheet employee's leave is being approved and
-        # there are draft sheet lines covering the leave period, open the wizard
-        # so the DM can mark those days absent immediately.
-        if 'ksw.attendance.sheet' in self.env and len(self) == 1:
-            leave = self
-            if leave.employee_id.sudo().x_is_attendance_sheet:
-                has_lines = self.env['ksw.attendance.sheet.line'].sudo().search_count([
-                    ('sheet_id.employee_id', '=', leave.employee_id.id),
-                    ('sheet_id.state', '=', 'draft'),
-                    ('date', '>=', leave.request_date_from),
-                    ('date', '<=', leave.request_date_to),
-                    ('is_workday', '=', True),
-                    ('is_attended', '=', True),
-                ])
-                if has_lines:
-                    return {
-                        'type': 'ir.actions.act_window',
-                        'name': _('Update Attendance Sheet'),
-                        'res_model': 'ksw.leave.attendance.wizard',
-                        'view_mode': 'form',
-                        'target': 'new',
-                        'context': {'default_leave_id': leave.id},
-                    }
+        # The DM no longer gets an 'Update Attendance Sheet' dialog here
+        # (removed Sept 2026): it asked him to mark a vacation that could
+        # still be refused four steps later, nothing undid it, and most
+        # dismissed it. The sheet is now settled automatically when the
+        # vacation actually starts, at GM final approval, and released on
+        # every route back (KSW_unpaid_leave: vacation_sheet_settlement).
 
     def action_hr_approve(self):
         """Step 2: HR approves and fills penalty + iqama renewal."""
@@ -1610,12 +2609,9 @@ class HrLeave(models.Model):
 
     def action_gm_initial_approve(self):
         """Step 3: GM gives initial approval (read-only review)."""
-        self._check_group(
-            'KSW_annual_leave.group_annual_leave_gm',
-            'Only the General Manager can approve this step.',
-        )
         self._check_annual_approval_can_advance()
         for leave in self:
+            self._check_department_gm(leave)
             if leave.x_annual_approval_state != 'pending_gm_initial':
                 raise UserError(
                     'This leave is not pending GM initial approval.')
@@ -1636,12 +2632,9 @@ class HrLeave(models.Model):
 
     def action_acc_approve(self):
         """Step 4: Accounting approves and fills flight ticket."""
-        self._check_group(
-            'KSW_annual_leave.group_annual_leave_acc',
-            'Only Accounting Approvers can approve this step.',
-        )
         self._check_annual_approval_can_advance()
         for leave in self:
+            self._check_department_accountant(leave)
             if leave.x_annual_approval_state != 'pending_acc':
                 raise UserError(
                     'This leave is not pending accounting approval.')
@@ -1694,12 +2687,9 @@ class HrLeave(models.Model):
         The final Odoo validation (state → validate) happens only after
         HR confirms the document upload in Step 6.
         """
-        self._check_group(
-            'KSW_annual_leave.group_annual_leave_gm',
-            'Only the General Manager can give final approval.',
-        )
         self._check_annual_approval_can_advance()
         for leave in self:
+            self._check_department_gm(leave)
             if leave.x_annual_approval_state != 'pending_gm_final':
                 raise UserError(
                     'This leave is not pending GM final approval.')
@@ -1711,10 +2701,14 @@ class HrLeave(models.Model):
                 'x_gm_final_approved_date': fields.Datetime.now(),
             })
 
-            # Create vacation payslip now — all financial inputs are
-            # finalised and the payslip guard (x_return_state) has not
-            # been set yet (that happens in _action_validate / Step 6).
+            # Create the vacation payslip *before* opening the return:
+            # x_return_state is the payslip guard, and this slip is the one
+            # legitimate exception to it.
             leave._create_vacation_payslip()
+
+            # The employee leaves on the GM's signature, not on HR's filing
+            # of the signed form days later, so 'On Vacation' opens here.
+            leave._sync_gm_final_state()
 
             leave.message_post(
                 body=Markup(
@@ -1727,14 +2721,21 @@ class HrLeave(models.Model):
             self._notify_pending_approvers(leave, 'pending_employee_signature')
 
     def action_open_gm_return_wizard(self):
-        """Open the wizard allowing the GM to return the request to a previous approver."""
+        """Open the return wizard — two audiences, one button.
+
+        The GM may return a request to an earlier approver from either of the
+        two GM steps. The Settings Administrator may return *any* request to
+        *any* step at any time (including one already validated); the wizard
+        itself decides which targets each role may pick.
+        """
         self.ensure_one()
-        if not self.env.su and not self.env.user.has_group(
-                'KSW_annual_leave.group_annual_leave_gm'):
-            raise UserError('Only the General Manager can return a leave to an approver.')
-        if self.x_annual_approval_state not in ('pending_gm_initial', 'pending_gm_final'):
-            raise UserError(
-                'The leave must be at a GM approval step to use this action.')
+        is_admin = self.env.su or self.env.user.has_group(SETTINGS_ADMIN_GROUP)
+        if not is_admin:
+            self._check_department_gm(self)
+            if self.x_annual_approval_state not in (
+                    'pending_gm_initial', 'pending_gm_final'):
+                raise UserError(
+                    'The leave must be at a GM approval step to use this action.')
         return {
             'type': 'ir.actions.act_window',
             'name': 'Return to Approver',
@@ -1827,12 +2828,138 @@ class HrLeave(models.Model):
         if not self.env.user.has_group(group_xmlid):
             raise UserError(message)
 
+    # ------------------------------------------------------------------
+    # Department GM
+    # ------------------------------------------------------------------
+    #
+    # A group answers "may you act as a GM at all"; it can never answer
+    # "for whom". `_check_group` does not even iterate `self` -- it is
+    # blind to the record -- which is exactly how one GM group came to
+    # mean one GM over the whole company. The department carries the
+    # answer instead: `hr.department.x_effective_gm_id`, seeded to the
+    # sitting GM and editable per department.
+    #
+    # There is deliberately NO company-wide override here. A GM who is not
+    # named on a department cannot approve its requests, whoever he is.
+
+    @api.model
+    def _department_gm_user(self, leave):
+        """The user who must clear the GM steps for this request.
+
+        sudo() throughout: the acting user has no `hr.employee` model
+        access, so reading the requester's department is impossible in
+        their own right. This is an identity read, not a scope one --
+        the same reason `_manager_user_id` in KSW_deduction is sudo'd.
+        """
+        employee = leave.employee_id.sudo()
+        gm = employee.department_id.x_effective_gm_id
+        if not gm:
+            # No department at all -- 103 active employees are in that
+            # position -- so the company default is the only answer left.
+            gm = (leave.company_id or self.env.company).sudo().x_default_gm_id
+        return gm.sudo().user_id
+
+    def _check_department_gm(self, leave):
+        """Raise unless the caller is this request's department GM."""
+        if self.env.su:
+            return
+        gm_user = self._department_gm_user(leave)
+        if not gm_user:
+            raise UserError(_(
+                "No General Manager is set for %(dept)s, so this step "
+                "cannot be approved. Ask HR to set the department's "
+                "General Manager.",
+                dept=(leave.employee_id.sudo().department_id.display_name
+                      or _('this employee')),
+            ))
+        if self.env.user != gm_user:
+            raise UserError(_(
+                "Only %(gm)s, the General Manager of %(dept)s, can approve "
+                "this step.",
+                gm=gm_user.name,
+                dept=(leave.employee_id.sudo().department_id.display_name
+                      or _('this department')),
+            ))
+
+    # ------------------------------------------------------------------
+    # Department accountants (accounting step)
+    # ------------------------------------------------------------------
+    #
+    # September 2026. The same argument as the GM above, one step later in
+    # the chain: `group_annual_leave_acc` answers "may you act at the
+    # accounting step at all", never "for whom". An accountant who handles
+    # one department was reading -- and being notified about -- every other
+    # department's requests, because the group check never looked at the
+    # record.
+    #
+    # A SET, not one name, and that is the difference from the GM. The
+    # accounting step is worked by a team; any of them may clear it. What
+    # narrows is which departments a given person appears on, so somebody
+    # named on one department is in that department and nowhere else.
+    #
+    # Deliberately NOT a separate "is he in the group" test on top. Being
+    # named on the department (or being in the company default team) is the
+    # whole qualification, and naming somebody grants the group
+    # automatically via `hr.department._ksw_accountant_capability_groups`.
+    # A second gate here would only ever fire as a setup error nobody can
+    # act on.
+
+    @api.model
+    def _department_accountant_users(self, leave):
+        """The users who may clear the accounting step for this request.
+
+        sudo() throughout for the same reason as `_department_gm_user`:
+        the acting user has no `hr.employee` model access, so reading the
+        requester's department is impossible in their own right. An
+        identity read, not a scope one.
+        """
+        employee = leave.employee_id.sudo()
+        accountants = employee.department_id.x_effective_accountant_ids
+        if not accountants:
+            # No department at all, so the company team is the only answer
+            # left -- the same fallback the GM steps use.
+            accountants = (
+                leave.company_id or self.env.company
+            ).sudo().x_default_accountant_ids
+        return accountants.sudo().user_id
+
+    def _check_department_accountant(self, leave):
+        """Raise unless the caller is one of this request's accountants."""
+        if self.env.su:
+            return
+        acc_users = self._department_accountant_users(leave)
+        dept_name = (leave.employee_id.sudo().department_id.display_name
+                     or _('this employee'))
+        if not acc_users:
+            raise UserError(_(
+                "No Accounting Approver is set for %(dept)s, so this step "
+                "cannot be approved. Ask HR to set the department's "
+                "Accounting Approvers.",
+                dept=dept_name,
+            ))
+        if self.env.user not in acc_users:
+            # Name who can, rather than only who cannot: the reader of this
+            # message is usually the person who has to go and find them.
+            raise UserError(_(
+                "Only the Accounting Approvers of %(dept)s can approve this "
+                "step: %(names)s.",
+                dept=dept_name,
+                names=', '.join(sorted(acc_users.mapped('name'))),
+            ))
+
     def _mark_attendance_sheet_leave_absent(self):
         """Mark remaining attended workday lines absent on draft attendance sheets.
 
         Called at final validation as a safety net. If the DM already marked
         the lines via the wizard, this search returns nothing and is a no-op.
         Only acts when KSW_attendance_sheet is installed.
+
+        Confirmed sheets are deliberately NOT excluded. A leave approved
+        after the supervisor already released the month still has to correct
+        those days — and doing so withdraws the confirmation
+        (ksw.attendance.sheet.line._reopen_confirmed_sheets), so the
+        supervisor is asked to look again rather than payroll silently
+        keeping figures that no longer match the leave record.
         """
         if 'ksw.attendance.sheet' not in self.env:
             return
@@ -1843,7 +2970,6 @@ class HrLeave(models.Model):
                 continue
             lines = Line.search([
                 ('sheet_id.employee_id', '=', emp.id),
-                ('sheet_id.state', '=', 'draft'),
                 ('date', '>=', leave.request_date_from),
                 ('date', '<=', leave.request_date_to),
                 ('is_workday', '=', True),
@@ -1871,12 +2997,16 @@ class HrLeave(models.Model):
                 subtype_xmlid='mail.mt_note',
             )
 
+    # 'department_gm' / 'department_accountant' mark the steps whose
+    # recipient is one named person derived from the request, not a whole
+    # group. Data-driven rather than a state-name test in the body, so a new
+    # step of either kind cannot be added without deciding how it routes.
     _ANNUAL_MULTI_STEP_CONFIG = {
         'pending_dm':                 {'label': 'Direct Manager Approval',  'group': None},
         'pending_hr':                 {'label': 'HR Approval',              'group': 'KSW_annual_leave.group_annual_leave_hr'},
-        'pending_gm_initial':         {'label': 'GM Initial Approval',      'group': 'KSW_annual_leave.group_annual_leave_gm'},
-        'pending_acc':                {'label': 'Accounting Approval',      'group': 'KSW_annual_leave.group_annual_leave_acc'},
-        'pending_gm_final':           {'label': 'GM Final Approval',        'group': 'KSW_annual_leave.group_annual_leave_gm'},
+        'pending_gm_initial':         {'label': 'GM Initial Approval',      'group': None, 'department_gm': True},
+        'pending_acc':                {'label': 'Accounting Approval',      'group': None, 'department_accountant': True},
+        'pending_gm_final':           {'label': 'GM Final Approval',        'group': None, 'department_gm': True},
         'pending_employee_signature': {'label': 'HR Confirmation',           'group': 'KSW_annual_leave.group_annual_leave_hr'},
     }
 
@@ -1889,6 +3019,18 @@ class HrLeave(models.Model):
         if pending_state == 'pending_dm':
             dm_user = leave.employee_id.leave_manager_id  # res.users
             partner_ids = [dm_user.partner_id.id] if dm_user and dm_user.partner_id else []
+        elif config.get('department_gm'):
+            gm_user = self._department_gm_user(leave)
+            partner_ids = (
+                [gm_user.partner_id.id]
+                if gm_user and gm_user.partner_id else []
+            )
+        elif config.get('department_accountant'):
+            # The whole team of that department, and only that department:
+            # the notification is the other half of the narrowing, not just
+            # the button.
+            partner_ids = self._department_accountant_users(
+                leave).mapped('partner_id').ids
         else:
             group = self.env.ref(config['group'], raise_if_not_found=False)
             partner_ids = group.user_ids.mapped('partner_id').ids if group else []
@@ -1904,12 +3046,25 @@ class HrLeave(models.Model):
         else:
             instruction = 'This annual leave request is awaiting your approval.'
 
+        # Name whoever actually filed the request when that is not the
+        # employee themselves — typically a Manager Assistant preparing it
+        # for the DM. create_uid is the single source of truth here; it is
+        # immutable and already what the vacation report prints as
+        # "Requested By". Lives in _notify_pending_approvers rather than
+        # create() so KSW_unpaid_leave's own stamp+notify pair inherits it.
+        prepared_by = Markup('')
+        if leave.create_uid and leave.create_uid != leave.employee_id.sudo().user_id:
+            prepared_by = Markup('<b>Prepared by:</b> %(by)s<br/>') % {
+                'by': leave.create_uid.name,
+            }
+
         leave.message_post(
             body=Markup(
                 '<strong>&#9203; Action Required — %(label)s</strong><br/>'
                 '<b>Employee:</b> %(employee)s<br/>'
                 '<b>Period:</b> %(date_from)s &#8594; %(date_to)s<br/>'
                 '<b>Days:</b> %(days).1f<br/>'
+                '%(prepared_by)s'
                 '%(instruction)s'
             ) % {
                 'label': config['label'],
@@ -1917,6 +3072,7 @@ class HrLeave(models.Model):
                 'date_from': leave.request_date_from,
                 'date_to': leave.request_date_to,
                 'days': leave.number_of_days,
+                'prepared_by': prepared_by,
                 'instruction': instruction,
             },
             partner_ids=partner_ids,
@@ -1932,6 +3088,8 @@ class HrLeave(models.Model):
         self.write({
             'x_annual_approval_state': False,
             'x_is_full_clearance': False,
+            'x_is_custom_consumption': False,
+            'x_custom_consumption_days': 0,
             'x_penalty_amount': 0,
             'x_penalty_description': False,
             'x_iqama_renewal_amount': 0,
@@ -1962,11 +3120,17 @@ class HrLeave(models.Model):
     # ==================================================================
 
     def _action_validate(self, check_state=True):
-        """Set return state to 'on_vacation' when annual leave validated."""
+        """Catch up the return state for annual types with no KSW chain.
+
+        On a multi-step request this is a no-op: 'On Vacation' was already
+        opened at GM final approval, days earlier (see
+        ``_sync_gm_final_state``).  A one/two-step annual type has no GM
+        final, so ``validate`` is its finish line and the stamp lands here.
+        """
         result = super()._action_validate(check_state=check_state)
         annual = self.filtered(self._is_annual_leave)
         if annual:
-            annual.write({'x_return_state': 'on_vacation'})
+            annual._sync_gm_final_state()
             # Refresh accrual — leaves_taken changed (leave now validated)
             emp_ids = annual.mapped('employee_id').ids
             self.env['ksw.annual.leave']._refresh_accrual_for_employees(emp_ids)
@@ -1979,6 +3143,7 @@ class HrLeave(models.Model):
     def _move_validate_leave_to_confirm(self):
         """Override 'Back to Approval' to reset multi-step approval,
         return state, and restart the approval chain."""
+        self._check_final_reversal_rights(_('sent back to approval'))
         annual = self.filtered(
             lambda l: self._is_annual_leave(l)
             and l.x_return_state != 'not_applicable'
@@ -1989,42 +3154,40 @@ class HrLeave(models.Model):
         annual_emp_ids = self.filtered(self._is_annual_leave).mapped('employee_id').ids
 
         if annual:
-            annual.write({
-                'x_return_state': 'not_applicable',
-                'x_return_date': False,
-                'x_manager_return_confirmed_by': False,
-                'x_manager_return_date': False,
-                'x_hr_return_confirmed_by': False,
-                'x_hr_return_date': False,
-            })
+            annual._reset_return_tracking()
 
-        if annual_multi:
+        # A *targeted* return (the admin wizard picking a specific step) keeps
+        # every figure the approvers already entered and sets its own target
+        # state afterwards — only the plain "Back to Approval" restarts the
+        # chain from scratch.
+        keep_data = self.env.context.get('ksw_keep_approval_data')
+
+        if annual_multi and not keep_data:
             annual_multi._reset_annual_multi_fields()
 
         result = super()._move_validate_leave_to_confirm()
 
         # After super sets state='confirm', restart the approval chain
-        if annual_multi:
+        if annual_multi and not keep_data:
             annual_multi.write({'x_annual_approval_state': 'pending_dm'})
 
         # Refresh accrual — leaves_taken changed
         if annual_emp_ids:
             self.env['ksw.annual.leave'].with_user(1)._refresh_accrual_for_employees(annual_emp_ids)
 
+        # The leave is no longer validated, so its days are uncovered again —
+        # revoke any weekend they had earned. Idempotent in both directions.
+        self._recheck_weekend_grants()
+
+        # GM final approval no longer stands: close 'On Vacation' (and, in
+        # KSW_eos_leave, restore the archived employee).
+        self._sync_gm_final_state()
+
         return result
 
     def action_refuse(self):
         """Reset return and multi-step fields when refused."""
-        if not self.env.su:
-            locked = self.filtered(
-                lambda l: self._is_annual_multi(l)
-                and l.x_annual_approval_state in self._REFUSE_LOCKED_STATES
-            )
-            if locked:
-                raise UserError(_(
-                    'This annual leave has already received final GM '
-                    'approval and can no longer be refused.'
-                ))
+        self._check_final_reversal_rights(_('refused'))
         annual = self.filtered(
             lambda l: self._is_annual_leave(l)
             and l.x_return_state != 'not_applicable'
@@ -2037,14 +3200,7 @@ class HrLeave(models.Model):
         result = super().action_refuse()
 
         if annual:
-            annual.write({
-                'x_return_state': 'not_applicable',
-                'x_return_date': False,
-                'x_manager_return_confirmed_by': False,
-                'x_manager_return_date': False,
-                'x_hr_return_confirmed_by': False,
-                'x_hr_return_date': False,
-            })
+            annual._reset_return_tracking()
 
         if annual_multi:
             annual_multi._reset_annual_multi_fields()
@@ -2054,6 +3210,8 @@ class HrLeave(models.Model):
         if annual_emp_ids:
             self.env['ksw.annual.leave']._refresh_accrual_for_employees(annual_emp_ids)
 
+        self._sync_gm_final_state()
+
         return result
 
     # ==================================================================
@@ -2062,6 +3220,7 @@ class HrLeave(models.Model):
 
     def action_draft(self):
         """When resetting to draft, restart the approval chain."""
+        self._check_final_reversal_rights(_('reset to draft'))
         # Collect employee IDs before state changes
         annual_emp_ids = self.filtered(self._is_annual_leave).mapped('employee_id').ids
 
@@ -2077,45 +3236,67 @@ class HrLeave(models.Model):
         if annual_emp_ids:
             self.env['ksw.annual.leave'].with_user(1)._refresh_accrual_for_employees(annual_emp_ids)
 
+        self._sync_gm_final_state()
+
         return result
 
     # ==================================================================
     # Override _unlink_if_correct_states — allow KSW managers to delete past leaves
     # ==================================================================
 
-    def _is_own_unapproved_request(self):
-        """True when this leave is the current user's own request and it has
-        not been fully approved yet.
+    def _is_own_untouched_request(self):
+        """True when this leave is the current user's own request and no
+        approver has acted on it yet.
 
-        "Fully approved" means the Odoo state reached ``validate`` (or, on the
-        KSW multi-step chains, ``x_annual_approval_state == 'approved'``).
-        Every earlier step — including the whole 6-step annual/EOS/unpaid
-        chain, which keeps ``state == 'confirm'`` throughout — counts as still
-        pending, so the employee stays in control of their own request.
+        The employee owns the request only until somebody signs off a step:
+        on the KSW chains that is any ``x_annual_approval_state`` past
+        ``pending_dm``, on the stock flows the first approval (``validate1``
+        / ``first_approver_id``). Up to that point the request may be deleted
+        whatever its start date — Odoo core blocks non-Officer users from
+        deleting a leave whose ``date_from`` is in the past, which strands
+        employees whose request is still crawling through the chain past its
+        own start date.
         """
         self.ensure_one()
         if self.employee_id.sudo().user_id != self.env.user:
             return False
         # `cancel` is deliberately excluded: those are handled by Odoo's own
         # cancellation flow, not by deletion.
-        if self.state not in ('confirm', 'validate1'):
+        if self.state != 'confirm':
             return False
-        return self.x_annual_approval_state != 'approved'
+        return not self._has_approver_action()
 
     @api.ondelete(at_uninstall=False)
     def _unlink_if_correct_states(self):
-        """Override to relax Odoo's deletion rules for two KSW cases.
+        """Override Odoo's deletion rules: one tightening, two relaxations.
 
+        0. A **finalised** request (validated, or a KSW chain past GM final
+           approval, or one carrying a confirmed payslip) can only be deleted
+           by the Settings Administrator — ahead of every branch below,
+           including Odoo's own Time-Off-Administrator bypass. A multi-step
+           request sits in ``state == 'confirm'`` even after GM final
+           approval, so the state checks further down would wave it through.
         1. KSW Supervisors/Officers may delete leaves that started in the
            past — they manage subordinate leaves that just started and need
            correction/deletion — and may also delete a **refused** request,
            which Odoo core reserves for Administrators.
-        2. Any employee may delete their **own** request as long as it is not
-           fully approved yet, whatever its start date. Odoo core blocks
-           non-Officer users from deleting a leave whose ``date_from`` is in
-           the past, which strands employees whose request is still crawling
-           through the multi-step approval chain past its own start date.
+        2. Any employee may delete their **own** request as long as no
+           approver has acted on it yet, whatever its start date. Odoo core
+           blocks non-Officer users from deleting a leave whose ``date_from``
+           is in the past, which strands employees whose request is still
+           crawling through the multi-step approval chain past its own start
+           date.
         """
+        self._check_final_reversal_rights(_('deleted'))
+
+        if self.env.user.has_group(SETTINGS_ADMIN_GROUP):
+            # The Settings Administrator owns every reversal route, so they
+            # must not be stopped by the state checks below. Spelled out
+            # rather than leaning on the Time-Off-Administrator bypass that
+            # follows: holding one group does not imply the other, and in
+            # KSWCO it is only ever true by coincidence of assignment.
+            return
+
         if self.env.user.has_group('hr_holidays.group_hr_holidays_manager'):
             # Core Time-Off Administrators have no restrictions at all (matches
             # Odoo core's own bypass) — don't let the KSW state check below
@@ -2142,10 +3323,24 @@ class HrLeave(models.Model):
                     raise UserError(error_message % {'state': state_description_values.get(holiday.state)})
             return # Bypass Odoo's core check
 
-        # Own, still-unapproved requests bypass core's past-date guard. The
-        # rest of the recordset still goes through Odoo's checks — never drop
-        # the complement (see July 2026 audit, mixed-batch filter drop).
-        own_pending = self.filtered(lambda l: l._is_own_unapproved_request())
+        # Own requests: still-untouched ones bypass core's past-date guard,
+        # but the window closes the moment an approver signs off a step —
+        # core would still allow deleting an own future 'validate1' leave, so
+        # refuse it explicitly instead of falling through. Refused/cancelled
+        # requests are not "approved" and keep their existing treatment.
+        own = self.filtered(
+            lambda l: l.employee_id.sudo().user_id == self.env.user)
+        own_touched = own.filtered(
+            lambda l: l.state not in ('refuse', 'cancel')
+            and l._has_approver_action())
+        if own_touched:
+            raise UserError(_(
+                'This time off request has already been approved by one of '
+                'the approvers and can no longer be deleted. Ask HR to '
+                'refuse it instead.'))
+        # The rest of the recordset still goes through Odoo's checks — never
+        # drop the complement (see July 2026 audit, mixed-batch filter drop).
+        own_pending = own.filtered(lambda l: l._is_own_untouched_request())
         remaining = self - own_pending
         if remaining:
             return super(HrLeave, remaining)._unlink_if_correct_states()

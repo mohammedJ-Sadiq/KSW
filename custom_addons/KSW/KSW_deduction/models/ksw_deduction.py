@@ -1,3 +1,5 @@
+import logging
+
 from datetime import date
 from dateutil.relativedelta import relativedelta
 
@@ -6,6 +8,9 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.osv import expression as odoo_expr
+from odoo.tools import float_compare
+
+_logger = logging.getLogger(__name__)
 
 
 LOAN_APPROVAL_STATES = [
@@ -17,6 +22,46 @@ LOAN_APPROVAL_STATES = [
     ('approved', 'Approved'),
     ('refused', 'Refused'),
 ]
+
+# Every group that carries a *scope* on ksw.deduction (a management role,
+# an approval role, a delegation, or a Loan Modification level). A user
+# holding none of these reaches deductions solely through the self-service
+# record rule, and is the only audience of the self-service write/unlink
+# guards below. Keep in sync with security/security.xml.
+PRIVILEGED_DEDUCTION_GROUPS = (
+    'KSW_deduction.group_deduction_officer',
+    'KSW_deduction.group_deduction_manager',
+    'KSW_deduction.group_deduction_supervisor',
+    'KSW_deduction.group_acc_data_entry',
+    'KSW_deduction.group_loan_hr',
+    'KSW_deduction.group_loan_acc',
+    'KSW_deduction.group_loan_gm',
+    'KSW_deduction.group_loan_disbursement',
+    'KSW_deduction.group_loan_edit',
+    'KSW_deduction.group_loan_delete',
+    'KSW_deduction.group_installment_edit',
+    'KSW_base_security.group_manager_assistant',
+)
+
+# What a plain employee may change on their own not-yet-approved request.
+# Everything else (state, approval_state, employee_id, the approval
+# stamps, the installment lines) is off-limits — the record rule already
+# scopes *which* records they reach, this scopes *what* they may set.
+# `type_id` is deliberately absent: a plain user's type dropdown is
+# filtered to NON-loan types (x_can_select_loan_type), so letting them
+# set it would turn their loan into a penalty.
+SELF_SERVICE_WRITABLE_FIELDS = frozenset({
+    'amount', 'installments', 'start_month',
+    'reason', 'description', 'attachment_ids', 'currency_id',
+})
+
+# mail.thread / mail.activity.mixin bookkeeping. Following a thread or
+# posting in the chatter writes these; they are not business edits and
+# must stay available for the whole life of the record.
+MAIL_BOOKKEEPING_FIELDS = frozenset({
+    'message_ids', 'message_follower_ids', 'message_partner_ids',
+    'message_main_attachment_id', 'activity_ids',
+})
 
 
 class KswDeduction(models.Model):
@@ -73,6 +118,9 @@ class KswDeduction(models.Model):
     )
     is_loan = fields.Boolean(
         related='type_id.is_loan', store=True, readonly=True,
+    )
+    x_single_installment = fields.Boolean(
+        related='type_id.x_single_installment', readonly=True,
     )
     managed_by = fields.Selection(
         related='type_id.managed_by', store=True, readonly=True,
@@ -134,6 +182,31 @@ class KswDeduction(models.Model):
     )
 
     # ------------------------------------------------------------------
+    # Ledger dates (Statement of Account)
+    # ------------------------------------------------------------------
+    # The statement is a ledger, and a ledger needs a date on every
+    # movement. `state` alone cannot say *when* the deduction was charged
+    # to the employee or *when* an unrecoverable remainder was written
+    # off, so both are stamped here at the single transition that causes
+    # them. Cleared together by `action_reset_to_draft`, which returns
+    # the record to a state where neither movement has happened yet.
+    #
+    # No model-level `groups=` on purpose: these are read by the
+    # statement's `invisible=` expressions for roles outside
+    # hr.group_hr_user (see Odoo 19 Pitfalls #31).
+    x_charge_date = fields.Date(
+        string='Charge Date', readonly=True, copy=False,
+        help='Date the deduction was charged to the employee — i.e. when it '
+             'went active. The debit side of the Statement of Account.',
+    )
+    x_writeoff_date = fields.Date(
+        string='Write-off Date', readonly=True, copy=False,
+        help='Date the deduction was cancelled and its still-pending '
+             'installments written off. Without it a cancelled deduction '
+             'would carry its unrecovered balance forever on the statement.',
+    )
+
+    # ------------------------------------------------------------------
     # Installment schedule
     # ------------------------------------------------------------------
     line_ids = fields.One2many('ksw.deduction.line', 'deduction_id',
@@ -187,6 +260,58 @@ class KswDeduction(models.Model):
              'the approved envelope.',
     )
 
+    # ------------------------------------------------------------------
+    # Concurrent personal loans
+    # ------------------------------------------------------------------
+    # Policy up to Sep 2026 was one personal loan at a time, enforced as a
+    # hard block at submission. It is now an *overridable warning*: the
+    # second request goes through the chain like any other, but every
+    # approver from HR to GM Final has to accept the concurrent loan before
+    # their own Approve button will run. The acceptance is per step and is
+    # stamped on the record, so the audit trail says which role took on the
+    # extra exposure, not just that somebody did.
+    #
+    # No model-level groups= on any of these: they are read by `invisible=`
+    # expressions on a banner and a header button that every user who can
+    # open the record may see (Odoo 19 Pitfalls #31).
+    x_has_concurrent_loan = fields.Boolean(
+        string='Employee Has Another Loan',
+        compute='_compute_concurrent_loans',
+    )
+    x_concurrent_loan_count = fields.Integer(
+        string='Other Loans in Progress',
+        compute='_compute_concurrent_loans',
+    )
+    x_concurrent_loan_outstanding = fields.Monetary(
+        string='Other Loans Outstanding',
+        compute='_compute_concurrent_loans',
+        currency_field='currency_id',
+    )
+    x_concurrent_loan_summary = fields.Html(
+        string='Concurrent Loans Breakdown',
+        compute='_compute_concurrent_loans',
+        sanitize=False,
+    )
+    x_concurrent_ack_hr = fields.Boolean(
+        string='HR: Concurrent loan accepted',
+        tracking=True, copy=False, readonly=True,
+    )
+    x_concurrent_ack_acc = fields.Boolean(
+        string='Accounting: Concurrent loan accepted',
+        tracking=True, copy=False, readonly=True,
+    )
+    x_concurrent_ack_gm = fields.Boolean(
+        string='GM: Concurrent loan accepted',
+        tracking=True, copy=False, readonly=True,
+    )
+    x_concurrent_ack_pending = fields.Boolean(
+        string='Concurrent Loan Awaiting My Acceptance',
+        compute='_compute_x_concurrent_ack_pending',
+        help='True when the employee carries another personal loan, the '
+             'request sits at a step that must accept it, and the current '
+             'user is the role acting at that step.',
+    )
+
     # Who can manually close installments on this deduction (add manual
     # paid lines or edit year/month/amount on pending lines):
     #   - group_installment_edit: accounting — can close ANY type
@@ -215,6 +340,20 @@ class KswDeduction(models.Model):
     #   mandatory reason) instead of cancelling.
     # - Non-loans: Deduction Officer/Manager only.
     x_can_cancel = fields.Boolean(compute='_compute_x_can_cancel')
+
+    # Self-service edit window. True only for a plain employee (no
+    # management, approval, delegation or Loan Modification group) looking
+    # at their OWN request while no approver has acted on it yet. Backs
+    # the `readonly=` expressions that keep employee_id / type_id fixed on
+    # the form, and mirrors the record rule + Python guards that let them
+    # correct or withdraw the request.
+    x_can_employee_edit = fields.Boolean(
+        string='Employee May Edit',
+        compute='_compute_x_can_employee_edit',
+        help='True when you may still correct or delete this request '
+             'yourself, because it is your own and no approver has acted '
+             'on it yet.',
+    )
 
     # ------------------------------------------------------------------
     # Refusal tracking (loan only — any approval step)
@@ -388,9 +527,10 @@ class KswDeduction(models.Model):
         string="Employee's Total This Month",
         compute='_compute_employee_deduction_totals',
         currency_field='currency_id',
-        help='What this month\'s payroll will collect from this employee '
+        help='What the next payroll will collect from this employee '
              'across every active deduction (this one included): '
-             'installments scheduled for the current month plus any left '
+             'installments scheduled up to the payroll month in progress '
+             '(last month until its payslip is confirmed) plus any left '
              'pending from earlier months.',
     )
     x_emp_outstanding_total = fields.Monetary(
@@ -599,8 +739,20 @@ class KswDeduction(models.Model):
 
     @api.onchange('type_id')
     def _onchange_type_id(self):
-        if self.type_id and self.type_id.default_installments:
+        if self.type_id and self.type_id.x_single_installment:
+            self.installments = 1
+        elif self.type_id and self.type_id.default_installments:
             self.installments = self.type_id.default_installments
+
+    def _check_single_installment(self):
+        """A type locked to one installment stays one installment, from
+        every route that sets the count (form, RPC, reschedule)."""
+        for rec in self:
+            if rec.type_id.x_single_installment and rec.installments != 1:
+                raise UserError(_(
+                    '%(type)s deductions are a single installment. A system '
+                    'administrator can unlock this on the deduction type.',
+                    type=rec.type_id.display_name))
 
     # ==================================================================
     # UI helpers (smart buttons)
@@ -619,6 +771,32 @@ class KswDeduction(models.Model):
             'type': 'ir.actions.act_window',
             'name': _('Record Payment — %s') % self.name,
             'res_model': 'ksw.loan.payment.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_deduction_id': self.id,
+            },
+        }
+
+    def action_reschedule_installments(self):
+        """Open the reschedule wizard (re-spread the remaining balance).
+
+        The Installments tab can re-value and postpone the lines that
+        already exist, but it can never lengthen a plan — a row added by
+        hand there is a manual *payment* entry, and an auto line cannot be
+        deleted outside the cancel / reset-to-draft flow. This is the route
+        for "spread what is left over N months instead".
+
+        The privilege check lives in
+        `ksw.deduction.reschedule.wizard.action_confirm`, which mirrors
+        `x_can_edit_installments` per record — the same matrix as the
+        Installments tab and the payment wizard.
+        """
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Reschedule Installments — %s') % self.name,
+            'res_model': 'ksw.deduction.reschedule.wizard',
             'view_mode': 'form',
             'target': 'new',
             'context': {
@@ -680,8 +858,10 @@ class KswDeduction(models.Model):
         `hr.payslip._ksw_pending_lines_domain`), so it belongs in this list.
         """
         self.ensure_one()
-        period_start = fields.Date.context_today(self).replace(day=1)
-        period_end = period_start + relativedelta(months=1, days=-1)
+        # Same period as the figure: the payroll month in progress, not the
+        # calendar month (see hr.employee._ksw_deduction_period_end).
+        employee = self.employee_id.sudo()
+        period_end = employee._ksw_deduction_period_end()[employee.id]
         return self._action_employee_installments(
             _('Deductions This Month — %s') % (self.employee_id.name or ''),
             [('period_date', '<=', period_end)],
@@ -722,12 +902,55 @@ class KswDeduction(models.Model):
                         code = 'ksw.deduction.regular'
                 vals['name'] = Seq.next_by_code(code) or 'New'
         self._check_acc_data_entry_ownership(vals_list)
+        for vals in vals_list:
+            if vals.get('employee_id'):
+                self._check_assistant_employee_scope(vals['employee_id'])
+        for vals in vals_list:
+            type_id = vals.get('type_id')
+            if type_id and DeductionType.browse(type_id).sudo(
+            ).x_single_installment:
+                vals['installments'] = 1
         records = super().create(vals_list)
         return records
 
     @api.model
+    def _check_assistant_employee_scope(self, employee_id):
+        """Keep a Manager Assistant inside their delegation.
+
+        Record rules are evaluated on the PRE-write values only, so the
+        scope-gated prepare rule cannot stop an assistant re-pointing an
+        in-scope loan at somebody else's employee. Called from create()
+        too, so an out-of-scope create surfaces as an explanatory
+        UserError rather than a bare AccessError (Pitfalls #12).
+        """
+        if self.env.su:
+            return
+        user = self.env.user
+        if not user.has_group('KSW_base_security.group_manager_assistant'):
+            return
+        if user.has_group('KSW_deduction.group_deduction_officer'):
+            return
+        employee = self.env['hr.employee'].sudo().browse(employee_id)
+        if employee.user_id == user:
+            return
+        if employee.parent_id.user_id == user:
+            return
+        if employee.parent_id.user_id.id in user._ksw_assisted_manager_ids():
+            return
+        raise UserError(_(
+            "You may only raise requests for the direct subordinates of "
+            "the managers you assist."))
+
+    @api.model
     def _check_acc_data_entry_ownership(self, vals_list):
-        """Non-loan deductions belong to the accounting data-entry team.
+        """Non-loan deductions belong to the accounting data-entry team;
+        loan-tier (managed_by='accounting') deductions belong to Officer /
+        Loan Modification: Full / Manager. Both directions must be checked
+        per-type here — exempting a role wholesale (instead of checking the
+        specific type being created) lets e.g. an Accounting Data Entry user
+        fall through to a bare AccessError from the record rules when the
+        type they picked is actually loan-tier (CLAUDE.md gotcha #26: a
+        guard covering only one direction is not a guard).
 
         The record rules already block the write, but they surface as a
         bare AccessError; raise the explanatory message first (Odoo 19
@@ -736,12 +959,11 @@ class KswDeduction(models.Model):
         if self.env.su:
             return
         user = self.env.user
-        if (
-            user.has_group('KSW_deduction.group_acc_data_entry')
-            or user.has_group('KSW_deduction.group_installment_edit')
-            or user.has_group('KSW_deduction.group_deduction_manager')
-        ):
-            return
+        is_acc_data_entry = user.has_group('KSW_deduction.group_acc_data_entry')
+        is_full_loan_mod = user.has_group('KSW_deduction.group_installment_edit')
+        is_manager = user.has_group('KSW_deduction.group_deduction_manager')
+        is_officer = user.has_group('KSW_deduction.group_deduction_officer')
+        is_supervisor = user.has_group('KSW_deduction.group_deduction_supervisor')
         DeductionType = self.env['ksw.deduction.type']
         for vals in vals_list:
             type_id = vals.get('type_id')
@@ -749,19 +971,37 @@ class KswDeduction(models.Model):
                 continue
             ded_type = DeductionType.browse(type_id).sudo()
             if ded_type.managed_by == 'acc_data_entry':
-                raise UserError(_(
-                    "'%(type)s' deductions are handled by the Accounting "
-                    "Data Entry team. Ask an administrator to grant you "
-                    "Settings → Users → Access Rights → KSW Deductions → "
-                    "Deduction Management = Accounting Data Entry "
-                    "(Non-Loan).",
-                    type=ded_type.name,
-                ))
+                if not (is_acc_data_entry or is_full_loan_mod or is_manager):
+                    raise UserError(_(
+                        "'%(type)s' deductions are handled by the Accounting "
+                        "Data Entry team. Ask an administrator to grant you "
+                        "Settings → Users → Access Rights → KSW Deductions → "
+                        "Deduction Management = Accounting Data Entry "
+                        "(Non-Loan).",
+                        type=ded_type.name,
+                    ))
+            elif ded_type.managed_by == 'accounting':
+                if not (is_full_loan_mod or is_manager or is_officer or is_supervisor):
+                    raise UserError(_(
+                        "'%(type)s' deductions are handled by the Officer / "
+                        "Accounting (Loans) team. Ask an administrator to "
+                        "grant you Settings → Users → Access Rights → KSW "
+                        "Deductions → Deduction Management = Officer, or "
+                        "Loan Modification = Full.",
+                        type=ded_type.name,
+                    ))
 
     def unlink(self):
         # Block deletion if any installment has been paid (linked to a confirmed payslip)
         # and honour the per-record "Allow deletion" override.
         is_super = self.env.su
+        # Requests the current user is deleting purely as the employee
+        # who raised them: allowed inside the pre-approval window, and
+        # exempt from the Loan Modification privilege below (an employee
+        # withdrawing their own unapproved request is not "loan
+        # modification"). Raises for anything outside that window.
+        self_service = self.browse() if is_super else \
+            self._check_employee_self_unlink()
         for rec in self:
             paid_lines = rec.line_ids.filtered(lambda l: l.state == 'paid')
             if paid_lines:
@@ -780,7 +1020,8 @@ class KswDeduction(models.Model):
             # non-loan) without inheriting loan-delete rights, and a
             # non-Manager loan approver can be granted loan-delete via
             # Loan Modification = Delete only / Edit and Delete.
-            if rec.is_loan and not rec.x_allow_delete and not is_super:
+            if (rec.is_loan and not rec.x_allow_delete and not is_super
+                    and rec not in self_service):
                 raise UserError(_(
                     "You are not allowed to delete loan deduction "
                     "%(name)s. Deleting loans requires the "
@@ -819,20 +1060,25 @@ class KswDeduction(models.Model):
                         rec.approval_state, rec.approval_state),
                 ))
             # Scope guard: non-officers can only submit loans for
-            # themselves or (supervisors) for direct subordinates.
+            # themselves, (supervisors) for direct subordinates, or
+            # (manager assistants) for the direct subordinates of a
+            # manager who nominated them.
             if rec.is_loan and not self.env.su:
                 user = self.env.user
                 is_officer = user.has_group(
                     'KSW_deduction.group_deduction_officer')
                 if not is_officer:
-                    is_own = (rec.employee_id.user_id == user)
-                    is_subordinate = (
-                        rec.employee_id.parent_id.user_id == user)
-                    if not (is_own or is_subordinate):
+                    mgr_user_id = rec._manager_user_id()
+                    is_own = (rec._employee_user_id() == user.id)
+                    is_subordinate = (mgr_user_id == user.id)
+                    is_assistant = (
+                        mgr_user_id in user._ksw_assisted_manager_ids())
+                    if not (is_own or is_subordinate or is_assistant):
                         raise UserError(_(
                             "You can only submit loan requests for "
-                            "yourself or, as a supervisor, for your "
-                            "direct subordinates."
+                            "yourself, as a supervisor for your direct "
+                            "subordinates, or as an assistant for the "
+                            "direct subordinates of a manager you assist."
                         ))
             if rec.amount <= 0:
                 raise ValidationError(_("Amount must be greater than zero."))
@@ -840,10 +1086,10 @@ class KswDeduction(models.Model):
                 raise ValidationError(
                     _("Installments must be at least 1."))
             if rec.is_loan:
-                # One personal loan at a time: block if the employee
-                # already has a loan in the approval chain or an active
-                # loan with an outstanding balance.
-                rec._check_no_pending_loan()
+                # More than one personal loan at a time is allowed, but
+                # never silently: the request carries a warning that each
+                # approver from HR to GM Final has to accept explicitly
+                # (`_check_concurrent_loan_ack`).
                 rec.write({'approval_state': 'pending_dm'})
                 rec.message_post(
                     body=Markup(
@@ -858,6 +1104,23 @@ class KswDeduction(models.Model):
                     },
                     subtype_xmlid='mail.mt_note',
                 )
+                if rec.x_has_concurrent_loan:
+                    rec.message_post(
+                        body=Markup(
+                            '<strong>⚠️ Concurrent Personal Loan</strong><br/>'
+                            '%(emp)s already has %(n)d other personal '
+                            'loan(s) in progress, %(out).2f still '
+                            'outstanding. Every approver from HR to GM '
+                            'Final must accept this before approving.'
+                            '%(list)s'
+                        ) % {
+                            'emp': rec.employee_id.name,
+                            'n': rec.x_concurrent_loan_count,
+                            'out': rec.x_concurrent_loan_outstanding,
+                            'list': rec.x_concurrent_loan_summary or Markup(''),
+                        },
+                        subtype_xmlid='mail.mt_note',
+                    )
                 rec._notify_pending_approvers('pending_dm')
             else:
                 rec._activate_and_generate_lines()
@@ -884,10 +1147,7 @@ class KswDeduction(models.Model):
             if rec.state == 'completed':
                 raise UserError(
                     _("Completed deductions cannot be cancelled."))
-            is_employee_owner = bool(
-                rec.employee_id.user_id
-                and rec.employee_id.user_id.id == self.env.uid
-            )
+            is_employee_owner = (rec._employee_user_id() == self.env.uid)
             if rec.is_loan and not self.env.su and not is_employee_owner:
                 raise UserError(_(
                     "Only the employee who submitted the loan request "
@@ -899,9 +1159,28 @@ class KswDeduction(models.Model):
             # ksw.deduction (record rule lets them see their own), so
             # elevate to write the cancel transition.
             target = rec.sudo() if rec.is_loan else rec
+            # Order matters, and it was wrong here: skipping the pending
+            # lines first fired `_check_total_matches_deduction_amount`
+            # while the deduction was still 'active', where
+            # `_validate_installments_total` demands
+            # Σ(pending+paid) == amount — which skipping them has just
+            # broken. Cancelling an active deduction therefore always
+            # raised ValidationError, from the button as well as from
+            # code. Moving the state write first puts the record outside
+            # that check (it only guards 'active'/'completed') before the
+            # lines change, which is the state the check itself already
+            # documents as the cancelled case.
+            #
+            # `x_writeoff_date` dates the write-off so the Statement of
+            # Account can credit the uncollected balance back out instead
+            # of carrying a phantom debt for the rest of time.
+            target.write({
+                'state': 'cancelled',
+                'approval_state': False,
+                'x_writeoff_date': fields.Date.context_today(self),
+            })
             target.line_ids.filtered(
                 lambda l: l.state == 'pending').write({'state': 'skipped'})
-            target.write({'state': 'cancelled', 'approval_state': False})
             target.message_post(
                 body=Markup(
                     '<strong>⛔ Cancelled by %s</strong>'
@@ -929,10 +1208,7 @@ class KswDeduction(models.Model):
                     "Cannot reset to draft: some installments are already paid."))
             target = rec
             if rec.approval_state == 'refused' and not self.env.su:
-                is_employee_owner = bool(
-                    rec.employee_id.user_id
-                    and rec.employee_id.user_id.id == self.env.uid
-                )
+                is_employee_owner = (rec._employee_user_id() == self.env.uid)
                 is_officer = self.env.user.has_group(
                     'KSW_deduction.group_deduction_officer')
                 if not (is_employee_owner or is_officer):
@@ -957,10 +1233,18 @@ class KswDeduction(models.Model):
                 'acc_original_amount': 0.0, 'acc_original_installments': 0,
                 'x_hr_no_penalties_confirmed': False,
                 'x_acc_budget_confirmed': False,
+                'x_concurrent_ack_hr': False,
+                'x_concurrent_ack_acc': False,
+                'x_concurrent_ack_gm': False,
                 'x_refusal_reason': False,
                 'x_refused_by': False,
                 'x_refused_date': False,
                 'x_refused_at_step': False,
+                # Neither movement has happened any more: the record is
+                # back to being an un-charged request. A re-activation
+                # re-stamps `x_charge_date` from _activate_and_generate_lines.
+                'x_charge_date': False,
+                'x_writeoff_date': False,
             })
 
     # ==================================================================
@@ -995,31 +1279,166 @@ class KswDeduction(models.Model):
                 raise UserError(_(
                     "This action is only available for loan-type deductions."))
 
-    def _check_no_pending_loan(self):
-        """Block a new personal loan while the employee still has one
-        in progress: any loan currently in the approval chain, or an
-        active loan with an outstanding (pending) balance. Saudi policy
-        allows only one personal loan at a time."""
-        for rec in self.filtered('is_loan'):
-            if not rec.employee_id:
+    # A loan is "in progress" for concurrency purposes while it is
+    # anywhere in the approval chain, or active with money still owed.
+    # A cancelled or completed request is neither, whatever approval_state
+    # it was left holding.
+    _CONCURRENT_LOAN_CHAIN = (
+        'pending_dm', 'pending_hr', 'pending_acc', 'pending_gm',
+        'pending_disbursement',
+    )
+
+    # The steps that must accept a concurrent loan before approving, and
+    # the role acting at each: {approval_state: (ack field, group, label)}.
+    # The DM step is deliberately absent — the warning is raised from HR
+    # up to GM Final, which is where the exposure is actually judged.
+    _CONCURRENT_ACK_STEPS = {
+        'pending_hr': ('x_concurrent_ack_hr',
+                       'KSW_deduction.group_loan_hr', 'HR Approver'),
+        'pending_acc': ('x_concurrent_ack_acc',
+                        'KSW_deduction.group_loan_acc', 'Accounting Approver'),
+        'pending_gm': ('x_concurrent_ack_gm',
+                       'KSW_deduction.group_loan_gm', 'General Manager'),
+    }
+
+    def _concurrent_loan_domain(self):
+        """Other personal loans of the same employee that are still live."""
+        self.ensure_one()
+        return [
+            ('employee_id', '=', self.employee_id.id),
+            ('is_loan', '=', True),
+            ('id', '!=', self.id if isinstance(self.id, int) else 0),
+            ('state', 'not in', ('cancelled', 'completed')),
+            '|',
+                ('approval_state', 'in', list(self._CONCURRENT_LOAN_CHAIN)),
+                '&', ('state', '=', 'active'), ('total_pending', '>', 0),
+        ]
+
+    def _concurrent_loans(self):
+        """The live loans this request would run alongside."""
+        self.ensure_one()
+        if not (self.is_loan and self.employee_id):
+            return self.browse()
+        return self.sudo().search(self._concurrent_loan_domain())
+
+    @api.depends('employee_id', 'is_loan', 'state', 'approval_state')
+    def _compute_concurrent_loans(self):
+        state_labels = dict(LOAN_APPROVAL_STATES)
+        for rec in self:
+            others = rec._concurrent_loans()
+            rec.x_concurrent_loan_count = len(others)
+            rec.x_has_concurrent_loan = bool(others)
+            rec.x_concurrent_loan_outstanding = sum(
+                others.mapped('total_pending'))
+            items = []
+            for other in others:
+                if other.state == 'active':
+                    status = _('active')
+                else:
+                    status = state_labels.get(
+                        other.approval_state, other.approval_state or '')
+                items.append(Markup(
+                    '<li><b>%(name)s</b> — %(amt).2f over %(inst)d '
+                    'installment(s), %(out).2f still outstanding '
+                    '(%(status)s)</li>'
+                ) % {
+                    'name': other.name or '',
+                    'amt': other.amount,
+                    'inst': other.installments,
+                    'out': other.total_pending,
+                    'status': status,
+                })
+            rec.x_concurrent_loan_summary = (
+                Markup('<ul>') + Markup('').join(items) + Markup('</ul>')
+                if items else ''
+            )
+
+    # Per-user: only the role acting at the current step sees the button.
+    @api.depends_context('uid')
+    @api.depends('is_loan', 'approval_state', 'x_has_concurrent_loan',
+                 'x_concurrent_ack_hr', 'x_concurrent_ack_acc',
+                 'x_concurrent_ack_gm')
+    def _compute_x_concurrent_ack_pending(self):
+        user = self.env.user
+        for rec in self:
+            step = self._CONCURRENT_ACK_STEPS.get(rec.approval_state)
+            if not (rec.is_loan and rec.x_has_concurrent_loan and step):
+                rec.x_concurrent_ack_pending = False
                 continue
-            dom = [
-                ('employee_id', '=', rec.employee_id.id),
-                ('is_loan', '=', True),
-                ('id', '!=', rec.id),
-                '|',
-                    ('approval_state', 'in', [
-                        'pending_dm', 'pending_hr', 'pending_acc', 'pending_gm',
-                        'pending_disbursement']),
-                    '&', ('state', '=', 'active'), ('total_pending', '>', 0),
-            ]
-            if self.env['ksw.deduction'].sudo().search_count(dom):
+            ack_field, group, _label = step
+            rec.x_concurrent_ack_pending = bool(
+                not rec[ack_field]
+                and (self.env.su or user.has_group(group))
+            )
+
+    def action_bypass_concurrent_loan(self):
+        """Accept the concurrent-loan warning at the current step.
+
+        This is not a shortcut past the approval: it only records that the
+        approver acting at this step has seen that the employee is already
+        carrying another personal loan and chose to continue anyway. Their
+        own Approve button stays exactly where it was, and refuses to run
+        until this is stamped (`_check_concurrent_loan_ack`).
+        """
+        self._check_loan()
+        for rec in self:
+            step = self._CONCURRENT_ACK_STEPS.get(rec.approval_state)
+            if not step:
                 raise UserError(_(
-                    "%(emp)s already has a personal loan in progress. A "
-                    "new loan can only be requested once the current one "
-                    "is fully paid.",
-                    emp=rec.employee_id.name,
-                ))
+                    "The concurrent-loan warning is only accepted between "
+                    "the HR and the GM Final approval steps."))
+            ack_field, group, label = step
+            if not rec.x_has_concurrent_loan:
+                raise UserError(_(
+                    "%(emp)s has no other personal loan in progress — there "
+                    "is nothing to accept.", emp=rec.employee_id.name))
+            if not self.env.su and not self.env.user.has_group(group):
+                raise UserError(_(
+                    "Only the %(role)s can accept the concurrent-loan "
+                    "warning at this step.", role=label))
+            if rec.approval_state == 'pending_gm':
+                # Being a GM somewhere is not enough — same predicate the
+                # GM approve button uses.
+                rec._check_department_gm()
+            if rec[ack_field]:
+                continue
+            rec.write({ack_field: True})
+            rec.message_post(
+                body=Markup(
+                    '<strong>⚠️ Concurrent Loan Accepted — %(role)s</strong>'
+                    '<br/>'
+                    '<b>By:</b> %(user)s<br/>'
+                    '<b>Other loans in progress:</b> %(n)d '
+                    '(%(out).2f outstanding)<br/>'
+                    'This request may now be approved at this step despite '
+                    'the employee already carrying another personal loan.'
+                ) % {
+                    'role': label,
+                    'user': self.env.user.name,
+                    'n': rec.x_concurrent_loan_count,
+                    'out': rec.x_concurrent_loan_outstanding,
+                },
+                subtype_xmlid='mail.mt_note',
+            )
+
+    def _check_concurrent_loan_ack(self, step_state):
+        """Block this step's approval until the warning has been accepted."""
+        self.ensure_one()
+        if not self.x_has_concurrent_loan:
+            return
+        ack_field, _group, label = self._CONCURRENT_ACK_STEPS[step_state]
+        if not self[ack_field]:
+            raise ValidationError(_(
+                "%(emp)s already has %(n)d other personal loan(s) in "
+                "progress, with %(out).2f still outstanding. This request "
+                "can still be approved, but the %(role)s must click "
+                "'⚠ Accept Concurrent Loan' first so the decision is on "
+                "record.",
+                emp=self.employee_id.name,
+                n=self.x_concurrent_loan_count,
+                out=self.x_concurrent_loan_outstanding,
+                role=label,
+            ))
 
     def action_dm_approve(self):
         """Step 1: DM (direct manager) approval.
@@ -1027,16 +1446,16 @@ class KswDeduction(models.Model):
         There is no dedicated 'DM Approver' group. Only one of the
         following may run this action:
           - The employee's direct manager (employee.parent_id.user_id),
-          - A Deduction Officer or Manager (fallback when the line
-            manager is unavailable),
-          - Superuser.
+          - A Deduction Officer, only when the employee has no manager
+            with a user account,
+          - A Deduction Manager / superuser.
         """
         self._check_loan()
         for rec in self:
             if rec.approval_state != 'pending_dm':
                 raise UserError(_("Not pending DM approval."))
             if not rec.x_can_dm_approve:
-                raise UserError(_(
+                rec._raise_not_the_dm(_(
                     "Only the employee's direct manager (or a Deduction "
                     "Officer/Manager) can perform the DM approval step."
                 ))
@@ -1073,6 +1492,7 @@ class KswDeduction(models.Model):
                     "in the Decision Support tab. If a penalty is "
                     "pending, create it first via 'New Penalty'."
                 ))
+            rec._check_concurrent_loan_ack('pending_hr')
             rec.write({
                 'approval_state': 'pending_acc',
                 'hr_approved_by': self.env.user.employee_id.id,
@@ -1103,6 +1523,7 @@ class KswDeduction(models.Model):
                     "'Budget confirmed' is ticked in the Decision "
                     "Support tab."
                 ))
+            rec._check_concurrent_loan_ack('pending_acc')
             # Log any modification done during pending_acc
             modified = []
             if (rec.acc_original_amount
@@ -1152,13 +1573,11 @@ class KswDeduction(models.Model):
         The Loan Disbursement Officer triggers generation in the next step.
         """
         self._check_loan()
-        if not self.env.su and not self.env.user.has_group(
-            'KSW_deduction.group_loan_gm'
-        ):
-            raise UserError(_('Only GM Final Approvers can approve at the GM step.'))
+        self._check_department_gm()
         for rec in self:
             if rec.approval_state != 'pending_gm':
                 raise UserError(_("Not pending GM final approval."))
+            rec._check_concurrent_loan_ack('pending_gm')
             # Log any modification
             modified = []
             if (rec.gm_original_amount
@@ -1311,7 +1730,7 @@ class KswDeduction(models.Model):
 
         Performs per-step authorization:
           * pending_dm: current user must qualify via ``x_can_dm_approve``
-            (derived — direct manager, or Deduction Officer/Manager).
+            (derived — see ``_compute_x_can_dm_approve``).
           * pending_hr/acc/gm: current user must hold the matching
             Loan Approval group.
 
@@ -1331,7 +1750,7 @@ class KswDeduction(models.Model):
         user = self.env.user
         if step == 'pending_dm':
             if not self.x_can_dm_approve:
-                raise UserError(_(
+                self._raise_not_the_dm(_(
                     "Only the employee's direct manager (or a Deduction "
                     "Officer/Manager) can refuse at the DM step."
                 ))
@@ -1345,10 +1764,9 @@ class KswDeduction(models.Model):
                     "Only Accounting Approvers can refuse at the "
                     "Accounting step."))
         elif step == 'pending_gm':
-            if not user.has_group('KSW_deduction.group_loan_gm'):
-                raise UserError(_(
-                    "Only GM Final Approvers can refuse at the GM "
-                    "step."))
+            # Refusing is as much an act of authority as approving, and it is
+            # the same authority: this department's GM, not any GM.
+            self._check_department_gm()
         else:
             raise UserError(_("Invalid refusal step."))
 
@@ -1389,9 +1807,12 @@ class KswDeduction(models.Model):
         'pending_acc': {
             'label': 'Accounting Approval',
             'group': 'KSW_deduction.group_loan_acc'},
+        # 'department_gm': one named person derived from the request, not a
+        # group. Data-driven so a new GM-style step cannot be added without
+        # deciding how it routes.
         'pending_gm': {
             'label': 'GM Final Approval',
-            'group': 'KSW_deduction.group_loan_gm'},
+            'group': None, 'department_gm': True},
         'pending_disbursement': {
             'label': 'Disbursement Confirmation',
             'group': 'KSW_deduction.group_loan_disbursement'},
@@ -1412,7 +1833,9 @@ class KswDeduction(models.Model):
             return
 
         if pending_state == 'pending_dm':
-            mgr_user = self.employee_id.parent_id.user_id
+            # sudo: the caller may be the requesting employee or the DM,
+            # neither of whom can read the manager's employee record.
+            mgr_user = self.employee_id.sudo().parent_id.user_id
             if mgr_user and mgr_user.partner_id:
                 partner_ids = [mgr_user.partner_id.id]
             else:
@@ -1421,6 +1844,12 @@ class KswDeduction(models.Model):
                     'KSW_deduction.group_deduction_officer',
                     raise_if_not_found=False)
                 partner_ids = group.user_ids.partner_id.ids if group else []
+        elif config.get('department_gm'):
+            gm_user = self._department_gm_user()
+            partner_ids = (
+                [gm_user.partner_id.id]
+                if gm_user and gm_user.partner_id else []
+            )
         else:
             group = self.env.ref(config['group'], raise_if_not_found=False)
             partner_ids = group.user_ids.partner_id.ids if group else []
@@ -1437,7 +1866,7 @@ class KswDeduction(models.Model):
                 'This loan request is awaiting your approval.'
             ) % {
                 'label': config['label'],
-                'employee': self.employee_id.name,
+                'employee': self.employee_id.sudo().name,
                 'amount': self.amount,
                 'inst': self.installments,
             },
@@ -1450,6 +1879,18 @@ class KswDeduction(models.Model):
     # ==================================================================
 
     def write(self, vals):
+        # Record rules only see the pre-write values, so re-pointing a
+        # loan at somebody outside the delegation would otherwise slip
+        # past the scope-gated manager-assistant rule. The view's
+        # readonly="state != 'draft'" on employee_id is cosmetic.
+        if vals.get('employee_id'):
+            self._check_assistant_employee_scope(vals['employee_id'])
+
+        # Plain employees may correct their own request until the first
+        # approver signs — and nothing else (see the guard's docstring).
+        if not self.env.su:
+            self._check_employee_self_write(vals)
+
         # Block edits to core loan terms once the GM has approved and sent
         # to disbursement. The loan is still state='draft' at that point,
         # so the normal "state != draft" guard doesn't protect these fields.
@@ -1498,6 +1939,8 @@ class KswDeduction(models.Model):
             # Run on the originals (without the skip-flag) so any
             # validation errors are raised in the caller's context.
             self._validate_installments_total()
+        if {'installments', 'type_id'} & set(vals):
+            self._check_single_installment()
         return res
 
     # ------------------------------------------------------------------
@@ -1585,6 +2028,8 @@ class KswDeduction(models.Model):
         - Deduction officers/managers (any employee)
         - The record's creator
         - Supervisors submitting for a direct subordinate
+        - Manager assistants submitting for a delegated manager's direct
+          subordinate
         """
         user = self.env.user
         officer_grp = self.env.ref(
@@ -1593,17 +2038,18 @@ class KswDeduction(models.Model):
         is_officer = bool(officer_grp and user in officer_grp.user_ids)
         is_supervisor = user.has_group(
             'KSW_deduction.group_deduction_supervisor')
+        assisted_manager_ids = user._ksw_assisted_manager_ids()
         uid = self.env.uid
         for rec in self:
-            is_subordinate = (
-                is_supervisor
-                and rec.employee_id.parent_id.user_id.id == uid
-            )
+            mgr_user_id = rec._manager_user_id()
+            is_subordinate = is_supervisor and mgr_user_id == uid
+            is_assistant = mgr_user_id in assisted_manager_ids
             rec.x_can_submit = (
                 is_officer
                 or (rec.create_uid and rec.create_uid.id == uid)
                 or not rec.id  # new record being composed
                 or is_subordinate
+                or is_assistant
             )
 
     @api.depends_context('uid')
@@ -1614,6 +2060,10 @@ class KswDeduction(models.Model):
             or user.has_group('KSW_deduction.group_loan_acc')
             or user.has_group('KSW_deduction.group_deduction_officer')
             or user.has_group('KSW_deduction.group_deduction_supervisor')
+            # Required, not cosmetic: without it the type_id view domain
+            # stays [('is_loan','=',False)] and an assistant literally
+            # cannot pick a Loan type.
+            or user.has_group('KSW_base_security.group_manager_assistant')
         )
         for rec in self:
             rec.x_can_select_loan_type = can
@@ -1627,22 +2077,102 @@ class KswDeduction(models.Model):
         Authority sources (any one is sufficient):
           1. The current user IS the employee's direct manager
              (employee.parent_id.user_id == env.user).
-          2. The current user holds Deduction Officer or Manager role
-             (covers admin / HR ops scenarios where the manager is
-             unavailable).
-          3. Superuser / odoo-bot.
+          2. The employee has NO direct manager with a user account, and
+             the current user is a Deduction Officer — someone has to
+             clear the step. When a manager exists, the officer role is
+             not a stand-in: a GM holding it approved the DM step of
+             LO00097 (KSWCO, Oct 2026) right after returning the loan to
+             that DM, signing a step that belonged to someone else.
+          3. Deduction Manager (the module's administrator) / superuser.
+
+        A Manager Assistant is deliberately NOT an authority source: they
+        prepare the request, the manager approves it. That is the whole
+        point of the delegation, so never add the group here — and never
+        let group_manager_assistant imply group_deduction_officer, which
+        would grant it through source 2. Locked by
+        test_manager_assistant_loans.
         """
         uid = self.env.uid
-        is_officer = self.env.user.has_group(
-            'KSW_deduction.group_deduction_officer')
-        is_super = self.env.su or uid == self.env.ref('base.user_root').id
+        user = self.env.user
+        is_officer = user.has_group('KSW_deduction.group_deduction_officer')
+        is_admin = (
+            self.env.su or uid == self.env.ref('base.user_root').id
+            or user.has_group('KSW_deduction.group_deduction_manager'))
         for rec in self:
-            mgr_user = rec.employee_id.parent_id.user_id
-            rec.x_can_dm_approve = (
-                is_super
-                or is_officer
-                or (mgr_user and mgr_user.id == uid)
+            mgr_user_id = rec._manager_user_id()
+            rec.x_can_dm_approve = bool(
+                is_admin
+                or (mgr_user_id and mgr_user_id == uid)
+                or (not mgr_user_id and is_officer)
             )
+
+    # ------------------------------------------------------------------
+    # GM: Return to Approver (loan chain only)
+    # ------------------------------------------------------------------
+    # No model-level groups= on purpose: both are read by an invisible=
+    # expression on a button every user can see (Odoo 19 Pitfalls #31).
+    x_can_gm_return = fields.Boolean(compute='_compute_return_role_gates')
+    x_can_admin_return = fields.Boolean(
+        compute='_compute_return_role_gates',
+        help='True for a Deduction Manager, who may return a loan request '
+             'to any earlier approval step, from any step it has already '
+             'reached (except once fully disbursed). Deliberately gated on '
+             'group_deduction_manager rather than the Settings '
+             'Administrator group: this module never grants the latter any '
+             'ksw.deduction access (unlike hr.leave), while Deduction '
+             'Manager already has unconditional read/write on every '
+             'deduction — see ksw_deduction_rule_manager_all.',
+    )
+
+    @api.depends_context('uid')
+    @api.depends('is_loan', 'approval_state', 'employee_id',
+                 'employee_id.department_id.x_effective_gm_id')
+    def _compute_return_role_gates(self):
+        user = self.env.user
+        is_admin = self.env.su or user.has_group(
+            'KSW_deduction.group_deduction_manager')
+        wizard = self.env['ksw.loan.return.approver.wizard']
+        for rec in self:
+            has_id = bool(rec.id)
+            rec.x_can_gm_return = (
+                has_id
+                and rec.approval_state == 'pending_gm'
+                and rec._department_gm_user() == user)
+            # The Deduction Manager may return a request from any state it
+            # has reached — but only where there is somewhere earlier to
+            # send it back to. A request still at the first step has no
+            # return target, so the button stays hidden.
+            rec.x_can_admin_return = bool(
+                is_admin and has_id and wizard._allowed_targets(rec))
+
+    def action_open_loan_return_wizard(self):
+        """Open the return wizard — two audiences, one button.
+
+        The GM may return a loan request to an earlier approver only from
+        their own step (pending_gm). A Deduction Manager may return any loan
+        request to any earlier step it has already reached; the wizard
+        itself decides which targets each role may pick.
+        """
+        self.ensure_one()
+        is_admin = self.env.su or self.env.user.has_group(
+            'KSW_deduction.group_deduction_manager')
+        if not is_admin:
+            if not self.env.user.has_group('KSW_deduction.group_loan_gm'):
+                raise UserError(_(
+                    'Only the General Manager can return a loan request to '
+                    'an approver.'))
+            if self.approval_state != 'pending_gm':
+                raise UserError(_(
+                    'The loan must be at the GM Final Approval step to use '
+                    'this action.'))
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Return to Approver'),
+            'res_model': 'ksw.loan.return.approver.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'default_deduction_id': self.id},
+        }
 
     x_is_pending_my_action = fields.Boolean(
         compute='_compute_is_pending_my_action',
@@ -1652,7 +2182,8 @@ class KswDeduction(models.Model):
 
     @api.depends_context('uid')
     @api.depends('approval_state', 'employee_id',
-                 'employee_id.parent_id.user_id')
+                 'employee_id.parent_id.user_id',
+                 'employee_id.department_id.x_effective_gm_id')
     def _compute_is_pending_my_action(self):
         """True when the current loan approval step requires the current
         user's action. Backs the "Waiting For Me" search filter.
@@ -1665,24 +2196,24 @@ class KswDeduction(models.Model):
         is_officer = user.has_group('KSW_deduction.group_deduction_officer')
         is_hr = user.has_group('KSW_deduction.group_loan_hr')
         is_acc = user.has_group('KSW_deduction.group_loan_acc')
-        is_gm = user.has_group('KSW_deduction.group_loan_gm')
         is_disb = user.has_group('KSW_deduction.group_loan_disbursement')
         for rec in self:
             s = rec.approval_state
             if not s or not rec.id:
                 rec.x_is_pending_my_action = False
             elif s == 'pending_dm':
-                mgr_user = rec.employee_id.parent_id.user_id
+                mgr_user_id = rec._manager_user_id()
                 rec.x_is_pending_my_action = bool(
-                    (mgr_user and mgr_user.id == uid)
-                    or (not mgr_user and is_officer)
+                    (mgr_user_id and mgr_user_id == uid)
+                    or (not mgr_user_id and is_officer)
                 )
             elif s == 'pending_hr':
                 rec.x_is_pending_my_action = is_hr
             elif s == 'pending_acc':
                 rec.x_is_pending_my_action = is_acc
             elif s == 'pending_gm':
-                rec.x_is_pending_my_action = is_gm
+                rec.x_is_pending_my_action = (
+                    rec._department_gm_user() == user)
             elif s == 'pending_disbursement':
                 rec.x_is_pending_my_action = is_disb
             else:
@@ -1710,6 +2241,12 @@ class KswDeduction(models.Model):
             # DM step: current user is the employee's direct manager
             [('approval_state', '=', 'pending_dm'),
              ('employee_id.parent_id.user_id', '=', uid)],
+            # GM step: not "am I a GM" but "am I THIS department's GM".
+            # No group gate — being named on the department is the whole
+            # qualification, and x_effective_gm_id is stored so this stays
+            # one join rather than a Python-built id list.
+            [('approval_state', '=', 'pending_gm'),
+             ('employee_id.department_id.x_effective_gm_id.user_id', '=', uid)],
         ]
         if user.has_group('KSW_deduction.group_deduction_officer'):
             # Officer fallback when no manager user is configured —
@@ -1725,7 +2262,6 @@ class KswDeduction(models.Model):
         for group_xmlid, state in (
             ('KSW_deduction.group_loan_hr', 'pending_hr'),
             ('KSW_deduction.group_loan_acc', 'pending_acc'),
-            ('KSW_deduction.group_loan_gm', 'pending_gm'),
             ('KSW_deduction.group_loan_disbursement', 'pending_disbursement'),
         ):
             if user.has_group(group_xmlid):
@@ -1759,12 +2295,190 @@ class KswDeduction(models.Model):
                 continue
             if rec.is_loan:
                 rec.x_can_cancel = (
-                    is_super
-                    or (rec.employee_id.user_id
-                        and rec.employee_id.user_id.id == uid)
+                    is_super or rec._employee_user_id() == uid
                 )
             else:
                 rec.x_can_cancel = is_super or is_officer
+
+    # ------------------------------------------------------------------
+    # Employee / manager identity (always read with sudo)
+    # ------------------------------------------------------------------
+    # Every authorisation check below asks "whose request is this?" and
+    # "who is their manager?". Both answers live on hr.employee, whose
+    # own record rule ("Employee: Own records only", KSW_base_security)
+    # stops a plain employee from reading ANY employee but themselves —
+    # including their own manager. Reading `employee_id.parent_id.user_id`
+    # unelevated therefore took the whole deduction form down with an
+    # AccessError on hr.employee for every employee holding the
+    # Employees→Employee privilege. Identity is not confidential data;
+    # sudo() it here and let the record rules do the scoping.
+    def _employee_user_id(self):
+        """Id of the user behind ``employee_id`` (0 when unlinked)."""
+        self.ensure_one()
+        return self.employee_id.sudo().user_id.id or 0
+
+    def _raise_not_the_dm(self, fallback_message):
+        """Refuse the DM step, naming the manager when there is one — an
+        officer refused here needs to know whose step it is."""
+        self.ensure_one()
+        manager = self.employee_id.sudo().parent_id
+        if manager.user_id:
+            raise UserError(_(
+                "This step belongs to %s, the employee's direct manager. "
+                "Only that manager can approve or refuse it.", manager.name))
+        raise UserError(fallback_message)
+
+    def _manager_user_id(self):
+        """Id of the user behind the employee's direct manager (0 when
+        there is no manager, or the manager has no user account)."""
+        self.ensure_one()
+        return self.employee_id.sudo().parent_id.user_id.id or 0
+
+    # ------------------------------------------------------------------
+    # Department GM (loan chain)
+    # ------------------------------------------------------------------
+    #
+    # `group_loan_gm` says whether you may act as a GM at all; it cannot say
+    # for whom, because `has_group` never sees the record. The department
+    # carries that: `hr.department.x_effective_gm_id`, which already folds in
+    # the parent-department climb and the company default. Same predicate as
+    # the leave chain (KSW_annual_leave.hr_leave._department_gm_user), and
+    # sudo() for the same reason as `_manager_user_id` above -- identity is
+    # not confidential data, and an approver has no hr.employee scope of his
+    # own.
+
+    def _department_gm_user(self):
+        """The user who must clear the GM step for this request."""
+        self.ensure_one()
+        employee = self.employee_id.sudo()
+        gm = employee.department_id.x_effective_gm_id
+        if not gm:
+            # ksw.deduction carries no company_id of its own — the employee's
+            # is the only one available, and the env's is the fallback.
+            gm = (employee.company_id or self.env.company).sudo().x_default_gm_id
+        return gm.sudo().user_id
+
+    def _check_department_gm(self):
+        """Raise unless the caller is this request's department GM."""
+        if self.env.su:
+            return
+        for rec in self:
+            gm_user = rec._department_gm_user()
+            dept = (rec.employee_id.sudo().department_id.display_name
+                    or _('this department'))
+            if not gm_user:
+                raise UserError(_(
+                    "No General Manager is set for %(dept)s, so this step "
+                    "cannot be approved. Ask HR to set the department's "
+                    "General Manager.", dept=dept))
+            if self.env.user != gm_user:
+                raise UserError(_(
+                    "Only %(gm)s, the General Manager of %(dept)s, can act "
+                    "at the GM step of this request.",
+                    gm=gm_user.name, dept=dept))
+
+    # ==================================================================
+    # Employee self-service (own request, before the first approval)
+    # ==================================================================
+
+    @api.model
+    def _is_plain_deduction_user(self):
+        """True when the current user holds no deduction *scope* group.
+
+        Such a user reaches ksw.deduction only through the self-service
+        record rule, so the guards below are the whole of their write /
+        unlink authorisation. Everybody else (officer, supervisor,
+        approver, accounting, assistant, Loan Modification holder) keeps
+        the rights their own rules already grant.
+        """
+        if self.env.su:
+            return False
+        user = self.env.user
+        return not any(
+            user.has_group(xmlid) for xmlid in PRIVILEGED_DEDUCTION_GROUPS
+        )
+
+    def _is_own_request_before_approval(self):
+        """The self-service window: my own loan request, on which no
+        approver has acted yet.
+
+        A loan stays ``state == 'draft'`` for the entire DM → HR → Acc →
+        GM chain, so ``approval_state`` — not ``state`` — is what says
+        whether anybody has signed. 'pending_dm' means submitted and
+        waiting for the first signature, which still counts as "no
+        approval happened".
+
+        Scoped to loans on purpose: they are the only deduction an
+        employee raises. Penalties and advances belong to the accounting
+        data-entry team, and a draft penalty must never be editable by
+        the employee it is aimed at.
+        """
+        self.ensure_one()
+        return bool(
+            self.is_loan
+            and self.state == 'draft'
+            and self.approval_state in (False, 'pending_dm')
+            and self._employee_user_id() == self.env.uid
+        )
+
+    @api.depends_context('uid')
+    @api.depends('is_loan', 'state', 'approval_state', 'employee_id.user_id')
+    def _compute_x_can_employee_edit(self):
+        is_plain = self._is_plain_deduction_user()
+        for rec in self:
+            rec.x_can_employee_edit = (
+                is_plain and rec._is_own_request_before_approval()
+            )
+
+    def _check_employee_self_write(self, vals):
+        """Server-side half of the self-service edit window.
+
+        The record rule already decides WHICH records a plain employee
+        may write; this decides WHAT they may set on them, and raises an
+        explanatory UserError instead of the ORM's bare AccessError
+        (Odoo 19 Pitfalls #12). Without the field whitelist, write access
+        on their own draft loan would let an employee push
+        ``approval_state`` straight to 'pending_gm' over RPC and skip
+        three approvers (Pitfalls #15).
+        """
+        if not self._is_plain_deduction_user():
+            return
+        business_vals = set(vals) - MAIL_BOOKKEEPING_FIELDS
+        if not business_vals:
+            return
+        forbidden = sorted(business_vals - SELF_SERVICE_WRITABLE_FIELDS)
+        if forbidden:
+            raise UserError(_(
+                "You may only change the amount, installments, start "
+                "month, reason, description and attachments of your own "
+                "loan request. Not allowed here: %(fields)s.",
+                fields=', '.join(forbidden),
+            ))
+        for rec in self:
+            if not rec._is_own_request_before_approval():
+                raise UserError(_(
+                    "%(name)s can no longer be edited. A request can only "
+                    "be changed by the employee who raised it, and only "
+                    "while it is still waiting for the first approval.",
+                    name=rec.name or '',
+                ))
+
+    def _check_employee_self_unlink(self):
+        """Same window, for deletion. Returns the records the current
+        user is deleting purely as their own requester, so ``unlink()``
+        can skip the Loan Modification privilege check for them."""
+        if not self._is_plain_deduction_user():
+            return self.browse()
+        for rec in self:
+            if not rec._is_own_request_before_approval():
+                raise UserError(_(
+                    "%(name)s can no longer be deleted. You may delete "
+                    "your own request only while it is still waiting for "
+                    "the first approval — afterwards use Cancel, which "
+                    "keeps a trace of the request.",
+                    name=rec.name or '',
+                ))
+        return self
 
     def action_create_new_penalty(self):
         """Open the deductions form pre-filled for a new penalty record
@@ -1799,7 +2513,117 @@ class KswDeduction(models.Model):
             # Already generated (shouldn't happen normally)
             self.line_ids.unlink()
         self._generate_installment_lines()
-        self.write({'state': 'active'})
+        # `x_charge_date` is the debit date on the Statement of Account.
+        # This is the one place both loans (via disbursement confirmation)
+        # and non-loans (via action_submit) go active, so stamping here
+        # covers every route without a second guess.
+        self.write({
+            'state': 'active',
+            'x_charge_date': fields.Date.context_today(self),
+            'x_writeoff_date': False,
+        })
+        self._refresh_draft_payslips()
+
+    def _refresh_draft_payslips(self):
+        """Pull a newly activated deduction into any DRAFT payslip that
+        could already have collected it.
+
+        `_inject_ksw_deduction_inputs` only runs inside `compute_sheet()`,
+        and a payslip batch is normally computed once — at generation. A
+        deduction activated after that moment therefore stays invisible
+        until something recomputes the slip, and the one thing that always
+        does is `action_payslip_done()`, i.e. **confirmation** — which in
+        this shop happens *after* the bank file has been exported and paid.
+
+        Batch 250 (August 2026) lost 2,550 SAR exactly that way: three loans
+        disbursement-confirmed 12 minutes after the batch was generated
+        surfaced on the payslips only when the batch was confirmed, a day
+        after the transfer had gone out. The installments were then marked
+        collected against money that had never been withheld. See CLAUDE.md
+        pitfall #120.
+
+        Recomputing here closes that window: the installment lands in the
+        draft batch immediately, so whatever is exported already carries it.
+        Only `draft` payslips are touched — a `done` payslip has been paid
+        and is never restated by a later deduction (that is a Payslip
+        Revision decision), and `compute_sheet()` skips done slips anyway.
+        """
+        self.ensure_one()
+        pending = self.line_ids.filtered(lambda l: l.state == 'pending')
+        if not pending or not self.employee_id:
+            return
+        # A pending installment has no lower period bound in
+        # `_ksw_pending_lines_domain` — any payslip ending on or after its
+        # own period can collect it, so that is the window to refresh.
+        earliest = min(date(l.year, l.month, 1) for l in pending)
+        slips = self.env['hr.payslip'].sudo().search([
+            ('employee_id', '=', self.employee_id.id),
+            ('state', '=', 'draft'),
+            ('date_to', '>=', earliest),
+            # A revision restates a period that was already paid; the
+            # installments it reproduces are frozen (`KSW_DEDP_`, see
+            # `_revision_frozen_deduction_inputs`). Leave it alone.
+            ('x_is_revision', '=', False),
+        ])
+        if not slips:
+            return
+
+        touched = self.env['hr.payslip'].sudo()
+        for slip in slips:
+            # A slip that was never computed has no NET to have exported, so
+            # it is refreshed silently — there is nothing to warn about.
+            was_computed = bool(slip.line_ids)
+            net_before = slip._ksw_net_amount()
+            try:
+                # One savepoint per slip: a payslip that cannot be recomputed
+                # (stale data, a blocking guard) must not abort the
+                # disbursement that triggered this.
+                with self.env.cr.savepoint():
+                    slip.compute_sheet()
+            except Exception:  # noqa: BLE001 - logged, never fatal here
+                # A savepoint rollback does not clear the ORM cache, so drop
+                # it before touching anything else.
+                self.env.invalidate_all()
+                _logger.exception(
+                    'KSW_deduction: could not refresh draft payslip %s after '
+                    'activating deduction %s', slip.number or slip.id, self.name)
+                continue
+            if was_computed and float_compare(
+                    slip._ksw_net_amount(), net_before, precision_digits=2) != 0:
+                touched |= slip
+                slip.sudo().message_post(body=Markup(
+                    '<strong>&#8635; Recomputed &mdash; %(ded)s was activated'
+                    '</strong><br/>'
+                    'This payslip is still a draft, so the new installment(s) '
+                    'were pulled in now rather than at confirmation.<br/>'
+                    '<b>NET:</b> %(before).2f &rarr; %(after).2f SAR<br/>'
+                    '<b>Re-export the bank file</b> if it was already '
+                    'generated for this batch.'
+                ) % {
+                    'ded': self.name,
+                    'before': net_before,
+                    'after': slip._ksw_net_amount(),
+                }, subtype_xmlid='mail.mt_note')
+
+        for run in touched.mapped('payslip_run_id'):
+            run_slips = touched.filtered(lambda s: s.payslip_run_id == run)
+            run.sudo().message_post(body=Markup(
+                '<strong>&#9888; A deduction was activated after this batch '
+                'was generated</strong><br/>'
+                '<b>%(ded)s</b> (%(emp)s) was activated today and has been '
+                'pulled into %(n)d draft payslip(s) in this batch: %(slips)s.'
+                '<br/><b>If a bank file has already been exported for this '
+                'batch, export it again</b> &mdash; the figures have changed.'
+            ) % {
+                'ded': self.name,
+                'emp': self.employee_id.name,
+                'n': len(run_slips),
+                # `number` is only stamped at confirmation — a draft slip
+                # falls back to the employee it belongs to.
+                'slips': ', '.join(
+                    s.number or s.employee_id.name or str(s.id)
+                    for s in run_slips),
+            }, subtype_xmlid='mail.mt_note')
 
     def _generate_installment_lines(self):
         """Create one ksw.deduction.line per month starting from start_month.
@@ -1851,6 +2675,18 @@ class KswDeduction(models.Model):
             the remainder as a new pending line that points back at the
             origin (so a payslip reset can merge it back).
         """
+        # When the money actually left the employee's pay — the date the
+        # Statement of Account credits: the day the payslip is confirmed,
+        # which this shop does only after the transfer has gone out.
+        #
+        # Not the period end (`payslip.date_to`), which is what this used
+        # to stamp. A deduction activated after its first installment's
+        # month closed — a loan disbursed on 10 Sep whose August
+        # installment is collected afterwards — then showed the collection
+        # on 31 Aug, BEFORE its own charge on 10 Sep. And a slip confirmed
+        # before its period closes would be dated in the future, which
+        # `_split_movements` silently drops from today's statement.
+        settled_on = fields.Date.context_today(self)
         for ded in lines.mapped('deduction_id'):
             cur = ded.currency_id
             commands = []
@@ -1861,13 +2697,17 @@ class KswDeduction(models.Model):
                     continue  # nothing collected; stays pending
                 if cur.compare_amounts(collected, original) >= 0:
                     commands.append((1, line.id, {
-                        'state': 'paid', 'payslip_id': payslip.id}))
+                        'state': 'paid',
+                        'payslip_id': payslip.id,
+                        'x_settlement_date': settled_on,
+                    }))
                 else:
                     remainder = cur.round(original - collected)
                     commands.append((1, line.id, {
                         'amount': collected,
                         'state': 'paid',
                         'payslip_id': payslip.id,
+                        'x_settlement_date': settled_on,
                     }))
                     commands.append((0, 0, {
                         'sequence': line.sequence,
@@ -1912,7 +2752,11 @@ class KswDeduction(models.Model):
         # Phase A: revert paid lines (state/payslip only — not an edit key,
         # so the per-line write guard is not triggered).
         if paid:
-            paid.write({'state': 'pending', 'payslip_id': False})
+            paid.write({
+                'state': 'pending',
+                'payslip_id': False,
+                'x_settlement_date': False,
+            })
         # Phase B: merge each split remainder back into its (now pending)
         # origin line and delete the remainder. Batched per deduction so
         # the total-consistency check validates once on the final state.

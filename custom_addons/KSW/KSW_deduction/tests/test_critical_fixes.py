@@ -1,57 +1,64 @@
 # -*- coding: utf-8 -*-
 """Tests for the deduction critical fixes:
-  1. Blocking a new personal loan while one is already in progress.
+  1. A concurrent personal loan warns instead of blocking (Sep 2026).
   2. Prioritised, capped, carry-forward payroll deduction collection.
 """
 from datetime import date
 
-from odoo.exceptions import UserError
-
 from .common import DeductionCommon
 
 
-class TestLoanBlock(DeductionCommon):
-    def _activate_loan(self, amount=2000.0, installments=4):
-        ded = self._make_deduction(self.type_loan, amount=amount,
-                                   installments=installments)
-        self._walk_loan_to_pending_gm(ded)
-        ded.action_gm_approve()
-        self.assertEqual(ded.state, 'active')
-        return ded
+class TestConcurrentLoan(DeductionCommon):
+    """A second personal loan is a warning to accept, not a wall.
 
-    def test_block_when_active_loan_outstanding(self):
-        self._activate_loan()
-        second = self._make_deduction(self.type_loan, amount=500.0,
-                                      installments=2)
-        with self.assertRaises(UserError):
-            second.action_submit()
+    Until Sep 2026 `action_submit` refused outright when the employee already
+    had a live loan. It now goes through, and each of HR / Accounting / GM has
+    to stamp its own acceptance before that step's approval will run. This
+    class pins the *submit* half and what counts as "concurrent";
+    `test_concurrent_loan_override` covers the role matrix.
+    """
 
-    def test_block_when_loan_in_approval(self):
+    def _second_loan(self):
+        return self._make_deduction(self.type_loan, amount=500.0,
+                                    installments=2)
+
+    def test_submit_allowed_while_a_loan_is_in_approval(self):
         first = self._make_deduction(self.type_loan, amount=1000.0,
                                      installments=2)
         first.action_submit()  # pending_dm
-        second = self._make_deduction(self.type_loan, amount=500.0,
-                                      installments=2)
-        with self.assertRaises(UserError):
-            second.action_submit()
+        second = self._second_loan()
+        second.action_submit()
+        self.assertEqual(second.approval_state, 'pending_dm')
+        self.assertTrue(second.x_has_concurrent_loan)
+        self.assertIn(first.name, second.x_concurrent_loan_summary)
 
-    def test_allowed_after_first_fully_paid(self):
-        first = self._activate_loan(amount=1000.0, installments=2)
+    def test_submit_allowed_while_a_loan_is_active(self):
+        self._activate(self._make_deduction(self.type_loan, amount=2000.0,
+                                            installments=4))
+        second = self._second_loan()
+        second.action_submit()
+        self.assertEqual(second.approval_state, 'pending_dm')
+        self.assertTrue(second.x_has_concurrent_loan)
+
+    def test_fully_paid_loan_is_not_concurrent(self):
+        first = self._activate(self._make_deduction(
+            self.type_loan, amount=1000.0, installments=2))
         first.line_ids.write({'state': 'paid'})
         first.invalidate_recordset(['total_pending'])
         self.assertEqual(first.total_pending, 0.0)
-        second = self._make_deduction(self.type_loan, amount=500.0,
-                                      installments=2)
-        # Should not raise.
+        second = self._second_loan()
         second.action_submit()
-        self.assertEqual(second.approval_state, 'pending_dm')
+        self.assertFalse(second.x_has_concurrent_loan,
+                         'nothing outstanding is nothing to warn about')
 
-    def test_non_loan_not_blocked(self):
-        self._activate_loan()
+    def test_non_loan_never_warns(self):
+        self._activate(self._make_deduction(self.type_loan, amount=2000.0,
+                                            installments=4))
         adv = self._make_deduction(self.type_advance, amount=300.0,
                                    installments=1)
-        adv.action_submit()  # advances are not loans → no block
+        adv.action_submit()  # advances are not loans → activate immediately
         self.assertEqual(adv.state, 'active')
+        self.assertFalse(adv.x_has_concurrent_loan)
 
 
 class TestPayrollPriority(DeductionCommon):
@@ -203,3 +210,114 @@ class TestPayrollPriority(DeductionCommon):
         may.compute_sheet()
         codes = [i.code for i in self._ksw_inputs(may)]
         self.assertIn(f'KSW_DED_{remainder.id}', codes)
+
+    def test_done_payslip_recompute_preserves_settled_deduction(self):
+        """Regression for the August-2026 payslip-18441 incident: a batch
+        reopened to `draft` and re-confirmed re-ran `action_payslip_done()`
+        (and therefore `compute_sheet()`) on slips that were already
+        `done`. The injector then dropped the KSW_DED_* input for an
+        installment already marked paid — it only searches for
+        `state='pending'` lines — while the ledger kept saying it was
+        settled under that payslip, so the payslip's own NET silently
+        stopped reflecting the deduction it had already collected.
+
+        This exercises the settle-then-recompute property directly rather
+        than through `compute_sheet()`'s own capping pass, which this
+        class's fully-attended-sheet fixture cannot currently satisfy
+        (ATTDED comes out as the whole wage here — a pre-existing, unrelated
+        staleness also hit by `test_priority_cap_forward_and_reset` in this
+        same class). Settling the line by hand keeps this test about the
+        actual regression: does a second `compute_sheet()` /
+        `action_payslip_done()` on an already-`done` payslip leave a
+        settled installment alone.
+        """
+        pen = self._make_deduction(self.type_gov_pen, amount=100.0,
+                                   installments=1,
+                                   start_month=date(2026, 4, 1))
+        pen.action_submit()
+        line = pen.line_ids
+
+        slip = self._make_payslip()
+        input_line = self.env['hr.payslip.input'].sudo().create({
+            'payslip_id': slip.id,
+            'version_id': self.version.id,
+            'name': 'Gov Penalty [%s] inst 1/1' % pen.name,
+            'code': 'KSW_DED_%d' % line.id,
+            'amount': line.amount,
+        })
+        # Raw state write — bypasses `action_payslip_done()`'s
+        # `compute_sheet()` call (and its NET-affordability capping pass)
+        # so the settlement below reflects the full, uncapped amount.
+        slip.sudo().write({'state': 'done'})
+        self.assertEqual(line.state, 'paid')
+        self.assertEqual(line.payslip_id, slip)
+        self.assertEqual(input_line.exists(), input_line)
+
+        # Simulate the trigger: something calls compute_sheet() /
+        # action_payslip_done() again on the already-done payslip (e.g. a
+        # reopened batch re-confirmed with this slip still inside it).
+        slip.compute_sheet()
+        slip.action_payslip_done()
+
+        self.assertEqual(slip.state, 'done')
+        self.assertEqual(
+            self._ksw_inputs(slip), input_line,
+            'KSW_DED_* input must survive a recompute of a done payslip '
+            '— it must not be deleted, nor replaced by a new record')
+        self.assertEqual(input_line.amount, line.amount)
+        self.assertEqual(line.state, 'paid')
+        self.assertEqual(line.payslip_id, slip)
+
+    # An ordinary payslip caps the input down, so the coverage report has to
+    # read the shortfall off the installment: before Done (line > input) and
+    # after Done (the remainder the split forwarded).
+
+    def test_capped_shortfall_shown_before_and_after_done(self):
+        cur = self.env.company.currency_id
+        pen = self._make_deduction(self.type_gov_pen, amount=2225.0,
+                                   installments=1,
+                                   start_month=date(2026, 4, 1))
+        pen.action_submit()
+        line = pen.line_ids
+        slip = self._make_payslip()
+        # What `_ksw_apply_deduction_priority` leaves on an ordinary slip
+        # when the pay covers only 1750 of the 2225 due.
+        self.env['hr.payslip.input'].create({
+            'payslip_id': slip.id,
+            'version_id': self.version.id,
+            'name': 'capped',
+            'code': 'KSW_DED_%d' % line.id,
+            'amount': 1750.0,
+        })
+        self.assertFalse(slip._ksw_shows_full_deductions())
+        self.assertEqual(cur.round(slip.x_ksw_ded_collected), 1750.0)
+        self.assertEqual(cur.round(slip.x_ksw_ded_carried), 475.0)
+        self.assertEqual(cur.round(slip.x_ksw_ded_presented), 2225.0)
+
+        # Raw state write: settles without recomputing (see gotcha #49).
+        slip.write({'state': 'done'})
+        slip.invalidate_recordset()
+        self.assertEqual(cur.round(line.amount), 1750.0)
+        self.assertEqual(line.state, 'paid')
+        self.assertEqual(cur.round(slip.x_ksw_ded_collected), 1750.0)
+        self.assertEqual(cur.round(slip.x_ksw_ded_carried), 475.0)
+        self.assertEqual(cur.round(slip.x_ksw_ded_presented), 2225.0)
+
+    def test_uncapped_slip_shows_nothing_carried(self):
+        cur = self.env.company.currency_id
+        pen = self._make_deduction(self.type_gov_pen, amount=900.0,
+                                   installments=1,
+                                   start_month=date(2026, 4, 1))
+        pen.action_submit()
+        slip = self._make_payslip()
+        self.env['hr.payslip.input'].create({
+            'payslip_id': slip.id,
+            'version_id': self.version.id,
+            'name': 'full',
+            'code': 'KSW_DED_%d' % pen.line_ids.id,
+            'amount': 900.0,
+        })
+        slip.write({'state': 'done'})
+        slip.invalidate_recordset()
+        self.assertEqual(cur.round(slip.x_ksw_ded_carried), 0.0)
+        self.assertEqual(cur.round(slip.x_ksw_ded_collected), 900.0)

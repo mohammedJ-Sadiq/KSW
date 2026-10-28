@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ==================================================================
+         Commission entries on the leave's Accounting page.
+
+         The commissions twin of KSW_deduction's "Employee Deduction
+         Picture": what the employee is still owed in the Commissions app is
+         listed here and paid automatically on the vacation payslip
+         (KSW_COM_* inputs), so Accounting no longer re-types it under
+         Additional Commissions Detail. An Html render, not a relational
+         field: approvers have no read on ksw.pay.entry.
+         ================================================================== -->
+    <record id="hr_leave_view_form_inherit_ksw_commission_entries"
+            model="ir.ui.view">
+        <field name="name">hr.leave.form.inherit.ksw.commission.entries</field>
+        <field name="model">hr.leave</field>
+        <field name="inherit_id"
+               ref="KSW_annual_leave.hr_leave_view_form_inherit_annual_return"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//separator[@name='commission_lines_section']"
+                   position="before">
+                <field name="x_commission_entries_applies" invisible="1"/>
+                <field name="x_commission_entries_settled" invisible="1"/>
+                <field name="x_commission_entries_count" invisible="1"/>
+                <field name="x_commission_manual_duplicate" invisible="1"/>
+
+                <separator string="Commissions from the Commissions App"
+                           name="ksw_commission_entries_section"
+                           invisible="not x_commission_entries_applies"/>
+                <field name="x_commission_live_changed" invisible="1"/>
+                <field name="x_can_refresh_commissions" invisible="1"/>
+                <div name="ksw_commission_entries"
+                     invisible="not x_commission_entries_applies">
+                    <!-- The latch: what Accounting reviewed stays on the
+                         request; only Refresh, at Step 4, fetches again. -->
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="text-muted"
+                              invisible="not x_commission_latched_date">
+                            Captured on
+                            <field name="x_commission_latched_date"
+                                   readonly="1" class="oe_inline"/>
+                            by
+                            <field name="x_commission_latched_by"
+                                   readonly="1" class="oe_inline"
+                                   options="{'no_open': True}"/>
+                        </span>
+                        <button name="action_refresh_commission_entries"
+                                type="object" class="btn btn-secondary btn-sm"
+                                icon="fa-refresh" string="Refresh Commissions"
+                                invisible="not x_can_refresh_commissions"
+                                confirm="Fetch the commission entries again from the Commissions app? The list on this request will be replaced by what the app says now."/>
+                    </div>
+                    <p class="text-muted"
+                       invisible="x_commission_entries_count or x_commission_entries_settled">
+                        No commission or allowance entries are outstanding
+                        for this employee.
+                    </p>
+                    <p class="text-muted"
+                       invisible="not x_commission_entries_count or x_commission_entries_settled">
+                        Approved by the General Manager and not yet paid.
+                        They are paid automatically on the vacation payslip,
+                        and the monthly commission run will not pay them
+                        again.
+                    </p>
+                    <p class="text-muted"
+                       invisible="not x_commission_entries_settled">
+                        Paid on the confirmed vacation payslip. The monthly
+                        commission run leaves these entries out.
+                    </p>
+                    <field name="x_commission_entries_html" nolabel="1"
+                           readonly="1"
+                           invisible="not x_commission_entries_count"/>
+                </div>
+
+                <!-- The app moved after the latch: say so, never follow it. -->
+                <div class="alert alert-info" role="alert"
+                     invisible="not x_commission_entries_applies or not x_commission_live_changed">
+                    <div>
+                        <strong>The Commissions app has changed since this was captured.</strong>
+                        It now shows
+                        <field name="x_commission_live_total" readonly="1"
+                               class="oe_inline"/> SAR payable for this
+                        settlement. The request keeps the figures above.
+                    </div>
+                    <div invisible="not x_can_refresh_commissions">
+                        Press <em>Refresh Commissions</em> to take the new
+                        figures in.
+                    </div>
+                    <div invisible="x_can_refresh_commissions">
+                        To take them in, return the request to Accounting
+                        (Step 4), where the accountant can refresh them.
+                    </div>
+                </div>
+
+                <!-- Recorded but not approved by the GM: shown, never paid
+                     on this payslip. -->
+                <field name="x_commission_pending_count" invisible="1"/>
+                <div class="alert alert-warning" role="alert"
+                     name="ksw_commission_pending"
+                     invisible="not x_commission_entries_applies or not x_commission_pending_count">
+                    <strong>Not included: awaiting General Manager approval.</strong>
+                    These entries are recorded in the Commissions app but
+                    their batch has not been approved yet, so the vacation
+                    payslip does not pay them. Once the General Manager
+                    approves them, the accountant can include them with
+                    <em>Refresh Commissions</em> at Step 4.
+                    <field name="x_commission_pending_html" nolabel="1"
+                           readonly="1"/>
+                </div>
+
+                <div class="alert alert-warning" role="alert"
+                     invisible="not x_commission_manual_duplicate">
+                    <strong>Possible double payment.</strong>
+                    The payslip already pays the
+                    <field name="x_commission_entries_total" readonly="1"
+                           class="oe_inline"/> SAR recorded in the
+                    Commissions app (above). The lines under
+                    <em>Additional Commissions Detail</em> are paid
+                    <strong>on top</strong> of that — keep them only for
+                    amounts that are not in the Commissions app.
+                </div>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- Annual Vacation Report: the commission entries the settlement pays,
+         after End-of-Service Data and before the deductions section
+         (KSW_deduction) and the Vacation Payslip. Same rows as the leave's
+         Accounting page (_commission_rows_for_display), so the printed copy
+         and the form never disagree. -->
+    <template id="report_annual_vacation_commission_detail"
+              inherit_id="KSW_payroll.report_annual_vacation">
+        <xpath expr="//div[hasclass('o_ksw_vacation_deductions')]"
+               position="before">
+            <t t-if="o.x_commission_entries_applies">
+                <!-- Included rows only: entries awaiting GM approval are
+                     not paid by this settlement, so the report omits them. -->
+                <t t-set="_com_rows" t-value="o.sudo()._commission_rows_for_display()[0]"/>
+                <t t-if="_com_rows">
+                        <h5 class="border-bottom pb-1 mb-2">Commissions &amp; Allowances</h5>
+                        <table class="table table-sm table-bordered mb-4">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Month</th>
+                                    <th>Pay Type</th>
+                                    <th class="text-center">Date</th>
+                                    <th>Batch</th>
+                                    <th class="text-end">Amount (SAR)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="_com_rows" t-as="r">
+                                    <td t-out="r['period'].strftime('%m/%Y') if r['period'] else ''"/>
+                                    <td t-out="r['what']"/>
+                                    <td class="text-center">
+                                        <span t-if="r['date']" t-out="r['date']" t-options="{'widget': 'date'}"/>
+                                    </td>
+                                    <td>
+                                        <t t-out="r['batch_name'] or ''"/>
+                                        <span t-if="r['state']" class="text-muted">(<t t-out="r['state']"/>)</span>
+                                    </td>
+                                    <td class="text-end" t-out="'%.2f' % r['amount']"/>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td colspan="4">Total</td>
+                                    <td class="text-end"
+                                        t-out="'%.2f' % sum(r['amount'] for r in _com_rows)"/>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </t>
+            </t>
+        </xpath>
+    </template>
+
+</odoo>

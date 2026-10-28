@@ -1,7 +1,7 @@
 {
     'name': 'KSW - Odoo 19 HR Payroll',
     'category': 'Human Resources/Payroll',
-    'version': '19.0.1.4.0',
+    'version': '19.0.1.29.0',
     'sequence': 1,
     'author': 'Mohammed Albadr',
     'summary': 'HR Payroll Management for Odoo 19 Community Edition',
@@ -38,17 +38,27 @@ Extends om_hr_payroll with:
         # Data
         'data/salary_rule_deduction.xml',
         'data/vacation_salary_rules.xml',
+        'data/revision_salary_rules.xml',
+        'data/ksw_payslip_revision_sequence.xml',
         'data/mail_template_payslip.xml',
+        'data/payslip_email_cron.xml',
 
         # Wizard
         'wizard/bank_file_export_wizard_views.xml',
+        'wizard/payslip_run_done_wizard_views.xml',
 
         # Views
         'views/hr_employee_view.xml',
         'views/hr_attendance_views.xml',
         'views/hr_leave_views.xml',
+        # Before hr_payslip_views.xml: it only inherits the stock forms, and
+        # an older copy of it must be replaced before those are validated.
+        'views/payslip_bank_freeze_views.xml',
         'views/hr_payslip_views.xml',
+        'views/ksw_payslip_revision_request_views.xml',
+        'views/ksw_revision_bank_file_views.xml',
         'views/hr_version_views.xml',
+        'views/hr_salary_rule_views.xml',
         'views/res_config_settings_views.xml',
         'views/res_partner_bank_views.xml',
 
@@ -56,7 +66,12 @@ Extends om_hr_payroll with:
         'report/report_payslip_deduction_templates.xml',
         'report/report_annual_vacation_templates.xml',
     ],
-    'assets': {},
+    'assets': {
+        'web.assets_backend': [
+            'KSW_payroll/static/src/js/payslip_run_delete.js',
+            'KSW_payroll/static/src/js/payslip_run_delete.xml',
+        ],
+    },
     'installable': True,
     'auto_install': False,
     'application': True,

@@ -14,3 +14,16 @@ from . import test_waiting_for_me
 
 
 from . import test_employee_identifier_search
+from . import test_manager_assistant_loans
+from . import test_payslip_revision_deductions
+from . import test_employee_self_service
+from . import test_loan_return_approver_wizard
+from . import test_department_gm
+from . import test_statement_of_account
+from . import test_vacation_full_deductions
+from . import test_statement_ui
+from . import test_concurrent_loan_override
+from . import test_draft_payslip_refresh
+from . import test_reschedule_wizard
+from . import test_revision_request_disbursement
+from . import test_single_installment

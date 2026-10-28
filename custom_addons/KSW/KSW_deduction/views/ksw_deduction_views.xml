@@ -69,6 +69,30 @@
                             class="btn-danger"
                             groups="KSW_deduction.group_loan_gm"
                             invisible="not is_loan or approval_state != 'pending_gm'"/>
+                    <!-- Concurrent-loan override. Not a shortcut past the
+                         approval: it records that the role acting at this
+                         step accepted that the employee already carries
+                         another personal loan. x_concurrent_ack_pending
+                         carries the state test AND the role test, so the
+                         button needs no groups= of its own and the field
+                         stays fetchable for everyone who can see it
+                         (Odoo 19 Pitfalls #31). -->
+                    <button name="action_bypass_concurrent_loan" type="object"
+                            string="⚠ Accept Concurrent Loan"
+                            class="btn-warning"
+                            confirm="This employee already has another personal loan in progress. Accepting records that you approved the additional exposure at your step. Continue?"
+                            invisible="not x_concurrent_ack_pending"/>
+                    <!-- Return to Approver: two audiences, one button (no
+                         groups= — both gate fields are read by this
+                         invisible= and must stay fetchable for every user
+                         who can see the button, Odoo 19 Pitfalls #31).
+                         GM: only from their own step (pending_gm).
+                         Admin: from any step the loan has already reached,
+                         chosen by x_can_admin_return itself. -->
+                    <button name="action_open_loan_return_wizard" type="object"
+                            string="↩ Return to Approver"
+                            class="btn-warning"
+                            invisible="not x_can_gm_return and not x_can_admin_return"/>
                     <button name="action_disbursement_confirm" type="object"
                             string="✅ Confirm Disbursement"
                             class="btn-success"
@@ -90,6 +114,42 @@
                             class="btn-warning"
                             groups="KSW_deduction.group_installment_edit,KSW_deduction.group_acc_data_entry,KSW_deduction.group_deduction_manager"
                             invisible="state != 'active' or total_pending == 0 or not x_can_edit_installments"/>
+
+                    <!-- Reschedule Installments: re-spread the OUTSTANDING
+                         balance over a new number of months. The tab below
+                         can re-value and postpone existing lines but can
+                         never lengthen a plan (a hand-added row there is a
+                         manual payment, and auto lines cannot be deleted),
+                         so this is the only route to "six months instead of
+                         four". Optionally covers the employee's other active
+                         deductions at once, because a monthly figure is a
+                         decision about the employee, not one contract.
+                         Same visibility rule as Record Payment above: the
+                         groups= list is a coarse pre-filter and must stay a
+                         superset of the groups x_can_edit_installments can
+                         grant (Odoo 19 Pitfalls #31). -->
+                    <button name="action_reschedule_installments" type="object"
+                            string="Reschedule Installments"
+                            class="btn-secondary"
+                            groups="KSW_deduction.group_installment_edit,KSW_deduction.group_acc_data_entry,KSW_deduction.group_deduction_manager"
+                            invisible="state != 'active' or total_pending == 0 or not x_can_edit_installments"/>
+
+                    <!-- The question this form prompts most often is "and
+                         what else does he owe?" — so the employee's full
+                         deduction ledger is one click from here, not a trip
+                         back out to the Reports menu. `type="action"` passes
+                         active_id, which the wizard's default_get reads to
+                         preselect the employee.
+                         No invisible= referencing a groups-gated field here
+                         (Odoo 19 Pitfalls #31): the button is filtered by
+                         groups= alone, and the wizard scopes itself. -->
+                    <button name="%(KSW_deduction.action_ksw_deduction_statement)d"
+                            type="action"
+                            string="Statement of Account"
+                            class="btn-secondary"
+                            icon="fa-list-alt"
+                            groups="KSW_deduction.group_deduction_officer,KSW_deduction.group_acc_data_entry,KSW_deduction.group_loan_hr,KSW_deduction.group_loan_acc,KSW_deduction.group_loan_gm,KSW_deduction.group_installment_edit"
+                            invisible="state == 'draft'"/>
 
                     <!-- Cancel / Reset
                          Cancel is gated by x_can_cancel:
@@ -161,6 +221,26 @@
                         <field name="approval_state" readonly="1" nolabel="1"/>
                     </div>
 
+                    <!-- Concurrent personal loan: a warning, not a block.
+                         Shown to everyone who can open the record (the
+                         requester included) for the whole approval chain. -->
+                    <div role="alert" class="alert alert-warning"
+                         invisible="not is_loan or not x_has_concurrent_loan or approval_state not in ('pending_dm', 'pending_hr', 'pending_acc', 'pending_gm', 'pending_disbursement')">
+                        <strong>⚠️ This employee already has another personal loan</strong>
+                        <div class="mt-1">
+                            <field name="x_concurrent_loan_count" readonly="1" nolabel="1" class="oe_inline"/>
+                            <span class="mx-1">loan(s) still in progress, of which</span>
+                            <field name="x_concurrent_loan_outstanding" readonly="1" nolabel="1" class="oe_inline"/>
+                            <span class="mx-1">is still outstanding.</span>
+                        </div>
+                        <field name="x_concurrent_loan_summary" readonly="1" nolabel="1"/>
+                        <div class="mt-1">
+                            The request can still go through — but HR, Accounting and
+                            the GM must each click <b>⚠ Accept Concurrent Loan</b>
+                            before their own approval will be accepted.
+                        </div>
+                    </div>
+
                     <!-- Refusal banner — visible to everyone (including
                          the requesting employee) so they can see why
                          the loan was refused and decide whether to
@@ -182,10 +262,30 @@
                         </div>
                     </div>
 
+                    <!-- Self-service window: the requester's own loan,
+                         still waiting for its first approval. Tells the
+                         employee what they may still do themselves
+                         instead of leaving them to discover it. -->
+                    <div role="status" invisible="not x_can_employee_edit"
+                         class="alert alert-info">
+                        <strong>You can still change this request.</strong>
+                        The amount, installments, start month and
+                        justification stay editable, and you can delete the
+                        request entirely, until the first approver acts on
+                        it. After that, use <b>Cancel</b> — it keeps a trace
+                        of the request.
+                    </div>
+
                     <group>
                         <group string="Employee">
+                            <!-- The employee may edit their own request in
+                                 the pre-approval window, but never re-point
+                                 it at somebody else (the server-side
+                                 whitelist in _check_employee_self_write
+                                 refuses employee_id / type_id outright —
+                                 this keeps the form honest about it). -->
                             <field name="employee_id"
-                                   readonly="state != 'draft'"/>
+                                   readonly="state != 'draft' or x_can_employee_edit"/>
                             <field name="department_id" readonly="1"/>
                             <field name="manager_id" readonly="1"/>
                             <!-- Identifiers are sudo-computed mirrors, so
@@ -204,7 +304,7 @@
                             <field name="x_can_select_loan_type" invisible="1"/>
                             <field name="type_id"
                                    domain="[] if x_can_select_loan_type else [('is_loan', '=', False)]"
-                                   readonly="state != 'draft'"/>
+                                   readonly="state != 'draft' or x_can_employee_edit"/>
                             <field name="category" readonly="1"/>
                             <field name="is_loan" invisible="1"/>
                         </group>
@@ -229,13 +329,17 @@
                             <field name="amount"
                                    readonly="(state != 'draft' or approval_state == 'pending_disbursement') and not (is_loan and approval_state == 'pending_gm' and x_allow_edit_amount)"/>
                             <field name="installments"
-                                   readonly="(state != 'draft' or approval_state == 'pending_disbursement') and not (is_loan and approval_state in ('pending_acc', 'pending_gm') and x_allow_edit_installments)"/>
+                                   readonly="x_single_installment or ((state != 'draft' or approval_state == 'pending_disbursement') and not (is_loan and approval_state in ('pending_acc', 'pending_gm') and x_allow_edit_installments))"/>
+                            <field name="x_single_installment" invisible="1"/>
                             <field name="installment_amount"/>
                             <field name="currency_id" invisible="1"/>
                             <field name="x_can_submit" invisible="1"/>
                             <field name="x_can_dm_approve" invisible="1"/>
                             <field name="x_can_cancel" invisible="1"/>
                             <field name="x_can_edit_installments" invisible="1"/>
+                            <field name="x_can_employee_edit" invisible="1"/>
+                            <field name="x_can_gm_return" invisible="1"/>
+                            <field name="x_can_admin_return" invisible="1"/>
                             <!-- Per-user permission mirrors (computed from
                                  res.users). Loaded invisible because the
                                  readonly expressions above reference them. -->
@@ -465,6 +569,23 @@
                                            readonly="approval_state != 'pending_acc'"/>
                                 </group>
                             </group>
+                            <!-- Concurrent-loan acceptance trail. Read-only
+                                 here: it is only ever stamped by the header
+                                 button, which checks the step and the role. -->
+                            <group string="Concurrent Personal Loan"
+                                   invisible="not x_has_concurrent_loan">
+                                <group>
+                                    <field name="x_concurrent_loan_count" readonly="1"/>
+                                    <field name="x_concurrent_loan_outstanding" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="x_concurrent_ack_hr" readonly="1"/>
+                                    <field name="x_concurrent_ack_acc" readonly="1"/>
+                                    <field name="x_concurrent_ack_gm" readonly="1"/>
+                                </group>
+                                <field name="x_concurrent_loan_summary"
+                                       readonly="1" nolabel="1" colspan="2"/>
+                            </group>
                             <group>
                                 <group string="End-of-Service (Saudi Art. 84–88)">
                                     <field name="x_eos_service_years" readonly="1"/>
@@ -546,12 +667,14 @@
         <field name="model">ksw.deduction</field>
         <field name="arch" type="xml">
             <search>
-                <field name="name"/>
-                <!-- employee_id matches on name, SSN, iqama/ID, employee no.
-                     and badge — see hr.employee._search_display_name in
+                <!-- Listed first so it is the default field the search bar
+                     applies on Enter without the user picking a facet:
+                     matches on name, SSN, iqama/ID, employee no. and badge
+                     — see hr.employee._search_display_name in
                      KSW_deduction/models/hr_employee.py -->
                 <field name="employee_id"
                        filter_domain="[('employee_id', 'ilike', self)]"/>
+                <field name="name"/>
                 <field name="department_id"/>
                 <field name="type_id"/>
                 <filter string="Active Portfolio" name="active_portfolio"
@@ -700,6 +823,29 @@
         <field name="view_mode">kanban,graph,pivot,list,form</field>
         <field name="search_view_id" ref="ksw_deduction_view_search"/>
         <field name="context">{'search_default_active': 1, 'search_default_group_type': 1}</field>
+    </record>
+
+    <!-- Self-service: everything being deducted from MY salary.
+         Wider than "My Loans" on purpose — an employee should be able to
+         look up the penalty or salary advance behind a payslip line, not
+         just their loan requests. Read-only in practice: the ACL grants
+         no create, and the record rules only let them write their own
+         loan request while it is still awaiting the first approval. -->
+    <record id="action_ksw_my_deductions" model="ir.actions.act_window">
+        <field name="name">My Deductions</field>
+        <field name="res_model">ksw.deduction</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="ksw_deduction_view_search"/>
+        <field name="domain">[('employee_id.user_id', '=', uid)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nothing is being deducted from your salary
+            </p>
+            <p>
+                Loans, salary advances and penalties recorded against you
+                appear here, with the installment schedule of each.
+            </p>
+        </field>
     </record>
 
     <!-- Operations: all deductions (kanban-first for scanability) -->

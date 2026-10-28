@@ -1,5 +1,8 @@
-from odoo import fields, models, _
+from markupsafe import Markup
+
+from odoo import api, fields, models, _
 from odoo.exceptions import UserError
+from odoo.tools import float_compare
 
 try:
     import openpyxl
@@ -13,9 +16,18 @@ EXPORT_ROW_STYLES = {
     'excluded_zero': ('FFC7CE', '9C0006'),   # red   — NET <= 0, not payable
     'excluded_other': ('FFEB9C', '9C6500'),  # amber — dropped for another reason
     'warning': ('FFEB9C', '9C6500'),         # amber — in the file but needs a look
+    'cancelled': ('D9D9D9', '595959'),       # grey  — payslip cancelled, not paid
 }
 
 EXCLUDED_STATUSES = ('excluded_zero', 'excluded_other')
+
+# A cancelled payslip is its own bucket, NOT one of EXCLUDED_STATUSES. The
+# excluded rows are ones the batch never paid; a cancelled row is one it paid
+# and then pulled back (a refused transfer, a correction), so the reviewer
+# needs both figures: what the bank file carried at the time, and what stands
+# now. Keeping it separate is what lets `total_net` mean "current" while
+# `total_net_before_cancel` still reproduces the exported file.
+CANCELLED_STATUSES = ('cancelled',)
 
 
 class KswPayslipRunBankTotal(models.Model):
@@ -71,11 +83,73 @@ class KswPayslipRunBankTotal(models.Model):
         help='Sum of NET on the dropped rows. Negative when an employee was '
              'over-deducted.',
     )
+    cancelled_count = fields.Integer(
+        string='Cancelled',
+        help='Payslips in this batch that were cancelled after the bank file '
+             'was exported — a refused transfer, or a correction.',
+    )
+    cancelled_net = fields.Float(
+        string='Cancelled NET', digits=(16, 2),
+        help='Sum of NET on the cancelled payslips. This money was in the '
+             'exported bank file but is not payable any more.',
+    )
+    total_net_before_cancel = fields.Float(
+        string='Originally Exported', digits=(16, 2),
+        help='What this bank file totalled before any payslip was cancelled — '
+             'i.e. the figure on the file that was actually sent to the bank. '
+             'Equals Total NET + Cancelled NET.',
+    )
+    confirm_state = fields.Selection(
+        [('done', 'Done'), ('pending', 'Pending')],
+        string='Status', compute='_compute_confirm_state',
+        help='Done once every payslip paid from this account is confirmed '
+             '(Mark As Done can confirm one account at a time).',
+    )
+
+    # Not stored: a row is rebuilt only on refresh, while a slip can be
+    # confirmed, reset or added at any time. Resolved with the same helper
+    # Mark As Done uses, so the two can never disagree.
+    @api.depends('run_id.state', 'run_id.slip_ids.state')
+    def _compute_confirm_state(self):
+        for run in self.run_id:
+            pending = {b.id or False for b in run._ksw_pending_bank_groups()}
+            for line in self.filtered(lambda l: l.run_id == run):
+                line.confirm_state = (
+                    'pending' if (line.bank_account_id.id or False) in pending
+                    else 'done')
+        (self - self.filtered('run_id')).confirm_state = 'pending'
+
+
+    def action_open_cancelled_payslips(self):
+        """Drill down from the summary line to the cancelled payslips.
+
+        This is the "how it was before / how it is now" answer: the list shows
+        exactly which payslips account for the difference between
+        `total_net_before_cancel` and `total_net`.
+        """
+        self.ensure_one()
+        slips = self.run_id.slip_ids.filtered(
+            lambda s: s.state == 'cancel'
+            and self.run_id._resolve_slip_bank_account(s) == self.bank_account_id
+        )
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Cancelled — was in the exported file, not payable now'),
+            'res_model': 'hr.payslip',
+            'domain': [('id', 'in', slips.ids)],
+            'view_mode': 'list,form',
+            'context': {'create': False},
+        }
 
 
 class KswPayslipRunSkipLine(models.Model):
-    """Records employees that were skipped during batch payslip generation,
-    along with the reason they were excluded."""
+    """Records employees the batch could not process normally.
+
+    Two kinds of row, told apart by ``line_type`` — a skipped employee has
+    no payslip at all, a warned one has a payslip that is very likely wrong.
+    They must not be conflated: the export's "no payslip in this batch"
+    section is built from the skipped rows only.
+    """
     _name = 'ksw.payslip.run.skip.line'
     _description = 'Payslip Batch — Skipped Employee Log'
     _order = 'employee_id'
@@ -89,10 +163,20 @@ class KswPayslipRunSkipLine(models.Model):
         required=True, ondelete='cascade',
     )
     reason = fields.Char(string='Reason', required=True)
+    line_type = fields.Selection([
+        ('skipped', 'Skipped — no payslip generated'),
+        ('warning', 'Processed — figures need review'),
+    ], string='Outcome', default='skipped', required=True)
 
 
 class HrPayslipRun(models.Model):
-    _inherit = 'hr.payslip.run'
+    # A payslip batch is a money document — it decides what leaves the bank
+    # — and the base model carries no audit trail at all. That is part of
+    # why the August 2026 confirmation could move three NETs after the bank
+    # file had been exported with nothing anywhere recording it
+    # (CLAUDE.md pitfall #120).
+    _name = 'hr.payslip.run'
+    _inherit = ['hr.payslip.run', 'mail.thread']
 
     x_salary_bank_account_id = fields.Many2one(
         'res.partner.bank',
@@ -143,12 +227,16 @@ class HrPayslipRun(models.Model):
             for bank, slips in run._group_slips_by_bank_account().items():
                 payable_count = payable_net = 0
                 excluded_count = excluded_net = 0
+                cancelled_count = cancelled_net = 0
                 classified = run._classify_export_slips(
                     slips, bank.x_file_type or 'wps',
                 )
                 for slip, status, _reason in classified:
                     net = run._get_line_total(slip, 'NET')
-                    if status in EXCLUDED_STATUSES:
+                    if status in CANCELLED_STATUSES:
+                        cancelled_count += 1
+                        cancelled_net += net
+                    elif status in EXCLUDED_STATUSES:
                         excluded_count += 1
                         excluded_net += net
                     else:
@@ -162,6 +250,12 @@ class HrPayslipRun(models.Model):
                     'total_net': payable_net,
                     'excluded_count': excluded_count,
                     'excluded_net': excluded_net,
+                    'cancelled_count': cancelled_count,
+                    'cancelled_net': cancelled_net,
+                    # What the file said when it was sent. Cancelling a slip
+                    # moves money out of `total_net` and into here, so the two
+                    # columns side by side are the before/after.
+                    'total_net_before_cancel': payable_net + cancelled_net,
                 })
 
     def draft_payslip_run(self):
@@ -180,12 +274,253 @@ class HrPayslipRun(models.Model):
     def done_payslip_run(self):
         """Override: suppress per-slip bank total refresh during bulk validation.
         Calls _refresh_bank_totals() once per batch instead of once per slip.
+
+        Only slips still in `draft` are confirmed. A batch can be reopened
+        to `draft` (`draft_payslip_run`, Payroll Manager only) while some of
+        its slips are already `done` — e.g. to add or fix one late payslip.
+        Re-confirming the whole batch must not re-run `action_payslip_done()`
+        on those already-done slips: it recomputes the sheet
+        (`compute_sheet()`), and by then their KSW deduction installments
+        are already settled (`state='paid'`), so the recompute silently
+        drops the KSW_DED_* input line from the payslip while the
+        installment still correctly points back at it (pitfall: "a done
+        payslip's loan/deduction line disappears, but the deduction record
+        still shows it settled under that payslip").
         """
-        for line in self.slip_ids:
+        return self._ksw_confirm_slips()
+
+    def _ksw_pending_slips(self):
+        # A cancelled slip is out of the batch for good — confirming it here
+        # would put a payslip the batch already dropped back on the books.
+        return self.slip_ids.filtered(
+            lambda s: s.state not in ('done', 'cancel'))
+
+    def _ksw_confirm_slips(self, slips=None):
+        """Confirm ``slips`` (default: every pending slip of the batches).
+
+        A batch only moves to Done once nothing in it is left pending, so
+        confirming one paying account at a time (the Mark As Done wizard)
+        leaves it in Draft with the rest still to do.
+        """
+        self._ksw_drop_superseded_slips()
+        pending = self._ksw_pending_slips()
+        if slips is not None:
+            pending &= slips
+        # Confirming recomputes every slip, so the figures can still move
+        # here — after a bank file may already have been exported and paid.
+        # Snapshot them and report anything that shifted (see
+        # `_ksw_report_confirm_net_changes`).
+        net_before = {s.id: s._ksw_net_amount() for s in pending}
+        for line in pending:
             line.with_context(_ksw_skip_bank_refresh=True).action_payslip_done()
-        self.write({'state': 'done'})
+        self.filtered(lambda r: not r._ksw_pending_slips()).write(
+            {'state': 'done'})
         self._refresh_bank_totals()
+        for run in self:
+            run._ksw_report_confirm_net_changes(
+                pending.filtered(lambda s: s.payslip_run_id == run), net_before)
         return True
+
+    def _ksw_pending_bank_groups(self):
+        """``{bank: pending slips}`` — what Mark As Done can still confirm,
+        resolved exactly as the bank files resolve it."""
+        self.ensure_one()
+        groups = {}
+        for slip in self._ksw_pending_slips():
+            bank = self._resolve_slip_bank_account(slip)
+            groups.setdefault(bank, self.env['hr.payslip'])
+            groups[bank] |= slip
+        return groups
+
+    def action_open_done_wizard(self):
+        """Mark As Done: pick which paying accounts to confirm when the
+        batch pays from more than one; otherwise confirm as before."""
+        self.ensure_one()
+        groups = self._ksw_pending_bank_groups()
+        if len(groups) <= 1:
+            return self.done_payslip_run()
+        wizard = self.env['ksw.payslip.run.done.wizard'].create({
+            'run_id': self.id,
+            'line_ids': [(0, 0, {
+                'bank_account_id': bank.id or False,
+                'slip_count': len(slips),
+                'total_net': sum(self._get_line_total(s, 'NET') for s in slips),
+            }) for bank, slips in groups.items()],
+        })
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Mark As Done'),
+            'res_model': 'ksw.payslip.run.done.wizard',
+            'res_id': wizard.id,
+            'view_mode': 'form',
+            'target': 'new',
+        }
+
+    def _ksw_superseded_slip_reasons(self, slips):
+        """Return ``{slip: reason}`` for the draft slips in ``slips`` that the
+        batch would refuse to generate today.
+
+        The batch wizard decides eligibility once, at generation
+        (``hr.payslip.employees._check_employee_for_batch``). A vacation or
+        End of Service approved *after* that leaves a stale slip behind: the
+        leave's own payslip settles the month and is confirmed on the spot,
+        while the monthly slip for the same month still sits in the batch
+        and goes into the bank file. KSWCO batch 253 (September 2026) paid
+        two employees a second time that way.
+
+        Same two rules as the wizard, batched (one search each) because this
+        runs on every export:
+
+        * a leave whose return nobody has confirmed (``on_vacation``);
+        * a confirmed payslip already covering the period, unless it is a
+          settled vacation payslip (``_is_settled_vacation_payslip``) —
+          the exemption ``_check_duplicate_done_period`` also makes.
+
+        The contract check is left out: it is the expensive one, and an
+        employee whose contract ended through EOS is caught by his EOS
+        payslip under the second rule.
+        """
+        slips = slips.filtered(
+            lambda s: s.state == 'draft' and s.employee_id
+            and not s.x_is_revision and not s.x_leave_id)
+        if not slips:
+            return {}
+        employees = slips.employee_id
+        Payslip = self.env['hr.payslip'].sudo()
+        leaves = self.env['hr.leave'].sudo().search([
+            ('employee_id', 'in', employees.ids),
+            ('state', '=', 'validate'),
+            ('x_return_state', '=', 'on_vacation'),
+            ('request_date_from', '<=', max(slips.mapped('date_to'))),
+        ])
+        done = Payslip.search([
+            ('employee_id', 'in', employees.ids),
+            ('state', '=', 'done'),
+            ('date_from', '<=', max(slips.mapped('date_to'))),
+            ('date_to', '>=', min(slips.mapped('date_from'))),
+        ]).filtered(lambda s: not s._is_settled_vacation_payslip())
+
+        reasons = {}
+        for slip in slips:
+            blocking = done.filtered(
+                lambda d: d.employee_id == slip.employee_id
+                and d.date_from <= slip.date_to
+                and d.date_to >= slip.date_from)
+            if blocking:
+                reasons[slip] = _(
+                    'Removed from the batch: this period was already paid '
+                    'by %(slips)s.',
+                    slips=', '.join(
+                        '%s (%s)' % (
+                            d.number or d.name or d.id,
+                            d.x_leave_id.holiday_status_id.name
+                            if d.x_leave_id else _('payslip'))
+                        for d in blocking))
+                continue
+            unresolved = leaves.filtered(
+                lambda l: l.employee_id == slip.employee_id
+                and l.request_date_from <= slip.date_to)
+            if unresolved:
+                reasons[slip] = _(
+                    'Removed from the batch: return not confirmed on '
+                    '%(details)s.',
+                    details=', '.join(
+                        '%s (%s → %s)' % (
+                            l.holiday_status_id.name,
+                            l.request_date_from, l.request_date_to)
+                        for l in unresolved))
+        return reasons
+
+    def _ksw_drop_superseded_slips(self, slips=None):
+        """Cancel the draft slips the batch would no longer generate, log
+        them as skipped and say so in the chatter.
+
+        Called where a batch's figures leave the system — every bank export
+        and "Mark as Done" — and from ``hr.payslip.write`` the moment a
+        vacation / EOS payslip is confirmed.
+
+        The slip is cancelled **and detached** from the batch. Left attached,
+        every Excel sheet listed it in the "cancelled after export" block,
+        which is for money that went to the bank and was pulled back. These
+        slips were never meant to be paid, so they show up only in the skipped
+        section ("Employees with no payslip in this batch"), which is built
+        from the skip log. Not deleted: the cancelled slip stays on the employee
+        and its reference is in the skip reason.
+        """
+        dropped = self.env['hr.payslip']
+        for run in self:
+            todo = run.slip_ids if slips is None else slips.filtered(
+                lambda s: s.payslip_run_id == run)
+            reasons = run._ksw_superseded_slip_reasons(todo)
+            if not reasons:
+                continue
+            gone = self.env['hr.payslip'].concat(*reasons)
+            self.env['ksw.payslip.run.skip.line'].sudo().create([{
+                'run_id': run.id,
+                'employee_id': slip.employee_id.id,
+                'reason': _('%(reason)s Payslip %(slip)s cancelled.',
+                            reason=reason,
+                            slip=slip.number or slip.name or slip.id),
+                'line_type': 'skipped',
+            } for slip, reason in reasons.items()])
+            gone.sudo().with_context(_ksw_skip_bank_refresh=True).write(
+                {'state': 'cancel', 'payslip_run_id': False})
+            rows = Markup('').join(
+                Markup('<li>%(emp)s (NET %(net).2f): %(reason)s</li>') % {
+                    'emp': s.employee_id.name,
+                    'net': s._ksw_net_amount(),
+                    'reason': r}
+                for s, r in reasons.items())
+            run.sudo().message_post(body=Markup(
+                '<strong>%(n)d payslip(s) cancelled and removed from this '
+                'batch</strong><ul>%(rows)s</ul>'
+            ) % {'n': len(reasons), 'rows': rows},
+                subtype_xmlid='mail.mt_note')
+            run._refresh_bank_totals()
+            dropped |= gone
+        return dropped
+
+    def _ksw_report_confirm_net_changes(self, slips, net_before):
+        """Record any NET that moved while the batch was being confirmed.
+
+        `action_payslip_done()` calls `compute_sheet()`, so "Mark as Done"
+        is a recompute — the numbers are fixed at the moment the button is
+        pressed, not when the batch was generated. Anything that became
+        true in between (a loan disbursed, attendance backfilled, a leave
+        validated) lands here, silently.
+
+        That is how batch 250 (August 2026) came to disagree with the bank
+        by 2,550 SAR: three loans disbursed after generation appeared only
+        at confirmation, a day after the transfer had gone out, and nothing
+        anywhere said so. `ksw.deduction._refresh_draft_payslips` now closes
+        that particular window at the source; this is the general backstop —
+        whatever the cause, a change at confirmation is written to the
+        batch's chatter where payroll will see it.
+        """
+        self.ensure_one()
+        moved = []
+        for slip in slips:
+            before = net_before.get(slip.id, 0.0)
+            after = slip._ksw_net_amount()
+            if float_compare(after, before, precision_digits=2) != 0:
+                moved.append((slip, before, after))
+        if not moved:
+            return
+        rows = Markup('').join(
+            Markup('<li>%(emp)s (%(num)s): %(before).2f &rarr; %(after).2f '
+                   '(%(delta)+.2f)</li>') % {
+                'emp': s.employee_id.name, 'num': s.number or '',
+                'before': b, 'after': a, 'delta': a - b}
+            for s, b, a in moved)
+        self.sudo().message_post(body=Markup(
+            '<strong>&#9888; %(n)d payslip(s) changed while this batch was '
+            'being confirmed</strong><br/>'
+            'Confirming recomputes every payslip, so these figures were not '
+            'final until now.<br/>'
+            '<b>If a bank file was already exported for this batch, it is out '
+            'of date &mdash; export it again before paying.</b>'
+            '<ul>%(rows)s</ul>'
+        ) % {'n': len(moved), 'rows': rows}, subtype_xmlid='mail.mt_note')
 
     def action_refresh_bank_totals(self):
         self.ensure_one()
@@ -197,6 +532,36 @@ class HrPayslipRun(models.Model):
         self.ensure_one()
         self.x_skip_line_ids.unlink()
         return True
+
+    def action_unlink_with_payslips(self):
+        """Delete the batches together with every payslip inside them.
+
+        A plain ``unlink()`` deletes only the batch: ``payslip_run_id`` has
+        no ``ondelete``, so the slips survive with an empty batch. That stays
+        available as the second choice of the delete dialog
+        (``static/src/js/payslip_run_delete.js``); this is the first one.
+
+        Nothing is bypassed. The batch must be draft (base ``unlink``) and
+        every slip must pass ``hr.payslip.unlink`` (draft/cancelled only,
+        Officers refused) — any refusal rolls the whole call back, so a
+        batch is never deleted with half its slips gone. Both state checks
+        are repeated up front so the slips are not touched before a refusal,
+        and so the message can name the employees.
+        """
+        if any(run.state != 'draft' for run in self):
+            raise UserError(_('You cannot delete a payslip batch which is not draft!'))
+        blocked = self.slip_ids.filtered(
+            lambda s: s.state not in ('draft', 'cancel'))
+        if blocked:
+            raise UserError(_(
+                'These payslips are not draft or cancelled, so the batch '
+                'cannot be deleted with them:\n%(names)s\n\nCancel them '
+                'first, or delete only the batch and keep its payslips.',
+                names='\n'.join(
+                    '• %s' % s.employee_id.name for s in blocked[:20]),
+            ))
+        self.slip_ids.unlink()
+        return self.unlink()
 
 
     # ------------------------------------------------------------------
@@ -259,16 +624,82 @@ class HrPayslipRun(models.Model):
         empty recordset key so callers can report them.
         """
         groups = {}
-        bank_model = self.env['res.partner.bank']
         for slip in self.slip_ids:
-            bank = (
-                slip.employee_id.sudo().x_salary_bank_account_id
-                or self.x_salary_bank_account_id
-                or bank_model
-            )
+            bank = self._resolve_slip_bank_account(slip)
             groups.setdefault(bank, self.env['hr.payslip'])
             groups[bank] |= slip
         return groups
+
+    def action_stamp_paid_bank_accounts(self):
+        """Backfill `x_paid_bank_account_id` on this batch's confirmed slips.
+
+        For payslips confirmed before the field existed. It stamps **today's**
+        resolution, which is the right answer for every employee whose salary
+        account has not moved since — and the wrong one for any who has, so it
+        reports what it did rather than working silently. The authoritative
+        record for an already-sent file is the archived export attachment.
+        """
+        stamped = self.env['hr.payslip']
+        for run in self:
+            todo = run.slip_ids.filtered(
+                lambda s: s.state == 'done' and not s.x_paid_bank_account_id)
+            todo._stamp_paid_bank_account()
+            stamped |= todo.filtered('x_paid_bank_account_id')
+        if stamped:
+            self._refresh_bank_totals()
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': _('Paying account recorded'),
+                'message': _(
+                    '%(n)s confirmed payslip(s) now carry the bank account '
+                    'they were paid from. Changing an employee\'s salary '
+                    'account will no longer move them to another bank file.',
+                    n=len(stamped)),
+                'type': 'success',
+                'sticky': False,
+            },
+        }
+
+    def _resolve_slip_bank_account(self, slip):
+        """The paying bank account for one slip, or an empty recordset.
+
+        Extracted so the grouping and every drill-down that has to answer
+        "which bank file is this slip in?" resolve it identically — the
+        classifier and the text builders having kept separate predicates is
+        what let a cancelled payslip stay in both the summary total and the
+        bank file.
+
+        ``x_paid_bank_account_id`` wins when it is set, i.e. once the payslip
+        has been confirmed. It is the account the money actually went out of;
+        the employee's own field is only *current* configuration and may have
+        moved since. A draft slip has no stamp yet, so it resolves live —
+        which is right, it has not been paid.
+        """
+        return (
+            slip.x_paid_bank_account_id
+            or slip.employee_id.sudo().x_salary_bank_account_id
+            or self.x_salary_bank_account_id
+            or self.env['res.partner.bank']
+        )
+
+    def _drop_unpayable_slips(self, slips):
+        """Strip slips no bank file may carry, whatever its format.
+
+        A **cancelled** payslip is money that was pulled back: the bank refused
+        the transfer, or payroll corrected the run. It must never reach a text
+        file, and it must not be counted in what the bank will debit. Both
+        text builders and the classifier go through here so the rule lives in
+        one place.
+
+        KSWCO, Sep 2026: MD KAJOL MIA's transfer (2,050 SAR) was refused and
+        his payslip cancelled, yet he stayed in the batch total AND would have
+        been written into the file again on the next export, because
+        `_classify_export_slips`, `_build_kawthar_text` and `_build_wps_text`
+        each filtered on NET and bank account only, and none of them on state.
+        """
+        return slips.filtered(lambda s: s.state != 'cancel')
 
     def _sorted_export_slips(self, slips):
         """Sort slips by configured employee export order, then name.
@@ -312,7 +743,15 @@ class HrPayslipRun(models.Model):
         for slip in self._sorted_export_slips(slips):
             net = self._get_line_total(slip, 'NET')
             bank = slip.employee_id.sudo().primary_bank_account_id
-            if not net:
+            if slip.state == 'cancel':
+                # Checked FIRST and independently of net/bank: a cancelled
+                # payslip is out of the file whatever its figures say. It is
+                # still classified (rather than dropped) so the Excel can list
+                # it in its own section — that section is the record of what
+                # the exported file carried before the cancellation.
+                status = 'cancelled'
+                reason = _('Payslip cancelled — was exported, not paid')
+            elif not net:
                 status = 'excluded_zero'
                 reason = _('Zero net salary — fully absorbed by deductions')
             elif net < 0:
@@ -358,13 +797,20 @@ class HrPayslipRun(models.Model):
     def _write_export_totals(self, ws, last_row, money_col,
                              payable_count, payable_net,
                              excluded_count, excluded_net,
-                             banner=False):
-        """Write the payable / excluded / batch totals under a data block.
+                             banner=False,
+                             cancelled_count=0, cancelled_net=0.0):
+        """Write the payable / cancelled / excluded / batch totals under a block.
 
         The payable line is the only one that matches the bank text file, so
         it is stated separately from the batch total instead of leaving the
         reader to sum the money column — that sum silently nets the negative
         (over-deducted) rows off the amount the bank will actually debit.
+
+        When any payslip was **cancelled** the block also states what the file
+        totalled *before* the cancellation, because that — not the current
+        figure — is what the bank was actually sent and what the accounts
+        department reconciles against. Both numbers, one above the other, so
+        neither has to be reconstructed by hand.
 
         ``banner`` adds the review-only warning used on the bank upload
         sheets, where every row below the payable block must be deleted
@@ -381,6 +827,17 @@ class HrPayslipRun(models.Model):
             _('Total written to the bank file (%s rows)', payable_count),
             payable_net,
         )]
+        if cancelled_count:
+            rows.append((
+                _('Cancelled after export — not paid (%s rows)',
+                  cancelled_count),
+                cancelled_net,
+            ))
+            rows.append((
+                _('Originally exported to the bank (%s rows)',
+                  payable_count + cancelled_count),
+                payable_net + cancelled_net,
+            ))
         if excluded_count:
             rows.append((
                 _('Excluded from the bank file (%s rows)', excluded_count),
@@ -388,14 +845,39 @@ class HrPayslipRun(models.Model):
             ))
             rows.append((
                 _('Batch total (all %s rows)',
-                  payable_count + excluded_count),
-                payable_net + excluded_net,
+                  payable_count + excluded_count + cancelled_count),
+                payable_net + excluded_net + cancelled_net,
             ))
         for label, amount in rows:
             ws.cell(ri, 1, label).font = bold
             ws.cell(ri, money_col, amount).font = bold
             ri += 1
         return ri - 1
+
+    def _write_cancelled_section(self, ws, last_row, ncols, cancelled_rows,
+                                 name_col=1, money_col=None, reason_col=None):
+        """Write the "Cancelled payslips" block below a data block.
+
+        Its own section rather than a grey row inside the payable list: these
+        rows were in the file that went to the bank, so they explain a
+        difference the accounts team is looking at, and mixing them into the
+        payable block is how they got paid twice over in the first place.
+
+        ``cancelled_rows`` is ``[(slip, reason)]``. Returns the first free row.
+        """
+        if not cancelled_rows:
+            return last_row
+        ri = self._write_export_banner(ws, last_row, _(
+            'Cancelled payslips — carried by the exported bank file, '
+            'NOT payable now'))
+        for slip, reason in cancelled_rows:
+            ws.cell(ri, name_col, slip.employee_id.name or '')
+            if money_col:
+                ws.cell(ri, money_col, self._get_line_total(slip, 'NET'))
+            ws.cell(ri, reason_col or ncols, reason or '')
+            self._style_export_row(ws, ri, ncols, 'cancelled')
+            ri += 1
+        return ri
 
     # ------------------------------------------------------------------
     # Sheet 1 — Internal payroll summary
@@ -434,6 +916,7 @@ class HrPayslipRun(models.Model):
         ri = 1
         payable_count = payable_net = 0
         excluded_count = excluded_net = 0
+        cancelled_count = cancelled_net = 0
         for slip, status, reason in self._classify_export_slips(
             slips, file_type,
         ):
@@ -499,7 +982,10 @@ class HrPayslipRun(models.Model):
                 c.border = thin
             self._style_export_row(ws, ri, len(headers), status)
 
-            if status in EXCLUDED_STATUSES:
+            if status in CANCELLED_STATUSES:
+                cancelled_count += 1
+                cancelled_net += net
+            elif status in EXCLUDED_STATUSES:
                 excluded_count += 1
                 excluded_net += net
             else:
@@ -507,19 +993,27 @@ class HrPayslipRun(models.Model):
                 payable_net += net
 
         # 'Net Salary' is column 15 — see `headers` above.
+        # Cancelled rows stay listed inline on this internal sheet (greyed,
+        # with the reason in the status column) because it is the full-picture
+        # employee list. They are pulled OUT of the payable block on the bank
+        # upload sheets instead, where an un-deleted row becomes a payment.
         ri = self._write_export_totals(
             ws, ri, 15, payable_count, payable_net,
             excluded_count, excluded_net,
+            cancelled_count=cancelled_count, cancelled_net=cancelled_net,
         )
 
         # Employees that never got a payslip in this batch. They have no
         # resolved paying bank, so they cannot be attributed to a single bank
-        # file — they belong on this internal sheet only.
-        if self.x_skip_line_ids:
+        # file — they belong on this internal sheet only. Warning rows are
+        # excluded: those employees DO have a payslip, listed above.
+        skipped_lines = self.x_skip_line_ids.filtered(
+            lambda l: l.line_type != 'warning')
+        if skipped_lines:
             ri = self._write_export_banner(
                 ws, ri, _('Employees with no payslip in this batch'),
             )
-            for line in self.x_skip_line_ids:
+            for line in skipped_lines:
                 ws.cell(ri, 1, line.employee_id.name or '').border = thin
                 ws.cell(ri, len(headers), line.reason or '').border = thin
                 self._style_export_row(
@@ -628,8 +1122,12 @@ class HrPayslipRun(models.Model):
         # a trailing block behind a banner, keeping the top of the sheet
         # upload-ready.
         classified = self._classify_export_slips(slips, 'wps')
-        included = [r for r in classified if r[1] not in EXCLUDED_STATUSES]
+        # Three buckets, not two. A cancelled row must leave the upload block:
+        # on this sheet an un-deleted row IS a payment instruction.
+        included = [r for r in classified
+                    if r[1] not in EXCLUDED_STATUSES + CANCELLED_STATUSES]
         excluded = [r for r in classified if r[1] in EXCLUDED_STATUSES]
+        cancelled = [r for r in classified if r[1] in CANCELLED_STATUSES]
 
         def _write(row_idx, slip, status, reason):
             emp = slip.employee_id
@@ -686,6 +1184,15 @@ class HrPayslipRun(models.Model):
                 _write(ri, slip, status, reason)
                 ri += 1
 
+        if cancelled:
+            ri = self._write_export_banner(ws, ri - 1, _(
+                'Cancelled payslips — were carried by the exported bank file, '
+                'NOT payable now. Review only, delete before uploading'
+            ))
+            for slip, status, reason in cancelled:
+                _write(ri, slip, status, reason)
+                ri += 1
+
         # 'Salary (15N)' is column 6 — see `en_headers` above.
         self._write_export_totals(
             ws, ri - 1, 6,
@@ -694,6 +1201,9 @@ class HrPayslipRun(models.Model):
             len(excluded), sum(self._get_line_total(r[0], 'NET')
                                for r in excluded),
             banner=True,
+            cancelled_count=len(cancelled),
+            cancelled_net=sum(self._get_line_total(r[0], 'NET')
+                              for r in cancelled),
         )
 
         # Auto-width columns

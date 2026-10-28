@@ -241,16 +241,90 @@
     <!-- Record Rules                                                  -->
     <!-- ============================================================ -->
     <!--
-        User rule: a plain user sees
-          (a) their own deductions, and
+        User rule: a plain user READS
+          (a) their own deductions — every type, not just loans, so an
+              employee can look up the penalty or advance being taken off
+              their salary, and
           (b) deductions of any employee whose direct manager is them.
         Department membership is NOT used.
+
+        READ ONLY since August 2026. This rule used to carry all four
+        permissions, which mattered the moment the ACL row for
+        group_deduction_user gained write/unlink (self-service edits
+        below): it would have handed every internal user write access to
+        their own — and their subordinates' — penalties, in any state.
+        Write scope now comes from a rule per role: supervisor,
+        self-service, and the officer/manager/approver rules further down.
     -->
     <record id="ksw_deduction_rule_user" model="ir.rule">
-        <field name="name">Deduction: own + subordinates</field>
+        <field name="name">Deduction: own + subordinates (read)</field>
         <field name="model_id" ref="model_ksw_deduction"/>
         <field name="groups" eval="[(4, ref('group_deduction_user'))]"/>
         <field name="domain_force">['|', ('employee_id.user_id', '=', user.id), ('employee_id.parent_id.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!--
+        Supervisors keep the full own + subordinates scope the read rule
+        above used to give them: they raise and edit loan requests on
+        behalf of their direct reports (ACL grants read/write/create, no
+        unlink).
+    -->
+    <record id="ksw_deduction_rule_supervisor" model="ir.rule">
+        <field name="name">Deduction: supervisor manages own + subordinates</field>
+        <field name="model_id" ref="model_ksw_deduction"/>
+        <field name="groups" eval="[(4, ref('group_deduction_supervisor'))]"/>
+        <field name="domain_force">['|', ('employee_id.user_id', '=', user.id), ('employee_id.parent_id.user_id', '=', user.id)]</field>
+    </record>
+
+    <!--
+        Self-service: an employee may correct or withdraw their OWN loan
+        request until the first approver signs.
+
+        `state` stays 'draft' for the whole DM → HR → Acc → GM chain, so
+        `approval_state` is the real gate: False (not submitted yet) or
+        'pending_dm' (submitted, nobody has signed) — the same window the
+        manager-assistant prepare rule uses.
+
+        Loans only, and never create: penalties and advances belong to the
+        accounting data-entry team, and the only route into a new loan is
+        the self-service wizard (which creates via sudo). What may be SET
+        on these records is whitelisted server-side in
+        ksw.deduction._check_employee_self_write.
+    -->
+    <record id="ksw_deduction_rule_user_self_service" model="ir.rule">
+        <field name="name">Deduction: employee edits own request before approval</field>
+        <field name="model_id" ref="model_ksw_deduction"/>
+        <field name="groups" eval="[(4, ref('group_deduction_user'))]"/>
+        <field name="domain_force">[('is_loan', '=', True),
+            ('state', '=', 'draft'),
+            ('approval_state', 'in', [False, 'pending_dm']),
+            ('employee_id.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!--
+        Loan Modification = "Delete only" / "Edit and Delete" / "Full"
+        grants an unlink ACL on its own (access_ksw_deduction_loan_delete).
+        Its scope used to ride on the user rule above; now that that rule
+        is read-only, restate it here so a holder without a management
+        role keeps exactly the reach they had.
+    -->
+    <record id="ksw_deduction_rule_loan_delete_scope" model="ir.rule">
+        <field name="name">Deduction: loan-delete privilege scope (own + subordinates)</field>
+        <field name="model_id" ref="model_ksw_deduction"/>
+        <field name="groups" eval="[(4, ref('group_loan_delete'))]"/>
+        <field name="domain_force">['|', ('employee_id.user_id', '=', user.id), ('employee_id.parent_id.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="True"/>
     </record>
 
     <!-- Officers READ everything (loans and non-loan alike). -->
@@ -290,13 +364,45 @@
         <field name="domain_force">[(1, '=', 1)]</field>
     </record>
 
-    <!-- Loan approvers (HR/Accounting/GM/Disbursement) see all loan deductions
-         so they can act on the ones pending their step. -->
+    <!-- Loan approvers (HR/Accounting/Disbursement) see all loan deductions
+         so they can act on the ones pending their step.
+
+         The GM is deliberately NOT in this list any more. His authority
+         comes from hr.department.x_effective_gm_id, so his scope has to
+         follow it — leaving him here would hand every GM every department's
+         loans, which is the behaviour the department GM replaces. -->
     <record id="ksw_deduction_rule_loan_approvers" model="ir.rule">
         <field name="name">Deduction: loan approvers see all loans</field>
         <field name="model_id" ref="model_ksw_deduction"/>
-        <field name="groups" eval="[(4, ref('group_loan_hr')), (4, ref('group_loan_acc')), (4, ref('group_loan_gm')), (4, ref('group_loan_disbursement'))]"/>
+        <field name="groups" eval="[(6, 0, [ref('group_loan_hr'), ref('group_loan_acc'), ref('group_loan_disbursement')])]"/>
         <field name="domain_force">[('is_loan', '=', True)]</field>
+    </record>
+
+    <!-- The GM sees the loans of the departments he is General Manager of,
+         and nothing else. x_effective_gm_id is a stored compute that already
+         folds in the parent-department climb and the company default, so
+         this is a plain join with no OR branch for the fallback.
+
+         Employees with no department at all resolve to the company default
+         GM in Python; there is no department row to join here, so they get
+         their own rule below. -->
+    <record id="ksw_deduction_rule_loan_department_gm" model="ir.rule">
+        <field name="name">Deduction: department GM sees his departments' loans</field>
+        <field name="model_id" ref="model_ksw_deduction"/>
+        <field name="groups" eval="[(4, ref('group_loan_gm'))]"/>
+        <field name="domain_force">[
+            ('is_loan', '=', True),
+            ('employee_id.department_id.x_effective_gm_id.user_id', '=', user.id)]</field>
+    </record>
+
+    <record id="ksw_deduction_rule_loan_default_gm" model="ir.rule">
+        <field name="name">Deduction: default GM sees loans of employees with no department</field>
+        <field name="model_id" ref="model_ksw_deduction"/>
+        <field name="groups" eval="[(4, ref('group_loan_gm'))]"/>
+        <field name="domain_force">[
+            ('is_loan', '=', True),
+            ('employee_id.department_id', '=', False),
+            ('employee_id.company_id.x_default_gm_id.user_id', '=', user.id)]</field>
     </record>
 
     <!-- Deduction officers and all loan-workflow groups need to read the full
@@ -325,15 +431,23 @@
         <field name="domain_force">[('managed_by', '=', 'acc_data_entry')]</field>
     </record>
 
-    <!-- HR Approvers keep VISIBILITY of non-loan deductions (they still need
+    <!-- Loan approvers keep VISIBILITY of non-loan deductions (they still need
          the employee's full deduction picture when approving a loan) but may
          no longer touch them — read-only since August 2026. Odoo ORs rules per
-         user and per operation, so group_loan_hr reads is_loan=True OR
-         managed_by='acc_data_entry', and writes only is_loan=True. -->
+         user and per operation, so these groups read is_loan=True OR
+         managed_by='acc_data_entry', and write only is_loan=True.
+
+         group_loan_acc joined the rule in September 2026: the Accounting
+         Approver judges the employee's total exposure at their own step, and
+         the loan-approvers rule above scopes that group to is_loan=True, so
+         the non-loan half of that picture was invisible. Same read-only
+         terms as HR — the non-loan types belong to group_acc_data_entry.
+         (6, 0, [...]) rather than (4, ...) so removing a group from this
+         list actually removes it on upgrade — see Odoo 19 Pitfalls #3. -->
     <record id="ksw_deduction_rule_non_loan_readonly" model="ir.rule">
-        <field name="name">Deduction: HR approvers read non-loan deductions</field>
+        <field name="name">Deduction: loan approvers read non-loan deductions</field>
         <field name="model_id" ref="model_ksw_deduction"/>
-        <field name="groups" eval="[(4, ref('group_loan_hr'))]"/>
+        <field name="groups" eval="[(6, 0, [ref('group_loan_hr'), ref('group_loan_acc')])]"/>
         <field name="domain_force">[('managed_by', '=', 'acc_data_entry')]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="False"/>
@@ -341,6 +455,110 @@
         <field name="perm_unlink" eval="False"/>
     </record>
 
+    <!-- ================================================================ -->
+    <!-- Manager Assistant: prepare loans for a delegated manager's team   -->
+    <!-- ================================================================ -->
+    <!--
+        The assistant nominated on res.users.x_assistant_ids
+        (KSW_base_security) may raise and edit a loan request for the
+        direct subordinates of that manager, up until the manager
+        performs the DM approval. They never approve anything:
+        _compute_x_can_dm_approve does not consult this group, and this
+        group must never imply group_deduction_officer, which IS an
+        unconditional DM-approve override there.
+
+        Scope is LOANS ONLY, deliberately. Non-loan deductions belong to
+        the accounting data-entry team and go draft -> active with no DM
+        step at all, so delegating them would produce records the manager
+        could never approve. This mirrors exactly what the manager
+        themselves can raise today (see _check_acc_data_entry_ownership).
+
+        Read and prepare are split so the assistant can follow the loan
+        through the whole approval chain but only edit it while it is
+        still at the DM step. A loan's `state` stays 'draft' for the
+        entire DM -> HR -> Acc -> GM chain, so `approval_state` is what
+        actually gates the edit window.
+
+        No unlink on either rule: withdrawing a request is not delegated.
+    -->
+    <record id="ksw_deduction_rule_manager_assistant_read" model="ir.rule">
+        <field name="name">Deduction: manager assistant reads delegated teams' loans</field>
+        <field name="model_id" ref="model_ksw_deduction"/>
+        <field name="groups" eval="[(4, ref('KSW_base_security.group_manager_assistant'))]"/>
+        <field name="domain_force">[('is_loan', '=', True),
+            ('employee_id.parent_id.user_id', 'in', user._ksw_assisted_manager_ids())]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="ksw_deduction_rule_manager_assistant_prepare" model="ir.rule">
+        <field name="name">Deduction: manager assistant prepares loans before DM approval</field>
+        <field name="model_id" ref="model_ksw_deduction"/>
+        <field name="groups" eval="[(4, ref('KSW_base_security.group_manager_assistant'))]"/>
+        <field name="domain_force">[('is_loan', '=', True),
+            ('state', '=', 'draft'),
+            ('approval_state', 'in', [False, 'pending_dm']),
+            ('employee_id.parent_id.user_id', 'in', user._ksw_assisted_manager_ids())]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- The deduction form reads the full hr.employee record of its
+         employee; without this the assistant hits "Access Denied by record
+         rules ... on hr.employee" the moment the form opens. Scoped to the
+         delegated team, unlike the blanket officer rule above. -->
+    <record id="rule_hr_employee_manager_assistant_deduction" model="ir.rule">
+        <field name="name">Employee: manager assistant sees delegated teams' employees</field>
+        <field name="model_id" ref="hr.model_hr_employee"/>
+        <field name="groups" eval="[(4, ref('KSW_base_security.group_manager_assistant'))]"/>
+        <field name="domain_force">[('parent_id.user_id', 'in', user._ksw_assisted_manager_ids())]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- Salary revision requests paid in cash (KSW_payroll)           -->
+    <!-- ============================================================ -->
+    <!--
+        A revision difference paid in cash waits in `pending_disbursement`
+        for the same cashier who hands out loan cash. KSW_payroll owns the
+        model but cannot name this group (this module depends on it, not the
+        other way round), so its access is declared here. Scope: cash
+        requests from the disbursement step on. Read + write only; the
+        write() whitelist lets the cashier touch the payment reference and
+        nothing else, and the state moves only through
+        action_disbursement_confirm().
+    -->
+    <record id="ksw_revision_request_rule_disbursement" model="ir.rule">
+        <field name="name">Revision requests: loan disbursement officer (cash)</field>
+        <field name="model_id" ref="KSW_payroll.model_ksw_payslip_revision_request"/>
+        <field name="domain_force">[('payment_method', '=', 'cash'), ('state', 'in', ('pending_disbursement', 'paid'))]</field>
+        <field name="groups" eval="[(4, ref('group_loan_disbursement'))]"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="0"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+
+    <!-- A menu's effective groups= is the intersection with every
+         ancestor's (pitfall #41): the Payroll root and the Salary Revisions
+         section must both name the cashier or the entries below are
+         unreachable. <function> rather than a <menuitem> override, which
+         would reset parent_id/name unless repeated (pitfall #1). Link only,
+         so nothing KSW_payroll grants is taken away. -->
+    <function model="ir.ui.menu" name="write">
+        <value eval="[ref('om_hr_payroll.menu_hr_payroll_root'),
+                      ref('KSW_payroll.menu_ksw_revision_requests_root'),
+                      ref('KSW_payroll.menu_ksw_revision_requests_todo'),
+                      ref('KSW_payroll.menu_ksw_revision_requests_all')]"/>
+        <value eval="{'group_ids': [(4, ref('group_loan_disbursement'))]}"/>
+    </function>
 </odoo>
 
 

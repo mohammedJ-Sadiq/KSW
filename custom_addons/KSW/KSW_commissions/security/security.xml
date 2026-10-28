@@ -5,20 +5,30 @@
     <!-- Layer 1: Module Category                                      -->
     <!-- ============================================================ -->
     <!--
-        Mirrors the layout of KSW_annual_leave / KSW_deduction:
-        a single row in the User form ("KSW Commissions") with two
-        privilege dropdowns:
+        TWO questions on the user form, and no more (19.0.4.0.0):
 
-          • Commission Management — tiered (Self / Supervisor /
-            Officer) for sheet CRUD scope.
-          • Commission Approval   — the Accountant role that
-            unlocks the loans-locked field on confirmed sheets and
-            can finalise (state confirmed → done).
+          • Commission Role      — who this person is in the monthly pay
+            cycle: Supervisor, General Manager, Accountant, Administrator.
+          • Sales & Collection   — the separate monthly sales sheet, paid
+            outside the pay run, so it is a separate question.
 
-        A separate "Commission Configuration" privilege gates
-        master-data (categories + sites) so that Officers can
-        manage day-to-day sheets without being able to alter the
-        catalog.
+        It used to be NINE controls. Four of them gated nothing at all —
+        Entry: Overtime / Driver Commission / Location Allowance and the
+        "Self" tier were left behind when the fourteen old commission
+        models were replaced by the five ksw.pay.* ones, and had no ACL
+        row, no record rule, no view groups= and no Python check between
+        them. Two more asked about things that are not roles: "Officer"
+        was scope (sees every department) and "Configuration" was the
+        catalog — both are now simply what Administrator means.
+
+        THE ROLES ARE MUTUALLY EXCLUSIVE ON PURPOSE. Sharing one privilege
+        renders them as a single-select, which is what enforces the
+        separation of duties the chain exists for: the person who records
+        an entry cannot approve it, and the person who approves it cannot
+        export the money. Administrator is the one tier that implies the
+        other three — "the system administrator can do everything" — so
+        stacking is expressed by picking the top of the ladder, never by
+        ticking two boxes.
     -->
     <record id="module_category_ksw_commissions" model="ir.module.category">
         <field name="name">KSW Commissions</field>
@@ -29,132 +39,197 @@
     <!-- Layer 2: Privileges                                           -->
     <!-- ============================================================ -->
     <record id="privilege_commission_management" model="res.groups.privilege">
-        <field name="name">Commission Management</field>
+        <field name="name">Commission Role</field>
         <field name="sequence">10</field>
         <field name="category_id" ref="module_category_ksw_commissions"/>
+        <field name="description">Where this person sits in the monthly pay cycle. One role each: the supervisor records, the General Manager approves, the accountant pays.</field>
     </record>
 
-    <record id="privilege_commission_approval" model="res.groups.privilege">
-        <field name="name">Commission Approval</field>
+    <record id="privilege_sales_override" model="res.groups.privilege">
+        <field name="name">Sales &amp; Collection</field>
         <field name="sequence">20</field>
         <field name="category_id" ref="module_category_ksw_commissions"/>
-    </record>
-
-    <record id="privilege_commission_configuration" model="res.groups.privilege">
-        <field name="name">Commission Configuration</field>
-        <field name="sequence">30</field>
-        <field name="category_id" ref="module_category_ksw_commissions"/>
-    </record>
-
-    <!-- Sales Override — gates the per-line "Override Condition" button on
-         ksw.sales.commission.line so that a sales manager can grant the
-         commission to a salesperson who didn't meet the threshold (with
-         a captured reason and audit trail). -->
-    <record id="privilege_sales_override" model="res.groups.privilege">
-        <field name="name">Sales Override</field>
-        <field name="sequence">40</field>
-        <field name="category_id" ref="module_category_ksw_commissions"/>
+        <field name="description">The monthly sales and collection commission sheet. Paid separately, outside the commission pay run, so it is asked separately.</field>
     </record>
 
     <!-- ============================================================ -->
-    <!-- Layer 3: Groups — Commission Management (tiered)              -->
-    <!-- ============================================================ -->
-    <record id="group_commission_self" model="res.groups">
-        <field name="name">Self</field>
-        <field name="privilege_id" ref="privilege_commission_management"/>
-        <field name="comment">See own commission sheet only.</field>
-    </record>
-
-    <record id="group_commission_supervisor" model="res.groups">
-        <field name="name">Supervisor</field>
-        <field name="privilege_id" ref="privilege_commission_management"/>
-        <field name="implied_ids" eval="[(4, ref('group_commission_self'))]"/>
-        <field name="comment">Edit commission sheets for direct subordinates with x_is_attendance_sheet=True.</field>
-    </record>
-
-    <record id="group_commission_officer" model="res.groups">
-        <field name="name">Officer</field>
-        <field name="privilege_id" ref="privilege_commission_management"/>
-        <field name="implied_ids" eval="[(4, ref('group_commission_supervisor'))]"/>
-        <field name="comment">Edit any commission sheet company-wide and reset confirmed sheets back to draft.</field>
-    </record>
-
-    <!-- Baseline: every internal user is implicitly Self. -->
-    <function model="res.groups" name="write">
-        <value eval="[ref('base.group_user')]"/>
-        <value eval="{'implied_ids': [(4, ref('group_commission_self'))]}"/>
-    </function>
-
-    <!-- ============================================================ -->
-    <!-- Layer 3: Groups — Commission Approval                         -->
+    <!-- Layer 3: Commission Role — the four tiers                     -->
     <!-- ============================================================ -->
     <!--
-        The Accountant who finalises commission sheets. Confers:
-          • write access to ``x_loans_amount_locked`` while the sheet
-            is in 'confirmed' state,
-          • permission to call ``action_done``,
-          • implicitly the Officer-tier viewing scope so the
-            accountant can see every sheet pending finalisation.
+        The order below is the order they appear in the dropdown
+        (res.groups.sequence), not an inheritance chain: only
+        Administrator implies anything.
+
+        In particular General Manager does NOT imply Supervisor. He
+        approves a supervisor's work; handing him the supervisor's create
+        and write rights on the same entries would dissolve the very
+        review the submission step exists for. His reach comes from
+        hr.department.x_effective_gm_id through the department-scoped
+        rules further down — naming a group in a Python guard is worthless
+        if no ir.rule lets it see the records (CLAUDE.md gotcha #38).
+    -->
+    <record id="group_commission_supervisor" model="res.groups">
+        <field name="name">Supervisor</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_commission_management"/>
+        <field name="implied_ids" eval="[(6, 0, [ref('base.group_user')])]"/>
+        <field name="comment">Records the pay entries for the departments they manage (or assist the manager of) and hands the month over to the General Manager.</field>
+    </record>
+
+    <record id="group_commission_gm" model="res.groups">
+        <field name="name">General Manager</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="privilege_commission_management"/>
+        <field name="implied_ids" eval="[(6, 0, [ref('base.group_user')])]"/>
+        <field name="comment">Approves the monthly handover of the departments they are General Manager of, and may return one to the supervisor. Read-only on the entries themselves. Closing and reopening the month belong to the Administrator, since that affects every department.</field>
+    </record>
+
+    <!--
+        The one exception to "one role each": a supervisor who is ALSO the
+        General Manager of a department (Equipment Rental: Taha manages it
+        and is named its GM). The roles are a single-select, and every save
+        of the user's Access Rights tab rewrites group_ids with one group
+        per privilege, so holding Supervisor and General Manager side by side
+        never survived: one of the two was silently dropped, and his
+        department's handovers reached him with no button to approve them.
+        Sequence 25 puts it after General Manager, so the dropdown shows it
+        (it picks the last held group in sequence order).
+        res.users._ksw_commission_sync_gm_role() assigns it automatically.
+    -->
+    <record id="group_commission_supervisor_gm" model="res.groups">
+        <field name="name">Supervisor &amp; General Manager</field>
+        <field name="sequence">25</field>
+        <field name="privilege_id" ref="privilege_commission_management"/>
+        <field name="implied_ids" eval="[(6, 0, [
+            ref('group_commission_supervisor'),
+            ref('group_commission_gm'),
+        ])]"/>
+        <field name="comment">For a department manager who is also named its General Manager: records his department's entries and approves its handover himself.</field>
+    </record>
+
+    <!--
+        The Accountant no longer implies the Administrator tier. He used
+        to, purely to borrow its [(1,'=',1)] rules, which also handed him
+        the configuration catalog and the right to reopen an approved
+        month. He gets his own company-wide READ rules below instead —
+        the register is his to export, not to rewrite.
     -->
     <record id="group_commission_accountant" model="res.groups">
         <field name="name">Accountant</field>
-        <field name="privilege_id" ref="privilege_commission_approval"/>
-        <field name="implied_ids" eval="[(4, ref('group_commission_officer'))]"/>
-        <field name="comment">Adjust the locked loans amount on confirmed sheets and finalise (state done). Implicitly grants Officer scope so the accountant can see every confirmed sheet.</field>
+        <field name="sequence">30</field>
+        <field name="privilege_id" ref="privilege_commission_management"/>
+        <field name="implied_ids" eval="[(6, 0, [ref('base.group_user')])]"/>
+        <field name="comment">Once the General Manager has approved the month: exports the bank transfer file, corrects a loan offset on the register, and marks the month paid.</field>
+    </record>
+
+    <!--
+        Administrator = the old Officer tier (every department) MERGED with
+        the old Configuration tier (the pay component / rate tier / site /
+        salesperson catalog). Two dropdowns became one option.
+
+        IT DOES NOT IMPLY GENERAL MANAGER, however senior it sounds. GM is a
+        named per-department responsibility carried by
+        hr.department.x_effective_gm_id, not a capability tier, so implying
+        the group grants no scope at all — every GM rule keys on
+        `gm_id = user.id`. What it WOULD grant is the one thing the group
+        confers outside those rules: exemption from the period lock
+        (ksw_commission_lock.py), which exists solely because the GM is the
+        one who can reopen a month. Closing and reopening belong to
+        `res.company.x_default_gm_id` and have never been the Officer's
+        (tests/test_period_lock.py::test_10_only_the_gm_reopens), so handing
+        every Administrator the exemption would let him edit an approved
+        month he cannot reopen.
+
+        `(6, 0, [...])` rather than `(4, ...)`: an implication already
+        written to the database survives its removal from this file
+        (CLAUDE.md gotcha #3), so the list has to be set outright — this is
+        what drops the four dead Entry: implications the Officer tier used
+        to carry.
+    -->
+    <record id="group_commission_officer" model="res.groups">
+        <field name="name">Administrator</field>
+        <field name="sequence">40</field>
+        <field name="privilege_id" ref="privilege_commission_management"/>
+        <field name="implied_ids" eval="[(6, 0, [
+            ref('group_commission_supervisor'),
+            ref('group_commission_accountant'),
+        ])]"/>
+        <field name="comment">Every department, plus the configuration catalog: pay components, rate tiers, work sites and salesperson profiles. Not a General Manager — that is a responsibility named on the department itself.</field>
     </record>
 
     <!-- ============================================================ -->
-    <!-- Layer 3: Groups — Commission Configuration                    -->
+    <!-- Layer 3: Sales &amp; Collection — its own two tiers               -->
     <!-- ============================================================ -->
-    <record id="group_commission_admin" model="res.groups">
-        <field name="name">Admin</field>
-        <field name="privilege_id" ref="privilege_commission_configuration"/>
-        <field name="comment">Manage the commission/allowance category catalog and the site/trip-tier configuration. Independent of the Management/Approval scopes.</field>
-    </record>
+    <!--
+        A different sheet on a different payment path, so it is a second
+        question rather than an answer inside the first one: the accountant
+        who maintains it is usually also the Accountant of the pay run, and
+        under a single-select he could not be both.
 
-    <!-- ============================================================ -->
-    <!-- Layer 3: Groups — Sales Override                              -->
-    <!-- ============================================================ -->
-    <record id="group_sales_commission_manager" model="res.groups">
-        <field name="name">Sales Manager</field>
+        Manager implies Entry: the override is an extra right ON the sheet,
+        not an alternative to maintaining it.
+    -->
+    <record id="group_entry_sales" model="res.groups">
+        <field name="name">Entry</field>
+        <field name="sequence">10</field>
         <field name="privilege_id" ref="privilege_sales_override"/>
-        <field name="comment">Override the commission-rule condition on individual sales/collection commission lines (e.g. grant the commission to a salesperson who fell below the threshold).</field>
+        <field name="implied_ids" eval="[(6, 0, [ref('base.group_user')])]"/>
+        <field name="comment">Maintains the monthly sales/collection commission sheet.</field>
     </record>
 
-    <!-- ============================================================ -->
-    <!-- Record Rules — ksw.commission.sheet                            -->
-    <!-- ============================================================ -->
-    <record id="commission_sheet_rule_self" model="ir.rule">
-        <field name="name">KSW Commission Sheet: Self</field>
-        <field name="model_id" ref="model_ksw_commission_sheet"/>
-        <field name="groups" eval="[(4, ref('group_commission_self'))]"/>
-        <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
-        <field name="perm_read" eval="True"/>
-        <field name="perm_write" eval="False"/>
-        <field name="perm_create" eval="False"/>
-        <field name="perm_unlink" eval="False"/>
+    <record id="group_sales_commission_manager" model="res.groups">
+        <field name="name">Manager</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="privilege_sales_override"/>
+        <field name="implied_ids" eval="[(6, 0, [
+            ref('base.group_user'), ref('group_entry_sales')])]"/>
+        <field name="comment">Maintains the sheet and may override the commission-rule condition on an individual line, e.g. grant the commission to a salesperson who fell below the threshold.</field>
     </record>
 
-    <record id="commission_sheet_rule_supervisor" model="ir.rule">
-        <field name="name">KSW Commission Sheet: Supervisor (subordinates with attendance sheet)</field>
-        <field name="model_id" ref="model_ksw_commission_sheet"/>
+    <!--
+        Administrator implies the Sales &amp; Collection Entry tier too, but
+        it has to be added here rather than listed in the record above:
+        ref() resolves against ir.model.data as the file loads, so a
+        forward reference to a group defined further down fails outright.
+    -->
+    <function model="res.groups" name="write">
+        <value eval="[ref('group_commission_officer')]"/>
+        <value eval="{'implied_ids': [(4, ref('group_entry_sales'))]}"/>
+    </function>
+
+    <!-- ============================================================ -->
+    <!-- Record Rules — ksw.pay.batch / ksw.pay.entry                   -->
+    <!-- ============================================================ -->
+    <!--
+        A supervisor runs his own department and sees nobody else's entries.
+        Two ways in, matching ksw.pay.batch._allowed_departments():
+
+          • he is the department's manager (hr.department.manager_id);
+          • he assists that manager — the two-key delegation from
+            KSW_base_security, where x_assisted_manager_ids lists the managers
+            a user may prepare work for but never approve for;
+          • create_uid, so he can always see what he created — which is also
+            what makes a per-SITE batch like Driver Trips workable, since a
+            site has no department to match on.
+
+        NOTE FOR DEPLOYMENT: this depends on hr.department.manager_id being
+        set. Only 2 of 26 departments have one today, so the managers must be
+        filled in or supervisors will correctly see nothing.
+    -->
+    <record id="pay_batch_rule_supervisor" model="ir.rule">
+        <field name="name">KSW Pay Batch: departments I manage or assist, or created by me</field>
+        <field name="model_id" ref="model_ksw_pay_batch"/>
         <field name="groups" eval="[(4, ref('group_commission_supervisor'))]"/>
-        <field name="domain_force">[
-            '&amp;',
-            ('employee_id.x_is_attendance_sheet', '=', True),
-            '|',
-                ('employee_id.user_id', '=', user.id),
-                ('employee_id', 'child_of', user.employee_ids.ids),
-        ]</field>
+        <field name="domain_force">['|', '|', ('create_uid', '=', user.id), ('department_id.manager_id.user_id', '=', user.id), ('department_id.manager_id.user_id', 'in', user.x_assisted_manager_ids.ids)]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="True"/>
         <field name="perm_create" eval="True"/>
-        <field name="perm_unlink" eval="False"/>
+        <field name="perm_unlink" eval="True"/>
     </record>
 
-    <record id="commission_sheet_rule_officer" model="ir.rule">
-        <field name="name">KSW Commission Sheet: Officer (all)</field>
-        <field name="model_id" ref="model_ksw_commission_sheet"/>
+    <record id="pay_batch_rule_officer" model="ir.rule">
+        <field name="name">KSW Pay Batch: Officer (all)</field>
+        <field name="model_id" ref="model_ksw_pay_batch"/>
         <field name="groups" eval="[(4, ref('group_commission_officer'))]"/>
         <field name="domain_force">[(1, '=', 1)]</field>
         <field name="perm_read" eval="True"/>
@@ -163,27 +238,622 @@
         <field name="perm_unlink" eval="True"/>
     </record>
 
+    <record id="pay_entry_rule_supervisor" model="ir.rule">
+        <field name="name">KSW Pay Entry: departments I manage or assist, or created by me</field>
+        <field name="model_id" ref="model_ksw_pay_entry"/>
+        <field name="groups" eval="[(4, ref('group_commission_supervisor'))]"/>
+        <field name="domain_force">['|', '|', ('batch_id.create_uid', '=', user.id), ('batch_id.department_id.manager_id.user_id', '=', user.id), ('batch_id.department_id.manager_id.user_id', 'in', user.x_assisted_manager_ids.ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="pay_entry_rule_officer" model="ir.rule">
+        <field name="name">KSW Pay Entry: Officer (all)</field>
+        <field name="model_id" ref="model_ksw_pay_entry"/>
+        <field name="groups" eval="[(4, ref('group_commission_officer'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- Record Rules — ksw.pay.recurring                               -->
+    <!-- ============================================================ -->
     <!--
-        Admin/root assignment: keep these users in every top tier
-        across the four privileges so module installation / -u runs
-        don't lock out the bootstrap admin.
+        A supervisor maintains his own team's standing instructions
+        (19.0.3.5.0). Before that he had read on the model and no rule at
+        all, which was harmless only because he could not write; granting
+        create/write without scoping would have let any supervisor edit
+        every employee's recurring pay company-wide.
+
+        The branches mirror ksw.pay.batch's, one level down — the employee's
+        department rather than the batch's — plus the direct reporting line,
+        for the supervisors whose people sit in another department, and
+        create_uid so you can always see what you created.
+
+        The Officer rule is not optional: Officer implies Supervisor, so
+        without a rule of its own the narrow one above would be the only one
+        that applies to him.
+    -->
+    <record id="pay_recurring_rule_supervisor" model="ir.rule">
+        <field name="name">KSW Recurring Pay: my team</field>
+        <field name="model_id" ref="model_ksw_pay_recurring"/>
+        <field name="groups" eval="[(4, ref('group_commission_supervisor'))]"/>
+        <field name="domain_force">['|', '|', '|',
+            ('create_uid', '=', user.id),
+            ('employee_id.parent_id.user_id', '=', user.id),
+            ('employee_id.department_id.manager_id.user_id', '=', user.id),
+            ('employee_id.department_id.manager_id.user_id', 'in', user.x_assisted_manager_ids.ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="pay_recurring_rule_officer" model="ir.rule">
+        <field name="name">KSW Recurring Pay: Officer (all)</field>
+        <field name="model_id" ref="model_ksw_pay_recurring"/>
+        <field name="groups" eval="[(4, ref('group_commission_officer'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- Record Rules — ksw.pay.submission                              -->
+    <!-- ============================================================ -->
+    <!--
+        A supervisor sees the handover for the departments he runs, plus any
+        scope he has actually recorded a batch in — which is what makes a
+        per-SITE submission (driver trips) reachable, since a site has no
+        manager to match on.
+    -->
+    <record id="pay_submission_rule_supervisor" model="ir.rule">
+        <field name="name">KSW Pay Submission: my departments</field>
+        <field name="model_id" ref="model_ksw_pay_submission"/>
+        <field name="groups" eval="[(4, ref('group_commission_supervisor'))]"/>
+        <field name="domain_force">['|', '|', ('department_id.manager_id.user_id', '=', user.id), ('department_id.manager_id.user_id', 'in', user.x_assisted_manager_ids.ids), ('batch_ids.create_uid', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="pay_submission_rule_officer" model="ir.rule">
+        <field name="name">KSW Pay Submission: Officer (all)</field>
+        <field name="model_id" ref="model_ksw_pay_submission"/>
+        <field name="groups" eval="[(4, ref('group_commission_officer'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- Record Rules — ksw.pay.run.line (the payment register)         -->
+    <!-- ============================================================ -->
+    <!--
+        The register is now visible before approval, so it has to be scoped:
+        a supervisor checks who in HIS department is about to be paid, and
+        the GM sees everyone. Read-only for the supervisor — the figures are
+        derived from entries he already owns.
+    -->
+    <record id="pay_run_line_rule_supervisor" model="ir.rule">
+        <field name="name">KSW Payment Register: my people</field>
+        <field name="model_id" ref="model_ksw_pay_run_line"/>
+        <field name="groups" eval="[(4, ref('group_commission_supervisor'))]"/>
+        <field name="domain_force">['|', '|', '|', ('employee_id.user_id', '=', user.id), ('employee_id.parent_id.user_id', '=', user.id), ('department_id.manager_id.user_id', '=', user.id), ('department_id.manager_id.user_id', 'in', user.x_assisted_manager_ids.ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="pay_run_line_rule_officer" model="ir.rule">
+        <field name="name">KSW Payment Register: Officer (all)</field>
+        <field name="model_id" ref="model_ksw_pay_run_line"/>
+        <field name="groups" eval="[(4, ref('group_commission_officer'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- Record Rules — Department GM                                  -->
+    <!-- ============================================================ -->
+    <!--
+        The GM sees the departments he is General Manager of, and nothing
+        else. `x_effective_gm_id` is a stored compute on hr.department that
+        already folds in the parent-department climb and the company
+        default, so each of these is one join with no OR branch for the
+        fallback.
+
+        The submission rule reads its stored `gm_id` rather than joining the
+        department: that field has already resolved the site-scoped case
+        (driver trips have no department at all, exactly as for the
+        supervisor rules above) down to the company's default GM.
+
+        Write but not create/unlink on the submission and its batches: a GM
+        approves and returns a handover, and may correct a batch on the way
+        (matching the batch ACL row, which is 1,1,1,0), but he never raises
+        or destroys one. Entries stay read-only to him, as their ACL row
+        already says — he is reviewing a supervisor's work, not retyping it.
+    -->
+    <record id="pay_submission_rule_department_gm" model="ir.rule">
+        <field name="name">KSW Pay Submission: department GM</field>
+        <field name="model_id" ref="model_ksw_pay_submission"/>
+        <field name="groups" eval="[(4, ref('group_commission_gm'))]"/>
+        <field name="domain_force">[('gm_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!--
+        The monthly run itself (Oct 2026). Each General Manager has his own
+        run per month, and no GM opens another's: the run carries company
+        level figures (totals, employee count, chatter, the list of
+        departments) that the per-department rules above never covered,
+        because there were no rules on ksw.pay.run at all.
+
+        One rule per role, not a GM rule alone: once any of a user's groups
+        has a rule on a model, only his groups' rules apply, so a GM-only
+        rule would narrow a "Supervisor & General Manager" to his GM runs
+        and lose him the runs his own departments hand over on.
+    -->
+    <record id="pay_run_rule_supervisor" model="ir.rule">
+        <field name="name">KSW Pay Run: months my departments are on</field>
+        <field name="model_id" ref="model_ksw_pay_run"/>
+        <field name="groups" eval="[(4, ref('group_commission_supervisor'))]"/>
+        <field name="domain_force">['|', '|', ('submission_ids.department_id.manager_id.user_id', '=', user.id), ('submission_ids.department_id.manager_id.user_id', 'in', user.x_assisted_manager_ids.ids), ('submission_ids.batch_ids.create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="pay_run_rule_department_gm" model="ir.rule">
+        <field name="name">KSW Pay Run: my own runs (GM)</field>
+        <field name="model_id" ref="model_ksw_pay_run"/>
+        <field name="groups" eval="[(4, ref('group_commission_gm'))]"/>
+        <field name="domain_force">[('gm_id', '=', user.id)]</field>
+    </record>
+
+    <record id="pay_run_rule_officer" model="ir.rule">
+        <field name="name">KSW Pay Run: Administrator (all)</field>
+        <field name="model_id" ref="model_ksw_pay_run"/>
+        <field name="groups" eval="[(4, ref('group_commission_officer'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <!--
+        The Settings administrator is the way out when a run's GM is absent
+        (ksw.pay.run._is_month_closer), so he must reach every run. Grants
+        nothing on its own: base.group_system has no ACL on ksw.pay.run, so
+        this only widens a Settings admin who also holds a commission role.
+        Never give a department GM base.group_system, or he sees every run.
+    -->
+    <record id="pay_run_rule_system" model="ir.rule">
+        <field name="name">KSW Pay Run: Settings administrator (all)</field>
+        <field name="model_id" ref="model_ksw_pay_run"/>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <record id="pay_run_rule_accountant" model="ir.rule">
+        <field name="name">KSW Pay Run: accountant (all)</field>
+        <field name="model_id" ref="model_ksw_pay_run"/>
+        <field name="groups" eval="[(4, ref('group_commission_accountant'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <!--
+        Sub-batches follow their department month exactly: the supervisor
+        who runs (or assists on) the department, whoever created one, the
+        department's own GM (read and write, never create or delete), the
+        Administrator for all, the accountant to read.
+    -->
+    <record id="pay_sub_batch_rule_supervisor" model="ir.rule">
+        <field name="name">KSW Pay Sub-Batch: departments I manage or assist, or created by me</field>
+        <field name="model_id" ref="model_ksw_pay_sub_batch"/>
+        <field name="groups" eval="[(4, ref('group_commission_supervisor'))]"/>
+        <field name="domain_force">['|', '|', ('department_id.manager_id.user_id', '=', user.id), ('department_id.manager_id.user_id', 'in', user.x_assisted_manager_ids.ids), ('create_uid', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="pay_sub_batch_rule_officer" model="ir.rule">
+        <field name="name">KSW Pay Sub-Batch: Administrator (all)</field>
+        <field name="model_id" ref="model_ksw_pay_sub_batch"/>
+        <field name="groups" eval="[(4, ref('group_commission_officer'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="pay_sub_batch_rule_department_gm" model="ir.rule">
+        <field name="name">KSW Pay Sub-Batch: department GM</field>
+        <field name="model_id" ref="model_ksw_pay_sub_batch"/>
+        <field name="groups" eval="[(4, ref('group_commission_gm'))]"/>
+        <field name="domain_force">[('gm_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="pay_sub_batch_rule_accountant" model="ir.rule">
+        <field name="name">KSW Pay Sub-Batch: Accountant (read-only, all)</field>
+        <field name="model_id" ref="model_ksw_pay_sub_batch"/>
+        <field name="groups" eval="[(4, ref('group_commission_accountant'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="pay_batch_rule_department_gm" model="ir.rule">
+        <field name="name">KSW Pay Batch: department GM</field>
+        <field name="model_id" ref="model_ksw_pay_batch"/>
+        <field name="groups" eval="[(4, ref('group_commission_gm'))]"/>
+        <field name="domain_force">['|',
+            ('department_id.x_effective_gm_id.user_id', '=', user.id),
+            ('submission_id.gm_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="pay_entry_rule_department_gm" model="ir.rule">
+        <field name="name">KSW Pay Entry: department GM (read-only)</field>
+        <field name="model_id" ref="model_ksw_pay_entry"/>
+        <field name="groups" eval="[(4, ref('group_commission_gm'))]"/>
+        <field name="domain_force">['|',
+            ('batch_id.department_id.x_effective_gm_id.user_id', '=', user.id),
+            ('batch_id.submission_id.gm_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="pay_run_line_rule_department_gm" model="ir.rule">
+        <field name="name">KSW Payment Register: department GM</field>
+        <field name="model_id" ref="model_ksw_pay_run_line"/>
+        <field name="groups" eval="[(4, ref('group_commission_gm'))]"/>
+        <field name="domain_force">[('department_id.x_effective_gm_id.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+
+    <!--
+        The General Manager releases a vacation-held month for his own
+        departments' people, so he has to be able to READ them: a group in
+        a Python guard is worthless if no ir.rule lets it see the records
+        (gotcha #38). Without this the release form's employee picker is
+        wider than his read scope and the form dies on the first render.
+        Read only, and narrowed to his departments — the Administrator's
+        rule above already covers the company-wide case.
+    -->
+    <record id="rule_hr_employee_pay_gm" model="ir.rule">
+        <field name="name">Employee: whoever a GM may release a month for</field>
+        <field name="model_id" ref="hr.model_hr_employee"/>
+        <field name="groups" eval="[(4, ref('group_commission_gm'))]"/>
+        <field name="domain_force">[('department_id.x_effective_gm_id.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- Record Rules — ksw.pay.batch.skip.line                        -->
+    <!-- ============================================================ -->
+    <!--
+        The import log is part of the batch, so it is visible exactly where
+        the batch is: same domains as ksw.pay.entry one section up. Written
+        only by the import itself, but the supervisor may clear it, so he
+        keeps unlink.
+    -->
+    <record id="pay_batch_skip_line_rule_supervisor" model="ir.rule">
+        <field name="name">KSW Import Log: departments I manage or assist, or created by me</field>
+        <field name="model_id" ref="model_ksw_pay_batch_skip_line"/>
+        <field name="groups" eval="[(4, ref('group_commission_supervisor'))]"/>
+        <field name="domain_force">['|', '|', ('batch_id.create_uid', '=', user.id), ('batch_id.department_id.manager_id.user_id', '=', user.id), ('batch_id.department_id.manager_id.user_id', 'in', user.x_assisted_manager_ids.ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="pay_batch_skip_line_rule_officer" model="ir.rule">
+        <field name="name">KSW Import Log: Officer (all)</field>
+        <field name="model_id" ref="model_ksw_pay_batch_skip_line"/>
+        <field name="groups" eval="[(4, ref('group_commission_officer'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="pay_batch_skip_line_rule_department_gm" model="ir.rule">
+        <field name="name">KSW Import Log: department GM (read-only)</field>
+        <field name="model_id" ref="model_ksw_pay_batch_skip_line"/>
+        <field name="groups" eval="[(4, ref('group_commission_gm'))]"/>
+        <field name="domain_force">['|',
+            ('batch_id.department_id.x_effective_gm_id.user_id', '=', user.id),
+            ('batch_id.submission_id.gm_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="pay_batch_skip_line_rule_accountant" model="ir.rule">
+        <field name="name">KSW Import Log: Accountant (read-only, all)</field>
+        <field name="model_id" ref="model_ksw_pay_batch_skip_line"/>
+        <field name="groups" eval="[(4, ref('group_commission_accountant'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- Record Rules — Vacation Hold Releases                         -->
+    <!-- ============================================================ -->
+    <!--
+        Everyone who works the month may SEE why an employee was released
+        (the figure it changes is on their screen); only his own General
+        Manager, or the Administrator, may record one. The Python guard
+        `_check_may_release` says the same thing a second time, because a
+        record rule cannot produce a message that explains itself.
+    -->
+    <record id="pay_vacation_release_rule_gm" model="ir.rule">
+        <field name="name">Vacation Release: my departments</field>
+        <field name="model_id" ref="model_ksw_pay_vacation_release"/>
+        <field name="groups" eval="[(4, ref('group_commission_gm'))]"/>
+        <field name="domain_force">[('employee_id.department_id.x_effective_gm_id.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!--
+        Read only, and the three write perms explicitly False: an ir.rule's
+        unused perms go live the moment its ACL widens, so a rule that says
+        1,1,1,1 "because the ACL blocks it anyway" is a trap left for the
+        next person. The Administrator gets his own row below.
+    -->
+    <record id="pay_vacation_release_rule_readonly" model="ir.rule">
+        <field name="name">Vacation Release: visible to whoever works the month</field>
+        <field name="model_id" ref="model_ksw_pay_vacation_release"/>
+        <field name="groups" eval="[(4, ref('group_commission_supervisor')),
+                                    (4, ref('group_commission_accountant'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="pay_vacation_release_rule_officer" model="ir.rule">
+        <field name="name">Vacation Release: Administrator (all)</field>
+        <field name="model_id" ref="model_ksw_pay_vacation_release"/>
+        <field name="groups" eval="[(4, ref('group_commission_officer'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+
+    <!-- ============================================================ -->
+    <!-- Record Rules — Accountant                                     -->
+    <!-- ============================================================ -->
+    <!--
+        These replace the Administrator implication the Accountant used to
+        carry. He needs the whole company in view — the bank file is one
+        file for every department — but only the register is his to touch:
+        a loan offset he has to correct against what the bank actually
+        collected. Everything upstream of the approval is read-only, which
+        is the half the borrowed [(1,'=',1)] Administrator rules got wrong.
+
+        ksw.pay.run itself has no rule on any group, so the ACL row is the
+        only gate there and no rule is needed for it here.
+    -->
+    <record id="pay_batch_rule_accountant" model="ir.rule">
+        <field name="name">KSW Pay Batch: Accountant (read-only, all)</field>
+        <field name="model_id" ref="model_ksw_pay_batch"/>
+        <field name="groups" eval="[(4, ref('group_commission_accountant'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="pay_entry_rule_accountant" model="ir.rule">
+        <field name="name">KSW Pay Entry: Accountant (read-only, all)</field>
+        <field name="model_id" ref="model_ksw_pay_entry"/>
+        <field name="groups" eval="[(4, ref('group_commission_accountant'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="pay_submission_rule_accountant" model="ir.rule">
+        <field name="name">KSW Pay Submission: Accountant (read-only, all)</field>
+        <field name="model_id" ref="model_ksw_pay_submission"/>
+        <field name="groups" eval="[(4, ref('group_commission_accountant'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="pay_run_line_rule_accountant" model="ir.rule">
+        <field name="name">KSW Payment Register: Accountant (all)</field>
+        <field name="model_id" ref="model_ksw_pay_run_line"/>
+        <field name="groups" eval="[(4, ref('group_commission_accountant'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- Record Rules - hr.employee                                     -->
+    <!-- ============================================================ -->
+    <!--
+        A supervisor has to be able to READ whoever he may pay.
+
+        The picker (ksw.pay.batch.allowed_employee_ids) is computed sudo, so
+        it names the employees his *pay* authority covers: the departments he
+        manages or assists, his reporting chain, and the workers of a site a
+        site-scoped batch covers. His hr.employee scope from
+        KSW_base_security is a different question entirely and answers only
+        "the people whose parent_id is me" - so the two disagreed, and the
+        disagreement was not survivable: reading an x2many filters it on
+        `active` in the reader's own environment
+        (odoo/orm/fields_relational.py, Many2many.convert_to_record), so one
+        employee outside his HR scope raised AccessError for the whole batch
+        form, and the employee dropdown, whose name search also runs as the
+        user, would have come up empty anyway (KSWCO, Sep 2026).
+
+        So the read scope mirrors the pay scope branch for branch - naming a
+        group in a Python guard is worthless if no ir.rule lets it see the
+        records (CLAUDE.md gotcha #38). READ ONLY: everything else about an
+        employee record stays HR's.
+
+        A rule, and deliberately NOT an ir.model.access row. Model-level read
+        on hr.employee is what decides whether a user is answered by
+        hr.employee or by hr.employee.public (CLAUDE.md gotcha #34): granting
+        it would move a supervisor who holds no HR group off the public
+        model, where he reads names company-wide today, and onto these rules
+        - taking away more than it gives. The rule only widens the scope of
+        those already on the hr.employee path, which in KSWCO is everyone
+        carrying the HR "Employee" group.
+    -->
+    <record id="rule_hr_employee_pay_supervisor" model="ir.rule">
+        <field name="name">Employee: whoever a pay supervisor may record for</field>
+        <field name="model_id" ref="hr.model_hr_employee"/>
+        <field name="groups" eval="[(4, ref('group_commission_supervisor'))]"/>
+        <!--
+            The fourth clause used to be ('x_site_id', '!=', False): a
+            supervisor could read any employee assigned to a work site,
+            because a site-scoped Driver Trips batch drew its drivers from
+            that field regardless of department. Driver Trips is recorded
+            per department since 19.0.4.3.0 and nothing reads x_site_id, so
+            the clause granted company-wide read on whoever happened to
+            carry a site and justified nothing. Removed with the scope.
+        -->
+        <field name="domain_force">['|', '|',
+            ('department_id.manager_id.user_id', '=', user.id),
+            ('department_id.manager_id.user_id', 'in', user.x_assisted_manager_ids.ids),
+            ('id', 'child_of', user.employee_ids.ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!--
+        The Administrator's picker is every employee (_allowed_employees
+        returns the lot for him), so his read scope has to be too, or the
+        same AccessError comes back on the first batch he opens. Still read
+        only - this grants the names behind the figures he already sees, not
+        the right to touch an employee record.
+    -->
+    <record id="rule_hr_employee_pay_officer" model="ir.rule">
+        <field name="name">Employee: Commissions Administrator (read, all)</field>
+        <field name="model_id" ref="hr.model_hr_employee"/>
+        <field name="groups" eval="[(4, ref('group_commission_officer'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!--
+        Admin/root: one group each now. Administrator implies Supervisor,
+        Accountant and Sales Entry, so the bootstrap admin keeps what he had
+        from ONE answer per question instead of nine. Sales Manager is the
+        second answer: the override right is a tier of its own privilege.
+        His General Manager row is left alone — Administrator does not imply
+        it, and `env.su` exempts him from every guard that names it anyway.
+
+        `(3, ...)` on the tiers he used to hold directly: those memberships
+        are in the database from earlier installs and would otherwise sit
+        there forever (CLAUDE.md gotcha #3), leaving the Commission Role
+        dropdown resolving off a direct row rather than the implication.
     -->
     <function model="res.groups" name="write">
         <value eval="[ref('group_commission_officer')]"/>
         <value eval="{'user_ids': [(4, ref('base.user_root')), (4, ref('base.user_admin'))]}"/>
     </function>
     <function model="res.groups" name="write">
-        <value eval="[ref('group_commission_accountant')]"/>
-        <value eval="{'user_ids': [(4, ref('base.user_root')), (4, ref('base.user_admin'))]}"/>
-    </function>
-    <function model="res.groups" name="write">
-        <value eval="[ref('group_commission_admin')]"/>
-        <value eval="{'user_ids': [(4, ref('base.user_root')), (4, ref('base.user_admin'))]}"/>
-    </function>
-    <function model="res.groups" name="write">
         <value eval="[ref('group_sales_commission_manager')]"/>
         <value eval="{'user_ids': [(4, ref('base.user_root')), (4, ref('base.user_admin'))]}"/>
     </function>
+    <function model="res.groups" name="write">
+        <value eval="[ref('group_commission_accountant'), ref('group_commission_supervisor'), ref('group_entry_sales')]"/>
+        <value eval="{'user_ids': [(3, ref('base.user_root')), (3, ref('base.user_admin'))]}"/>
+    </function>
+
+    <!-- ============================================================ -->
+    <!-- Record Rules: ksw.pay.employee.review                          -->
+    <!-- ============================================================ -->
+    <!--
+        A row per employee per department handover. Its figures are read
+        from ksw.pay.entry as the viewing user, so the entry rules already
+        decide what is shown; these rules decide which rows exist for him,
+        and are the submission rules above one level down. Read-only: the
+        ACL grants nothing else.
+    -->
+    <record id="pay_employee_review_rule_supervisor" model="ir.rule">
+        <field name="name">KSW Employee Review: my departments</field>
+        <field name="model_id" ref="model_ksw_pay_employee_review"/>
+        <field name="groups" eval="[(4, ref('group_commission_supervisor'))]"/>
+        <field name="domain_force">['|', '|', ('submission_id.department_id.manager_id.user_id', '=', user.id), ('submission_id.department_id.manager_id.user_id', 'in', user.x_assisted_manager_ids.ids), ('submission_id.batch_ids.create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="pay_employee_review_rule_department_gm" model="ir.rule">
+        <field name="name">KSW Employee Review: department GM</field>
+        <field name="model_id" ref="model_ksw_pay_employee_review"/>
+        <field name="groups" eval="[(4, ref('group_commission_gm'))]"/>
+        <field name="domain_force">[('submission_id.gm_id', '=', user.id)]</field>
+    </record>
+
+    <record id="pay_employee_review_rule_all" model="ir.rule">
+        <field name="name">KSW Employee Review: Officer and Accountant (all)</field>
+        <field name="model_id" ref="model_ksw_pay_employee_review"/>
+        <field name="groups" eval="[(4, ref('group_commission_officer')), (4, ref('group_commission_accountant'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
 
 </odoo>
-
