@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_purchaseorder_document_ksw"
+              inherit_id="purchase.report_purchaseorder_document">
+
+        <!-- Bilingual (English / Arabic) document title -->
+        <xpath expr="//t[@t-set='layout_document_title']" position="replace">
+            <t t-set="layout_document_title">
+                <t t-if="o.state in ['draft', 'sent', 'to approve']">
+                    Request for Quotation #<span t-field="o.name"/>
+                    <span class="fs-6" dir="rtl"> / طلب عرض سعر</span>
+                </t>
+                <t t-if="o.state == 'purchase'">
+                    Purchase Order #<span t-field="o.name"/>
+                    <span class="fs-6" dir="rtl"> / أمر شراء</span>
+                </t>
+                <t t-if="o.state == 'cancel'">
+                    Cancelled Purchase Order #<span t-field="o.name"/>
+                    <span class="fs-6" dir="rtl"> / أمر شراء ملغى</span>
+                </t>
+            </t>
+        </xpath>
+
+        <!-- Manager approval signature block -->
+        <xpath expr="//span[@t-field='o.payment_term_id']" position="after">
+            <div class="row mt-5" style="page-break-inside: avoid;">
+                <div class="col-4 offset-4 text-center">
+                    <p style="border-top: 1px solid #000; padding-top: 4px; min-height: 40px;">
+                        <strong>Approved by (Manager)</strong>
+                    </p>
+                </div>
+            </div>
+        </xpath>
+
+    </template>
+
+</odoo>
