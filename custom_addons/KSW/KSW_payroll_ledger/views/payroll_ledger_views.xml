@@ -51,7 +51,9 @@
         <field name="inherit_id" ref="KSW_payroll.view_hr_salary_rule_form_bas"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='x_bas_posting']" position="after">
+                <field name="x_posting_category_id" options="{'no_create': True}"/>
                 <field name="x_ledger_account_id" options="{'no_create': True}"/>
+                <field name="x_ledger_deduction" invisible="x_bas_posting != 'liability'"/>
             </xpath>
         </field>
     </record>
@@ -62,9 +64,9 @@
         <field name="inherit_id" ref="hr.view_department_form"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='parent_id']" position="after">
-                <field name="x_wage_account_id" options="{'no_create': True}"
+                <field name="x_posting_group_id" options="{'no_create': True}"
                        groups="om_hr_payroll.group_hr_payroll_user,account.group_account_manager"/>
-                <field name="x_ledger_entity"
+                <field name="x_ledger_entity_id" options="{'no_create': True}"
                        groups="om_hr_payroll.group_hr_payroll_user,account.group_account_manager"/>
             </xpath>
         </field>
@@ -75,15 +77,22 @@
         <field name="model">hr.employee</field>
         <field name="inherit_id" ref="hr.view_employee_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='department_id']" position="after">
-                <field name="x_wage_account_id" options="{'no_create': True}"
-                       groups="om_hr_payroll.group_hr_payroll_manager"/>
-            </xpath>
             <xpath expr="//page[@name='hr_settings']" position="inside">
                 <separator string="Ledger" groups="om_hr_payroll.group_hr_payroll_user"/>
                 <group groups="om_hr_payroll.group_hr_payroll_user">
-                    <field name="x_separate_salary_account"/>
+                    <field name="x_posting_group_id" options="{'no_create': True}"
+                           placeholder="His department's"/>
                 </group>
+                <field name="x_posting_preview" nolabel="1" readonly="1" colspan="2"
+                       groups="om_hr_payroll.group_hr_payroll_user"/>
+                <field name="x_posting_exception_ids" groups="om_hr_payroll.group_hr_payroll_user">
+                    <list editable="bottom">
+                        <field name="category_id" options="{'no_create': True}" placeholder="Whole salary"/>
+                        <field name="default_account_id" readonly="1"/>
+                        <field name="account_id" string="Goes to" options="{'no_create': True}"/>
+                        <field name="note"/>
+                    </list>
+                </field>
             </xpath>
         </field>
     </record>
@@ -94,7 +103,7 @@
         <field name="inherit_id" ref="base.view_partner_bank_form"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='acc_number']" position="after">
-                <field name="x_ledger_entity"
+                <field name="x_ledger_entity_id" options="{'no_create': True}"
                        groups="om_hr_payroll.group_hr_payroll_manager,account.group_account_manager"/>
             </xpath>
         </field>
@@ -120,7 +129,64 @@
                             </div>
                         </div>
                     </div>
+                    <div class="col-lg-6 col-12 o_setting_box">
+                        <div class="o_setting_right_pane">
+                            <label for="ksw_ledger_suspense_account_id"/>
+                            <div class="text-muted">
+                                A salary figure no posting map row answers goes here and is
+                                named on the batch. Empty: that employee is held out.
+                            </div>
+                            <div class="content-group mt16">
+                                <field name="ksw_ledger_suspense_account_id" options="{'no_create': True}"/>
+                            </div>
+                        </div>
+                    </div>
                 </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Payroll and commission lines: whose they are, to filter and group by. -->
+    <record id="view_move_line_tree_ksw_employee" model="ir.ui.view">
+        <field name="name">account.move.line.list.ksw.employee</field>
+        <field name="model">account.move.line</field>
+        <field name="inherit_id" ref="account.view_move_line_tree"/>
+        <field name="arch" type="xml">
+            <field name="account_id" position="after">
+                <field name="x_employee_id" optional="show" options="{'no_open': True}"/>
+                <field name="x_department_id" optional="show" options="{'no_open': True}"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_move_form_ksw_employee" model="ir.ui.view">
+        <field name="name">account.move.form.ksw.employee</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='line_ids']/list/field[@name='account_id']" position="after">
+                <field name="x_employee_id" optional="hide" options="{'no_open': True}"/>
+                <field name="x_department_id" optional="hide" options="{'no_open': True}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_move_line_filter_ksw_employee" model="ir.ui.view">
+        <field name="name">account.move.line.search.ksw.employee</field>
+        <field name="model">account.move.line</field>
+        <field name="inherit_id" ref="account.view_account_move_line_filter"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="x_employee_id"/>
+                <field name="x_department_id" operator="child_of"/>
+            </field>
+            <xpath expr="//search" position="inside">
+                <group>
+                    <filter name="g_ksw_employee" string="Employee"
+                            context="{'group_by': 'x_employee_id'}"/>
+                    <filter name="g_ksw_department" string="Department"
+                            context="{'group_by': 'x_department_id'}"/>
+                </group>
             </xpath>
         </field>
     </record>
