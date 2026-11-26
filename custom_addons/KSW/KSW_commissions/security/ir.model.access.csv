@@ -75,6 +75,9 @@ access_ksw_pay_submit_wizard_supervisor,ksw.pay.submit.wizard supervisor,model_k
 access_ksw_pay_gm_review_wizard_gm,ksw.pay.gm.review.wizard gm,model_ksw_pay_gm_review_wizard,group_commission_gm,1,1,1,1
 access_ksw_pay_gm_review_line_gm,ksw.pay.gm.review.line gm,model_ksw_pay_gm_review_line,group_commission_gm,1,1,1,1
 access_ksw_pay_gm_review_reason_gm,ksw.pay.gm.review.reason gm,model_ksw_pay_gm_review_reason,group_commission_gm,1,1,1,1
+access_ksw_pay_gm_review_wizard_accountant,ksw.pay.gm.review.wizard accountant,model_ksw_pay_gm_review_wizard,group_commission_accountant,1,1,1,1
+access_ksw_pay_gm_review_line_accountant,ksw.pay.gm.review.line accountant,model_ksw_pay_gm_review_line,group_commission_accountant,1,1,1,1
+access_ksw_pay_gm_review_reason_accountant,ksw.pay.gm.review.reason accountant,model_ksw_pay_gm_review_reason,group_commission_accountant,1,1,1,1
 access_ksw_pay_employee_review_supervisor,ksw.pay.employee.review supervisor,model_ksw_pay_employee_review,group_commission_supervisor,1,0,0,0
 access_ksw_pay_employee_review_gm,ksw.pay.employee.review gm,model_ksw_pay_employee_review,group_commission_gm,1,0,0,0
 access_ksw_pay_employee_review_accountant,ksw.pay.employee.review accountant,model_ksw_pay_employee_review,group_commission_accountant,1,0,0,0
@@ -100,3 +103,7 @@ access_ksw_sp_type_rule_officer,ksw.salesperson.profile.type.rule officer,model_
 access_ksw_pay_run_bas_compare_account_accountant,ksw.pay.run.bas.compare.account accountant,model_ksw_pay_run_bas_compare_account,group_commission_accountant,1,0,0,0
 access_ksw_pay_run_bas_compare_line_accountant,ksw.pay.run.bas.compare.line accountant,model_ksw_pay_run_bas_compare_line,group_commission_accountant,1,0,0,0
 access_ksw_pay_run_bas_compare_wizard_accountant,ksw.pay.run.bas.compare.wizard accountant,model_ksw_pay_run_bas_compare_wizard,group_commission_accountant,1,1,1,0
+access_ksw_ded_commission_only_user,ksw.deduction.commission.only user,model_ksw_deduction_commission_only,base.group_user,1,1,0,0
+access_ksw_ded_commission_only_wiz_install,ksw.deduction.commission.only.wizard installment edit,model_ksw_deduction_commission_only_wizard,KSW_deduction.group_installment_edit,1,1,1,0
+access_ksw_ded_commission_only_wiz_data_entry,ksw.deduction.commission.only.wizard data entry,model_ksw_deduction_commission_only_wizard,KSW_deduction.group_acc_data_entry,1,1,1,0
+access_ksw_ded_commission_only_wiz_manager,ksw.deduction.commission.only.wizard manager,model_ksw_deduction_commission_only_wizard,KSW_deduction.group_deduction_manager,1,1,1,0

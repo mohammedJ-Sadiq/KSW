@@ -74,13 +74,19 @@ class SendEarlyCommon(SubBatchCommon):
             wizard.date_to = date_to
         return wizard
 
-    def _send(self, batch, employees, date_from=None, date_to=None):
+    def _send(self, batch, employees, date_from=None, date_to=None,
+              check=True):
+        """Send Early… and, unless ``check`` is False, Accounting's check
+        straight after — so the sub-batch is the GM's, as these tests
+        assumed before Accounting had a step (Nov 2026)."""
         wizard = self._dialog(batch, date_from, date_to)
         wizard.employee_ids = [(6, 0, employees.ids)]
         with self._patched():
             action = wizard.action_confirm()
         sub = self.env['ksw.pay.sub.batch'].browse(
             action['params']['next']['res_id'])
+        if check:
+            self._acc_check(sub)
         return sub
 
     def _import_batch(self, batch=None):
@@ -145,6 +151,7 @@ class TestSendEarly(SendEarlyCommon):
 
     def test_06_again_in_the_same_month_after_approval(self):
         first = self._send(self.ot, self.emp_a, '2029-03-01', '2029-03-03')
+        self._acc_check(first)
         first.with_user(self.gm).action_approve()
         self._entry(self.ot, self.emp_a, user=self.sup_a, date='2029-03-06')
         second = self._send(self.ot, self.emp_a, '2029-03-04', '2029-03-07')
@@ -183,6 +190,7 @@ class TestOverlapWarning(SendEarlyCommon):
 
     def test_12_a_warning_never_blocks(self):
         sub = self._send(self.meals_batch, self.emp_a)
+        self._acc_check(sub)
         sub.with_user(self.gm).action_approve()
         self._entry(self.meals_batch, self.emp_a, user=self.sup_a)
         second = self._send(self.meals_batch, self.emp_a)
@@ -237,11 +245,16 @@ class TestSendEarlyTrips(SendEarlyCommon):
         self.assertIn((date(2029, 3, 1), date(2029, 3, 16)), self.bas_calls)
 
     def test_23_an_earlier_whole_month_row_is_trimmed_not_doubled(self):
+        """KSWCO PB000157 (Nov 2026): the whole-month row stayed beside
+        SUB00010's, the same loads with a full month's allowance (22.80
+        next to 572.00). The sub-batch import removes it now; the batch's
+        next import rebuilds only the days nobody has handed over."""
         self._import_batch()
         whole = self._rows(self.driver_1)
-        self._send(self.trips_batch, self.driver_1,
-                   '2029-03-16', '2029-03-31')
-        self.assertTrue(whole.x_overlap_note)
+        sub = self._send(self.trips_batch, self.driver_1,
+                         '2029-03-16', '2029-03-31')
+        self.assertFalse(whole.exists())
+        self.assertEqual(self._rows(self.driver_1).x_sub_batch_id, sub)
         self._import_batch()
         mine = self._rows(self.driver_1)
         self.assertEqual(len(mine), 2)
@@ -299,6 +312,7 @@ class TestSendEarlyTrips(SendEarlyCommon):
             sub.with_user(self.sup_a).action_reimport()
         self.assertEqual(len(self._rows(self.driver_1)), 1)
         sub.with_user(self.sup_a).action_submit()
+        self._acc_check(sub)
         self.assertEqual(sub.state, 'submitted')
 
 
@@ -335,3 +349,89 @@ class TestSubmitToGmTrips(SendEarlyCommon):
         self.assertEqual(subs.entry_ids, ot_row)
         self.assertEqual(ot_row.state, 'submitted')
         self.assertFalse(self.trips_batch.sudo().entry_ids)
+
+    def test_42_trips_imported_later_join_the_open_sub_batch(self):
+        """KSWCO SUB00016: the driver went into a sub-batch with his typed
+        rows before the Trips batch had any; its import afterwards made one
+        whole-month row that never fitted the sub-batch's days, and Send
+        Early hid him as already sent. The import cuts his sub-batch's
+        days into their own row, which joins it."""
+        self.bas_empty = True
+        ot_row = self._entry(self.ot, self.driver_1, user=self.sup_a)
+        wizard = self._wizard()
+        wizard.write({'employee_ids': [(6, 0, self.driver_1.ids)],
+                      'note': 'Sponsorship transfer',
+                      'date_from': '2029-03-01', 'date_to': '2029-03-15'})
+        with self._patched():
+            wizard.action_add()
+        sub = self.submission.sub_batch_ids
+        self.assertEqual(sub.state, 'draft')
+        self.assertEqual(sub.entry_ids, ot_row)
+        # Send Early on Trips names the way out instead of an empty picker.
+        hint = self._dialog(self.trips_batch, '2029-03-01',
+                            '2029-03-15').batch_hint
+        self.assertIn('press Import', hint)
+        self.assertIn(self.driver_1.name, hint)
+        self.bas_empty = False
+        self._import_batch()
+        rows = self._rows(self.driver_1).sorted('x_window_from')
+        self.assertEqual(
+            [(r.x_window_from, r.x_window_to) for r in rows],
+            [(date(2029, 3, 1), date(2029, 3, 15)),
+             (date(2029, 3, 16), date(2029, 3, 31))])
+        self.assertEqual(rows[0].x_sub_batch_id, sub)
+        self.assertFalse(rows[1].x_sub_batch_id)
+        # A driver in no sub-batch keeps one row for the month.
+        self.assertEqual(len(self._rows(self.driver_2)), 1)
+        # Importing again refreshes the same two rows.
+        self._import_batch()
+        self.assertEqual(self._rows(self.driver_1), rows)
+
+
+class TestEditSubBatchDays(SendEarlyCommon):
+    """Its creator, or a system administrator, corrects the days of a
+    sub-batch still being prepared; the trips follow the new days."""
+
+    def _prepared(self):
+        wizard = self._wizard()
+        wizard.write({'employee_ids': [(6, 0, self.driver_1.ids)],
+                      'note': 'Sponsorship transfer',
+                      'date_from': '2029-03-01', 'date_to': '2029-03-24'})
+        with self._patched():
+            wizard.action_add()
+        sub = self.submission.sub_batch_ids
+        self.assertEqual(sub.state, 'draft')
+        return sub
+
+    def test_50_creator_shortens_the_days_and_trips_follow(self):
+        sub = self._prepared()
+        self.assertTrue(sub.with_user(self.sup_a).x_can_edit_dates)
+        with self._patched():
+            sub.with_user(self.sup_a).date_to = '2029-03-19'
+        trips = self._rows(self.driver_1).filtered('x_sub_batch_id')
+        self.assertEqual(len(trips), 1)
+        self.assertEqual((trips.x_window_from, trips.x_window_to),
+                         (date(2029, 3, 1), date(2029, 3, 19)))
+        # Nothing left behind on the old days.
+        self.assertFalse(self._rows(self.driver_1) - trips)
+
+    def test_51_a_system_administrator_may_too(self):
+        sub = self._prepared()
+        admin = self._user('sub_sysadmin', 'base.group_system')
+        admin.sudo().group_ids = [(4, self.env.ref(
+            'KSW_commissions.group_commission_officer').id)]
+        self.assertTrue(sub.with_user(admin).x_can_edit_dates)
+        with self._patched():
+            sub.with_user(admin).date_to = '2029-03-19'
+        self.assertEqual(sub.date_to, date(2029, 3, 19))
+
+    def test_52_nobody_else_and_not_once_sent(self):
+        sub = self._prepared()
+        self.assertFalse(sub.with_user(self.gm).x_can_edit_dates)
+        with self.assertRaises(UserError):
+            sub.with_user(self.gm).date_to = '2029-03-19'
+        with self._patched():
+            sub.with_user(self.sup_a).action_submit()
+        self.assertFalse(sub.with_user(self.sup_a).x_can_edit_dates)
+        with self.assertRaises(UserError):
+            sub.with_user(self.sup_a).date_to = '2029-03-19'

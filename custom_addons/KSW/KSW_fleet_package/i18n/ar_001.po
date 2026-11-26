@@ -1,0 +1,457 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* KSW_fleet_package
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-19 05:41+0000\n"
+"PO-Revision-Date: 2026-11-19 05:41+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar_001\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid ""
+"%(d)s is not in %(dep)s: a driver change stays in the vehicle's department."
+msgstr "الموظف %(d)s ليس في %(dep)s: تغيير السائق يبقى داخل قسم المركبة."
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid ""
+"%(e)s answers for %(v)s: say in Vehicles in Their Custody what happens to it"
+" if he leaves."
+msgstr ""
+"%(e)s صاحب عهدة %(v)s: حدّد في تبويب «المركبات في عهدتهم» ما يحدث لها إذا "
+"غادر."
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "%(e)s released (%(r)s)"
+msgstr "تم الاستغناء عن %(e)s (%(r)s)"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "%(v)s: driver change to %(d)s (%(f)s)"
+msgstr "%(v)s: تغيير السائق إلى %(d)s (%(f)s)"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "%(v)s: released to the workshop (%(f)s)"
+msgstr "%(v)s: استغناء إلى الورشة (%(f)s)"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/fleet_package.py:0
+msgid ""
+"%s has no custodian to move with it. Release it without its driver, or have "
+"HR record its custodian first."
+msgstr ""
+"لا يوجد صاحب عهدة لـ %s لينتقل معها. استغنِ عنها بدون سائقها، أو اطلب من "
+"الموارد البشرية تسجيل صاحب عهدتها أولاً."
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "%s released"
+msgstr "تم الاستغناء عن %s"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/fleet_package.py:0
+msgid ""
+"<b>%(v)s</b> moved to <b>%(d)s</b> together with their drivers (%(e)s), "
+"effective today. For your action if any: delegation and documents (HR), "
+"financial matters (Accounting)."
+msgstr ""
+"نُقلت <b>%(v)s</b> إلى <b>%(d)s</b> مع سائقيها (%(e)s) اعتباراً من اليوم. "
+"لاتخاذ اللازم إن وجد: التفويض والمستندات (الموارد البشرية)، المتعلقات "
+"المالية (الحسابات)."
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields.selection,name:KSW_fleet_package.selection__ksw_employee_release_vehicle__disposition__driver_change
+msgid "Another Driver in Our Department"
+msgstr "سائق آخر في قسمنا"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "Choose the new driver of %s."
+msgstr "اختر السائق الجديد لـ %s."
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_vehicle__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_vehicle__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_line__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_vehicle__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_request__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_fleet_release_line__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_fleet_request__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_res_users__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_vehicle__custody_request_id
+msgid "Driver Change"
+msgstr "تغيير السائق"
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_fleet_release_line__x_driver_id
+msgid "Driver Going With It"
+msgstr "السائق المنتقل معها"
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_vehicle__employee_id
+msgid "Employee"
+msgstr "الموظف"
+
+#. module: KSW_fleet_package
+#: model:ir.model,name:KSW_fleet_package.model_ksw_employee_request
+msgid "Employee Release / Request"
+msgstr "استغناء عن موظفين / طلب موظفين"
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_fleet_release_line__x_employee_transfer_id
+msgid "Employee Transfer"
+msgstr "نقل موظف"
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_line__id
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_vehicle__id
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_request__id
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_fleet_release_line__id
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_fleet_request__id
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_res_users__id
+msgid "ID"
+msgstr "المُعرف"
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_vehicle__disposition
+msgid "If He Leaves"
+msgstr "إذا غادر"
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_vehicle__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_vehicle__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/fleet_package.py:0
+msgid "Moves with %(v)s (%(r)s)."
+msgstr "ينتقل مع %(v)s (%(r)s)."
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_vehicle__new_driver_id
+msgid "New Driver"
+msgstr "السائق الجديد"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "Only what happens to the vehicle is chosen here."
+msgstr "يُختار هنا فقط ما يحدث للمركبة."
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_vehicle__release_line_id
+msgid "Release Line"
+msgstr "بند الاستغناء"
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields.selection,name:KSW_fleet_package.selection__ksw_employee_release_vehicle__disposition__holding
+msgid "Release to the Workshop"
+msgstr "استغناء إلى الورشة"
+
+#. module: KSW_fleet_package
+#: model:ir.model,name:KSW_fleet_package.model_ksw_employee_release_line
+msgid "Released Employee"
+msgstr "موظف مستغنى عنه"
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_vehicle__request_id
+msgid "Request"
+msgstr "الطلب"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "The new driver of %s is the employee being released."
+msgstr "السائق الجديد لـ %s هو الموظف المستغنى عنه."
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "Their driver leaves the department (%s)."
+msgstr "سائقها يغادر القسم (%s)."
+
+#. module: KSW_fleet_package
+#: model:ir.model,name:KSW_fleet_package.model_res_users
+msgid "User"
+msgstr "المستخدم"
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_vehicle__vehicle_id
+msgid "Vehicle"
+msgstr "المركبة"
+
+#. module: KSW_fleet_package
+#: model:ir.model,name:KSW_fleet_package.model_ksw_fleet_request
+msgid "Vehicle Allocation Request"
+msgstr "طلب تخصيص مركبات"
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_vehicle__vehicle_department_id
+msgid "Vehicle Department"
+msgstr "قسم المركبة"
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_vehicle__fleet_request_id
+msgid "Vehicle Release"
+msgstr "استغناء المركبة"
+
+#. module: KSW_fleet_package
+#: model:ir.model,name:KSW_fleet_package.model_ksw_employee_release_vehicle
+msgid "Vehicle of a Released Employee"
+msgstr "مركبة موظف مستغنى عنه"
+
+#. module: KSW_fleet_package
+#: model:ir.model,name:KSW_fleet_package.model_ksw_fleet_release_line
+msgid "Vehicle to Release"
+msgstr "مركبة للاستغناء"
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_line__x_vehicle_ids
+msgid "Vehicles in His Custody"
+msgstr "المركبات في عهدته"
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_request__x_vehicle_ids
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_package.view_ksw_employee_request_form_vehicles
+msgid "Vehicles in Their Custody"
+msgstr "المركبات في عهدتهم"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "Vehicles of the leaving employees: %s"
+msgstr "مركبات الموظفين المغادرين: %s"
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_vehicle__new_driver_holds
+msgid "New Driver Already Holds"
+msgstr "يحمل السائق الجديد عهدة"
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_decision_wizard__x_vehicle_ids
+msgid "Their Vehicles, If They Leave"
+msgstr "مركباتهم في حال مغادرتهم"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "%(d)s, the new driver of %(v)s, is being released himself (%(r)s)."
+msgstr ""
+"%(d)s، السائق الجديد للمركبة %(v)s، مدرج هو نفسه في طلب إخلاء طرف (%(r)s)."
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid ""
+"%(d)s is chosen as the new driver of both %(v)s and %(o)s (%(r)s): one "
+"driver takes one of them."
+msgstr ""
+"تم اختيار %(d)s سائقاً جديداً لكل من %(v)s و%(o)s (%(r)s): السائق الواحد "
+"يستلم مركبة واحدة فقط."
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid ""
+"%(d)s, the new driver of %(v)s, has no confirmed driving licence in the "
+"documents register."
+msgstr ""
+"%(d)s، السائق الجديد للمركبة %(v)s، ليس لديه رخصة قيادة معتمدة في سجل "
+"الوثائق."
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid ""
+"The driving licence of %(d)s, the new driver of %(v)s, expired on %(x)s."
+msgstr "انتهت رخصة قيادة %(d)s، السائق الجديد للمركبة %(v)s، بتاريخ %(x)s."
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "Their vehicles, if they leave:"
+msgstr "مركباتهم في حال مغادرتهم:"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "driver change to %s"
+msgstr "تغيير السائق إلى %s"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "released to the workshop"
+msgstr "إرجاع للورشة"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "HR has it to confirm: %s."
+msgstr "لدى الموارد البشرية للاعتماد: %s."
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "HR registers it."
+msgstr "تسجّلها الموارد البشرية."
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "Request It from HR"
+msgstr "اطلبها من الموارد البشرية"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "Choose the new driver of %s first."
+msgstr "اختر أولاً السائق الجديد للمركبة %s."
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "New driver of %(v)s (%(r)s)"
+msgstr "السائق الجديد للمركبة %(v)s (%(r)s)"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "%(u)s asks HR to register this licence: %(n)s"
+msgstr "يطلب %(u)s من الموارد البشرية تسجيل هذه الرخصة: %(n)s"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "Requested from HR"
+msgstr "تم الطلب من الموارد البشرية"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid ""
+"HR has the driving licence of %s to register. You are told when it is "
+"confirmed: then submit again."
+msgstr ""
+"لدى الموارد البشرية رخصة قيادة %s لتسجيلها. ستصلك رسالة عند اعتمادها، وبعدها"
+" أعد الإرسال."
+
+#. module: KSW_fleet_package
+#: model:ir.actions.server,name:KSW_fleet_package.action_request_driver_licence
+msgid "Request the Driving Licence from HR"
+msgstr "طلب رخصة القيادة من الموارد البشرية"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW/KSW_fleet_package/models/release_vehicle.py:0
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid ""
+"%(r)s: HR registers the driving licence of %(d)s. Follow it in Employee "
+"Transfers, My Document Requests; you are told when it is registered, then "
+"submit again."
+msgstr ""
+"%(r)s: تسجّل الموارد البشرية رخصة قيادة %(d)s. تابعه من نقل الموظفين ← طلبات"
+" الوثائق الخاصة بي، وستصلك رسالة عند التسجيل، وبعدها أعد الإرسال."
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW/KSW_fleet_package/models/release_vehicle.py:0
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "HR has the request %(r)s since %(d)s."
+msgstr "لدى الموارد البشرية الطلب %(r)s منذ %(d)s."
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_vehicle__licence_request
+msgid "Licence Request"
+msgstr "طلب الرخصة"
+
+#. module: KSW_fleet_package
+#: model:ir.ui.menu,name:KSW_fleet_package.menu_my_document_requests
+msgid "My Document Requests"
+msgstr "طلبات الوثائق الخاصة بي"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW/KSW_fleet_package/models/release_vehicle.py:0
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "New driver of %(v)s"
+msgstr "السائق الجديد للمركبة %(v)s"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW/KSW_fleet_package/models/release_vehicle.py:0
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid ""
+"%(e)s is already the new driver of %(v)s (%(r)s): one driver takes one "
+"vehicle."
+msgstr ""
+"%(e)s هو السائق الجديد للمركبة %(v)s (%(r)s): السائق الواحد يستلم مركبة "
+"واحدة."
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW/KSW_fleet_package/models/release_vehicle.py:0
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "%(e)s is being released himself (%(r)s)."
+msgstr "%(e)s مدرج هو نفسه في طلب إخلاء طرف (%(r)s)."
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_vehicle__allowed_new_driver_ids
+msgid "Allowed New Driver"
+msgstr "السائقون المسموح بهم"
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_vehicle__document_requests
+msgid "Document Requests"
+msgstr "طلبات الوثائق"
+
+#. module: KSW_fleet_package
+#: model:ir.actions.server,name:KSW_fleet_package.action_request_driver_licence
+msgid "Request the Handover Documents from HR"
+msgstr "طلب وثائق التسليم من الموارد البشرية"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW/KSW_fleet_package/models/release_vehicle.py:0
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "The register already holds what this handover needs."
+msgstr "السجل يحتوي بالفعل على ما يحتاجه هذا التسليم."

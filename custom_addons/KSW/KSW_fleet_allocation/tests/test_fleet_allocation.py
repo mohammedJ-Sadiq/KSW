@@ -25,6 +25,10 @@ class TestFleetAllocation(TransactionCase):
         cls.user_a = _user('fa_user_a', 'KSW_fleet_allocation.group_fleet_allocation_user', [cls.dept_a])
         cls.user_b = _user('fa_user_b', 'KSW_fleet_allocation.group_fleet_allocation_user', [cls.dept_b])
         cls.gm = _user('fa_gm', 'KSW_fleet_allocation.group_fleet_allocation_gm')
+        # With Vehicle Custody installed (always, in KSW) a release goes
+        # through HR and a vehicle in use through a workshop checkup.
+        cls.hr = _user('fa_hr', 'KSW_vehicle_custody.group_custody_hr')
+        cls.workshop = _user('fa_workshop', 'KSW_workshop.group_workshop_manager')
 
         Vehicle = cls.env['ksw.fleet.vehicle']
         cls.isuzu_a1 = Vehicle.create({'name': 'FA-IS1', 'vehicle_type': 'isuzu', 'x_department_id': cls.dept_a.id})
@@ -32,6 +36,16 @@ class TestFleetAllocation(TransactionCase):
         cls.trailer_b = Vehicle.create({'name': 'FA-T1', 'vehicle_type': 'trailer', 'x_department_id': cls.dept_b.id})
 
     # helpers ----------------------------------------------------------
+    def test_stopped_stays_in_its_department(self):
+        # «متوقفة»: parked, still its department's; not the GM's holding pool.
+        self.isuzu_a1.with_user(self.user_a).action_mark_stopped()
+        self.assertTrue(self.isuzu_a1.x_is_stopped)
+        self.assertEqual((self.isuzu_a1.x_department_id, self.isuzu_a1.x_allocation_state), (self.dept_a, 'assigned'))
+        with self.assertRaises(UserError):
+            self.isuzu_a2.with_user(self.user_b).action_mark_stopped()   # not B's vehicle
+        self.isuzu_a1.with_user(self.gm).action_back_in_service()
+        self.assertFalse(self.isuzu_a1.x_is_stopped)
+
     def _release(self, user, department, vehicles):
         request = self.env['ksw.fleet.request'].with_user(user).create({
             'request_type': 'release', 'department_id': department.id, 'reason': 'Not needed',
@@ -39,10 +53,11 @@ class TestFleetAllocation(TransactionCase):
         request.action_submit()
         return request
 
-    def _addition(self, user, department, vehicle_type, quantity):
+    def _addition(self, user, department, vehicle_type, quantity, need='vehicle'):
         request = self.env['ksw.fleet.request'].with_user(user).create({
             'request_type': 'addition', 'department_id': department.id, 'reason': 'New contract',
-            'addition_line_ids': [(0, 0, {'vehicle_type': vehicle_type, 'quantity': quantity})]})
+            'addition_line_ids': [(0, 0, {'vehicle_type': vehicle_type, 'quantity': quantity,
+                                          'need': need})]})
         request.action_submit()
         return request
 
@@ -56,15 +71,60 @@ class TestFleetAllocation(TransactionCase):
             dict({'addition_line_id': line.id}, **vals))
         wizard.action_confirm()
 
-    def _receive(self, moves, user, **vals):
-        # The receiving department names the new driver on HR-12 first.
-        for form in moves.handover_ids.filtered(lambda f: not f.new_employee_id):
-            form.with_user(user).write({'new_employee_id': user.employee_id.id})
-        action = moves.with_user(user).action_receive()
-        wizard = self.env['ksw.fleet.receive.wizard'].with_user(user).with_context(**action['context']).create({})
-        if vals:
-            wizard.line_ids.write(vals)
-        wizard.action_confirm()
+    def _attach_scan(self, form):
+        scan = self.env['ir.attachment'].create({'name': 'hr12.pdf', 'raw': b'%PDF-1.4 signed'})
+        form.sudo().write({'signed_attachment_ids': [(6, 0, scan.ids)]})
+
+    def _finish_custody(self, forms):
+        """Drive HR-12 forms to Signed: HR's documents, the workshop, the scan."""
+        for form in forms.filtered(lambda f: f.state == 'hr'):
+            form.sudo().write({'license_type': 'Heavy', 'license_expiry': '2030-01-01'})
+            form.with_user(self.hr).action_hr_check()
+        for form in forms.filtered(lambda f: f.state == 'workshop'):
+            if form.kind != 'receive' and not form.hr_done:
+                form.with_user(self.hr).action_hr_check()
+            form.sudo().inspection_datetime = '2026-11-12 08:00:00'
+            form.with_user(self.workshop).action_workshop_done()
+        for form in forms.filtered(lambda f: f.state == 'done'):
+            self._attach_scan(form)
+            form.with_user(self.workshop).action_mark_signed()
+
+    def _finish_checkup(self, vehicle):
+        """The workshop checks the vehicle: its hand-in signed, the checkup
+        completed (which starts a reserved transfer)."""
+        request = self.env['ksw.workshop.request'].sudo().search(
+            [('vehicle_id', '=', vehicle.id), ('state', '!=', 'completed')], order='id desc', limit=1)
+        self._finish_custody(request.x_custody_request_ids)
+        request.state = 'in_progress'
+        request.with_user(self.workshop).action_complete()
+
+    def _transfer(self, lines, addition_line):
+        """GM gives released vehicles to an open request: checkup first,
+        then on their way."""
+        self._decide_release(lines, decision='transfer', addition_line_id=addition_line.id)
+        for vehicle in lines.vehicle_id:
+            self._finish_checkup(vehicle)
+
+    def _receive(self, moves, user):
+        """The receiving department names the new driver; HR checks him; the
+        workshop hands the vehicle over, which is the arrival."""
+        for form in moves.sudo().x_custody_request_ids.filtered(lambda f: f.state == 'draft'):
+            # One driver per vehicle, of the receiving department, licensed.
+            driver = self.env['hr.employee'].create({'name': 'FA Receiver %s' % form.vehicle_id.name,
+                                                     'department_id': form.department_id.id})
+            self.env['ksw.document'].create({
+                'type_id': self.env.ref('KSW_documents.type_driving_licence').id, 'applies_to': 'employee',
+                'employee_id': driver.id, 'number': 'L%s' % driver.id, 'license_class': 'نقل ثقيل',
+                'expiry_date': '2099-01-01'}).action_confirm()
+            # The vehicle's papers, as HR keeps them in the register.
+            vehicle = form.vehicle_id.sudo()
+            for doc_type, _status in vehicle._ksw_handover_gaps().get(vehicle.id, []):
+                self.env['ksw.document'].create({
+                    'type_id': doc_type.id, 'applies_to': 'vehicle', 'vehicle_id': vehicle.id,
+                    'number': 'P-%s-%s' % (vehicle.id, doc_type.id), 'expiry_date': '2099-01-01'}).action_confirm()
+            form.with_user(user).write({'new_employee_id': driver.id})
+            form.with_user(user).action_submit()
+        self._finish_custody(moves.sudo().x_custody_request_ids)
 
     # tests ------------------------------------------------------------
     def test_starting_assignment_is_logged(self):
@@ -77,16 +137,19 @@ class TestFleetAllocation(TransactionCase):
         addition = self._addition(self.user_b, self.dept_b, 'isuzu', 1)
         self.assertTrue(self.isuzu_a1.x_is_released)
         self._decide_release(release.release_line_ids, decision='transfer',
-                             target_department_id=self.dept_b.id)
+                             addition_line_id=addition.addition_line_ids.id)
+        # A vehicle in use goes through the workshop first, reserved for Bravo.
+        self.assertEqual(self.isuzu_a1.x_allocation_state, 'holding')
+        self.assertEqual(self.isuzu_a1.x_reserved_department_id, self.dept_b)
+        self.assertEqual(release.release_line_ids.status, 'checkup')
+        self.assertEqual(addition.addition_line_ids.internal_quantity, 1)
+        self._finish_checkup(self.isuzu_a1)
         # Not moved until the receiving side confirms.
         self.assertEqual(self.isuzu_a1.x_allocation_state, 'in_transfer')
-        self.assertEqual(self.isuzu_a1.x_department_id, self.dept_a)
+        self.assertFalse(self.isuzu_a1.x_department_id)
         move = self.isuzu_a1.x_pending_move_id
-        with self.assertRaises(UserError):
-            move.with_user(self.user_a).action_receive()
-        with self.assertRaises(UserError):  # not even the GM
-            move.with_user(self.gm).action_receive()
-        self.assertFalse(move.with_user(self.gm).x_can_receive)
+        # Nobody confirms arrival separately: the workshop handover does.
+        self.assertFalse(move.with_user(self.user_b).x_can_receive)
         self._receive(move, self.user_b)
         self.assertEqual(self.isuzu_a1.x_department_id, self.dept_b)
         self.assertEqual(self.isuzu_a1.x_allocation_state, 'assigned')
@@ -142,17 +205,19 @@ class TestFleetAllocation(TransactionCase):
             self._allocate(addition.addition_line_ids, mode='internal',
                            vehicle_ids=[(6, 0, (self.isuzu_a1 | self.isuzu_a2).ids)])
 
-    def test_cancel_transfer_restores_vehicle(self):
+    def test_cancel_transfer_returns_vehicle_to_the_pool(self):
+        """The vehicle already left its department for the workshop: a
+        cancelled transfer leaves it in the pool, its custody form cancelled."""
         release = self._release(self.user_a, self.dept_a, self.isuzu_a1)
-        self._decide_release(release.release_line_ids, decision='transfer', target_department_id=self.dept_b.id)
+        addition = self._addition(self.user_b, self.dept_b, 'isuzu', 1)
+        self._transfer(release.release_line_ids, addition.addition_line_ids)
         move = self.isuzu_a1.x_pending_move_id
         with self.assertRaises(UserError):
             move.with_user(self.user_a).action_cancel()
         move.with_user(self.gm).action_cancel()
-        self.assertEqual(self.isuzu_a1.x_allocation_state, 'assigned')
-        self.assertEqual(self.isuzu_a1.x_department_id, self.dept_a)
-        self.assertEqual(release.release_line_ids.decision, 'pending')
-        self.assertEqual(release.state, 'submitted')
+        self.assertEqual(self.isuzu_a1.x_allocation_state, 'holding')
+        self.assertEqual(release.release_line_ids.status, 'holding')
+        self.assertEqual(move.sudo().x_custody_request_ids.state, 'cancelled')
 
     def test_department_scope(self):
         request_b = self._addition(self.user_b, self.dept_b, 'trailer', 1)
@@ -218,17 +283,18 @@ class TestFleetAllocation(TransactionCase):
         trailer_a = self.env['ksw.fleet.vehicle'].create(
             {'name': 'FA-T2', 'vehicle_type': 'trailer', 'x_department_id': self.dept_a.id})
         release = self._release(self.user_a, self.dept_a, self.isuzu_a1 | self.isuzu_a2 | trailer_a)
-        addition = self._addition(self.user_b, self.dept_b, 'isuzu', 1)
+        addition = self._addition(self.user_b, self.dept_b, 'isuzu', 2)
         action = release.with_user(self.gm).action_decide_release_lines()
         self.assertEqual(len(action['context']['default_release_line_ids'][0][2]), 3)
         lines = release.release_line_ids.filtered(lambda l: l.vehicle_id != trailer_a)
         before = len(release.message_ids)
-        self._decide_release(lines, decision='transfer', target_department_id=self.dept_b.id)
+        self._decide_release(lines, decision='transfer', addition_line_id=addition.addition_line_ids.id)
         self.assertEqual(len(release.message_ids) - before, 1)
-        self.assertEqual((self.isuzu_a1 | self.isuzu_a2).mapped('x_allocation_state'), ['in_transfer'] * 2)
+        # Both to the workshop first, reserved for Bravo.
+        self.assertEqual((self.isuzu_a1 | self.isuzu_a2).mapped('x_allocation_state'), ['holding'] * 2)
+        self.assertEqual((self.isuzu_a1 | self.isuzu_a2).x_reserved_department_id, self.dept_b)
         self.assertEqual(trailer_a.x_allocation_state, 'assigned')
-        # One isuzu answers the request for one; the other goes unlinked.
-        self.assertEqual(addition.addition_line_ids.internal_quantity, 1)
+        self.assertEqual(addition.addition_line_ids.internal_quantity, 2)
         self.assertEqual(release.release_line_ids.filtered(lambda l: l.vehicle_id == trailer_a).status, 'pending')
         # Bravo can read the release sending it vehicles, but not Alpha's other line.
         # search, not release.release_line_ids: that x2many is cached from
@@ -252,23 +318,21 @@ class TestFleetAllocation(TransactionCase):
             lambda a: a.activity_type_id == self.env.ref(xmlid) and a.user_id == user)
 
     def test_activities_follow_the_work(self):
-        """GM gets a Decide to-do on submit, the receiver a Confirm Arrival on
-        transfer; both disappear once the work is done."""
-        decide, receive = 'KSW_fleet_allocation.mail_activity_fleet_decide', \
-            'KSW_fleet_allocation.mail_activity_fleet_receive'
+        """The GM gets a Decide to-do on submit; it goes once he decided."""
+        decide = 'KSW_fleet_allocation.mail_activity_fleet_decide'
         release = self._release(self.user_a, self.dept_a, self.isuzu_a1)
         addition = self._addition(self.user_b, self.dept_b, 'isuzu', 1)
         self.assertTrue(self._todo(release, decide, self.gm))
-        self._decide_release(release.release_line_ids, decision='transfer', target_department_id=self.dept_b.id)
+        self._transfer(release.release_line_ids, addition.addition_line_ids)
         self.assertFalse(self._todo(release, decide, self.gm))
-        # Counted against Bravo's request, so the to-do sits on Bravo's own request.
-        self.assertTrue(self._todo(addition, receive, self.user_b))
         self.assertFalse(self._todo(addition, decide, self.gm))
-        self._receive(self.isuzu_a1.x_pending_move_id, self.user_b)
-        self.assertFalse(self._todo(addition, receive, self.user_b))
+        # No separate "confirm arrival" to-do: the receiving department's
+        # step is the new driver's HR-12.
+        self.assertFalse(self._todo(addition, 'KSW_fleet_allocation.mail_activity_fleet_receive', self.user_b))
 
     def test_cancelled_request_clears_gm_todo(self):
         release = self._release(self.user_a, self.dept_a, self.isuzu_a1)
+        self.assertFalse(release.sudo().x_custody_request_ids)  # none before the GM decides
         release.with_user(self.user_a).action_cancel()
         self.assertFalse(self._todo(release, 'KSW_fleet_allocation.mail_activity_fleet_decide', self.gm))
 
@@ -286,7 +350,8 @@ class TestFleetAllocation(TransactionCase):
 
     def test_to_receive_lists_only_incoming(self):
         release = self._release(self.user_a, self.dept_a, self.isuzu_a1)
-        self._decide_release(release.release_line_ids, decision='transfer', target_department_id=self.dept_b.id)
+        addition = self._addition(self.user_b, self.dept_b, 'isuzu', 1)
+        self._transfer(release.release_line_ids, addition.addition_line_ids)
         domain = [('state', '=', 'in_transfer'), ('x_is_incoming', '=', True)]
         Move = self.env['ksw.fleet.move']
         self.assertTrue(Move.with_user(self.user_b).search(domain))
@@ -325,129 +390,46 @@ class TestFleetAllocation(TransactionCase):
         self._allocate(line, mode='internal', vehicle_ids=[(6, 0, self.isuzu_a1.ids)])
         self.assertEqual(self.isuzu_a1.x_allocation_state, 'in_transfer')
 
-    def test_taking_an_unreleased_vehicle(self):
-        """Needs a reason, and the department that loses it is told on a
-        request it can read."""
+    def test_no_vehicle_from_a_department_that_did_not_release(self):
+        """Vehicles only come from a release or the pool."""
         addition = self._addition(self.user_b, self.dept_b, 'isuzu', 1)
-        line = addition.addition_line_ids
+        wizard = self.env['ksw.fleet.allocate.wizard'].with_user(self.gm).create(
+            {'addition_line_id': addition.addition_line_ids.id, 'mode': 'internal'})
+        self.assertNotIn(self.isuzu_a1, wizard.available_vehicle_ids)
         with self.assertRaises(UserError):
-            self._allocate(line, mode='internal', include_assigned=True,
-                           vehicle_ids=[(6, 0, self.isuzu_a1.ids)])
-        self._allocate(line, mode='internal', include_assigned=True, note='Bravo has a new contract',
-                       vehicle_ids=[(6, 0, self.isuzu_a1.ids)])
-        told = addition.message_ids.filtered(lambda m: self.user_a.partner_id in m.partner_ids)
-        self.assertTrue(told)
-        self.assertIn('Taken from', told[0].body)
-        self.assertIn(addition, self.env['ksw.fleet.request'].with_user(self.user_a).search([]))
-        with self.assertRaises(UserError):  # read only for Alpha
-            addition.with_user(self.user_a).action_cancel()
+            self._allocate(addition.addition_line_ids, mode='internal', vehicle_ids=[(6, 0, self.isuzu_a1.ids)])
 
-    def test_handover_records_condition(self):
+    def test_only_to_a_department_that_asked(self):
+        """The GM gives a released vehicle to an open request: same type,
+        a fitting need, and no more than asked."""
+        trailer_a = self.env['ksw.fleet.vehicle'].create(
+            {'name': 'FA-T3', 'vehicle_type': 'trailer', 'x_department_id': self.dept_a.id})
+        release = self._release(self.user_a, self.dept_a, self.isuzu_a1 | self.isuzu_a2 | trailer_a)
+        lines = release.release_line_ids
+        isuzus = lines.filtered(lambda l: l.vehicle_type == 'isuzu')
+        with self.assertRaises(UserError):  # no request chosen
+            self._decide_release(isuzus, decision='transfer')
+        one = self._addition(self.user_b, self.dept_b, 'isuzu', 1)
+        with self.assertRaises(UserError):  # two for a need of one
+            self._decide_release(isuzus, decision='transfer', addition_line_id=one.addition_line_ids.id)
+        with self.assertRaises(UserError):  # a trailer for an Isuzu need
+            self._decide_release(lines - isuzus, decision='transfer', addition_line_id=one.addition_line_ids.id)
+        with_driver = self._addition(self.user_b, self.dept_b, 'isuzu', 1, need='with_driver')
+        with self.assertRaises(UserError):  # released alone, the need wants a driver
+            self._decide_release(isuzus[:1], decision='transfer', addition_line_id=with_driver.addition_line_ids.id)
+        either = self._addition(self.user_b, self.dept_b, 'isuzu', 2, need='either')
+        self._decide_release(isuzus, decision='transfer', addition_line_id=either.addition_line_ids.id)
+        self.assertEqual((self.isuzu_a1 | self.isuzu_a2).x_reserved_department_id, self.dept_b)
+        self.assertEqual(either.addition_line_ids.open_quantity, 0)
+
+    def test_arrival_is_the_workshop_handover(self):
         release = self._release(self.user_a, self.dept_a, self.isuzu_a1)
-        self._decide_release(release.release_line_ids, decision='transfer', target_department_id=self.dept_b.id)
+        addition = self._addition(self.user_b, self.dept_b, 'isuzu', 1)
+        self._transfer(release.release_line_ids, addition.addition_line_ids)
         move = self.isuzu_a1.x_pending_move_id
-        with self.assertRaises(UserError):  # damaged without saying what
-            self._receive(move, self.user_b, condition='damaged')
         self.assertEqual(move.state, 'in_transfer')
-        self._receive(move, self.user_b, condition='damaged', odometer=152300, note='Cracked mirror')
-        self.assertEqual((move.received_condition, move.received_odometer, move.received_note),
-                         ('damaged', 152300, 'Cracked mirror'))
-        self.assertTrue(release.message_ids.filtered(
-            lambda m: self.gm.partner_id in m.partner_ids and 'Cracked mirror' in m.body))
-
-
-    # HR-12 ------------------------------------------------------------
-    def _attach_scan(self, form):
-        scan = self.env['ir.attachment'].create({'name': 'hr12.pdf', 'raw': b'%PDF-1.4 signed'})
-        form.sudo().write({'signed_attachment_ids': [(6, 0, scan.ids)]})
-
-    def test_workshop_handover_form_gates_the_checkup(self):
-        """GM sends a vehicle to the workshop: an HR-12 Handover to Workshop
-        comes with the checkup, prefilled, and the checkup cannot complete
-        until the signed copy is filed."""
-        driver = self.env['hr.employee'].create({'name': 'FA Old Driver', 'identification_id': '2400000001',
-                                                 'mobile_phone': '0500000001'})
-        self.isuzu_a1.driver_id = driver
-        if 'x_bas_driver_id' in self.isuzu_a1._fields:
-            self.isuzu_a1.x_bas_driver_id = False
-        release = self._release(self.user_a, self.dept_a, self.isuzu_a1)
-        self._decide_release(release.release_line_ids, decision='holding', workshop_description='Brakes noisy')
-        checkup = self.isuzu_a1.x_checkup_request_id
-        form = checkup.x_handover_ids
-        self.assertEqual(len(form), 1)
-        self.assertEqual((form.handover_type, form.previous_name, form.previous_iqama, form.previous_phone,
-                          form.workshop_reason, form.department_id),
-                         ('handover', 'FA Old Driver', '2400000001', '0500000001', 'Brakes noisy', self.dept_a))
-        self.assertEqual(form.supervisor_id, self.user_a.employee_id)
-        self.assertEqual(len(form.document_ids), 6)
-        self.assertIn('Clutch', form.inspection_line_ids.mapped('name'))
-        checkup.sudo().state = 'in_progress'
-        with self.assertRaises(UserError):
-            checkup.sudo().action_complete()
-        form.inspection_line_ids[:2].write({'depreciation': 20, 'value': 150})
-        self.assertEqual(form.inspection_total, 300)
-        with self.assertRaises(UserError):  # no scan yet
-            form.action_mark_signed()
-        self._attach_scan(form)
-        with self.assertRaises(ValidationError):  # inspection date missing
-            form.action_mark_signed()
-        form.inspection_datetime = '2026-11-12 08:00:00'
-        form.action_mark_signed()
-        self.assertEqual(form.state, 'signed')
-        with self.assertRaises(UserError):  # locked once signed
-            form.with_user(self.gm).write({'workshop_reason': 'changed'})
-        with self.assertRaises(UserError):
-            form.inspection_line_ids[0].with_user(self.gm).write({'value': 1})
-        checkup.sudo().action_complete()
-        self.assertEqual(checkup.state, 'completed')
-
-    def test_new_driver_form_on_transfer(self):
-        """A transfer brings an HR-12 Received by New Driver for the receiving
-        department; arrival needs the new driver, who becomes the driver. A
-        vehicle out of holding carries the workshop's inspection."""
-        release = self._release(self.user_a, self.dept_a, self.isuzu_a1)
-        self._decide_release(release.release_line_ids, decision='holding')
-        workshop_form = self.isuzu_a1.x_checkup_request_id.x_handover_ids
-        workshop_form.inspection_line_ids[:1].write({'value': 75, 'remark': 'Worn'})
-        workshop_form.inspection_datetime = '2026-11-12 08:00:00'
-        self._attach_scan(workshop_form)
-        workshop_form.action_mark_signed()
-        checkup = self.isuzu_a1.x_checkup_request_id.sudo()
-        checkup.state = 'in_progress'
-        checkup.action_complete()
-        addition = self._addition(self.user_b, self.dept_b, 'isuzu', 1)
-        self._allocate(addition.addition_line_ids, mode='internal', vehicle_ids=[(6, 0, self.isuzu_a1.ids)])
-        move = self.isuzu_a1.x_pending_move_id
-        form = move.handover_ids
-        self.assertEqual((form.handover_type, form.department_id), ('receive', self.dept_b))
-        self.assertEqual(form.inspection_total, 75)
-        # Bravo fills it; Alpha cannot read it.
-        self.assertTrue(self.env['ksw.vehicle.handover'].with_user(self.user_b).search([('id', '=', form.id)]))
-        self.assertFalse(self.env['ksw.vehicle.handover'].with_user(self.user_a).search([('id', '=', form.id)]))
-        wizard_action = move.with_user(self.user_b).action_receive()
-        wizard = self.env['ksw.fleet.receive.wizard'].with_user(self.user_b).with_context(
-            **wizard_action['context']).create({})
-        with self.assertRaises(UserError):  # new driver not named
-            wizard.action_confirm()
-        new_driver = self.env['hr.employee'].create({'name': 'FA New Driver', 'identification_id': '2400000002'})
-        form.with_user(self.user_b).write({'new_employee_id': new_driver.id})
-        self.assertEqual(form.new_iqama, '2400000002')
-        wizard.action_confirm()
-        self.assertEqual(self.isuzu_a1.driver_id, new_driver)
-
-    def test_cancelled_transfer_cancels_its_form(self):
-        release = self._release(self.user_a, self.dept_a, self.isuzu_a1)
-        self._decide_release(release.release_line_ids, decision='transfer', target_department_id=self.dept_b.id)
-        move = self.isuzu_a1.x_pending_move_id
-        move.with_user(self.gm).action_cancel()
-        self.assertEqual(move.handover_ids.state, 'cancelled')
-
-    def test_hr12_prints(self):
-        release = self._release(self.user_a, self.dept_a, self.isuzu_a1)
-        self._decide_release(release.release_line_ids, decision='holding')
-        form = self.isuzu_a1.x_checkup_request_id.x_handover_ids
-        html = self.env['ir.actions.report']._render_qweb_html(
-            'KSW_fleet_allocation.report_vehicle_handover', form.ids)[0].decode()
-        self.assertIn('Vehicle Inspection Form', html)
-        self.assertIn(self.isuzu_a1.name, html)
-        self.assertIn('Clutch', html)
+        self._receive(move, self.user_b)
+        self.assertEqual(move.state, 'done')
+        self.assertEqual(self.isuzu_a1.x_department_id, self.dept_b)
+        self.assertEqual(self.isuzu_a1.x_custodian_id.name, 'FA Receiver %s' % self.isuzu_a1.name)
+        self.assertEqual(addition.state, 'done')

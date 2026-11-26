@@ -34,8 +34,6 @@
                        decoration-success="state == 'done'"/>
                 <field name="x_can_receive" column_invisible="True"/>
                 <field name="x_can_cancel" column_invisible="True"/>
-                <button name="action_open_handover_form" type="object" string="HR-12" icon="fa-file-text-o"
-                        invisible="kind != 'transfer' or state != 'in_transfer'"/>
                 <button name="action_receive" type="object" string="Received" icon="fa-check"
                         class="btn-primary" invisible="not x_can_receive"
                         confirm="Confirm the vehicle has arrived at your department?"/>
@@ -99,6 +97,8 @@
                 <field name="vehicle_id"/>
                 <field name="from_department_id"/>
                 <field name="to_department_id"/>
+                <filter string="Waiting for Me" name="filter_mine" domain="[('x_is_pending_my_action', '=', True)]"/>
+                <separator/>
                 <filter string="In Transfer" name="filter_in_transfer" domain="[('state', '=', 'in_transfer')]"/>
                 <filter string="Transfers" name="filter_transfer" domain="[('kind', '=', 'transfer')]"/>
                 <filter string="To Workshop" name="filter_holding" domain="[('kind', '=', 'holding')]"/>

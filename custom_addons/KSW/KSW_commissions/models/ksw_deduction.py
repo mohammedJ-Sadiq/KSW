@@ -4,11 +4,14 @@
 * Add ``_get_pending_commission_lines_for_period`` helper used by the
   commission sheet to compute the auto-pulled "Loans" deductible.
 """
+import logging
 import math
 
 from markupsafe import Markup
 
 from odoo import _, api, fields, models
+
+_logger = logging.getLogger(__name__)
 
 
 class KswDeduction(models.Model):
@@ -152,6 +155,53 @@ class KswDeduction(models.Model):
         ], order='x_charge_date, id')
         deductions._recover_from_unpaid_commission()
 
+    @api.model
+    def _cron_recover_newly_due_installments(self):
+        """The calendar half: a non-loan spread over several months owes its
+        next installment on the 1st, with nothing else changing. Offer it to
+        any commission month still approved and not marked Paid, as on
+        activation. Installments not yet due are never taken; a month
+        marked Paid has nothing left to give (``_recovery_available``).
+        Idempotent: what is already reserved or settled is skipped.
+        Scheduled at 03:00 Riyadh (00:00 UTC), outside working hours."""
+        employees = self.env['ksw.pay.run.line'].sudo().search([
+            ('run_id.state', '=', 'approved'),
+        ]).employee_id
+        for ded in self._newly_due_for_recovery(employees):
+            try:
+                with self.env.cr.savepoint():
+                    ded._recover_from_unpaid_commission()
+            except Exception:
+                _logger.exception(
+                    'Commission recovery failed for deduction %s', ded.id)
+
+    @api.model
+    def _recover_newly_due_before_export(self, run):
+        """The same check, run by the bank / BAS export of an approved
+        month, so the file carries what is due today even when the daily
+        pass has not run yet. Errors are raised, never logged: a file
+        silently missing a deduction is worse than an export refused."""
+        if run.state != 'approved':
+            return
+        self._newly_due_for_recovery(
+            run.sudo().line_ids.employee_id)._recover_from_unpaid_commission()
+
+    @api.model
+    def _newly_due_for_recovery(self, employees):
+        if not employees:
+            return self.browse()
+        this_month = fields.Date.context_today(self).replace(day=1)
+        return self.sudo().search([
+            ('employee_id', 'in', employees.ids),
+            ('state', '=', 'active'),
+            ('type_id.is_loan', '=', False),
+            ('line_ids', 'any', [
+                ('state', '=', 'pending'),
+                ('x_awaiting_commission', '=', False),
+                ('period_date', '<=', this_month),
+            ]),
+        ], order='x_charge_date, id')
+
     # ------------------------------------------------------------------
     # Helpers — used by ksw.commission.sheet
     # ------------------------------------------------------------------
@@ -194,11 +244,25 @@ class KswDeduction(models.Model):
             '&', ('x_recover_from_run_id', '=', False),
             '&', ('year', '=', year), ('month', '=', month),
             ('x_recover_from_run_id.period', '=', period),
-        ]).sorted(key=lambda l: (
+        ])
+        # Settled from commission only: payroll never takes it, so every
+        # month collects what is due by then — an installment one month
+        # could not cover is simply still due in the next.
+        lines |= Line.search([
+            ('employee_id', '=', employee.id),
+            ('state', '=', 'pending'),
+            ('deduction_id.state', '=', 'active'),
+            ('deduction_id.x_commission_only', '=', True),
+            ('x_recover_from_run_id', '=', False),
+            ('period_date', '<=', period),
+        ])
+        lines = lines.sorted(key=lambda l: (
             # Reservations last: they were decided after the month's own
             # installments, and must never push one of those to payroll.
             bool(l.x_recover_from_run_id),
             l.x_recovery_date or fields.Date.to_date('1900-01-01'),
+            # Oldest due first; equal for the month's own parked rows.
+            l.period_date or period,
             l.deduction_id.create_date or fields.Datetime.now(),
             l.sequence, l.id,
         ))

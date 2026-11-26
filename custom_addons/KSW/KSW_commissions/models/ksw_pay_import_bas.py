@@ -215,6 +215,15 @@ class KswPayBatchBasImport(models.Model):
         else:
             self.skip_line_ids.sudo().unlink()
         log = []
+        # Each driver's sub-batch still being prepared, by its days.
+        preparing = {}
+        if not sub_batch and self.submission_id:
+            for sub in self.env['ksw.pay.sub.batch'].sudo().search([
+                    ('submission_id', '=', self.submission_id.id),
+                    ('batch_id', 'in', [self.id, False]),
+                    ('state', 'in', ('draft', 'returned'))]):
+                for emp in sub.employee_ids:
+                    preparing[emp.id] = (sub.date_from, sub.date_to)
         for employee in employees:
             rows = self.entry_ids.filtered(
                 lambda e, emp=employee: e.employee_id == emp)
@@ -225,17 +234,35 @@ class KswPayBatchBasImport(models.Model):
                 # is about to collect (_collect_entries): refreshed here, not
                 # imported a second time beside it (KSWCO SUB00008: four
                 # drivers' October trips paid twice).
-                segments = [window or (month_start, month_end)]
+                days = window or (month_start, month_end)
                 mine = rows.filtered(
                     lambda e: e.x_sub_batch_id == sub_batch or (
                         not e.x_sub_batch_id and e.state == 'draft'
                         and not e.x_sub_batch_left_out
-                        and e._within(*segments[0])))
+                        and e._within(*days)))
+                # Days another handover already holds are not this one's
+                # to import: the same check the batch's own import makes
+                # (_uncovered_days below). Without it a second sub-batch
+                # over the same days imported the trips again beside the
+                # rows the first had approved (KSWCO SUB00013, Nov 2026).
+                # A draft batch row is not a handover — the batch's own
+                # import replaces it — so it takes no days here.
+                taken = [r._span() or (month_start, month_end)
+                         for r in rows - mine
+                         if r.x_sub_batch_id or r.state != 'draft']
+                segments = self._uncovered_days(days[0], days[1], taken)
             else:
                 mine = rows.filtered(lambda e: not e.x_sub_batch_id)
                 taken = [r._span() for r in rows - mine]
                 segments = self._uncovered_days(
                     month_start, month_end, taken)
+                # Sent early before this component had rows (the Trips
+                # batch made after his sub-batch): his sub-batch's days are
+                # their own row, which joins it (_join_open_sub_batch). A
+                # whole-month row reaches past them and never would — KSWCO
+                # SUB00016 / PB000166, Nov 2026.
+                segments = self._split_at(
+                    segments, preparing.get(employee.id))
             settled = mine.filtered('x_vacation_payslip_id')[:1]
             if settled:
                 # Paid with his vacation settlement: that figure is what
@@ -318,6 +345,21 @@ class KswPayBatchBasImport(models.Model):
                 if stale:
                     commands += [(2, r.id) for r in stale]
                     mine -= stale
+            else:
+                # The batch's own draft row reaching past these days (a
+                # whole-month import made before the sub-batch) counts the
+                # same loads again with a full month's allowance: KSWCO
+                # PB000157 row 2666, 1–30 Nov beside SUB00010's 1–9 Nov
+                # (22.80 next to 572.00). It goes; the batch's next import
+                # rebuilds only the days no handover holds.
+                wider = rows.filtered(
+                    lambda e: not e.x_sub_batch_id and e.state == 'draft'
+                    and not e.x_sub_batch_left_out
+                    and not e.x_vacation_payslip_id and e._span()
+                    and e._span()[0] <= days[1] and days[0] <= e._span()[1]
+                    and not e._within(*days))
+                if wider:
+                    commands += [(2, r.id) for r in wider]
 
             if not segments and hold:
                 # Back only after these days: nothing here is his, and the
@@ -659,6 +701,23 @@ class KswPayBatchBasImport(models.Model):
             free.append((day, month_end))
         return free
 
+    @staticmethod
+    def _split_at(segments, days):
+        """``segments`` cut at both ends of ``days``, so no stretch
+        straddles them."""
+        if not days or not all(days):
+            return segments
+        first, last = days
+        one = relativedelta(days=1)
+        out = []
+        for start, end in segments:
+            for a, b in ((start, min(end, first - one)),
+                         (max(start, first), min(end, last)),
+                         (max(start, last + one), end)):
+                if a <= b:
+                    out.append((a, b))
+        return out
+
     def _days_label(self, segments):
         """'September 2026' for the whole month, '16–30 Sep 2026' for less."""
         self.ensure_one()
@@ -831,14 +890,11 @@ class KswPayBatchBasImport(models.Model):
             # what both columns are for.
             col = INVOICE_FACTOR_COLUMN
             Band = self.env['ksw.pay.cash.band'].sudo()
-            cash_accounts = Band._cash_accounts()
-            band_case = Band._sql_case('s.AMOUNT') if cash_accounts else None
-            if band_case:
-                cash_ph = ','.join(['%s'] * len(cash_accounts))
-                is_cash = 's.FCODE IN (' + cash_ph + ')'
-            else:
+            is_cash, cash = Band._cash_condition('s.FCODE')
+            band_case = Band._sql_case('s.AMOUNT') if is_cash else None
+            if not band_case:
                 # No bands configured: leave every line exactly as it was.
-                cash_accounts, is_cash = (), '1 = 0'
+                cash, is_cash = [], '1 = 0'
                 band_case = '0'
             # «رد الفاتورة» applies only inside [from, until); before and
             # after it, «الرد المضاعف».
@@ -888,7 +944,6 @@ class KswPayBatchBasImport(models.Model):
             )
             window = [fields.Date.to_string(self._invoice_factor_cutover()),
                       fields.Date.to_string(self._invoice_factor_until())]
-            cash = list(cash_accounts)
             params = tuple(
                 # order matters: every %s in the SELECT, left to right
                 cash + window                    # mult
