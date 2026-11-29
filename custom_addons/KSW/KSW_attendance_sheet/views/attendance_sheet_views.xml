@@ -206,11 +206,10 @@
                 <filter name="confirmed" string="Sent to Payroll"
                         domain="[('state', '=', 'confirmed')]"/>
                 <separator/>
-                <!-- No "current month" filter: `month` is a Selection of
-                     strings and search-view domains are evaluated by the
-                     client's py.js, which has no str(). The list is already
-                     ordered year desc, month desc, so the current month
-                     sits at the top. -->
+                <!-- Server-side search field: `month` is a Selection of
+                     strings and the client's py.js has no str(). -->
+                <filter name="current_month" string="This Month"
+                        domain="[('x_is_current_month', '=', True)]"/>
                 <filter name="current_year" string="This Year"
                         domain="[('year', '=', context_today().year)]"/>
                 <group>
@@ -244,14 +243,14 @@
         <field name="name">Attendance Sheets</field>
         <field name="res_model">ksw.attendance.sheet</field>
         <field name="view_mode">list,form</field>
-        <!-- Land on what is still owed to payroll this year.
+        <!-- Land on what is still owed to payroll this month.
              Deliberately NO search_default_my_team: scoping a supervisor to
              their own team is the record rules' job now
              (rule_attendance_sheet_supervisor / _hr_officer), and a default
              filter is only a suggestion the user can clear in one click.
              Leaving it here would also strand the Attendance Sheet Managers,
              who manage almost nobody directly and need the overview. -->
-        <field name="context">{'search_default_current_year': 1,
+        <field name="context">{'search_default_current_month': 1,
                                'search_default_draft': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">

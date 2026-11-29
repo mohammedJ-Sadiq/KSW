@@ -122,10 +122,40 @@ class KswAttendanceSheet(models.Model):
              'to payroll.',
     )
 
+    # Search-only: backs the "This Month" filter. `month` is a Selection of
+    # strings and the client's py.js has no str(), so the comparison has to
+    # be built server-side, in the user's timezone (context_today).
+    x_is_current_month = fields.Boolean(
+        string='This Month', compute='_compute_is_current_month',
+        search='_search_is_current_month',
+    )
+
     _unique_employee_month_year = models.Constraint(
         'UNIQUE(employee_id, month, year)',
         'Only one attendance sheet per employee per month is allowed.',
     )
+
+    def _current_month_domain(self):
+        today = fields.Date.context_today(self)
+        return Domain([('month', '=', str(today.month)),
+                       ('year', '=', today.year)])
+
+    def _compute_is_current_month(self):
+        today = fields.Date.context_today(self)
+        for sheet in self:
+            sheet.x_is_current_month = (
+                sheet.month == str(today.month) and sheet.year == today.year)
+
+    def _search_is_current_month(self, operator, value):
+        # Odoo 19 rewrites '='/'!=' to 'in'/'not in' before calling us.
+        if operator in ('in', 'not in'):
+            positive = (operator == 'in') == any(value)
+        elif operator in ('=', '!='):
+            positive = (operator == '=') == bool(value)
+        else:
+            return NotImplemented
+        domain = self._current_month_domain()
+        return domain if positive else ~domain
 
     # ------------------------------------------------------------------
     # Auto-generate lines on creation
