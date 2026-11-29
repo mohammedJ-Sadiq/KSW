@@ -72,6 +72,8 @@
                         </group>
                         <group string="Pull from BAS"
                                invisible="role == 'collection'">
+                            <field name="x_sales_ytd_opening"/>
+                            <field name="x_sales_ytd_opening_until"/>
                             <field name="x_sales_excluded_accounts"
                                    placeholder="e.g. 120301309"/>
                         </group>

@@ -60,6 +60,10 @@
                                 <label for="ksw_sc_collection_doc_types" class="col-lg-5 o_light_label"/>
                                 <field name="ksw_sc_collection_doc_types"/>
                             </div>
+                            <div class="row">
+                                <label for="ksw_sc_collection_net_reversals" class="col-lg-5 o_light_label"/>
+                                <field name="ksw_sc_collection_net_reversals"/>
+                            </div>
                         </setting>
                         <setting id="ksw_sc_attribution" string="Credit To"
                                  help="Who a sale or collection is credited to, and who owns a customer's collection target.">

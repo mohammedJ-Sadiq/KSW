@@ -30,11 +30,13 @@ class KswSalesCommissionBasLine(models.Model):
         ('unmapped', 'Rep Not Linked'),
         ('excluded', 'Left Out (Profile)'),
         ('role', 'Not Their Role'),
+        ('customer_excluded', 'Customer Excluded'),
     ], required=True)
     commission_type = fields.Selection([
         ('sales', 'Salesman'),
         ('collect', 'Collector'),
         ('both', 'Salesman & Collector'),
+        ('total', 'Company Total'),
     ], string='Type')
     rep_code = fields.Char('BAS Rep Code')
     rep_name = fields.Char('Rep Name (BAS)')

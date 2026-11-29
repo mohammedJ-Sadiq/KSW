@@ -173,6 +173,20 @@
               sequence="10"
               groups="KSW_commissions.group_entry_sales"/>
 
+    <menuitem id="menu_ksw_bas_customer_commission"
+              name="Commission Customers"
+              parent="menu_ksw_sales_commission_section"
+              action="action_ksw_bas_customer_commission"
+              sequence="24"
+              groups="KSW_commissions.group_entry_sales"/>
+
+    <menuitem id="menu_ksw_bas_customer_month"
+              name="Customer Rep by Month"
+              parent="menu_ksw_sales_commission_section"
+              action="KSW_ext_sync.action_bas_customer_month"
+              sequence="25"
+              groups="KSW_commissions.group_entry_sales"/>
+
     <menuitem id="menu_ksw_bas_sales_rep"
               name="BAS Sales Reps"
               parent="menu_ksw_sales_commission_section"

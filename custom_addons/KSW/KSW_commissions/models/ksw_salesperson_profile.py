@@ -22,6 +22,9 @@ ROLE_SELECTION = [
     ('collect', 'Collector'),
     ('both', 'Salesman & Collector'),
 ]
+# The sections of a Sales & Collection sheet: the three roles, plus the
+# company-wide collection line (the workbook's «هدف بدون المتعثر / محمد فارس»).
+LINE_TYPE_SELECTION = ROLE_SELECTION + [('total', 'Company Total')]
 
 
 class KswSalespersonProfile(models.Model):
@@ -103,6 +106,14 @@ class KswSalespersonProfile(models.Model):
              'separately (7% of the margin, paid after collection) and '
              'entered as an addition. Collections are not affected.',
     )
+    x_sales_ytd_opening = fields.Monetary(
+        string='Sales This Year Brought Forward', tracking=True,
+        help='His sales from January to the month below, as the accountant '
+             'carried them before Odoo took over (the workbook\'s «اجمالي '
+             'مبيعات» running total). Odoo adds every later month to it.')
+    x_sales_ytd_opening_until = fields.Date(
+        string='Brought Forward Up To', tracking=True,
+        help='Last month the amount above covers (any day of that month).')
     x_type_rule_ids = fields.One2many(
         'ksw.salesperson.profile.type.rule', 'profile_id',
         string='Rule per Commission Type',
@@ -223,20 +234,25 @@ class KswSalespersonProfile(models.Model):
             ('active', '=', True),
         ], limit=1)
 
-        if profile:
-            line = profile.target_line_ids.filtered(
-                lambda l: l.month == str(period.month))
-            sales_target = (
-                line[0].sales_target if line
-                else (profile.annual_sales_target or 0.0) / 12.0)
-        else:
-            sales_target = 0.0
+        sales_target = profile._monthly_sales_target(period)
 
         period_end = period + relativedelta(months=1) - relativedelta(days=1)
         collection_target = self.env['ksw.bas.customer']._compute_collection_target(
             employee, period_end, ctype=ctype)
 
         return (sales_target, collection_target, profile)
+
+
+    def _monthly_sales_target(self, period):
+        """This profile's sales target for the month of ``period``."""
+        if not self:
+            return 0.0
+        self.ensure_one()
+        period = fields.Date.to_date(period)
+        line = self.target_line_ids.filtered(
+            lambda l: l.month == str(period.month))
+        return (line[0].sales_target if line
+                else (self.annual_sales_target or 0.0) / 12.0)
 
 
 class KswSalespersonTargetLine(models.Model):
@@ -351,7 +367,7 @@ class KswSalespersonProfileTypeRule(models.Model):
     profile_id = fields.Many2one(
         'ksw.salesperson.profile', required=True, ondelete='cascade')
     commission_type = fields.Selection(
-        ROLE_SELECTION, string='Type', required=True)
+        LINE_TYPE_SELECTION, string='Type', required=True)
     rule_id = fields.Many2one(
         'ksw.sales.commission.rule', string='Rule', required=True,
         ondelete='restrict')

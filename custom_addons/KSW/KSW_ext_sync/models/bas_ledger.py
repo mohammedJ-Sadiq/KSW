@@ -60,12 +60,21 @@ class BASLedgerLine(models.Model):
     term_days = fields.Integer('Term (Days)', readonly=True,
                                help='VOU10.DUTY_DAY on this document.')
     description = fields.Char('Description', readonly=True)
+    entered_date = fields.Date(
+        'Entered in BAS', readonly=True, index=True,
+        help='VOU10.U_DATE_A: the day the document was keyed into BAS, '
+             'often days after its own date. The commission workbook is a '
+             'snapshot of BAS on the day it is prepared, so a receipt keyed '
+             'later is not in it.')
+    edited_date = fields.Date('Last Edited in BAS', readonly=True,
+                              help='VOU10.U_DATE_E.')
     last_synced = fields.Datetime('Last Synced', readonly=True)
 
     _COMPARE_FIELDS = (
         'ftype', 'ftype2', 'branch_code', 'number', 'date', 'debit_account',
         'credit_account', 'amount', 'tax_amount', 'seller_code',
-        'seller_name', 'term_days', 'description',
+        'seller_name', 'term_days', 'description', 'entered_date',
+        'edited_date',
     )
 
     @staticmethod
@@ -106,7 +115,7 @@ class BASLedgerLine(models.Model):
                 SELECT FTYPE, FTYPE2, CODE2, NUMBER1, SERIAL, FDATE,
                        FCODE, TCODE, AMOUNT, ISNULL(TAX_AMOUNT, 0) AS TAX,
                        SELLER, SELLERNAME, ISNULL(DUTY_DAY, 0) AS DUTY_DAY,
-                       NAME
+                       NAME, U_DATE_A, U_DATE_E
                   FROM VOU10
                  WHERE (FCODE LIKE %s OR TCODE LIKE %s)
                    AND AMOUNT <> 0
@@ -138,6 +147,8 @@ class BASLedgerLine(models.Model):
                 'seller_name': (r['SELLERNAME'] or '').strip(),
                 'term_days': int(r['DUTY_DAY'] or 0),
                 'description': (r['NAME'] or '').strip()[:200],
+                'entered_date': r['U_DATE_A'].date() if r['U_DATE_A'] else False,
+                'edited_date': r['U_DATE_E'].date() if r['U_DATE_E'] else False,
                 'last_synced': stamp,
             })
 

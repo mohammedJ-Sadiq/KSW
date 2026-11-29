@@ -62,13 +62,97 @@
                         <group>
                             <field name="period" options="{'min_precision': 'months'}"
                                    readonly="state != 'draft'"/>
+                            <field name="x_bas_receipts_as_of"
+                                   readonly="state != 'draft'"/>
                         </group>
                         <group>
                             <field name="currency_id" invisible="1"/>
                         </group>
                     </group>
                     <notebook>
-                        <page string="Lines">
+                        <page string="Summary" name="person_summary">
+                            <div class="text-muted mb-2">
+                                The month per person, as the workbook's
+                                summary sheet: all his sales against his sales
+                                target, and his collections. The commission
+                                sections (Salesman / Collector / Salesman
+                                &amp; Collector) are on the Lines tab.
+                            </div>
+                            <field name="x_person_ids" readonly="1">
+                                <list create="0" delete="0">
+                                    <field name="employee_id"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="target_sales" sum="Total"/>
+                                    <field name="achieved_sales" sum="Total"/>
+                                    <field name="ytd_sales" sum="Total" optional="show"/>
+                                    <field name="sales_pct"
+                                           string="Sales %" optional="show"/>
+                                    <field name="target_collection" sum="Total"/>
+                                    <field name="achieved_collection" sum="Total"/>
+                                    <field name="collection_pct" string="Coll. %"
+                                           optional="show"/>
+                                    <field name="total_commission" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Collection Commissions" name="collection_sections">
+                            <div class="text-muted mb-2">
+                                As «عمولات تحصيل» in the workbook: each
+                                collection line under the block (rule) that
+                                pays it.
+                            </div>
+                            <field name="x_collection_line_ids"
+                                   readonly="state != 'draft'">
+                                <list editable="bottom" create="0" delete="0"
+                                      default_order="x_section_sequence, employee_id">
+                                    <field name="x_section_sequence" column_invisible="1"/>
+                                    <field name="x_section_label" string="Section"/>
+                                    <field name="employee_id" readonly="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="target_collection" string="Target" sum="Total"/>
+                                    <field name="achieved_collection" string="Collected" sum="Total" readonly="1"/>
+                                    <field name="collection_pct" string="%"/>
+                                    <field name="total_commission" string="Commission" sum="Total"/>
+                                    <field name="x_target_collection_adjustment" optional="hide"/>
+                                    <field name="x_target_adjustment_note" optional="hide"/>
+                                    <field name="x_collection_adjustment" optional="hide"/>
+                                    <field name="x_collection_adjustment_note" optional="hide"/>
+                                    <field name="x_commission_type" string="BAS Assignment" optional="hide"/>
+                                </list>
+                            </field>
+                            <group>
+                                <group string="Company (for reference)">
+                                    <field name="x_defaulted_target"/>
+                                    <field name="x_target_incl_defaulted"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Sales Commissions" name="sales_sections">
+                            <div class="text-muted mb-2">
+                                As «عمولات البيع» in the workbook: each sales
+                                line under the block (rule) that pays it,
+                                distilled water included.
+                            </div>
+                            <field name="x_sales_line_ids"
+                                   readonly="state != 'draft'">
+                                <list editable="bottom" create="0" delete="0"
+                                      default_order="x_section_sequence, employee_id">
+                                    <field name="x_section_sequence" column_invisible="1"/>
+                                    <field name="x_section_label" string="Section"/>
+                                    <field name="employee_id" readonly="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="target_sales" string="Sales Target" sum="Total"/>
+                                    <field name="achieved_sales" string="Sales" sum="Total" readonly="1"/>
+                                    <field name="sales_pct" string="%"/>
+                                    <field name="total_commission" string="Commission" sum="Total"/>
+                                    <field name="x_sales_adjustment" optional="hide"/>
+                                    <field name="x_sales_adjustment_note" optional="hide"/>
+                                    <field name="x_commission_base_adjustment" optional="hide"/>
+                                    <field name="x_commission_base_adjustment_note" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="All Lines">
                             <field name="line_ids"
                                    readonly="state != 'draft'"
                                    widget="one2many">
@@ -80,7 +164,11 @@
                                             string="Split"
                                             optional="show"
                                             readonly="1"/>
-                                     <field name="role"/>
+                                     <field name="x_section_label" string="Section"/>
+                                     <field name="x_commission_type"
+                                            string="BAS Assignment"
+                                            optional="hide"/>
+                                     <field name="role" optional="hide"/>
                                      <field name="partner_id"
                                             string="Client"
                                             optional="hide"
@@ -91,6 +179,10 @@
                                     <field name="sales_pct" string="Sales %"/>
                                     <field name="target_collection"/>
                                     <field name="x_sales_adjustment"
+                                           optional="hide"/>
+                                    <field name="x_commission_base_adjustment"
+                                           optional="hide"/>
+                                    <field name="x_collection_adjustment"
                                            optional="hide"/>
                                     <field name="x_sales_adjustment_note"
                                            optional="hide"/>

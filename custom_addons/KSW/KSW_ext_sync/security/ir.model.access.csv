@@ -9,3 +9,5 @@ access_bas_customer,ksw.bas.customer,model_ksw_bas_customer,base.group_user,1,0,
 access_bas_customer_manager,ksw.bas.customer.manager,model_ksw_bas_customer,base.group_system,1,1,1,1
 access_bas_ledger_line,ksw.bas.ledger.line,model_ksw_bas_ledger_line,base.group_user,1,0,0,0
 access_bas_ledger_line_manager,ksw.bas.ledger.line.manager,model_ksw_bas_ledger_line,base.group_system,1,1,1,1
+access_bas_customer_month,ksw.bas.customer.month,model_ksw_bas_customer_month,base.group_user,1,0,0,0
+access_bas_customer_month_manager,ksw.bas.customer.month.manager,model_ksw_bas_customer_month,base.group_system,1,1,1,1

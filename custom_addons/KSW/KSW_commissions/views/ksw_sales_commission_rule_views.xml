@@ -11,7 +11,9 @@
             <form string="Sales / Collection Commission Rule">
                 <sheet>
                     <div class="oe_title">
-                        <h1><field name="name" placeholder="e.g. Sales — General"/></h1>
+                        <h1><field name="name" placeholder="e.g. Sales — General"/>
+                            <field name="x_section_label"/>
+                            <field name="x_section_sequence"/></h1>
                     </div>
                     <group>
                         <group string="Applies To">

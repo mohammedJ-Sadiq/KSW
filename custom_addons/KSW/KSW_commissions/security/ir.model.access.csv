@@ -107,3 +107,7 @@ access_ksw_ded_commission_only_user,ksw.deduction.commission.only user,model_ksw
 access_ksw_ded_commission_only_wiz_install,ksw.deduction.commission.only.wizard installment edit,model_ksw_deduction_commission_only_wizard,KSW_deduction.group_installment_edit,1,1,1,0
 access_ksw_ded_commission_only_wiz_data_entry,ksw.deduction.commission.only.wizard data entry,model_ksw_deduction_commission_only_wizard,KSW_deduction.group_acc_data_entry,1,1,1,0
 access_ksw_ded_commission_only_wiz_manager,ksw.deduction.commission.only.wizard manager,model_ksw_deduction_commission_only_wizard,KSW_deduction.group_deduction_manager,1,1,1,0
+access_ksw_bas_customer_month_entry,ksw.bas.customer.month entry,KSW_ext_sync.model_ksw_bas_customer_month,group_entry_sales,1,1,1,0
+access_ksw_bas_customer_entry_sales,ksw.bas.customer commission scope,KSW_ext_sync.model_ksw_bas_customer,group_entry_sales,1,1,0,0
+access_ksw_sc_person_entry,ksw.sales.commission.person entry,model_ksw_sales_commission_person,group_entry_sales,1,0,0,0
+access_ksw_sc_person_officer,ksw.sales.commission.person officer,model_ksw_sales_commission_person,group_commission_officer,1,1,1,1

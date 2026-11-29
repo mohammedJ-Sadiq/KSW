@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bas_customer_month_list" model="ir.ui.view">
+        <field name="name">ksw.bas.customer.month.list</field>
+        <field name="model">ksw.bas.customer.month</field>
+        <field name="arch" type="xml">
+            <list string="Customer Rep by Month" editable="bottom"
+                  decoration-info="source == 'manual'">
+                <field name="month"/>
+                <field name="bas_code"/>
+                <field name="customer_id" readonly="1"/>
+                <field name="seller_code"/>
+                <field name="collector_code"/>
+                <field name="term_days"/>
+                <field name="source" readonly="1"/>
+                <field name="note" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bas_customer_month_search" model="ir.ui.view">
+        <field name="name">ksw.bas.customer.month.search</field>
+        <field name="model">ksw.bas.customer.month</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="bas_code"/>
+                <field name="customer_id"/>
+                <field name="seller_code"/>
+                <field name="collector_code"/>
+                <filter name="manual" string="Entered by Hand"
+                        domain="[('source', '=', 'manual')]"/>
+                <separator/>
+                <filter name="group_month" string="Month"
+                        context="{'group_by': 'month:month'}"/>
+                <filter name="group_collector" string="Collector"
+                        context="{'group_by': 'collector_code'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_bas_customer_month" model="ir.actions.act_window">
+        <field name="name">Customer Rep by Month</field>
+        <field name="res_model">ksw.bas.customer.month</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p>Who sold to and collected from each customer in each month.
+               The BAS sync records the current month; correct a row by hand
+               and the sync leaves it alone.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Which BAS customers count for sales / collection commission. BAS
+         does not record it (a sister company, a customer who pays upfront
+         with no credit limit), so it is decided here, once per customer. -->
+    <record id="view_ksw_bas_customer_commission_list" model="ir.ui.view">
+        <field name="name">ksw.bas.customer.commission.list</field>
+        <field name="model">ksw.bas.customer</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Commission Customers" editable="bottom"
+                  create="0" delete="0"
+                  decoration-muted="x_no_sales_commission and x_no_collection_commission">
+                <field name="bas_code" readonly="1"/>
+                <field name="name_ar" readonly="1"/>
+                <field name="seller_name" readonly="1" optional="show"/>
+                <field name="collector_name" readonly="1" optional="show"/>
+                <field name="invoice_term_days" readonly="1" optional="hide"/>
+                <field name="x_no_sales_commission"/>
+                <field name="x_no_collection_commission"/>
+                <field name="x_no_grace_period"/>
+                <field name="x_commission_note"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ksw_bas_customer_commission_search" model="ir.ui.view">
+        <field name="name">ksw.bas.customer.commission.search</field>
+        <field name="model">ksw.bas.customer</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="bas_code"/>
+                <field name="name_ar"/>
+                <field name="seller_name"/>
+                <field name="collector_name"/>
+                <filter name="excluded" string="Excluded from Commission"
+                        domain="['|', ('x_no_sales_commission', '=', True),
+                                 ('x_no_collection_commission', '=', True)]"/>
+                <filter name="upfront" string="Pays Upfront"
+                        domain="[('x_no_grace_period', '=', True)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ksw_bas_customer_commission" model="ir.actions.act_window">
+        <field name="name">Commission Customers</field>
+        <field name="res_model">ksw.bas.customer</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_ksw_bas_customer_commission_list"/>
+        <field name="search_view_id" ref="view_ksw_bas_customer_commission_search"/>
+    </record>
+</odoo>

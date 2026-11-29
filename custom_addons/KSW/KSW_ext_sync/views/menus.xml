@@ -40,4 +40,10 @@
         parent="menu_bas_root"
         action="action_bas_ledger_line"
         sequence="35"/>
+
+    <menuitem id="menu_bas_customer_month"
+        name="Customer Rep by Month"
+        parent="menu_bas_root"
+        action="action_bas_customer_month"
+        sequence="7"/>
 </odoo>

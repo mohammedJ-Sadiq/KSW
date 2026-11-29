@@ -102,6 +102,14 @@ class KswSalesCommissionRule(models.Model):
 
     name = fields.Char(required=True, translate=True)
     sequence = fields.Integer(default=10)
+    x_section_label = fields.Char(
+        string='Sheet Section', translate=True,
+        help='The block of the commission workbook this rule pays, e.g. '
+             '«Collection 1% / 2.5% / 4% (from 70%)». Lines paid by it are '
+             'shown together under this heading on the sheet.')
+    x_section_sequence = fields.Integer(
+        string='Section Order', default=100,
+        help='Order of the section on the sheet, as in the workbook.')
     active = fields.Boolean(default=True)
     priority = fields.Integer(
         default=10,

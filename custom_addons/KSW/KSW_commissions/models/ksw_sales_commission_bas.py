@@ -32,7 +32,9 @@ _P = 'ksw_commissions.sc_'
 
 DEFAULTS = {
     'vat_rate': 15.0,
-    'sales_doc_types': '002',
+    # 018/015 here = a receipt voucher that DEBITS the customer: the
+    # workbook lists it as a sale (Nesma Commercial Aug/Sep, Faisal Oct).
+    'sales_doc_types': '002,001,018,015',
     'sales_return_doc_types': '',
     'collection_doc_types': '018,015',
     'ledger_prefixes': '120301,120303,120306,120309',
@@ -41,6 +43,14 @@ DEFAULTS = {
     'target_method': 'due_balance',
     'term_source': 'invdays',
     'default_term_days': 30,
+    # Workbook: collected = real receipts only; a debit on a receipt
+    # voucher is a sale, not a negative collection.
+    'collection_net_reversals': False,
+    # A receipt-voucher debit that cancels an equal receipt on the same
+    # account within this many days is a REVERSAL: the pair counts as
+    # nothing. Any other receipt-voucher debit is a re-booked invoice
+    # (International Energy Services, Sep 2026). 3 fits all four workbooks.
+    'reversal_window_days': 3,
 }
 
 
@@ -63,6 +73,8 @@ class KswSalesCommissionBas(models.AbstractModel):
             raw = get(_P + key)
             if raw in (None, False, ''):
                 cfg[key] = default
+            elif isinstance(default, bool):
+                cfg[key] = str(raw).lower() in ('1', 'true', 'yes')
             elif isinstance(default, float):
                 cfg[key] = float(raw)
             elif isinstance(default, int):
@@ -87,7 +99,7 @@ class KswSalesCommissionBas(models.AbstractModel):
     # Who
     # ------------------------------------------------------------------
     @api.model
-    def _resolver(self, cfg, year):
+    def _resolver(self, cfg, year, snap=None):
         """Return ``resolve(customer, kind, doc_code) -> (code, employee,
         blocked)``.
 
@@ -128,9 +140,15 @@ class KswSalesCommissionBas(models.AbstractModel):
             role = roles.get(employee.id)
             return not role or role in allowed[kind]
 
+        snap = snap or {}
+
         def own_code(customer, kind):
             if not customer:
                 return ''
+            recorded = snap.get(customer.bas_code, ('', '', 0))[
+                0 if kind == 'sales' else 1]
+            if recorded:
+                return recorded
             return (customer.seller_code if kind == 'sales'
                     else customer.collector_code) or ''
 
@@ -140,7 +158,17 @@ class KswSalesCommissionBas(models.AbstractModel):
             return by_code.get(code, Employee)
 
         def resolve(customer, kind, doc_code):
-            if customer and customer.partner_id:
+            # The month's recorded assignment (Customer Rep by Month) is the
+            # authority for that month — before a contact's Salesperson,
+            # which is today's preference, not that month's fact. The rep
+            # stamped on a document, and then today's BAS assignment, only
+            # stand in where none exists. An empty code in that record means
+            # "not known", not "nobody".
+            recorded = bool(customer) and bool(snap.get(
+                customer.bas_code, ('', '', 0))[0 if kind == 'sales' else 1])
+            if recorded:
+                doc_code = own_code(customer, kind)
+            if customer and customer.partner_id and not recorded:
                 override = (customer.partner_id._ksw_sales_rep_employee()
                             if kind == 'sales'
                             else customer.partner_id.x_collection_rep_id)
@@ -186,23 +214,66 @@ class KswSalesCommissionBas(models.AbstractModel):
         start, end = self._period_bounds(period)
         Customer = self.env['ksw.bas.customer']
         customers = {c.bas_code: c for c in Customer.search([])}
-        resolve = self._resolver(cfg, start.year)
+        snap = self.env['ksw.bas.customer.month']._for_month(start)
+        resolve = self._resolver(cfg, start.year, snap)
         labels = self._rep_labels()
         div = cfg['vat_divisor']
         cr = self.env.cr
 
-        def rows_for(doc_types, side):
+        # The workbook is a snapshot of BAS on the day it is prepared: a
+        # receipt keyed after that day is not in it (reconciled Mar, Aug,
+        # Sep, Oct 2026 — 204/206, 231/232, 246/247, 248/248 customers).
+        # Sales are not cut: month-end invoices are keyed ~9 days late and
+        # the workbook still has them.
+        receipts_as_of = self.env.context.get('ksw_receipts_as_of')
+        # The figures are read with SQL: write pending ORM changes first.
+        for model in ('ksw.bas.ledger.line', 'ksw.bas.customer',
+                      'ksw.bas.customer.month'):
+            self.env[model].flush_model()
+
+        transfers = self._transfer_vouchers(cfg)
+
+        def rows_for(doc_types, side, as_of=None, only_transfers=False):
             if not doc_types:
                 return []
             acc_col = 'debit_account' if side == 'debit' else 'credit_account'
+            cut = ''
+            args = [doc_types, start, end]
+            if as_of:
+                cut = 'AND (entered_date IS NULL OR entered_date <= %s)'
+                args.append(as_of)
+            other = 'credit_account' if side == 'debit' else 'debit_account'
+            args.append(cfg['collection_doc_types'] or [''])
+            args.append(cfg['collection_doc_types'] or [''])
+            args.append(cfg['reversal_window_days'])
+            # A pure transfer voucher (customer credits = customer debits)
+            # re-allocates an invoice between customer accounts: its credit
+            # is not a receipt.
+            tkey = ("(l.ftype || '/' || COALESCE(l.ftype2, 0) || '/' || "
+                    "COALESCE(l.branch_code, '') || '/' || "
+                    "COALESCE(l.number, ''))")
+            if only_transfers:
+                tcond = f'AND {tkey} = ANY(%s)'
+            elif side == 'credit':
+                tcond = f'AND NOT ({tkey} = ANY(%s))'
+            else:   # a transfer's debits are the re-allocated sales
+                tcond = 'AND %s IS NOT NULL'
+            args.append(list(transfers) or [''])
             cr.execute(f"""
-                SELECT {acc_col}, seller_code, MAX(seller_name), SUM(amount),
-                       COUNT(*)
-                  FROM ksw_bas_ledger_line
-                 WHERE ftype = ANY(%s) AND date >= %s AND date < %s
-                   AND COALESCE({acc_col}, '') != ''
+                SELECT l.{acc_col}, l.seller_code, MAX(l.seller_name),
+                       SUM(l.amount), COUNT(*)
+                  FROM ksw_bas_ledger_line l
+                 WHERE l.ftype = ANY(%s) AND l.date >= %s AND l.date < %s
+                   AND COALESCE(l.{acc_col}, '') != '' {cut.replace('entered_date', 'l.entered_date')}
+                   AND NOT (l.ftype = ANY(%s) AND EXISTS (
+                        SELECT 1 FROM ksw_bas_ledger_line p
+                         WHERE p.{other} = l.{acc_col}
+                           AND p.ftype = ANY(%s)
+                           AND ABS(p.amount - l.amount) < 0.01
+                           AND ABS(p.date - l.date) <= %s))
+                   {tcond}
               GROUP BY 1, 2
-            """, (doc_types, start, end))
+            """, args)
             return cr.fetchall()
 
         def build(kind, signed_rows):
@@ -222,10 +293,15 @@ class KswSalesCommissionBas(models.AbstractModel):
                 code, employee, blocked = resolve(customer, kind, doc_code)
                 if code != doc_code:
                     name = labels.get(code, '')
+                excluded = bool(customer) and (
+                    customer.x_no_sales_commission if kind == 'sales'
+                    else customer.x_no_collection_commission)
+                if excluded:
+                    employee = self.env['hr.employee']
                 out.append({
                     'account': account, 'customer': customer,
                     'code': code, 'rep_name': name, 'employee': employee,
-                    'blocked': blocked,
+                    'blocked': blocked, 'excluded': excluded,
                     'gross': gross, 'net': gross / div, 'count': count,
                 })
             return out
@@ -233,21 +309,141 @@ class KswSalesCommissionBas(models.AbstractModel):
         sales = build('sales', [
             r + (1,) for r in rows_for(cfg['sales_doc_types'], 'debit')
         ] + [
+            r + (-1,) for r in rows_for(cfg['collection_doc_types'], 'credit',
+                                        only_transfers=True)
+        ] + [
             r + (-1,) for r in rows_for(cfg['sales_return_doc_types'],
                                         'credit')
         ])
         # Receipts credit the customer; a reversed receipt debits it back.
         collections = build('collection', [
-            r + (1,) for r in rows_for(cfg['collection_doc_types'], 'credit')
-        ] + [
-            r + (-1,) for r in rows_for(cfg['collection_doc_types'], 'debit')
-        ])
+            r + (1,) for r in rows_for(cfg['collection_doc_types'], 'credit',
+                                       receipts_as_of)
+        ] + ([
+            r + (-1,) for r in rows_for(cfg['collection_doc_types'], 'debit',
+                                        receipts_as_of)
+        ] if cfg['collection_net_reversals'] else []))
         targets = self._period_targets(start, cfg, customers, resolve)
+        collections = self._cap_upfront_collections(
+            collections, targets, customers)
+        targets = self._payment_as_target(targets, collections, customers)
         self._stamp_types(sales, collections, targets, customers, resolve)
         return {
             'cfg': cfg, 'start': start, 'end': end,
             'sales': sales, 'collections': collections, 'targets': targets,
         }
+
+    @api.model
+    def _transfer_vouchers(self, cfg):
+        """Keys of receipt vouchers whose customer credits equal their
+        customer debits: an invoice re-allocated between customer accounts
+        (International Energy Services, voucher 26009266, Sep 2026), not a
+        receipt and not a new sale."""
+        self.env.cr.execute("""
+            SELECT ftype || '/' || COALESCE(ftype2, 0) || '/'
+                   || COALESCE(branch_code, '') || '/' || COALESCE(number, '')
+              FROM ksw_bas_ledger_line
+             WHERE ftype = ANY(%s) AND COALESCE(number, '') != ''
+          GROUP BY ftype, ftype2, branch_code, number
+            HAVING SUM(CASE WHEN COALESCE(credit_account, '') != ''
+                            THEN amount ELSE 0 END) > 0
+               AND ABS(SUM(CASE WHEN COALESCE(credit_account, '') != ''
+                                THEN amount ELSE 0 END)
+                       - SUM(CASE WHEN COALESCE(debit_account, '') != ''
+                                  THEN amount ELSE 0 END)) < 0.01
+        """, (cfg['collection_doc_types'] or [''],))
+        return {r[0] for r in self.env.cr.fetchall()}
+
+    @api.model
+    def _payment_as_target(self, targets, collections, customers):
+        """Nothing was due, yet the customer paid: the workbook makes that
+        payment the customer's target (Miftah's cash customers, Desouky's
+        Maramer, CPI Sep). Raises reps' customer matches every month
+        (Mar 64→66, Aug 79→81, Sep 77→83, Oct 81→85) and worsens the
+        Company collector's list, so it is switched per BAS rep. Not when
+        the payment is exactly the balance not yet due (an invoice paid
+        early): then the target stays 0
+        (ksw.bas.sales.rep.x_target_from_payment)."""
+        flagged = {r.code for r in self.env['ksw.bas.sales.rep'].sudo().search(
+            [('x_target_from_payment', '=', True)])}
+        paid = defaultdict(float)
+        payer = {}
+        for r in collections:
+            if r['employee'] and not r.get('excluded'):
+                paid[r['account']] += r['gross']
+                payer.setdefault(r['account'], r)
+        by_acc = defaultdict(list)
+        for t in targets:
+            by_acc[t['account']].append(t)
+        Customer = self.env['ksw.bas.customer']
+        div = self._config()['vat_divisor']
+        for acc, amount in paid.items():
+            if amount < 0.005:
+                continue
+            rows = by_acc.get(acc)
+            if rows and sum(t['gross'] for t in rows) >= 0.5:
+                continue
+            src = payer[acc]
+            if src['code'] not in flagged:
+                continue
+            if rows:
+                row = rows[0]
+                if row.get('excluded') or not row['employee']:
+                    continue
+                # The payment cleared a balance that was not yet due, and that
+                # balance was a real part of it (an invoice settled early):
+                # the target stays 0. A part-payment, or a payment against a
+                # negligible balance, is the target. Fits every case in the
+                # Mar/Aug/Sep/Oct 2026 workbooks.
+                balance = sum(t['balance'] for t in rows)
+                if balance > 0.5 and amount >= balance - 1.0 \
+                        and balance >= amount / 2.0:
+                    continue
+                row.update(gross=amount, net=amount / div,
+                           paid_as_target=True)
+            else:
+                targets.append({
+                    'account': acc, 'customer': customers.get(acc, Customer),
+                    'code': src['code'], 'rep_name': src['rep_name'],
+                    'employee': src['employee'], 'blocked': False,
+                    'excluded': False, 'balance': 0.0, 'not_due': 0.0,
+                    'term_days': 0, 'gross': amount, 'net': amount / div,
+                    'paid_as_target': True})
+        return targets
+
+    @api.model
+    def _cap_upfront_collections(self, collections, targets, customers):
+        """A customer who pays upfront (no grace period) only counts as
+        collection what it owed at the start of the month — its target. A
+        payment for the month's own goods is not collecting a debt (CPI
+        Arabia, Aug 2026: owed nothing, paid 7,360 upfront, not on the
+        collection list; Sep: owed 42,320, paid it, counted). The rest stays
+        visible as an excluded row."""
+        upfront = {a for a, c in customers.items() if c.x_no_grace_period}
+        if not upfront:
+            return collections
+        owed = defaultdict(float)
+        for t in targets:
+            owed[t['account']] += t['gross']
+        out = []
+        by_acc = defaultdict(list)
+        for r in collections:
+            (by_acc[r['account']] if r['account'] in upfront
+             else out).append(r)
+        for acc, rows in by_acc.items():
+            paid = sum(r['gross'] for r in rows)
+            allowed = max(0.0, min(paid, owed.get(acc, 0.0)))
+            factor = allowed / paid if paid else 0.0
+            for r in rows:
+                if factor > 0:
+                    out.append(dict(r, gross=r['gross'] * factor,
+                                    net=r['net'] * factor))
+                rest = r['gross'] * (1 - factor)
+                if abs(rest) >= 0.005:
+                    out.append(dict(
+                        r, gross=rest, net=r['net'] * (1 - factor),
+                        employee=self.env['hr.employee'], excluded=True))
+        return out
 
     @api.model
     def _stamp_types(self, sales, collections, targets, customers, resolve):
@@ -299,9 +495,12 @@ class KswSalesCommissionBas(models.AbstractModel):
     # Collection target
     # ------------------------------------------------------------------
     @api.model
-    def _term_months(self, customer, cfg):
-        days = 0
-        if customer:
+    def _term_months(self, customer, cfg, recorded_days=0):
+        if customer and customer.x_no_grace_period:
+            # Pays upfront: no invoice is ever "not yet due".
+            return 0, 0
+        days = recorded_days or 0
+        if customer and not days:
             days = (customer.invoice_term_days
                     if cfg['term_source'] == 'invdays'
                     else customer.credit_term_days)
@@ -325,6 +524,12 @@ class KswSalesCommissionBas(models.AbstractModel):
         ``start`` — balance at the end of the previous month less the
         invoices of the last ``term/30`` months, never below zero.
         """
+        # The month's own payment term (Customer Rep by Month) before
+        # today's BAS term: BAS changes terms too.
+        month_terms = {
+            code: rec[2] for code, rec in self.env[
+                'ksw.bas.customer.month']._for_month(start).items()
+            if len(rec) > 2 and rec[2]}
         if cfg['target_method'] != 'due_balance':
             return []
         cr = self.env.cr
@@ -342,16 +547,41 @@ class KswSalesCommissionBas(models.AbstractModel):
         """, {'s': start})
         moved = dict(cr.fetchall())
         # Invoices per account and month, for the not-yet-due part.
+        # Every sale-type debit is an invoice here, re-booked invoices on a
+        # receipt voucher included; only a reversal pair is not.
         cr.execute("""
-            SELECT debit_account, date_trunc('month', date)::date, SUM(amount)
-              FROM ksw_bas_ledger_line
-             WHERE ftype = ANY(%s) AND date < %s
-               AND COALESCE(debit_account, '') != ''
+            SELECT l.debit_account, date_trunc('month', l.date)::date,
+                   SUM(l.amount)
+              FROM ksw_bas_ledger_line l
+             WHERE l.ftype = ANY(%s) AND l.date < %s
+               AND COALESCE(l.debit_account, '') != ''
+               AND NOT (l.ftype = ANY(%s) AND EXISTS (
+                    SELECT 1 FROM ksw_bas_ledger_line p
+                     WHERE p.credit_account = l.debit_account
+                       AND p.ftype = ANY(%s)
+                       AND ABS(p.amount - l.amount) < 0.01
+                       AND ABS(p.date - l.date) <= %s))
           GROUP BY 1, 2
-        """, (cfg['sales_doc_types'] or [''], start))
+        """, (cfg['sales_doc_types'] or [''], start,
+              cfg['collection_doc_types'] or [''],
+              cfg['collection_doc_types'] or [''],
+              cfg['reversal_window_days']))
         invoiced = defaultdict(dict)
         for account, month, amount in cr.fetchall():
             invoiced[account][month] = amount or 0.0
+        transfers = list(self._transfer_vouchers(cfg)) or ['']
+        cr.execute("""
+            SELECT credit_account, date_trunc('month', date)::date, SUM(amount)
+              FROM ksw_bas_ledger_line
+             WHERE date < %s AND COALESCE(credit_account, '') != ''
+               AND (ftype || '/' || COALESCE(ftype2, 0) || '/'
+                    || COALESCE(branch_code, '') || '/'
+                    || COALESCE(number, '')) = ANY(%s)
+          GROUP BY 1, 2
+        """, (start, transfers))
+        for account, month, amount in cr.fetchall():
+            invoiced[account][month] = (invoiced[account].get(month, 0.0)
+                                        - (amount or 0.0))
         # Who collected it last (on or before the end of the month).
         last_collector = {}
         if cfg['target_owner'] == 'last_receipt' and cfg['collection_doc_types']:
@@ -377,7 +607,8 @@ class KswSalesCommissionBas(models.AbstractModel):
             customer = customers.get(account, Customer)
             balance = (customer.opening_balance if customer else 0.0) \
                 + (moved.get(account) or 0.0)
-            term_days, months = self._term_months(customer, cfg)
+            term_days, months = self._term_months(
+                customer, cfg, month_terms.get(account, 0))
             cut = start - relativedelta(months=months)
             not_due = sum(amt for m, amt in invoiced[account].items()
                           if m >= cut)
@@ -386,10 +617,13 @@ class KswSalesCommissionBas(models.AbstractModel):
                 continue
             code, employee, blocked = resolve(
                 customer, 'collection', last_collector.get(account, ''))
+            excluded = bool(customer) and customer.x_no_collection_commission
+            if excluded:
+                employee = self.env['hr.employee']
             out.append({
                 'account': account, 'customer': customer, 'code': code,
                 'rep_name': labels.get(code, ''), 'employee': employee,
-                'blocked': blocked,
+                'blocked': blocked, 'excluded': excluded,
                 'balance': balance, 'not_due': not_due,
                 'term_days': term_days,
                 'gross': target, 'net': target / div,
