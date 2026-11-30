@@ -105,11 +105,11 @@ class KswFleetVehicle(models.Model):
         A supervisor answers for the trucks in his tanker groups and for the
         trucks his people drive (his whole reporting line, himself included).
         Someone with neither gets no own-fleet truck until an administrator
-        gives him some; only the workshop itself keeps the full list.
+        gives him some; only the main workshop keeps the full list (a branch
+        workshop's manager gets his own trucks, like any supervisor).
         """
         user = self.env.user
-        if self.env.su or user.has_group('base.group_system') \
-                or user.has_group('KSW_workshop.group_workshop_manager'):
+        if self.env.su or user._ksw_workshop_whole_fleet():
             return None
         # A Requester Assistant has no scope of his own: exactly his
         # requesters', each worked out as that requester. Nobody to assist is

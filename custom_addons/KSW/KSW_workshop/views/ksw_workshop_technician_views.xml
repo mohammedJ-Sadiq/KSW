@@ -9,7 +9,10 @@
                 <field name="name" required="1"/>
                 <field name="employee_id"/>
                 <field name="workshop_id" options="{'no_create': True}"
-                       required="not is_external" readonly="is_external"/>
+                       required="not is_external" readonly="is_external"
+                       groups="base.group_system"/>
+                <!-- A manager registers technicians for his own workshop only. -->
+                <field name="workshop_id" readonly="1" groups="!base.group_system"/>
                 <field name="note" optional="show"/>
                 <!-- Read-only marker on the one built-in entry; shown so it is
                      obvious why "External Service Location" has no employee. -->
@@ -31,7 +34,10 @@
                             <field name="name" required="1"/>
                             <field name="employee_id" invisible="is_external"/>
                             <field name="workshop_id" options="{'no_create': True}"
-                                   invisible="is_external" required="not is_external"/>
+                                   invisible="is_external" required="not is_external"
+                                   groups="base.group_system"/>
+                            <field name="workshop_id" invisible="is_external" readonly="1"
+                                   groups="!base.group_system"/>
                             <field name="note"/>
                         </group>
                         <group>

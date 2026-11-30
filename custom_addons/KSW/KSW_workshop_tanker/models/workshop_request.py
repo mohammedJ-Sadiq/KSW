@@ -41,7 +41,8 @@ class KswWorkshopRequest(models.Model):
         for request in self:
             attached = request.vehicle_id.sudo().x_attached_driver_id
             request.x_attached_driver_id = attached
-            if attached:
+            # The custodian is the driver (KSW_workshop); BAS only fills a gap.
+            if attached and not self._custody_driver(request.vehicle_id):
                 request.driver_id = attached
 
     def _driver_from_vehicle(self, vehicle):

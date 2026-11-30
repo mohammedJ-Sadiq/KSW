@@ -272,4 +272,78 @@
         <field name="perm_unlink" eval="False"/>
     </record>
 
+    <!--
+        Only an administrator deletes a workshop request (user, 2026-11-30):
+        the managers lost unlink in the ACL. The administrator reads and
+        deletes every request through this rule, not through a workshop role.
+    -->
+    <record id="rule_ksw_workshop_request_system" model="ir.rule">
+        <field name="name">Workshop request: administrator, all</field>
+        <field name="model_id" ref="model_ksw_workshop_request"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+
+    <!--
+        Configuration is per workshop (user, 2026-11-30): a manager reads his
+        workshops' clients and technicians plus the shared ones (no workshop:
+        the company as client, External Service Location) and changes only
+        his own; the administrator has them all. Python guards
+        (_check_workshop_rights) give the readable message, these rules the
+        scope.
+    -->
+    <record id="rule_ksw_workshop_client_manager_read" model="ir.rule">
+        <field name="name">Workshop client: manager reads his and shared</field>
+        <field name="model_id" ref="model_ksw_workshop_client"/>
+        <field name="domain_force">['|', ('workshop_id', '=', False), ('workshop_id', 'in', user._ksw_workshop_scope_ids())]</field>
+        <field name="groups" eval="[(4, ref('group_workshop_manager'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_ksw_workshop_client_manager_write" model="ir.rule">
+        <field name="name">Workshop client: manager changes his own</field>
+        <field name="model_id" ref="model_ksw_workshop_client"/>
+        <field name="domain_force">[('workshop_id', 'in', user._ksw_workshop_scope_ids())]</field>
+        <field name="groups" eval="[(4, ref('group_workshop_manager'))]"/>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_ksw_workshop_client_system" model="ir.rule">
+        <field name="name">Workshop client: administrator, all</field>
+        <field name="model_id" ref="model_ksw_workshop_client"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+
+    <record id="rule_ksw_workshop_technician_manager_read" model="ir.rule">
+        <field name="name">Workshop technician: manager reads his and shared</field>
+        <field name="model_id" ref="model_ksw_workshop_technician"/>
+        <field name="domain_force">['|', ('workshop_id', '=', False), ('workshop_id', 'in', user._ksw_workshop_scope_ids())]</field>
+        <field name="groups" eval="[(4, ref('group_workshop_manager'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_ksw_workshop_technician_manager_write" model="ir.rule">
+        <field name="name">Workshop technician: manager changes his own</field>
+        <field name="model_id" ref="model_ksw_workshop_technician"/>
+        <field name="domain_force">[('workshop_id', 'in', user._ksw_workshop_scope_ids())]</field>
+        <field name="groups" eval="[(4, ref('group_workshop_manager'))]"/>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_ksw_workshop_technician_system" model="ir.rule">
+        <field name="name">Workshop technician: administrator, all</field>
+        <field name="model_id" ref="model_ksw_workshop_technician"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+
 </odoo>

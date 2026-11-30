@@ -125,6 +125,7 @@
                 <field name="name"/>
                 <field name="is_default"/>
                 <field name="payable_account_id" options="{'no_create': True}"/>
+                <field name="settlement_account_id" options="{'no_create': True}"/>
                 <field name="default_group_id" options="{'no_create': True}"/>
                 <field name="company_id" groups="base.group_multi_company"/>
             </list>

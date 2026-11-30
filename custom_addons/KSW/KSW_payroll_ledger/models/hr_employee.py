@@ -1,3 +1,5 @@
+import re
+
 from odoo import fields, models
 
 
@@ -20,3 +22,27 @@ class HrEmployee(models.Model):
         groups='hr.group_hr_user',
         help='This employee\'s own cost centre (Employee Cost Centre plan). Water '
              'he delivers as a driver is tagged with it.')
+
+    # His «مديونية» account in BAS (1207…): what he owes the company outside
+    # payroll (accidents, shortages). The default for the unpaid part of a
+    # partly paid settlement.
+    x_debt_account_id = fields.Many2one(
+        'account.account', string='Debt Account (مديونية)', copy=False,
+        groups='hr.group_hr_user',
+        help="His own «مديونية» account (1207…). Empty: found by his employee no. at the end "
+             "of the account's name, as BAS names them («مديونية مرسي الحاجي اسماعيل1508»).")
+
+    def _ksw_debt_account(self):
+        """His «مديونية» account: the one set on him, else BAS's own naming."""
+        self.ensure_one()
+        employee = self.sudo()
+        if employee.x_debt_account_id:
+            return employee.x_debt_account_id
+        Account = self.env['account.account'].sudo()
+        number = (getattr(employee, 'x_employee_no', '') or '').strip()
+        if not number:
+            return Account
+        found = Account.search([('code', '=like', '1207%'), ('name', 'ilike', 'مديونية'),
+                                ('name', 'ilike', number)])
+        found = found.filtered(lambda a: (re.search(r'(\d+)\s*$', a.name or '') or [None, None])[1] == number)
+        return found if len(found) == 1 else Account

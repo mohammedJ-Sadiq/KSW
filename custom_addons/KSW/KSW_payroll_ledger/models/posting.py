@@ -51,6 +51,11 @@ class KswPayrollEntity(models.Model):
     payable_account_id = fields.Many2one(
         'account.account', string='Salaries Payable', required=True,
         help='Credited with the net of every salary this entity pays.')
+    settlement_account_id = fields.Many2one(
+        'account.account', string='Settlements Payable',
+        help="Credited with the net of a vacation / EOS settlement at GM final approval and "
+             "cleared by its payment, so settlements never mix with the month's salaries. "
+             'Empty: the Salaries Payable.')
     default_group_id = fields.Many2one(
         'ksw.payroll.posting.group', string='Default Posting Group', required=True,
         help="For this entity's staff whose department names no posting group.")

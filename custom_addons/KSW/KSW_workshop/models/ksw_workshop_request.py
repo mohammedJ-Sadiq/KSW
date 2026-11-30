@@ -105,7 +105,7 @@ class KswWorkshopRequest(models.Model):
         ondelete='restrict', copy=False,
         default=lambda self: self._default_workshop_id(),
         help="The workshop doing the job: the home workshop of the requester's "
-             "department. A workshop manager can send it to another workshop.")
+             "department. Only an administrator can send it to another workshop.")
 
     # The four original values keep their keys; the rest were added once the
     # 17k imported descriptions showed what the workshop actually does — tyres
@@ -148,6 +148,9 @@ class KswWorkshopRequest(models.Model):
     x_can_toggle_cash_customer = fields.Boolean(
         compute='_compute_x_can_toggle_cash_customer',
     )
+    # The workshop comes from the requester's department; only an
+    # administrator sends a request to another one (user, 2026-11-30).
+    x_can_move_workshop = fields.Boolean(compute='_compute_x_can_move_workshop')
 
     # A client is a res.partner carrying the customer role — Odoo's native
     # marker, the same one KSW_commissions and the BAS customer importer
@@ -193,6 +196,10 @@ class KswWorkshopRequest(models.Model):
                "'|', ('state', '=', 'confirmed'), ('id', '=', vehicle_id)]",
     )
     driver_id = fields.Many2one('hr.employee', string='Driver', tracking=True)
+    # The vehicle's custodian (HR-12) is its driver: filled in and locked
+    # (user, 2026-11-30). Only a vehicle custody names nobody for, a tedder
+    # or one not yet handed over, keeps the picker.
+    x_driver_from_custody = fields.Boolean(compute='_compute_driver_from_custody')
 
     # --- Cash Customer (walk-in): free-text mirror of the structured
     # client/vehicle fields above, for one-off work with no client/vehicle
@@ -450,6 +457,16 @@ class KswWorkshopRequest(models.Model):
         for request in self:
             request.x_can_toggle_cash_customer = can_toggle
 
+    @api.depends_context('uid')
+    def _compute_x_can_move_workshop(self):
+        can_move = self._can_move_workshop()
+        for request in self:
+            request.x_can_move_workshop = can_move
+
+    @api.model
+    def _can_move_workshop(self):
+        return self.env.su or self.env.user.has_group('base.group_system')
+
     @api.depends('client_id', 'vehicle_type')
     def _compute_vehicle_id(self):
         for request in self:
@@ -459,12 +476,24 @@ class KswWorkshopRequest(models.Model):
             ):
                 request.vehicle_id = False
 
+    @api.depends('vehicle_id', 'is_cash_customer')
+    def _compute_driver_from_custody(self):
+        for request in self:
+            request.x_driver_from_custody = bool(
+                not request.is_cash_customer and request._custody_driver(request.vehicle_id))
+
+    @api.model
+    def _custody_driver(self, vehicle):
+        return vehicle.sudo().x_custodian_id if vehicle else self.env['hr.employee']
+
     @api.onchange('vehicle_id')
     def _onchange_vehicle_id(self):
-        if not self._driver_follows_vehicle():
-            return
+        follows = self._driver_follows_vehicle()
         for request in self:
-            if request.vehicle_id.driver_id:
+            custodian = self._custody_driver(request.vehicle_id)
+            if custodian:
+                request.driver_id = custodian
+            elif follows and request.vehicle_id.driver_id:
                 request.driver_id = request.vehicle_id.driver_id
 
     @api.model
@@ -474,8 +503,7 @@ class KswWorkshopRequest(models.Model):
         assistant gets his requesters' lines. No employee is an empty list,
         never the whole company."""
         user = self.env.user
-        if self.env.su or user.has_group('base.group_system') \
-                or user.has_group('KSW_workshop.group_workshop_manager'):
+        if self.env.su or user._ksw_workshop_whole_fleet():
             return None
         managers = self.env['res.users'].browse(user._ksw_workshop_assisted_manager_ids())
         if managers:
@@ -506,6 +534,8 @@ class KswWorkshopRequest(models.Model):
             return
         # The fill-in may name a driver from another team: the truck's own.
         vehicle = self.env['ksw.fleet.vehicle'].browse(vehicle_id)
+        if driver_id in self._custody_driver(vehicle).ids:
+            return
         if vehicle_id and self._driver_follows_vehicle() \
                 and driver_id in self._driver_from_vehicle(vehicle).ids:
             return
@@ -623,6 +653,10 @@ class KswWorkshopRequest(models.Model):
                 vals['employee_id'] = self.env.user.employee_id.id
                 vals['is_cash_customer'] = False
             if not vals.get('x_imported') and not vals.get('is_cash_customer'):
+                custodian = self._custody_driver(
+                    self.env['ksw.fleet.vehicle'].browse(vals.get('vehicle_id')))
+                if custodian:
+                    vals['driver_id'] = custodian.id
                 self._check_driver_allowed(vals.get('driver_id'), vals.get('vehicle_id'))
             if not vals.get('name') or vals['name'] == 'New':
                 vals['name'] = self.env['ir.sequence'].next_by_code('ksw.workshop.request') or 'New'
@@ -643,7 +677,7 @@ class KswWorkshopRequest(models.Model):
                 vals['x_on_behalf_of_id'] = self._pick_on_behalf(
                     assistant_managers, vals.get('vehicle_id')).id
         for vals in vals_list:
-            if not is_manager or not vals.get('workshop_id'):
+            if not self._can_move_workshop() or not vals.get('workshop_id'):
                 vals['workshop_id'] = self._workshop_for_requester(
                     self.env['res.users'].browse(vals.get('x_on_behalf_of_id')),
                     self.env['hr.employee'].browse(vals.get('employee_id'))).id
@@ -735,8 +769,9 @@ class KswWorkshopRequest(models.Model):
             if touched & (self._STATE_FIELDS | self._INTERNAL_NOTE_FIELDS) and not is_manager:
                 raise UserError(_('Only the workshop manager can do this.'))
 
-            if touched & self._ROUTING_FIELDS and not is_manager:
-                raise UserError(_('Only the workshop manager can send a request to another workshop.'))
+            if touched & self._ROUTING_FIELDS and not self._can_move_workshop() \
+                    and self.filtered(lambda r: r.workshop_id.id != vals.get('workshop_id')):
+                raise UserError(_('Only an administrator can send a request to another workshop.'))
 
             if touched & self._MANAGER_ONLY_FIELDS:
                 if not is_manager:
@@ -777,6 +812,19 @@ class KswWorkshopRequest(models.Model):
         # correction must not be undone by the next edit to the description.
         if 'request_type_ids' in vals and not deriving:
             vals = dict(vals, x_request_type_derived=False)
+
+        if not self.env.su and 'vehicle_id' in vals:
+            custodian = self._custody_driver(self.env['ksw.fleet.vehicle'].browse(vals['vehicle_id']))
+            if custodian and not vals.get('is_cash_customer'):
+                vals = dict(vals, driver_id=custodian.id)
+        elif not self.env.su and 'driver_id' in vals:
+            for request in self.filtered(lambda r: not r.is_cash_customer):
+                custodian = self._custody_driver(request.vehicle_id)
+                if custodian and vals['driver_id'] != custodian.id:
+                    raise UserError(_(
+                        'The driver of %(v)s is its custodian, %(e)s. A different driver '
+                        'needs a handover form (HR-12) first.',
+                        v=request.vehicle_id.sudo().display_name, e=custodian.name))
 
         if vals.get('driver_id') and not self.env.su:
             for request in self.filtered(lambda r: r.driver_id.id != vals['driver_id']):

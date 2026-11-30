@@ -22,9 +22,16 @@ class TestKeywordMaintenance(TransactionCase):
             'group_ids': [(6, 0, [
                 cls.env.ref('base.group_user').id,
                 cls.env.ref('KSW_workshop.group_workshop_manager').id,
+                # The taxonomy is the administrator's (2026-11-30).
+                cls.env.ref('base.group_system').id,
             ])],
         })
         cls.env['hr.employee'].create({'name': 'WSK Manager', 'user_id': cls.user_manager.id})
+        cls.plain_manager = cls.env['res.users'].create({
+            'name': 'WSK Plain Manager', 'login': 'wskw_plain_manager',
+            'group_ids': [(6, 0, [cls.env.ref('base.group_user').id,
+                                  cls.env.ref('KSW_workshop.group_workshop_manager').id])],
+        })
         cls.employee = cls.env['hr.employee'].create({'name': 'WSK Requester'})
         cls.vehicle = cls.env['ksw.fleet.vehicle'].create({
             'name': 'WSK-501', 'vehicle_type': 'isuzu'})
@@ -182,3 +189,17 @@ class TestKeywordMaintenance(TransactionCase):
         Type = self.env['ksw.workshop.request.type'].with_user(self.user_manager)
         action = call_kw(Type, 'action_rescan_all', [[]], {})
         self.assertEqual(action['type'], 'ir.actions.client')
+
+    def test_a_workshop_manager_cannot_change_the_taxonomy(self):
+        # User, 2026-11-30: request types and keywords are admin only.
+        from odoo.exceptions import AccessError, UserError
+        Type = self.env['ksw.workshop.request.type'].with_user(self.plain_manager)
+        self.assertTrue(Type.search([]), 'he still reads the types')
+        with self.assertRaises(AccessError):
+            self.scratch.with_user(self.plain_manager).write({'keywords': 'anything'})
+        with self.assertRaises(UserError):
+            self.scratch.with_user(self.plain_manager).action_rescan_requests()
+        with self.assertRaises(UserError):
+            self.env['ksw.workshop.keyword.suggestion'].with_user(self.plain_manager).action_open_suggestions()
+        with self.assertRaises(AccessError):
+            self.env['ksw.workshop.keyword.ignored'].with_user(self.plain_manager).create({'name': 'zzqx'})

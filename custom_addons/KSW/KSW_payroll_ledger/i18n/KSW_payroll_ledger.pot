@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 12:05+0000\n"
-"PO-Revision-Date: 2026-11-26 12:05+0000\n"
+"POT-Creation-Date: 2026-11-30 07:45+0000\n"
+"PO-Revision-Date: 2026-11-30 07:45+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -64,6 +64,13 @@ msgstr ""
 #: code:addons/KSW_payroll_ledger/models/settlement_payment.py:0
 msgid ""
 "%(slip)s: %(amt)s SAR transferred from %(bank)s on %(date)s (ref. %(ref)s)"
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#. odoo-python
+#: code:addons/KSW_payroll_ledger/models/settlement_payment.py:0
+msgid ""
+"%(slip)s: %(rest)s SAR of %(net)s not paid, credited to %(acc)s (%(why)s)"
 msgstr ""
 
 #. module: KSW_payroll_ledger
@@ -173,6 +180,14 @@ msgid "Amount"
 msgstr ""
 
 #. module: KSW_payroll_ledger
+#: model:ir.model.fields,field_description:KSW_payroll_ledger.field_hr_leave__x_disb_paid_amount
+#: model:ir.model.fields,field_description:KSW_payroll_ledger.field_hr_payslip__x_disb_paid_amount
+#: model:ir.model.fields,field_description:KSW_payroll_ledger.field_ksw_settlement_payment_wizard__paid_amount
+#: model_terms:ir.ui.view,arch_db:KSW_payroll_ledger.view_ksw_settlement_payment_wizard_form
+msgid "Amount Paid"
+msgstr ""
+
+#. module: KSW_payroll_ledger
 #: model:ir.model.fields,field_description:KSW_payroll_ledger.field_hr_leave__x_disb_amount
 msgid "Amount to Pay"
 msgstr ""
@@ -195,6 +210,11 @@ msgstr ""
 #. module: KSW_payroll_ledger
 #: model_terms:ir.ui.view,arch_db:KSW_payroll_ledger.view_ksw_payroll_posting_group_form
 msgid "Archived"
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#: model:ir.model,name:KSW_payroll_ledger.model_ksw_bas_journal
+msgid "BAS Journal Entry Export"
 msgstr ""
 
 #. module: KSW_payroll_ledger
@@ -265,6 +285,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_payroll_ledger/models/posting.py:0
 msgid "Booked to"
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#: model:ir.model.fields,help:KSW_payroll_ledger.field_ksw_settlement_payment_wizard__shortfall_account_id
+msgid ""
+"By default his «مديونية» account (1207…): what he owes the company is "
+"reduced by what is kept back."
 msgstr ""
 
 #. module: KSW_payroll_ledger
@@ -366,6 +393,14 @@ msgstr ""
 #. module: KSW_payroll_ledger
 #. odoo-python
 #: code:addons/KSW_payroll_ledger/models/settlement_payment.py:0
+msgid ""
+"Choose the account the unpaid %(rest)s SAR is credited to (his «مديونية» "
+"account, by default)."
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#. odoo-python
+#: code:addons/KSW_payroll_ledger/models/settlement_payment.py:0
 msgid "Choose the bank the money leaves from."
 msgstr ""
 
@@ -424,6 +459,11 @@ msgid ""
 msgstr ""
 
 #. module: KSW_payroll_ledger
+#: model:ir.model.fields,field_description:KSW_payroll_ledger.field_hr_employee__x_analytic_account_id
+msgid "Cost Centre"
+msgstr ""
+
+#. module: KSW_payroll_ledger
 #: model:ir.model.fields,field_description:KSW_payroll_ledger.field_ksw_payroll_employee_posting__create_uid
 #: model:ir.model.fields,field_description:KSW_payroll_ledger.field_ksw_payroll_entity__create_uid
 #: model:ir.model.fields,field_description:KSW_payroll_ledger.field_ksw_payroll_intercompany__create_uid
@@ -443,6 +483,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_payroll_ledger.field_ksw_payroll_posting_map__create_date
 #: model:ir.model.fields,field_description:KSW_payroll_ledger.field_ksw_settlement_payment_wizard__create_date
 msgid "Created on"
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#: model:ir.model.fields,field_description:KSW_payroll_ledger.field_ksw_settlement_payment_wizard__shortfall_account_id
+msgid "Credit the Unpaid Part To"
 msgstr ""
 
 #. module: KSW_payroll_ledger
@@ -466,6 +511,14 @@ msgid ""
 msgstr ""
 
 #. module: KSW_payroll_ledger
+#: model:ir.model.fields,help:KSW_payroll_ledger.field_ksw_payroll_entity__settlement_account_id
+msgid ""
+"Credited with the net of a vacation / EOS settlement at GM final approval "
+"and cleared by its payment, so settlements never mix with the month's "
+"salaries. Empty: the Salaries Payable."
+msgstr ""
+
+#. module: KSW_payroll_ledger
 #: model:ir.model.fields,help:KSW_payroll_ledger.field_ksw_payroll_entity__payable_account_id
 msgid "Credited with the net of every salary this entity pays."
 msgstr ""
@@ -476,11 +529,21 @@ msgid "Date"
 msgstr ""
 
 #. module: KSW_payroll_ledger
+#: model:ir.model.fields,help:KSW_payroll_ledger.field_ksw_settlement_payment_wizard__shortfall_account_balance
+msgid "Debit balance (what he owes) of the account, before this payment."
+msgstr ""
+
+#. module: KSW_payroll_ledger
 #: model:ir.model.fields,help:KSW_payroll_ledger.field_ksw_payroll_intercompany__payer_account_id
 msgid ""
 "Debited with the net, in the paying entity's books (Al-Hayat paying a "
 "Kawther employee: 2101030003). Empty, with the next one: no current "
 "accounts."
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#: model:ir.model.fields,field_description:KSW_payroll_ledger.field_hr_employee__x_debt_account_id
+msgid "Debt Account (مديونية)"
 msgstr ""
 
 #. module: KSW_payroll_ledger
@@ -493,6 +556,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_payroll_ledger.field_hr_payslip_line__x_ledger_deduction
 #: model:ir.model.fields,field_description:KSW_payroll_ledger.field_hr_salary_rule__x_ledger_deduction
 msgid "Deduction in the Ledger"
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#: model:ir.model.fields,field_description:KSW_payroll_ledger.field_ksw_payroll_posting_group__cost_centre_id
+msgid "Default Cost Centre"
 msgstr ""
 
 #. module: KSW_payroll_ledger
@@ -534,6 +602,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_payroll_ledger.field_hr_payslip__display_name
 #: model:ir.model.fields,field_description:KSW_payroll_ledger.field_hr_payslip_run__display_name
 #: model:ir.model.fields,field_description:KSW_payroll_ledger.field_hr_salary_rule__display_name
+#: model:ir.model.fields,field_description:KSW_payroll_ledger.field_ksw_bas_journal__display_name
 #: model:ir.model.fields,field_description:KSW_payroll_ledger.field_ksw_pay_run__display_name
 #: model:ir.model.fields,field_description:KSW_payroll_ledger.field_ksw_payroll_employee_posting__display_name
 #: model:ir.model.fields,field_description:KSW_payroll_ledger.field_ksw_payroll_entity__display_name
@@ -654,6 +723,11 @@ msgid "For this entity's staff whose department names no posting group."
 msgstr ""
 
 #. module: KSW_payroll_ledger
+#: model_terms:ir.ui.view,arch_db:KSW_payroll_ledger.view_employee_form_ledger
+msgid "Found by his employee no. in BAS's «مديونية» accounts"
+msgstr ""
+
+#. module: KSW_payroll_ledger
 #: model:ir.model.fields,field_description:KSW_payroll_ledger.field_ksw_settlement_payment_wizard__journal_id
 msgid "From"
 msgstr ""
@@ -704,6 +778,14 @@ msgid "His department's"
 msgstr ""
 
 #. module: KSW_payroll_ledger
+#: model:ir.model.fields,help:KSW_payroll_ledger.field_hr_employee__x_debt_account_id
+msgid ""
+"His own «مديونية» account (1207…). Empty: found by his employee no. at the "
+"end of the account's name, as BAS names them («مديونية مرسي الحاجي "
+"اسماعيل1508»)."
+msgstr ""
+
+#. module: KSW_payroll_ledger
 #: model:ir.model.fields,help:KSW_payroll_ledger.field_hr_payslip_line__x_ledger_deduction
 #: model:ir.model.fields,help:KSW_payroll_ledger.field_hr_salary_rule__x_ledger_deduction
 msgid ""
@@ -722,6 +804,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_payroll_ledger.field_hr_payslip__id
 #: model:ir.model.fields,field_description:KSW_payroll_ledger.field_hr_payslip_run__id
 #: model:ir.model.fields,field_description:KSW_payroll_ledger.field_hr_salary_rule__id
+#: model:ir.model.fields,field_description:KSW_payroll_ledger.field_ksw_bas_journal__id
 #: model:ir.model.fields,field_description:KSW_payroll_ledger.field_ksw_pay_run__id
 #: model:ir.model.fields,field_description:KSW_payroll_ledger.field_ksw_payroll_employee_posting__id
 #: model:ir.model.fields,field_description:KSW_payroll_ledger.field_ksw_payroll_entity__id
@@ -741,6 +824,11 @@ msgstr ""
 #. module: KSW_payroll_ledger
 #: model:ir.model.fields,field_description:KSW_payroll_ledger.field_ksw_payroll_employee_posting__default_account_id
 msgid "Instead of"
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#: model:ir.model.fields,field_description:KSW_payroll_ledger.field_ksw_settlement_payment_wizard__shortfall_account_balance
+msgid "Its Balance Now"
 msgstr ""
 
 #. module: KSW_payroll_ledger
@@ -902,6 +990,23 @@ msgid "No employee exceptions"
 msgstr ""
 
 #. module: KSW_payroll_ledger
+#: model_terms:ir.ui.view,arch_db:KSW_payroll_ledger.view_ksw_payroll_posting_group_form
+msgid "None: each employee's Work Cost Centre"
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#: model:ir.model.fields,field_description:KSW_payroll_ledger.field_hr_leave__x_disb_shortfall
+#: model:ir.model.fields,field_description:KSW_payroll_ledger.field_ksw_settlement_payment_wizard__shortfall
+msgid "Not Paid"
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#. odoo-python
+#: code:addons/KSW_payroll_ledger/models/settlement_payment.py:0
+msgid "Not paid:"
+msgstr ""
+
+#. module: KSW_payroll_ledger
 #. odoo-python
 #: code:addons/KSW_payroll_ledger/models/ksw_pay_run.py:0
 msgid "Not posted to the ledger"
@@ -1038,6 +1143,14 @@ msgstr ""
 #: model:ir.actions.act_window,name:KSW_payroll_ledger.action_ksw_payroll_intercompany
 #: model:ir.ui.menu,name:KSW_payroll_ledger.menu_ksw_payroll_intercompany
 msgid "Paid for Another Entity"
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#: model_terms:ir.ui.view,arch_db:KSW_payroll_ledger.view_ksw_settlement_payment_wizard_form
+msgid ""
+"Paid in part: the settlement is cleared of its whole net, the unpaid part is\n"
+"                    credited to the account above and the settlement is closed. Nothing is left to\n"
+"                    pay later: if the rest is still owed to him, pay the whole net instead."
 msgstr ""
 
 #. module: KSW_payroll_ledger
@@ -1231,6 +1344,12 @@ msgstr ""
 #. module: KSW_payroll_ledger
 #. odoo-python
 #: code:addons/KSW_payroll_ledger/models/settlement_payment.py:0
+msgid "Reason:"
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#. odoo-python
+#: code:addons/KSW_payroll_ledger/models/settlement_payment.py:0
 msgid "Reference:"
 msgstr ""
 
@@ -1273,10 +1392,21 @@ msgid "Salary Rules"
 msgstr ""
 
 #. module: KSW_payroll_ledger
+#. odoo-python
+#: code:addons/KSW_payroll_ledger/models/settlement_payment.py:0
+msgid "Say why the settlement is not paid in full."
+msgstr ""
+
+#. module: KSW_payroll_ledger
 #: model:ir.model.fields,field_description:KSW_payroll_ledger.field_ksw_payroll_entity__sequence
 #: model:ir.model.fields,field_description:KSW_payroll_ledger.field_ksw_payroll_posting_category__sequence
 #: model:ir.model.fields,field_description:KSW_payroll_ledger.field_ksw_payroll_posting_group__sequence
 msgid "Sequence"
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#: model:ir.model.fields,field_description:KSW_payroll_ledger.field_hr_payslip__x_ledger_payable_account_id
+msgid "Settlement Credited To"
 msgstr ""
 
 #. module: KSW_payroll_ledger
@@ -1307,6 +1437,12 @@ msgstr ""
 #. module: KSW_payroll_ledger
 #. odoo-python
 #: code:addons/KSW_payroll_ledger/models/settlement_payment.py:0
+msgid "Settlement not paid: %(why)s"
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#. odoo-python
+#: code:addons/KSW_payroll_ledger/models/settlement_payment.py:0
 msgid "Settlement paid in cash"
 msgstr ""
 
@@ -1314,6 +1450,23 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_payroll_ledger/models/settlement_payment.py:0
 msgid "Settlement transfer %(ref)s"
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#: model:ir.model.fields,field_description:KSW_payroll_ledger.field_ksw_payroll_entity__settlement_account_id
+msgid "Settlements Payable"
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#: model_terms:ir.ui.view,arch_db:KSW_payroll_ledger.view_employee_form_ledger
+msgid "Site or department his pay is charged to"
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#: model:ir.model.fields,help:KSW_payroll_ledger.field_hr_employee__x_work_cost_centre_id
+msgid ""
+"Site, department or vehicle group his salary and commissions are charged to "
+"in the ledger (BAS COST_CENTER3). Change it when he moves site."
 msgstr ""
 
 #. module: KSW_payroll_ledger
@@ -1345,6 +1498,13 @@ msgid ""
 "The account BAS moves for this bank, when it is not the journal's own: Arab "
 "Bank pays out of its overdraft current account 2103010001, which a bank "
 "journal cannot hold. Empty: the journal account."
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#. odoo-python
+#: code:addons/KSW_payroll_ledger/models/settlement_payment.py:0
+msgid ""
+"The amount paid must be more than zero and at most the net, %(net)s SAR."
 msgstr ""
 
 #. module: KSW_payroll_ledger
@@ -1420,10 +1580,25 @@ msgid "The month in Odoo's ledger (journal Commissions). Not the BAS export."
 msgstr ""
 
 #. module: KSW_payroll_ledger
+#: model:ir.model.fields,help:KSW_payroll_ledger.field_hr_payslip__x_ledger_payable_account_id
+msgid ""
+"The payable its settlement entry credited: what the payment must clear, "
+"whatever the configuration says later."
+msgstr ""
+
+#. module: KSW_payroll_ledger
 #. odoo-python
 #: code:addons/KSW_payroll_ledger/models/settlement_payment.py:0
 msgid ""
 "The paying account %(bank)s names no bank journal (Paid From) in Accounting."
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#. odoo-python
+#: code:addons/KSW_payroll_ledger/models/settlement_payment.py:0
+msgid ""
+"The payroll bank file pays the whole net. To pay part of it, pay by Direct "
+"Bank Transfer, Cheque or Cash."
 msgstr ""
 
 #. module: KSW_payroll_ledger
@@ -1439,8 +1614,31 @@ msgid "The settlement was not posted to the ledger"
 msgstr ""
 
 #. module: KSW_payroll_ledger
+#. odoo-python
+#: code:addons/KSW_payroll_ledger/models/settlement_payment.py:0
+msgid ""
+"The unpaid part cannot stay on the settlements account: a partial payment "
+"closes the settlement, nothing would pay it later."
+msgstr ""
+
+#. module: KSW_payroll_ledger
 #: model_terms:ir.ui.view,arch_db:KSW_payroll_ledger.view_ksw_payroll_intercompany_list
 msgid "Their own"
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#: model:ir.model.fields,help:KSW_payroll_ledger.field_hr_employee__x_analytic_account_id
+msgid ""
+"This employee's own cost centre (Employee Cost Centre plan). Water he "
+"delivers as a driver is tagged with it."
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#. odoo-python
+#: code:addons/KSW_payroll_ledger/models/settlement_payment.py:0
+msgid ""
+"This request has more than one settlement to pay: pay each one in full, or "
+"ask accounting to pay them one at a time."
 msgstr ""
 
 #. module: KSW_payroll_ledger
@@ -1476,6 +1674,12 @@ msgstr ""
 #: model:ir.model.fields,help:KSW_payroll_ledger.field_hr_payslip__x_disb_handed_date
 msgid ""
 "Transfer value date, or the day the cheque or the cash was handed over."
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#: model:ir.model.fields,field_description:KSW_payroll_ledger.field_hr_leave__x_disb_shortfall_account
+#: model:ir.model.fields,field_description:KSW_payroll_ledger.field_hr_payslip__x_disb_shortfall_account_id
+msgid "Unpaid Part Credited To"
 msgstr ""
 
 #. module: KSW_payroll_ledger
@@ -1519,6 +1723,18 @@ msgid "What it does"
 msgstr ""
 
 #. module: KSW_payroll_ledger
+#: model:ir.model.fields,help:KSW_payroll_ledger.field_hr_payslip__x_disb_paid_amount
+msgid "What the employee actually received, when less than the net."
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#: model:ir.model.fields,help:KSW_payroll_ledger.field_ksw_settlement_payment_wizard__paid_amount
+msgid ""
+"What the employee receives. Less than the net: the rest is credited to the "
+"account below and the settlement is closed."
+msgstr ""
+
+#. module: KSW_payroll_ledger
 #: model:ir.model.fields,help:KSW_payroll_ledger.field_hr_payslip_line__x_posting_category_id
 #: model:ir.model.fields,help:KSW_payroll_ledger.field_hr_salary_rule__x_posting_category_id
 msgid ""
@@ -1537,6 +1753,14 @@ msgid ""
 "Where a salary figure goes when no posting group or map row answers, so the "
 "batch still posts and the figure is named on it. Empty: that employee is "
 "held out until the configuration is completed."
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#: model:ir.model.fields,help:KSW_payroll_ledger.field_ksw_payroll_posting_group__cost_centre_id
+msgid ""
+"Where the pay of its people is charged when the employee has no Work Cost "
+"Centre of his own (e.g. every Saudi on 3201010010 is «مركز تكلفة الموظفين "
+"السعوديين» in BAS)."
 msgstr ""
 
 #. module: KSW_payroll_ledger
@@ -1583,6 +1807,13 @@ msgid ""
 msgstr ""
 
 #. module: KSW_payroll_ledger
+#: model:ir.model.fields,field_description:KSW_payroll_ledger.field_hr_leave__x_disb_shortfall_reason
+#: model:ir.model.fields,field_description:KSW_payroll_ledger.field_hr_payslip__x_disb_shortfall_reason
+#: model:ir.model.fields,field_description:KSW_payroll_ledger.field_ksw_settlement_payment_wizard__shortfall_reason
+msgid "Why Not Paid in Full"
+msgstr ""
+
+#. module: KSW_payroll_ledger
 #: model_terms:ir.ui.view,arch_db:KSW_payroll_ledger.view_ksw_payroll_posting_group_form
 msgid "Why these accounts (e.g. the BAS voucher it follows)"
 msgstr ""
@@ -1592,6 +1823,11 @@ msgstr ""
 msgid ""
 "Why this leave settlement is not in the ledger yet. Fix it, then Post to "
 "Ledger on the time off request."
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#: model:ir.model.fields,field_description:KSW_payroll_ledger.field_hr_employee__x_work_cost_centre_id
+msgid "Work Cost Centre"
 msgstr ""
 
 #. module: KSW_payroll_ledger
@@ -1633,6 +1869,11 @@ msgstr ""
 #. module: KSW_payroll_ledger
 #: model_terms:ir.ui.view,arch_db:KSW_payroll_ledger.view_ksw_payroll_posting_group_form
 msgid "e.g. Jubail Camp"
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#: model_terms:ir.ui.view,arch_db:KSW_payroll_ledger.view_ksw_settlement_payment_wizard_form
+msgid "e.g. kept against his vehicle accident debt"
 msgstr ""
 
 #. module: KSW_payroll_ledger

@@ -42,6 +42,11 @@ class HrPayslip(models.Model):
         help='Booked on its own at GM final approval, a line per figure. Settlements booked '
              'before Nov 2026 went in with their off-cycle batch and are rebooked.')
 
+    x_ledger_payable_account_id = fields.Many2one(
+        'account.account', string='Settlement Credited To', readonly=True, copy=False,
+        help='The payable its settlement entry credited: what the payment must clear, '
+             'whatever the configuration says later.')
+
     def write(self, vals):
         undone = self.filtered(lambda s: s.state == 'done' and s.x_ledger_move_id) \
             if vals.get('state') and vals['state'] != 'done' else self.browse()
@@ -68,6 +73,19 @@ class HrPayslip(models.Model):
             'name': self.number or self.name,
             'date_start': self.date_from, 'date_end': self.date_to})
         return run.with_context(ksw_ledger_settlement=True) if self._ksw_is_settlement() else run
+
+    def _ksw_settlement_payable(self, payer):
+        """The account a settlement's net is credited to and its payment clears.
+
+        The one it was booked to, once booked; before Nov 30 2026 that was the
+        salaries payable (2107010004), and those keep it. A new booking goes
+        to the entity's settlements payable (2107010010)."""
+        self.ensure_one()
+        if self.x_ledger_payable_account_id:
+            return self.x_ledger_payable_account_id
+        if self.x_ledger_move_id:
+            return payer.payable_account_id
+        return payer.settlement_account_id or payer.payable_account_id
 
     def _ksw_settlement_date(self):
         """The day the settlement became payable: GM final approval, in
@@ -108,7 +126,9 @@ class HrPayslip(models.Model):
                           bank=run._ksw_ledger_bank(slip)),
                         lines)
                     slip.write({'x_ledger_move_id': move.id, 'x_ledger_error': False,
-                                'x_ledger_settlement': True})
+                                'x_ledger_settlement': True,
+                                'x_ledger_payable_account_id': slip._ksw_settlement_payable(
+                                    run._ksw_ledger_payer(slip)).id})
             except (UserError, ValidationError) as e:
                 error = str(e.args[0] if e.args else e)
             if error and error != slip.x_ledger_error:
@@ -227,7 +247,7 @@ class HrPayslipRun(models.Model):
             Ledger._move(move.journal_id, fields.Date.context_today(self),
                          _('Reversal of %(slip)s (%(move)s)', slip=slip.name, move=move.name),
                          [(a, -amt, label, an, *extra) for a, amt, label, an, *extra in lines])
-        slip.sudo().write({'x_ledger_move_id': False})
+        slip.sudo().write({'x_ledger_move_id': False, 'x_ledger_payable_account_id': False})
 
     # ------------------------------------------------------------------ lines
     def _ksw_ledger_lines(self, slips=None):
@@ -266,14 +286,16 @@ class HrPayslipRun(models.Model):
                 if not group:
                     raise UserError(_('no posting group'))
                 block, net = self._ksw_ledger_block(slip, employee, company, month, group)
+                payable = slip._ksw_settlement_payable(payer) \
+                    if self.env.context.get('ksw_ledger_settlement') else payer.payable_account_id
                 if intercompany.payer_account_id and intercompany.staff_account_id:
                     settle = [
                         (intercompany.staff_account_id, -net, label, None),
                         (intercompany.payer_account_id, net, label, None),
-                        (payer.payable_account_id, -net, label, None),
+                        (payable, -net, label, None),
                     ]
                 else:
-                    settle = [(payer.payable_account_id, -net, label, None)]
+                    settle = [(payable, -net, label, None)]
             except UserError as e:
                 problems.append('%s: %s' % (employee.name, e))
                 continue

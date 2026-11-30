@@ -72,6 +72,39 @@ class TestDriverPicker(TransactionCase):
     def test_user_without_employee_picks_nobody(self):
         self.assertFalse(self._pickable(self.no_emp_user))
 
+    # ------------------------------------------------ driver from custody
+    def _give_custody(self, employee):
+        self.vehicle.sudo().with_context(ksw_custody_unchecked=True)._ksw_set_custodian(employee)
+
+    def test_custodian_is_the_driver_whatever_is_sent(self):
+        # User, 2026-11-30: with custody in place the driver is not picked.
+        self._give_custody(self.driver)
+        request = self._raise(self.sup_user, self.sub_driver)
+        self.assertEqual(request.driver_id, self.driver)
+        self.assertTrue(request.x_driver_from_custody)
+        with self.assertRaises(UserError):
+            request.with_user(self.sup_user).write({'driver_id': self.sub_driver.id})
+
+    def test_custodian_outside_the_team_is_still_the_driver(self):
+        self._give_custody(self.outsider)
+        request = self._raise(self.sup_user, self.driver)
+        self.assertEqual(request.driver_id, self.outsider)
+
+    def test_form_fills_the_custodian_on_picking_the_vehicle(self):
+        from odoo.tests import Form
+        self._give_custody(self.outsider)
+        form = Form(self.env['ksw.workshop.request'].with_user(self.sup_user))
+        form.vehicle_type = 'isuzu'
+        form.vehicle_id = self.vehicle
+        form.description = 'Oil change'
+        self.assertEqual(form.driver_id, self.outsider)
+        self.assertEqual(form.save().driver_id, self.outsider)
+
+    def test_no_custodian_keeps_the_picker(self):
+        request = self._raise(self.sup_user, self.sub_driver)
+        self.assertEqual(request.driver_id, self.sub_driver)
+        self.assertFalse(request.x_driver_from_custody)
+
     def test_assistant_picks_from_his_requesters_line(self):
         picked = self._pickable(self.asst_user)
         self.assertIn(self.driver.id, picked)

@@ -78,6 +78,7 @@
 
     <menuitem id="menu_ksw_workshop_request_types" name="Request Types"
               parent="menu_ksw_workshop_configuration"
-              action="action_ksw_workshop_request_type" sequence="40"/>
+              action="action_ksw_workshop_request_type" sequence="40"
+              groups="base.group_system"/>
 
 </odoo>

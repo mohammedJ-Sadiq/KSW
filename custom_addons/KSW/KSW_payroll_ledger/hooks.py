@@ -74,6 +74,7 @@ def post_init_hook(env):
         env['ksw.payroll.ledger']._journal('COMM', company)
         build_posting_config(env, company, defaults_as_legacy(env, company))
         build_settlement_config(env, company)
+        build_settlement_payables(env, company)
 
 
 def defaults_as_legacy(env, company):
@@ -323,3 +324,40 @@ def build_settlement_config(env, company):
         if journal and ledger and not journal.x_ledger_account_id:
             journal.x_ledger_account_id = ledger
     _logger.info('KSW_payroll_ledger: settlement posting configuration checked for %s', company.name)
+
+
+# Settlements payable (Nov 30 2026): a settlement's net no longer goes to the
+# month's salaries payable. Keyed by the entity's salaries payable; next free
+# codes after BAS's last 210701 account (2107010009 is BAS's traffic-violations
+# provision).
+SETTLEMENT_PAYABLES = {
+    '2107010004': ('2107010010', 'تصفيات مستحقة للعاملين'),
+    '2107010008': ('2107010011', 'تصفيات مستحقة للعاملين (مصنع الحياة H1)'),
+}
+
+
+def build_settlement_payables(env, company):
+    """Open each entity's settlements account and name it on the entity.
+
+    Fills what is empty, never overwrites. A code already used by another
+    account is left alone and logged: the entity keeps its salaries payable
+    until the accountant chooses one."""
+    env = env(context=dict(env.context, active_test=False, lang='en_US'))
+    Account = env['account.account'].sudo().with_company(company)
+    for entity in env['ksw.payroll.entity'].sudo().search(
+            [('company_id', '=', company.id), ('settlement_account_id', '=', False)]):
+        target = SETTLEMENT_PAYABLES.get(entity.payable_account_id.code or '')
+        if not target:
+            continue
+        code, name = target
+        account = Account.search([('code', '=', code), ('company_ids', 'in', company.id)], limit=1)
+        if account and 'تصفيات' not in (account.with_context(lang='ar_001').name or account.name or ''):
+            _logger.warning('KSW_payroll_ledger: %s is already %s, not a settlements account; '
+                            '%s keeps its salaries payable for settlements',
+                            code, account.name, entity.name)
+            continue
+        if not account:
+            account = Account.create({
+                'code': code, 'name': name, 'account_type': 'liability_current',
+                'reconcile': False, 'company_ids': [(6, 0, company.ids)]})
+        entity.settlement_account_id = account

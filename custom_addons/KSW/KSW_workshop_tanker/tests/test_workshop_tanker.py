@@ -114,6 +114,31 @@ class TestWorkshopTanker(TransactionCase):
     def test_workshop_manager_keeps_full_list(self):
         self.assertIn(self.other_truck, self._pickable(self.mgr_user))
 
+    def test_branch_workshop_manager_gets_only_his_trucks(self):
+        # KSWCO 2026-11-30: the Tabuk manager could book any truck in the fleet.
+        branch = self.env['ksw.workshop'].create({'name': 'WST Branch'})
+        user = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'wst_branch_mgr', 'login': 'wst_branch_mgr',
+            'x_workshop_ids': [(6, 0, branch.ids)],
+            'group_ids': [(6, 0, [self.env.ref(g).id for g in (
+                'base.group_user', 'KSW_workshop.group_workshop_requester',
+                'KSW_workshop.group_workshop_manager')])]})
+        boss = self.env['hr.employee'].create({'name': 'WST Branch Mgr', 'user_id': user.id})
+        self.driver_b.parent_id = boss
+        mine = self.env['ksw.fleet.vehicle'].create({
+            'name': 'IS9106', 'vehicle_type': 'isuzu', 'driver_id': self.driver_b.id})
+        picked = self._pickable(user)
+        self.assertIn(mine, picked)
+        self.assertNotIn(self.other_truck, picked)
+        self.assertNotIn(self.team_truck, picked)
+        Request = self.env['ksw.workshop.request'].with_user(user)
+        self.assertNotIn(self.outsider.id, Request._workshop_driver_ids())
+        with self.assertRaises(UserError):
+            Request.create({'vehicle_type': 'isuzu', 'vehicle_id': self.other_truck.id,
+                            'description': 'Oil change'})
+        Request.create({'vehicle_type': 'isuzu', 'vehicle_id': mine.id,
+                        'driver_id': self.driver_b.id, 'description': 'Oil change'})
+
     def test_unscoped_requester_sees_no_own_truck(self):
         # No tanker groups, no team, no hand edits: an empty list, not the fleet.
         picked = self._pickable(self.loner_user)

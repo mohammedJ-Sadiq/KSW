@@ -438,3 +438,103 @@ class TestSettlementPayment(PayrollLedgerCommon):
         self.assertNotIn('action_open_disb_bank_file', arch(user_hr))
         with self.assertRaises(Exception):
             leave.with_user(user_hr).action_open_disb_bank_file()
+
+    # ------------------------------------------------------------------ settlements payable
+    def _settlements_account(self):
+        account = self.env['account.account'].sudo().create({
+            'code': '9917010010', 'name': 'تصفيات مستحقة للعاملين (test)',
+            'account_type': 'liability_current'})
+        self.kawther.sudo().settlement_account_id = account
+        return account
+
+    def _debt_account(self):
+        self.driver.sudo().x_employee_no = '99508'
+        return self.env['account.account'].sudo().create({
+            'code': '1207999508', 'name': 'مديونية سائق التصفية 99508', 'account_type': 'asset_current'})
+
+    def test_21_settlement_goes_to_its_own_payable_and_the_payment_clears_it(self):
+        settle = self._settlements_account()
+        leave, slip = self._settlement()
+        lines = self._lines(slip.x_ledger_move_id)
+        self.assertIn((settle, -4721.0), lines)
+        self.assertNotIn(self.payable, {a for a, _b in lines})
+        self.assertEqual(slip.x_ledger_payable_account_id, settle)
+        self._pay(leave, method='bank')
+        self.assertEqual(self._lines(slip.x_disb_move_id), {(settle, 4721.0), (self.rajhi, -4721.0)})
+
+    def test_21b_reversed_out_of_the_account_it_was_booked_to(self):
+        leave, slip = self._settlement()
+        settle = self._settlements_account()      # configured after booking: changes nothing
+        slip.write({'state': 'cancel'})
+        reversal = self.env['account.move'].sudo().search([('ref', 'like', 'Reversal of %s' % slip.name)])
+        self.assertIn((self.payable, 4721.0), self._lines(reversal))
+        self.assertNotIn(settle, reversal.line_ids.account_id)
+
+    def test_22_one_booked_before_is_paid_out_of_the_salaries_payable(self):
+        leave, slip = self._settlement()
+        # Booked the old way (no stamp, credited to 2107010004), then configured.
+        slip.x_ledger_payable_account_id = False
+        self._settlements_account()
+        self._pay(leave, method='transfer', journal_id=self.arab_journal.id, reference='OLD1')
+        self.assertEqual(self._lines(slip.x_disb_move_id),
+                         {(self.payable, 4721.0), (self.arab_overdraft, -4721.0)})
+
+    def test_23_partial_transfer_credits_the_rest_to_his_debt(self):
+        settle = self._settlements_account()
+        debt = self._debt_account()
+        leave, slip = self._settlement()
+        wizard = self._wizard(leave, method='transfer', journal_id=self.arab_journal.id, reference='P1')
+        # Defaults: the whole net, his «مديونية» account.
+        self.assertEqual(wizard.paid_amount, 4721.0)
+        self.assertEqual(wizard.shortfall_account_id, debt)
+        self._pay(leave, method='transfer', journal_id=self.arab_journal.id, reference='P1',
+                  paid_amount=4000.0, shortfall_reason='Accident debt')
+        self.assertEqual(leave.x_disb_state, 'paid')
+        self.assertEqual(self._lines(slip.x_disb_move_id), {
+            (settle, 4721.0), (self.arab_overdraft, -4000.0), (debt, -721.0)})
+        self.assertEqual((leave.x_disb_paid_amount, leave.x_disb_shortfall), (4000.0, 721.0))
+        self.assertIn('721.00', leave.x_settlement_transfer_status)
+        self.assertIn('Accident debt', leave.message_ids[0].body)
+
+    def test_24_partial_needs_an_account_a_reason_and_a_sane_amount(self):
+        settle = self._settlements_account()
+        leave, slip = self._settlement()
+        base = dict(method='transfer', journal_id=self.arab_journal.id, reference='P2')
+        for vals in (
+                dict(paid_amount=4000.0, shortfall_reason='x'),                  # no debt account found
+                dict(paid_amount=4000.0, shortfall_account_id=self.own.id),      # no reason
+                dict(paid_amount=4000.0, shortfall_account_id=settle.id, shortfall_reason='x'),
+                dict(paid_amount=5000.0, shortfall_account_id=self.own.id, shortfall_reason='x'),
+                dict(paid_amount=0.0, shortfall_account_id=self.own.id, shortfall_reason='x')):
+            with self.assertRaises(UserError):
+                self._pay(leave, **dict(base, **vals))
+        # The payroll file always pays the whole net.
+        with self.assertRaises(UserError):
+            self._pay(leave, method='bank', paid_amount=4000.0, shortfall_account_id=self.own.id,
+                      shortfall_reason='x')
+        self.assertEqual(leave.x_disb_state, 'to_choose')
+        self.assertFalse(slip.x_disb_shortfall_account_id)
+
+    def test_25_partial_cheque_is_cashed_for_what_was_paid(self):
+        settle = self._settlements_account()
+        leave, slip = self._settlement()
+        self._pay(leave, method='cheque', journal_id=self.arab_journal.id, cheque_no='777',
+                  paid_amount=4500.0, shortfall_account_id=self.own.id, shortfall_reason='Shortage')
+        cheques = self.arab_journal.x_cheques_account_id
+        self.assertEqual(self._lines(slip.x_disb_move_id),
+                         {(settle, 4721.0), (cheques, -4500.0), (self.own, -221.0)})
+        self.env['ksw.settlement.payment.wizard'].with_user(self.user_acc).create(
+            {'leave_id': leave.id, 'mode': 'cashed'}).action_confirm()
+        self.assertEqual(self._lines(slip.x_disb_cashed_move_id),
+                         {(cheques, 4500.0), (self.arab_overdraft, -4500.0)})
+
+    def test_26_partial_cash_hands_over_what_is_paid(self):
+        settle = self._settlements_account()
+        debt = self._debt_account()
+        leave, slip = self._settlement()
+        self._pay(leave, method='cash', journal_id=self.box_journal.id, paid_amount=4700.0,
+                  shortfall_reason='Kept against his debt')
+        self.assertEqual(leave.x_disb_paid_amount, 4700.0)
+        leave.with_user(self.user_disb).action_disb_cash_handed()
+        self.assertEqual(self._lines(slip.x_disb_move_id),
+                         {(settle, 4721.0), (self.box, -4700.0), (debt, -21.0)})

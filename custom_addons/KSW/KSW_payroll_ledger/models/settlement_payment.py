@@ -14,6 +14,15 @@ time off request (Nov 2026):
   (who already hands out revision cash) confirms the handover; Dr payable /
   Cr the box.
 
+**Settlements payable** (Nov 30 2026): the settlement entry credits the
+entity's own settlements account (Kawther 2107010010 «تصفيات مستحقة
+للعاملين», Hayat 2107010011), not the month's salaries payable, and the
+payment clears it. A **partial payment** (transfer, cheque or cash; the
+payroll bank file always pays the whole net) clears the whole net all the
+same: what is not paid goes to the account the accountant names, by default
+the employee's «مديونية» (1207…), with a reason. It closes the settlement:
+nothing is left to pay later.
+
 The money record is the payslip (a vacation extension can bring a second
 settlement on the same leave), the buttons are on the leave. The payment runs
 next to HR's Step 6 (filing the signed form), not after it: neither waits for
@@ -115,6 +124,18 @@ class HrPayslip(models.Model):
     x_disb_cashed_move_id = fields.Many2one('account.move', string='Cheque Cashed Entry', readonly=True,
                                             copy=False)
     x_disb_error = fields.Text(string='Payment Posting Problem', readonly=True, copy=False)
+    # Partial payment. Empty on a full one (and on every payment before it).
+    x_disb_paid_amount = fields.Float(
+        string='Amount Paid', readonly=True, copy=False, digits=(16, 2),
+        help='What the employee actually received, when less than the net.')
+    x_disb_shortfall_account_id = fields.Many2one(
+        'account.account', string='Unpaid Part Credited To', readonly=True, copy=False)
+    x_disb_shortfall_reason = fields.Char(string='Why Not Paid in Full', readonly=True, copy=False)
+
+    def _ksw_disb_paid(self):
+        """What leaves the bank / the box: the net, unless paid partly."""
+        self.ensure_one()
+        return self.x_disb_paid_amount if self.x_disb_shortfall_account_id else self.x_net_wage
 
     @api.depends('state', 'x_leave_id', 'x_is_revision', 'x_is_vacation_preview', 'x_net_wage',
                  'x_disb_method', 'x_disb_handed_date', 'x_disb_cashed_date',
@@ -146,7 +167,7 @@ class HrPayslip(models.Model):
         """The salaries payable the settlement entry credited: his payer's."""
         self.ensure_one()
         run = self._ksw_ledger_run()
-        return run._ksw_ledger_payer(self).payable_account_id
+        return self._ksw_settlement_payable(run._ksw_ledger_payer(self))
 
     def _ksw_disb_paying_account(self):
         """Where a bank transfer of his comes out of, in the books."""
@@ -159,18 +180,31 @@ class HrPayslip(models.Model):
                               'Accounting.', bank=bank.display_name))
         return bank.x_ledger_journal_id
 
-    def _ksw_disb_entry(self, journal, date, debit, credit, what):
-        """One payment entry for this settlement: Dr ``debit`` / Cr ``credit``."""
+    def _ksw_disb_entry(self, journal, date, debit, credit, what, amount=None, shortfall=False):
+        """One payment entry for this settlement: Dr ``debit`` / Cr ``credit``.
+
+        ``shortfall``: the payment itself, partly paid. ``debit`` is still
+        cleared of the whole net; the part not paid goes to the account the
+        accountant named."""
         self.ensure_one()
         Ledger = self.env['ksw.payroll.ledger']
         Journal = self.env['ksw.bas.journal']
         employee = self.employee_id.sudo()
-        amount = self.x_net_wage
-        label = Journal.ref(what, Journal.employee_label(employee),
-                            Journal.month_label(self.date_to))
+        amount = self.x_net_wage if amount is None else amount
+        who_label, month = Journal.employee_label(employee), Journal.month_label(self.date_to)
+        label = Journal.ref(what, who_label, month)
         who = self.env['account.move.line']._ksw_employee_vals(employee)
-        return Ledger._move(journal, date, '%s · %s' % (what, self.number or self.name), [
-            (debit, amount, label, None, who), (credit, -amount, label, None, who)])
+        lines = [(debit, amount, label, None, who)]
+        paid = amount
+        if shortfall and self.x_disb_shortfall_account_id:
+            paid = self.x_disb_paid_amount
+            rest = round(amount - paid, 2)
+            lines.append((self.x_disb_shortfall_account_id, -rest, Journal.ref(
+                _('Settlement not paid: %(why)s', why=self.x_disb_shortfall_reason or ''),
+                who_label, month), None, who))
+        if round(paid, 2):
+            lines.append((credit, -paid, label, None, who))
+        return Ledger._move(journal, date, '%s · %s' % (what, self.number or self.name), lines)
 
     def _ksw_disb_post(self):
         """Every payment entry this settlement should have and has not: the
@@ -205,7 +239,7 @@ class HrPayslip(models.Model):
                             journal = slip.x_disb_journal_id
                             credit, what = journal._ksw_ledger_account(), _('Settlement paid in cash')
                         slip.x_disb_move_id = slip._ksw_disb_entry(
-                            journal, slip.x_disb_handed_date, payable, credit, what)
+                            journal, slip.x_disb_handed_date, payable, credit, what, shortfall=True)
                     if (slip.x_disb_method == 'cheque' and slip.x_disb_cashed_date
                             and not slip.x_disb_cashed_move_id
                             and Ledger._applies(slip.x_disb_cashed_date)):
@@ -213,7 +247,8 @@ class HrPayslip(models.Model):
                         slip.x_disb_cashed_move_id = slip._ksw_disb_entry(
                             journal, slip.x_disb_cashed_date, journal._ksw_cheques_account(),
                             journal._ksw_ledger_account(),
-                            _('Settlement cheque %(no)s cashed', no=slip.x_disb_cheque_no or ''))
+                            _('Settlement cheque %(no)s cashed', no=slip.x_disb_cheque_no or ''),
+                            amount=slip._ksw_disb_paid())
             except (UserError, ValidationError) as e:
                 error = str(e.args[0] if e.args else e)
             if error != (slip.x_disb_error or False):
@@ -272,6 +307,14 @@ class HrLeave(models.Model):
     x_disb_bank_file_attachment_ids = fields.Many2many(
         'ir.attachment', string='Bank File (Excel / TXT)', compute='_compute_disb_view',
         compute_sudo=True)
+    x_disb_paid_amount = fields.Float(string='Amount Paid', compute='_compute_disb_view',
+                                      compute_sudo=True, digits=(16, 2))
+    x_disb_shortfall = fields.Float(string='Not Paid', compute='_compute_disb_view',
+                                    compute_sudo=True, digits=(16, 2))
+    x_disb_shortfall_account = fields.Char(string='Unpaid Part Credited To', compute='_compute_disb_view',
+                                           compute_sudo=True)
+    x_disb_shortfall_reason = fields.Char(string='Why Not Paid in Full', compute='_compute_disb_view',
+                                          compute_sudo=True)
     x_disb_entries = fields.Char(string='Journal Entries', compute='_compute_disb_view', compute_sudo=True)
     x_disb_error = fields.Text(string='Ledger Problem', compute='_compute_disb_view', compute_sudo=True)
     x_can_disb_pay = fields.Boolean(compute='_compute_disb_permissions')
@@ -306,6 +349,11 @@ class HrLeave(models.Model):
         for leave in self:
             slip = leave._ksw_disb_slip()
             leave.x_disb_amount = slip.x_net_wage if slip else 0.0
+            short = slip.x_disb_shortfall_account_id if slip else slip
+            leave.x_disb_paid_amount = slip._ksw_disb_paid() if short else 0.0
+            leave.x_disb_shortfall = round(slip.x_net_wage - slip.x_disb_paid_amount, 2) if short else 0.0
+            leave.x_disb_shortfall_account = short.display_name if short else False
+            leave.x_disb_shortfall_reason = slip.x_disb_shortfall_reason if short else False
             leave.x_disb_method = slip.x_disb_method or (
                 'bank' if slip.x_offcycle_bank_file_id else False)
             leave.x_disb_journal_name = slip.x_disb_journal_id.display_name or False
@@ -397,7 +445,7 @@ class HrLeave(models.Model):
             parts = []
             for slip in leave._ksw_settlement_slips():
                 ref = slip.number or slip.name
-                amount = '{:,.2f}'.format(slip.x_net_wage)
+                amount = '{:,.2f}'.format(slip._ksw_disb_paid())
                 if slip.x_disb_method == 'cheque' and slip.x_disb_handed_date:
                     parts.append(_(
                         '%(slip)s: cheque %(no)s on %(bank)s for %(amt)s SAR handed over on %(date)s, '
@@ -420,6 +468,13 @@ class HrLeave(models.Model):
                 elif slip.x_disb_state == 'to_choose':
                     parts.append(_('%(slip)s: %(amt)s SAR to pay, waiting for accounting to choose '
                                    'bank file, bank transfer, cheque or cash', slip=ref, amt=amount))
+                if slip.x_disb_shortfall_account_id and slip.x_disb_method:
+                    parts.append(_(
+                        '%(slip)s: %(rest)s SAR of %(net)s not paid, credited to %(acc)s (%(why)s)',
+                        slip=ref, rest='{:,.2f}'.format(slip.x_net_wage - slip.x_disb_paid_amount),
+                        net='{:,.2f}'.format(slip.x_net_wage),
+                        acc=slip.x_disb_shortfall_account_id.display_name,
+                        why=slip.x_disb_shortfall_reason or ''))
             if parts:
                 leave.x_settlement_transfer_status = '\n'.join(parts)
 
@@ -498,7 +553,14 @@ class HrLeave(models.Model):
         body = Markup('<strong>%(t)s</strong><br/><b>%(l1)s</b> %(user)s<br/>'
                       '<b>%(l2)s</b> %(amt)s SAR<br/>') % {
             't': title, 'l1': _('By:'), 'user': self.env.user.name, 'l2': _('Amount:'),
-            'amt': '{:,.2f}'.format(sum(slips.mapped('x_net_wage')))} + extra
+            'amt': '{:,.2f}'.format(sum(s._ksw_disb_paid() for s in slips))} + extra
+        short = slips.filtered('x_disb_shortfall_account_id')
+        if short:
+            body += Markup('<b>%(l1)s</b> %(rest)s SAR → %(acc)s<br/><b>%(l2)s</b> %(why)s<br/>') % {
+                'l1': _('Not paid:'), 'l2': _('Reason:'),
+                'rest': '{:,.2f}'.format(sum(s.x_net_wage - s.x_disb_paid_amount for s in short)),
+                'acc': ', '.join(short.x_disb_shortfall_account_id.mapped('display_name')),
+                'why': ', '.join(filter(None, short.mapped('x_disb_shortfall_reason')))}
         self.sudo().message_post(
             body=body, subtype_xmlid='mail.mt_comment' if partners else 'mail.mt_note',
             partner_ids=partners.ids if partners else [])
@@ -536,6 +598,48 @@ class KswSettlementPaymentWizard(models.TransientModel):
     date = fields.Date(string='Date', required=True, default=fields.Date.context_today,
                        help='Bank transfer: the value date. Cheque: the day it is handed over. '
                             'Cheque cashed: the day the bank paid it.')
+    # Partial payment (transfer, cheque, cash).
+    paid_amount = fields.Float(
+        string='Amount Paid', digits=(16, 2), compute='_compute_partial_defaults', store=True,
+        readonly=False, help='What the employee receives. Less than the net: the rest is credited '
+                             'to the account below and the settlement is closed.')
+    shortfall = fields.Float(string='Not Paid', digits=(16, 2), compute='_compute_shortfall')
+    shortfall_account_id = fields.Many2one(
+        'account.account', string='Credit the Unpaid Part To', compute='_compute_shortfall_account',
+        store=True, readonly=False,
+        domain="[('account_type', 'not in', ('asset_cash', 'liability_credit_card', 'off_balance'))]",
+        help="By default his «مديونية» account (1207…): what he owes the company is reduced "
+             'by what is kept back.')
+    shortfall_account_balance = fields.Float(
+        string='Its Balance Now', digits=(16, 2), compute='_compute_shortfall',
+        help='Debit balance (what he owes) of the account, before this payment.')
+    shortfall_reason = fields.Char(string='Why Not Paid in Full')
+
+    @api.depends('leave_id', 'mode')
+    def _compute_partial_defaults(self):
+        for wiz in self:
+            leave = wiz.leave_id.sudo()
+            slips = leave._ksw_settlement_slips().filtered(
+                lambda s: s.x_disb_state == 'to_choose') if leave else self.env['hr.payslip']
+            wiz.paid_amount = sum(slips.mapped('x_net_wage'))
+
+    # Its own compute: fields sharing one are all left empty when the
+    # dialog sets any of them.
+    @api.depends('leave_id')
+    def _compute_shortfall_account(self):
+        for wiz in self:
+            employee = wiz.leave_id.sudo().employee_id
+            wiz.shortfall_account_id = employee._ksw_debt_account() if employee else False
+
+    @api.depends('paid_amount', 'amount', 'shortfall_account_id')
+    def _compute_shortfall(self):
+        Line = self.env['account.move.line'].sudo()
+        for wiz in self:
+            wiz.shortfall = max(round(wiz.amount - wiz.paid_amount, 2), 0.0)
+            account = wiz.shortfall_account_id
+            wiz.shortfall_account_balance = sum(Line.search([
+                ('account_id', '=', account.id), ('parent_state', '=', 'posted')]).mapped('balance')) \
+                if account else 0.0
 
     @api.depends('leave_id')
     def _compute_summary(self):
@@ -605,8 +709,14 @@ class KswSettlementPaymentWizard(models.TransientModel):
         slips = self._slips('to_choose')
         if not slips:
             raise UserError(_('This settlement is not waiting to be paid.'))
+        partial = self._partial_vals(slips)
         if self.method == 'bank':
+            if partial['x_disb_shortfall_account_id']:
+                raise UserError(_('The payroll bank file pays the whole net. To pay part of it, '
+                                  'pay by Direct Bank Transfer, Cheque or Cash.'))
             return self._pay_by_bank(leave, slips)
+        # Stamped before the payment is posted: the entry reads it.
+        slips.write(partial)
         if not self.journal_id or self.journal_id.type != self.journal_type:
             raise UserError(_('Choose the cash box that pays.') if self.method == 'cash'
                             else _('Choose the bank the money leaves from.'))
@@ -637,6 +747,32 @@ class KswSettlementPaymentWizard(models.TransientModel):
                 'l2': _('Waiting for the Loan Disbursement Officer to hand it over.')},
             partners=officers)
         return True
+
+    def _partial_vals(self, slips):
+        """The payslip values of what is paid: a full payment clears them."""
+        net = round(sum(slips.mapped('x_net_wage')), 2)
+        paid = round(self.paid_amount, 2)
+        full = {'x_disb_paid_amount': 0.0, 'x_disb_shortfall_account_id': False,
+                'x_disb_shortfall_reason': False}
+        if abs(net - paid) < 0.005:
+            return full
+        if paid <= 0 or paid > net:
+            raise UserError(_('The amount paid must be more than zero and at most the net, '
+                              '%(net)s SAR.', net='{:,.2f}'.format(net)))
+        if len(slips) > 1:
+            raise UserError(_('This request has more than one settlement to pay: pay each one in '
+                              'full, or ask accounting to pay them one at a time.'))
+        account = self.shortfall_account_id.sudo()
+        if not account:
+            raise UserError(_('Choose the account the unpaid %(rest)s SAR is credited to (his '
+                              '«مديونية» account, by default).', rest='{:,.2f}'.format(net - paid)))
+        if account == slips._ksw_disb_payable():
+            raise UserError(_('The unpaid part cannot stay on the settlements account: a partial '
+                              'payment closes the settlement, nothing would pay it later.'))
+        if not (self.shortfall_reason or '').strip():
+            raise UserError(_('Say why the settlement is not paid in full.'))
+        return {'x_disb_paid_amount': paid, 'x_disb_shortfall_account_id': account.id,
+                'x_disb_shortfall_reason': self.shortfall_reason.strip()}
 
     def _pay_by_bank(self, leave, slips):
         """A bank file for him alone, generated now and kept on the request."""

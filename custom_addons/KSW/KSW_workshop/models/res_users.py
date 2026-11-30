@@ -163,6 +163,18 @@ class ResUsers(models.Model):
             workshops = Workshop._main()
         return workshops.ids
 
+    def _ksw_workshop_whole_fleet(self):
+        """Whether this user's vehicle and driver pickers offer the whole
+        fleet. Only the main workshop serves every branch; a Tabuk or
+        Al-Hayat manager raises requests for his own vehicles, like any
+        requester (KSWCO 2026-11-30: the Tabuk manager could book any of 508)."""
+        self.ensure_one()
+        if self.has_group('base.group_system'):
+            return True
+        if not self.has_group('KSW_workshop.group_workshop_manager'):
+            return False
+        return self.env['ksw.workshop']._main().id in self._ksw_workshop_scope_ids()
+
     def _ksw_workshop_review_ids(self):
         """The workshops this user reads as Reviewer. A pure reviewer (GM) reads
         every workshop unless his user names some; anyone who also manages or

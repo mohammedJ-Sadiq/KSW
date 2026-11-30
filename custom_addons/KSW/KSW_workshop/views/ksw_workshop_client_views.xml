@@ -15,6 +15,12 @@
                      still takes one step to add. -->
                 <field name="partner_id"
                        context="{'res_partner_search_mode': 'customer'}"/>
+                <!-- A manager's rows are his workshop's; empty (every
+                     workshop) is the administrator's to set. -->
+                <field name="workshop_id" options="{'no_create': True}"
+                       placeholder="Every workshop" groups="base.group_system"/>
+                <field name="workshop_id" readonly="1" placeholder="Every workshop"
+                       groups="!base.group_system"/>
                 <field name="note" optional="show"/>
                 <field name="active" column_invisible="1"/>
             </list>
@@ -32,6 +38,10 @@
                     <group>
                         <field name="partner_id"
                                context="{'res_partner_search_mode': 'customer'}"/>
+                        <field name="workshop_id" options="{'no_create': True}"
+                               placeholder="Every workshop" groups="base.group_system"/>
+                        <field name="workshop_id" readonly="1" placeholder="Every workshop"
+                               groups="!base.group_system"/>
                         <field name="note"/>
                         <field name="active" invisible="1"/>
                     </group>

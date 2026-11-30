@@ -39,7 +39,8 @@
             <xpath expr="//div[hasclass('o_hr_leave_content')]" position="before">
                 <div class="alert alert-warning" role="alert" invisible="not x_can_disb_cash">
                     <strong>Cash to hand over:</strong>
-                    <field name="x_disb_amount" nolabel="1" class="oe_inline"/> SAR from
+                    <field name="x_disb_amount" nolabel="1" class="oe_inline" invisible="x_disb_shortfall"/>
+                    <field name="x_disb_paid_amount" nolabel="1" class="oe_inline" invisible="not x_disb_shortfall"/> SAR from
                     <field name="x_disb_journal_name" nolabel="1" class="oe_inline"/>.
                     Press <strong>Cash Handed Over</strong> once the employee has it.
                 </div>
@@ -59,6 +60,10 @@
                         <field name="x_disb_reference" readonly="1" invisible="not x_disb_reference"/>
                         <field name="x_disb_cheque_no" readonly="1" invisible="not x_disb_cheque_no"/>
                         <field name="x_disb_cheque_date" readonly="1" invisible="not x_disb_cheque_no"/>
+                        <field name="x_disb_paid_amount" readonly="1" invisible="not x_disb_shortfall"/>
+                        <field name="x_disb_shortfall" readonly="1" invisible="not x_disb_shortfall"/>
+                        <field name="x_disb_shortfall_account" readonly="1" invisible="not x_disb_shortfall"/>
+                        <field name="x_disb_shortfall_reason" readonly="1" invisible="not x_disb_shortfall"/>
                     </group>
                     <group>
                         <field name="x_disb_handed_date" readonly="1" invisible="not x_disb_handed_date"/>
@@ -137,6 +142,26 @@
                         <field name="date" string="Cashed On" invisible="mode != 'cashed'"/>
                     </group>
                 </group>
+                <group string="Amount Paid" name="partial"
+                       invisible="mode != 'pay' or method == 'bank'">
+                    <group>
+                        <field name="paid_amount" required="mode == 'pay' and method != 'bank'"/>
+                        <field name="shortfall" readonly="1" invisible="not shortfall"/>
+                    </group>
+                    <group invisible="not shortfall">
+                        <field name="shortfall_account_id" options="{'no_create': True}"
+                               required="shortfall"/>
+                        <field name="shortfall_account_balance" readonly="1" invisible="not shortfall_account_id"/>
+                        <field name="shortfall_reason" required="shortfall"
+                               placeholder="e.g. kept against his vehicle accident debt"/>
+                    </group>
+                </group>
+                <div class="alert alert-info" role="alert"
+                     invisible="mode != 'pay' or method == 'bank' or not shortfall">
+                    Paid in part: the settlement is cleared of its whole net, the unpaid part is
+                    credited to the account above and the settlement is closed. Nothing is left to
+                    pay later: if the rest is still owed to him, pay the whole net instead.
+                </div>
                 <div class="alert alert-warning" role="alert"
                      invisible="mode != 'pay' or method not in ('bank', 'transfer') or beneficiary">
                     The employee has no bank account of his own: a transfer has nowhere to go.

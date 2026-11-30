@@ -55,10 +55,11 @@
                             <field name="employee_id" readonly="1"/>
                             <field name="x_on_behalf_of_id" invisible="not x_on_behalf_of_id"/>
                             <!-- Set from the requester's department; the requester
-                                 sees where it goes, only the workshop manager
-                                 (x_can_toggle_cash_customer is his flag) moves it. -->
+                                 sees where it goes, only an administrator
+                                 (x_can_move_workshop) moves it. -->
+                            <field name="x_can_move_workshop" invisible="1"/>
                             <field name="workshop_id" options="{'no_create': True, 'no_open': True}"
-                                   readonly="not x_can_toggle_cash_customer or state == 'completed'"/>
+                                   readonly="not x_can_move_workshop or state == 'completed'"/>
                             <!-- Imported requests have no chatter, so the form is
                                  the only place their dates can be read. -->
                             <field name="create_date" string="Requested On"
@@ -100,12 +101,14 @@
                                    invisible="is_cash_customer"
                                    required="not is_cash_customer"
                                    readonly="state not in ('new', 'returned')"/>
+                            <field name="x_driver_from_custody" invisible="1"/>
                             <field name="driver_id"
                                    options="{'no_create': True}"
                                    context="{'ksw_workshop_driver_picker': True}"
                                    invisible="is_cash_customer"
                                    required="not is_cash_customer"
-                                   readonly="state not in ('new', 'returned')"/>
+                                   readonly="x_driver_from_custody or state not in ('new', 'returned')"
+                                   force_save="1"/>
                         </group>
                         <!-- Walk-in work: every field optional on purpose. What
                              the counter gets told varies, and the description
@@ -556,6 +559,6 @@
 
     <menuitem id="menu_ksw_workshop_configuration" name="Configuration"
               parent="menu_ksw_workshop_root" sequence="90"
-              groups="KSW_workshop.group_workshop_manager"/>
+              groups="KSW_workshop.group_workshop_manager,base.group_system"/>
 
 </odoo>
