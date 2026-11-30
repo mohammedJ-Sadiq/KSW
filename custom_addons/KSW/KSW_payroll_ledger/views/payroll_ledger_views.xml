@@ -82,6 +82,8 @@
                 <group groups="om_hr_payroll.group_hr_payroll_user">
                     <field name="x_posting_group_id" options="{'no_create': True}"
                            placeholder="His department's"/>
+                    <field name="x_work_cost_centre_id" options="{'no_create': True}"
+                           placeholder="Site or department his pay is charged to"/>
                 </group>
                 <field name="x_posting_preview" nolabel="1" readonly="1" colspan="2"
                        groups="om_hr_payroll.group_hr_payroll_user"/>

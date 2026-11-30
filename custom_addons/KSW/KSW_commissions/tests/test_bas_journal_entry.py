@@ -130,20 +130,29 @@ class TestJournalRows(BasJournalCommon):
                                sum(r['credit'] for r in rows), places=2)
         self.env['ksw.bas.journal'].check_balanced(rows)
 
-    def test_05_cost_centre_is_the_truck_where_the_component_asks(self):
-        # The vehicle (BAS COST_CENTER, filled by the pull), never the
-        # driver's own cost centre — that one identifies the man.
+    def test_05_a_drivers_truck_is_on_every_expense_line_of_his(self):
+        # BAS (26009279, 26010253): trips, trip remainder and site allowance
+        # alike carry the truck (COST_CENTER); the driver himself is
+        # COST_CENTER2. The accrual credit carries neither.
         self.emp_a.sudo().x_bas_equipment_code = 'T166'
         self.emp_a.sudo().x_bas_driver_cost_center = 'AYAZ KHAN DURANI385'
         batch = self._commission_entry(self.emp_a, 1200.0).batch_id
         run = self._approve(batch)
 
-        # Meals does not stamp it...
-        self.assertEqual(self._rows(run)[0]['cost_center'], '')
+        rows = self._rows(run)
+        expense = [r for r in rows if r['debit']]
+        self.assertTrue(expense)
+        for row in expense:
+            self.assertEqual(row['cost_center'], 'T166', 'Meals is not flagged, BAS tags it anyway')
+            self.assertEqual(row['cost_center2'], 'AYAZ KHAN DURANI385')
+        for row in rows:
+            if row['credit']:
+                self.assertEqual((row['cost_center'], row['cost_center2'], row['cost_center3']),
+                                 ('', '', ''))
 
-        # ...the same entry on a component that does, carries the truck.
-        self.meals.sudo().x_bas_use_cost_center = True
-        self.assertEqual(self._rows(run)[0]['cost_center'], 'T166')
+        # Not a driver: nothing in the vehicle column.
+        self.emp_a.sudo().x_bas_equipment_code = False
+        self.assertEqual(self._rows(run)[0]['cost_center'], '')
 
 
 class TestJournalDescriptions(BasJournalCommon):
@@ -338,12 +347,12 @@ class TestJournalWorkbook(BasJournalCommon):
 
         sheet = self._sheet(run)
 
-        # Row 1 empty, the nine keys on row 2, data from row 3.
+        # Row 1 empty, the keys on row 2 (BAS's nine, then COST_CENTER2/3), data from row 3.
         self.assertTrue(all(c.value is None for c in sheet[1]))
         self.assertEqual(
             [c.value for c in sheet[2]],
             ['number', 'fdate', 'fcode', 'fname', 'amount', 'tamount',
-             'ref', 'remark', 'cost_Center'])
+             'ref', 'remark', 'cost_Center', 'cost_Center2', 'cost_Center3'])
         self.assertTrue(sheet.sheet_view.rightToLeft)
 
         # No number given: the column is blank.

@@ -107,6 +107,11 @@ class KswPayrollPostingGroup(models.Model):
     map_ids = fields.One2many('ksw.payroll.posting.map', 'group_id', string='Accounts', copy=True)
     department_ids = fields.One2many('hr.department', 'x_posting_group_id', string='Departments')
     employee_count = fields.Integer(compute='_compute_employee_count')
+    cost_centre_id = fields.Many2one(
+        'account.analytic.account', string='Default Cost Centre',
+        help='Where the pay of its people is charged when the employee has no Work '
+             'Cost Centre of his own (e.g. every Saudi on 3201010010 is «مركز تكلفة '
+             'الموظفين السعوديين» in BAS).')
     note = fields.Text()
 
     def _compute_employee_count(self):

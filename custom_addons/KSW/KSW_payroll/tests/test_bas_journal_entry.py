@@ -200,7 +200,7 @@ class TestPayslipJournalWorkbook(BasJournalPayrollCommon):
         self.assertEqual(
             [c.value for c in sheet[2]],
             ['number', 'fdate', 'fcode', 'fname', 'amount', 'tamount',
-             'ref', 'remark', 'cost_Center'])
+             'ref', 'remark', 'cost_Center', 'cost_Center2', 'cost_Center3'])
         # Period end, and the voucher number left for BAS to assign.
         self.assertEqual(sheet.cell(3, 2).value.strip(), '31/03/2026')
         self.assertEqual(sheet.cell(3, 1).value.strip(), '')

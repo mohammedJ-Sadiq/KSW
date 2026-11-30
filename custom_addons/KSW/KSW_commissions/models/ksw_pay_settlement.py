@@ -841,12 +841,15 @@ class KswPaySettlement(models.Model):
         self._check_settlement_accounts(items)
         splits = self._item_splits()
 
-        def line(code, name, amount, ref, cost_center=''):
+        def line(code, name, amount, ref, cost_center='', tags=None):
+            tags = dict(tags or {})
+            cost_center = cost_center or tags.pop('cost_center', '')
+            tags.pop('cost_center', None)
             return (Journal.row(code, name, debit=amount, ref=ref,
-                                cost_center=cost_center)
+                                cost_center=cost_center, **tags)
                     if amount > 0 else
                     Journal.row(code, name, credit=-amount, ref=ref,
-                                cost_center=cost_center))
+                                cost_center=cost_center, **tags))
 
         def reversed_label(item, label):
             return Journal.ref(_('Reversal'), label) if item.amount < 0 else label
@@ -883,10 +886,12 @@ class KswPaySettlement(models.Model):
                 # 1. The right.
                 credits = defaultdict(float)
                 names = {}
+                # His expense lines carry his employee and site cost centres.
+                tags = Journal.employee_cost_centres(employee) if employee else {}
                 for item in mine.filtered(lambda i: i.kind == 'accrual'):
                     rows.append(line(item.expense_code, item.expense_name,
                                      item.amount, ref_for(item, item.label),
-                                     item.cost_center))
+                                     item.cost_center, tags))
                     credits[item.accrual_code] += item.amount
                     names[item.accrual_code] = item.accrual_name
                 for code, amount in credits.items():

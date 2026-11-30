@@ -5,9 +5,11 @@ booked (start date); a batch confirmed one paying account at a time is booked
 one confirmation at a time, each payslip once; and a problem with one employee
 never holds up the others, nor HR closing the batch.
 """
+import io
 from datetime import date
 from unittest.mock import patch
 
+import openpyxl
 from psycopg2 import IntegrityError
 
 from odoo.tools import mute_logger
@@ -458,3 +460,100 @@ class TestPayrollLedger(PayrollLedgerCommon):
         with self.assertRaises(IntegrityError), mute_logger('odoo.sql_db'), self.cr.savepoint():
             man.write({'x_posting_exception_ids': [(0, 0, {'account_id': self.saudi_wage.id})]})
             self.env.flush_all()
+
+
+class TestLedgerCostCentres(PayrollLedgerCommon):
+    """BAS tags every salary expense line with the vehicle, the site and the
+    man himself (vou10 COST_CENTER / 3 / 2, voucher 26009158); the payable
+    and his loan stay untagged. Nov 2026: the ledger posted them with none."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        Plan = cls.env['account.analytic.plan'].sudo()
+        Account = cls.env['account.analytic.account'].sudo()
+        plans = {n: Plan.create({'name': 'Ledger CC %s' % n}) for n in ('site', 'vehicle', 'employee')}
+        cls.site = Account.create({'name': 'Ledger Workshop Site', 'plan_id': plans['site'].id})
+        cls.site2 = Account.create({'name': 'Ledger Tabuk Site', 'plan_id': plans['site'].id})
+        cls.truck = Account.create({'name': 'LEDGER-T999', 'plan_id': plans['vehicle'].id})
+        cls.own = Account.create({'name': 'LEDGER MAN 1234', 'plan_id': plans['employee'].id})
+
+    def _tag(self, line):
+        return set(next(iter(line.analytic_distribution)).split(',')) if line.analytic_distribution else set()
+
+    def test_01_expense_lines_carry_vehicle_site_and_employee(self):
+        self.employee.sudo().write({'x_work_cost_centre_id': self.site.id,
+                                    'x_analytic_account_id': self.own.id,
+                                    'x_bas_equipment_code': 'LEDGER-T999'})
+        self._payslip([(self.rule_basic, 5000.0), (self.rule_hra, 1250.0),
+                       (self.rule_gross, 6250.0), (self.rule_net, 6250.0)])
+        move = self._confirm()
+        ids = {str(a.id) for a in (self.truck, self.site, self.own)}
+        for line in move.line_ids:
+            if line.account_id in (self.wage, self.housing):
+                self.assertEqual(self._tag(line), ids, line.account_id.code)
+            else:
+                self.assertFalse(line.analytic_distribution, 'the payable stays untagged')
+
+    def test_02_without_cost_centres_it_still_posts(self):
+        self._payslip([(self.rule_basic, 5000.0), (self.rule_net, 5000.0)])
+        move = self._confirm()
+        self.assertEqual(move.state, 'posted')
+        self.assertFalse(move.line_ids.filtered('analytic_distribution'))
+
+    def test_03_restamp_booked_entry_keeps_its_tag_one_per_plan(self):
+        self._payslip([(self.rule_basic, 5000.0), (self.rule_net, 5000.0)])
+        move = self._confirm()
+        wage = move.line_ids.filtered(lambda l: l.account_id == self.wage)
+        wage.analytic_distribution = {str(self.truck.id): 100}   # booked with the vehicle only
+        # HR fills him in afterwards; the site plan already has one, so it is not doubled.
+        self.employee.sudo().write({'x_work_cost_centre_id': self.site.id,
+                                    'x_analytic_account_id': self.own.id})
+        Ledger = self.env['ksw.payroll.ledger']
+        self.assertEqual(Ledger._restamp_cost_centres(move), 1)
+        self.assertEqual(self._tag(wage), {str(a.id) for a in (self.truck, self.site, self.own)})
+        self.assertEqual(Ledger._restamp_cost_centres(move), 0, 'idempotent')
+        self.assertEqual(round(sum(move.line_ids.mapped('balance')), 2), 0.0)
+        self.assertEqual(move.state, 'posted')
+        # A move to another site is not written over a booked line.
+        self.employee.sudo().x_work_cost_centre_id = self.site2
+        Ledger._restamp_cost_centres(move)
+        self.assertIn(str(self.site.id), self._tag(wage))
+        self.assertNotIn(str(self.site2.id), self._tag(wage))
+
+    def test_04_posting_group_default_unless_his_own(self):
+        """Every Saudi on 3201010010 is «مركز تكلفة الموظفين السعوديين» in BAS, none tagged by name."""
+        self.main_group.sudo().cost_centre_id = self.site2
+        self._payslip([(self.rule_basic, 5000.0), (self.rule_net, 5000.0)])
+        move = self._confirm()
+        wage = move.line_ids.filtered(lambda l: l.account_id == self.wage)
+        self.assertEqual(self._tag(wage), {str(self.site2.id)})
+        # His own Work Cost Centre wins over the group's.
+        self.employee.sudo().x_work_cost_centre_id = self.site
+        Ledger = self.env['ksw.payroll.ledger']
+        self.assertEqual(Ledger.with_context(ksw_ledger_analytic_cache={})._employee_cost_centres(
+            self.employee)[1], self.site)
+
+    def test_05_bas_export_names_the_three_cost_centres(self):
+        """Voucher 26010167: «T180 | احمد يوسف بابكر عبدالرحمن577 | مركز تكلفة تريلات تبوك»
+        on his wage line, nothing on the payable. The accountant typed the last two by hand."""
+        self.employee.sudo().write({'x_work_cost_centre_id': self.site.id,
+                                    'x_analytic_account_id': self.own.id,
+                                    'x_bas_equipment_code': 'LEDGER-T999'})
+        self._payslip([(self.rule_basic, 5000.0), (self.rule_net, 5000.0)])
+        rows = self.batch._bas_journal_rows()
+        debit = next(r for r in rows if r['debit'])
+        credit = next(r for r in rows if r['credit'])
+        self.assertEqual((debit['cost_center'], debit['cost_center2'], debit['cost_center3']),
+                         ('LEDGER-T999', 'LEDGER MAN 1234', 'Ledger Workshop Site'))
+        self.assertEqual((credit['cost_center'], credit['cost_center2'], credit['cost_center3']),
+                         ('', '', ''))
+        # His posting group's default when he has none of his own.
+        self.employee.sudo().x_work_cost_centre_id = False
+        self.main_group.sudo().cost_centre_id = self.site2
+        debit = next(r for r in self.batch._bas_journal_rows() if r['debit'])
+        self.assertEqual(debit['cost_center3'], 'Ledger Tabuk Site')
+        # The two new columns come after BAS's nine.
+        sheet = openpyxl.load_workbook(io.BytesIO(self.batch._bas_journal_workbook())).active
+        self.assertEqual([c.value for c in sheet[2]][8:], ['cost_Center', 'cost_Center2', 'cost_Center3'])
+        self.assertEqual(sheet.cell(3, 10).value, ' LEDGER MAN 1234 ')
