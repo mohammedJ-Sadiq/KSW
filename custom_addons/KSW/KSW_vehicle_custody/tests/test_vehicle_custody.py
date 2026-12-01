@@ -181,6 +181,18 @@ class TestVehicleCustody(TransactionCase):
             'kind': 'driver_change', 'vehicle_id': self.truck.id, 'new_employee_id': employee.id,
             'change_reason': 'vacation'})
 
+    def test_driver_change_from_menu_without_kind(self):
+        # The form sends no `kind` (readonly): it comes from the Driver Change
+        # action's default_kind, exactly as web_save delivers it.
+        form = self.env['ksw.vehicle.custody.request'].with_user(self.user_a).with_context(
+            default_kind='driver_change').create({
+                'vehicle_id': self.truck.id, 'new_employee_id': self.khalid.id,
+                'change_reason': 'vacation'})
+        self.assertEqual(form.kind, 'driver_change')
+        with self.assertRaises(UserError):  # the default cannot smuggle in another kind
+            self.env['ksw.vehicle.custody.request'].with_user(self.user_a).with_context(
+                default_kind='hand_in').create({'vehicle_id': self.truck.id})
+
     def test_driver_change_route(self):
         Form = self.env['ksw.vehicle.custody.request']
         with self.assertRaises(UserError):  # hand-ins are not raised by hand

@@ -223,7 +223,9 @@
                              "<employee>'s summary (2026)" panel. Technician and
                              manager only: a plain requester's record rule is
                              own-records-only, so the same panel would show them
-                             a partial history that looks complete. The compute
+                             a partial history that looks complete. The counts
+                             are sudo'd, the lists only hold what the user may
+                             open (the rest is counted in *_hidden). The compute
                              is sudo'd, which is why none of these fields needs
                              a model-level groups= (that would strip them from
                              fields_get and break the invisible= below). -->
@@ -243,6 +245,10 @@
                                  invisible="vehicle_id or is_cash_customer">
                                 Pick a vehicle to see what it already had done this year.
                             </div>
+                            <div class="text-muted" invisible="not x_vehicle_history_hidden">
+                                <field name="x_vehicle_history_hidden" class="oe_inline"/>
+                                job(s) above were at another workshop (or are not yours to open) and are not listed.
+                            </div>
                             <field name="x_vehicle_history_ids" nolabel="1" readonly="1"
                                    invisible="not x_vehicle_history_ids">
                                 <list>
@@ -257,6 +263,10 @@
                                 </list>
                             </field>
                             <separator string="Past jobs for this driver, under this client"/>
+                            <div class="text-muted" invisible="not x_driver_history_hidden">
+                                <field name="x_driver_history_hidden" class="oe_inline"/>
+                                job(s) above were at another workshop (or are not yours to open) and are not listed.
+                            </div>
                             <field name="x_driver_history_ids" nolabel="1" readonly="1"
                                    invisible="not x_driver_history_ids">
                                 <list>

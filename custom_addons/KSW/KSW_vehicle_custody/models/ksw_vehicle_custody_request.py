@@ -496,6 +496,11 @@ class KswVehicleCustodyRequest(models.Model):
         for vals in vals_list:
             if not vals.get('name') or vals['name'] == 'New':
                 vals['name'] = self.env['ir.sequence'].next_by_code('ksw.vehicle.custody.request') or 'New'
+            # `kind` is readonly on the form, so the client never sends it: it
+            # arrives as the action's default_kind, which super() would only
+            # apply after the guard below.
+            if 'kind' not in vals and self.env.context.get('default_kind'):
+                vals['kind'] = self.env.context['default_kind']
             if not self.env.su:
                 # Only a supervisor's driver change is raised by hand; the
                 # other kinds come from the release and transfer flows.

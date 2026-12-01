@@ -306,6 +306,10 @@ class KswWorkshopRequest(models.Model):
         string='Driver Jobs This Year', compute='_compute_history')
     x_vehicle_history_cost = fields.Float(
         string='Spent on This Vehicle', compute='_compute_history')
+    # Jobs counted above but left out of the lists because this user may not
+    # open them (another workshop's, or for a technician one not his).
+    x_vehicle_history_hidden = fields.Integer(compute='_compute_history')
+    x_driver_history_hidden = fields.Integer(compute='_compute_history')
 
     # What was done and what was fitted, as one line each, for the report
     # lists. Unstored display columns: the list is paginated, and searching
@@ -392,18 +396,21 @@ class KswWorkshopRequest(models.Model):
     # Visits" stat button on the vehicle form is the uncapped route.
     _HISTORY_LIMIT = 100
 
+    @api.depends_context('uid')
     @api.depends('vehicle_id', 'driver_id', 'client_id', 'create_date')
     def _compute_history(self):
         """Past jobs on this vehicle, and for this driver under this client, this year.
 
         The workshop's equivalent of the Time Off form's "<employee>'s summary
-        (2026)" panel. Computed with sudo() so the figures are complete: it is
-        shown only to technicians and managers (the page carries the groups=),
-        and a partial history that looks complete is worse than none.
+        (2026)" panel. The counts and cost are computed with sudo() so they are
+        complete: a partial history that looks complete is worse than none.
 
-        Not @api.depends_context('uid') on purpose — the result is the same for
-        every user precisely because it is sudo'd, so sharing the cache entry
-        across users is correct here.
+        The lists hold only the jobs this user may open. The client reads every
+        listed row as the user, so one row outside his record rules fails the
+        whole form: since workshops are scoped (Nov 2026) the Tabuk manager
+        picking a tedder with Nabiya visits could not raise a request (KSWCO
+        2026-12-01, WS18510). What was left out is counted in *_hidden, so the
+        panel says the list is partial. Per user, hence depends_context('uid').
         """
         today = fields.Date.context_today(self)
         Request = self.sudo()
@@ -445,8 +452,12 @@ class KswWorkshopRequest(models.Model):
                     order='create_date desc', limit=self._HISTORY_LIMIT,
                 )
 
-            request.x_vehicle_history_ids = vehicle_history
-            request.x_driver_history_ids = driver_history
+            visible_vehicle = vehicle_history.with_env(self.env)._filtered_access('read')
+            visible_driver = driver_history.with_env(self.env)._filtered_access('read')
+            request.x_vehicle_history_ids = visible_vehicle
+            request.x_driver_history_ids = visible_driver
+            request.x_vehicle_history_hidden = len(vehicle_history) - len(visible_vehicle)
+            request.x_driver_history_hidden = len(driver_history) - len(visible_driver)
             request.x_vehicle_history_count = len(vehicle_history)
             request.x_driver_history_count = len(driver_history)
             request.x_vehicle_history_cost = sum(vehicle_history.mapped('total_cost'))

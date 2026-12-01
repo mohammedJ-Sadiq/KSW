@@ -176,3 +176,32 @@ class TestWorkshopSites(TransactionCase):
         message = self.r_nabiya.message_ids.filtered(lambda m: 'New workshop request' in (m.body or ''))
         self.assertIn(self.mgr_nabiya.partner_id, message.partner_ids)
         self.assertNotIn(self.mgr_tabuk.partner_id, message.partner_ids)
+
+    # History panel -----------------------------------------------------------
+    def test_history_panel_lists_only_what_the_manager_may_open(self):
+        """A tedder is booked from every workshop. The Tabuk manager picking
+        one with Nabiya visits got an AccessError from the onchange, because
+        the panel listed Nabiya rows he may not read (KSWCO 2026-12-01)."""
+        vehicle = self.r_nabiya.vehicle_id
+        ours = self.env['ksw.workshop.request'].create({
+            'employee_id': self.req_tabuk.employee_id.id, 'workshop_id': self.tabuk.id,
+            'vehicle_type': 'isuzu', 'vehicle_id': vehicle.id,
+            'driver_id': self.req_nabiya.employee_id.id, 'description': 'Tyres'})
+        Request = self.env['ksw.workshop.request'].with_user(self.mgr_tabuk)
+        result = Request.onchange(
+            {'vehicle_id': vehicle.id, 'client_id': self.r_nabiya.client_id.id},
+            ['vehicle_id'],
+            {'vehicle_id': {}, 'client_id': {},
+             'x_vehicle_history_count': {}, 'x_vehicle_history_hidden': {},
+             'x_vehicle_history_ids': {'fields': {'name': {}, 'total_cost': {}}}},
+        )
+        values = result['value']
+        self.assertEqual(values['x_vehicle_history_count'], 2, 'the count stays complete')
+        self.assertEqual(values['x_vehicle_history_hidden'], 1, 'and says one is not listed')
+        listed = [cmd[1] for cmd in values['x_vehicle_history_ids'] if cmd[0] in (1, 4)]
+        self.assertEqual(listed, ours.ids)
+        # The GM reviews every workshop and still sees both rows.
+        draft = self.env['ksw.workshop.request'].with_user(self.gm).new({
+            'vehicle_id': vehicle.id, 'client_id': self.r_nabiya.client_id.id})
+        self.assertEqual(draft.x_vehicle_history_ids._origin, self.r_nabiya | ours)
+        self.assertEqual(draft.x_vehicle_history_hidden, 0)
