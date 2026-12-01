@@ -995,7 +995,11 @@ class HrLeave(models.Model):
                 ('check_in', '<=', date_to_eod),
             ])
             if absences:
-                leave.with_context(tracking_disable=True).write({
+                # sudo: an m2m (4, id) write checks the caller can READ each
+                # added hr.attendance. The validator (e.g. the GM approving an
+                # unpaid leave) is authorised for the leave, not for the
+                # employee's attendance — linking is bookkeeping, as the search.
+                leave.sudo().with_context(tracking_disable=True).write({
                     'x_attendance_ids': [(4, att.id) for att in absences]
                 })
                 # Force-recompute deductions so x_deduction_amount is zeroed

@@ -1,6 +1,6 @@
 {
     'name': 'KSW Attendance Sheet',
-    'version': '19.0.1.12.0',
+    'version': '19.0.1.13.0',
     'category': 'Human Resources',
     'sequence': 1,
     'author': 'Mohammed Albadr',
@@ -27,6 +27,9 @@ payslip batch as zero attendance.
         # contradicts approved time off.
         'hr_holidays',
         'KSW_working_schedule',
+        # Turning the sheet off rebuilds the month so far with the
+        # fingerprint absence generator (commit=False variant).
+        'KSW_attendance_leave',
     ],
     'data': [
         'security/security.xml',
@@ -35,6 +38,7 @@ payslip batch as zero attendance.
         'views/hr_attendance_views.xml',
         'views/attendance_sheet_views.xml',
         'data/cron.xml',
+        'data/leave_type_data.xml',
     ],
     'installable': True,
     'auto_install': False,
