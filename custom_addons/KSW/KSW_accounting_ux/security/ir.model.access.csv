@@ -7,3 +7,7 @@ access_ksw_cc_statement_ro,ksw.cost.centre.statement readonly,model_ksw_cost_cen
 access_ksw_cc_statement_inv,ksw.cost.centre.statement invoice,model_ksw_cost_centre_statement,account.group_account_invoice,1,1,1,1
 access_ksw_cc_statement_line_ro,ksw.cost.centre.statement.line readonly,model_ksw_cost_centre_statement_line,account.group_account_readonly,1,1,1,1
 access_ksw_cc_statement_line_inv,ksw.cost.centre.statement.line invoice,model_ksw_cost_centre_statement_line,account.group_account_invoice,1,1,1,1
+access_ksw_acc_statement_ro,ksw.account.statement readonly,model_ksw_account_statement,account.group_account_readonly,1,1,1,1
+access_ksw_acc_statement_inv,ksw.account.statement invoice,model_ksw_account_statement,account.group_account_invoice,1,1,1,1
+access_ksw_acc_statement_line_ro,ksw.account.statement.line readonly,model_ksw_account_statement_line,account.group_account_readonly,1,1,1,1
+access_ksw_acc_statement_line_inv,ksw.account.statement.line invoice,model_ksw_account_statement_line,account.group_account_invoice,1,1,1,1

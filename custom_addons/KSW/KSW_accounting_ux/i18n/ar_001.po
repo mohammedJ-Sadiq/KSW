@@ -35,16 +35,19 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 #: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
+#: code:addons/KSW_accounting_ux/wizard/account_statement.py:0
 msgid "%(start)s to %(end)s"
 msgstr "%(start)s إلى %(end)s"
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__ksw_cost_centre_statement__period_mode__period
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__ksw_account_statement__period_mode__period
 msgid "A period"
 msgstr "فترة محددة"
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__ksw_cost_centre_statement__selection_mode__range
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__ksw_account_statement__selection_mode__range
 msgid "A range of codes"
 msgstr "نطاق من الرموز"
 
@@ -65,6 +68,10 @@ msgstr "مجموعة كاملة"
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_cost_centre_statement_line_search
 #: code:addons/KSW_accounting_ux/static/src/account_tree/account_tree.js:0
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__account_id
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__account_id
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_line_search
 msgid "Account"
 msgstr "الحساب"
 
@@ -80,6 +87,7 @@ msgstr "تسوية الحسابات"
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement__account_scope
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__account_ids
 msgid "Accounts"
 msgstr "الحسابات"
 
@@ -111,6 +119,8 @@ msgstr "جميع مراكز التكلفة"
 #. module: KSW_accounting_ux
 #: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__ksw_cost_centre_statement__period_mode__all
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__ksw_account_statement__period_mode__all
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
 msgid "All history"
 msgstr "كل السجل"
 
@@ -180,6 +190,8 @@ msgstr "سطر سند BAS"
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__running_balance
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
 #: code:addons/KSW_accounting_ux/static/src/account_tree/account_tree.js:0
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__running_balance
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
 msgid "Balance"
 msgstr "الرصيد"
 
@@ -326,6 +338,7 @@ msgstr "الحسابات المحددة"
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__ksw_cost_centre_statement__account_scope__accounts
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__ksw_account_statement__selection_mode__several
 msgid "Chosen accounts"
 msgstr "حسابات محددة"
 
@@ -336,17 +349,21 @@ msgstr "مراكز تكلفة محددة"
 
 #. module: KSW_accounting_ux
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_cost_centre_statement_form
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_form
 msgid "Close"
 msgstr "إغلاق"
 
 #. module: KSW_accounting_ux
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_cost_centre_statement_line_summary
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_line_summary
 msgid "Closing"
 msgstr "الختامي"
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement__closing_balance
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__closing_balance
 msgid "Closing Balance"
 msgstr "الرصيد الختامي"
 
@@ -421,6 +438,8 @@ msgstr "ملخص مراكز التكلفة"
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__create_uid
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_pl_depreciation_line__create_uid
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_pl_wizard__create_uid
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__create_uid
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
@@ -431,14 +450,16 @@ msgstr "أنشئ بواسطة"
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__create_date
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_pl_depreciation_line__create_date
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_pl_wizard__create_date
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__create_date
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__credit
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
-#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_move__x_sale_terms__credit
-#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_invoice_filter_ksw_bas_info
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__credit
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
 msgid "Credit"
 msgstr "دائن"
 
@@ -450,12 +471,16 @@ msgstr "استيراد البيانات"
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__date
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__date
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
 msgid "Date"
 msgstr "التاريخ"
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__debit
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__debit
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
 msgid "Debit"
 msgstr "مدين"
 
@@ -468,6 +493,8 @@ msgstr "إشعارات مدينة"
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__label
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__label
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
 msgid "Description"
 msgstr "البيان"
 
@@ -498,12 +525,16 @@ msgstr "البيان"
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_report_partner_statement_detailed_activity_statement__display_name
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_report_partner_statement_outstanding_statement__display_name
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_statement_common__display_name
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__display_name
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__document
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__document
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
 msgid "Document"
 msgstr "المستند"
 
@@ -532,6 +563,7 @@ msgstr "نهاية السنة السابقة"
 #. odoo-python
 #: code:addons/KSW/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 #: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
+#: code:addons/KSW_accounting_ux/wizard/account_statement.py:0
 msgid "Enter the range: a first code, a last code, or both."
 msgstr "أدخل النطاق: الرمز الأول أو الأخير أو كليهما."
 
@@ -543,6 +575,7 @@ msgstr "قيود بانتظار المراجعة"
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__move_id
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__move_id
 msgid "Entry"
 msgstr "القيد"
 
@@ -580,11 +613,13 @@ msgstr "القوائم المالية: عرض للأعمدة المختارة"
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement__date_from
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_mis_period_wizard__date_from
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_pl_wizard__date_from
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__date_from
 msgid "From"
 msgstr "من"
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement__code_from
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__code_from
 msgid "From Code"
 msgstr "من الرمز"
 
@@ -621,6 +656,8 @@ msgstr "المجموعة"
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_report_partner_statement_detailed_activity_statement__id
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_report_partner_statement_outstanding_statement__id
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_statement_common__id
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__id
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__id
 msgid "ID"
 msgstr "المعرف"
 
@@ -644,6 +681,8 @@ msgstr "الإيرادات والمصروفات فقط"
 #: model:ir.model,name:KSW_accounting_ux.model_account_journal
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__journal_id
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_cost_centre_statement_line_search
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__journal_id
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_line_search
 msgid "Journal"
 msgstr "دفتر اليومية"
 
@@ -655,6 +694,7 @@ msgstr "قيد اليومية"
 #. module: KSW_accounting_ux
 #: model:ir.model,name:KSW_accounting_ux.model_account_move_line
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__move_line_id
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__move_line_id
 msgid "Journal Item"
 msgstr "بند اليومية"
 
@@ -670,6 +710,8 @@ msgstr "قيد يومية"
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__write_uid
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_pl_depreciation_line__write_uid
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_pl_wizard__write_uid
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__write_uid
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
@@ -680,6 +722,8 @@ msgstr "آخر تحديث بواسطة"
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__write_date
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_pl_depreciation_line__write_date
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_pl_wizard__write_date
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__write_date
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
@@ -751,6 +795,7 @@ msgstr "القائمة"
 
 #. module: KSW_accounting_ux
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_cost_centre_statement_line_search
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_line_search
 msgid "Month"
 msgstr "الشهر"
 
@@ -801,6 +846,7 @@ msgstr "مركز تكلفة واحد"
 
 #. module: KSW_accounting_ux
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_cost_centre_statement_line_list
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_line_list
 msgid "Open"
 msgstr "فتح"
 
@@ -812,12 +858,15 @@ msgstr "افتح فاتورة العميل المراد زيادتها واضغ�
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__opening
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__opening
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
 msgid "Opening"
 msgstr "الافتتاحي"
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement__opening_balance
 #: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_move__x_doc_category__opening
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__opening_balance
 msgid "Opening Balance"
 msgstr "الرصيد الافتتاحي"
 
@@ -825,6 +874,7 @@ msgstr "الرصيد الافتتاحي"
 #. odoo-python
 #: code:addons/KSW/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 #: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
+#: code:addons/KSW_accounting_ux/wizard/account_statement.py:0
 msgid "Opening balance"
 msgstr "الرصيد الافتتاحي"
 
@@ -847,6 +897,9 @@ msgstr "مدفوعة في أودو"
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__partner_id
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_cost_centre_statement_line_search
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__partner_id
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_line_search
 msgid "Partner"
 msgstr "الشريك"
 
@@ -860,6 +913,7 @@ msgstr "دفتر أستاذ الشركاء"
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_detailed_activity_statement_wizard__partner_ids
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_outstanding_statement_wizard__partner_ids
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_statement_common_wizard__partner_ids
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__partner_ids
 msgid "Partners"
 msgstr "الشركاء"
 
@@ -886,6 +940,7 @@ msgstr "الفترات المالية"
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement__posted_only
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__posted_only
 msgid "Posted Entries Only"
 msgstr "القيود المرحلة فقط"
 
@@ -898,6 +953,7 @@ msgstr ""
 
 #. module: KSW_accounting_ux
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_cost_centre_statement_form
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_form
 msgid "Print PDF"
 msgstr "طباعة PDF"
 
@@ -948,6 +1004,7 @@ msgstr ""
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement__period_mode
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__period_mode
 msgid "Records"
 msgstr "السجلات"
 
@@ -967,6 +1024,8 @@ msgstr "النسبة %"
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.ksw_cf_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.ksw_pl_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_cost_centre_statement_form
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__layout
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_form
 msgid "Show"
 msgstr "عرض"
 
@@ -979,6 +1038,8 @@ msgstr "المصدر"
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__statement_id
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_cost_centre_statement_line_summary
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__statement_id
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_line_summary
 msgid "Statement"
 msgstr "الكشف"
 
@@ -1021,6 +1082,7 @@ msgstr "السائق أو الموظف («مركز تكلفة الموظف» ف�
 #. odoo-python
 #: code:addons/KSW/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 #: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
+#: code:addons/KSW_accounting_ux/wizard/account_statement.py:0
 msgid "The first code is after the last code."
 msgstr "الرمز الأول بعد الرمز الأخير."
 
@@ -1033,6 +1095,7 @@ msgstr "نسبة بند اليومية المحملة على مركز التكل
 #. odoo-python
 #: code:addons/KSW/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 #: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
+#: code:addons/KSW_accounting_ux/wizard/account_statement.py:0
 msgid "The start date is after the end date."
 msgstr "تاريخ البداية بعد تاريخ النهاية."
 
@@ -1057,11 +1120,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement__date_to
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_mis_period_wizard__date_to
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_pl_wizard__date_to
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__date_to
 msgid "To"
 msgstr "إلى"
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement__code_to
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__code_to
 msgid "To Code"
 msgstr "إلى الرمز"
 
@@ -1070,16 +1135,21 @@ msgstr "إلى الرمز"
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_cost_centre_statement_line_list
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_cost_centre_statement_line_summary
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_line_list
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_line_summary
 msgid "Total"
 msgstr "الإجمالي"
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement__total_credit
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__total_credit
 msgid "Total Credit"
 msgstr "إجمالي الدائن"
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement__total_debit
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__total_debit
 msgid "Total Debit"
 msgstr "إجمالي المدين"
 
@@ -1095,6 +1165,7 @@ msgstr "اكتب أسماء أو رموزاً"
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,help:KSW_accounting_ux.field_ksw_cost_centre_statement__analytic_account_id
+#: model:ir.model.fields,help:KSW_accounting_ux.field_ksw_account_statement__account_id
 msgid "Type part of the name or the code."
 msgstr "اكتب جزءاً من الاسم أو الرمز."
 
@@ -1115,6 +1186,7 @@ msgstr "المعدات والأقسام"
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement__selection_mode
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__selection_mode
 msgid "Which"
 msgstr "الاختيار"
 
@@ -1125,11 +1197,13 @@ msgstr "مركز التكلفة"
 
 #. module: KSW_accounting_ux
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_cost_centre_statement_form
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_form
 msgid "Which Entries"
 msgstr "القيود"
 
 #. module: KSW_accounting_ux
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_cost_centre_statement_form
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_form
 msgid "Which Period"
 msgstr "الفترة"
 
@@ -1147,6 +1221,7 @@ msgstr "قوالب إقفال السنة المالية"
 #. odoo-python
 #: code:addons/KSW/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 #: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
+#: code:addons/KSW_accounting_ux/wizard/account_statement.py:0
 msgid "all history"
 msgstr "كل السجل"
 
@@ -1154,6 +1229,7 @@ msgstr "كل السجل"
 #. odoo-python
 #: code:addons/KSW/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 #: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
+#: code:addons/KSW_accounting_ux/wizard/account_statement.py:0
 msgid "codes %(low)s to %(high)s"
 msgstr "الرموز من %(low)s إلى %(high)s"
 
@@ -1176,8 +1252,6 @@ msgstr "نقدي"
 #. module: KSW_accounting_ux
 #: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_move__x_sale_terms__credit
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_invoice_filter_ksw_bas_info
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__credit
-#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
 msgid "Credit"
 msgstr "آجل"
 
@@ -1366,6 +1440,7 @@ msgstr "'كشف حساب - %s' % object.analytic_account_id.name"
 
 #. module: KSW_accounting_ux
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
 msgid ""
 ",\n"
 "                                closing"
@@ -1375,6 +1450,7 @@ msgstr ""
 
 #. module: KSW_accounting_ux
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
 msgid ", credit"
 msgstr "، دائن"
 
@@ -1485,6 +1561,8 @@ msgstr "بيع نقدي"
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement__currency_id
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__currency_id
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__currency_id
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__currency_id
 msgid "Currency"
 msgstr "العملة"
 
@@ -1525,11 +1603,13 @@ msgstr "استُورد بصفة"
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__is_opening
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__is_opening
 msgid "Is Opening"
 msgstr "رصيد افتتاحي"
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__is_summary
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__is_summary
 msgid "Is Summary"
 msgstr "سطر إجمالي"
 
@@ -1540,6 +1620,7 @@ msgstr "قيد يومية"
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement__line_ids
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__line_ids
 msgid "Line"
 msgstr "البند"
 
@@ -1620,6 +1701,7 @@ msgstr "كشف الأرصدة المستحقة على الشريك"
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__sequence
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__sequence
 msgid "Sequence"
 msgstr "تسلسل"
 
@@ -1660,11 +1742,13 @@ msgstr "نص مرجع هذا البند في BAS (REF)."
 
 #. module: KSW_accounting_ux
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
 msgid "Total: debit"
 msgstr "الإجمالي: مدين"
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement__unit_count
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__unit_count
 msgid "Unit Count"
 msgstr "عدد الوحدات"
 
@@ -1696,6 +1780,7 @@ msgstr "عدد سندات دفع BAS"
 
 #. module: KSW_accounting_ux
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
 msgid "to"
 msgstr "إلى"
 
@@ -2238,3 +2323,127 @@ msgstr "موازنة MIS حسب المؤشرات"
 #: model:ir.model,name:mis_builder_budget.model_mis_budget_by_account
 msgid "MIS Budget by Account"
 msgstr "موازنة MIS حسب الحساب"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/wizard/account_statement.py:0
+msgid "%(n)s accounts"
+msgstr "%(n)s حسابات"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/wizard/account_statement.py:0
+msgid ""
+"%(n)s accounts match: too many for a statement each. Show the summary, or "
+"narrow the selection."
+msgstr ""
+"عدد الحسابات المطابقة %(n)s: أكثر من أن يُعرض كشف لكل حساب. اعرض الملخص أو "
+"ضيّق الاختيار."
+
+#. module: KSW_accounting_ux
+#: model:ir.actions.report,print_report_name:KSW_accounting_ux.action_report_account_statement
+msgid "'Account Statement - %s' % (object.account_id.code or 'accounts')"
+msgstr "'كشف حساب الأستاذ - %s' % (object.account_id.code or 'حسابات')"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__ksw_account_statement__layout__detail
+msgid "A statement per account"
+msgstr "كشف لكل حساب"
+
+#. module: KSW_accounting_ux
+#: model:ir.actions.act_window,name:KSW_accounting_ux.action_account_statement
+#: model:ir.actions.act_window,name:KSW_accounting_ux.action_account_statement_from_chart
+#: model:ir.actions.report,name:KSW_accounting_ux.action_report_account_statement
+#: model:ir.model,name:KSW_accounting_ux.model_ksw_account_statement
+#: model:ir.ui.menu,name:KSW_accounting_ux.menu_ksw_account_statement
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_form
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_line_list
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_line_pivot
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_line_search
+msgid "Account Statement"
+msgstr "كشف حساب الأستاذ"
+
+#. module: KSW_accounting_ux
+#: model:ir.model,name:KSW_accounting_ux.model_ksw_account_statement_line
+msgid "Account Statement Line"
+msgstr "سطر كشف حساب الأستاذ"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/wizard/account_statement.py:0
+msgid "Account Statement: %(acc)s, %(period)s"
+msgstr "كشف حساب الأستاذ: %(acc)s، %(period)s"
+
+#. module: KSW_accounting_ux
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_line_summary
+msgid "Accounts Summary"
+msgstr "ملخص الحسابات"
+
+#. module: KSW_accounting_ux
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_form
+msgid "All partners"
+msgstr "كل الشركاء"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/wizard/account_statement.py:0
+msgid "Choose the account."
+msgstr "اختر الحساب."
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/wizard/account_statement.py:0
+msgid "Choose the accounts."
+msgstr "اختر الحسابات."
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,help:KSW_accounting_ux.field_ksw_account_statement__code_to
+msgid "Codes are compared as text, so 2107 to 2107 covers 2107010004 …"
+msgstr "تُقارن الأرقام كنص، فالنطاق من 2107 إلى 2107 يشمل 2107010004 …"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/wizard/account_statement.py:0
+msgid "No account matches this selection."
+msgstr "لا يوجد حساب يطابق هذا الاختيار."
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__ksw_account_statement__selection_mode__one
+msgid "One account"
+msgstr "حساب واحد"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,help:KSW_accounting_ux.field_ksw_account_statement__partner_ids
+msgid "Only the movements of these partners. Empty: every movement."
+msgstr "حركات هؤلاء الشركاء فقط. اتركه فارغاً لعرض كل الحركات."
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__ref
+msgid "Reference"
+msgstr "المرجع"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__ksw_account_statement__layout__summary
+msgid "Summary: one row per account"
+msgstr "ملخص: سطر لكل حساب"
+
+#. module: KSW_accounting_ux
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_form
+msgid "Type a code or name, e.g. 2107010004"
+msgstr "اكتب رقم الحساب أو اسمه، مثل 2107010004"
+
+#. module: KSW_accounting_ux
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_form
+msgid "Type codes or names"
+msgstr "اكتب أرقام الحسابات أو أسماءها"
+
+#. module: KSW_accounting_ux
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_form
+msgid "Which Account"
+msgstr "الحساب"
+
+#. module: KSW_accounting_ux
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_form
+msgid "e.g. 2107"
+msgstr "مثال: 2107"

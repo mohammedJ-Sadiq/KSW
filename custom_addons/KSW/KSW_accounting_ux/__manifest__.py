@@ -1,6 +1,6 @@
 {
     'name': 'KSW Accounting UX',
-    'version': '19.0.1.18.0',
+    'version': '19.0.1.19.0',
     'author': 'Mohammed Albadr',
     'category': 'Accounting',
     'summary': 'Accounting menus laid out like Odoo Enterprise, plus the statements Community lacks',
@@ -53,6 +53,7 @@ Partner Ledger and Bills Analysis.
         'views/account_level_views.xml',
         'views/account_move_cost_centre_views.xml',
         'wizard/cost_centre_statement_views.xml',
+        'wizard/account_statement_views.xml',
         'views/bas_supplier_payment_views.xml',
         'views/bas_document_info_views.xml',
         'views/account_tree_views.xml',
