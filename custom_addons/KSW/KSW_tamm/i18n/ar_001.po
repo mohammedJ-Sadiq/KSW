@@ -1,0 +1,684 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* KSW_tamm
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-01 12:11+0000\n"
+"PO-Revision-Date: 2026-12-01 12:11+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar_001\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
+
+#. module: KSW_tamm
+#. odoo-python
+#: code:addons/KSW_tamm/models/ksw_tamm_request.py:0
+msgid "%s is already %s."
+msgstr "%s بحالة %s مسبقاً."
+
+#. module: KSW_tamm
+#. odoo-python
+#: code:addons/KSW_tamm/models/ksw_tamm_request.py:0
+msgid "%s is already the actual driver in TAMM: nothing to add."
+msgstr "%s هو المستخدم الفعلي في تم مسبقاً: لا حاجة للإضافة."
+
+#. module: KSW_tamm
+#. odoo-python
+#: code:addons/KSW_tamm/models/ksw_tamm_request.py:0
+msgid "%s is not waiting for a code."
+msgstr "%s لا ينتظر رمز تحقق."
+
+#. module: KSW_tamm
+#. odoo-python
+#: code:addons/KSW_tamm/models/ksw_tamm_request.py:0
+msgid "%s: SSN No. (iqama / national ID) is empty."
+msgstr "%s: رقم الهوية / الإقامة غير مسجل."
+
+#. module: KSW_tamm
+#. odoo-python
+#: code:addons/KSW_tamm/models/ksw_tamm_request.py:0
+msgid "%s: date of birth is empty."
+msgstr "%s: تاريخ الميلاد غير مسجل."
+
+#. module: KSW_tamm
+#. odoo-python
+#: code:addons/KSW_tamm/models/ksw_tamm_request.py:0
+msgid "%s: no Saudi mobile (05XXXXXXXX) in Private Phone or Work Mobile."
+msgstr ""
+"%s: لا يوجد رقم جوال سعودي (05XXXXXXXX) في الهاتف الشخصي أو جوال العمل."
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_otp_wizard_form
+msgid "'s mobile."
+msgstr "."
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_otp_wizard_form
+msgid "1234"
+msgstr ""
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_request_form
+msgid "<strong>TAMM will refuse this until Odoo has:</strong>"
+msgstr "<strong>سترفض منصة تم الطلب حتى تُستكمل البيانات التالية:</strong>"
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.res_config_settings_view_form_ksw_tamm
+msgid "API URL"
+msgstr "رابط الواجهة البرمجية"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_otp_wizard_form
+msgid "Add in TAMM"
+msgstr "إضافة في تم"
+
+#. module: KSW_tamm
+#. odoo-python
+#: code:addons/KSW_tamm/models/ksw_tamm_request.py:0
+msgid "Added in TAMM: %s is the actual driver."
+msgstr "تمت الإضافة في تم: %s هو المستخدم الفعلي."
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_otp_wizard_form
+msgid "Cancel"
+msgstr "إلغاء"
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.res_config_settings_view_form_ksw_tamm
+msgid "Client"
+msgstr "العميل"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_res_config_settings__ksw_tamm_client_id
+msgid "Client ID"
+msgstr "معرّف العميل"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_res_config_settings__ksw_tamm_client_secret
+msgid "Client Secret"
+msgstr "المفتاح السري للعميل"
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_request_form
+msgid ""
+"Close this update without sending it? Only when the change was already made "
+"on TAMM's own site."
+msgstr "إغلاق هذا التحديث دون إرساله؟ فقط إذا تم التغيير مباشرة في منصة تم."
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_otp_wizard__otp
+msgid "Code"
+msgstr "رمز التحقق"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__otp_id
+msgid "Code Reference"
+msgstr "مرجع الرمز"
+
+#. module: KSW_tamm
+#: model:ir.model,name:KSW_tamm.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.res_config_settings_view_form_ksw_tamm
+msgid "Connection"
+msgstr "الربط"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__conversation_id
+msgid "Conversation"
+msgstr "مرجع العملية"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_otp_wizard__create_uid
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_otp_wizard__create_date
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_request_list
+msgid "Custody Changed"
+msgstr "تاريخ تغيير العهدة"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_fleet_vehicle__display_name
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_otp_wizard__display_name
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__display_name
+#: model:ir.model.fields,field_description:KSW_tamm.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__source
+msgid "Document"
+msgstr "المستند"
+
+#. module: KSW_tamm
+#: model:ir.model.fields.selection,name:KSW_tamm.selection__ksw_tamm_request__state__done
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_request_search
+msgid "Done"
+msgstr "منجز"
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_request_form
+msgid "Done Directly on TAMM"
+msgstr "تم التنفيذ مباشرة في تم"
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.res_config_settings_view_form_ksw_tamm
+msgid "Each custody change creates a TAMM update for the vehicle."
+msgstr "كل تغيير في العهدة ينشئ تحديثاً للمركبة في تم."
+
+#. module: KSW_tamm
+#: model_terms:ir.actions.act_window,help:KSW_tamm.action_ksw_tamm_request
+msgid ""
+"Each vehicle custody change (HR-12, transfer...) creates one, to change the\n"
+"               vehicle's actual driver in TAMM."
+msgstr ""
+"ينشأ تحديث مع كل تغيير في عهدة المركبة (نموذج HR-12، نقل...) لتغيير المستخدم"
+" الفعلي للمركبة في تم."
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.res_config_settings_view_form_ksw_tamm
+msgid "Elm's TAMM API. Custody changes are queued only while sending is on."
+msgstr ""
+"الواجهة البرمجية لمنصة تم (علم). تُسجَّل تغييرات العهدة للإرسال فقط أثناء "
+"تفعيل الإرسال."
+
+#. module: KSW_tamm
+#: model:ir.model.fields,help:KSW_tamm.field_ksw_tamm_otp_wizard__employee_id
+#: model:ir.model.fields,help:KSW_tamm.field_ksw_tamm_request__employee_to_id
+msgid "Empty: the vehicle is in nobody's custody, TAMM only removes."
+msgstr "فارغ: المركبة ليست في عهدة أحد، ويُكتفى بالإزالة في تم."
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_request_form
+msgid "Enter Code"
+msgstr "إدخال رمز التحقق"
+
+#. module: KSW_tamm
+#: model:ir.model.fields.selection,name:KSW_tamm.selection__ksw_tamm_request__state__failed
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_request_search
+msgid "Failed"
+msgstr "لم يتم"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_res_config_settings__ksw_tamm_access_token
+msgid "Fixed Access Token"
+msgstr "رمز دخول ثابت"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_fleet_vehicle__id
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_otp_wizard__id
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__id
+#: model:ir.model.fields,field_description:KSW_tamm.field_res_config_settings__id
+msgid "ID"
+msgstr ""
+
+#. module: KSW_tamm
+#: model:ir.model.fields,help:KSW_tamm.field_ksw_tamm_request__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: KSW_tamm
+#: model:ir.model.fields,help:KSW_tamm.field_ksw_tamm_request__message_has_error
+#: model:ir.model.fields,help:KSW_tamm.field_ksw_tamm_request__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__kind
+msgid "Kind"
+msgstr "النوع"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_otp_wizard__write_uid
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_otp_wizard__write_date
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: KSW_tamm
+#. odoo-python
+#: code:addons/KSW_tamm/models/ksw_tamm_request.py:0
+msgid "Marked done by %s: changed directly on TAMM."
+msgstr "أُغلق بواسطة %s: تم التغيير مباشرة في تم."
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__missing_data
+msgid "Missing Data"
+msgstr "البيانات الناقصة"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_res_config_settings__ksw_tamm_move_to_current_branch
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.res_config_settings_view_form_ksw_tamm
+msgid "Move Vehicle to Current Branch on Removal"
+msgstr "نقل المركبة إلى الفرع الحالي عند الإزالة"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__name
+msgid "Name"
+msgstr "الرقم"
+
+#. module: KSW_tamm
+#. odoo-python
+#: code:addons/KSW_tamm/models/ksw_tamm_request.py:0
+msgid "New"
+msgstr "جديد"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_otp_wizard__employee_id
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__employee_to_id
+msgid "New Actual Driver"
+msgstr "المستخدم الفعلي الجديد"
+
+#. module: KSW_tamm
+#: model_terms:ir.actions.act_window,help:KSW_tamm.action_ksw_tamm_request
+msgid "No TAMM update yet"
+msgstr "لا توجد تحديثات تم بعد"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: KSW_tamm
+#: model:ir.model.fields,help:KSW_tamm.field_ksw_tamm_request__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: KSW_tamm
+#: model:ir.model.fields,help:KSW_tamm.field_ksw_tamm_request__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.res_config_settings_view_form_ksw_tamm
+msgid "OAuth2 client-credentials token endpoint from Elm."
+msgstr "رابط إصدار رمز الدخول (OAuth2) المقدَّم من علم."
+
+#. module: KSW_tamm
+#. odoo-python
+#: code:addons/KSW_tamm/models/ksw_tamm_request.py:0
+msgid "Only a TAMM Operator sends vehicle changes to TAMM."
+msgstr "إرسال تغييرات المركبات إلى تم من صلاحية مشغّل تم فقط."
+
+#. module: KSW_tamm
+#: model:ir.model.fields,help:KSW_tamm.field_res_config_settings__ksw_tamm_access_token
+msgid "Only for a test server without a token URL."
+msgstr "لخادم الاختبار فقط عند عدم وجود رابط رمز الدخول."
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_request_search
+msgid "Open"
+msgstr "مفتوحة"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_res_config_settings__ksw_tamm_plate_code_private
+msgid "Plate Type Code: Private"
+msgstr "رمز نوع اللوحة: خاص"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_res_config_settings__ksw_tamm_plate_code_private_transport
+msgid "Plate Type Code: Private Transport"
+msgstr "رمز نوع اللوحة: نقل خاص"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_res_config_settings__ksw_tamm_plate_code_public
+msgid "Plate Type Code: Public Transport"
+msgstr "رمز نوع اللوحة: نقل عام"
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.res_config_settings_view_form_ksw_tamm
+msgid "Plate Type Codes"
+msgstr "رموز أنواع اللوحات"
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.res_config_settings_view_form_ksw_tamm
+msgid "Plate Types"
+msgstr "أنواع اللوحات"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__employee_from_id
+msgid "Previous Custodian"
+msgstr "صاحب العهدة السابق"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__rating_ids
+msgid "Ratings"
+msgstr ""
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__removal_done
+msgid "Removal Done"
+msgstr "تمت الإزالة"
+
+#. module: KSW_tamm
+#: model:ir.model.fields.selection,name:KSW_tamm.selection__ksw_tamm_request__kind__remove
+msgid "Remove Actual Driver"
+msgstr "إزالة المستخدم الفعلي"
+
+#. module: KSW_tamm
+#. odoo-python
+#: code:addons/KSW_tamm/models/ksw_tamm_request.py:0
+msgid "Removed from TAMM: %(name)s (%(id)s)."
+msgstr "أُزيل من تم: %(name)s (%(id)s)."
+
+#. module: KSW_tamm
+#: model:ir.model.fields.selection,name:KSW_tamm.selection__ksw_tamm_request__state__cancelled
+msgid "Replaced"
+msgstr "مستبدل"
+
+#. module: KSW_tamm
+#. odoo-python
+#: code:addons/KSW_tamm/models/ksw_tamm_request.py:0
+msgid ""
+"Replaced by %(n)s: the custody changed again before this update was done."
+msgstr "استُبدل بـ %(n)s: تغيّرت العهدة مرة أخرى قبل إنجاز هذا التحديث."
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_otp_wizard__request_id
+msgid "Request"
+msgstr "الطلب"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_res_config_settings__ksw_tamm_enabled
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.res_config_settings_view_form_ksw_tamm
+msgid "Send Custody Changes to TAMM"
+msgstr "إرسال تغييرات العهدة إلى تم"
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_request_form
+msgid "Send a New Code"
+msgstr "إرسال رمز جديد"
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_request_form
+msgid "Send to TAMM"
+msgstr "إرسال إلى تم"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,help:KSW_tamm.field_res_config_settings__ksw_tamm_user_id
+msgid "Sent as X-User-Id: the ID number of the company's TAMM user."
+msgstr "يُرسل كـ X-User-Id: رقم هوية مستخدم المنشأة في تم."
+
+#. module: KSW_tamm
+#: model:ir.model.fields.selection,name:KSW_tamm.selection__ksw_tamm_request__kind__change
+msgid "Set Actual Driver"
+msgstr "تعيين المستخدم الفعلي"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__state
+msgid "State"
+msgstr "الحالة"
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_request_search
+msgid "Status"
+msgstr "الحالة"
+
+#. module: KSW_tamm
+#: model:res.groups.privilege,name:KSW_tamm.privilege_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.res_config_settings_view_form_ksw_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_fleet_vehicle_form_tamm
+msgid "TAMM"
+msgstr "تم"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_res_config_settings__ksw_tamm_base_url
+msgid "TAMM API URL"
+msgstr "رابط واجهة تم"
+
+#. module: KSW_tamm
+#: model:ir.model,name:KSW_tamm.model_ksw_tamm_request
+msgid "TAMM Actual Driver Update"
+msgstr "تحديث المستخدم الفعلي في تم"
+
+#. module: KSW_tamm
+#. odoo-python
+#: code:addons/KSW_tamm/models/ksw_tamm_request.py:0
+#: model:ir.model,name:KSW_tamm.model_ksw_tamm_otp_wizard
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_otp_wizard_form
+msgid "TAMM Code"
+msgstr "رمز التحقق من تم"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__last_error
+msgid "TAMM Error"
+msgstr "خطأ تم"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__price
+msgid "TAMM Fee"
+msgstr "رسوم تم"
+
+#. module: KSW_tamm
+#: model:res.groups,name:KSW_tamm.group_tamm_operator
+msgid "TAMM Operator"
+msgstr "مشغّل تم"
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_request_form
+msgid "TAMM Update"
+msgstr "تحديث تم"
+
+#. module: KSW_tamm
+#: model:ir.actions.act_window,name:KSW_tamm.action_ksw_tamm_request
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_fleet_vehicle__x_tamm_request_ids
+#: model:ir.ui.menu,name:KSW_tamm.menu_ksw_tamm_requests
+msgid "TAMM Updates"
+msgstr "تحديثات تم"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_res_config_settings__ksw_tamm_user_id
+msgid "TAMM User ID"
+msgstr "رقم مستخدم تم"
+
+#. module: KSW_tamm
+#. odoo-python
+#: code:addons/KSW_tamm/models/ksw_tamm_request.py:0
+msgid "TAMM did not open the request (no conversation id)."
+msgstr "لم تفتح منصة تم الطلب (لا يوجد مرجع عملية)."
+
+#. module: KSW_tamm
+#. odoo-python
+#: code:addons/KSW_tamm/models/ksw_tamm_request.py:0
+msgid "TAMM had no actual driver on this vehicle."
+msgstr "لا يوجد مستخدم فعلي لهذه المركبة في تم."
+
+#. module: KSW_tamm
+#: model:ir.model.fields,help:KSW_tamm.field_ksw_tamm_request__removal_done
+msgid "TAMM no longer holds the previous actual driver."
+msgstr "لم يعد المستخدم الفعلي السابق مسجلاً في تم."
+
+#. module: KSW_tamm
+#. odoo-python
+#: code:addons/KSW_tamm/models/ksw_tamm_request.py:0
+msgid "TAMM not updated: %s"
+msgstr "لم يتم التحديث في تم: %s"
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_request_form
+msgid ""
+"TAMM sent a code to the new driver's mobile. Ask him for it and press "
+"<strong>Enter Code</strong>."
+msgstr ""
+"أرسلت منصة تم رمز تحقق إلى جوال المستخدم الفعلي الجديد. اطلبه منه ثم اضغط "
+"<strong>إدخال رمز التحقق</strong>."
+
+#. module: KSW_tamm
+#. odoo-python
+#: code:addons/KSW_tamm/models/ksw_tamm_request.py:0
+msgid "TAMM sent the code to %(mobile)s. Fee: %(price)s."
+msgstr "أرسلت تم الرمز إلى %(mobile)s. الرسوم: %(price)s."
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.res_config_settings_view_form_ksw_tamm
+msgid ""
+"TAMM's code for each Registration Type. Private = 1 is TAMM's own example; "
+"confirm the others with Elm."
+msgstr "رمز تم لكل نوع تسجيل. خاص = 1 من مثال تم نفسه؛ تُؤكَّد البقية مع علم."
+
+#. module: KSW_tamm
+#: model:ir.actions.server,name:KSW_tamm.cron_tamm_send_removals_ir_actions_server
+msgid "TAMM: send actual driver removals"
+msgstr "تم: إرسال إزالة المستخدمين الفعليين"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,help:KSW_tamm.field_ksw_tamm_otp_wizard__otp
+msgid "The code TAMM sent to the driver's mobile."
+msgstr "الرمز الذي أرسلته تم إلى جوال السائق."
+
+#. module: KSW_tamm
+#: model:ir.model.fields,help:KSW_tamm.field_ksw_tamm_request__source
+msgid "The custody change behind this update."
+msgstr "تغيير العهدة الذي نشأ عنه هذا التحديث."
+
+#. module: KSW_tamm
+#. odoo-python
+#: code:addons/KSW_tamm/models/ksw_tamm_request.py:0
+msgid "The vehicle has no actual driver in TAMM now."
+msgstr "لم يعد للمركبة مستخدم فعلي في تم."
+
+#. module: KSW_tamm
+#: model:ir.model.fields.selection,name:KSW_tamm.selection__ksw_tamm_request__state__queued
+msgid "To Send"
+msgstr "بانتظار الإرسال"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_res_config_settings__ksw_tamm_token_url
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.res_config_settings_view_form_ksw_tamm
+msgid "Token URL"
+msgstr "رابط رمز الدخول"
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_otp_wizard_form
+msgid "Type the code TAMM sent to"
+msgstr "أدخل الرمز الذي أرسلته تم إلى جوال"
+
+#. module: KSW_tamm
+#: model:ir.model,name:KSW_tamm.model_ksw_fleet_vehicle
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__vehicle_id
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_request_search
+msgid "Vehicle"
+msgstr "المركبة"
+
+#. module: KSW_tamm
+#. odoo-python
+#: code:addons/KSW_tamm/models/ksw_tamm_request.py:0
+msgid "Vehicle %s: Registration Type is not set."
+msgstr "المركبة %s: نوع التسجيل غير محدد."
+
+#. module: KSW_tamm
+#. odoo-python
+#: code:addons/KSW_tamm/models/ksw_tamm_request.py:0
+msgid "Vehicle %s: no plate TAMM can read (Plate (Arabic) like «أ ص ل 5743»)."
+msgstr "المركبة %s: لا توجد لوحة صالحة لتم (اللوحة بالعربي مثل «أ ص ل 5743»)."
+
+#. module: KSW_tamm
+#: model:ir.model.fields.selection,name:KSW_tamm.selection__ksw_tamm_request__state__otp_sent
+msgid "Waiting for Code"
+msgstr "بانتظار رمز التحقق"
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_request_search
+msgid "Waiting for Me"
+msgstr "بانتظاري"
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: KSW_tamm
+#: model:ir.model.fields,help:KSW_tamm.field_ksw_tamm_request__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: KSW_tamm
+#: model:ir.model.fields,help:KSW_tamm.field_ksw_tamm_request__missing_data
+msgid "What TAMM needs and Odoo does not have yet."
+msgstr "ما تحتاجه تم وغير متوفر في النظام بعد."
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__x_is_pending_my_action
+msgid "X Is Pending My Action"
+msgstr ""
+
+#. module: KSW_tamm
+#: model:ir.model.fields,field_description:KSW_tamm.field_ksw_fleet_vehicle__x_tamm_request_count
+msgid "X Tamm Request Count"
+msgstr ""
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.res_config_settings_view_form_ksw_tamm
+msgid "e.g. https://…/ (no /api/v1)"
+msgstr "مثال: https://…/ (بدون /api/v1)"

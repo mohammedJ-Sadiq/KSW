@@ -2292,3 +2292,25 @@ msgstr "مركبات بانتظاري"
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_employee_form_custody
 msgid "vehicles:"
 msgstr "مركبات:"
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "All Handed Over"
+msgstr "تم تسليم الكل"
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Then untick any document not handed over."
+msgstr "ثم أزل التحديد عن أي مستند لم يُسلَّم."
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid ""
+"HR checks the documents once the workshop has started its request:\n"
+"                        the vehicle is not at the workshop yet."
+msgstr "تراجع الموارد البشرية المستندات بعد أن تبدأ الورشة طلبها: المركبة لم تصل إلى الورشة بعد."
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__workshop_state
+msgid "Workshop Request Status"
+msgstr "حالة طلب الورشة"

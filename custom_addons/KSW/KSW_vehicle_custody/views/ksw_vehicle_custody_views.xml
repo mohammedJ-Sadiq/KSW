@@ -12,6 +12,7 @@
                     <field name="x_can_supervisor" invisible="1"/>
                     <field name="x_can_hr" invisible="1"/>
                     <field name="x_can_workshop" invisible="1"/>
+                    <field name="x_hr_on_hold" invisible="1"/>
                     <field name="through_workshop" invisible="1"/>
                     <button name="action_submit" type="object" string="Submit to HR" class="oe_highlight"
                             invisible="not x_can_supervisor or (kind == 'driver_change' and not through_workshop)"/>
@@ -54,6 +55,11 @@
                          invisible="kind != 'driver_change' or not through_workshop or state != 'draft'">
                         In this department a driver change goes to <b>HR</b> (the new driver's licence)
                         and then to a <b>workshop checkup</b>; the vehicle passes when the workshop is done.
+                    </div>
+                    <!-- The vehicle is not at the workshop yet: HR's documents wait. -->
+                    <div class="alert alert-warning" role="status" invisible="not x_hr_on_hold">
+                        HR checks the documents once the workshop has started its request:
+                        the vehicle is not at the workshop yet.
                     </div>
                     <div class="alert alert-danger" role="alert" invisible="state != 'refused'">
                         <b>Refused:</b> <field name="refuse_reason" nolabel="1" class="d-inline"/>
@@ -126,7 +132,12 @@
                             </div>
                         </page>
                         <page name="admin" string="HR / Administrative Affairs">
-                            <field name="document_ids" readonly="state not in ('hr', 'workshop', 'done')">
+                            <div class="mb-2" invisible="not x_can_hr">
+                                <button name="action_hr_all_present" type="object" string="All Handed Over"
+                                        icon="fa-check-square-o" class="btn-secondary"/>
+                                <span class="text-muted small ms-2">Then untick any document not handed over.</span>
+                            </div>
+                            <field name="document_ids" readonly="state not in ('hr', 'workshop', 'done') or x_hr_on_hold">
                                 <list editable="bottom" create="0" delete="0">
                                     <field name="sequence" column_invisible="True"/>
                                     <field name="document_type" readonly="1"/>
@@ -169,8 +180,10 @@
                         <page name="inspection" string="Vehicle Inspection">
                             <group>
                                 <group>
+                                    <!-- Required of the workshop only: HR saves the same form
+                                         at the same step (parallel hand-in). -->
                                     <field name="inspection_datetime" readonly="state != 'workshop'"
-                                           required="state == 'workshop'"/>
+                                           required="x_can_workshop"/>
                                 </group>
                                 <group>
                                     <field name="inspection_total"/>

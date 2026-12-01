@@ -99,6 +99,16 @@
         <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
         <field name="icon">fa-file-text-o</field>
     </record>
+    <!-- TAMM (Dec 2026): a TAMM Operator sends a new actual driver and types
+         TAMM's code; also every update TAMM refused. Existing databases get it
+         from KSW_tamm's post_init_hook (same xml id). -->
+    <record id="inbox_tamm_requests" model="ksw.home.inbox.source">
+        <field name="name">TAMM updates awaiting me</field>
+        <field name="sequence">74</field>
+        <field name="model_name">ksw.tamm.request</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-id-card-o</field>
+    </record>
     <record id="inbox_employee_transfers" model="ksw.home.inbox.source">
         <field name="name">Employee transfers awaiting me</field>
         <field name="sequence">73</field>

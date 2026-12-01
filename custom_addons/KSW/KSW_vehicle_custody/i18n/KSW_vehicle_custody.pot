@@ -2215,3 +2215,30 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_employee_form_custody
 msgid "vehicles:"
 msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "All Handed Over"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Then untick any document not handed over."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid ""
+"HR checks the documents once the workshop has started its request:\n"
+"                        the vehicle is not at the workshop yet."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__workshop_state
+msgid "Workshop Request Status"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_hr_on_hold
+msgid "X Hr On Hold"
+msgstr ""

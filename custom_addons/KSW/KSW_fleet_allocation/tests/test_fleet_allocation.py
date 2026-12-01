@@ -88,6 +88,8 @@ class TestFleetAllocation(TransactionCase):
 
     def _finish_custody(self, forms):
         """Drive HR-12 forms to Signed: HR's documents, the workshop, the scan."""
+        # HR's documents wait for the vehicle to reach the workshop (KSW_vehicle_custody).
+        forms.workshop_request_id.sudo().filtered(lambda r: r.state == 'new').write({'state': 'in_progress'})
         for form in forms.filtered(lambda f: f.state == 'hr'):
             form.sudo().write({'license_type': 'Heavy', 'license_expiry': '2030-01-01'})
             form.with_user(self.hr).action_hr_check()

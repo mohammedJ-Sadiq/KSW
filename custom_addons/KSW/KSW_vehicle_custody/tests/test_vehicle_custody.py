@@ -104,10 +104,22 @@ class TestVehicleCustody(TransactionCase):
         self.assertEqual(form.workshop_request_id, self.truck.x_checkup_request_id)
         pending = [('x_is_pending_my_action', '=', True)]
         Form = self.env['ksw.vehicle.custody.request']
-        self.assertIn(form, Form.with_user(self.hr).search(pending))
+        # The vehicle is not at the workshop yet: nothing for HR, no to-do.
+        self.assertEqual(form.workshop_state, 'new')
+        self.assertNotIn(form, Form.with_user(self.hr).search(pending))
+        self.assertFalse(form.with_user(self.hr).x_can_hr)
+        self.assertTrue(form.with_user(self.hr).x_hr_on_hold)
+        self.assertFalse(form.activity_ids.filtered(lambda a: a.user_id == self.hr))
+        with self.assertRaises(UserError):
+            form.with_user(self.hr).action_hr_check()
         self.assertIn(form, Form.with_user(self.workshop).search(pending))
         checkup = form.workshop_request_id.sudo()
         checkup.state = 'in_progress'
+        self.assertIn(form, Form.with_user(self.hr).search(pending))
+        self.assertTrue(form.activity_ids.filtered(lambda a: a.user_id == self.hr))
+        # Every document at once; HR unticks a missing one.
+        form.with_user(self.hr).action_hr_all_present()
+        self.assertTrue(all(form.document_ids.mapped('present')))
         with self.assertRaises(UserError):  # not before the signed HR-12
             checkup.with_user(self.workshop).action_complete()
         form.inspection_line_ids[:1].sudo().write({'depreciation': 20, 'value': 150})
@@ -139,6 +151,7 @@ class TestVehicleCustody(TransactionCase):
     def test_receive_hr_then_workshop_handover_is_arrival(self):
         request, hand_in = self._release('transfer')
         hand_in.inspection_line_ids[:1].sudo().write({'value': 75, 'remark': 'Worn'})
+        hand_in.workshop_request_id.sudo().state = 'in_progress'  # the truck reached the workshop
         hand_in.with_user(self.hr).action_hr_check()
         self._workshop_done(hand_in)
         self._sign(hand_in)
@@ -159,15 +172,17 @@ class TestVehicleCustody(TransactionCase):
         self.assertEqual(form.state, 'hr')
         with self.assertRaises(UserError):  # the workshop cannot hand over before HR
             self._workshop_done(form)
+        handover = form.workshop_request_id.sudo()
+        with self.assertRaises(UserError):  # HR waits for the vehicle to reach the workshop
+            form.with_user(self.hr).action_hr_check()
+        handover.with_user(self.workshop).action_start()
         form.with_user(self.hr).action_hr_check()  # the licence comes from the register
         self.assertEqual((form.license_type, form.state), ('نقل ثقيل', 'workshop'))
-        handover = form.workshop_request_id.sudo()
         self.assertIn('Handover to', handover.description)  # the addition's own workshop request
         self._workshop_done(form)
         self.assertEqual(form.state, 'done')
         # Custody follows the workshop request: nothing passes until it is Done.
         self.assertEqual((move.state, self.truck.x_custodian_id.id), ('in_transfer', False))
-        handover.with_user(self.workshop).action_start()
         self._sign(form)
         handover.with_user(self.workshop).action_complete()
         self.assertEqual(move.state, 'done')  # arrival: no separate confirmation
@@ -516,6 +531,9 @@ class TestVehicleCustody(TransactionCase):
         request, form = self._release('holding')
         users = form.activity_ids.user_id
         self.assertIn(self.workshop, users)
+        self.assertNotIn(self.hr, users)  # the truck is not at the workshop yet
+        form.workshop_request_id.sudo().state = 'in_progress'
+        users = form.activity_ids.user_id
         self.assertIn(self.hr, users)
         self.assertNotIn(admin, users)
 

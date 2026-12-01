@@ -39,6 +39,38 @@ class StockLocation(models.Model):
         help="Stock sent here is used up (BAS 101 «فاتورة صرف»). The entry "
              "debits the issue's account instead of this location's.")
 
+    # People know a store by its BAS name, never by "W20/Stock": a warehouse's
+    # main stock location is called by the warehouse's name, and the code
+    # prefix of its other locations becomes that name too. Sub-locations
+    # follow through location_id.complete_name.
+    def _ksw_warehouse_name(self):
+        wh = self.warehouse_id
+        if not wh or self.usage == 'view':
+            return None
+        if self == wh.lot_stock_id:
+            return wh.name
+        if self.location_id == wh.view_location_id:
+            return f"{wh.name}/{self.name}"
+        return None
+
+    @api.depends('warehouse_id.name', 'warehouse_id.lot_stock_id', 'warehouse_id.view_location_id')
+    def _compute_complete_name(self):
+        super()._compute_complete_name()
+        for location in self:
+            name = location._ksw_warehouse_name()
+            if name:
+                location.complete_name = name
+
+    @api.depends('warehouse_id.name', 'warehouse_id.lot_stock_id', 'warehouse_id.view_location_id')
+    def _compute_display_name(self):
+        # core builds it from the parent's complete_name + name, not from
+        # complete_name, so "S02/Stock" would survive the line above
+        super()._compute_display_name()
+        for location in self:
+            name = location._ksw_warehouse_name()
+            if name:
+                location.display_name = name
+
 
 class StockPickingType(models.Model):
     _inherit = 'stock.picking.type'

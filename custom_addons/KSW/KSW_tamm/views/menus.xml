@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Under Vehicle Custody: a menu shows only when its root does too
+         (gotcha #41), and the root opens the HR-12 list. So a TAMM Operator
+         is expected to also hold an HR-12 role (HR / Administrative Affairs
+         in practice); the Home counter reaches the list either way. -->
+    <menuitem id="menu_ksw_tamm_requests" name="TAMM Updates"
+              parent="KSW_vehicle_custody.menu_vehicle_custody_root" action="action_ksw_tamm_request"
+              sequence="45" groups="group_tamm_operator,base.group_system"/>
+</odoo>

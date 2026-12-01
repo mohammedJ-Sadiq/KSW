@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Its own privilege (not a tier of HR-12's), so a user is a TAMM
+         Operator in addition to whatever HR-12 role they hold. -->
+    <record id="privilege_tamm" model="res.groups.privilege">
+        <field name="name">TAMM</field>
+        <field name="sequence">20</field>
+        <field name="category_id" ref="KSW_vehicle_custody.module_category_ksw_vehicle_custody"/>
+    </record>
+
+    <!-- Sends custody changes to TAMM and types the code TAMM sends the new
+         driver. Holds the company's TAMM user in practice. -->
+    <record id="group_tamm_operator" model="res.groups">
+        <field name="name">TAMM Operator</field>
+        <field name="privilege_id" ref="privilege_tamm"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="sequence">10</field>
+    </record>
+</odoo>

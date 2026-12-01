@@ -100,6 +100,10 @@ class KswVehicleCustodyRequest(models.Model):
     workshop_id = fields.Many2one('ksw.workshop', string='Workshop', index=True, readonly=True)
     workshop_request_id = fields.Many2one('ksw.workshop.request', string='Workshop Request',
                                           readonly=True, index=True, ondelete='set null', copy=False)
+    # Stored so the "waiting for me" search does not depend on the user
+    # reading workshop requests (HR cannot).
+    workshop_state = fields.Selection(related='workshop_request_id.state', string='Workshop Request Status',
+                                      store=True)
     origin = fields.Char(readonly=True, help='The release request or transfer this form belongs to.')
     fleet_request_id = fields.Many2one('ksw.fleet.request', string='Release Request', readonly=True,
                                        index=True, ondelete='set null', copy=False)
@@ -184,6 +188,7 @@ class KswVehicleCustodyRequest(models.Model):
                                             search='_search_is_pending_my_action', string='Waiting for Me')
     x_can_supervisor = fields.Boolean(compute='_compute_permissions')
     x_can_hr = fields.Boolean(compute='_compute_permissions')
+    x_hr_on_hold = fields.Boolean(compute='_compute_permissions')
     x_can_workshop = fields.Boolean(compute='_compute_permissions')
 
     @api.depends('inspection_line_ids.value')
@@ -387,12 +392,22 @@ class KswVehicleCustodyRequest(models.Model):
         for form in self:
             form.allowed_department_ids = allowed
 
+    # The workshop request has not started: the vehicle is not at the
+    # workshop yet, so HR has no documents to collect (user, 2026-12-01).
+    _WORKSHOP_NOT_STARTED = ('new', 'returned')
+
+    def _hr_waits_for_workshop(self):
+        self.ensure_one()
+        return bool(self.workshop_request_id) and self.workshop_state in self._WORKSHOP_NOT_STARTED
+
     def _waits_for_hr(self):
         self.ensure_one()
+        if self._hr_waits_for_workshop():
+            return False
         return self.state == 'hr' or (self.state == 'workshop' and self.kind != 'receive' and not self.hr_done)
 
     @api.depends_context('uid')
-    @api.depends('state', 'department_id', 'hr_done', 'workshop_done')
+    @api.depends('state', 'department_id', 'hr_done', 'workshop_done', 'workshop_state')
     def _compute_permissions(self):
         is_hr = self._is_hr()
         is_workshop = self.env.su or self.env.user.has_group(WORKSHOP_GROUP)
@@ -401,6 +416,8 @@ class KswVehicleCustodyRequest(models.Model):
         for form in self:
             form.x_can_supervisor = form.state == 'draft' and (form.department_id.id in scope or is_hr)
             form.x_can_hr = is_hr and form._waits_for_hr()
+            form.x_hr_on_hold = form.state in ('hr', 'workshop') and not form.hr_done \
+                and form._hr_waits_for_workshop()
             form.x_can_workshop = is_workshop and form.state == 'workshop' and not form.workshop_done \
                 and (workshops is None or form.workshop_id.id in workshops)
 
@@ -415,7 +432,9 @@ class KswVehicleCustodyRequest(models.Model):
                 # The signed paper is filed by the department that raised it.
                 ['&', ('state', '=', 'done'), ('department_id', 'in', scope)]]
         if self._is_hr():
-            mine.append(['|', ('state', '=', 'hr'),
+            mine.append(['&', '|', ('workshop_request_id', '=', False),
+                         ('workshop_state', 'not in', self._WORKSHOP_NOT_STARTED),
+                         '|', ('state', '=', 'hr'),
                          '&', '&', ('state', '=', 'workshop'), ('kind', '!=', 'receive'), ('hr_done', '=', False)])
         if user.has_group(WORKSHOP_GROUP):
             mine.append(['&', '&', ('state', '=', 'workshop'), ('workshop_done', '=', False),
@@ -785,6 +804,15 @@ class KswVehicleCustodyRequest(models.Model):
             else:
                 form.write(dict(stamp, hr_done=True))
                 form._finish_if_complete()
+        return True
+
+    def action_hr_all_present(self):
+        """HR: every document of the form handed over, in one click. A
+        missing one is then unticked, with a remark."""
+        for form in self:
+            if not form.x_can_hr:
+                raise UserError(_('Only HR completes the documents of %s at this step.', form.name))
+        self.sudo().document_ids.filtered(lambda d: not d.present).write({'present': True})
         return True
 
     def action_workshop_done(self):

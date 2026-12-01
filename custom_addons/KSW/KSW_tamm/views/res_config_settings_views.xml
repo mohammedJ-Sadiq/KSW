@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_ksw_tamm" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.ksw.tamm</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="TAMM" string="TAMM" name="ksw_tamm" groups="base.group_system">
+                    <block title="Connection" name="ksw_tamm_connection"
+                           help="Elm's TAMM API. Custody changes are queued only while sending is on.">
+                        <setting id="ksw_tamm_enabled" string="Send Custody Changes to TAMM"
+                                 help="Each custody change creates a TAMM update for the vehicle.">
+                            <field name="ksw_tamm_enabled"/>
+                        </setting>
+                        <setting id="ksw_tamm_base_url" string="API URL" help="e.g. https://…/ (no /api/v1)">
+                            <field name="ksw_tamm_base_url"/>
+                        </setting>
+                        <setting id="ksw_tamm_token_url" string="Token URL"
+                                 help="OAuth2 client-credentials token endpoint from Elm.">
+                            <field name="ksw_tamm_token_url"/>
+                        </setting>
+                        <setting id="ksw_tamm_client" string="Client">
+                            <div class="content-group">
+                                <div class="row"><label for="ksw_tamm_client_id" class="col-lg-4"/>
+                                    <field name="ksw_tamm_client_id"/></div>
+                                <div class="row"><label for="ksw_tamm_client_secret" class="col-lg-4"/>
+                                    <field name="ksw_tamm_client_secret" password="True"/></div>
+                                <div class="row"><label for="ksw_tamm_user_id" class="col-lg-4"/>
+                                    <field name="ksw_tamm_user_id"/></div>
+                                <div class="row"><label for="ksw_tamm_access_token" class="col-lg-4"/>
+                                    <field name="ksw_tamm_access_token" password="True"/></div>
+                            </div>
+                        </setting>
+                        <setting id="ksw_tamm_move_branch" string="Move Vehicle to Current Branch on Removal">
+                            <field name="ksw_tamm_move_to_current_branch"/>
+                        </setting>
+                    </block>
+                    <block title="Plate Types" name="ksw_tamm_plate_types"
+                           help="TAMM's code for each Registration Type. Private = 1 is TAMM's own example; confirm the others with Elm.">
+                        <setting id="ksw_tamm_plate_codes" string="Plate Type Codes">
+                            <div class="content-group">
+                                <div class="row"><label for="ksw_tamm_plate_code_private" class="col-lg-6"/>
+                                    <field name="ksw_tamm_plate_code_private"/></div>
+                                <div class="row"><label for="ksw_tamm_plate_code_private_transport" class="col-lg-6"/>
+                                    <field name="ksw_tamm_plate_code_private_transport"/></div>
+                                <div class="row"><label for="ksw_tamm_plate_code_public" class="col-lg-6"/>
+                                    <field name="ksw_tamm_plate_code_public"/></div>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

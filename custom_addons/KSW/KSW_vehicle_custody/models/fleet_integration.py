@@ -139,6 +139,13 @@ class KswWorkshopRequest(models.Model):
             request.x_custody_count = len(forms)
             request.x_custody_pending = bool(forms.filtered(lambda f: f.state != 'signed'))
 
+    def write(self, vals):
+        res = super().write(vals)
+        if 'state' in vals:
+            # HR's documents step opens once the workshop starts (HR-12).
+            self._ksw_live_forms()._sync_activities()
+        return res
+
     def _ksw_live_forms(self):
         return self.sudo().x_custody_request_ids.filtered(lambda f: f.state not in ('cancelled', 'refused'))
 
