@@ -361,6 +361,30 @@ class TestSubmitPrompt(SubBatchCommon):
         self.assertEqual((wizard.target, wizard.sub_batch_id),
                          ('append', sub))
 
+    def test_27b_send_to_gm_with_nobody_new_sends_the_open_one(self):
+        """KSWCO SUB00018, Dec 2026: kept open from one component, then
+        Send Early… on another to send it — its employee is no longer in
+        the picker, and Send to GM demanded a pick, round and round."""
+        sub = self._early(self.emp_a, send=False)
+        action = self.meals_batch.with_user(self.sup_a).action_send_early()
+        wizard = self.env['ksw.pay.submit.wizard'].with_user(
+            self.sup_a).browse(action['res_id'])
+        self.assertEqual((wizard.target, wizard.sub_batch_id),
+                         ('append', sub))
+        self.assertNotIn(self.emp_a, wizard.allowed_employee_ids)
+        action = wizard.action_confirm()
+        self.assertEqual(action['params']['next']['res_id'], sub.id)
+        self.assertEqual(sub.state, 'checking')
+        self.assertEqual((self.ot_a | self.meal_a).mapped('state'),
+                         ['submitted', 'submitted'])
+        self.assertEqual(self.ot_a2.state, 'draft')
+        # Keeping it open still needs somebody to add.
+        second = self._early(self.emp_a2, note='Resigned', send=False)
+        wizard = self._wizard()
+        self.assertEqual(wizard.sub_batch_id, second)
+        with self.assertRaises(UserError):
+            wizard.action_add()
+
     def test_28_the_whole_month_is_the_explicit_second_choice(self):
         sub = self._sub_batch(self.emp_a)
         wizard = self._wizard()

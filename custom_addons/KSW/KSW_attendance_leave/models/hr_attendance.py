@@ -127,6 +127,21 @@ class HrAttendance(models.Model):
                 ) or 8.0
             att.x_net_worked_hours = (att.worked_hours or 0.0) + total_accepted_hours + absent_covered_hours
 
+    @api.constrains('check_in', 'check_out', 'employee_id')
+    def _check_validity(self):
+        """Absence rows are dated markers, not time slices: exempt them.
+
+        The absence cron stamps check_in == check_out == 00:00 UTC of the
+        missed day. A night shift ending after 00:00 UTC (03:00 Riyadh) on
+        the evening before still "contains" that instant, so core refused the
+        marker with "already checked in" and the cron moved on. The day kept
+        no row at all, a leave covering it had nothing to link to, and payroll
+        charged it as an unpresented day (KSWCO employee 9909: sick leave on
+        20 Oct and 28 Nov 2026, both deducted).
+        """
+        return super(HrAttendance, self.filtered(
+            lambda a: not a.x_is_absent))._check_validity()
+
     @api.model_create_multi
     def create(self, vals_list):
         records = super().create(vals_list)

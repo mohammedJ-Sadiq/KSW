@@ -854,7 +854,10 @@ class KswPaySettlement(models.Model):
                                 cost_center=cost_center, **tags))
 
         def reversed_label(item, label):
-            return Journal.ref(_('Reversal'), label) if item.amount < 0 else label
+            # env._: a bare _() cannot find the language from inside a
+            # nested function, so the file said "Reversal" in English.
+            return (Journal.ref(self.env._('Reversal'), label)
+                    if item.amount < 0 else label)
 
         rows = []
         for run in items.run_id.sorted('period'):

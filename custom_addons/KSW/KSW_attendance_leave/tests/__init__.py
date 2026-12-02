@@ -10,3 +10,4 @@ from . import test_public_holiday_exempts_running_leave
 from . import test_public_holiday_grant
 from . import test_attendance_line_access
 from . import test_duration_display_language
+from . import test_absence_after_night_shift

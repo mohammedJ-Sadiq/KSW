@@ -1334,8 +1334,7 @@ class HrPayslip(models.Model):
         Returns ``(dates, hours_per_saturday)``; empty when the calendar is
         not flagged or the Saturday shift is already a full day.
         """
-        if not calendar or not calendar.x_saturday_short_overtime \
-                or calendar.x_saturday_required:
+        if not calendar or not calendar.x_saturday_short_overtime:
             return set(), 0.0
         grant_h = max(
             0.0, DAILY_HOURS - self._scheduled_saturday_hours(calendar))
@@ -1413,33 +1412,23 @@ class HrPayslip(models.Model):
         # --- Absent days ---
         # Prefer the attendance-sheet lines for accuracy; fall back to a
         # simple calendar-days-minus-attended calculation.
-        calendar = self.env['ksw.attendance.sheet']._get_employee_calendar(
-            employee)
-        sat_required = bool(calendar and calendar.x_saturday_required)
-
         if sheet_released:
             absent_lines = sheet.line_ids.filtered(
                 lambda l: date_from <= l.date <= date_to
                 and not l.is_attended
             )
             absent_count = len(absent_lines)
-            sat_absent_count = (
-                len(absent_lines.filtered(lambda l: l.date.weekday() == 5))
-                if sat_required else 0
-            )
         else:
             # No sheet, or one the supervisor never released. attended_count
             # is 0 in the unconfirmed case, so this is the whole window.
             calendar_days = (date_to - date_from).days + 1
             absent_count = max(0, calendar_days - attended_count)
-            sat_absent_count = 0
 
         # NOTE: the short-Saturday weekend extension
         # (x_saturday_short_overtime, see _saturday_weekend_extension) is
         # deliberately NOT applied to attendance-sheet employees — their
         # days are marked manually by a supervisor as whole days, not
-        # derived from real punches.  The full-day x_saturday_required
-        # behaviour below is unchanged.
+        # derived from real punches.
 
         if absent_count > 0:
             absent_hours = round(absent_count * DAILY_HOURS, 2)
@@ -1487,20 +1476,6 @@ class HrPayslip(models.Model):
                     'amount': deduction_total,
                     'version_id': version.id,
                 })
-
-            if sat_absent_count > 0:
-                sat_credit = round(daily_rate * sat_absent_count)
-                if sat_credit > 0:
-                    lines.append({
-                        'name': _('Saturday Overtime Credit'),
-                        'sequence': 17,
-                        'code': 'SAT_OT',
-                        'number_of_days': sat_absent_count,
-                        'number_of_hours': round(
-                            sat_absent_count * DAILY_HOURS, 2),
-                        'amount': sat_credit,
-                        'version_id': version.id,
-                    })
 
         return lines
 
@@ -1610,17 +1585,8 @@ class HrPayslip(models.Model):
         daily_rate = base / _days_in_month(date_from) if base else 0.0
         unpresented_deduction = round(daily_rate * unpresented_count)
 
-        # Saturday overtime credit for x_saturday_required calendars
         bio_calendar = self.env['ksw.attendance.sheet']._get_employee_calendar(
             employee)
-        sat_required = bool(bio_calendar and bio_calendar.x_saturday_required)
-        sat_absent_count = 0
-        if sat_required:
-            cur = date_from
-            while cur <= date_to:
-                if cur.weekday() == 5 and cur not in attended_dates:
-                    sat_absent_count += 1
-                cur += timedelta(days=1)
 
         # Short Saturday = weekend extension of Friday: an absent or
         # unpresented Saturday loses only its scheduled hours while Thursday
@@ -1733,20 +1699,6 @@ class HrPayslip(models.Model):
                 'number_of_days': deduction_days,
                 'number_of_hours': 0,
                 'amount': deduction_total,
-                'version_id': version.id,
-            })
-
-        # Saturday overtime credit for x_saturday_required calendars,
-        # 1:1 offset of the matching ATT_DED portion (net-zero).
-        sat_credit = round(daily_rate * sat_absent_count)
-        if sat_credit > 0:
-            lines.append({
-                'name': _('Saturday Overtime Credit'),
-                'sequence': 17,
-                'code': 'SAT_OT',
-                'number_of_days': sat_absent_count,
-                'number_of_hours': round(sat_absent_count * DAILY_HOURS, 2),
-                'amount': sat_credit,
                 'version_id': version.id,
             })
 

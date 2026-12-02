@@ -235,6 +235,14 @@ class KswPaySubmitWizard(models.TransientModel):
         return self._send_early(send=False)
 
     def _send_early(self, send):
+        # Send to GM on the open sub-batch with nobody new: it is complete,
+        # send it as it is. Its employees are no longer in the picker, so
+        # demanding a pick left no way out of the dialog (SUB00018, Dec 2026).
+        if send and not self.employee_ids and self.target == 'append' \
+                and self.sub_batch_id.state == 'draft' \
+                and self.sub_batch_id.sudo().employee_ids:
+            self.sub_batch_id.action_submit()
+            return self._sent_notification(self.sub_batch_id, send)
         if not self.employee_ids:
             raise UserError(_("Pick at least one employee to send."))
         if self.target == 'append':
@@ -280,7 +288,10 @@ class KswPaySubmitWizard(models.TransientModel):
                 why=('\n\n' + '\n'.join(skipped)) if skipped else ''))
         if send:
             subs.action_submit()
-        missed = self.employee_ids.sudo() - subs.employee_ids
+        return self._sent_notification(subs, send, skipped)
+
+    def _sent_notification(self, subs, send, skipped=()):
+        missed = self.employee_ids.sudo() - subs.sudo().employee_ids
         names = ', '.join(subs.mapped('name'))
         message = (_(
             "%(subs)s sent to the General Manager. Everything else in the "

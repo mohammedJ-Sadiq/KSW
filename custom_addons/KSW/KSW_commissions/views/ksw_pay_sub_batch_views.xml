@@ -369,6 +369,9 @@
                         <b>Send to GM</b> hands it over now and closes it;
                         <b>Add, Keep Open</b> lets you add more people first.
                         Your batches stay open either way.
+                        <span invisible="target != 'append'">To send the
+                        open sub-batch as it is, press <b>Send to GM</b>
+                        without picking anyone.</span>
                     </div>
                     <div class="text-muted"
                          invisible="not has_returned_sub_batch">
