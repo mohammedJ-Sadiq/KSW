@@ -56,6 +56,20 @@ class TestWorkshopSites(TransactionCase):
         self.assertEqual(self.r_tabuk.workshop_id, self.tabuk, 'sub-department inherits its parent')
         self.assertEqual(self.r_nabiya.workshop_id, self.nabiya, 'no home workshop: the main one')
 
+    def test_branch_manager_request_goes_to_his_workshop(self):
+        """The form never sends Requested By (readonly), so create() routed a
+        manager's own request as if he had no department: the Tabuk manager's
+        went to Nabiya (KSWCO WS19901-19903). Created without employee_id,
+        exactly as the form does."""
+        self.mgr_tabuk.employee_id.department_id = self.dept_tabuk
+        vehicle = self.env['ksw.fleet.vehicle'].create({
+            'name': 'SITE-T9', 'vehicle_type': 'isuzu', 'driver_id': self.mgr_tabuk.employee_id.id})
+        request = self.env['ksw.workshop.request'].with_user(self.mgr_tabuk).create({
+            'vehicle_type': 'isuzu', 'vehicle_id': vehicle.id,
+            'driver_id': self.mgr_tabuk.employee_id.id, 'description': 'Brakes'})
+        self.assertEqual(request.employee_id, self.mgr_tabuk.employee_id)
+        self.assertEqual(request.workshop_id, self.tabuk)
+
     def test_requester_cannot_send_it_elsewhere(self):
         with self.assertRaises(UserError):
             self.r_tabuk.with_user(self.req_tabuk).write({'workshop_id': self.nabiya.id})

@@ -663,6 +663,14 @@ class KswWorkshopRequest(models.Model):
             if not is_manager:
                 vals['employee_id'] = self.env.user.employee_id.id
                 vals['is_cash_customer'] = False
+            elif not vals.get('employee_id'):
+                # Requested By is readonly on the form, so the client never
+                # sends it and its default only lands inside super().create(),
+                # after the workshop is routed below. Unresolved, a Tabuk
+                # manager's request routed as "no department" to Nabiya
+                # (KSWCO WS19901-19903, 2026-12-01).
+                vals['employee_id'] = self.env.context.get('default_employee_id') \
+                    or self.env.user.employee_id.id
             if not vals.get('x_imported') and not vals.get('is_cash_customer'):
                 custodian = self._custody_driver(
                     self.env['ksw.fleet.vehicle'].browse(vals.get('vehicle_id')))
