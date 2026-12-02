@@ -185,3 +185,86 @@ class TestClientMultiplier(TransactionCase):
         self.assertEqual(self.client.current_multiplier, 2.0)
         self.assertEqual(self.client.bas_factor, 1.25)
         self.assertTrue(self.client.differs_from_bas)
+
+    # MR/2026/0020 (Dec 2026): the GM could only approve or refuse. He may
+    # now change the figures before approving, or send the request back.
+    def _sent(self, **kw):
+        req = self._request(**kw)
+        req.with_user(self.supervisor).action_submit()
+        return req
+
+    def test_gm_changes_the_figures_then_approves(self):
+        req = self._sent(new=2.5, days=5)
+        day = self.today + timedelta(days=7)
+        req.with_user(self.gm).write({'new_multiplier': 2.25, 'effective_date': day})
+        self.assertEqual(req.old_multiplier, 2.0)
+        req.with_user(self.gm).action_approve()
+        resolve = self.env['ksw.client.multiplier']._multiplier_on
+        self.assertEqual(resolve(['1203ZZ001'], day), {'1203ZZ001': 2.25})
+        self.assertEqual(resolve(['1203ZZ001'], day - timedelta(days=1)), {'1203ZZ001': 2.0})
+
+    def test_gm_edit_is_checked_like_a_submission(self):
+        req = self._sent()
+        floor = req._backdate_floor()
+        with self.assertRaises(UserError):
+            req.with_user(self.gm).write({'effective_date': floor - timedelta(days=1)})
+        with self.assertRaises(UserError):
+            req.with_user(self.gm).write({'new_multiplier': 2.0})  # no change
+
+    def test_only_the_gm_and_only_the_figures(self):
+        req = self._sent()
+        with self.assertRaises(UserError):
+            req.with_user(self.gm).write({'reason': 'mine now'})
+        with self.assertRaises(UserError):
+            req.with_user(self.supervisor).write({'new_multiplier': 6.0})
+        self.assertEqual(req.new_multiplier, 2.5)
+
+    def test_return_to_requester_and_send_again(self):
+        Request = self.env['ksw.client.multiplier.request']
+        mine = [('x_is_pending_my_action', '=', True)]
+        req = self._sent()
+        name = req.name
+        action = req.with_user(self.gm).action_return_open()
+        self.assertEqual(action['context']['default_mode'], 'return')
+        with self.assertRaises(UserError):
+            req.with_user(self.supervisor)._return('not yours')
+        self.env['ksw.client.multiplier.refuse.wizard'].with_user(self.gm).create({
+            'request_id': req.id, 'mode': 'return',
+            'reason': 'Attach the new route distance'}).action_confirm()
+        self.assertEqual(req.state, 'returned')
+        self.assertEqual(req.return_reason, 'Attach the new route distance')
+        self.assertTrue(req.activity_ids.filtered(lambda a: a.user_id == self.supervisor))
+        self.assertFalse(req.activity_ids.filtered(lambda a: a.user_id == self.gm))
+        # Home: the requester's step now, no longer the GM's.
+        self.assertIn(req, Request.with_user(self.supervisor).search(mine))
+        self.assertNotIn(req, Request.with_user(self.gm).search(mine))
+        with self.assertRaises(UserError):
+            req.with_user(self.gm).action_approve()
+
+        req.with_user(self.supervisor).write({'new_multiplier': 2.75, 'reason': 'Route is 40 km'})
+        with self.assertRaises(UserError):
+            req.with_user(self.supervisor).write({'client_id': self.client.id})
+        req.with_user(self.supervisor).action_submit()
+        self.assertEqual((req.state, req.name), ('pending', name))
+        self.assertFalse(req.return_reason)
+        self.assertNotIn(req, Request.with_user(self.supervisor).search(mine))
+        self.assertIn(req, Request.with_user(self.gm).search(mine))
+        self.assertFalse(req.activity_ids.filtered(lambda a: a.user_id == self.supervisor))
+        req.with_user(self.gm).action_approve()
+        self.assertEqual(req.state, 'approved')
+
+    def test_refuse_still_refuses(self):
+        req = self._sent()
+        self.env['ksw.client.multiplier.refuse.wizard'].with_user(self.gm).create({
+            'request_id': req.id, 'reason': 'No'}).action_confirm()
+        self.assertEqual(req.state, 'refused')
+
+    def test_requester_cancels_a_sent_or_returned_request(self):
+        req = self._sent()
+        req.with_user(self.supervisor).action_cancel()
+        self.assertEqual(req.state, 'cancel')
+        req = self._sent()
+        req.with_user(self.gm)._return('Fix it')
+        req.with_user(self.supervisor).action_cancel()
+        self.assertEqual(req.state, 'cancel')
+        self.assertFalse(req.activity_ids)

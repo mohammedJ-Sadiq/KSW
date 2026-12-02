@@ -859,6 +859,12 @@ class KswPayBatch(models.Model):
                                   gm=rec._lock_gm())
             rec._check_no_held_entries()
             rec._ensure_submission()
+            # Read before _wf_submit clears them: the department's chatter
+            # says which returned rows came back corrected (Dec 2026).
+            corrected = [(e.component_id.name, e.employee_id.sudo().name,
+                          e.amount, e.x_return_reason,
+                          e.x_returned_by.name)
+                         for e in rec.sudo().entry_ids._returned_for_correction()]
             # Rows a sub-batch already handed over stay where they are;
             # everything still in draft goes with the batch.
             rec.entry_ids._wf_submit()
@@ -872,6 +878,10 @@ class KswPayBatch(models.Model):
             # already approved) reads as approved, not as waiting.
             rec._sync_state_from_entries()
             rec.entry_ids.x_sub_batch_id._sync_state_from_entries()
+            # A batch resent after a return puts its department back in
+            # front of Accounting; without this the department kept reading
+            # "Returned" with nothing returned in it (Tabuk, PR000008).
+            rec.submission_id._sync_state_from_entries()
             rec.sudo().message_post(
                 body=Markup(
                     '<strong>Submitted</strong><br/>'
@@ -881,8 +891,53 @@ class KswPayBatch(models.Model):
                      'total': rec.total_amount or 0.0},
                 subtype_xmlid='mail.mt_note',
             )
+            if corrected:
+                rec._post_corrected(corrected)
         self.mapped('submission_id.run_id')._refresh_register()
         return True
+
+    # ------------------------------------------------------------------
+    # The supervisor's answer to a return, beside the return (Dec 2026)
+    # ------------------------------------------------------------------
+    # Accounting and the GM return rows from the department, so their reason
+    # is in the department's chatter; the supervisor fixes and explains on
+    # the batch. Tabuk PR000008: the reason and the answer sat on two records.
+    def _post_corrected(self, corrected):
+        self.ensure_one()
+        if not self.submission_id:
+            return
+        body = Markup(
+            '<strong>%(title)s</strong><br/>'
+            '<b>%(l_batch)s</b> %(batch)s · <b>%(l_by)s</b> %(user)s<ul>'
+        ) % {'title': _('↪ Corrected and resent'),
+             'l_batch': _('Batch:'), 'batch': self.name,
+             'l_by': _('By:'), 'user': self.env.user.name}
+        for what, emp, amount, reason, by in corrected:
+            body += Markup(
+                '<li>%(what)s — %(emp)s (%(amt).2f)<br/>'
+                '<i>%(l_was)s %(reason)s</i></li>'
+            ) % {'what': what, 'emp': emp, 'amt': amount,
+                 'l_was': (_('Returned by %(name)s:', name=by) if by
+                           else _('Returned:')),
+                 'reason': reason}
+        body += Markup('</ul>')
+        self.submission_id.sudo().message_post(
+            body=body, subtype_xmlid='mail.mt_note')
+
+    def message_post(self, **kwargs):
+        """A note typed on a batch while some of its rows are sent back is
+        the supervisor's answer: copy it to the department too, as the same
+        author, so the return and its answer read together."""
+        message = super().message_post(**kwargs)
+        if kwargs.get('message_type') == 'comment' and self.submission_id \
+                and self.sudo().entry_ids._returned_for_correction():
+            self.submission_id.sudo().message_post(
+                body=Markup('<b>%(l_on)s %(batch)s:</b><br/>%(body)s') % {
+                    'l_on': _('On'), 'batch': self.name,
+                    'body': Markup(message.body or '')},
+                author_id=message.author_id.id,
+                subtype_xmlid='mail.mt_note')
+        return message
 
     def action_return(self, reason=None):
         """Send a submitted batch back to its supervisor."""
@@ -911,12 +966,15 @@ class KswPayBatch(models.Model):
                 partner_ids=partners.ids if partners else [],
                 subtype_xmlid='mail.mt_comment',
             )
-            # A department cannot stay handed over while one of its batches
-            # is back on the supervisor's desk.
-            if rec.submission_id.state in HANDED_STATES:
-                rec.submission_id.sudo().write({
-                    'state': 'returned', 'returned_by': self.env.uid,
-                    'return_reason': reason or rec.submission_id.return_reason,
+            # The department reads its rows: returned only if nothing is
+            # left with Accounting or the GM, otherwise it stays where the
+            # rest is and lists the rows that came back.
+            sub = rec.submission_id.sudo()
+            sub._sync_state_from_entries()
+            if sub.state == 'returned':
+                sub.write({
+                    'returned_by': self.env.uid,
+                    'return_reason': reason or sub.return_reason,
                     'submitted_by': False, 'submitted_date': False,
                 })
         runs = self.mapped('submission_id.run_id')
@@ -1180,6 +1238,13 @@ class KswPayEntry(models.Model):
              'paid with the rest of the month.')
     x_return_reason = fields.Text(
         string='Returned Because', readonly=True, copy=False)
+    # Who sent this row back, and when (Dec 2026). A return is per row, so
+    # the record of it is too: the department shows exactly which rows came
+    # back rather than reading "returned" as a whole (Tabuk, PR000008).
+    x_returned_by = fields.Many2one(
+        'res.users', string='Returned By', readonly=True, copy=False)
+    x_returned_date = fields.Datetime(
+        string='Returned On', readonly=True, copy=False)
     # Accounting's check (Nov 2026): a handed-over row reaches the
     # department's accountants first, and only a row they have checked is
     # in front of the General Manager. On the row, not the handover, for
@@ -2315,6 +2380,22 @@ class KswPayEntry(models.Model):
         return body
 
     _UNCHECKED = {'x_acc_checked_by': False, 'x_acc_checked_date': False}
+    _NOT_RETURNED = {'x_return_reason': False, 'x_returned_by': False,
+                     'x_returned_date': False}
+
+    def _returned_vals(self, reason):
+        """A refusal with a reason is stamped with who and when; the
+        supervisor taking his own row back (no reason) is not a return."""
+        if not reason:
+            return dict(self._NOT_RETURNED)
+        return {'x_return_reason': reason, 'x_returned_by': self.env.uid,
+                'x_returned_date': fields.Datetime.now()}
+
+    def _returned_for_correction(self):
+        """Rows Accounting or the GM sent back that are still waiting on
+        the supervisor to fix and resend."""
+        return self.filtered(
+            lambda e: e.state == 'draft' and e.x_return_reason)
 
     def _awaiting_accounting(self):
         """Handed-over rows the department's accountants have not checked."""
@@ -2327,8 +2408,8 @@ class KswPayEntry(models.Model):
     def _wf_submit(self):
         todo = self.filtered(lambda e: e.state == 'draft')
         todo._check_no_duplicate(_("Submitting"))
-        todo.sudo().write(dict(self._UNCHECKED, state='submitted',
-                               x_return_reason=False))
+        todo.sudo().write(dict(self._UNCHECKED, **self._NOT_RETURNED,
+                               state='submitted'))
         return todo
 
     def _wf_acc_check(self):
@@ -2346,7 +2427,7 @@ class KswPayEntry(models.Model):
         todo = self.filtered(
             lambda e: e.state == 'submitted' and e.x_acc_checked_by)
         todo._check_no_duplicate(_("Approving"))
-        todo.sudo().write({'state': 'approved', 'x_return_reason': False})
+        todo.sudo().write(dict(self._NOT_RETURNED, state='approved'))
         return todo
 
     def _wf_return(self, reason=None):
@@ -2355,7 +2436,7 @@ class KswPayEntry(models.Model):
         anyone looked. It comes back unchecked."""
         todo = self.filtered(lambda e: e.state == 'submitted')
         todo.sudo().write(dict(self._UNCHECKED, state='draft',
-                               x_return_reason=reason or False))
+                               **self._returned_vals(reason)))
         return todo
 
     def _wf_reopen(self, reason):
@@ -2363,7 +2444,7 @@ class KswPayEntry(models.Model):
         todo = self.filtered(lambda e: e.state == 'approved')
         todo._check_reopenable()
         todo.sudo().write(dict(self._UNCHECKED, state='draft',
-                               x_return_reason=reason))
+                               **self._returned_vals(reason)))
         return todo
 
     def _sync_containers(self):

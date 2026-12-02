@@ -6,11 +6,15 @@
         <field name="arch" type="xml">
             <form string="Refuse">
                 <field name="request_id" invisible="1"/>
+                <field name="mode" invisible="1"/>
                 <group>
-                    <field name="reason" placeholder="Why is this change refused?"/>
+                    <field name="reason" placeholder="The requester reads this reason."/>
                 </group>
                 <footer>
-                    <button name="action_confirm" type="object" string="Refuse" class="btn-danger"/>
+                    <button name="action_confirm" type="object" string="Refuse" class="btn-danger"
+                            invisible="mode != 'refuse'"/>
+                    <button name="action_confirm" type="object" string="Return to Requester"
+                            class="btn-primary" invisible="mode != 'return'"/>
                     <button string="Close" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>

@@ -1,3 +1,6 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* KSW_client_multiplier
 #
 msgid ""
 msgstr ""
@@ -52,6 +55,21 @@ msgid "%(ref)s is not waiting for approval."
 msgstr "الطلب %(ref)s ليس بانتظار الاعتماد."
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid ""
+"%(ref)s is waiting for the GM. Only he can change it, and only the new "
+"multiplier and the effective date."
+msgstr ""
+"%(ref)s بانتظار المدير العام. هو وحده من يمكنه تعديله، ويقتصر التعديل على "
+"الرد المضاعف الجديد وتاريخ السريان."
+
+#. module: KSW_client_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
+msgid "<strong>Returned by the GM:</strong>"
+msgstr "<strong>أعاده المدير العام:</strong>"
+
+#. module: KSW_client_multiplier
 #: model:ir.model.constraint,message:KSW_client_multiplier.constraint_ksw_client_multiplier_rate_client_date_uniq
 msgid "A client can have only one multiplier per effective date."
 msgstr "لا يمكن أن يكون للعميل أكثر من رد مضاعف واحد لنفس تاريخ السريان."
@@ -63,10 +81,24 @@ msgid "A client can have only one opening value."
 msgstr "لا يمكن أن يكون للعميل أكثر من قيمة افتتاحية واحدة."
 
 #. module: KSW_client_multiplier
+#: model:ir.model.constraint,message:KSW_client_multiplier.constraint_ksw_client_multiplier_client_identified
+msgid "A client multiplier needs a contact or a BAS customer."
+msgstr "يحتاج الرد المضاعف إلى جهة اتصال أو عميل في BAS."
+
+#. module: KSW_client_multiplier
 #. odoo-python
 #: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
 msgid "A request that has been sent is kept; cancel it instead."
 msgstr "الطلب المرسل يُحتفظ به؛ قم بإلغائه بدلاً من حذفه."
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid ""
+"A returned request stays on its client; cancel it and raise a new one for "
+"another client."
+msgstr ""
+"يبقى الطلب المُعاد على العميل نفسه؛ ألغِه وقدّم طلباً جديداً لعميل آخر."
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__bas_code
@@ -75,9 +107,35 @@ msgid "Account Code"
 msgstr "رقم الحساب"
 
 #. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_needaction
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__message_needaction
+msgid "Action Needed"
+msgstr "إجراء مطلوب"
+
+#. module: KSW_client_multiplier
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_search
 msgid "Active in BAS"
 msgstr "نشط في BAS"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_ids
+msgid "Activities"
+msgstr "الأنشطة"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "زخرفة استثناء النشاط"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_state
+msgid "Activity State"
+msgstr "حالة النشاط"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "أيقونة نوع النشاط"
 
 #. module: KSW_client_multiplier
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
@@ -119,6 +177,12 @@ msgid "Approver (GM)"
 msgstr "المعتمد (المدير العام)"
 
 #. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_attachment_count
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__message_attachment_count
+msgid "Attachment Count"
+msgstr "عدد المرفقات"
+
+#. module: KSW_client_multiplier
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_form
 msgid "BAS"
 msgstr "BAS"
@@ -137,6 +201,16 @@ msgstr "عميل BAS"
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__bas_factor
 msgid "BAS Value"
 msgstr "القيمة في BAS"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__can_approve
+msgid "Can Approve"
+msgstr "بإمكانه الموافقة"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__can_cancel
+msgid "Can Cancel"
+msgstr "يمكن الإلغاء "
 
 #. module: KSW_client_multiplier
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
@@ -192,7 +266,6 @@ msgstr "سجل الرد المضاعف"
 
 #. module: KSW_client_multiplier
 #: model:ir.actions.act_window,name:KSW_client_multiplier.action_client_multipliers
-#: model:ir.ui.menu,name:KSW_client_multiplier.menu_account_client_multipliers
 #: model:ir.ui.menu,name:KSW_client_multiplier.menu_water_client_multipliers
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_list
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_search
@@ -227,6 +300,42 @@ msgid "Contact"
 msgstr "جهة الاتصال"
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid "Correct and resend «الرد المضاعف» change for %(client)s"
+msgstr "صحّح طلب تعديل «الرد المضاعف» للعميل %(client)s وأعد إرساله"
+
+#. module: KSW_client_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
+msgid "Correct the request, then press Send Again to GM."
+msgstr "صحّح الطلب، ثم اضغط «إعادة الإرسال للمدير العام»."
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__create_uid
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_rate__create_uid
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__create_uid
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__create_date
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_rate__create_date
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__create_date
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: KSW_client_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_form
+msgid ""
+"Customer created in Odoo, no BAS account. It started at 1;\n"
+"                            change it with Request Change."
+msgstr ""
+"عميل أُنشئ في Odoo وليس له حساب في BAS. بدأ بقيمة 1، ويمكن تغييرها عبر طلب "
+"تغيير."
+
+#. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_rate__approved_by_id
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__approved_by_id
 msgid "Decided By"
@@ -243,6 +352,11 @@ msgid "Decision"
 msgstr "القرار"
 
 #. module: KSW_client_multiplier
+#: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_rate__source__default
+msgid "Default for a new customer"
+msgstr "افتراضي لعميل جديد"
+
+#. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__department_id
 msgid "Department"
 msgstr "القسم"
@@ -252,6 +366,15 @@ msgstr "القسم"
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_search
 msgid "Differs from BAS"
 msgstr "يختلف عن BAS"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__display_name
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_rate__display_name
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__display_name
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__display_name
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_res_partner__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_request__state__draft
@@ -275,6 +398,34 @@ msgstr ""
 "معتمد."
 
 #. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_follower_ids
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__message_follower_ids
+msgid "Followers"
+msgstr "المتابعين"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_partner_ids
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "المتابعين (الشركاء)"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "أيقونة من Font awesome مثال: fa-tasks"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__gm_user_id
+msgid "GM User"
+msgstr "مستخدم المدير العام"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__has_message
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__has_message
+msgid "Has Message"
+msgstr "يحتوي على رسالة"
+
+#. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__rate_ids
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_form
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_partner_form_multiplier
@@ -282,9 +433,81 @@ msgid "History"
 msgstr "السجل"
 
 #. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__id
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_rate__id
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__id
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__id
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_res_partner__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_exception_icon
+msgid "Icon"
+msgstr "الأيقونة"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "الأيقونة للإشارة إلى النشاط المستثنى."
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier__message_needaction
+#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "إذا كان محددًا، فهناك رسائل جديدة عليك رؤيتها."
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier__message_has_error
+#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier__message_has_sms_error
+#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__message_has_error
+#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "إذا كان محددًا، فقد حدث خطأ في تسليم بعض الرسائل."
+
+#. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__current_since
 msgid "In Force Since"
 msgstr "ساري منذ"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_is_follower
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__message_is_follower
+msgid "Is Follower"
+msgstr "متابع"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__write_uid
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_rate__write_uid
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__write_uid
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__write_date
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_rate__write_date
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__write_date
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_has_error
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__message_has_error
+msgid "Message Delivery error"
+msgstr "خطأ في تسليم الرسائل"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_ids
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__message_ids
+msgid "Messages"
+msgstr "الرسائل"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__mode
+msgid "Mode"
+msgstr "الإجراء"
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__current_multiplier
@@ -292,6 +515,12 @@ msgstr "ساري منذ"
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_search
 msgid "Multiplier"
 msgstr "الرد المضاعف"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_res_partner__x_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_res_users__x_multiplier
+msgid "Multiplier (الرد المضاعف)"
+msgstr "المضاعِف (الرد المضاعف)"
 
 #. module: KSW_client_multiplier
 #: model:ir.actions.act_window,name:KSW_client_multiplier.action_multiplier_requests_to_approve
@@ -323,9 +552,34 @@ msgid "Multiplier Today"
 msgstr "الرد المضاعف اليوم"
 
 #. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "الموعد النهائي لنشاطاتي"
+
+#. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__new_multiplier
 msgid "New Multiplier"
 msgstr "الرد المضاعف الجديد"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "الفعالية التالية في تقويم الأنشطة"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "الموعد النهائي للنشاط التالي"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_summary
+msgid "Next Activity Summary"
+msgstr "ملخص النشاط التالي"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_type_id
+msgid "Next Activity Type"
+msgstr "نوع النشاط التالي"
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__next_date
@@ -359,11 +613,47 @@ msgid "No clients yet"
 msgstr "لا يوجد عملاء بعد"
 
 #. module: KSW_client_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_list
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_search
+msgid "Not in BAS"
+msgstr "غير موجود في BAS"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_needaction_counter
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__message_needaction_counter
+msgid "Number of Actions"
+msgstr "عدد الإجراءات"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_has_error_counter
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__message_has_error_counter
+msgid "Number of errors"
+msgstr "عدد الأخطاء"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier__message_needaction_counter
+#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "عدد الرسائل التي تتطلب اتخاذ إجراء"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier__message_has_error_counter
+#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "عدد الرسائل الحادث بها خطأ في التسليم"
+
+#. module: KSW_client_multiplier
 #. odoo-python
 #: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
 msgid "Only %(gm)s, the General Manager of %(dept)s, can decide on %(ref)s."
 msgstr ""
 "فقط %(gm)s، المدير العام لـ %(dept)s، يمكنه اتخاذ القرار في الطلب %(ref)s."
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid "Only %(user)s, who raised %(ref)s, can send it again."
+msgstr "لا يعيد إرسال %(ref)s إلا مقدّمه %(user)s."
 
 #. module: KSW_client_multiplier
 #. odoo-python
@@ -411,6 +701,12 @@ msgid "Pending Request"
 msgstr "طلب معلق"
 
 #. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__rating_ids
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__rating_ids
+msgid "Ratings"
+msgstr "التقييمات"
+
+#. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__reason
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__reason
 msgid "Reason"
@@ -434,6 +730,7 @@ msgstr "سبب الرفض"
 #. module: KSW_client_multiplier
 #. odoo-python
 #: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+#: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_refuse_wizard__mode__refuse
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
 msgid "Refuse"
@@ -441,8 +738,8 @@ msgstr "رفض"
 
 #. module: KSW_client_multiplier
 #: model:ir.model,name:KSW_client_multiplier.model_ksw_client_multiplier_refuse_wizard
-msgid "Refuse a Multiplier Change"
-msgstr "رفض تعديل الرد المضاعف"
+msgid "Refuse or Return a Multiplier Change"
+msgstr "رفض تعديل الرد المضاعف أو إعادته"
 
 #. module: KSW_client_multiplier
 #. odoo-python
@@ -497,9 +794,69 @@ msgid "Requests"
 msgstr "الطلبات"
 
 #. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_user_id
+msgid "Responsible User"
+msgstr "المستخدم المسؤول"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__return_reason
+msgid "Return Reason"
+msgstr "سبب الإعادة"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+#: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_refuse_wizard__mode__return
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
+msgid "Return to Requester"
+msgstr "إعادة لمقدم الطلب"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid "Returned"
+msgstr "أُعيد"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid "Returned to %(user)s by %(gm)s.<br/>Reason: %(reason)s"
+msgstr "أعاده %(gm)s إلى %(user)s.<br/>السبب: %(reason)s"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_request__state__returned
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_search
+msgid "Returned to Requester"
+msgstr "مُعاد لمقدم الطلب"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_has_sms_error
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "خطأ في تسليم الرسائل النصية القصيرة"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid "Save one request at a time."
+msgstr "احفظ طلباً واحداً في كل مرة."
+
+#. module: KSW_client_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
+msgid "Send Again to GM"
+msgstr "إعادة الإرسال للمدير العام"
+
+#. module: KSW_client_multiplier
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
 msgid "Send to GM"
 msgstr "إرسال للمدير العام"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid "Sent again"
+msgstr "أُعيد إرساله"
 
 #. module: KSW_client_multiplier
 #. odoo-python
@@ -523,19 +880,41 @@ msgid "Status"
 msgstr "الحالة"
 
 #. module: KSW_client_multiplier
+#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"الأنشطة المعتمدة على الحالة\n"
+"المتأخرة: تاريخ الاستحقاق مر\n"
+"اليوم: تاريخ النشاط هو اليوم\n"
+"المخطط: الأنشطة المستقبلية."
+
+#. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__is_stopped
 msgid "Stopped in BAS"
 msgstr "موقوف في BAS"
 
 #. module: KSW_client_multiplier
+#: model:ir.model.fields,help:KSW_client_multiplier.field_res_partner__x_multiplier
+#: model:ir.model.fields,help:KSW_client_multiplier.field_res_users__x_multiplier
+msgid ""
+"The customer's multiplier in force today. It changes only through a "
+"Multiplier Request approved by the GM."
+msgstr ""
+"المضاعِف الساري للعميل اليوم. لا يتغير إلا بطلب مضاعِف يعتمده المدير العام."
+
+#. module: KSW_client_multiplier
 #. odoo-python
 #: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
 msgid ""
-"The effective date cannot be before the day the change was requested "
-"(%(day)s): a change applies from now on, never to loads already delivered."
+"The effective date cannot be before %(day)s: before that day driver trips "
+"were weighted on «رد الفاتورة», not on the client's multiplier."
 msgstr ""
-"لا يمكن أن يكون تاريخ السريان قبل تاريخ الطلب (%(day)s): التعديل يسري من "
-"الآن فصاعداً، ولا يطبق على ردود تم توصيلها."
+"لا يمكن أن يسبق تاريخ السريان %(day)s: قبل ذلك اليوم كانت ردود السائقين "
+"تُحتسب على «رد الفاتورة» لا على الرد المضاعف للعميل."
 
 #. module: KSW_client_multiplier
 #: model:ir.model.constraint,message:KSW_client_multiplier.constraint_ksw_client_multiplier_rate_positive
@@ -549,6 +928,11 @@ msgid "The new multiplier must be greater than zero."
 msgstr "يجب أن يكون الرد المضاعف الجديد أكبر من صفر."
 
 #. module: KSW_client_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
+msgid "The requester reads this reason."
+msgstr "سيطّلع مقدم الطلب على هذا السبب."
+
+#. module: KSW_client_multiplier
 #: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__old_multiplier
 msgid ""
 "The value in force on the effective date when the request was submitted."
@@ -560,25 +944,82 @@ msgid "This BAS customer already has a multiplier record."
 msgstr "يوجد سجل رد مضاعف لهذا العميل مسبقاً."
 
 #. module: KSW_client_multiplier
+#: model:ir.model.constraint,message:KSW_client_multiplier.constraint_ksw_client_multiplier_partner_uniq
+msgid "This contact already has a multiplier record."
+msgstr "لدى جهة الاتصال هذه سجل رد مضاعف بالفعل."
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "نوع النشاط المستثنى في السجل."
+
+#. module: KSW_client_multiplier
 #: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_request__state__pending
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_search
 msgid "Waiting for GM"
 msgstr "بانتظار المدير العام"
 
 #. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__x_is_pending_my_action
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_search
 msgid "Waiting for Me"
 msgstr "بانتظار قراري"
 
 #. module: KSW_client_multiplier
-#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
-msgid "Why is this change refused?"
-msgstr "لماذا تم رفض هذا التعديل؟"
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__website_message_ids
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__website_message_ids
+msgid "Website Messages"
+msgstr "رسائل الموقع الإلكتروني"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier__website_message_ids
+#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__website_message_ids
+msgid "Website communication history"
+msgstr "سجل تواصل الموقع الإلكتروني"
 
 #. module: KSW_client_multiplier
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
 msgid "Why should this client's multiplier change?"
 msgstr "لماذا يجب تعديل الرد المضاعف لهذا العميل؟"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__return_reason
+msgid ""
+"Why the GM sent the request back. The requester corrects it and sends it "
+"again."
+msgstr "سبب إعادة المدير العام للطلب. يصحّحه مقدم الطلب ويعيد إرساله."
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_res_partner__x_multiplier_client_id
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_res_users__x_multiplier_client_id
+msgid "X Multiplier Client"
+msgstr "عميل بمضاعِف"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid ""
+"You are the General Manager who would approve this request, so you cannot "
+"raise it yourself. Ask a Supervisor to raise it."
+msgstr ""
+"أنت المدير العام الذي سيعتمد هذا الطلب، فلا يمكنك رفعه بنفسك. اطلب من أحد "
+"المشرفين رفعه."
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid "You cannot decide on a request you raised yourself (%(ref)s)."
+msgstr "لا يمكنك البت في طلب رفعته بنفسك (%(ref)s)."
+
+#. module: KSW_client_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
+msgid ""
+"You may change the new multiplier and the effective date before\n"
+"                        approving. Use Return to Requester when the requester has to\n"
+"                        correct it."
+msgstr ""
+"يمكنك تعديل الرد المضاعف الجديد وتاريخ السريان قبل الاعتماد. استخدم «إعادة "
+"لمقدم الطلب» إن كان على مقدم الطلب تصحيحه."
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier__bas_factor
@@ -633,328 +1074,3 @@ msgstr ""
 #: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__current_multiplier
 msgid "«الرد المضاعف» in force today."
 msgstr "«الرد المضاعف» الساري اليوم."
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_needaction
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__message_needaction
-msgid "Action Needed"
-msgstr "إجراء مطلوب"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_ids
-msgid "Activities"
-msgstr "الأنشطة"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_exception_decoration
-msgid "Activity Exception Decoration"
-msgstr "زخرفة استثناء النشاط"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_state
-msgid "Activity State"
-msgstr "حالة النشاط"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_type_icon
-msgid "Activity Type Icon"
-msgstr "أيقونة نوع النشاط"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_attachment_count
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__message_attachment_count
-msgid "Attachment Count"
-msgstr "عدد المرفقات"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__can_approve
-msgid "Can Approve"
-msgstr "بإمكانه الموافقة"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__can_cancel
-msgid "Can Cancel"
-msgstr "يمكن الإلغاء "
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__create_uid
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_rate__create_uid
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__create_uid
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__create_uid
-msgid "Created by"
-msgstr "أنشئ بواسطة"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__create_date
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_rate__create_date
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__create_date
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__create_date
-msgid "Created on"
-msgstr "أنشئ في"
-
-#. module: KSW_client_multiplier
-#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_form
-msgid ""
-"Customer created in Odoo, no BAS account. It started at 1;\n"
-"                            change it with Request Change."
-msgstr ""
-"عميل أُنشئ في Odoo وليس له حساب في BAS. بدأ بقيمة 1، ويمكن تغييرها عبر طلب "
-"تغيير."
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_rate__source__default
-msgid "Default for a new customer"
-msgstr "افتراضي لعميل جديد"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__display_name
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_rate__display_name
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__display_name
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__display_name
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_res_partner__display_name
-msgid "Display Name"
-msgstr ""
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_follower_ids
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__message_follower_ids
-msgid "Followers"
-msgstr "المتابعين"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_partner_ids
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__message_partner_ids
-msgid "Followers (Partners)"
-msgstr "المتابعين (الشركاء)"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_type_icon
-msgid "Font awesome icon e.g. fa-tasks"
-msgstr "أيقونة من Font awesome مثال: fa-tasks"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__gm_user_id
-msgid "GM User"
-msgstr "مستخدم المدير العام"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__has_message
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__has_message
-msgid "Has Message"
-msgstr "يحتوي على رسالة"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__id
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_rate__id
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__id
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__id
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_res_partner__id
-msgid "ID"
-msgstr ""
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_exception_icon
-msgid "Icon"
-msgstr "الأيقونة"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_exception_icon
-msgid "Icon to indicate an exception activity."
-msgstr "الأيقونة للإشارة إلى النشاط المستثنى."
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier__message_needaction
-#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__message_needaction
-msgid "If checked, new messages require your attention."
-msgstr "إذا كان محددًا، فهناك رسائل جديدة عليك رؤيتها."
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier__message_has_error
-#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier__message_has_sms_error
-#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__message_has_error
-#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__message_has_sms_error
-msgid "If checked, some messages have a delivery error."
-msgstr "إذا كان محددًا، فقد حدث خطأ في تسليم بعض الرسائل."
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_is_follower
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__message_is_follower
-msgid "Is Follower"
-msgstr "متابع"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__write_uid
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_rate__write_uid
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__write_uid
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__write_uid
-msgid "Last Updated by"
-msgstr "آخر تحديث بواسطة"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__write_date
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_rate__write_date
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__write_date
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__write_date
-msgid "Last Updated on"
-msgstr "آخر تحديث في"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_has_error
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__message_has_error
-msgid "Message Delivery error"
-msgstr "خطأ في تسليم الرسائل"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_ids
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__message_ids
-msgid "Messages"
-msgstr "الرسائل"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__my_activity_date_deadline
-msgid "My Activity Deadline"
-msgstr "الموعد النهائي لنشاطاتي"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_calendar_event_id
-msgid "Next Activity Calendar Event"
-msgstr "الفعالية التالية في تقويم الأنشطة"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_date_deadline
-msgid "Next Activity Deadline"
-msgstr "الموعد النهائي للنشاط التالي"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_summary
-msgid "Next Activity Summary"
-msgstr "ملخص النشاط التالي"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_type_id
-msgid "Next Activity Type"
-msgstr "نوع النشاط التالي"
-
-#. module: KSW_client_multiplier
-#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_list
-#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_search
-msgid "Not in BAS"
-msgstr "غير موجود في BAS"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_needaction_counter
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__message_needaction_counter
-msgid "Number of Actions"
-msgstr "عدد الإجراءات"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_has_error_counter
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__message_has_error_counter
-msgid "Number of errors"
-msgstr "عدد الأخطاء"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier__message_needaction_counter
-#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__message_needaction_counter
-msgid "Number of messages requiring action"
-msgstr "عدد الرسائل التي تتطلب اتخاذ إجراء"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier__message_has_error_counter
-#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__message_has_error_counter
-msgid "Number of messages with delivery error"
-msgstr "عدد الرسائل الحادث بها خطأ في التسليم"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__rating_ids
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__rating_ids
-msgid "Ratings"
-msgstr "التقييمات"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_user_id
-msgid "Responsible User"
-msgstr "المستخدم المسؤول"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_has_sms_error
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__message_has_sms_error
-msgid "SMS Delivery error"
-msgstr "خطأ في تسليم الرسائل النصية القصيرة"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_state
-msgid ""
-"Status based on activities\n"
-"Overdue: Due date is already passed\n"
-"Today: Activity date is today\n"
-"Planned: Future activities."
-msgstr ""
-"الأنشطة المعتمدة على الحالة\n"
-"المتأخرة: تاريخ الاستحقاق مر\n"
-"اليوم: تاريخ النشاط هو اليوم\n"
-"المخطط: الأنشطة المستقبلية."
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_exception_decoration
-msgid "Type of the exception activity on record."
-msgstr "نوع النشاط المستثنى في السجل."
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__website_message_ids
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__website_message_ids
-msgid "Website Messages"
-msgstr "رسائل الموقع الإلكتروني"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier__website_message_ids
-#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__website_message_ids
-msgid "Website communication history"
-msgstr "سجل تواصل الموقع الإلكتروني"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.constraint,message:KSW_client_multiplier.constraint_ksw_client_multiplier_client_identified
-msgid "A client multiplier needs a contact or a BAS customer."
-msgstr "يحتاج الرد المضاعف إلى جهة اتصال أو عميل في BAS."
-
-#. module: KSW_client_multiplier
-#: model:ir.model.constraint,message:KSW_client_multiplier.constraint_ksw_client_multiplier_partner_uniq
-msgid "This contact already has a multiplier record."
-msgstr "لدى جهة الاتصال هذه سجل رد مضاعف بالفعل."
-
-#. module: KSW_client_multiplier
-#. odoo-python
-#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
-msgid ""
-"You are the General Manager who would approve this request, so you cannot "
-"raise it yourself. Ask a Supervisor to raise it."
-msgstr ""
-"أنت المدير العام الذي سيعتمد هذا الطلب، فلا يمكنك رفعه بنفسك. اطلب من أحد "
-"المشرفين رفعه."
-
-#. module: KSW_client_multiplier
-#. odoo-python
-#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
-msgid "You cannot decide on a request you raised yourself (%(ref)s)."
-msgstr "لا يمكنك البت في طلب رفعته بنفسك (%(ref)s)."
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_res_partner__x_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_res_users__x_multiplier
-msgid "Multiplier (الرد المضاعف)"
-msgstr "المضاعِف (الرد المضاعف)"
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,help:KSW_client_multiplier.field_res_partner__x_multiplier
-#: model:ir.model.fields,help:KSW_client_multiplier.field_res_users__x_multiplier
-msgid ""
-"The customer's multiplier in force today. It changes only through a "
-"Multiplier Request approved by the GM."
-msgstr ""
-"المضاعِف الساري للعميل اليوم. لا يتغير إلا بطلب مضاعِف يعتمده المدير العام."
-
-#. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_res_partner__x_multiplier_client_id
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_res_users__x_multiplier_client_id
-msgid "X Multiplier Client"
-msgstr "عميل بمضاعِف"

@@ -139,11 +139,16 @@ class TestSubBatchLock(SubBatchCommon):
         sub = self._sub_batch(self.emp_a)
         sub.with_user(self.sup_a).action_submit()
         self._acc_check(sub)
+        self.assertEqual(sub.entry_ids._awaiting_gm(), self.ot_a)
+        # Decided on the sub-batch only (Dec 2026, one home per decision):
+        # the department page points at it, and the month cannot close.
         self.submission.invalidate_recordset()
-        self.assertEqual(self.submission.pending_entry_ids, self.ot_a)
+        self.assertFalse(self.submission.pending_entry_ids)
+        self.assertEqual(self.submission.x_sub_batch_waiting_count, 1)
         self.run.invalidate_recordset()
-        self.assertIn(self.submission,
-                      self.run.with_user(self.gm).x_gm_submission_ids)
+        self.assertNotIn(self.submission,
+                         self.run.with_user(self.gm).x_gm_submission_ids)
+        self.assertIn(self.submission, self.run._waiting_submissions())
 
     def test_12_approval_locks_them_and_leaves_the_month_open(self):
         sub = self._sub_batch(self.emp_a)

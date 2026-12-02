@@ -133,18 +133,56 @@ class TestWaitingForYou(AccountingCheckCommon):
         sub = self._send(self.ot, self.emp_a, check=False)
         Sub, Dept = 'ksw.pay.sub.batch', 'ksw.pay.submission'
         self.assertIn(sub, self._pending(Sub, self.accountant))
-        self.assertIn(self.submission, self._pending(Dept, self.accountant))
+        # One home per decision (Dec 2026): the sub-batch, not the month.
+        self.assertNotIn(self.submission,
+                         self._pending(Dept, self.accountant))
         self.assertNotIn(sub, self._pending(Sub, self.gm))
         self.assertNotIn(sub, self._pending(Sub, self.other_acc))
 
         sub.with_user(self.accountant).action_acc_check()
         self.assertNotIn(sub, self._pending(Sub, self.accountant))
         self.assertIn(sub, self._pending(Sub, self.gm))
-        self.assertIn(self.submission, self._pending(Dept, self.gm))
+        self.assertNotIn(self.submission, self._pending(Dept, self.gm))
 
         sub.with_user(self.gm).action_approve()
         self.assertNotIn(sub, self._pending(Sub, self.gm))
         self.assertNotIn(self.submission, self._pending(Dept, self.gm))
+
+    def test_12_a_sub_batch_is_decided_on_the_sub_batch_only(self):
+        """KSWCO SUB00018: Accounting checked the sub-batch's rows from the
+        department page, so the GM's notification opened the whole month.
+        The department page now only points at the sub-batch."""
+        sub = self._send(self.ot, self.emp_a, check=False)
+        dept = self.submission.with_user(self.accountant)
+        self.assertFalse(dept.x_can_acc_check)
+        self.assertEqual(dept.x_sub_batch_waiting_count,
+                         len(sub.entry_ids.filtered(
+                             lambda e: e.state == 'submitted')))
+        self.assertTrue(dept.x_sub_batch_waiting_count)
+        with self.assertRaises(UserError):
+            dept.action_acc_check()
+        self.assertFalse(self.ot_a.x_acc_checked_by)
+        action = dept.action_open_sub_batches()
+        self.assertEqual((action['res_model'], action.get('res_id')),
+                         ('ksw.pay.sub.batch', sub.id))
+
+        before = sub.message_ids.ids
+        sub.with_user(self.accountant).action_acc_check()
+        told = sub.message_ids.filtered(
+            lambda m: m.id not in before
+            and self.gm.partner_id in m.partner_ids)
+        self.assertTrue(told, 'the GM is told on the sub-batch itself')
+        dept = self.submission.with_user(self.gm)
+        self.assertFalse(dept.x_can_approve)
+        with self.assertRaises(UserError):
+            dept.action_approve()
+        # The month cannot close over it all the same.
+        self.assertIn(self.submission,
+                      self.submission.run_id._waiting_submissions())
+        sub.with_user(self.gm).action_approve()
+        self.assertEqual(self.ot_a.state, 'approved')
+        self.assertNotIn(self.submission,
+                         self.submission.run_id._waiting_submissions())
 
     def test_11_the_negative_filter_is_the_complement(self):
         sub = self._send(self.ot, self.emp_a, check=False)
@@ -211,3 +249,154 @@ class TestTripsNotImportedTwice(AccountingCheckCommon):
         second = self._send(self.meals_batch, self.emp_a, check=False)
         self.assertEqual(second.state, 'checking')
         self.assertTrue(second.x_overlap_count)
+
+
+class TestPartialReturn(AccountingCheckCommon):
+    """One row sent back is one row, not the department (KSWCO PR000008,
+    Tabuk, 2026-12-02: the accountant returned one employee's 50 SAR mobile
+    allowance and the department read "Returned for Correction" as a whole
+    — and stayed that way after the supervisor fixed and resent it)."""
+
+    def _acc_lines(self, sub):
+        action = self.env['ksw.pay.gm.review.wizard'].with_user(
+            self.accountant)._open_for(sub, 'check')
+        return self.env['ksw.pay.gm.review.line'].with_user(
+            self.accountant).search(action['domain'])
+
+    def _acc_return(self, lines, reason='Why a mobile allowance?'):
+        dialog = self.env['ksw.pay.gm.review.reason'].with_user(
+            self.accountant).browse(lines.action_return()['res_id'])
+        dialog.reason = reason
+        dialog.action_confirm()
+
+    def _handed(self):
+        self.submission.with_user(self.sup_a).action_submit()
+        self.assertEqual(self.submission.state, 'checking')
+
+    def test_30_one_row_back_names_the_row_not_the_department(self):
+        self._handed()
+        lines = self._acc_lines(self.submission)
+        self._acc_return(lines.filtered(
+            lambda l: l.employee_name == self.emp_a.name
+            and l.component_id == self.ot.component_id))
+        sub = self.submission
+        self.assertEqual(self.ot_a.state, 'draft')
+        self.assertEqual(self.ot_a.x_returned_by, self.accountant)
+        self.assertTrue(self.ot_a.x_returned_date)
+        self.assertEqual(sub.state, 'checking',
+                         'the rest is still with Accounting')
+        self.assertEqual(sub.x_return_scope, 'partial')
+        self.assertEqual(sub.x_returned_entry_ids, self.ot_a)
+        self.assertEqual(sub.x_returned_entry_count, 1)
+        self.assertIn('1 of 3 entries', sub.x_return_summary)
+        self.assertFalse(sub.return_reason)
+        self.assertEqual(self.ot_a2.state, 'submitted')
+        self.assertIn(self.ot_a2, sub.acc_entry_ids)
+
+    def test_36_the_answer_is_beside_the_return(self):
+        """The reason is on the department, the supervisor answers on the
+        batch: his note and the resend are copied to the department."""
+        self._handed()
+        lines = self._acc_lines(self.submission)
+        self._acc_return(lines.filtered(
+            lambda l: l.employee_name == self.emp_a.name
+            and l.component_id == self.ot.component_id),
+            reason='Why a mobile allowance?')
+        dept = self.submission
+        before = dept.message_ids.ids
+        batch = self.ot_a.batch_id
+        batch.with_user(self.sup_a).message_post(
+            body='He covers the mechanic now', message_type='comment',
+            subtype_xmlid='mail.mt_note')
+        answer = dept.message_ids.filtered(
+            lambda m: m.id not in before and 'covers the mechanic' in m.body)
+        self.assertEqual(answer.author_id, self.sup_a.partner_id)
+        self.assertIn(batch.name, answer.body)
+
+        batch.with_user(self.sup_a).action_submit()
+        resent = dept.message_ids.filtered(
+            lambda m: m.id not in before and 'Why a mobile allowance?' in m.body)
+        self.assertTrue(resent, 'the resend names the row and its reason')
+        self.assertIn(self.emp_a.name, resent.body)
+        # Nothing is returned any more: a later note stays on the batch.
+        before = dept.message_ids.ids
+        batch.with_user(self.sup_a).message_post(
+            body='unrelated', message_type='comment',
+            subtype_xmlid='mail.mt_note')
+        self.assertFalse(dept.message_ids.filtered(
+            lambda m: m.id not in before and 'unrelated' in m.body))
+
+    def test_31_resending_the_batch_puts_the_department_back(self):
+        self._handed()
+        lines = self._acc_lines(self.submission)
+        self._acc_return(lines.filtered(
+            lambda l: l.employee_name == self.emp_a.name
+            and l.component_id == self.ot.component_id))
+        self.assertEqual(self.ot.state, 'draft')
+        self.ot.with_user(self.sup_a).action_submit()
+        sub = self.submission
+        self.assertEqual(self.ot_a.state, 'submitted')
+        self.assertFalse(self.ot_a.x_returned_by)
+        self.assertFalse(self.ot_a.x_return_reason)
+        self.assertEqual(sub.state, 'checking')
+        self.assertFalse(sub.x_return_scope)
+        self.assertFalse(sub.x_returned_entry_count)
+        self.assertFalse(sub.return_reason)
+
+    def test_32_everything_back_reads_returned_with_its_reason(self):
+        self._handed()
+        self._acc_return(self._acc_lines(self.submission), 'Start again')
+        sub = self.submission
+        self.assertEqual(sub.state, 'returned')
+        self.assertEqual(sub.x_return_scope, 'all')
+        self.assertEqual(sub.x_returned_entry_count, sub.entry_count)
+        self.assertEqual(sub.return_reason, 'Start again')
+        self.assertEqual(sub.returned_by, self.accountant)
+        # Resending one batch of two: the department is in front of
+        # Accounting again, and only the other batch's row is still out.
+        self.ot.with_user(self.sup_a).action_submit()
+        self.assertEqual(sub.state, 'checking')
+        self.assertEqual(sub.x_return_scope, 'partial')
+        self.assertEqual(sub.x_returned_entry_ids, self.meal_a)
+        self.assertFalse(sub.return_reason)
+
+    def test_33_gm_return_all_reads_returned_with_his_reason(self):
+        self._handed()
+        sub = self.submission
+        sub.with_user(self.accountant).action_acc_check()
+        self.assertEqual(sub.state, 'submitted')
+        sub.with_user(self.gm).write({'return_reason': 'Hours wrong'})
+        sub.with_user(self.gm).action_return()
+        self.assertEqual(sub.state, 'returned')
+        self.assertEqual(sub.x_return_scope, 'all')
+        self.assertEqual(sub.return_reason, 'Hours wrong')
+        self.assertEqual(sub.returned_by, self.gm)
+        self.assertEqual(self.ot_a.x_returned_by, self.gm)
+        self.assertIn('all 3 entries', sub.x_return_summary)
+
+    def test_34_the_supervisor_sees_the_correction_and_stops_after(self):
+        Dept = 'ksw.pay.submission'
+        self._handed()
+        self.assertNotIn(self.submission, self._pending(Dept, self.sup_a))
+        lines = self._acc_lines(self.submission)
+        self._acc_return(lines.filtered(
+            lambda l: l.employee_name == self.emp_a.name
+            and l.component_id == self.ot.component_id))
+        self.assertIn(self.submission, self._pending(Dept, self.sup_a))
+        self.assertTrue(
+            self.submission.with_user(self.sup_a).x_is_pending_my_action)
+        # Still the accountant's too: the other rows wait on him.
+        self.assertIn(self.submission, self._pending(Dept, self.accountant))
+        self.assertNotIn(self.submission, self._pending(Dept, self.other_acc))
+        action = self.submission.action_open_returned_batches()
+        self.assertEqual(action['res_id'], self.ot.id)
+        self.ot.with_user(self.sup_a).action_submit()
+        self.assertNotIn(self.submission, self._pending(Dept, self.sup_a))
+
+    def test_35_taking_back_his_own_row_is_not_a_return(self):
+        """No reason, no stamp: the supervisor pulling a row back before
+        anyone looked is not Accounting or the GM refusing it."""
+        self._handed()
+        self.ot_a._wf_return()
+        self.assertFalse(self.ot_a.x_returned_by)
+        self.assertNotIn(self.ot_a, self.submission.x_returned_entry_ids)

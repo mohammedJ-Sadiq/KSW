@@ -408,6 +408,9 @@ class HrLeaveUnpaid(models.Model):
                 body=body,
                 subtype_xmlid='mail.mt_note',
             )
+            # The GM's final step: without it he was never told (KSWCO
+            # leave 5396, Dec 2026; gotcha #28 for a forked chain step).
+            self._notify_pending_approvers(leave, 'pending_gm_final')
 
     # ------------------------------------------------------------------
     # Override GM Final → settle and validate at once (no Step 6)

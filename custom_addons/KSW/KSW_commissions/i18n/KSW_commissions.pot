@@ -6779,12 +6779,15 @@ msgstr ""
 
 #. module: KSW_commissions
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_submission__returned_by
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_entry__x_returned_by
 msgid "Returned By"
 msgstr ""
 
 #. module: KSW_commissions
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_sub_batch__state__returned
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_submission__state__returned
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_submission__x_returned_entry_ids
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
 msgid "Returned for Correction"
 msgstr ""
 
@@ -12246,6 +12249,7 @@ msgstr ""
 #. module: KSW_commissions
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_sub_batch_form
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_form
 msgid "<strong>Returned for correction:</strong>"
 msgstr ""
 
@@ -13300,6 +13304,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file_line__returned_date
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_line__x_returned_date
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_return_wizard__return_date
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_entry__x_returned_date
 msgid "Returned On"
 msgstr ""
 
@@ -13459,4 +13464,143 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
 msgid "↩️ Transfers returned by the bank"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
+msgid "<strong>Reason:</strong>"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_submission__x_returned_amount
+msgid "Amount Returned"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_submission__x_returned_employee_count
+msgid "Employees Returned"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_submission__x_returned_entry_count
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_list
+msgid "Entries Returned"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_submission__x_return_scope__all
+msgid "Everything Returned"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_submission__x_return_scope__partial
+msgid "Partly Returned"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_submission__x_return_summary
+msgid "Return Summary"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_submission__x_return_scope
+msgid "Return Scope"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
+msgid "Open the batch to fix"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_submission.py:0
+msgid "Returned for Correction — %(name)s"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_submission.py:0
+msgid ""
+"Part of this department was returned for correction: %(n)s of %(total)s "
+"entries (%(emp)s employee(s), %(amount)s). The rest stays with Accounting or"
+" the General Manager."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_submission.py:0
+msgid ""
+"The whole department was returned for correction: all %(n)s entries (%(emp)s"
+" employee(s), %(amount)s)."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
+msgid ""
+"Each entry and its reason are on the Returned\n"
+"                            for Correction tab. Fix them in their batch, then\n"
+"                            press Submit there."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_form
+msgid ""
+"Only the entries with a reason in the\n"
+"                            <em>Returned Because</em> column came back; fix\n"
+"                            them and press Submit."
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_submission__x_sub_batch_waiting_count
+msgid "Waiting in Sub-Batches"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_submission__x_sub_batch_waiting_count
+msgid ""
+"Entries sent early in a sub-batch and still waiting on Accounting or the "
+"General Manager. They are checked and approved on the sub-batch, not here."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
+msgid ""
+"entr(ies) were sent early in a sub-batch. They are\n"
+"                        checked and approved on the sub-batch, not here."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
+msgid "Open the sub-batch"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "↪ Corrected and resent"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "Batch:"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "Returned by %(name)s:"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "Returned:"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "On"
 msgstr ""

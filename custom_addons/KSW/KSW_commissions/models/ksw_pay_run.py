@@ -410,7 +410,10 @@ class KswPayRun(models.Model):
     def _waiting_submissions(self):
         """Departments with rows in front of their GM, whatever their own
         state says — a sub-batch waits on him as much as a handover does."""
-        return self.submission_ids.filtered('pending_entry_count')
+        # Every row, sub-batches included: pending_entry_count counts only
+        # what is decided on the department page (Dec 2026).
+        return self.submission_ids.filtered(
+            lambda s: s.sudo().batch_ids.entry_ids._awaiting_gm())
 
     def _payable_entries(self, settled_only=False):
         """The entries this month pays — decided per row, not per batch.

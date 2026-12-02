@@ -94,10 +94,37 @@
                         <h1><field name="display_name" readonly="1"/></h1>
                     </div>
 
+                    <!-- How much came back, never just "Returned": one
+                         row, several, or the whole department (Dec 2026).
+                         Each row's reason is on the tab below. -->
                     <div class="alert alert-warning" role="alert"
-                         invisible="state != 'returned'">
-                        <strong>Returned for correction:</strong>
-                        <field name="return_reason" readonly="1" nolabel="1"/>
+                         invisible="not x_returned_entry_count">
+                        <strong><field name="x_return_summary" readonly="1"
+                                       nolabel="1"/></strong>
+                        <div invisible="not return_reason or state != 'returned'">
+                            <strong>Reason:</strong>
+                            <field name="return_reason" readonly="1"
+                                   nolabel="1"/>
+                        </div>
+                        <div>Each entry and its reason are on the Returned
+                            for Correction tab. Fix them in their batch, then
+                            press Submit there.</div>
+                        <button name="action_open_returned_batches"
+                                type="object" class="btn btn-link p-0"
+                                string="Open the batch to fix"/>
+                    </div>
+                    <!-- One home per decision (Dec 2026): a sub-batch's
+                         rows are checked and approved on the sub-batch;
+                         here they are only pointed at. -->
+                    <div class="alert alert-info" role="status"
+                         invisible="not x_sub_batch_waiting_count">
+                        <field name="x_sub_batch_waiting_count" readonly="1"
+                               class="oe_inline"/>
+                        entr(ies) were sent early in a sub-batch. They are
+                        checked and approved on the sub-batch, not here.
+                        <button name="action_open_sub_batches"
+                                type="object" class="btn btn-link p-0"
+                                string="Open the sub-batch"/>
                     </div>
                     <div class="alert alert-info" role="status"
                          invisible="not acc_entry_count or x_can_acc_check">
@@ -153,6 +180,28 @@
                     </group>
 
                     <notebook>
+                        <!-- Exactly which rows came back, by whom and why
+                             (Dec 2026). -->
+                        <page string="Returned for Correction" name="returned"
+                              invisible="not x_returned_entry_count">
+                            <field name="x_returned_entry_ids" nolabel="1"
+                                   readonly="1">
+                                <list create="false" delete="false"
+                                      decoration-warning="1">
+                                    <field name="employee_id"/>
+                                    <field name="component_id"/>
+                                    <field name="batch_id"/>
+                                    <field name="quantity" optional="show"/>
+                                    <field name="amount" sum="Total Amount"/>
+                                    <field name="x_return_reason"/>
+                                    <field name="x_returned_by"/>
+                                    <field name="x_returned_date"
+                                           optional="show"/>
+                                    <field name="currency_id"
+                                           column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
                         <!-- What Accounting is checking (Nov 2026). -->
                         <page string="With Accounting" name="accounting"
                               invisible="not acc_entry_count">
@@ -250,6 +299,9 @@
                        optional="show"/>
                 <field name="pending_entry_count" string="Waiting on GM"
                        optional="show"/>
+                <field name="x_returned_entry_count" string="Entries Returned"
+                       optional="show"
+                       decoration-warning="x_returned_entry_count"/>
                 <field name="state" widget="badge"
                        decoration-info="state == 'checking'"
                        decoration-success="state in ['submitted', 'approved']"

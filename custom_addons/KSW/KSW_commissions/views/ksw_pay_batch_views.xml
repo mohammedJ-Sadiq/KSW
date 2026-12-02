@@ -74,8 +74,11 @@
 
                     <div class="alert alert-warning" role="alert"
                          invisible="not return_reason or state != 'draft'">
-                        <strong>Returned by the General Manager:</strong>
+                        <strong>Returned for correction:</strong>
                         <field name="return_reason" readonly="1" nolabel="1"/>
+                        <div>Only the entries with a reason in the
+                            <em>Returned Because</em> column came back; fix
+                            them and press Submit.</div>
                     </div>
 
                     <div class="alert alert-info" role="alert"
@@ -277,7 +280,10 @@
                                            readonly="1" optional="show"
                                            decoration-warning="x_overlap_note"/>
                                     <field name="x_return_reason"
-                                           optional="hide"/>
+                                           optional="show"
+                                           decoration-warning="x_return_reason"/>
+                                    <field name="x_returned_by"
+                                           optional="show"/>
                                     <field name="currency_id"
                                            column_invisible="1"/>
                                 </list>

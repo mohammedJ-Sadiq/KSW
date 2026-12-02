@@ -10,8 +10,13 @@
                     <button name="action_submit" type="object" string="Send to GM"
                             class="btn-primary" invisible="state != 'draft'"
                             groups="KSW_water_delivery.group_water_dispatcher"/>
+                    <button name="action_submit" type="object" string="Send Again to GM"
+                            class="btn-primary" invisible="state != 'returned'"
+                            groups="KSW_water_delivery.group_water_dispatcher"/>
                     <button name="action_approve" type="object" string="Approve"
                             class="btn-primary" invisible="not can_approve"/>
+                    <button name="action_return_open" type="object" string="Return to Requester"
+                            class="btn-secondary" invisible="not can_approve"/>
                     <button name="action_refuse_open" type="object" string="Refuse"
                             class="btn-danger" invisible="not can_approve"/>
                     <button name="action_cancel" type="object" string="Cancel Request"
@@ -20,6 +25,17 @@
                     <field name="state" widget="statusbar" statusbar_visible="draft,pending,approved"/>
                 </header>
                 <sheet>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="state != 'returned'">
+                        <strong>Returned by the GM:</strong>
+                        <field name="return_reason" readonly="1" nolabel="1"/>
+                        <div>Correct the request, then press Send Again to GM.</div>
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="not can_approve">
+                        You may change the new multiplier and the effective date before
+                        approving. Use Return to Requester when the requester has to
+                        correct it.
+                    </div>
                     <div class="oe_title">
                         <h1><field name="name" readonly="1"/></h1>
                     </div>
@@ -32,12 +48,14 @@
                         </group>
                         <group string="Change">
                             <field name="old_multiplier" invisible="state == 'draft'"/>
-                            <field name="new_multiplier" readonly="state != 'draft'"/>
-                            <field name="effective_date" readonly="state != 'draft'"/>
+                            <field name="new_multiplier"
+                                   readonly="state not in ('draft', 'returned') and not can_approve"/>
+                            <field name="effective_date"
+                                   readonly="state not in ('draft', 'returned') and not can_approve"/>
                         </group>
                     </group>
                     <group>
-                        <field name="reason" readonly="state != 'draft'"
+                        <field name="reason" readonly="state not in ('draft', 'returned')"
                                placeholder="Why should this client's multiplier change?"/>
                     </group>
                     <group>
@@ -68,7 +86,7 @@
         <field name="model">ksw.client.multiplier.request</field>
         <field name="arch" type="xml">
             <list string="Multiplier Requests" create="0"
-                  decoration-info="state == 'pending'" decoration-muted="state in ('refused', 'cancel')">
+                  decoration-info="state == 'pending'" decoration-warning="state == 'returned'" decoration-muted="state in ('refused', 'cancel')">
                 <field name="name"/>
                 <field name="request_date"/>
                 <field name="client_id"/>
@@ -78,7 +96,8 @@
                 <field name="requested_by_id"/>
                 <field name="gm_employee_id"/>
                 <field name="state" widget="badge" decoration-info="state == 'pending'"
-                       decoration-success="state == 'approved'" decoration-danger="state == 'refused'"/>
+                       decoration-success="state == 'approved'" decoration-danger="state == 'refused'"
+                       decoration-warning="state == 'returned'"/>
             </list>
         </field>
     </record>
@@ -94,6 +113,8 @@
                 <filter name="to_decide" string="Waiting for Me"
                         domain="[('x_is_pending_my_action', '=', True)]"/>
                 <filter name="pending" string="Waiting for GM" domain="[('state', '=', 'pending')]"/>
+                <filter name="returned" string="Returned to Requester"
+                        domain="[('state', '=', 'returned')]"/>
                 <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
                 <group>
                     <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>

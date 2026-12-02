@@ -1,6 +1,8 @@
 """A request to change a client's «الرد المضاعف».
 
 Draft → Waiting for GM → Approved / Refused (or Cancelled by the requester).
+The GM may also return it to the requester with a reason (Returned), who
+corrects it and sends it again under the same reference.
 
 * **Who asks**: a Water Delivery Supervisor (``group_water_dispatcher``),
   for any client, with a reason and the date the new value starts.
@@ -19,8 +21,13 @@ Draft → Waiting for GM → Approved / Refused (or Cancelled by the requester).
   that day on are re-weighted by whoever consumes the history (driver
   commissions: KSW_commissions_multiplier).
 
-After submission nothing on the request is editable; every state change goes
-through an action that checks the caller first and then writes as sudo.
+* **The GM decides the figures** (Dec 2026): while a request waits on him,
+  its GM may change the new value and the effective date before approving
+  (MR/2026/0020). Only those two: the client and the reason stay the
+  requester's. Each change is re-validated and tracked in the chatter.
+
+After submission nothing else on the request is editable; every state change
+goes through an action that checks the caller first and then writes as sudo.
 """
 from dateutil.relativedelta import relativedelta
 from markupsafe import Markup
@@ -46,6 +53,7 @@ class KswClientMultiplierRequest(models.Model):
     state = fields.Selection([
         ('draft', 'Draft'),
         ('pending', 'Waiting for GM'),
+        ('returned', 'Returned to Requester'),
         ('approved', 'Approved'),
         ('refused', 'Refused'),
         ('cancel', 'Cancelled'),
@@ -80,6 +88,10 @@ class KswClientMultiplierRequest(models.Model):
     approved_by_id = fields.Many2one('res.users', string='Decided By', readonly=True)
     approved_on = fields.Datetime(string='Decided On', readonly=True)
     refuse_reason = fields.Text(string='Refusal Reason', readonly=True)
+    return_reason = fields.Text(
+        string='Return Reason', readonly=True,
+        help='Why the GM sent the request back. The requester corrects it '
+             'and sends it again.')
 
     can_approve = fields.Boolean(compute='_compute_permissions')
     can_cancel = fields.Boolean(compute='_compute_permissions')
@@ -108,16 +120,19 @@ class KswClientMultiplierRequest(models.Model):
         user = self.env.user
         for rec in self:
             rec.can_approve = rec.state == 'pending' and rec.gm_user_id == user
-            rec.can_cancel = rec.state in ('draft', 'pending') and (
+            rec.can_cancel = rec.state in ('draft', 'pending', 'returned') and (
                 rec.requested_by_id == user or user.has_group('base.group_system'))
 
     @api.model
     def _pending_domain(self):
-        """The one step a person takes on a request: the GM's decision."""
-        return [('state', '=', 'pending'), ('gm_user_id', '=', self.env.uid)]
+        """The steps a person takes on a request: the GM's decision, and the
+        requester's correction of one the GM returned."""
+        return ['|',
+                '&', ('state', '=', 'pending'), ('gm_user_id', '=', self.env.uid),
+                '&', ('state', '=', 'returned'), ('requested_by_id', '=', self.env.uid)]
 
     @api.depends_context('uid')
-    @api.depends('state', 'gm_user_id')
+    @api.depends('state', 'gm_user_id', 'requested_by_id')
     def _compute_is_pending_my_action(self):
         mine = self.sudo().search(self._pending_domain() + [('id', 'in', self.ids)])
         for rec in self:
@@ -155,14 +170,35 @@ class KswClientMultiplierRequest(models.Model):
             raise UserError(_('Only a Water Delivery Supervisor can request a multiplier change.'))
         return super().create(vals_list)
 
+    #: What the GM may change while the request waits on him: the decision,
+    #: never the client or the requester's reason.
+    GM_EDITABLE = {'new_multiplier', 'effective_date'}
+
     def write(self, vals):
-        if not self.env.su:
-            locked = self.filtered(lambda r: r.state != 'draft')
-            if locked:
-                raise UserError(_('%(ref)s has been sent and can no longer be edited.',
-                                  ref=locked[0].name))
-            if not self.env.user.has_group(SUPERVISOR):
-                raise UserError(_('Only a Water Delivery Supervisor can edit a request.'))
+        if self.env.su:
+            return super().write(vals)
+        gm_edit = self.filtered(lambda r: r.state == 'pending')
+        if gm_edit:
+            if self != gm_edit:
+                raise UserError(_('Save one request at a time.'))
+            if not all(gm_edit.mapped('can_approve')) or set(vals) - self.GM_EDITABLE:
+                raise UserError(_(
+                    '%(ref)s is waiting for the GM. Only he can change it, and only '
+                    'the new multiplier and the effective date.', ref=gm_edit[0].name))
+            res = super().write(vals)
+            for rec in gm_edit:
+                rec._check_change()
+                rec.sudo().old_multiplier = rec._value_before()
+            return res
+        locked = self.filtered(lambda r: r.state not in ('draft', 'returned'))
+        if locked:
+            raise UserError(_('%(ref)s has been sent and can no longer be edited.',
+                              ref=locked[0].name))
+        if 'client_id' in vals and self.filtered(lambda r: r.state == 'returned'):
+            raise UserError(_('A returned request stays on its client; cancel it and '
+                              'raise a new one for another client.'))
+        if not self.env.user.has_group(SUPERVISOR):
+            raise UserError(_('Only a Water Delivery Supervisor can edit a request.'))
         return super().write(vals)
 
     def unlink(self):
@@ -171,36 +207,59 @@ class KswClientMultiplierRequest(models.Model):
         return super().unlink()
 
     # ------------------------------------------------------------------
+    def _check_change(self):
+        """What a sent request must be: on or after the back-date floor, and
+        an actual change. Checked at submission and on every GM edit."""
+        self.ensure_one()
+        floor = self._backdate_floor()
+        if self.effective_date < floor:
+            raise UserError(_(
+                'The effective date cannot be before %(day)s: before that day '
+                'driver trips were weighted on «رد الفاتورة», not on the '
+                'client\'s multiplier.', day=floor))
+        if self.new_multiplier <= 0:
+            raise ValidationError(_('The new multiplier must be greater than zero.'))
+        before = self.client_id.sudo()._rate_on(self.effective_date)
+        if before and abs(before.multiplier - self.new_multiplier) < 0.0001:
+            raise UserError(_('%(client)s is already at %(value)s on that date.',
+                              client=self.client_id.name, value=self.new_multiplier))
+
+    def _value_before(self):
+        before = self.client_id.sudo()._rate_on(self.effective_date)
+        return before.multiplier if before else 0.0
+
     def action_submit(self):
         if not self.env.su and not self.env.user.has_group(SUPERVISOR):
             raise UserError(_('Only a Water Delivery Supervisor can send a request.'))
         for rec in self:
-            if rec.state != 'draft':
+            if rec.state not in ('draft', 'returned'):
                 raise UserError(_('%(ref)s has already been sent.', ref=rec.name))
-            floor = self._backdate_floor()
-            if rec.effective_date < floor:
-                raise UserError(_(
-                    'The effective date cannot be before %(day)s: before that day '
-                    'driver trips were weighted on «رد الفاتورة», not on the '
-                    'client\'s multiplier.', day=floor))
+            if rec.state == 'returned' and not self.env.su \
+                    and rec.requested_by_id != self.env.user:
+                raise UserError(_('Only %(user)s, who raised %(ref)s, can send it again.',
+                                  user=rec.requested_by_id.name, ref=rec.name))
+            resent = rec.state == 'returned'
+            rec._check_change()
             other = self.sudo().search([('client_id', '=', rec.client_id.id),
                                         ('state', '=', 'pending'), ('id', '!=', rec.id)], limit=1)
             if other:
                 raise UserError(_('%(client)s already has a request waiting for the GM (%(ref)s).',
                                   client=rec.client_id.name, ref=other.name))
-            before = rec.client_id.sudo()._rate_on(rec.effective_date)
-            if before and abs(before.multiplier - rec.new_multiplier) < 0.0001:
-                raise UserError(_('%(client)s is already at %(value)s on that date.',
-                                  client=rec.client_id.name, value=rec.new_multiplier))
             employee = rec.requested_by_id.sudo().employee_id
-            rec.sudo().write({
+            vals = {
                 'state': 'pending',
-                'name': self.env['ir.sequence'].sudo().next_by_code(
-                    'ksw.client.multiplier.request') or '/',
-                'old_multiplier': before.multiplier if before else 0.0,
+                'old_multiplier': rec._value_before(),
                 'department_id': employee.department_id.id,
                 'company_id': (employee.company_id or rec.company_id).id,
-            })
+                'return_reason': False,
+            }
+            if not rec.name or rec.name == '/':
+                # A returned request keeps its reference.
+                vals['name'] = self.env['ir.sequence'].sudo().next_by_code(
+                    'ksw.client.multiplier.request') or '/'
+            rec.sudo().write(vals)
+            if resent:
+                rec._close_activities(_('Sent again'))
             if not rec.gm_user_id:
                 raise UserError(_(
                     'No General Manager is set for %(dept)s, so nobody could approve '
@@ -223,6 +282,34 @@ class KswClientMultiplierRequest(models.Model):
                     'new': rec.new_multiplier, 'day': rec.effective_date, 'reason': rec.reason},
                 subtype_xmlid='mail.mt_note')
         return True
+
+    def action_return_open(self):
+        self._check_gm()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Return to Requester'),
+            'res_model': 'ksw.client.multiplier.refuse.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'default_request_id': self.id, 'default_mode': 'return'},
+        }
+
+    def _return(self, reason):
+        """The GM sends it back to the requester to correct and resend."""
+        self._check_gm()
+        for rec in self:
+            rec.sudo().write({'state': 'returned', 'return_reason': reason})
+            rec._close_activities(_('Returned'))
+            rec.sudo().activity_schedule(
+                'mail.mail_activity_data_todo', user_id=rec.requested_by_id.id,
+                summary=_('Correct and resend «الرد المضاعف» change for %(client)s',
+                          client=rec.client_id.name))
+            rec.sudo().message_post(
+                body=Markup(_('Returned to %(user)s by %(gm)s.<br/>Reason: %(reason)s')) % {
+                    'user': rec.requested_by_id.name, 'gm': self.env.user.name,
+                    'reason': reason},
+                partner_ids=rec.requested_by_id.partner_id.ids,
+                subtype_xmlid='mail.mt_comment')
 
     def _check_gm(self):
         if self.env.su:
@@ -316,7 +403,6 @@ class KswClientMultiplierRequest(models.Model):
 
     def action_cancel(self):
         for rec in self:
-            rec._compute_permissions()
             if not self.env.su and not rec.can_cancel:
                 raise UserError(_('Only the requester can cancel %(ref)s, and only before '
                                   'the GM decides.', ref=rec.name))
