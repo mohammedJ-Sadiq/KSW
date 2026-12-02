@@ -14553,3 +14553,15 @@ msgstr "أُعيد:"
 #: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
 msgid "On"
 msgstr "على"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "Supervisor's answer:"
+msgstr "ردّ المشرف:"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "No answer was written on the batch."
+msgstr "لم يُكتب ردّ على الدفعة."

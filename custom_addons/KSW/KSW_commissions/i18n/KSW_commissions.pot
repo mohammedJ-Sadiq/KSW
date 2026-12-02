@@ -13604,3 +13604,15 @@ msgstr ""
 #: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
 msgid "On"
 msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "Supervisor's answer:"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "No answer was written on the batch."
+msgstr ""

@@ -861,10 +861,10 @@ class KswPayBatch(models.Model):
             rec._ensure_submission()
             # Read before _wf_submit clears them: the department's chatter
             # says which returned rows came back corrected (Dec 2026).
+            corrected = rec.sudo().entry_ids._returned_for_correction()
             corrected = [(e.component_id.name, e.employee_id.sudo().name,
-                          e.amount, e.x_return_reason,
-                          e.x_returned_by.name)
-                         for e in rec.sudo().entry_ids._returned_for_correction()]
+                          e.amount, e.x_return_reason, e.x_returned_by,
+                          e.x_returned_date) for e in corrected]
             # Rows a sub-batch already handed over stay where they are;
             # everything still in draft goes with the batch.
             rec.entry_ids._wf_submit()
@@ -902,27 +902,56 @@ class KswPayBatch(models.Model):
     # Accounting and the GM return rows from the department, so their reason
     # is in the department's chatter; the supervisor fixes and explains on
     # the batch. Tabuk PR000008: the reason and the answer sat on two records.
+    def _answers_since(self, since):
+        """The notes people typed on this batch since ``since``: the
+        supervisor's answer to a return."""
+        if not since:
+            return self.env['mail.message']
+        return self.sudo().message_ids.filtered(
+            lambda m: m.message_type == 'comment' and m.date >= since
+        ).sorted('date')
+
     def _post_corrected(self, corrected):
+        """Tell whoever returned the rows, and the accountants who check
+        them again, that they are back, with the supervisor's answer. Before
+        this the answer stayed on the batch and nobody was notified (Tabuk
+        PR000008: Accounting would only see the department reappear)."""
         self.ensure_one()
         if not self.submission_id:
             return
+        dates = [c[5] for c in corrected if c[5]]
+        answers = self._answers_since(min(dates) if dates else False)
+        returners = self.env['res.users'].union(*[c[4] for c in corrected])
+        partners = (returners
+                    | self.submission_id._accountant_users()).partner_id
         body = Markup(
             '<strong>%(title)s</strong><br/>'
             '<b>%(l_batch)s</b> %(batch)s · <b>%(l_by)s</b> %(user)s<ul>'
         ) % {'title': _('↪ Corrected and resent'),
              'l_batch': _('Batch:'), 'batch': self.name,
              'l_by': _('By:'), 'user': self.env.user.name}
-        for what, emp, amount, reason, by in corrected:
+        for what, emp, amount, reason, by, _when in corrected:
             body += Markup(
                 '<li>%(what)s — %(emp)s (%(amt).2f)<br/>'
                 '<i>%(l_was)s %(reason)s</i></li>'
             ) % {'what': what, 'emp': emp, 'amt': amount,
-                 'l_was': (_('Returned by %(name)s:', name=by) if by
+                 'l_was': (_('Returned by %(name)s:', name=by.name) if by
                            else _('Returned:')),
                  'reason': reason}
         body += Markup('</ul>')
+        if answers:
+            body += Markup('<b>%(l)s</b>') % {'l': _('Supervisor\'s answer:')}
+            for m in answers:
+                body += Markup(
+                    '<blockquote>%(body)s<br/><small>%(who)s</small>'
+                    '</blockquote>') % {
+                    'body': Markup(m.body or ''), 'who': m.author_id.name}
+        else:
+            body += Markup('<i>%(l)s</i>') % {'l': _(
+                'No answer was written on the batch.')}
         self.submission_id.sudo().message_post(
-            body=body, subtype_xmlid='mail.mt_note')
+            body=body, partner_ids=partners.ids,
+            subtype_xmlid='mail.mt_comment')
 
     def message_post(self, **kwargs):
         """A note typed on a batch while some of its rows are sent back is

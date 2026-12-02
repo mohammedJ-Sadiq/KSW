@@ -318,6 +318,11 @@ class TestPartialReturn(AccountingCheckCommon):
             lambda m: m.id not in before and 'Why a mobile allowance?' in m.body)
         self.assertTrue(resent, 'the resend names the row and its reason')
         self.assertIn(self.emp_a.name, resent.body)
+        # ...carries the answer, and is in the accountant's inbox.
+        self.assertIn('covers the mechanic', resent.body)
+        self.assertIn(self.accountant.partner_id, resent.partner_ids)
+        self.assertTrue(resent.notification_ids.filtered(
+            lambda n: n.res_partner_id == self.accountant.partner_id))
         # Nothing is returned any more: a later note stays on the batch.
         before = dept.message_ids.ids
         batch.with_user(self.sup_a).message_post(
