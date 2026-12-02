@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <data noupdate="1">
+        <record id="seq_ksw_pay_bank_file" model="ir.sequence">
+            <field name="name">KSW Commission Bank File</field>
+            <field name="code">ksw.pay.bank.file</field>
+            <field name="prefix">CBF/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+
+    <!-- ══ Bank files ═══════════════════════════════════════════════ -->
+    <record id="view_ksw_pay_bank_file_list" model="ir.ui.view">
+        <field name="name">ksw.pay.bank.file.list</field>
+        <field name="model">ksw.pay.bank.file</field>
+        <field name="arch" type="xml">
+            <list create="false" delete="false"
+                  decoration-muted="follow_state == 'replaced'"
+                  decoration-danger="follow_state == 'returned'"
+                  decoration-warning="follow_state in ['sent', 'partial']"
+                  decoration-success="follow_state == 'paid'">
+                <field name="name"/>
+                <field name="run_id"/>
+                <field name="create_date" string="Exported On"/>
+                <field name="create_uid" string="Exported By" widget="many2one_avatar_user"/>
+                <field name="bank_account_ids" widget="many2many_tags"/>
+                <field name="is_reissue" widget="boolean_toggle" readonly="1"
+                       optional="show"/>
+                <field name="line_count" sum="Total"/>
+                <field name="total_amount" sum="Total"/>
+                <field name="paid_count" optional="show"/>
+                <field name="returned_count" optional="show"/>
+                <field name="follow_state" widget="badge"
+                       decoration-success="follow_state == 'paid'"
+                       decoration-warning="follow_state in ['sent', 'partial']"
+                       decoration-danger="follow_state == 'returned'"
+                       decoration-muted="follow_state == 'replaced'"/>
+                <field name="currency_id" column_invisible="1"/>
+                <button name="action_download" type="object" icon="fa-download"
+                        title="Download the file" invisible="not attachment_id"/>
+                <field name="attachment_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ksw_pay_bank_file_form" model="ir.ui.view">
+        <field name="name">ksw.pay.bank.file.form</field>
+        <field name="model">ksw.pay.bank.file</field>
+        <field name="arch" type="xml">
+            <form create="false" delete="false" edit="false">
+                <header>
+                    <button name="action_download" type="object"
+                            string="Download File" class="btn-primary"
+                            icon="fa-download" invisible="not attachment_id"/>
+                    <button name="action_open_run" type="object"
+                            string="Open the Month" class="btn-secondary"/>
+                    <field name="follow_state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <div class="alert alert-danger" role="alert"
+                         invisible="follow_state != 'returned'">
+                        The bank returned some of these transfers. Those
+                        employees are unpaid again: the next bank file of the
+                        month carries them.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="run_id"/>
+                            <field name="attachment_id" invisible="1"/>
+                            <field name="file_name"/>
+                            <field name="export_mode"/>
+                            <field name="value_date" invisible="not value_date"/>
+                            <field name="is_reissue" invisible="not is_reissue"/>
+                        </group>
+                        <group>
+                            <field name="create_date" string="Exported On"/>
+                            <field name="create_uid" string="Exported By"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="total_amount"/>
+                            <field name="paid_amount"/>
+                            <field name="returned_amount"
+                                   invisible="not returned_count"/>
+                            <field name="returned_count" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="1">
+                        <list decoration-success="state == 'paid'"
+                              decoration-danger="state == 'returned'"
+                              decoration-muted="state == 'replaced'">
+                            <field name="employee_id"/>
+                            <field name="bank_account_id"/>
+                            <field name="amount" sum="Total"/>
+                            <field name="state" widget="badge"
+                                   decoration-success="state == 'paid'"
+                                   decoration-warning="state == 'sent'"
+                                   decoration-danger="state == 'returned'"/>
+                            <field name="paid_date" optional="show"/>
+                            <field name="returned_date" optional="show"/>
+                            <field name="return_reason" optional="hide"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ksw_pay_bank_file_search" model="ir.ui.view">
+        <field name="name">ksw.pay.bank.file.search</field>
+        <field name="model">ksw.pay.bank.file</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="run_id"/>
+                <field name="line_ids" string="Employee"
+                       filter_domain="[('line_ids.employee_id', 'ilike', self)]"/>
+                <filter name="awaiting" string="Awaiting Payment"
+                        domain="[('follow_state', 'in', ['sent', 'partial'])]"/>
+                <filter name="returned" string="Has Returned Transfers"
+                        domain="[('returned_count', '>', 0)]"/>
+                <filter name="current" string="Not Replaced"
+                        domain="[('follow_state', '!=', 'replaced')]"/>
+                <group>
+                    <filter name="grp_run" string="Month" domain="[]"
+                            context="{'group_by': 'run_id'}"/>
+                    <filter name="grp_state" string="Payment" domain="[]"
+                            context="{'group_by': 'follow_state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ksw_pay_bank_file" model="ir.actions.act_window">
+        <field name="name">Commission Bank Files</field>
+        <field name="res_model">ksw.pay.bank.file</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_current': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No bank file yet</p>
+            <p>Every bank file exported from a Monthly Pay Run is kept here
+               with what it carried and what became of each transfer.</p>
+        </field>
+    </record>
+
+    <!-- ══ Returned Transfers wizard ═════════════════════════════════ -->
+    <record id="view_ksw_pay_run_return_wizard_form" model="ir.ui.view">
+        <field name="name">ksw.pay.run.return.wizard.form</field>
+        <field name="model">ksw.pay.run.return.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Returned Transfers">
+                <!-- In the arch so the client sends it: paid_line_ids is
+                     computed from it at render time (Odoo 19 Pitfalls #40). -->
+                <field name="run_id" invisible="1"/>
+                <field name="paid_line_ids" invisible="1"/>
+                <p class="text-muted">
+                    Pick the employees whose transfer the bank sent back. They
+                    become unpaid again, their transfer is reversed in BAS, and
+                    the next bank file you export carries only the unpaid
+                    employees. Mark Paid once the new transfer has gone out.
+                </p>
+                <group>
+                    <group>
+                        <field name="return_date"/>
+                        <field name="journal_number" required="1"/>
+                    </group>
+                    <group>
+                        <field name="reason"/>
+                        <field name="total" readonly="1"/>
+                    </group>
+                </group>
+                <field name="line_ids" widget="many2many"
+                       options="{'no_create': True}">
+                    <list>
+                        <field name="employee_id"/>
+                        <field name="department_id"/>
+                        <field name="bank_account_id"/>
+                        <field name="net_payable" sum="Total"/>
+                        <field name="x_paid_date"/>
+                        <field name="currency_id" column_invisible="1"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_confirm" type="object"
+                            string="Record Return" class="btn-primary"
+                            confirm="These employees will be unpaid again and their BAS transfer reversed. Continue?"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══ On the month ═════════════════════════════════════════════ -->
+    <record id="view_ksw_pay_run_form_bank_files" model="ir.ui.view">
+        <field name="name">ksw.pay.run.form.bank.files</field>
+        <field name="model">ksw.pay.run</field>
+        <field name="inherit_id" ref="KSW_commissions.view_ksw_pay_run_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_open_mark_paid_wizard']" position="after">
+                <field name="x_paid_line_count" invisible="1"/>
+                <field name="x_returned_count" invisible="1"/>
+                <button name="action_open_return_wizard" type="object"
+                        string="Returned Transfers" class="btn-secondary"
+                        icon="fa-undo"
+                        groups="KSW_commissions.group_commission_accountant"
+                        invisible="not x_paid_line_count"
+                        title="The bank sent some transfers back: unpay them so a new file can pay them"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_bank_files" type="object"
+                        class="oe_stat_button" icon="fa-file-text-o"
+                        groups="KSW_commissions.group_commission_gm,KSW_commissions.group_commission_accountant,KSW_commissions.group_commission_officer,base.group_system">
+                    <field name="x_bank_file_count" widget="statinfo"
+                           string="Bank Files"/>
+                </button>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]" position="after">
+                <div class="alert alert-danger" role="alert"
+                     invisible="not x_returned_count"
+                     groups="KSW_commissions.group_commission_accountant">
+                    <strong><field name="x_returned_count" nolabel="1"
+                           readonly="1" class="oe_inline"/>
+                    transfer(s) returned by the bank are waiting for a new
+                    bank file.</strong>
+                    <b>Export Bank File</b> now carries only the unpaid
+                    employees; Mark Paid once it has gone out.
+                </div>
+                <!-- Same groups as the field's model groups= (gotcha #31). -->
+                <div groups="KSW_commissions.group_commission_gm,KSW_commissions.group_commission_accountant,KSW_commissions.group_commission_officer,base.group_system"
+                     invisible="state not in ['approved', 'paid']"
+                     class="mb-3">
+                    <separator string="To Pay by Bank Account"/>
+                    <field name="x_bank_totals_html" nolabel="1" readonly="1"/>
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='x_visible_line_ids']/list/field[@name='x_paid']" position="after">
+                <field name="x_payment_status" widget="badge" optional="show"
+                       decoration-success="x_payment_status == 'paid'"
+                       decoration-info="x_payment_status == 'in_bank_file'"
+                       decoration-danger="x_payment_status == 'returned'"/>
+                <field name="x_returned_date" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_ksw_pay_run_search_bank_files" model="ir.ui.view">
+        <field name="name">ksw.pay.run.search.bank.files</field>
+        <field name="model">ksw.pay.run</field>
+        <field name="inherit_id" ref="KSW_commissions.view_ksw_pay_run_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='open']" position="before">
+                <filter name="waiting_for_me" string="Waiting for Me"
+                        domain="[('x_is_pending_my_action', '=', True)]"/>
+                <separator/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_ksw_pay_run_line_list_payment" model="ir.ui.view">
+        <field name="name">ksw.pay.run.line.list.payment</field>
+        <field name="model">ksw.pay.run.line</field>
+        <field name="inherit_id" ref="KSW_commissions.view_ksw_pay_run_line_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="x_payment_status" widget="badge" optional="show"
+                       decoration-success="x_payment_status == 'paid'"
+                       decoration-info="x_payment_status == 'in_bank_file'"
+                       decoration-danger="x_payment_status == 'returned'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_ksw_pay_run_line_search_payment" model="ir.ui.view">
+        <field name="name">ksw.pay.run.line.search.payment</field>
+        <field name="model">ksw.pay.run.line</field>
+        <field name="inherit_id" ref="KSW_commissions.view_ksw_pay_run_line_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <filter name="returned" string="Returned by Bank"
+                        domain="[('x_awaiting_reissue', '=', True)]"/>
+                <filter name="unpaid" string="Not Paid"
+                        domain="[('x_paid', '=', False)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <menuitem id="menu_ksw_pay_bank_file"
+              name="Commission Bank Files"
+              parent="menu_ksw_pay_month_section"
+              action="action_ksw_pay_bank_file"
+              sequence="45"
+              groups="KSW_commissions.group_commission_gm,KSW_commissions.group_commission_accountant,KSW_commissions.group_commission_officer"/>
+
+</odoo>

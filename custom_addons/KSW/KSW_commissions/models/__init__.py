@@ -21,6 +21,7 @@ from . import ksw_pay_run_journal        # the month as a BAS journal entry
 from . import ksw_pay_run_bas_compare    # the month beside its voucher in BAS
 from . import ksw_pay_settlement        # what happened to it afterwards, posted once
 from . import ksw_pay_settlement_bas_check  # each posted file read back from BAS
+from . import ksw_pay_bank_file          # each bank file, and what became of every transfer
 from . import res_partner_bank           # the BAS bank account behind a paying account
 from . import ksw_pay_run_line_review    # Who Gets Paid, one employee at a time
 from . import ksw_pay_import_bas          # the one importer: driver trips from BAS

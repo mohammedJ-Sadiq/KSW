@@ -1,6 +1,6 @@
 {
     'name': 'KSW Commissions & Other Allowances',
-    'version': '19.0.4.73.0',
+    'version': '19.0.4.74.0',
     'summary': 'Commissions and allowances on the ERP element model: a '
                'configurable pay-component catalog, one entry screen per '
                'department, and a monthly run the General Manager approves.',
@@ -87,6 +87,7 @@ not part of the commission request.
         'views/hr_leave_views.xml',
         'views/res_config_settings_views.xml',
         'views/menu.xml',
+        'views/ksw_pay_bank_file_views.xml',
     ],
     'installable': True,
     'application': True,

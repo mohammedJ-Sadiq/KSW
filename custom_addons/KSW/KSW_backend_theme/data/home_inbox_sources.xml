@@ -51,6 +51,17 @@
         <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
         <field name="icon">fa-scissors</field>
     </record>
+    <!-- Commission months to pay (Dec 2026): an approved month has
+         transfers left for the accountant to export and mark paid, returned
+         ones included. Existing databases get it from KSW_commissions'
+         19.0.4.74.0 end-migrate (same xml id). -->
+    <record id="inbox_commission_runs_to_pay" model="ksw.home.inbox.source">
+        <field name="name">Commission months to pay</field>
+        <field name="sequence">42</field>
+        <field name="model_name">ksw.pay.run</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-university</field>
+    </record>
     <!-- «الرد المضاعف» change requests (Nov 2026): the department GM decides.
          Existing databases get it from KSW_client_multiplier's 19.0.1.4.0
          end-migrate (same xml id). -->

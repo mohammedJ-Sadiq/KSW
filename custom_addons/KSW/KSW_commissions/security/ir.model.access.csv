@@ -111,3 +111,10 @@ access_ksw_bas_customer_month_entry,ksw.bas.customer.month entry,KSW_ext_sync.mo
 access_ksw_bas_customer_entry_sales,ksw.bas.customer commission scope,KSW_ext_sync.model_ksw_bas_customer,group_entry_sales,1,1,0,0
 access_ksw_sc_person_entry,ksw.sales.commission.person entry,model_ksw_sales_commission_person,group_entry_sales,1,0,0,0
 access_ksw_sc_person_officer,ksw.sales.commission.person officer,model_ksw_sales_commission_person,group_commission_officer,1,1,1,1
+access_ksw_pay_bank_file_accountant,ksw.pay.bank.file accountant,model_ksw_pay_bank_file,group_commission_accountant,1,0,0,0
+access_ksw_pay_bank_file_officer,ksw.pay.bank.file officer,model_ksw_pay_bank_file,group_commission_officer,1,0,0,0
+access_ksw_pay_bank_file_gm,ksw.pay.bank.file gm,model_ksw_pay_bank_file,group_commission_gm,1,0,0,0
+access_ksw_pay_bank_file_line_accountant,ksw.pay.bank.file.line accountant,model_ksw_pay_bank_file_line,group_commission_accountant,1,0,0,0
+access_ksw_pay_bank_file_line_officer,ksw.pay.bank.file.line officer,model_ksw_pay_bank_file_line,group_commission_officer,1,0,0,0
+access_ksw_pay_bank_file_line_gm,ksw.pay.bank.file.line gm,model_ksw_pay_bank_file_line,group_commission_gm,1,0,0,0
+access_ksw_pay_run_return_wizard_accountant,ksw.pay.run.return.wizard accountant,model_ksw_pay_run_return_wizard,group_commission_accountant,1,1,1,1

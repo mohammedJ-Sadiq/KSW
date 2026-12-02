@@ -1583,6 +1583,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_sales_commission_deduction_line__amount
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.employee_review_sections
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_settlement_item__amount
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file_line__amount
 msgid "Amount"
 msgstr ""
 
@@ -2175,6 +2176,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_bas_baseline_wizard_form
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_bas_compare_wizard_form
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_deduction_commission_only_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_return_wizard_form
 msgid "Cancel"
 msgstr ""
 
@@ -2837,6 +2839,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_salesperson_profile_type_rule__create_uid
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_deduction_commission_only__create_uid
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_deduction_commission_only_wizard__create_uid
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__create_uid
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file_line__create_uid
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_return_wizard__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -2890,6 +2895,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_salesperson_profile_type_rule__create_date
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_deduction_commission_only__create_date
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_deduction_commission_only_wizard__create_date
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__create_date
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file_line__create_date
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_return_wizard__create_date
 msgid "Created on"
 msgstr ""
 
@@ -2928,6 +2936,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_bas_compare_line__currency_id
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_deduction_commission_only__currency_id
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_deduction_commission_only_wizard__currency_id
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__currency_id
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file_line__currency_id
 msgid "Currency"
 msgstr ""
 
@@ -3262,6 +3272,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_commissions.field_res_partner_bank__display_name
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_deduction_commission_only__display_name
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_deduction_commission_only_wizard__display_name
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__display_name
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file_line__display_name
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_return_wizard__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -3472,6 +3485,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_bas_compare_line__employee_id
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_bas_sales_rep__employee_id
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_deduction_commission_only__employee_id
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file_line__employee_id
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_bank_file_search
 msgid "Employee"
 msgstr ""
 
@@ -3581,6 +3596,7 @@ msgid "Employee:"
 msgstr ""
 
 #. module: KSW_commissions
+#. odoo-python
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_paid_wizard_line__line_count
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_sub_batch__employee_ids
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_submit_wizard__employee_ids
@@ -3591,6 +3607,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_sub_batch_form
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_sub_batch_list
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__line_count
 msgid "Employees"
 msgstr ""
 
@@ -4246,6 +4264,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_commissions.field_res_partner_bank__id
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_deduction_commission_only__id
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_deduction_commission_only_wizard__id
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__id
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file_line__id
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_return_wizard__id
 msgid "ID"
 msgstr ""
 
@@ -4700,6 +4721,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_salesperson_profile_type_rule__write_uid
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_deduction_commission_only__write_uid
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_deduction_commission_only_wizard__write_uid
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__write_uid
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file_line__write_uid
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_return_wizard__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -4753,6 +4777,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_salesperson_profile_type_rule__write_date
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_deduction_commission_only__write_date
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_deduction_commission_only_wizard__write_date
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__write_date
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file_line__write_date
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_return_wizard__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -5034,6 +5061,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_search
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_vacation_release_search
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.report_annual_vacation_commission_detail
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_bank_file_search
 msgid "Month"
 msgstr ""
 
@@ -5273,6 +5301,7 @@ msgstr ""
 #. module: KSW_commissions
 #. odoo-python
 #: code:addons/KSW_commissions/wizard/ksw_pay_run_paid_wizard.py:0
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
 msgid "No bank account"
 msgstr ""
 
@@ -5956,8 +5985,14 @@ msgid ""
 msgstr ""
 
 #. module: KSW_commissions
+#. odoo-python
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_line__x_paid
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_run__state__paid
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__paid_count
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_bank_file__follow_state__paid
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_bank_file_line__state__paid
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_run_line__x_payment_status__paid
 msgid "Paid"
 msgstr ""
 
@@ -5973,6 +6008,7 @@ msgstr ""
 
 #. module: KSW_commissions
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_line__x_paid_date
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file_line__paid_date
 msgid "Paid On"
 msgstr ""
 
@@ -6188,6 +6224,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_line_search
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_search
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_sales_commission_sheet_search
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__period
 msgid "Period"
 msgstr ""
 
@@ -6429,6 +6466,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_deduction_commission_only__reason
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_deduction_commission_only_wizard__reason
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_deduction_commission_only_form
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_return_wizard__reason
 msgid "Reason"
 msgstr ""
 
@@ -6436,6 +6474,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_commissions/wizard/ksw_pay_handover_wizards.py:0
 #: code:addons/KSW_commissions/models/ksw_deduction_commission_only.py:0
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
 msgid "Reason:"
 msgstr ""
 
@@ -6723,6 +6762,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_sub_batch__return_reason
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_submission__return_reason
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file_line__return_reason
 msgid "Return Reason"
 msgstr ""
 
@@ -6873,6 +6913,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_bas_compare_account__run_id
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_bas_compare_line__run_id
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_bas_compare_wizard__run_id
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_return_wizard__run_id
 msgid "Run"
 msgstr ""
 
@@ -7370,6 +7411,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_sales_commission_sheet_search
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_bas_sales_rep__state
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_deduction_commission_only__state
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file_line__state
 msgid "State"
 msgstr ""
 
@@ -8352,6 +8394,10 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_sales_commission_bas_line_list
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_deduction_commission_only_list
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_gm_review_line_list_check
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_bank_file_form
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_bank_file_list
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_return_wizard_form
 msgid "Total"
 msgstr ""
 
@@ -8534,6 +8580,7 @@ msgstr ""
 
 #. module: KSW_commissions
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_commission_bank_export_wizard__value_date
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__value_date
 msgid "Value Date"
 msgstr ""
 
@@ -9885,6 +9932,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_settlement_item__run_id
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_settlement_item_search
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_settlement__run_id
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__run_id
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file_line__run_id
 msgid "Commission Month"
 msgstr ""
 
@@ -9979,6 +10028,7 @@ msgstr ""
 #. module: KSW_commissions
 #. odoo-python
 #: code:addons/KSW_commissions/models/ksw_pay_settlement.py:0
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
 msgid "New"
 msgstr ""
 
@@ -10022,6 +10072,7 @@ msgstr ""
 
 #. module: KSW_commissions
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_settlement_item__bank_account_id
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file_line__bank_account_id
 msgid "Paying Account"
 msgstr ""
 
@@ -10088,6 +10139,7 @@ msgstr ""
 
 #. module: KSW_commissions
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_settlement__name
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__name
 msgid "Reference"
 msgstr ""
 
@@ -10239,6 +10291,7 @@ msgstr ""
 #. module: KSW_commissions
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_settlement_new_wizard__last_posted_number
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_paid_wizard__journal_number
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_return_wizard__journal_number
 msgid "BAS Journal Number"
 msgstr ""
 
@@ -11111,7 +11164,9 @@ msgid ""
 msgstr ""
 
 #. module: KSW_commissions
+#. odoo-python
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_bas_compare_account__code
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
 msgid "Account"
 msgstr ""
 
@@ -12362,6 +12417,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_search
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_deduction_commission_only__x_is_pending_my_action
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_deduction_commission_only_search
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run__x_is_pending_my_action
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_search_bank_files
 msgid "Waiting for Me"
 msgstr ""
 
@@ -12962,4 +13019,444 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_commissions/models/ksw_pay_sub_batch.py:0
 msgid "Days changed; trips not imported again:"
+msgstr ""
+
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_form_bank_files
+msgid ""
+"<b>Export Bank File</b> now carries only the unpaid\n"
+"                    employees; Mark Paid once it has gone out."
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__sent_count
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_bank_file__follow_state__sent
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_bank_file_search
+msgid "Awaiting Payment"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid "BAS reversal posted on voucher"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_form_bank_files
+msgid "Bank Files"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_bank_file__is_reissue
+msgid "Carries at least one transfer the bank returned."
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model,name:KSW_commissions.model_ksw_pay_bank_file
+msgid "Commission Bank File"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model,name:KSW_commissions.model_ksw_pay_bank_file_line
+msgid "Commission Bank File: Transfer"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.actions.act_window,name:KSW_commissions.action_ksw_pay_bank_file
+#: model:ir.ui.menu,name:KSW_commissions.menu_ksw_pay_bank_file
+msgid "Commission Bank Files"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model,name:KSW_commissions.model_ksw_pay_run_return_wizard
+msgid "Commission Transfers Returned by the Bank"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_bank_file_form
+msgid "Download File"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_bank_file_list
+msgid "Download the file"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid "Enter the BAS journal number of the reversal."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_pay_bank_file
+msgid ""
+"Every bank file exported from a Monthly Pay Run is kept here\n"
+"               with what it carried and what became of each transfer."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/bank_file_export_wizard.py:0
+msgid ""
+"Every employee of this month is already marked paid, so there is nothing "
+"left to transfer. The files already sent are under Bank Files on the month."
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__export_mode
+msgid "Exported As"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_bank_file_form
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_bank_file_list
+msgid "Exported By"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_bank_file_form
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_bank_file_list
+msgid "Exported On"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__attachment_id
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file_line__file_id
+msgid "File"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__file_name
+msgid "File Name"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_bank_file__follow_state__returned
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_bank_file_search
+msgid "Has Returned Transfers"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_bank_file_line__state__sent
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_run_line__x_payment_status__in_bank_file
+msgid "In Bank File"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid "Last Bank File"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_pay_bank_file
+msgid "No bank file yet"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid "No transfer of this month is marked paid."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_line_search_payment
+msgid "Not Paid"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_bank_file_search
+msgid "Not Replaced"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid "Not exported yet"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_run_line__x_payment_status__not_sent
+msgid "Not in a Bank File"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid "Only a paid transfer can be returned. Not paid: %s"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid "Only a transfer of an approved or paid month can be returned."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid "Only the Commission Accountant can record a returned transfer."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_bank_file_form
+msgid "Open the Month"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__paid_amount
+msgid "Paid Amount"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_return_wizard__paid_line_ids
+msgid "Paid Line"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_bank_file__follow_state__partial
+msgid "Partly Paid"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__bank_account_ids
+msgid "Paying Accounts"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__follow_state
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_line__x_payment_status
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_bank_file_search
+msgid "Payment"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_return_wizard_form
+msgid ""
+"Pick the employees whose transfer the bank sent back. They\n"
+"                    become unpaid again, their transfer is reversed in BAS, and\n"
+"                    the next bank file you export carries only the unpaid\n"
+"                    employees. Mark Paid once the new transfer has gone out."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_return_wizard_form
+msgid "Record Return"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid "Recorded by:"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file_line__run_line_id
+msgid "Register Line"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__is_reissue
+msgid "Reissue"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_bank_file__follow_state__replaced
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_bank_file_line__state__replaced
+msgid "Replaced by a Later File"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid ""
+"Return NOT recorded: the reversal could not be posted to BAS.\n"
+"\n"
+"%(reason)s"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_line__x_returned_by
+msgid "Return Recorded By"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__returned_count
+msgid "Returned"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__returned_amount
+msgid "Returned Amount"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file_line__returned_date
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_line__x_returned_date
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_return_wizard__return_date
+msgid "Returned On"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_settlement__origin__return
+msgid "Returned Transfer"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run__x_returned_count
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_return_wizard__line_ids
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_form_bank_files
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_return_wizard_form
+msgid "Returned Transfers"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_bank_file_line__state__returned
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_line_search_payment
+msgid "Returned by Bank"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/ksw_pay_run_return_wizard.py:0
+msgid "Returned by the bank"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_line__x_awaiting_reissue
+msgid "Returned, Awaiting a New File"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_run_line__x_payment_status__returned
+msgid "Returned: Awaiting a New File"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid "Say why the bank returned the transfer."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+#: code:addons/KSW_commissions/wizard/ksw_pay_run_return_wizard.py:0
+msgid "Select the employees whose transfer came back."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid "Still to Pay"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_run_line__x_awaiting_reissue
+msgid "The bank returned his transfer and no bank file has carried him since."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_bank_file_form
+msgid ""
+"The bank returned some of these transfers. Those\n"
+"                        employees are unpaid again: the next bank file of the\n"
+"                        month carries them."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_form_bank_files
+msgid ""
+"The bank sent some transfers back: unpay them so a new file can pay them"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_run_return_wizard__return_date
+msgid ""
+"The day the money came back to the account: the date of the BAS reversal "
+"voucher."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid "The file of %s is no longer stored."
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_run_return_wizard__journal_number
+msgid "The voucher number reserved in BAS for the reversal."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_return_wizard_form
+msgid ""
+"These employees will be unpaid again and their BAS transfer reversed. "
+"Continue?"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid ""
+"They are unpaid again: export a bank file (it carries only the unpaid "
+"employees), then Mark Paid."
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_line__x_return_count
+msgid "Times Returned"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run__x_bank_totals_html
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_form_bank_files
+msgid "To Pay by Bank Account"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_return_wizard__total
+msgid "Total Returned"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__total_amount
+msgid "Total in File"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid "Total to Pay"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__line_ids
+msgid "Transfers"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_bank_file_line__amount
+msgid "What this file transferred to him."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_form_bank_files
+msgid ""
+"transfer(s) returned by the bank are waiting for a new\n"
+"                    bank file."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid "↩️ Transfers returned by the bank"
 msgstr ""

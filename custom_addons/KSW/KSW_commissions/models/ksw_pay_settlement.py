@@ -100,6 +100,7 @@ class KswPaySettlement(models.Model):
         [('month', 'Journal Export'),
          ('voucher', 'Settlement Voucher'),
          ('mark_paid', 'Mark Paid (Final Settlement)'),
+         ('return', 'Returned Transfer'),
          ('baseline', 'Loaded from BAS')],
         string='Made By', default='voucher', required=True, readonly=True,
         copy=False,
@@ -142,7 +143,7 @@ class KswPaySettlement(models.Model):
         # Voucher, which shows the drafts and the last posted voucher first.
         if (not self.env.su
                 and not self.env.context.get('ksw_settlement_new_confirmed')
-                and not all(v.get('origin') in ('mark_paid', 'month', 'baseline')
+                and not all(v.get('origin') in ('mark_paid', 'return', 'month', 'baseline')
                             for v in vals_list)
                 and self.search_count([])):
             raise UserError(_(
@@ -557,7 +558,8 @@ class KswPaySettlement(models.Model):
         )
         # Named for what it is, and for its month when it has one: the
         # accountant files these next to the month's bank files.
-        prefix = {'month': 'JournalEntry', 'mark_paid': 'CommissionPayment'
+        prefix = {'month': 'JournalEntry', 'mark_paid': 'CommissionPayment',
+                  'return': 'CommissionReturned',
                   }.get(self.origin, 'CommissionSettlement')
         month = ('_%s' % self.run_id.name) if self.run_id else ''
         attachment = self.env['ir.attachment'].sudo().create({
@@ -960,7 +962,9 @@ class KswPaySettlement(models.Model):
                     continue
                 label = (self._paid_note(slip) if slip else Journal.ref(_('Commission transfer'),
                                                   bank.acc_number or ''))
-                if slip and amount < 0:
+                if amount < 0:
+                    # A cancelled vacation payslip, or a transfer the bank
+                    # sent back (Returned Transfers).
                     label = Journal.ref(_('Reversal'), label)
                 ref = run._bas_ref(label, who, month)
                 rows.append(line(bank.x_bas_account_code,

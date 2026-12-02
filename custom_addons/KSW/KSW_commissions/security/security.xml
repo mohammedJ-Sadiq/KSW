@@ -856,4 +856,32 @@
         <field name="domain_force">[(1, '=', 1)]</field>
     </record>
 
+    <!-- Bank files (Dec 2026): read-only history, written under sudo by the
+         export and by Mark Paid / Returned Transfers. A GM sees the files of
+         his own months, like the months themselves. -->
+    <record id="pay_bank_file_rule_department_gm" model="ir.rule">
+        <field name="name">KSW Commission Bank File: GM (own months)</field>
+        <field name="model_id" ref="model_ksw_pay_bank_file"/>
+        <field name="groups" eval="[(4, ref('group_commission_gm'))]"/>
+        <field name="domain_force">[('run_id.gm_id', '=', user.id)]</field>
+    </record>
+    <record id="pay_bank_file_rule_all" model="ir.rule">
+        <field name="name">KSW Commission Bank File: Accountant / Administrator (all)</field>
+        <field name="model_id" ref="model_ksw_pay_bank_file"/>
+        <field name="groups" eval="[(4, ref('group_commission_accountant')), (4, ref('group_commission_officer'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="pay_bank_file_line_rule_department_gm" model="ir.rule">
+        <field name="name">KSW Commission Bank File Line: GM (own months)</field>
+        <field name="model_id" ref="model_ksw_pay_bank_file_line"/>
+        <field name="groups" eval="[(4, ref('group_commission_gm'))]"/>
+        <field name="domain_force">[('file_id.run_id.gm_id', '=', user.id)]</field>
+    </record>
+    <record id="pay_bank_file_line_rule_all" model="ir.rule">
+        <field name="name">KSW Commission Bank File Line: Accountant / Administrator (all)</field>
+        <field name="model_id" ref="model_ksw_pay_bank_file_line"/>
+        <field name="groups" eval="[(4, ref('group_commission_accountant')), (4, ref('group_commission_officer'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
 </odoo>
