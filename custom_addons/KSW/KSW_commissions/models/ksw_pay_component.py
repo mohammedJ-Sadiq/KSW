@@ -14,8 +14,9 @@ cover every case KSW has:
     ``quantity x rate``, the rate configured here. Meals (count x price),
     Friday allowance (days x rate).
 ``wage_rate``
-    ``quantity x (basic salary / divisor x factor)``. Overtime is hours with
-    divisor 240 and factor 1.5, per Saudi Labour Law art. 107.
+    ``quantity x (basic salary / divisor x factor)``, in hours or days
+    (``wage_unit``). Overtime is hours with divisor 240 and factor 1.5, per
+    Saudi Labour Law art. 107; a day of salary is divisor 30.
 ``tiered``
     A waterfall over :class:`KswPayRateTier`, optionally per site, with a
     per-entry free threshold. Driver trips.
@@ -68,6 +69,18 @@ HOLIDAY_OCCASIONS = [
 ]
 PAID_DAY = HOLIDAY_OCCASIONS + [('friday', 'Fridays')]
 
+# What one unit of a salary-derived component is. The divisor is what turns
+# a monthly salary into one unit, so the unit proposes it (240 hours = 30
+# days x 8, or 30 days) and the label, and a check keeps the two consistent.
+WAGE_UNIT = [
+    ('hour', 'Hours'),
+    ('day', 'Days'),
+]
+WAGE_UNIT_DIVISOR = {'hour': 240.0, 'day': 30.0}
+# A month has at most 31 days and far more than 31 working hours, so this
+# one figure tells a day divisor from an hour divisor.
+DAY_DIVISOR_MAX = 31.0
+
 
 class KswPayComponent(models.Model):
     _name = 'ksw.pay.component'
@@ -98,10 +111,15 @@ class KswPayComponent(models.Model):
         digits=(16, 4),
         help='Unit rate for "Quantity × rate" — e.g. 20.00 per lunch.',
     )
+    wage_unit = fields.Selection(
+        WAGE_UNIT, string='Unit', default='hour', required=True,
+        help='For "Quantity × salary-derived rate": what the quantity counts. '
+             'Hours divide the basic salary by 240, days by 30.',
+    )
     divisor = fields.Float(
         digits=(16, 2), default=240.0,
-        help='For "Quantity × salary-derived rate": monthly hours the basic '
-             'salary is divided by. KSW uses 240.',
+        help='For "Quantity × salary-derived rate": what the basic salary is '
+             'divided by to get one unit — 240 monthly hours, or 30 days.',
     )
     factor = fields.Float(
         digits=(16, 4), default=1.5,
@@ -302,13 +320,43 @@ class KswPayComponent(models.Model):
                     "never be filled at all.", name=rec.name))
 
 
-    @api.constrains('calculation', 'divisor', 'rate', 'tier_ids')
+    @api.onchange('wage_unit')
+    def _onchange_wage_unit(self):
+        """Propose the divisor and label that go with the unit.
+
+        A label somebody typed is kept; only the stock ones follow.
+        """
+        for rec in self:
+            if rec.calculation != 'wage_rate' or not rec.wage_unit:
+                continue
+            rec.divisor = WAGE_UNIT_DIVISOR[rec.wage_unit]
+            stock = {'Quantity', 'Hours', 'Days',
+                     _('Quantity'), _('Hours'), _('Days')}
+            if (rec.qty_label or 'Quantity') in stock:
+                rec.qty_label = _('Days') if rec.wage_unit == 'day' \
+                    else _('Hours')
+
+    @api.constrains('calculation', 'divisor', 'wage_unit', 'rate', 'tier_ids')
     def _check_calculation(self):
         for rec in self:
             if rec.calculation == 'wage_rate' and not rec.divisor:
                 raise ValidationError(_(
                     "'%(name)s' derives its rate from the salary, so it needs "
-                    "a divisor (KSW uses 240).", name=rec.name))
+                    "a divisor (KSW uses 240 for hours, 30 for days).",
+                    name=rec.name))
+            if rec.calculation == 'wage_rate':
+                is_day_divisor = rec.divisor <= DAY_DIVISOR_MAX
+                if (rec.wage_unit == 'day') != is_day_divisor:
+                    raise ValidationError(_(
+                        "'%(name)s' counts %(unit)s but divides the salary by "
+                        "%(divisor).2f, which is a %(other)s divisor: one unit "
+                        "would be paid at the wrong value. Use 240 for hours "
+                        "or 30 for days.",
+                        name=rec.name,
+                        unit=_('days') if rec.wage_unit == 'day'
+                        else _('hours'),
+                        other=_('day') if is_day_divisor else _('hour'),
+                        divisor=rec.divisor))
             if rec.calculation == 'tiered' and not rec.tier_ids:
                 raise ValidationError(_(
                     "'%(name)s' is tiered but has no rate tiers configured.",
@@ -441,13 +489,19 @@ class KswPayComponent(models.Model):
                 'quantity': None, 'rate': None, 'amount': wage,
             })
             rows.append({
-                'label': _('÷ %(divisor).0f = plain hourly rate',
-                           divisor=self.divisor or 0.0),
+                'label': _('÷ %(divisor).0f = plain daily rate',
+                           divisor=self.divisor or 0.0)
+                if self.wage_unit == 'day' else
+                _('÷ %(divisor).0f = plain hourly rate',
+                  divisor=self.divisor or 0.0),
                 'quantity': None, 'rate': hourly, 'amount': None,
             })
             rows.append({
-                'label': _('× %(factor).2f overtime factor',
-                           factor=self.factor or 1.0),
+                'label': _('× %(factor).2f factor',
+                           factor=self.factor or 1.0)
+                if self.wage_unit == 'day' else
+                _('× %(factor).2f overtime factor',
+                  factor=self.factor or 1.0),
                 'quantity': None,
                 'rate': hourly * (self.factor or 1.0),
                 'amount': None,
@@ -461,6 +515,9 @@ class KswPayComponent(models.Model):
                            * quantity) if self.divisor else 0.0,
             })
             notes.append(_(
+                'Computed in one expression so the daily rate is never '
+                'rounded before it is multiplied.')
+                if self.wage_unit == 'day' else _(
                 'Computed in one expression so the hourly rate is never '
                 'rounded before it is multiplied.'))
             return rows, notes
@@ -610,6 +667,31 @@ class KswPayComponent(models.Model):
                     component=rec.display_name, entries=entries,
                     recurring=recurring))
 
+    def _check_wage_unit_unused(self, wage_unit):
+        """A used component keeps its unit, for the same reason it keeps
+        its calculation method: the quantities already recorded were typed
+        in it. Overtime switched to days would read 8 recorded hours as 8
+        days. The divisor alone may still change; it re-prices drafts only.
+        """
+        Entry = self.env['ksw.pay.entry'].sudo()
+        Recurring = self.env['ksw.pay.recurring'].sudo()
+        for rec in self:
+            if rec.wage_unit == wage_unit:
+                continue
+            used = Entry.search_count([('component_id', '=', rec.id)]) \
+                + Recurring.search_count([('component_id', '=', rec.id)])
+            if used:
+                raise UserError(_(
+                    "%(component)s already has %(count)s entries recorded "
+                    "in %(unit)s, so its unit cannot be changed: their "
+                    "quantities would be read in the new unit and their "
+                    "amounts would change.\n\n"
+                    "Create a new component with the unit you want and "
+                    "archive this one.",
+                    component=rec.display_name, count=used,
+                    unit=dict(rec._fields['wage_unit']._description_selection(
+                        rec.env))[rec.wage_unit]))
+
     # What decides an entry's amount. Changing any of it re-prices only the
     # entries still being typed — see ksw.pay.entry._mark_open_for_repricing.
     _PRICING_FIELDS = frozenset({'calculation', 'rate', 'divisor', 'factor'})
@@ -617,6 +699,8 @@ class KswPayComponent(models.Model):
     def write(self, vals):
         if 'calculation' in vals:
             self._check_calculation_unused(vals['calculation'])
+        if 'wage_unit' in vals:
+            self._check_wage_unit_unused(vals['wage_unit'])
         res = super().write(vals)
         if self._PRICING_FIELDS & set(vals) or 'tier_ids' in vals:
             self.env['ksw.pay.entry']._mark_open_for_repricing(components=self)

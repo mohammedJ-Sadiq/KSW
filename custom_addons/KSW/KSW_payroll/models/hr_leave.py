@@ -275,6 +275,19 @@ class HrLeave(models.Model):
             if not leave.request_date_from:
                 continue
 
+            if not preview and self._nothing_to_settle(leave):
+                leave.sudo().message_post(
+                    body=Markup(
+                        '<strong>No settlement payslip</strong><br/>'
+                        'The employee left on %(d)s, in a month already paid '
+                        '(%(slip)s), and the leave carries no commission or '
+                        'deduction lines, so there is nothing to settle.'
+                    ) % {'d': leave.request_date_from,
+                         'slip': self._departure_paid_by(leave).number},
+                    subtype_xmlid='mail.mt_note',
+                )
+                continue
+
             # Find the employee's salary structure and version
             version = employee.current_version_id
             if not version:
@@ -616,6 +629,33 @@ class HrLeave(models.Model):
         settles the departure month only.  A combined annual leave with
         accepted excess days is an annual type and is not one."""
         return bool(leave.holiday_status_id.is_unpaid_leave)
+
+    def _departure_paid_by(self, leave):
+        """The confirmed regular payslip covering the leave's first day."""
+        return self.env['hr.payslip'].sudo().search([
+            ('employee_id', '=', leave.employee_id.id),
+            ('state', '=', 'done'),
+            ('x_leave_id', '=', False),
+            ('x_is_revision', '=', False),
+            ('date_from', '<=', leave.request_date_from),
+            ('date_to', '>=', leave.request_date_from),
+        ], limit=1)
+
+    def _nothing_to_settle(self, leave):
+        """An unpaid leave approved after its departure month was paid.
+
+        The settlement pays what was earned up to departure; that month's
+        payslip already did.  Issuing one anyway put a NET 0 payslip on the
+        approval month and blocked its batch payslip (KSWCO leave 5075,
+        25-29 Aug approved 3 Dec 2026: SLIP/16232 on November).  Kept only
+        when the accountant entered lines, which are still owed.
+        """
+        return bool(
+            self._is_unpaid_settlement(leave)
+            and not leave.x_commission_line_ids
+            and not leave.x_deduction_line_ids
+            and self._departure_paid_by(leave)
+        )
 
     @staticmethod
     def _paid_months(leave):

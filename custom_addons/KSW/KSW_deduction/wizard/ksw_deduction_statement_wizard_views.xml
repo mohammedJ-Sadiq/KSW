@@ -17,7 +17,8 @@
                 <sheet>
                     <group>
                         <group string="Account">
-                            <field name="employee_id"
+                            <field name="employee_domain" invisible="1"/>
+                            <field name="employee_id" domain="employee_domain"
                                    options="{'no_create': True}"/>
                             <field name="currency_id" invisible="1"/>
                         </group>

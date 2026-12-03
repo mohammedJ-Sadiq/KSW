@@ -95,3 +95,50 @@ class TestUnpaidSettlementPayslip(TransactionCase):
         self.assertEqual(inputs['VACATION_HRA']['amount'], 1500.0)
         gosi_month = round((6000.0 + 1500.0) * 9.75 / 100.0)
         self.assertEqual(inputs['VACATION_GOSI']['amount'], gosi_month)
+
+
+class TestUnpaidSettlementAfterPaidMonth(TestUnpaidSettlementPayslip):
+    """An unpaid leave approved after its departure month was paid has
+    nothing to settle (KSWCO leave 5075 / SLIP/16232, Dec 2026)."""
+
+    def _late_leave(self):
+        leave = self.env['hr.leave'].with_context(
+            tracking_disable=True, mail_create_nosubscribe=True,
+        ).create({
+            'employee_id': self.employee.id,
+            'holiday_status_id': self.unpaid_type.id,
+            'request_date_from': date(2026, 8, 25),
+            'request_date_to': date(2026, 8, 29),
+        })
+        return leave
+
+    def _paid_august(self):
+        slip = self.env['hr.payslip'].create({
+            'employee_id': self.employee.id,
+            'date_from': date(2026, 8, 1),
+            'date_to': date(2026, 8, 31),
+            'version_id': self.version.id,
+            'struct_id': self.version.struct_id.id,
+        })
+        slip.sudo().write({'state': 'done'})
+        return slip
+
+    def _settlements(self, leave):
+        return self.env['hr.payslip'].sudo().search([('x_leave_id', '=', leave.id)])
+
+    def test_paid_departure_month_issues_no_settlement(self):
+        self._paid_august()
+        leave = self._late_leave()
+        leave.sudo()._create_vacation_payslip()
+        self.assertFalse(self._settlements(leave))
+
+    def test_unpaid_departure_month_still_settles(self):
+        leave = self._late_leave()
+        self.assertFalse(self.env['hr.leave']._nothing_to_settle(leave))
+
+    def test_accountant_lines_still_settle(self):
+        self._paid_august()
+        leave = self._late_leave()
+        leave.sudo().write({'x_deduction_line_ids': [
+            (0, 0, {'name': 'Traffic fine', 'amount': 250.0})]})
+        self.assertFalse(self.env['hr.leave']._nothing_to_settle(leave))

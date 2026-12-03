@@ -703,9 +703,7 @@ msgstr ""
 #. module: KSW_commissions
 #. odoo-python
 #: code:addons/KSW_commissions/models/ksw_pay_component.py:0
-msgid ""
-"'%(name)s' derives its rate from the salary, so it needs a divisor (KSW uses"
-" 240)."
+msgid "'%(name)s' derives its rate from the salary, so it needs a divisor (KSW uses 240 for hours, 30 for days)."
 msgstr ""
 
 #. module: KSW_commissions
@@ -1589,10 +1587,7 @@ msgstr ""
 
 #. module: KSW_commissions
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_component_form
-msgid ""
-"Amount = basic salary ÷ divisor × factor × quantity,\n"
-"                        computed in one expression so the rate is never rounded\n"
-"                        before it is multiplied."
+msgid "Amount = basic salary ÷ divisor × factor × quantity.\n                        Hours divide by 240 (30 days × 8 hours), days by 30;\n                        computed in one expression so the rate is never rounded\n                        before it is multiplied."
 msgstr ""
 
 #. module: KSW_commissions
@@ -2990,9 +2985,12 @@ msgid "Date To"
 msgstr ""
 
 #. module: KSW_commissions
+#. odoo-python
 #: model:ksw.pay.component,qty_label:KSW_commissions.pay_component_friday
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_sub_batch_form
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submit_wizard_form
+#: code:addons/KSW_commissions/models/ksw_pay_component.py:0
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_component__wage_unit__day
 msgid "Days"
 msgstr ""
 
@@ -3948,9 +3946,7 @@ msgstr ""
 
 #. module: KSW_commissions
 #: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_component__divisor
-msgid ""
-"For \"Quantity × salary-derived rate\": monthly hours the basic salary is "
-"divided by. KSW uses 240."
+msgid "For \"Quantity × salary-derived rate\": what the basic salary is divided by to get one unit — 240 monthly hours, or 30 days."
 msgstr ""
 
 #. module: KSW_commissions
@@ -4163,7 +4159,10 @@ msgid ""
 msgstr ""
 
 #. module: KSW_commissions
+#. odoo-python
 #: model:ksw.pay.component,qty_label:KSW_commissions.pay_component_overtime
+#: code:addons/KSW_commissions/models/ksw_pay_component.py:0
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_component__wage_unit__hour
 msgid "Hours"
 msgstr ""
 
@@ -6361,6 +6360,7 @@ msgstr ""
 
 #. module: KSW_commissions
 #. odoo-python
+#. odoo-python
 #: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
 #: code:addons/KSW_commissions/models/ksw_pay_batch_export.py:0
 #: code:addons/KSW_commissions/models/ksw_pay_component.py:0
@@ -6378,6 +6378,7 @@ msgstr ""
 #: model:ksw.pay.component,qty_label:KSW_commissions.pay_component_other
 #: model:ksw.pay.component,qty_label:KSW_commissions.pay_component_project_management
 #: model:ksw.pay.component,qty_label:KSW_commissions.pay_component_gm_extra
+#: code:addons/KSW_commissions/models/ksw_pay_component.py:0
 msgid "Quantity"
 msgstr ""
 
@@ -13615,4 +13616,68 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
 msgid "No answer was written on the batch."
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_component__wage_unit
+msgid "Unit"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_component__wage_unit
+msgid "For \"Quantity × salary-derived rate\": what the quantity counts. Hours divide the basic salary by 240, days by 30."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_component.py:0
+msgid "÷ %(divisor).0f = plain daily rate"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_component.py:0
+msgid "× %(factor).2f factor"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_component.py:0
+msgid "Computed in one expression so the daily rate is never rounded before it is multiplied."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_component.py:0
+msgid "'%(name)s' counts %(unit)s but divides the salary by %(divisor).2f, which is a %(other)s divisor: one unit would be paid at the wrong value. Use 240 for hours or 30 for days."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_component.py:0
+msgid "%(component)s already has %(count)s entries recorded in %(unit)s, so its unit cannot be changed: their quantities would be read in the new unit and their amounts would change.\n\nCreate a new component with the unit you want and archive this one."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_component.py:0
+msgid "days"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_component.py:0
+msgid "hours"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_component.py:0
+msgid "day"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_component.py:0
+msgid "hour"
 msgstr ""

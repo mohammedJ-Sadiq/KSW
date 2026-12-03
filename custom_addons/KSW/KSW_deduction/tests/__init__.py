@@ -30,3 +30,4 @@ from . import test_single_installment
 from . import test_dm_notify_non_loan
 from . import test_line_rules
 from . import test_non_loan_installments
+from . import test_supervisor_pickers

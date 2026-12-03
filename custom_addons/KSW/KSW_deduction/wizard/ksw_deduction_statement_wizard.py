@@ -68,6 +68,10 @@ class KswDeductionStatementWizard(models.TransientModel):
         'hr.employee', string='Employee', required=True,
         help='The employee whose deduction account is being stated.',
     )
+    # The employees whose deductions the user's record rules let him
+    # read — the picker offers nobody whose statement would come out empty
+    # for lack of access.
+    employee_domain = fields.Binary(compute='_compute_employee_domain')
     date_from = fields.Date(
         string='From',
         help='Leave empty to start from the very first movement. When set, '
@@ -130,6 +134,12 @@ class KswDeductionStatementWizard(models.TransientModel):
     # ------------------------------------------------------------------
     # Defaults & validation
     # ------------------------------------------------------------------
+
+    @api.depends_context('uid')
+    def _compute_employee_domain(self):
+        dom = list(self.env['ksw.deduction']._rule_employee_domain('read'))
+        for wiz in self:
+            wiz.employee_domain = dom
 
     @api.model
     def default_get(self, fields_list):

@@ -285,7 +285,9 @@
                                  whitelist in _check_employee_self_write
                                  refuses employee_id / type_id outright —
                                  this keeps the form honest about it). -->
+                            <field name="x_employee_domain" invisible="1"/>
                             <field name="employee_id"
+                                   domain="x_employee_domain"
                                    readonly="state != 'draft' or x_can_employee_edit"/>
                             <field name="department_id" readonly="1"/>
                             <field name="manager_id" readonly="1"/>
@@ -302,9 +304,9 @@
                                    groups="hr.group_hr_user,KSW_deduction.group_acc_data_entry,KSW_deduction.group_deduction_officer,KSW_deduction.group_installment_edit,KSW_deduction.group_loan_hr,KSW_deduction.group_loan_acc,KSW_deduction.group_loan_gm,KSW_deduction.group_loan_disbursement"/>
                         </group>
                         <group string="Type">
-                            <field name="x_can_select_loan_type" invisible="1"/>
+                            <field name="x_allowed_type_ids" invisible="1"/>
                             <field name="type_id"
-                                   domain="[] if x_can_select_loan_type else [('is_loan', '=', False)]"
+                                   domain="[('id', 'in', x_allowed_type_ids)]"
                                    readonly="state != 'draft' or x_can_employee_edit"/>
                             <field name="category" readonly="1"/>
                             <field name="is_loan" invisible="1"/>

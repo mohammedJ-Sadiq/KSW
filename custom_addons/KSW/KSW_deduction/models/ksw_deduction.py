@@ -7,8 +7,10 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.fields import Domain
 from odoo.osv import expression as odoo_expr
 from odoo.tools import float_compare
+from odoo.tools.safe_eval import safe_eval
 
 _logger = logging.getLogger(__name__)
 
@@ -333,6 +335,17 @@ class KswDeduction(models.Model):
     x_can_select_loan_type = fields.Boolean(
         compute='_compute_x_can_select_loan_type',
     )
+
+    # What the form's pickers may offer the current user, read off the
+    # access-right system itself: the record rules (`ir.rule`) for the
+    # employee, the rules + the create guard for the type. Every role gets
+    # exactly what its save would accept, and a rule change moves the
+    # pickers with it. (Before: every type and every employee for anyone,
+    # then the save refused — Mishal, a supervisor, Dec 2026.)
+    x_allowed_type_ids = fields.Many2many(
+        'ksw.deduction.type', compute='_compute_x_picker_scope',
+    )
+    x_employee_domain = fields.Binary(compute='_compute_x_picker_scope')
 
     # Cancel-button visibility.
     # - Loans: only the requesting employee (employee_id.user_id) can
@@ -959,38 +972,52 @@ class KswDeduction(models.Model):
         """
         if self.env.su:
             return
-        user = self.env.user
-        is_acc_data_entry = user.has_group('KSW_deduction.group_acc_data_entry')
-        is_full_loan_mod = user.has_group('KSW_deduction.group_installment_edit')
-        is_manager = user.has_group('KSW_deduction.group_deduction_manager')
-        is_officer = user.has_group('KSW_deduction.group_deduction_officer')
-        is_supervisor = user.has_group('KSW_deduction.group_deduction_supervisor')
+        allowed = self._creatable_managed_by()
         DeductionType = self.env['ksw.deduction.type']
         for vals in vals_list:
             type_id = vals.get('type_id')
             if not type_id:
                 continue
             ded_type = DeductionType.browse(type_id).sudo()
+            if ded_type.managed_by in allowed:
+                continue
             if ded_type.managed_by == 'acc_data_entry':
-                if not (is_acc_data_entry or is_full_loan_mod or is_manager):
-                    raise UserError(_(
-                        "'%(type)s' deductions are handled by the Accounting "
-                        "Data Entry team. Ask an administrator to grant you "
-                        "Settings → Users → Access Rights → KSW Deductions → "
-                        "Deduction Management = Accounting Data Entry "
-                        "(Non-Loan).",
-                        type=ded_type.name,
-                    ))
-            elif ded_type.managed_by == 'accounting':
-                if not (is_full_loan_mod or is_manager or is_officer or is_supervisor):
-                    raise UserError(_(
-                        "'%(type)s' deductions are handled by the Officer / "
-                        "Accounting (Loans) team. Ask an administrator to "
-                        "grant you Settings → Users → Access Rights → KSW "
-                        "Deductions → Deduction Management = Officer, or "
-                        "Loan Modification = Full.",
-                        type=ded_type.name,
-                    ))
+                raise UserError(_(
+                    "'%(type)s' deductions are handled by the Accounting "
+                    "Data Entry team. Ask an administrator to grant you "
+                    "Settings → Users → Access Rights → KSW Deductions → "
+                    "Deduction Management = Accounting Data Entry "
+                    "(Non-Loan).",
+                    type=ded_type.name,
+                ))
+            if ded_type.managed_by == 'accounting':
+                raise UserError(_(
+                    "'%(type)s' deductions are handled by the Officer / "
+                    "Accounting (Loans) team. Ask an administrator to "
+                    "grant you Settings → Users → Access Rights → KSW "
+                    "Deductions → Deduction Management = Officer, or "
+                    "Loan Modification = Full.",
+                    type=ded_type.name,
+                ))
+
+    @api.model
+    def _creatable_managed_by(self):
+        """The `managed_by` values the current user may create. The one
+        predicate behind both the create guard above and the type picker
+        (`x_allowed_type_ids`), so the form never offers a type the save
+        refuses."""
+        if self.env.su:
+            return {'acc_data_entry', 'accounting'}
+        user = self.env.user
+        full = (user.has_group('KSW_deduction.group_installment_edit')
+                or user.has_group('KSW_deduction.group_deduction_manager'))
+        allowed = set()
+        if full or user.has_group('KSW_deduction.group_acc_data_entry'):
+            allowed.add('acc_data_entry')
+        if full or user.has_group('KSW_deduction.group_deduction_officer') \
+                or user.has_group('KSW_deduction.group_deduction_supervisor'):
+            allowed.add('accounting')
+        return allowed
 
     def unlink(self):
         # Block deletion if any installment has been paid (linked to a confirmed payslip)
@@ -2161,6 +2188,105 @@ class KswDeduction(models.Model):
         )
         for rec in self:
             rec.x_can_select_loan_type = can
+
+    # Fields that describe the record itself rather than its employee. A
+    # rule condition on them is decided on a probe record (the type being
+    # raised, a fresh draft); a condition on `employee_id[.x]` becomes a
+    # condition on hr.employee.
+    _EMPLOYEE_FIELD = 'employee_id'
+
+    @api.model
+    def _rule_employee_domain(self, mode, probe=None):
+        """The hr.employee domain the current user's record rules allow for
+        `mode` on ksw.deduction. With `probe` (an unsaved deduction), rule
+        conditions on the deduction's own fields are evaluated against it;
+        without, they are taken as satisfiable (some deduction of that
+        employee may match). Mirrors ir.rule._compute_domain: global rules
+        AND, group rules OR.
+        """
+        if self.env.su:
+            return Domain.TRUE
+        if not self.browse().has_access(mode):
+            return Domain.FALSE
+        Rule = self.env['ir.rule']
+        eval_context = Rule._eval_context()
+        user_groups = self.env.user.all_group_ids
+        prefix = self._EMPLOYEE_FIELD + '.'
+
+        def to_employee(cond):
+            path, op, value = cond.field_expr, cond.operator, cond.value
+            if path == self._EMPLOYEE_FIELD:
+                if op in ('any', 'not any'):
+                    sub = Domain(value)
+                    return sub if op == 'any' else ~sub
+                return Domain('id', op, value)
+            if path.startswith(prefix):
+                return Domain(path[len(prefix):], op, value)
+            if probe is None:
+                return Domain.TRUE
+            return Domain.TRUE if probe.filtered_domain(
+                [(path, op, value)]) else Domain.FALSE
+
+        global_domains, group_domains = [], []
+        for rule in Rule._get_rules(self._name, mode=mode).sudo():
+            if rule.groups and not (rule.groups & user_groups):
+                continue
+            dom = (Domain(safe_eval(rule.domain_force, eval_context))
+                   if rule.domain_force else Domain.TRUE)
+            dom = dom.map_conditions(to_employee)
+            (group_domains if rule.groups else global_domains).append(dom)
+        if group_domains:
+            global_domains.append(Domain.OR(group_domains))
+        return Domain.AND(global_domains)
+
+    @api.model
+    def _domain_is_empty(self, domain):
+        return domain.optimize(self.env['hr.employee']).is_false()
+
+    @api.model
+    def _picker_scope(self, mode):
+        """{type: hr.employee domain} for every type the current user may
+        raise (`mode` 'create') or switch a draft to ('write'): the create
+        guard's types, kept only where the record rules leave someone."""
+        scope = {}
+        types = self.env['ksw.deduction.type'].search(
+            [('managed_by', 'in', list(self._creatable_managed_by()))])
+        for t in types:
+            probe = self.new({'type_id': t.id, 'state': 'draft',
+                              'approval_state': False})
+            dom = self._rule_employee_domain(mode, probe)
+            if not self._domain_is_empty(dom):
+                scope[t] = dom
+        return scope
+
+    @api.depends_context('uid')
+    @api.depends('type_id')
+    def _compute_x_picker_scope(self):
+        Type = self.env['ksw.deduction.type']
+        cache = {}
+        for rec in self:
+            mode = 'write' if rec._origin.id else 'create'
+            if mode not in cache:
+                cache[mode] = self._picker_scope(mode)
+            per_type = cache[mode]
+            rec.x_allowed_type_ids = Type.union(*per_type)
+            chosen = rec.type_id._origin
+            if chosen in per_type:
+                dom = per_type[chosen]
+            else:
+                dom = Domain.OR(per_type.values()) if per_type else Domain.FALSE
+            rec.x_employee_domain = list(dom)
+
+    @api.model
+    def default_get(self, fields_list):
+        res = super().default_get(fields_list)
+        # Only one type this user may raise (a supervisor: Personal Loan)
+        # — preselect it instead of making him pick from a list of one.
+        if 'type_id' in fields_list and not res.get('type_id'):
+            types = list(self._picker_scope('create'))
+            if len(types) == 1:
+                res['type_id'] = types[0].id
+        return res
 
     @api.depends_context('uid')
     @api.depends('employee_id', 'employee_id.parent_id.user_id')
