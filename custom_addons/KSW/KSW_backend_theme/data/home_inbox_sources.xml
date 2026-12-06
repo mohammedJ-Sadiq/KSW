@@ -9,6 +9,16 @@
         <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
         <field name="icon">fa-plane</field>
     </record>
+    <!-- Dec 2026: the employee's own full-day time off that covers a day he
+         worked (KSW_attendance_leave). Existing databases get it from that
+         module's 19.0.1.7.0 end-migrate (same xml id). -->
+    <record id="inbox_leave_worked_day" model="ksw.home.inbox.source">
+        <field name="name">My time off on a day I worked</field>
+        <field name="sequence">11</field>
+        <field name="model_name">hr.leave</field>
+        <field name="domain">[('x_is_worked_day_fix_mine', '=', True)]</field>
+        <field name="icon">fa-exclamation-triangle</field>
+    </record>
     <record id="inbox_deductions" model="ksw.home.inbox.source">
         <field name="name">Loans and deductions awaiting my action</field>
         <field name="sequence">20</field>
@@ -104,11 +114,20 @@
         <field name="icon">fa-truck</field>
     </record>
     <record id="inbox_vehicle_handover_forms" model="ksw.home.inbox.source">
-        <field name="name">Vehicle handover forms (HR-12) awaiting me</field>
+        <field name="name">Vehicle handover forms awaiting me</field>
         <field name="sequence">72</field>
         <field name="model_name">ksw.vehicle.custody.request</field>
         <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
         <field name="icon">fa-file-text-o</field>
+    </record>
+    <!-- Vehicle inspection forms (Dec 2026): the workshop's findings, then
+         Accounting's values. -->
+    <record id="inbox_vehicle_inspection_forms" model="ksw.home.inbox.source">
+        <field name="name">Vehicle inspection forms awaiting me</field>
+        <field name="sequence">72</field>
+        <field name="model_name">ksw.vehicle.inspection</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-search</field>
     </record>
     <!-- TAMM (Dec 2026): a TAMM Operator sends a new actual driver and types
          TAMM's code; also every update TAMM refused. Existing databases get it

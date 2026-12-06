@@ -348,3 +348,21 @@ msgstr ""
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
 msgid "released to the workshop"
 msgstr ""
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "Released with its driver %(e)s (%(r)s)"
+msgstr ""
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "Decided by the GM with %s."
+msgstr ""
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "Decided by the GM with <b>%(r)s</b>: %(v)s sent to the workshop and held."
+msgstr ""

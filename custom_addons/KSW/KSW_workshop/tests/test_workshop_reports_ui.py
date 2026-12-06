@@ -20,8 +20,12 @@ class TestWorkshopReportsUI(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        new_test_user(cls.env, login='ws_ui_reviewer', groups='KSW_workshop.group_workshop_reviewer',
-                      tz='Asia/Riyadh')
+        reviewer = new_test_user(cls.env, login='ws_ui_reviewer', groups='KSW_workshop.group_workshop_reviewer',
+                                 tz='Asia/Riyadh')
+        # A new account's quick tour (KSW_backend_theme) opens Home 1.5 s
+        # after the page loads, racing these clicks.
+        if 'ksw_tour_done' in reviewer._fields:
+            reviewer.ksw_tour_done = True
         requester = cls.env['hr.employee'].create({'name': 'UI Requester'})
         cls.vehicle = vehicle = cls.env['ksw.fleet.vehicle'].create({'name': 'UI-T1', 'vehicle_type': 'isuzu'})
         request = cls.env['ksw.workshop.request'].create({

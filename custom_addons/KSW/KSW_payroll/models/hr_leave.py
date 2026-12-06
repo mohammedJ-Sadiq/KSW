@@ -614,6 +614,11 @@ class HrLeave(models.Model):
                             Input._ksw_format_advance_months(gosi_due)),
                     })
 
+        # 10. Days worked before departure in months after the payslip's own
+        departure_input = self._departure_days_input(leave, employee, payslip)
+        if departure_input:
+            vals_list.append(departure_input)
+
         # Tell the approver why a month is missing from the advance.
         # Guarded on the EOS flag because KSW_eos_leave reuses this
         # builder and drops both advance codes from the result — an EOS
@@ -622,6 +627,90 @@ class HrLeave(models.Model):
             self._post_settled_months_note(payslip, hra_settled, gosi_settled)
 
         return vals_list
+
+    def _departure_days_input(self, leave, employee, payslip):
+        """Pay for the days worked between the payslip's month and departure.
+
+        The settlement payslip covers one month, chosen from the approval
+        date (the previous one while it is unpaid), so a departure in a
+        later month left the days before it on no payslip at all, and the
+        whole-month sheet settlement then marked them absent (KSWCO leave
+        5395: November payslip, departure 7 Dec, 1-6 Dec worked and never
+        paid; 5180, 5277, 5282 lost 1-5 days the same way).
+
+        Days already past are paid as recorded, absences deducted the way
+        the monthly payslip does; days still ahead are paid in advance, on
+        the assumption he works them (user decision, 2026-12-06). Days the
+        settlement of this very leave marked absent count as worked.
+        """
+        departure = leave.request_date_from
+        start = payslip.date_to + timedelta(days=1)
+        end = departure - timedelta(days=1) if departure else None
+        if not end or end < start:
+            return None
+        version = employee.sudo().current_version_id or payslip.version_id
+        base = (
+            (version.wage or 0.0)
+            + (version.travel_allowance or 0.0)
+            + (version.mobile_allowance or 0.0)
+            + (version.collection_commission_allowance or 0.0)
+            + (version.other_allowance or 0.0)
+        )
+        if not base:
+            return None
+        yesterday = fields.Date.context_today(self) - timedelta(days=1)
+        total, parts = 0.0, []
+        month_start = start
+        while month_start <= end:
+            last = calendar.monthrange(month_start.year, month_start.month)[1]
+            month_end = min(end, month_start.replace(day=last))
+            daily = base / last
+            days = (month_end - month_start).days + 1
+            deducted = self._departure_days_deduction(
+                leave, employee, payslip, month_start,
+                min(month_end, yesterday), daily)
+            amount = max(0.0, round(daily * days) - deducted)
+            total += amount
+            parts.append('%d–%d/%02d/%d: %d day(s)%s' % (
+                month_start.day, month_end.day, month_start.month,
+                month_start.year, days,
+                ', less %d for absences' % deducted if deducted else ''))
+            month_start = month_end + timedelta(days=1)
+        if total <= 0:
+            return None
+        return {
+            'payslip_id': payslip.id,
+            'version_id': payslip.version_id.id,
+            'name': 'Days Worked Before Departure (%s)' % ', '.join(parts),
+            'code': 'DEPARTURE_DAYS',
+            'amount': total,
+        }
+
+    def _departure_days_deduction(self, leave, employee, payslip,
+                                  date_from, date_to, daily):
+        """Absences already recorded in [date_from, date_to], in money."""
+        struct = payslip.struct_id
+        codes = struct._get_parent_structure().rule_ids.mapped('code')
+        if date_to < date_from or 'ATTDED' not in codes:
+            return 0.0
+        if employee.sudo().x_is_attendance_sheet:
+            # A sheet day is worked unless marked absent: a month nobody
+            # has filled in yet is the future this settlement pays ahead.
+            absent = self.env['ksw.attendance.sheet.line'].sudo().search_count([
+                ('sheet_id.employee_id', '=', employee.id),
+                ('date', '>=', date_from),
+                ('date', '<=', date_to),
+                ('is_attended', '=', False),
+                ('x_settled_leave_id', '!=', leave.id),
+            ])
+            return round(daily * absent)
+        Payslip = self.env['hr.payslip'].sudo()
+        if struct.x_absence_only_deduction:
+            Payslip = Payslip.with_context(ksw_absence_only=True)
+        lines = Payslip.get_worked_day_lines(
+            payslip.version_id, date_from, date_to)
+        return sum(l.get('amount') or 0.0
+                   for l in lines if l.get('code') == 'ATT_DED')
 
     @staticmethod
     def _is_unpaid_settlement(leave):

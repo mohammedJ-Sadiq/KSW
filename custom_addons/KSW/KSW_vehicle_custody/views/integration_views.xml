@@ -1,11 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- A release request shows each vehicle's HR-12 once the GM has decided. -->
+    <!-- A release request shows each vehicle's handover form once the GM has decided. -->
     <record id="view_ksw_fleet_request_form_custody" model="ir.ui.view">
         <field name="name">ksw.fleet.request.form.custody</field>
         <field name="model">ksw.fleet.request</field>
         <field name="inherit_id" ref="KSW_fleet_allocation.view_ksw_fleet_request_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//sheet/*[1]" position="before">
+                <div class="alert alert-info" role="status" invisible="not x_exchange_request_id">
+                    Vehicle exchange: the other half is <field name="x_exchange_request_id" readonly="1" class="d-inline"/>.
+                </div>
+            </xpath>
             <xpath expr="//field[@name='release_line_ids']/list/field[@name='status']" position="after">
                 <field name="x_custody_request_id" optional="show" readonly="1"/>
                 <field name="x_custody_state" optional="show"/>
@@ -21,7 +26,7 @@
         <field name="arch" type="xml">
             <!-- The row button, not the header one: a bare name match hits the header first. -->
             <xpath expr="/list/button[@name='action_receive']" position="before">
-                <button name="action_open_custody_form" type="object" string="HR-12" icon="fa-file-text-o"
+                <button name="action_open_custody_form" type="object" string="Handover Form" icon="fa-file-text-o"
                         invisible="kind != 'transfer' or state != 'in_transfer'"/>
             </xpath>
         </field>
@@ -55,14 +60,14 @@
                 <field name="x_custody_count" invisible="1"/>
                 <field name="x_custody_pending" invisible="1"/>
                 <div class="alert alert-warning" role="alert" invisible="not x_custody_pending">
-                    This checkup comes with a vehicle handover form (HR-12). Inspect the vehicle on it and
-                    press Workshop Done; the request completes once the signed copy is filed.
+                    This request comes with a vehicle handover form. Confirm the handover on it; the request
+                    can be completed once the handover is confirmed.
                     <button name="action_open_custody_forms" type="object" class="btn btn-link p-0 ms-1"
                             string="Open the form"/>
                 </div>
                 <div class="d-flex justify-content-end" invisible="not x_custody_count">
                     <button name="action_open_custody_forms" type="object" class="btn btn-secondary btn-sm mb-2"
-                            icon="fa-file-text-o" string="Handover Form (HR-12)"/>
+                            icon="fa-file-text-o" string="Vehicle Handover Form"/>
                 </div>
             </xpath>
         </field>
@@ -74,6 +79,12 @@
         <field name="model">hr.employee</field>
         <field name="inherit_id" ref="hr.view_employee_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_handover_forms" type="object" class="oe_stat_button" icon="fa-exchange"
+                        groups="hr.group_hr_user" invisible="not x_handover_count">
+                    <field name="x_handover_count" widget="statinfo" string="Handover Forms"/>
+                </button>
+            </xpath>
             <xpath expr="//notebook" position="inside">
                 <page name="ksw_vehicle_custody" string="Vehicle Custody" groups="hr.group_hr_user">
                     <group>
@@ -126,34 +137,27 @@
                 <widget name="web_ribbon" title="Driver holds several vehicles" bg_color="text-bg-warning"
                         invisible="x_custodian_vehicle_count &lt; 2"/>
             </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_handover_forms" type="object" class="oe_stat_button" icon="fa-exchange"
+                        invisible="not x_handover_count">
+                    <field name="x_handover_count" widget="statinfo" string="Handover Forms"/>
+                </button>
+                <button name="action_open_inspections" type="object" class="oe_stat_button" icon="fa-search"
+                        invisible="not x_inspection_count">
+                    <field name="x_inspection_count" widget="statinfo" string="Inspections"/>
+                </button>
+            </xpath>
+            <!-- A visit leaves the custodian in place; the vehicle says where it is. -->
+            <xpath expr="//sheet/*[1]" position="before">
+                <div class="alert alert-info" role="status" invisible="not x_at_workshop_request_id">
+                    At the workshop: <field name="x_at_workshop_request_id" readonly="1" class="d-inline"/>.
+                    Its custodian keeps it meanwhile.
+                </div>
+            </xpath>
         </field>
     </record>
 
-    <!-- How a driver change runs, per department (Isuzu branches: through the
-         workshop and HR). -->
-    <record id="view_department_list_fleet_allocation_custody" model="ir.ui.view">
-        <field name="name">hr.department.list.fleet.allocation.custody</field>
-        <field name="model">hr.department</field>
-        <field name="inherit_id" ref="KSW_fleet_allocation.view_department_list_fleet_allocation"/>
-        <field name="arch" type="xml">
-            <field name="x_fleet_holder" position="after">
-                <field name="x_driver_change_workshop" invisible="not x_fleet_holder"/>
-            </field>
-        </field>
-    </record>
-
-    <record id="view_department_form_fleet_allocation_custody" model="ir.ui.view">
-        <field name="name">hr.department.form.fleet.allocation.custody</field>
-        <field name="model">hr.department</field>
-        <field name="inherit_id" ref="KSW_fleet_allocation.view_department_form_fleet_allocation"/>
-        <field name="arch" type="xml">
-            <field name="x_fleet_holder" position="after">
-                <field name="x_driver_change_workshop" groups="base.group_system" invisible="not x_fleet_holder"/>
-            </field>
-        </field>
-    </record>
-
-    <!-- Oil and filters are left out of the HR-12 maintenance history. -->
+    <!-- Oil and filters are left out of the handover form's maintenance history. -->
     <record id="view_ksw_workshop_part_list_custody" model="ir.ui.view">
         <field name="name">ksw.workshop.part.list.custody</field>
         <field name="model">ksw.workshop.part</field>

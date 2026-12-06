@@ -157,7 +157,7 @@ class KswDocumentBatch(models.Model):
                 return parent.company_id, _('Main CR %s', parent.name)
             return self.env['res.company'], False
         if applies_to == 'vehicle':
-            Vehicle = self.env['ksw.fleet.vehicle'].sudo()
+            Vehicle = self.env['ksw.fleet.vehicle'].sudo().with_context(ksw_with_documents_only=True)
             vin = vin_key(who.get('detected_vin'))
             if vin:
                 found = Vehicle.search([('x_vin', '!=', False)]).filtered(lambda v: vin_key(v.x_vin) == vin)

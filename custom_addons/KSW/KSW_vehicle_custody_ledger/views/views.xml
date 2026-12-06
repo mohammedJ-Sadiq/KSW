@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ksw_vehicle_inspection_form_amanat" model="ir.ui.view">
+        <field name="name">ksw.vehicle.inspection.form.amanat</field>
+        <field name="model">ksw.vehicle.inspection</field>
+        <field name="inherit_id" ref="KSW_vehicle_custody.view_ksw_vehicle_inspection_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_book_amanat" type="object" string="Book in أمانات" class="oe_highlight"
+                        invisible="not amanat_error"
+                        groups="KSW_vehicle_custody.group_custody_accounting,base.group_system"/>
+            </xpath>
+            <field name="clearance_state" position="after">
+                <field name="amanat_move_id" invisible="not amanat_move_id"/>
+            </field>
+            <xpath expr="//field[@name='line_ids']" position="after">
+                <group string="Deposits Voucher for BAS (أمانات)" invisible="not amanat_proposal"
+                       groups="KSW_vehicle_custody.group_custody_accounting,base.group_system">
+                    <field name="amanat_proposal" nolabel="1" colspan="2"/>
+                </group>
+            </xpath>
+            <xpath expr="//sheet/*[1]" position="before">
+                <field name="amanat_error" invisible="1"/>
+                <div class="alert alert-warning" role="alert" invisible="not amanat_error">
+                    <b>Not booked in the drivers' deposits (أمانات):</b> <field name="amanat_error" class="d-inline"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+
+    <!-- Isuzus whose driver has no أمانات account yet: their check cannot be booked. -->
+    <record id="action_isuzu_without_amanat" model="ir.actions.act_window">
+        <field name="name">Isuzu Drivers Without a Deposits Account</field>
+        <field name="res_model">ksw.fleet.vehicle</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('vehicle_type', '=', 'isuzu'), ('x_custodian_amanat_missing', '=', True)]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+    <menuitem id="menu_isuzu_without_amanat" name="Isuzu Drivers Without a Deposits Account"
+              parent="KSW_vehicle_custody.menu_vehicle_custody_reporting" action="action_isuzu_without_amanat"
+              sequence="30" groups="KSW_vehicle_custody.group_custody_accounting,base.group_system"/>
+</odoo>

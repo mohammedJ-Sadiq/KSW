@@ -286,7 +286,7 @@ class KswDocumentImport(models.Model):
     def _preview_absher_vehicles(self, rows, preamble):
         rec = self
         Line = self.env['ksw.document.import.line']
-        Vehicle = self.env['ksw.fleet.vehicle'].sudo()
+        Vehicle = self.env['ksw.fleet.vehicle'].sudo().with_context(ksw_with_documents_only=True)
         vehicles = Vehicle.search([])
         by_vin = {vin_key(v.x_vin): v for v in vehicles if v.x_vin}
         by_plate = {}
@@ -743,6 +743,13 @@ class KswDocumentImportLine(models.Model):
                     notes.append(_('%(l)s not a date: %(t)s', l=label, t=text))
             line.warnings = '\n'.join(notes) or False
 
+    def _held_for_another_entity(self):
+        """The alert sheet's «عبوات» sections («العبوات», «عبوات/ للبيع», «تريلا/
+        عبوات»…) are another entity's vehicles registered under the company
+        (user, 2026-12-06). Only a new vehicle is marked: an existing one is
+        the administrator's call."""
+        return 'عبوات' in (self.absher_department or '')
+
     def _vehicle_type(self):
         model = (self.model or '') + ' ' + (self.body_type or '')
         if 'رأس' in model or 'راس' in model:
@@ -848,12 +855,13 @@ class KswDocumentImportLine(models.Model):
 
     def _apply_vehicle(self):
         done = []
-        Vehicle = self.env['ksw.fleet.vehicle'].sudo()
+        Vehicle = self.env['ksw.fleet.vehicle'].sudo().with_context(ksw_with_documents_only=True)
         vehicle = self.vehicle_id.sudo()
         if self.action == 'create' and not vehicle:
             key = fleet_key(self.code)
             name = self.code if key and not Vehicle.search_count([('name', '=', self.code)]) else self.plate
-            vehicle = Vehicle.create({'name': name, 'vehicle_type': self._vehicle_type()})
+            vehicle = Vehicle.create({'name': name, 'vehicle_type': self._vehicle_type(),
+                                      'x_documents_only': self._held_for_another_entity()})
             self.vehicle_id = vehicle
             done.append(_('Vehicles created'))
         # Absher is the registry: it fills what Odoo lacks, never overwrites.

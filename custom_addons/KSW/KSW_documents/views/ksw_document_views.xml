@@ -26,7 +26,7 @@
                         <group>
                             <field name="applies_to" invisible="1"/>
                             <field name="type_id" options="{'no_create': True}" readonly="state != 'draft'"/>
-                            <field name="vehicle_id" invisible="applies_to != 'vehicle'" readonly="state != 'draft'"
+                            <field name="vehicle_id" context="{'ksw_with_documents_only': True}" invisible="applies_to != 'vehicle'" readonly="state != 'draft'"
                                    required="applies_to == 'vehicle'" options="{'no_create': True}"/>
                             <field name="employee_id" invisible="applies_to != 'employee'" readonly="state != 'draft'"
                                    required="applies_to == 'employee'" options="{'no_create': True}"/>

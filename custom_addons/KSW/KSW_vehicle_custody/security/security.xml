@@ -7,39 +7,39 @@
     </record>
 
     <record id="privilege_vehicle_custody" model="res.groups.privilege">
-        <field name="name">Vehicle Custody (HR-12)</field>
+        <field name="name">Vehicle Custody (Handover Forms)</field>
         <field name="sequence">10</field>
         <field name="category_id" ref="module_category_ksw_vehicle_custody"/>
     </record>
 
-    <!-- Accounting gets the information copy and reads every form (financial
-         matters, the driver's account statement). -->
+    <!-- Accounting reads every form and enters the values (and the last
+         change dates) on the vehicle inspection forms. -->
     <record id="group_custody_accounting" model="res.groups">
-        <field name="name">Accounting (Information Copy)</field>
+        <field name="name">Accounting (Inspection Values)</field>
         <field name="privilege_id" ref="privilege_vehicle_custody"/>
         <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
         <field name="sequence">5</field>
     </record>
 
-    <!-- HR / Administrative Affairs (one team): reviews every release and
-         form, fills the administrative section, checks licences, and gets the
-         information copy for the delegation. -->
+    <!-- HR / Administrative Affairs (one team): reads every form, updates
+         logisti.sa and TAMM once a handover is done, and keeps the period
+         report. No step on the handover itself (user, 2026-12-06). -->
     <record id="group_custody_hr" model="res.groups">
         <field name="name">HR / Administrative Affairs</field>
         <field name="privilege_id" ref="privilege_vehicle_custody"/>
-        <!-- HR keeps the documents register its HR-12 section reads. -->
+        <!-- HR keeps the documents register the handover checks read. -->
         <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('KSW_documents.group_document_officer'))]"/>
         <field name="sequence">10</field>
     </record>
 
     <record id="rule_custody_request_department" model="ir.rule">
-        <field name="name">HR-12: own departments</field>
+        <field name="name">Handover form: own departments</field>
         <field name="model_id" ref="model_ksw_vehicle_custody_request"/>
         <field name="domain_force">[('department_id', 'in', user._ksw_fleet_department_ids())]</field>
         <field name="groups" eval="[(4, ref('KSW_fleet_allocation.group_fleet_allocation_user'))]"/>
     </record>
     <record id="rule_custody_request_all" model="ir.rule">
-        <field name="name">HR-12: HR, accounting, GM and administrator see all</field>
+        <field name="name">Handover form: HR, accounting, GM and administrator see all</field>
         <field name="model_id" ref="model_ksw_vehicle_custody_request"/>
         <field name="domain_force">[(1, '=', 1)]</field>
         <!-- (6, ...): sets the list exactly. (4, ...) only adds, so workshop
@@ -48,13 +48,13 @@
                                             ref('KSW_fleet_allocation.group_fleet_allocation_gm'), ref('base.group_system')])]"/>
     </record>
     <record id="rule_custody_document_department" model="ir.rule">
-        <field name="name">HR-12 document: own departments</field>
+        <field name="name">Handover document: own departments</field>
         <field name="model_id" ref="model_ksw_vehicle_custody_document"/>
         <field name="domain_force">[('request_id.department_id', 'in', user._ksw_fleet_department_ids())]</field>
         <field name="groups" eval="[(4, ref('KSW_fleet_allocation.group_fleet_allocation_user'))]"/>
     </record>
     <record id="rule_custody_document_all" model="ir.rule">
-        <field name="name">HR-12 document: see all</field>
+        <field name="name">Handover document: see all</field>
         <field name="model_id" ref="model_ksw_vehicle_custody_document"/>
         <field name="domain_force">[(1, '=', 1)]</field>
         <!-- (6, ...): sets the list exactly. (4, ...) only adds, so workshop
@@ -63,13 +63,13 @@
                                             ref('KSW_fleet_allocation.group_fleet_allocation_gm'), ref('base.group_system')])]"/>
     </record>
     <record id="rule_custody_inspection_department" model="ir.rule">
-        <field name="name">HR-12 inspection: own departments</field>
+        <field name="name">Handover inspection (legacy): own departments</field>
         <field name="model_id" ref="model_ksw_vehicle_custody_inspection"/>
         <field name="domain_force">[('request_id.department_id', 'in', user._ksw_fleet_department_ids())]</field>
         <field name="groups" eval="[(4, ref('KSW_fleet_allocation.group_fleet_allocation_user'))]"/>
     </record>
     <record id="rule_custody_inspection_all" model="ir.rule">
-        <field name="name">HR-12 inspection: see all</field>
+        <field name="name">Handover inspection (legacy): see all</field>
         <field name="model_id" ref="model_ksw_vehicle_custody_inspection"/>
         <field name="domain_force">[(1, '=', 1)]</field>
         <!-- (6, ...): sets the list exactly. (4, ...) only adds, so workshop
@@ -111,39 +111,39 @@
          requests (manager/technician scope; the Reviewer role a Manager
          implies is scoped the same way, gotcha #256). -->
     <record id="rule_custody_request_workshop" model="ir.rule">
-        <field name="name">HR-12: workshop staff, own workshops</field>
+        <field name="name">Handover form: workshop staff, own workshops</field>
         <field name="model_id" ref="model_ksw_vehicle_custody_request"/>
         <field name="domain_force">[('workshop_id', 'in', user._ksw_workshop_scope_ids())]</field>
         <field name="groups" eval="[(4, ref('KSW_workshop.group_workshop_technician'))]"/>
     </record>
     <record id="rule_custody_request_reviewer" model="ir.rule">
-        <field name="name">HR-12: workshop reviewer, his workshops (all for a pure reviewer)</field>
+        <field name="name">Handover form: workshop reviewer, his workshops (all for a pure reviewer)</field>
         <field name="model_id" ref="model_ksw_vehicle_custody_request"/>
         <field name="domain_force">[('workshop_id', 'in', user._ksw_workshop_review_ids())]</field>
         <field name="groups" eval="[(4, ref('KSW_workshop.group_workshop_reviewer'))]"/>
         <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
     </record>
     <record id="rule_custody_document_workshop" model="ir.rule">
-        <field name="name">HR-12 document: workshop staff, own workshops</field>
+        <field name="name">Handover document: workshop staff, own workshops</field>
         <field name="model_id" ref="model_ksw_vehicle_custody_document"/>
         <field name="domain_force">[('request_id.workshop_id', 'in', user._ksw_workshop_scope_ids())]</field>
         <field name="groups" eval="[(4, ref('KSW_workshop.group_workshop_technician'))]"/>
     </record>
     <record id="rule_custody_document_reviewer" model="ir.rule">
-        <field name="name">HR-12 document: workshop reviewer, his workshops</field>
+        <field name="name">Handover document: workshop reviewer, his workshops</field>
         <field name="model_id" ref="model_ksw_vehicle_custody_document"/>
         <field name="domain_force">[('request_id.workshop_id', 'in', user._ksw_workshop_review_ids())]</field>
         <field name="groups" eval="[(4, ref('KSW_workshop.group_workshop_reviewer'))]"/>
         <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
     </record>
     <record id="rule_custody_inspection_workshop" model="ir.rule">
-        <field name="name">HR-12 inspection: workshop staff, own workshops</field>
+        <field name="name">Handover inspection (legacy): workshop staff, own workshops</field>
         <field name="model_id" ref="model_ksw_vehicle_custody_inspection"/>
         <field name="domain_force">[('request_id.workshop_id', 'in', user._ksw_workshop_scope_ids())]</field>
         <field name="groups" eval="[(4, ref('KSW_workshop.group_workshop_technician'))]"/>
     </record>
     <record id="rule_custody_inspection_reviewer" model="ir.rule">
-        <field name="name">HR-12 inspection: workshop reviewer, his workshops</field>
+        <field name="name">Handover inspection (legacy): workshop reviewer, his workshops</field>
         <field name="model_id" ref="model_ksw_vehicle_custody_inspection"/>
         <field name="domain_force">[('request_id.workshop_id', 'in', user._ksw_workshop_review_ids())]</field>
         <field name="groups" eval="[(4, ref('KSW_workshop.group_workshop_reviewer'))]"/>
@@ -204,5 +204,60 @@
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>
         <field name="perm_unlink" eval="False"/>
+    </record>
+    <!-- Vehicle inspection forms: the same scopes as the handover forms. -->
+    <record id="rule_vehicle_inspection_department" model="ir.rule">
+        <field name="name">Inspection form: own departments (read)</field>
+        <field name="model_id" ref="model_ksw_vehicle_inspection"/>
+        <field name="domain_force">[('department_id', 'in', user._ksw_fleet_department_ids())]</field>
+        <field name="groups" eval="[(4, ref('KSW_fleet_allocation.group_fleet_allocation_user'))]"/>
+        <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_vehicle_inspection_all" model="ir.rule">
+        <field name="name">Inspection form: HR, accounting, GM and administrator see all</field>
+        <field name="model_id" ref="model_ksw_vehicle_inspection"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(6, 0, [ref('group_custody_hr'), ref('group_custody_accounting'),
+                                            ref('KSW_fleet_allocation.group_fleet_allocation_gm'), ref('base.group_system')])]"/>
+    </record>
+    <record id="rule_vehicle_inspection_workshop" model="ir.rule">
+        <field name="name">Inspection form: workshop staff, own workshops</field>
+        <field name="model_id" ref="model_ksw_vehicle_inspection"/>
+        <field name="domain_force">[('workshop_id', 'in', user._ksw_workshop_scope_ids())]</field>
+        <field name="groups" eval="[(4, ref('KSW_workshop.group_workshop_technician'))]"/>
+    </record>
+    <record id="rule_vehicle_inspection_reviewer" model="ir.rule">
+        <field name="name">Inspection form: workshop reviewer, his workshops</field>
+        <field name="model_id" ref="model_ksw_vehicle_inspection"/>
+        <field name="domain_force">[('workshop_id', 'in', user._ksw_workshop_review_ids())]</field>
+        <field name="groups" eval="[(4, ref('KSW_workshop.group_workshop_reviewer'))]"/>
+        <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_vehicle_inspection_line_department" model="ir.rule">
+        <field name="name">Inspection item: own departments (read)</field>
+        <field name="model_id" ref="model_ksw_vehicle_inspection_line"/>
+        <field name="domain_force">[('inspection_id.department_id', 'in', user._ksw_fleet_department_ids())]</field>
+        <field name="groups" eval="[(4, ref('KSW_fleet_allocation.group_fleet_allocation_user'))]"/>
+        <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_vehicle_inspection_line_all" model="ir.rule">
+        <field name="name">Inspection item: HR, accounting, GM and administrator see all</field>
+        <field name="model_id" ref="model_ksw_vehicle_inspection_line"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(6, 0, [ref('group_custody_hr'), ref('group_custody_accounting'),
+                                            ref('KSW_fleet_allocation.group_fleet_allocation_gm'), ref('base.group_system')])]"/>
+    </record>
+    <record id="rule_vehicle_inspection_line_workshop" model="ir.rule">
+        <field name="name">Inspection item: workshop staff, own workshops</field>
+        <field name="model_id" ref="model_ksw_vehicle_inspection_line"/>
+        <field name="domain_force">[('inspection_id.workshop_id', 'in', user._ksw_workshop_scope_ids())]</field>
+        <field name="groups" eval="[(4, ref('KSW_workshop.group_workshop_technician'))]"/>
+    </record>
+    <record id="rule_vehicle_inspection_line_reviewer" model="ir.rule">
+        <field name="name">Inspection item: workshop reviewer, his workshops</field>
+        <field name="model_id" ref="model_ksw_vehicle_inspection_line"/>
+        <field name="domain_force">[('inspection_id.workshop_id', 'in', user._ksw_workshop_review_ids())]</field>
+        <field name="groups" eval="[(4, ref('KSW_workshop.group_workshop_reviewer'))]"/>
+        <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
     </record>
 </odoo>

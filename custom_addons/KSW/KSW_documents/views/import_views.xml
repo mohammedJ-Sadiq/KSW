@@ -56,7 +56,7 @@
                             <field name="row_no"/>
                             <field name="code" column_invisible="parent.source not in ('absher_vehicles', 'tank_inspection')"/>
                             <field name="plate" column_invisible="parent.source not in ('absher_vehicles', 'tank_inspection')"/>
-                            <field name="vehicle_id" options="{'no_create': True}" readonly="kind == 'missing'"
+                            <field name="vehicle_id" context="{'ksw_with_documents_only': True}" options="{'no_create': True}" readonly="kind == 'missing'"
                                    column_invisible="parent.source not in ('absher_vehicles', 'tank_inspection')"/>
                             <field name="inspection_status" column_invisible="parent.source != 'tank_inspection'"/>
                             <field name="licence_number" column_invisible="parent.source != 'tank_inspection'"/>

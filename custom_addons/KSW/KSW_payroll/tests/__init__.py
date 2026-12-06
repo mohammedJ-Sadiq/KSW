@@ -48,3 +48,4 @@ from . import test_confirm_keeps_figures
 from . import test_payslip_bank_freeze
 from . import test_days_outside_contract
 from . import test_menu_labels
+from . import test_departure_days

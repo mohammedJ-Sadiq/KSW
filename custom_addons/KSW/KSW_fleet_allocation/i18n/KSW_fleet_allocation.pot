@@ -2266,3 +2266,9 @@ msgstr ""
 #: code:addons/KSW_fleet_allocation/models/ksw_fleet_request.py:0
 msgid "without a driver"
 msgstr ""
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/ksw_fleet_vehicle.py:0
+msgid "%s is in the company fleet (%s): release it before marking it held for another entity."
+msgstr ""

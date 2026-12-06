@@ -1,0 +1,38 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: KSW_vehicle_custody_deduction
+#. odoo-python
+#: code:addons/KSW_vehicle_custody_deduction/models/ksw_vehicle_inspection.py:0
+msgid "Review and submit: %s"
+msgstr ""
+
+#. module: KSW_vehicle_custody_deduction
+#: model:ir.model.fields,field_description:KSW_vehicle_custody_deduction.field_ksw_vehicle_inspection__deduction_id
+#: model:ksw.deduction.type,name:KSW_vehicle_custody_deduction.type_spare_parts
+msgid "Spare Parts Deduction"
+msgstr ""
+
+#. module: KSW_vehicle_custody_deduction
+#. odoo-python
+#: code:addons/KSW_vehicle_custody_deduction/models/ksw_vehicle_inspection.py:0
+msgid "Spare parts deduction <b>%(d)s</b> drafted for %(e)s: %(t)s."
+msgstr ""
+
+#. module: KSW_vehicle_custody_deduction
+#: model:ir.model,name:KSW_vehicle_custody_deduction.model_ksw_vehicle_inspection
+msgid "Vehicle Inspection Form"
+msgstr ""
+
+#. module: KSW_vehicle_custody_deduction
+#. odoo-python
+#: code:addons/KSW_vehicle_custody_deduction/models/ksw_vehicle_inspection.py:0
+msgid "Vehicle inspection %(i)s, %(v)s (handover %(h)s)"
+msgstr ""

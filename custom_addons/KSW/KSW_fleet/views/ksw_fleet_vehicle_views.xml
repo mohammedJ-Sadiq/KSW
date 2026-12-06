@@ -69,6 +69,8 @@
                 </header>
                 <sheet>
                     <field name="x_can_edit_vehicle" invisible="1"/>
+                    <widget name="web_ribbon" title="Another Entity" bg_color="text-bg-secondary"
+                            invisible="not x_documents_only"/>
                     <group>
                         <group string="Identification">
                             <field name="name" readonly="not x_can_edit_vehicle"/>
@@ -83,6 +85,8 @@
                             <field name="x_plate_en" readonly="not x_can_edit_vehicle"/>
                             <field name="x_registration_type" readonly="not x_can_edit_vehicle"/>
                             <field name="x_vin" readonly="not x_can_edit_vehicle"/>
+                            <field name="x_documents_only" groups="base.group_system"/>
+                            <field name="x_documents_only" invisible="1"/>
                         </group>
                         <group string="Details">
                             <field name="brand" readonly="not x_can_edit_vehicle"/>
@@ -124,6 +128,10 @@
                 <field name="x_custodian_id"/>
                 <filter string="Draft" name="filter_draft" domain="[('state', '=', 'draft')]"/>
                 <filter string="Confirmed" name="filter_confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <separator/>
+                <!-- Naming the field is what lets these through _search. -->
+                <filter string="Held for Another Entity" name="filter_documents_only"
+                        domain="[('x_documents_only', '=', True)]"/>
                 <group>
                     <filter string="Client" name="groupby_client" context="{'group_by': 'client_id'}"/>
                     <filter string="Vehicle Type" name="groupby_type" context="{'group_by': 'vehicle_type'}"/>

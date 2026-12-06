@@ -74,10 +74,12 @@ class KswFleetVehicle(models.Model):
         'hr.employee', string='Supervisor', compute='_compute_workshop_supervisor_id',
         search='_search_workshop_supervisor_id')
 
-    @api.depends('x_bas_driver_id', 'driver_id')
+    @api.depends('x_custodian_id', 'x_bas_driver_id', 'driver_id')
     def _compute_attached_driver_id(self):
+        # Odoo's custody (handover forms) is the truth; BAS only seeded it
+        # (user, 2026-12-06: a BAS change is not necessarily the real one).
         for vehicle in self:
-            vehicle.x_attached_driver_id = vehicle.x_bas_driver_id or vehicle.driver_id
+            vehicle.x_attached_driver_id = vehicle.x_custodian_id or vehicle.x_bas_driver_id or vehicle.driver_id
 
     def _compute_workshop_supervisor_id(self):
         self.x_workshop_supervisor_id = False
@@ -139,6 +141,8 @@ class KswFleetVehicle(models.Model):
         allowed = set(employee.x_water_tanker_group_ids.filtered('active').vehicle_ids.ids)
         team = self.env['hr.employee'].sudo().search([('id', 'child_of', employee.id)])
         allowed |= set(self.sudo().search([
+            '|', ('x_custodian_id', 'in', team.ids),
+            '&', ('x_custodian_id', '=', False),
             '|', ('x_bas_driver_id', 'in', team.ids),
             '&', ('x_bas_driver_id', '=', False), ('driver_id', 'in', team.ids),
         ]).ids)
@@ -258,7 +262,9 @@ class KswFleetVehicle(models.Model):
         return by_number.get(nums[-1].lstrip('0')) if nums else None
 
     def action_update_drivers_from_bas(self):
-        """Put on each of our trucks the driver BAS says drove it most lately."""
+        """Fill in, on trucks that have none yet, the driver BAS says drove
+        them most lately. BAS only seeds: a driver already set (from BAS or
+        changed in Odoo) is never replaced (user, 2026-12-06)."""
         if not self.env.su and not self.env.user.has_group('base.group_system'):
             raise UserError(_('Only a system administrator can update the drivers from BAS.'))
         days = int(self.env['ir.config_parameter'].sudo().get_param(
@@ -303,8 +309,8 @@ class KswFleetVehicle(models.Model):
                 'x_bas_cost_centre': cc,
                 'x_bas_driver_date': last_date.date() if hasattr(last_date, 'date') else last_date,
             }
-            if vehicle.x_bas_driver_id.id == vals['x_bas_driver_id'] \
-                    and vehicle.x_bas_driver_label == driver_label:
+            if vehicle.x_bas_driver_id or vehicle.x_bas_driver_label:
+                # Already seeded: keep Odoo's value, only note the last BAS day.
                 unchanged += 1
                 vals = {'x_bas_driver_date': vals['x_bas_driver_date']}
             else:
@@ -313,7 +319,8 @@ class KswFleetVehicle(models.Model):
 
         _logger.info('Drivers from BAS: %s updated, %s unchanged, %s not in fleet, %s unplaced',
                      updated, unchanged, len(not_in_fleet), len(unplaced))
-        message = _('%(updated)s trucks changed driver, %(unchanged)s unchanged (last %(days)s days of BAS sales).',
+        message = _('%(updated)s trucks got their first driver from BAS, %(unchanged)s already had one and were '
+                    'left as they are (last %(days)s days of BAS sales).',
                     updated=updated, unchanged=unchanged, days=days)
         if unplaced:
             message += ' ' + _('%(n)s drivers BAS names are not linked to an employee '

@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.fields import Domain
 
 from .plates import plate_arabic, plate_english
 
@@ -64,6 +65,14 @@ class KswFleetVehicle(models.Model):
     ], default='confirmed', copy=False, required=True)
 
     active = fields.Boolean(default=True)
+    # Registered under the company in Absher, but run by another entity
+    # («عبوات», user 2026-12-06): we only hold its papers. Hidden from every
+    # vehicle list and picker the way an archived record is (_search below);
+    # the Documents app asks for it with ksw_with_documents_only.
+    x_documents_only = fields.Boolean(
+        string='Held for Another Entity', index=True, copy=False,
+        help='Registered under the company for its papers only; another entity runs it. '
+             'It appears only in Documents.')
 
     _name_uniq = models.Constraint(
         'unique(client_id, name)',
@@ -101,7 +110,30 @@ class KswFleetVehicle(models.Model):
 
     def write(self, vals):
         self._sync_plate(vals)
+        if 'x_documents_only' in vals:
+            self._ksw_check_documents_only(vals['x_documents_only'])
         return super().write(vals)
+
+    def _ksw_check_documents_only(self, value):
+        if not self.env.su and not self.env.user.has_group('base.group_system'):
+            raise UserError(_('Only the system administrator marks a vehicle as held for another entity.'))
+        held = self.filtered('x_custodian_id') if value else self.browse()
+        if held:
+            raise UserError(_('%s is in someone\'s custody: end the custody first.',
+                              ', '.join(held.mapped('name'))))
+
+    @api.model
+    def _search(self, domain, offset=0, limit=None, order=None, *, active_test=True, bypass_access=False):
+        # Left out like an archived record: unless asked for by name or with
+        # the context key, and never when archived ones are wanted too
+        # (active_test=False: many2one paths, imports, history lookups).
+        domain = Domain(domain)
+        if (active_test and self.env.context.get('active_test', True)
+                and not self.env.context.get('ksw_with_documents_only')
+                and not any(leaf.field_expr == 'x_documents_only' for leaf in domain.iter_conditions())):
+            domain &= Domain('x_documents_only', '=', False)
+        return super()._search(domain, offset, limit, order, active_test=active_test,
+                               bypass_access=bypass_access)
 
     @api.model
     def _sync_plate(self, vals):

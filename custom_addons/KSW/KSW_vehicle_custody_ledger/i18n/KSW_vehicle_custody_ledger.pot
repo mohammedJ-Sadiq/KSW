@@ -1,0 +1,150 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: KSW_vehicle_custody_ledger
+#. odoo-python
+#: code:addons/KSW_vehicle_custody_ledger/models/amanat.py:0
+msgid " and "
+msgstr ""
+
+#. module: KSW_vehicle_custody_ledger
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody_ledger.view_ksw_vehicle_inspection_form_amanat
+msgid "<b>Not booked in the drivers' deposits (أمانات):</b>"
+msgstr ""
+
+#. module: KSW_vehicle_custody_ledger
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody_ledger.view_ksw_vehicle_inspection_form_amanat
+msgid "Book in أمانات"
+msgstr ""
+
+#. module: KSW_vehicle_custody_ledger
+#. odoo-python
+#: code:addons/KSW_vehicle_custody_ledger/models/amanat.py:0
+msgid ""
+"Booked in the drivers' deposits (أمانات): <b>%(m)s</b>, %(o)s debited %(t)s,"
+" %(n)s credited."
+msgstr ""
+
+#. module: KSW_vehicle_custody_ledger
+#. odoo-python
+#: code:addons/KSW_vehicle_custody_ledger/models/amanat.py:0
+msgid "Check %(v)s (%(i)s)"
+msgstr ""
+
+#. module: KSW_vehicle_custody_ledger
+#. odoo-python
+#: code:addons/KSW_vehicle_custody_ledger/models/amanat.py:0
+msgid "Check %(v)s from %(f)s %(i)s%(p)s"
+msgstr ""
+
+#. module: KSW_vehicle_custody_ledger
+#. odoo-python
+#: code:addons/KSW_vehicle_custody_ledger/models/amanat.py:0
+msgid "Check %(v)s to %(t)s on %(d)s"
+msgstr ""
+
+#. module: KSW_vehicle_custody_ledger
+#: model:ir.model.fields,field_description:KSW_vehicle_custody_ledger.field_ksw_fleet_vehicle__x_custodian_amanat_missing
+msgid "Custodian Without Deposits Account"
+msgstr ""
+
+#. module: KSW_vehicle_custody_ledger
+#: model:ir.model.fields,field_description:KSW_vehicle_custody_ledger.field_hr_employee__x_amanat_account_id
+msgid "Deposits Account (أمانات)"
+msgstr ""
+
+#. module: KSW_vehicle_custody_ledger
+#: model:ir.model.fields,field_description:KSW_vehicle_custody_ledger.field_ksw_vehicle_inspection__amanat_move_id
+msgid "Deposits Entry (أمانات)"
+msgstr ""
+
+#. module: KSW_vehicle_custody_ledger
+#: model:ir.model.fields,field_description:KSW_vehicle_custody_ledger.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:KSW_vehicle_custody_ledger.field_ksw_fleet_vehicle__display_name
+#: model:ir.model.fields,field_description:KSW_vehicle_custody_ledger.field_ksw_vehicle_inspection__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: KSW_vehicle_custody_ledger
+#: model:ir.model,name:KSW_vehicle_custody_ledger.model_hr_employee
+msgid "Employee"
+msgstr ""
+
+#. module: KSW_vehicle_custody_ledger
+#: model:ir.model.fields,help:KSW_vehicle_custody_ledger.field_hr_employee__x_amanat_account_id
+msgid ""
+"His own «امانات» account (2110…): the wear of the vehicles he answers for, "
+"credited when he receives one and debited when he hands it over; closed at "
+"his leave clearance."
+msgstr ""
+
+#. module: KSW_vehicle_custody_ledger
+#: model:ir.model.fields,field_description:KSW_vehicle_custody_ledger.field_hr_employee__id
+#: model:ir.model.fields,field_description:KSW_vehicle_custody_ledger.field_ksw_fleet_vehicle__id
+#: model:ir.model.fields,field_description:KSW_vehicle_custody_ledger.field_ksw_vehicle_inspection__id
+msgid "ID"
+msgstr ""
+
+#. module: KSW_vehicle_custody_ledger
+#: model:ir.actions.act_window,name:KSW_vehicle_custody_ledger.action_isuzu_without_amanat
+#: model:ir.ui.menu,name:KSW_vehicle_custody_ledger.menu_isuzu_without_amanat
+msgid "Isuzu Drivers Without a Deposits Account"
+msgstr ""
+
+#. module: KSW_vehicle_custody_ledger
+#: model:ir.model.fields,field_description:KSW_vehicle_custody_ledger.field_ksw_vehicle_inspection__amanat_error
+msgid "Not Booked"
+msgstr ""
+
+#. module: KSW_vehicle_custody_ledger
+#. odoo-python
+#: code:addons/KSW_vehicle_custody_ledger/models/amanat.py:0
+msgid "Only Accounting books the deposits entry."
+msgstr ""
+
+#. module: KSW_vehicle_custody_ledger
+#. odoo-python
+#: code:addons/KSW_vehicle_custody_ledger/models/amanat.py:0
+msgid "Set %s, then press Book."
+msgstr ""
+
+#. module: KSW_vehicle_custody_ledger
+#. odoo-python
+#: code:addons/KSW_vehicle_custody_ledger/models/amanat.py:0
+msgid "The ledger posts from %s (Settings ▸ Payroll)."
+msgstr ""
+
+#. module: KSW_vehicle_custody_ledger
+#: model:ir.model,name:KSW_vehicle_custody_ledger.model_ksw_fleet_vehicle
+msgid "Vehicle"
+msgstr ""
+
+#. module: KSW_vehicle_custody_ledger
+#: model:ir.model,name:KSW_vehicle_custody_ledger.model_ksw_vehicle_inspection
+msgid "Vehicle Inspection Form"
+msgstr ""
+
+#. module: KSW_vehicle_custody_ledger
+#. odoo-python
+#: code:addons/KSW_vehicle_custody_ledger/models/amanat.py:0
+msgid "the deposits account of %s"
+msgstr ""
+
+#. module: KSW_vehicle_custody_ledger
+#. odoo-python
+#: code:addons/KSW_vehicle_custody_ledger/models/amanat.py:0
+msgid "the holding pool"
+msgstr ""
+
+#. module: KSW_vehicle_custody_ledger
+#. odoo-python
+#: code:addons/KSW_vehicle_custody_ledger/models/amanat.py:0
+msgid "the pool account (%s)"
+msgstr ""

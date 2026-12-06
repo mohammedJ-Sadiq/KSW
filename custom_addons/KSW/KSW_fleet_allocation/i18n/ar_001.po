@@ -2315,3 +2315,9 @@ msgstr "%s متوقفة: أعدها للعمل قبل تعيين مسؤول عن
 #: code:addons/KSW_fleet_allocation/models/ksw_fleet_vehicle.py:0
 msgid "Vehicle stopped: %s no longer answers for it."
 msgstr "المركبة متوقفة: %s لم يعد مسؤولاً عنها."
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/ksw_fleet_vehicle.py:0
+msgid "%s is in the company fleet (%s): release it before marking it held for another entity."
+msgstr "%s ضمن أسطول الشركة (%s): يُستغنى عنها أولاً قبل تحديدها لجهة أخرى."

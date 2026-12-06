@@ -1,4 +1,5 @@
 from odoo import _, api, fields, models
+from odoo.fields import Domain
 
 
 class KswDocumentRequirement(models.AbstractModel):
@@ -120,9 +121,23 @@ class KswFleetVehicle(models.Model):
     def _ksw_doc_owner_field(self):
         return 'vehicle_id'
 
+    # Their papers are still ours (KSW_fleet x_documents_only): every
+    # documents question about vehicles includes them.
+    _KSW_DOCUMENT_FIELDS = ('x_document_issue', 'x_document_pending_my_action', 'x_documents_missing')
+
+    @api.model
+    def _search(self, domain, offset=0, limit=None, order=None, *, active_test=True, bypass_access=False):
+        domain = Domain(domain)
+        model = self
+        if any(leaf.field_expr in self._KSW_DOCUMENT_FIELDS for leaf in domain.iter_conditions()):
+            model = self.with_context(ksw_with_documents_only=True)
+        return super(KswFleetVehicle, model)._search(domain, offset, limit, order, active_test=active_test,
+                                                     bypass_access=bypass_access)
+
     def _ksw_requirement_candidates(self):
         own = self.env['res.company'].sudo().search([]).partner_id
-        return self.sudo().search([('client_id', 'in', own.ids), ('state', '=', 'confirmed')])
+        return self.sudo().with_context(ksw_with_documents_only=True).search(
+            [('client_id', 'in', own.ids), ('state', '=', 'confirmed')])
 
     def _ksw_required_types(self):
         types = self.env['ksw.document.type'].sudo().search(

@@ -9,7 +9,8 @@ class KswEmployeeReleaseVehicle(models.Model):
     """A vehicle in a released employee's custody, and what his department
     decided for it if he leaves: another driver in the department (an HR-12
     driver change, no GM: the vehicle stays) or released to the workshop (a
-    vehicle release request, which the GM decides in Vehicle Allocation).
+    vehicle release request, decided with the employee: the GM's one decision
+    sends the vehicle to the workshop).
     Moving him WITH it is a vehicle release "with its driver" instead."""
     _name = 'ksw.employee.release.vehicle'
     _description = 'Vehicle of a Released Employee'
@@ -133,6 +134,18 @@ class KswEmployeeReleaseVehicle(models.Model):
             })
             fleet_request.action_submit()
             rows.write({'fleet_request_id': fleet_request.id})
+            # The GM already decided these vehicles with the employee
+            # (ER/2026/0003 → VA/2026/0005 waited for the same decision
+            # twice): the release is decided here, as his, and the vehicles
+            # go to the workshop now.
+            for row in rows:
+                row.vehicle_id.with_context(ksw_fleet_batch=True)._ksw_fleet_send_to_holding(
+                    _('Released with its driver %(e)s (%(r)s)', e=row.employee_id.name, r=request.name),
+                    _('Decided by the GM with %s.', request.name))
+            fleet_request._ksw_fleet_post(Markup(_(
+                'Decided by the GM with <b>%(r)s</b>: %(v)s sent to the workshop and held.'))
+                % {'r': request.name, 'v': ', '.join(rows.vehicle_id.mapped('name'))})
+            fleet_request._ksw_fleet_sync_state()
         for request in self.sudo().request_id:
             rows = self.filtered(lambda r: r.request_id == request)
             parts = [_('%(v)s: driver change to %(d)s (%(f)s)', v=r.vehicle_id.name, d=r.new_driver_id.name,
@@ -211,6 +224,22 @@ class KswEmployeeRequest(models.Model):
             extra += Markup('<br/>• %(v)s (%(e)s): %(p)s') % {'v': row.vehicle_id.name, 'e': row.employee_id.name,
                                                              'p': plan}
         return extra
+
+
+class KswEmployeeTransfer(models.Model):
+    _inherit = 'ksw.employee.transfer'
+
+    def _is_ready(self):
+        """A vehicle the GM sent to the workshop with this release no longer
+        holds the move back: he only drives it there, and the workshop takes
+        it from him when it starts (ET/2026/0001 waited on T102)."""
+        if super()._is_ready():
+            return True
+        held = self.env['ksw.fleet.vehicle'].sudo().search([('x_custodian_id', '=', self.employee_id.id)])
+        sent = self.sudo().release_line_id.x_vehicle_ids.filtered(
+            lambda r: r.disposition == 'holding' and r.fleet_request_id.release_line_ids.filtered(
+                lambda l: l.vehicle_id == r.vehicle_id and l.decision != 'pending'))
+        return not (held - sent.vehicle_id)
 
 
 class KswEmployeeReleaseDecisionWizard(models.TransientModel):

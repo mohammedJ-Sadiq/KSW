@@ -82,25 +82,32 @@ class TestFleetAllocation(TransactionCase):
             dict({'addition_line_id': line.id}, **vals))
         wizard.action_confirm()
 
-    def _attach_scan(self, form):
-        scan = self.env['ir.attachment'].create({'name': 'hr12.pdf', 'raw': b'%PDF-1.4 signed'})
-        form.sudo().write({'signed_attachment_ids': [(6, 0, scan.ids)]})
-
     def _finish_custody(self, forms):
-        """Drive HR-12 forms to Signed: HR's documents, the workshop, the scan."""
-        # HR's documents wait for the vehicle to reach the workshop (KSW_vehicle_custody).
-        forms.workshop_request_id.sudo().filtered(lambda r: r.state == 'new').write({'state': 'in_progress'})
-        for form in forms.filtered(lambda f: f.state == 'hr'):
-            form.sudo().write({'license_type': 'Heavy', 'license_expiry': '2030-01-01'})
-            form.with_user(self.hr).action_hr_check()
+        """Drive handover forms to Done: the workshop confirms the handover;
+        an Isuzu's (or a reported misuse's) inspection form is filled by the
+        workshop and valued by Accounting (KSW_vehicle_custody)."""
+        accounting = self.env['res.users'].sudo().search(
+            [('group_ids', 'in', self.env.ref('KSW_vehicle_custody.group_custody_accounting').id)], limit=1) \
+            or self.env['res.users'].with_context(no_reset_password=True).create({
+                'name': 'fa_acc', 'login': 'fa_acc',
+                'group_ids': [(6, 0, [self.env.ref('KSW_vehicle_custody.group_custody_accounting').id])]})
+        for form in forms.filtered(lambda f: f.state == 'draft' and f.new_employee_id):
+            form.sudo().action_submit()
+        for form in forms.filtered(lambda f: f.state == 'workshop' and f.x_needs_inspection and not f.inspection_id):
+            form.with_user(self.workshop).action_start_inspection()
+        for inspection in forms.inspection_id.filtered(lambda i: i.state == 'workshop'):
+            for line in inspection.line_ids:
+                if line.line_type == 'tank':
+                    line.sudo().tank_state = 'sound'
+                elif line.line_type == 'text':
+                    line.sudo().text_value = 'OK'
+            inspection.with_user(self.workshop).action_send_to_accounting()
+        for inspection in forms.inspection_id.filtered(lambda i: i.state == 'accounting'):
+            inspection.line_ids.filtered(lambda l: l.line_type == 'accounting').sudo().write(
+                {'last_change_date': '2026-06-01'})
+            inspection.with_user(accounting).action_confirm_values()
         for form in forms.filtered(lambda f: f.state == 'workshop'):
-            if form.kind != 'receive' and not form.hr_done:
-                form.with_user(self.hr).action_hr_check()
-            form.sudo().inspection_datetime = '2026-11-12 08:00:00'
-            form.with_user(self.workshop).action_workshop_done()
-        for form in forms.filtered(lambda f: f.state == 'done'):
-            self._attach_scan(form)
-            form.with_user(self.workshop).action_mark_signed()
+            form.with_user(self.workshop).action_confirm_handover()
 
     def _finish_checkup(self, vehicle):
         """The workshop checks the vehicle: its hand-in signed, the checkup
@@ -401,6 +408,7 @@ class TestFleetAllocation(TransactionCase):
         self.assertNotIn(self.isuzu_a1, wizard.available_vehicle_ids)
         with self.assertRaises(UserError):  # nor through the back door
             self.isuzu_a1.sudo()._ksw_fleet_start_transfer(self.dept_b, addition_line=line.sudo())
+        self._finish_custody(checkup.x_custody_request_ids)  # its hand-in form first
         checkup.sudo().write({'state': 'completed'})
         self.isuzu_a1.invalidate_recordset(['x_checkup_open'])
         wizard.invalidate_recordset(['available_vehicle_ids'])

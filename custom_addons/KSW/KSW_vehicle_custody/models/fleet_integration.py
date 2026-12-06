@@ -6,7 +6,7 @@ from odoo.exceptions import UserError
 
 class KswFleetRequest(models.Model):
     """A request is an intent (release these / we need these) and only the
-    GM decides it. HR-12 belongs to executing his decision, so the forms are
+    GM decides it. The handover form executes his decision, so the forms are
     opened when he decides, never before."""
     _inherit = 'ksw.fleet.request'
 
@@ -22,9 +22,21 @@ class KswFleetRequest(models.Model):
 class KswFleetReleaseLine(models.Model):
     _inherit = 'ksw.fleet.release.line'
 
-    x_custody_request_id = fields.Many2one('ksw.vehicle.custody.request', string='HR-12', readonly=True,
+    x_custody_request_id = fields.Many2one('ksw.vehicle.custody.request', string='Handover Form', readonly=True,
                                            copy=False)
-    x_custody_state = fields.Selection(related='x_custody_request_id.state', string='HR-12 Status')
+    x_custody_state = fields.Selection(related='x_custody_request_id.state', string='Handover Status')
+
+    def _check_vehicles(self):
+        """A vehicle with a handover form on its way (a driver change, a
+        receipt) is not released until that form is finished or cancelled."""
+        super()._check_vehicles()
+        Form = self.env['ksw.vehicle.custody.request'].sudo()
+        for line in self:
+            open_form = Form.search([('vehicle_id', '=', line.vehicle_id.id),
+                                     ('state', 'in', ('draft', 'workshop', 'inspection'))], limit=1)
+            if open_form:
+                raise UserError(_('%(v)s has %(f)s open: finish or cancel it before releasing the vehicle.',
+                                  v=line.vehicle_id.sudo().name, f=open_form.name))
 
 
 class KswFleetVehicle(models.Model):
@@ -32,23 +44,25 @@ class KswFleetVehicle(models.Model):
 
     def _ksw_fleet_after_holding(self, move, workshop_request, release_line):
         """The GM sent the vehicle to the workshop (to hold, or on its way to
-        a department that asked): its custodian hands it in. The workshop
-        inspects it while HR collects its documents, in parallel."""
+        a department that asked): its custodian hands it in at the workshop."""
         res = super()._ksw_fleet_after_holding(move, workshop_request, release_line)
         Custody = self.env['ksw.vehicle.custody.request'].sudo()
         for vehicle in self:
             current = vehicle._ksw_fleet_current_driver()
+            holder = Custody._ksw_previous_holder(vehicle)
+            if current and not holder['previous_employee_id']:
+                holder = {'previous_employee_id': current.id, 'previous_holder': current.name}
             request = release_line.request_id if release_line else move.addition_line_id.request_id
-            form = Custody.create({
+            form = Custody.create(dict(holder, **{
                 'kind': 'hand_in', 'state': 'workshop', 'vehicle_id': vehicle.id,
                 'department_id': vehicle.x_department_id.id,
                 'fleet_request_id': release_line.request_id.id if release_line else False,
                 'workshop_request_id': workshop_request.id, 'workshop_id': workshop_request.workshop_id.id,
                 'origin': request.name or move.display_name,
-                'previous_employee_id': current.id, 'deliverer_name': current.name or False,
+                'deliverer_name': current.name or False,
                 'supervisor_id': release_line.request_id.user_id.employee_id.id if release_line else False,
                 'workshop_reason': (release_line.note if release_line else False) or workshop_request.description,
-            })
+            }))
             if release_line:
                 release_line.sudo().x_custody_request_id = form
             form._sync_activities()
@@ -56,9 +70,8 @@ class KswFleetVehicle(models.Model):
 
     def _ksw_fleet_after_transfer_started(self, move):
         """The vehicle is on its way to a department that asked for it: that
-        department names the new driver, HR checks him (licence before
-        handover), then the workshop hands it over. That handover is the
-        arrival. A vehicle out of the workshop carries its inspection."""
+        department names the new driver, then the workshop hands it over.
+        That handover is the arrival."""
         res = super()._ksw_fleet_after_transfer_started(move)
         if self.env.context.get('ksw_fleet_with_driver'):
             # The vehicle moves together with its custodian: nobody new to name.
@@ -66,7 +79,7 @@ class KswFleetVehicle(models.Model):
         Custody = self.env['ksw.vehicle.custody.request'].sudo()
         for vehicle in self:
             hand_in = Custody.search([('vehicle_id', '=', vehicle.id), ('kind', '=', 'hand_in'),
-                                      ('state', 'in', ('done', 'signed'))], limit=1)
+                                      ('state', '=', 'done')], order='id desc', limit=1)
             form = Custody.create({
                 'kind': 'receive', 'state': 'draft', 'vehicle_id': vehicle.id,
                 'department_id': move.to_department_id.id, 'move_id': move.id,
@@ -76,13 +89,15 @@ class KswFleetVehicle(models.Model):
                                 or self.env['ksw.workshop']._for_department(move.to_department_id)).id,
                 'origin': move.addition_line_id.request_id.name or move.display_name,
                 'previous_employee_id': hand_in.previous_employee_id.id,
+                'previous_holder': _('Nobody: from the holding pool (last: %s)', hand_in.previous_name)
+                if hand_in.previous_name else _('Nobody: from the holding pool'),
                 'deliverer_name': hand_in.workshop_official_name or False,
-                'workshop_official_name': hand_in.workshop_official_name or False,
-                'inspection_datetime': hand_in.inspection_datetime,
             })
-            if hand_in:
-                form._load_inspection_items(source=hand_in)
             form._ksw_open_handover_request(move)
+            driver = move.addition_line_id.sudo().x_for_employee_id
+            if driver:  # an exchange: the vehicle is for him
+                form.write({'new_employee_id': driver.id})
+                form._ksw_try_submit()
             form._sync_activities()
         return res
 
@@ -94,7 +109,7 @@ class KswFleetMove(models.Model):
 
     @api.model
     def _ksw_receipt_by_department(self):
-        # The workshop's handover to the new driver (HR-12) is the arrival.
+        # The workshop's handover to the new driver is the arrival.
         return False
 
     def _ksw_fleet_on_cancel(self):
@@ -112,14 +127,11 @@ class KswFleetMove(models.Model):
 
 
 class KswWorkshopRequest(models.Model):
-    """Custody follows the workshop request (user, 2026-11-26):
-    - an ordinary visit takes the vehicle from its driver while In Progress
-      and gives it back to him when Done (knowledge only, no HR-12);
-    - a release (hand-in HR-12) or a driver change frees the driver the
-      moment the workshop starts, so he can be given a vehicle at once; the
-      vehicle does not come back to him;
-    - a handover (receipt HR-12) or a driver change gives the vehicle to the
-      new driver when the request is Done (after the signed HR-12)."""
+    """A workshop request moves no custody (user, 2026-12-06): during an
+    ordinary visit the custodian keeps the vehicle and it shows "At the
+    workshop"; a handover form moves custody when it is done. A request
+    that carries a handover form completes only once that handover is
+    confirmed. A custodian away on leave is not forced as the driver."""
     _inherit = 'ksw.workshop.request'
 
     x_custodian_on_hold_id = fields.Many2one('hr.employee', string='Driver Until Back', readonly=True, copy=False,
@@ -137,14 +149,7 @@ class KswWorkshopRequest(models.Model):
         for request in self:
             forms = request.x_custody_request_ids.filtered(lambda f: f.state not in ('cancelled', 'refused'))
             request.x_custody_count = len(forms)
-            request.x_custody_pending = bool(forms.filtered(lambda f: f.state != 'signed'))
-
-    def write(self, vals):
-        res = super().write(vals)
-        if 'state' in vals:
-            # HR's documents step opens once the workshop starts (HR-12).
-            self._ksw_live_forms()._sync_activities()
-        return res
+            request.x_custody_pending = bool(forms.filtered(lambda f: f.state in ('draft', 'workshop', 'inspection')))
 
     def _ksw_live_forms(self):
         return self.sudo().x_custody_request_ids.filtered(lambda f: f.state not in ('cancelled', 'refused'))
@@ -156,52 +161,39 @@ class KswWorkshopRequest(models.Model):
         return res
 
     def _ksw_custody_on_start(self):
-        vehicle = self.vehicle_id.sudo()
-        if not vehicle or not vehicle.x_custodian_id:
-            return
-        forms = self._ksw_live_forms()
-        leaving = forms.filtered(lambda f: f.kind in ('hand_in', 'driver_change'))
-        if leaving:
-            # For good: the supervisor may ask for another vehicle for him now.
-            who = vehicle.x_custodian_id
-            vehicle._ksw_set_custodian(self.env['hr.employee'], source=leaving[0].name,
-                                       note=_('Released when the workshop started %(r)s: %(e)s is free for '
-                                              'another vehicle.', r=self.name, e=who.name))
-        elif not forms:
-            # An ordinary visit: only while it lasts.
-            self.x_custodian_on_hold_id = vehicle.x_custodian_id
-            vehicle._ksw_set_custodian(self.env['hr.employee'], source=self.name,
-                                       note=_('In the workshop; back to %s when done.', vehicle.x_custodian_id.name))
+        # The custodian keeps the vehicle during a visit (it shows "At the
+        # workshop"); before 2026-12-06 it was taken from him until Done.
+        return
+
+    @api.model
+    def _custody_driver(self, vehicle):
+        """The custodian is the driver, unless he is away on leave: then the
+        one who actually brings the vehicle in may be named."""
+        custodian = super()._custody_driver(vehicle)
+        if custodian and custodian.sudo()._ksw_is_away():
+            return self.env['hr.employee']
+        return custodian
 
     def _ksw_custody_on_complete(self):
+        # Visits started before 2026-12-06 still hold their driver: give the
+        # vehicle back to him.
         vehicle = self.vehicle_id.sudo()
         if not vehicle:
             return
         forms = self._ksw_live_forms()
-        arriving = forms.filtered(lambda f: f.kind in ('receive', 'driver_change') and f.new_employee_id)[:1]
-        if arriving:
-            if vehicle.x_custodian_id != arriving.new_employee_id:
-                vehicle._ksw_set_custodian(arriving.new_employee_id, source=arriving.name,
-                                           note=_('Handed over when %s was completed.', self.name))
-            vehicle.write({'driver_id': arriving.new_employee_id.id})
-            move = arriving.move_id.sudo()
-            if arriving.kind == 'receive' and move.state == 'in_transfer':
-                move._ksw_fleet_complete({})
-        elif not forms and self.x_custodian_on_hold_id and not vehicle.x_custodian_id \
+        if not forms and self.x_custodian_on_hold_id and not vehicle.x_custodian_id \
                 and not ('x_is_stopped' in vehicle._fields and vehicle.x_is_stopped):
             vehicle.with_context(ksw_custody_unchecked=True)._ksw_set_custodian(
                 self.x_custodian_on_hold_id, source=self.name, note=_('Back from the workshop.'))
         self.x_custodian_on_hold_id = False
 
     def action_complete(self):
-        # The checkup closes only with its HR-12 approved and the signed copy
-        # filed: completing it is what lets the vehicle out of the workshop.
-        pending = self.sudo().x_custody_request_ids.filtered(
-            lambda f: f.state not in ('signed', 'cancelled', 'refused'))
+        # The vehicle leaves the workshop only once the workshop has
+        # confirmed its handover on the form.
+        pending = self.sudo().x_custody_request_ids.filtered(lambda f: f.state in ('draft', 'workshop', 'inspection'))
         if pending:
             raise UserError(_(
-                'File the signed handover form first (%s): the workshop and HR complete it, it is '
-                'printed, signed, scanned and marked as signed.', ', '.join(pending.mapped('name'))))
+                'Confirm the handover first on the vehicle handover form (%s).', ', '.join(pending.mapped('name'))))
         res = super().action_complete()
         for request in self.sudo():
             request._ksw_custody_on_complete()
@@ -221,6 +213,34 @@ class KswWorkshopRequest(models.Model):
 
 class HrEmployee(models.Model):
     _inherit = 'hr.employee'
+
+    x_handover_count = fields.Integer(compute='_compute_handover_count', compute_sudo=True,
+                                      string='Handover Forms', groups='hr.group_hr_user')
+
+    def _compute_handover_count(self):
+        Form = self.env['ksw.vehicle.custody.request']
+        for emp in self:
+            emp.x_handover_count = Form.search_count(
+                ['|', ('previous_employee_id', '=', emp.id), ('new_employee_id', '=', emp.id)]) if emp.id else 0
+
+    def action_open_handover_forms(self):
+        self.ensure_one()
+        action = self.env['ir.actions.act_window']._for_xml_id('KSW_vehicle_custody.action_ksw_vehicle_custody')
+        action.update({'domain': ['|', ('previous_employee_id', '=', self.id), ('new_employee_id', '=', self.id)],
+                       'context': {'create': False}})
+        return action
+
+    def _ksw_is_away(self):
+        """On leave today (approved), or still marked on vacation because
+        his return was not confirmed yet."""
+        self.ensure_one()
+        today = fields.Date.context_today(self)
+        Leave = self.env['hr.leave'].sudo()
+        domain = [('employee_id', '=', self.id), ('state', 'not in', ('refuse', 'cancel', 'draft'))]
+        if 'x_return_state' in Leave._fields and Leave.search_count(domain + [('x_return_state', '=', 'on_vacation')], limit=1):
+            return True
+        return bool(Leave.search_count(domain + [('state', '=', 'validate'), ('request_date_from', '<=', today),
+                                                 ('request_date_to', '>=', today)], limit=1))
 
     x_custody_history_ids = fields.One2many('ksw.fleet.vehicle.custody', 'employee_id',
                                             string='Vehicle Custody', groups='hr.group_hr_user')
@@ -312,6 +332,45 @@ class KswFleetVehicleCustodyAlerts(models.Model):
     (x_vehicle_limit), but always shown and announced (user, 2026-11-26)."""
     _inherit = 'ksw.fleet.vehicle'
 
+    # The workshop request the vehicle is in now (In Progress): shown on the
+    # vehicle; the custodian keeps it meanwhile.
+    x_at_workshop_request_id = fields.Many2one('ksw.workshop.request', string='At the Workshop',
+                                               compute='_compute_at_workshop', compute_sudo=True)
+    x_handover_count = fields.Integer(compute='_compute_handover_counts', compute_sudo=True,
+                                      string='Handover Forms')
+    x_inspection_count = fields.Integer(compute='_compute_handover_counts', compute_sudo=True,
+                                        string='Inspections')
+
+    def _compute_handover_counts(self):
+        forms = dict(self.env['ksw.vehicle.custody.request']._read_group(
+            [('vehicle_id', 'in', self.ids)], ['vehicle_id'], ['__count']))
+        inspections = dict(self.env['ksw.vehicle.inspection']._read_group(
+            [('vehicle_id', 'in', self.ids)], ['vehicle_id'], ['__count']))
+        for vehicle in self:
+            vehicle.x_handover_count = forms.get(vehicle, 0)
+            vehicle.x_inspection_count = inspections.get(vehicle, 0)
+
+    def action_open_handover_forms(self):
+        self.ensure_one()
+        action = self.env['ir.actions.act_window']._for_xml_id('KSW_vehicle_custody.action_ksw_vehicle_custody')
+        action.update({'domain': [('vehicle_id', '=', self.id)], 'context': {'create': False}})
+        return action
+
+    def action_open_inspections(self):
+        self.ensure_one()
+        action = self.env['ir.actions.act_window']._for_xml_id('KSW_vehicle_custody.action_ksw_vehicle_inspection')
+        action.update({'domain': [('vehicle_id', '=', self.id)], 'context': {'create': False}})
+        return action
+
+    def _compute_at_workshop(self):
+        rows = self.env['ksw.workshop.request'].sudo().search(
+            [('vehicle_id', 'in', self.ids), ('state', '=', 'in_progress')], order='id desc')
+        by_vehicle = {}
+        for request in rows:
+            by_vehicle.setdefault(request.vehicle_id.id, request)
+        for vehicle in self:
+            vehicle.x_at_workshop_request_id = by_vehicle.get(vehicle.id, False)
+
     x_custodian_vehicle_count = fields.Integer(compute='_compute_custodian_vehicle_count', compute_sudo=True,
                                                string='Vehicles His Driver Holds')
 
@@ -331,26 +390,32 @@ class KswFleetVehicleCustodyAlerts(models.Model):
         return res
 
 
-class HrDepartment(models.Model):
-    _inherit = 'hr.department'
-
-    x_driver_change_workshop = fields.Boolean(
-        string='Driver Change Through Workshop',
-        help='A driver change between two of this department\'s drivers goes through HR (the new '
-             'driver\'s licence) and a workshop checkup, like a vehicle received from another '
-             'department. Unticked, the supervisor\'s confirmation completes it and HR is told.')
-
-    def _ksw_driver_change_through_workshop(self):
-        """The setting of the vehicle-holding department this one belongs to."""
-        self.ensure_one()
-        holder = self._ksw_fleet_holder() or self.sudo()
-        return bool(holder.x_driver_change_workshop)
-
-
 class KswWorkshopPart(models.Model):
     _inherit = 'ksw.workshop.part'
 
     x_routine_service = fields.Boolean(
         string='Routine Service (Oil / Filter)',
         help='Oil and filters changed at every service. Left out of the maintenance history on the '
-             'vehicle handover form (HR-12), which lists the repairs and parts that matter.')
+             'vehicle handover form, which lists the repairs and parts that matter.')
+
+
+class HrLeave(models.Model):
+    """A custodian's vacation opens a relief for each vehicle he holds; his
+    confirmed return (or a vacation that does not happen) brings it back.
+    The leave modules mark it on `x_return_state` (KSW_annual_leave,
+    KSW_unpaid_leave); without them nothing is opened."""
+    _inherit = 'hr.leave'
+
+    def write(self, vals):
+        res = super().write(vals)
+        if 'x_return_state' in vals and 'x_return_state' in self._fields:
+            Form = self.env['ksw.vehicle.custody.request'].sudo()
+            if vals['x_return_state'] == 'on_vacation':
+                Form._ksw_open_reliefs(self)
+            elif vals['x_return_state'] == 'hr_confirmed':
+                Form._ksw_return_reliefs(self, _('Back from vacation: return confirmed.'))
+        if vals.get('state') in ('refuse', 'cancel'):
+            self.env['ksw.vehicle.custody.request'].sudo()._ksw_return_reliefs(
+                self, _('The vacation was refused or cancelled.'))
+        return res
+

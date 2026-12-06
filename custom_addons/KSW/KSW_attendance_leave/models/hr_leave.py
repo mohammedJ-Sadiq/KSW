@@ -811,12 +811,348 @@ class HrLeave(models.Model):
                 result = {'days': days, 'hours': hours}
         return result
 
+    # ──────────────────────────────────────────────────────────────────
+    # Overlap: measured on the days a request really takes
+    # ──────────────────────────────────────────────────────────────────
+    # Core compares date_from/date_to.  For an attendance-issue leave those are
+    # only the window the issues were picked from (Dec 1 → 15 for late arrivals
+    # on Dec 3 and Dec 10), so every other request inside the window was
+    # refused.  The issues decide the dates, not the window.
+    #
+    # Rule (Dec 2026): two FULL-DAY requests on the same day are refused, since
+    # that double-charges a balance, lets a paid leave cover an unpaid one and
+    # breaks the attendance-sheet lock/unlock.  Any overlap that involves a
+    # partial request (late/early excuse, half day, hours) only warns: it is
+    # how an employee fixes a day leave that turned out to be a worked day.
+
+    def _ksw_local_date(self, employee, moment):
+        tz = self.env['biometric.schedule.helper'].get_employee_tz(employee)
+        return pytz.utc.localize(moment).astimezone(tz).date()
+
+    def _ksw_footprint(self):
+        """Return ``(dates, full_day)``: the local days this request takes."""
+        self.ensure_one()
+        is_issue_leave = self.holiday_status_id.is_attendance_issue or (
+            self.request_unit_hours and self.x_attendance_ids)
+        if is_issue_leave:
+            dates = {
+                self._ksw_local_date(att.employee_id or self.employee_id, att.check_in)
+                for att in self.x_attendance_ids if att.check_in
+            }
+            return dates, bool(dates) and not self.request_unit_hours
+        if not (self.request_date_from and self.request_date_to):
+            return set(), False
+        span = (self.request_date_to - self.request_date_from).days
+        dates = {self.request_date_from + timedelta(days=i) for i in range(span + 1)}
+        return dates, not (self.request_unit_hours or self.request_unit_half)
+
+    def _ksw_overlap_conflicts(self):
+        """``{leave: (blocking, overlapping, shared_dates)}`` for leaves that overlap."""
+        Leave = self.env['hr.leave']
+        live = self.filtered(lambda l: (
+            l.state not in ('cancel', 'refuse') and l.employee_id
+            and l.request_date_from and l.request_date_to))
+        if not live:
+            return {}
+        # sudo: an employee must be told about a request HR filed for him even
+        # if a record rule hides it; only type, dates and state are shown.
+        others = Leave.sudo().search([
+            ('employee_id', 'in', live.employee_id.ids),
+            ('state', 'not in', ['cancel', 'refuse']),
+            ('holiday_status_id.allow_request_on_top', '=', False),
+            ('request_date_from', '<=', max(live.mapped('request_date_to'))),
+            ('request_date_to', '>=', min(live.mapped('request_date_from'))),
+        ])
+        footprints = {}
+
+        def footprint(leave):
+            if leave not in footprints:
+                footprints[leave] = leave._ksw_footprint()
+            return footprints[leave]
+
+        result = {}
+        for leave in live:
+            dates, full_day = leave._ksw_footprint()
+            if not dates:
+                continue
+            own_id = leave._origin.id or leave.id
+            blocking = overlapping = Leave
+            shared = set()
+            for other in others:
+                if other.id == own_id or other.employee_id != leave.employee_id:
+                    continue
+                other_dates, other_full = footprint(other)
+                common = dates & other_dates
+                if not common:
+                    continue
+                shared |= common
+                if full_day and other_full:
+                    blocking |= other
+                else:
+                    overlapping |= other
+            if blocking or overlapping:
+                result[leave] = (blocking, overlapping, shared)
+        return result
+
+    def _ksw_overlap_message(self, blocking, overlapping, shared):
+        states = dict(self._fields['state']._description_selection(self.env))
+        dates = ', '.join(format_date(self.env, d) for d in sorted(shared))
+        if blocking:
+            head = _("Another full-day time off already covers %(dates)s. "
+                     "Two full-day requests cannot share a day:", dates=dates)
+            listed = blocking
+        else:
+            head = _("This request overlaps other time off on %(dates)s. It can "
+                     "still be saved; check it is not a duplicate:", dates=dates)
+            listed = overlapping
+        lines = [
+            _("%(type)s: %(date_from)s → %(date_to)s (%(state)s)",
+              type=other.holiday_status_id.display_name,
+              date_from=format_date(self.env, other.request_date_from),
+              date_to=format_date(self.env, other.request_date_to),
+              state=states.get(other.state, other.state))
+            for other in listed
+        ]
+        return head + ''.join('\n\t' + line for line in lines)
+
+    @api.depends('employee_id', 'leave_type_request_unit', 'request_date_from',
+                 'request_date_to', 'request_hour_from', 'request_hour_to',
+                 'request_date_from_period', 'request_date_to_period',
+                 'request_unit_hours', 'request_unit_half', 'holiday_status_id',
+                 'x_attendance_ids', 'state')
+    def _compute_dashboard_warning_message(self):
+        conflicts = self._ksw_overlap_conflicts()
+        for leave in self:
+            found = conflicts.get(leave)
+            leave.dashboard_warning_message = (
+                leave._ksw_overlap_message(*found) if found else False)
+
     @api.constrains('date_from', 'date_to', 'employee_id')
     def _check_date(self):
-        """Override to skip overlap/schedule checks for attendance-based leaves."""
-        remaining = self.filtered(lambda l: not l.x_attendance_ids)
-        if remaining:
-            super(HrLeave, remaining)._check_date()
+        """Refuse only a full-day request on a day another full-day request
+        already takes; every other overlap is the warning banner above."""
+        if self.env.context.get('leave_skip_date_check'):
+            return
+        for leave, (blocking, _overlapping, shared) in self._ksw_overlap_conflicts().items():
+            if blocking:
+                raise ValidationError(
+                    leave._ksw_overlap_message(blocking, self.env['hr.leave'], shared))
+
+    # ──────────────────────────────────────────────────────────────────
+    # A full-day time off cannot cover a day the employee worked
+    # ──────────────────────────────────────────────────────────────────
+    # Types that manage presence themselves are left alone: annual/unpaid
+    # vacation (a punch means an early return, handled by return confirmation),
+    # end of service, vacation extension, and fingerprint correction, which
+    # exists for days that have a punch.
+    _WORKED_DAY_EXEMPT_FLAGS = (
+        'is_attendance_issue', 'is_annual_leave', 'is_unpaid_leave',
+        'is_eos_leave', 'is_leave_extension',
+    )
+
+    x_worked_day_notified_att_ids = fields.Many2many(
+        'hr.attendance', 'hr_leave_worked_day_notified_rel',
+        'leave_id', 'attendance_id', copy=False,
+        string='Worked Days Already Notified',
+        help='Punches the employee was already told about, so each one is '
+             'notified once.',
+    )
+    x_is_worked_day_fix_mine = fields.Boolean(
+        compute='_compute_is_worked_day_fix_mine',
+        search='_search_is_worked_day_fix_mine',
+        string='Worked Day to Fix',
+        help='My own pending full-day time off that covers a day I worked.',
+    )
+
+    def _worked_day_check_leaves(self):
+        """The full-day requests that must not cover a worked day."""
+        fingerprint = self.env.ref(
+            'KSW_attendance_sheet.leave_type_fingerprint_correction',
+            raise_if_not_found=False)
+
+        def applies(leave):
+            leave_type = leave.holiday_status_id
+            if not leave_type or leave_type == fingerprint:
+                return False
+            if leave.request_unit_hours or leave.request_unit_half:
+                return False
+            return not any(
+                flag in leave_type._fields and leave_type[flag]
+                for flag in self._WORKED_DAY_EXEMPT_FLAGS)
+        return self.filtered(applies)
+
+    def _worked_day_punch_domain(self, employee, date_from, date_to):
+        """Real, completed punches of ``employee`` around the local dates.
+
+        Excludes absence markers, weekend and public-holiday grants and the
+        attendance sheet's generated rows: none of them is a day worked.
+        """
+        domain = [
+            ('employee_id', '=', employee.id),
+            ('check_in', '>=', fields.Datetime.to_datetime(date_from - timedelta(days=1))),
+            ('check_in', '<', fields.Datetime.to_datetime(date_to + timedelta(days=2))),
+            ('check_out', '!=', False),
+            ('x_is_absent', '=', False),
+            ('x_is_weekend', '=', False),
+            ('x_public_holiday_id', '=', False),
+        ]
+        if 'x_is_auto_generated' in self.env['hr.attendance']._fields:
+            domain.append(('x_is_auto_generated', '=', False))
+        return domain
+
+    def _worked_day_attendances(self):
+        """``{leave: hr.attendance}`` worked punches inside each request's days."""
+        Attendance = self.env['hr.attendance'].sudo()
+        result = {}
+        for leave in self._worked_day_check_leaves():
+            if (leave.state in ('cancel', 'refuse') or not leave.employee_id
+                    or not leave.request_date_from or not leave.request_date_to):
+                continue
+            first, last = leave.request_date_from, leave.request_date_to
+            punches = Attendance.search(
+                leave._worked_day_punch_domain(leave.employee_id, first, last),
+                order='check_in')
+            punches = punches.filtered(lambda a: (
+                a.check_out > a.check_in
+                and first <= leave._ksw_local_date(leave.employee_id, a.check_in) <= last))
+            if punches:
+                result[leave] = punches
+        return result
+
+    def _ksw_local_time(self, employee, moment):
+        tz = self.env['biometric.schedule.helper'].get_employee_tz(employee)
+        return pytz.utc.localize(moment).astimezone(tz).strftime('%H:%M')
+
+    def _worked_day_lines(self, punches):
+        self.ensure_one()
+        employee = self.employee_id
+        return [
+            _("%(date)s: checked in %(check_in)s, checked out %(check_out)s",
+              date=format_date(self.env, self._ksw_local_date(employee, att.check_in)),
+              check_in=self._ksw_local_time(employee, att.check_in),
+              check_out=self._ksw_local_time(employee, att.check_out))
+            for att in punches
+        ]
+
+    def _check_not_on_worked_day(self):
+        if self.env.context.get('ksw_skip_worked_day_check'):
+            return
+        for leave, punches in self._worked_day_attendances().items():
+            raise ValidationError(_(
+                "%(type)s is a full-day time off, but you worked on:\n%(days)s\n\n"
+                "A full-day time off cannot cover a day you checked in and out. "
+                "If you were away for part of that day, request an Early/Late "
+                "Minutes excuse for it instead.",
+                type=leave.holiday_status_id.display_name,
+                days='\n'.join('\t' + line for line in leave._worked_day_lines(punches))))
+
+    def _notify_worked_day(self, punches):
+        """Tell the employee, once per punch, that this request covers a worked day."""
+        self.ensure_one()
+        punches = punches - self.x_worked_day_notified_att_ids
+        if not punches:
+            return
+        if self.state == 'validate':
+            next_step = Markup(
+                'This request is already approved, so ask HR to correct it.')
+        else:
+            next_step = Markup(
+                'Cancel this request, or take that day out of it.')
+        days = Markup('').join(
+            Markup('• %(line)s<br/>') % {'line': line}
+            for line in self._worked_day_lines(punches))
+        body = Markup(
+            '<strong>⚠️ You worked on a day this time off covers</strong><br/>'
+            '%(days)s<br/>'
+            '%(type)s is a full-day time off and cannot cover a day you checked '
+            'in and out. If you were away for part of the day, request an '
+            'Early/Late Minutes excuse for it. %(next)s'
+        ) % {
+            'days': days,
+            'type': self.holiday_status_id.display_name,
+            'next': next_step,
+        }
+        leave = self.sudo()
+        leave.message_post(
+            body=body,
+            partner_ids=self.employee_id.user_id.partner_id.ids,
+            subtype_xmlid='mail.mt_comment',
+        )
+        leave.write({'x_worked_day_notified_att_ids': [(4, att.id) for att in punches]})
+
+    def _worked_day_pending_domain(self):
+        """Employee role: my own request, still open, still covering a worked day."""
+        employees = self.env.user.employee_ids
+        if not employees:
+            return Domain.FALSE
+        candidates = self.sudo().search([
+            ('employee_id', 'in', employees.ids),
+            ('state', 'in', ['confirm', 'validate1']),
+        ])
+        return Domain('id', 'in', list(
+            leave.id for leave in candidates._worked_day_attendances()))
+
+    @api.depends_context('uid')
+    @api.depends('state', 'employee_id', 'request_date_from', 'request_date_to',
+                 'holiday_status_id')
+    def _compute_is_worked_day_fix_mine(self):
+        saved = self.filtered('id')
+        mine = self.search(self._worked_day_pending_domain() & Domain('id', 'in', saved.ids))
+        for leave in self:
+            leave.x_is_worked_day_fix_mine = leave in mine
+
+    def _search_is_worked_day_fix_mine(self, operator, value):
+        if operator in ('in', 'not in'):
+            positive_wanted = (operator == 'in') == any(value)
+        elif operator in ('=', '!='):
+            positive_wanted = (operator == '=') == bool(value)
+        else:
+            return NotImplemented
+        domain = self._worked_day_pending_domain()
+        return domain if positive_wanted else ~domain
+
+    # ──────────────────────────────────────────────────────────────────
+    # Calendar time off: an attendance-issue leave takes its issues only
+    # ──────────────────────────────────────────────────────────────────
+
+    def _create_resource_leave(self):
+        """Core writes one resource.calendar.leaves row over date_from → date_to,
+        which for an attendance-issue leave is the whole picking window: Odoo
+        then saw the employee off for days he worked.  Write one row per excused
+        window instead (each late/early line, each covered absent day)."""
+        issue_leaves = self._attendance_issue_leaves()
+        rows = self.env['resource.calendar.leaves']
+        if self - issue_leaves:
+            rows |= super(HrLeave, self - issue_leaves)._create_resource_leave()
+        vals_list = []
+        for leave in issue_leaves:
+            base = leave._prepare_resource_leave_vals()
+            for date_from, date_to in leave._issue_windows():
+                vals_list.append(dict(base, date_from=date_from, date_to=date_to))
+        if vals_list:
+            rows |= self.env['resource.calendar.leaves'].sudo().create(vals_list)
+        return rows
+
+    def _issue_windows(self):
+        """UTC ``(start, end)`` of every window this attendance-issue leave excuses."""
+        self.ensure_one()
+        employee = self.employee_id
+        windows = []
+        lined = self.env['hr.attendance']
+        for line in self.x_attendance_line_ids:
+            if not line.date:
+                continue
+            hour_from, hour_to = line.hour_from, line.hour_to
+            if hour_to <= hour_from:  # stored wrapped across midnight
+                hour_to += 24.0
+            windows.append((self._to_utc(line.date, hour_from, employee),
+                            self._to_utc(line.date, hour_to, employee)))
+            lined |= line.attendance_id
+        for att in self.x_attendance_ids.filtered('x_is_absent') - lined:
+            day = self._ksw_local_date(employee, att.check_in)
+            windows.append((self._to_utc(day, 0.0, employee),
+                            self._to_utc(day, 24.0, employee)))
+        return windows or [(self.date_from, self.date_to)]
 
     @api.constrains('date_from', 'date_to')
     def _check_contracts(self):
@@ -830,6 +1166,21 @@ class HrLeave(models.Model):
         Custom chatter messages (create / approve / refuse) already provide
         detailed information, so the generic tracking notes like
         '0.46 → 0.52 (Duration)' are redundant noise."""
+        res = self._write_tracked(vals)
+        if self._WORKED_DAY_FIELDS & set(vals):
+            self._check_not_on_worked_day()
+        return res
+
+    # The fields an employee changes when he files or edits a request.  The
+    # worked-day refusal runs on these only, never as an @api.constrains:
+    # date_from/date_to are stored computes that recompute on upgrades and
+    # on approval-chain writes, where refusing would break a running request.
+    _WORKED_DAY_FIELDS = frozenset({
+        'employee_id', 'holiday_status_id', 'request_date_from', 'request_date_to',
+        'request_unit_half', 'request_unit_hours',
+    })
+
+    def _write_tracked(self, vals):
         if not self.env.context.get('tracking_disable'):
             att_leaves = self.filtered('x_attendance_ids')
             if att_leaves:
@@ -942,6 +1293,7 @@ class HrLeave(models.Model):
     def create(self, vals_list):
         """Override to post detailed chatter message for attendance-based leaves."""
         holidays = super().create(vals_list)
+        holidays._check_not_on_worked_day()
 
         for holiday in holidays:
             if holiday.x_attendance_ids and not self.env.context.get('leave_fast_create'):

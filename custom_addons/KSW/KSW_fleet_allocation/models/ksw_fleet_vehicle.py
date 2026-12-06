@@ -196,6 +196,12 @@ class KswFleetVehicle(models.Model):
         return vehicles
 
     def write(self, vals):
+        placed = self.filtered(lambda v: v.x_allocation_state != 'unassigned') \
+            if vals.get('x_documents_only') else self.browse()
+        if placed:
+            raise UserError(_('%s is in the company fleet (%s): release it before marking it held for '
+                              'another entity.', ', '.join(placed.mapped('name')),
+                              ', '.join(set(placed.mapped(lambda v: v.x_department_id.name or _('Holding'))))))
         if self.env.context.get('ksw_fleet_allocation') or not (
                 {'x_department_id', 'x_allocation_state'} & set(vals)):
             return super().write(vals)

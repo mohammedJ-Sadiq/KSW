@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ksw_bas_personal_line_hr,ksw_bas_personal_line.hr,model_ksw_bas_personal_line,hr.group_hr_user,1,0,0,0
+access_ksw_bas_personal_line_account,ksw_bas_personal_line.account,model_ksw_bas_personal_line,account.group_account_readonly,1,0,0,0
+access_ksw_bas_personal_line_system,ksw_bas_personal_line.system,model_ksw_bas_personal_line,base.group_system,1,1,1,1

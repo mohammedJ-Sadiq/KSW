@@ -674,3 +674,14 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_tamm.res_config_settings_view_form_ksw_tamm
 msgid "e.g. https://…/ (no /api/v1)"
 msgstr ""
+
+#. module: KSW_tamm
+#. odoo-python
+#: code:addons/KSW_tamm/models/ksw_vehicle_custody_request.py:0
+msgid "TAMM updated through %s."
+msgstr ""
+
+#. module: KSW_tamm
+#: model:ir.model,name:KSW_tamm.model_ksw_vehicle_custody_request
+msgid "Vehicle Handover Form"
+msgstr ""

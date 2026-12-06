@@ -226,6 +226,18 @@ class TestWorkshopTanker(TransactionCase):
         self.assertIn('9199', result['params']['message'])
         self.assertIn('Nobody Known 5555', result['params']['message'])
 
+    def test_bas_only_seeds_and_odoo_custody_wins(self):
+        """User, 2026-12-06: a BAS change is not necessarily the real one. BAS
+        fills a truck's driver once; later pulls never replace it, and the
+        custodian Odoo records is the attached driver."""
+        self._sync([('ايسوزو 9101', 'WST Driver A9001', 40, 1)])
+        self.assertEqual(self.in_group.x_bas_driver_id, self.driver_a)
+        result = self._sync([('ايسوزو 9101', 'Bas Spelling 9002', 60, 0)])
+        self.assertEqual(self.in_group.x_bas_driver_id, self.driver_a)  # not replaced
+        self.assertIn('already had one', result['params']['message'])
+        self.in_group._ksw_set_custodian(self.driver_b)
+        self.assertEqual(self.in_group.x_attached_driver_id, self.driver_b)
+
     def test_bas_sync_is_admin_only(self):
         with self.assertRaises(UserError):
             self._sync([], user=self.mgr_user)

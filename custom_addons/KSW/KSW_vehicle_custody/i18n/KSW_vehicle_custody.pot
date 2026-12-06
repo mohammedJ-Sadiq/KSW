@@ -318,6 +318,7 @@ msgstr ""
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__state__cancelled
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__x_waiting_on__cancelled
 msgid "Cancelled"
 msgstr ""
 
@@ -742,6 +743,7 @@ msgstr ""
 
 #. module: KSW_vehicle_custody
 #: model:ir.actions.act_window,name:KSW_vehicle_custody.action_ksw_vehicle_custody
+#: model:ir.actions.act_window,name:KSW_vehicle_custody.action_ksw_vehicle_custody_workshop
 #: model:ir.ui.menu,name:KSW_vehicle_custody.menu_ksw_workshop_custody
 #: model:ir.ui.menu,name:KSW_vehicle_custody.menu_vehicle_custody_forms
 msgid "Handover Forms (HR-12)"
@@ -1269,6 +1271,7 @@ msgstr ""
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__state__refused
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__x_waiting_on__refused
 msgid "Refused"
 msgstr ""
 
@@ -1392,6 +1395,7 @@ msgstr ""
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__state__signed
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__x_waiting_on__signed
 msgid "Signed & Filed"
 msgstr ""
 
@@ -1402,6 +1406,7 @@ msgstr ""
 
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_search
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__x_waiting_on__signed_copy
 msgid "Signed Copy Missing"
 msgstr ""
 
@@ -1424,6 +1429,7 @@ msgstr ""
 
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_search
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_waiting_on
 msgid "Status"
 msgstr ""
 
@@ -1452,6 +1458,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__supervisor_id
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__state__draft
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__x_waiting_on__supervisor
 msgid "Supervisor"
 msgstr ""
 
@@ -2241,4 +2248,1671 @@ msgstr ""
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_hr_on_hold
 msgid "X Hr On Hold"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_search
+msgid "Workshop's Part Open"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.actions.act_window,help:KSW_vehicle_custody.action_ksw_vehicle_custody_workshop
+msgid "Nothing waiting for the workshop"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.actions.act_window,help:KSW_vehicle_custody.action_ksw_vehicle_custody_workshop
+msgid ""
+"A form leaves this list once the workshop has done its part, even while HR "
+"or the signed copy is still pending. Remove the filter to see every form."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__x_waiting_on__hr
+msgid "Waiting for HR"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__x_waiting_on__workshop
+msgid "Waiting for Workshop"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__x_waiting_on__workshop_hr
+msgid "Waiting for Workshop and HR"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_list
+msgid "Stage"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid " Inspection %(i)s, total value %(t)s."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.actions.report,print_report_name:KSW_vehicle_custody.action_report_vehicle_custody
+msgid ""
+"'Vehicle Handover %s %s' % (object.name.replace('/', '-'), "
+"object.vehicle_id.name)"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.actions.report,print_report_name:KSW_vehicle_custody.action_report_vehicle_handover_period
+msgid "'Vehicle Handovers %s - %s' % (object.date_from, object.date_to)"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.actions.report,print_report_name:KSW_vehicle_custody.action_report_vehicle_inspection
+msgid ""
+"'Vehicle Inspection %s %s' % (object.name.replace('/', '-'), "
+"object.vehicle_id.name)"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid ""
+"): the workshop fills it, then\n"
+"                        Accounting enters the values. The custody passes when it is done."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_custody_document
+msgid ""
+",\n"
+"                    total value / القيمة:"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "<b>%(n)s done</b>: %(k)s, %(v)s. %(p)s → %(w)s."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "<b>%(s)s updated</b> by %(u)s."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
+msgid ""
+"<b>Accounting:</b> enter the date of the last change where asked and the value of every\n"
+"                        line, then <b>Confirm Values</b>. The handover is done with it."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid ""
+"<b>HR:</b> update the shipping lines on <b>logisti.sa</b> and the actual user on <b>TAMM</b>,\n"
+"                        then press the two buttons above."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
+msgid "<b>Values entered</b> by %(u)s: total %(t)s."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_custody_header
+msgid "<b>Vehicle Handover / تسليم المركبة</b><br/>"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
+msgid ""
+"<b>Workshop:</b> record the findings, then <b>Send to Accounting</b>.\n"
+"                        <span invisible=\"kind != 'checklist'\">Percentages for the wear items, the water tank's\n"
+"                            condition, text for the rest. Water motor and batteries are Accounting's.</span>\n"
+"                        <span invisible=\"kind != 'misuse'\">Add one line per finding.</span>"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid ""
+"<b>Workshop:</b> tick the documents handed over with the vehicle and confirm the handover.\n"
+"                        <span invisible=\"vehicle_type != 'isuzu'\">An Isuzu is then inspected on its inspection form.</span>\n"
+"                        <span invisible=\"vehicle_type == 'isuzu'\">Tick <b>Any Misuse Detected?</b> to inspect it.</span>"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "<span class=\"o_stat_text\">Inspection</span>"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid ""
+"<span class=\"text-muted small ms-2\">Then untick any document not handed "
+"over.</span>"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
+msgid "A done inspection form cannot be changed."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "A done, refused or cancelled handover form cannot be changed."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.actions.act_window,help:KSW_vehicle_custody.action_ksw_vehicle_custody_workshop
+msgid ""
+"A form leaves this list once the workshop has confirmed its handover. Remove"
+" the filter to see every form."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection__state__accounting
+msgid "Accounting"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:res.groups,name:KSW_vehicle_custody.group_custody_accounting
+msgid "Accounting (Inspection Values)"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_checklist__line_type__accounting
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection_line__line_type__accounting
+msgid "Accounting (Last Change Date)"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
+msgid "An inspection form is never deleted."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
+msgid "An inspection form opens from the workshop's handover confirmation."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.actions.act_window,help:KSW_vehicle_custody.action_ksw_vehicle_inspection
+msgid ""
+"An inspection form opens when the workshop confirms a handover: always for an Isuzu,\n"
+"               for any other vehicle when misuse is reported."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__misuse_detected
+msgid "Any Misuse Detected?"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid ""
+"Check the new user and submit: the <b>workshop</b> hands the vehicle over."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
+msgid "Checklist items stay on the form; added lines can be removed."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Confirm Handover"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Confirm Handover and Inspect"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
+msgid "Confirm Values"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/fleet_integration.py:0
+msgid "Confirm the handover first on the vehicle handover form (%s)."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "Confirm the handover: %s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_custody_document
+msgid "Confirmed By / أكّده"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_handover_period
+msgid "Department / القسم"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_handover_report_wizard__department_ids
+msgid "Departments"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "Describe the misuse found on %s."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Documents Handed Over with the Vehicle"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_custody_document
+msgid "Documents handed over with the vehicle / المستندات المسلّمة مع المركبة"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__state__done
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__x_waiting_on__done
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection__state__done
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_search
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_search
+msgid "Done"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_handover_period
+msgid "Done / التاريخ"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__done_date
+msgid "Done On"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__x_waiting_on__gov_update
+msgid "Done · logisti.sa / TAMM to Update"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,help:KSW_vehicle_custody.field_ksw_vehicle_handover_report_wizard__department_ids
+msgid "Empty: every department."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
+msgid "Enter the date of the last change: %s."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
+msgid "Enter the values: %s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
+msgid "Fill in when the vehicle was inspected."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
+msgid "Fill in: %s."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
+msgid "Fill the inspection: %s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_checklist__line_type
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection_line__line_type
+msgid "Filled As"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection_line__text_value
+msgid "Finding"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_inspection_document
+msgid "Finding / النتيجة"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_handover_period
+msgid "Form / النموذج"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_handover_report_wizard__date_from
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_handover_report_list
+msgid "From"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_handover_period
+msgid "From / من"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__gov_update_required
+msgid "Gov Update Required"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_custody_document
+msgid "Handed Over By / المسلّم"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__handover_datetime
+msgid "Handed Over On"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_custody_document
+msgid "Handed Over On / تاريخ التسليم"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid ""
+"Handed over. Waiting for the <b>vehicle inspection form</b>\n"
+"                        ("
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Handover"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_inspection_document
+msgid "Handover / التسليم"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__handover_by_id
+msgid "Handover Confirmed By"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_fleet_release_line__x_custody_request_id
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_fleet_move_list_custody
+msgid "Handover Form"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_fleet_release_line__x_custody_state
+msgid "Handover Status"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "Handover for driver change (%(f)s): %(a)s → %(b)s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_search
+msgid "In Inspection"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__inspected_by_id
+msgid "Inspected By"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_inspection_document
+msgid "Inspected By / الفاحص"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__line_ids
+msgid "Inspection Items"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__inspection_state
+msgid "Inspection Status"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__kind
+msgid "Inspection Type"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection__kind__checklist
+msgid "Isuzu Checklist"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection_line__last_change_date
+msgid "Last Changed On"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__misuse_note
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__misuse_note
+msgid "Misuse Details"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection__kind__misuse
+msgid "Misuse Reported"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
+msgid "Misuse Reported at the Handover"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_custody_document
+msgid "Misuse detected / سوء استخدام:"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_inspection_document
+msgid "Misuse reported / سوء الاستخدام المبلّغ عنه"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_custody_document
+msgid "New Vehicle User / بيانات المستخدم الجديد"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/handover_report_wizard.py:0
+msgid "No handover was done in this period."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.actions.act_window,help:KSW_vehicle_custody.action_ksw_vehicle_inspection
+msgid "No inspection waiting for you"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,help:KSW_vehicle_custody.field_ksw_workshop_part__x_routine_service
+msgid ""
+"Oil and filters changed at every service. Left out of the maintenance "
+"history on the vehicle handover form, which lists the repairs and parts that"
+" matter."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.actions.act_window,help:KSW_vehicle_custody.action_ksw_vehicle_custody_driver_change
+msgid ""
+"One vehicle, two drivers, same department (vacation, suspension…). The workshop hands the\n"
+"               vehicle over to the new driver, then the custody changes."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
+msgid "Only Accounting enters the values of %s."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "Only HR records the government updates of %s, once it is done."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_handover_report_wizard__only_not_updated
+msgid "Only Not Yet Updated in logisti.sa / TAMM"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "Only the workshop confirms the handover of %s."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "Only the workshop records the documents of %s."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
+msgid "Only the workshop sends %s on."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
+msgid "Open Handover Form"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Open Inspection Form"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_checklist__line_type__percent
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection_line__line_type__percent
+msgid "Percentage"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_custody_document
+msgid "Previous Vehicle User / بيانات المستخدم القديم"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_handover_report_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
+msgid "Print"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_custody_document
+msgid "Reason / السبب"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_custody_document
+msgid "Received By / المستلم"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
+msgid "Record what was found: add at least one line."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.ui.menu,name:KSW_vehicle_custody.menu_vehicle_custody_reporting
+msgid "Reporting"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
+msgid "Send to Accounting"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_handover_report_wizard_form
+msgid "Show"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Submit to the Workshop"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "Submit to the workshop: %s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_handover_period
+msgid "TAMM"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "TAMM (actual user)"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_custody_document
+msgid "TAMM / تم"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__tamm_done
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "TAMM Updated"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__tamm_by_id
+msgid "TAMM Updated By"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__tamm_date
+msgid "TAMM Updated On"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection_line__tank_state
+msgid "Tank Condition"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_checklist__line_type__text
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection_line__line_type__text
+msgid "Text"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "The actual user is updated on TAMM?"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
+msgid "The findings are complete? Accounting enters the values next."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
+msgid "The findings are recorded by the workshop, at its step."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
+msgid "The inspection time is the workshop's, while the form is with it."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "The shipping lines are updated on logisti.sa?"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/handover_report_wizard.py:0
+msgid "The start date is after the end date."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
+msgid ""
+"The value and the last change date are entered by Accounting, at its step."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
+msgid ""
+"The values are complete? The handover is then done and the custody passes."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "The vehicle has changed hands and the documents are recorded. Confirm?"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "The vehicle has changed hands. Open its vehicle inspection form now?"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_workshop_request_form_custody
+msgid ""
+"This request comes with a vehicle handover form. Confirm the handover on it; the request\n"
+"                    can be completed once the handover is confirmed."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_handover_report_wizard__date_to
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_handover_report_list
+msgid "To"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_handover_period
+msgid "To / إلى"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "Update logisti.sa and TAMM: %s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
+msgid "Use the buttons to move an inspection form on."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__valued_by_id
+msgid "Values By"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_inspection_document
+msgid "Values By / القيم من"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__valued_date
+msgid "Values Entered On"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_handover_period
+msgid "Vehicle / المركبة"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:res.groups.privilege,name:KSW_vehicle_custody.privilege_vehicle_custody
+msgid "Vehicle Custody (Handover Forms)"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.actions.report,name:KSW_vehicle_custody.action_report_vehicle_custody
+#: model:ir.model,name:KSW_vehicle_custody.model_ksw_vehicle_custody_request
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__handover_id
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_workshop_request_form_custody
+msgid "Vehicle Handover Form"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model,name:KSW_vehicle_custody.model_ksw_vehicle_custody_inspection
+msgid "Vehicle Handover Form: Inspection Item (legacy)"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.actions.act_window,name:KSW_vehicle_custody.action_ksw_vehicle_custody
+#: model:ir.actions.act_window,name:KSW_vehicle_custody.action_ksw_vehicle_custody_workshop
+#: model:ir.ui.menu,name:KSW_vehicle_custody.menu_ksw_workshop_custody
+#: model:ir.ui.menu,name:KSW_vehicle_custody.menu_vehicle_custody_forms
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_list
+msgid "Vehicle Handover Forms"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.actions.act_window,name:KSW_vehicle_custody.action_ksw_vehicle_handover_report_wizard
+#: model:ir.actions.report,name:KSW_vehicle_custody.action_report_vehicle_handover_period
+#: model:ir.model,name:KSW_vehicle_custody.model_ksw_vehicle_handover_report_wizard
+#: model:ir.ui.menu,name:KSW_vehicle_custody.menu_vehicle_custody_handover_report
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_handover_report_wizard_form
+msgid "Vehicle Handover Report"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_handover_report_list
+msgid "Vehicle Handovers"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/handover_report_wizard.py:0
+msgid "Vehicle Handovers %(f)s – %(t)s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_handover_period
+msgid "Vehicle Handovers / تسليم واستلام المركبات"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.actions.report,name:KSW_vehicle_custody.action_report_vehicle_inspection
+#: model:ir.model,name:KSW_vehicle_custody.model_ksw_vehicle_inspection
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__inspection_id
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
+msgid "Vehicle Inspection Form"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model,name:KSW_vehicle_custody.model_ksw_vehicle_inspection_line
+msgid "Vehicle Inspection Form: Item"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.actions.act_window,name:KSW_vehicle_custody.action_ksw_vehicle_inspection
+#: model:ir.ui.menu,name:KSW_vehicle_custody.menu_ksw_workshop_inspections
+#: model:ir.ui.menu,name:KSW_vehicle_custody.menu_vehicle_custody_inspections
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_list
+msgid "Vehicle Inspection Forms"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_custody_document
+msgid "Vehicle inspection form / نموذج فحص المركبة:"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__x_waiting_on__accounting
+msgid "Waiting for Accounting"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__x_waiting_on__supervisor
+msgid "Waiting for Supervisor"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__x_waiting_on__inspection
+msgid "Waiting for Workshop (Inspection)"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_checklist__line_type__tank
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection_line__line_type__tank
+msgid "Water Tank"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_search
+msgid "With Accounting"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_search
+msgid "With the Workshop"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_custody_document
+msgid "Workshop Handover / التسليم في الورشة"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model,name:KSW_vehicle_custody.model_ksw_workshop_part
+msgid "Workshop Spare Part Item"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__state__workshop
+msgid "Workshop: Handover"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__x_can_accounting
+msgid "X Can Accounting"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_can_gov
+msgid "X Can Gov"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_is_admin
+msgid "X Is Admin"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_needs_inspection
+msgid "X Needs Inspection"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_custody_document
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_handover_period
+msgid "logisti.sa"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "logisti.sa (shipping lines)"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_search
+msgid "logisti.sa / TAMM Not Updated"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__logisti_done
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "logisti.sa Updated"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__logisti_by_id
+msgid "logisti.sa Updated By"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__logisti_date
+msgid "logisti.sa Updated On"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "logisti.sa and TAMM"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection_line__tank_state__sound
+msgid "سليم"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection_line__tank_state__leak
+msgid "يوجد تهريب"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__previous_holder
+msgid "Held By"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,help:KSW_vehicle_custody.field_ksw_vehicle_custody_request__previous_holder
+msgid "Who held the vehicle when the form was opened."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "The previous user is who holds the vehicle; it is not typed."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "%(e)s (at the workshop, %(r)s)"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "Nobody: the vehicle is stopped"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "Nobody: held by the workshop (holding pool)"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "Nobody"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/fleet_integration.py:0
+msgid "Nobody: from the holding pool (last: %s)"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/fleet_integration.py:0
+msgid "Nobody: from the holding pool"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "The vehicle has changed hands. Confirm?"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid ""
+"<b>Workshop:</b> hand the vehicle over and confirm the handover.\n"
+"                        <span invisible=\"vehicle_type != 'isuzu'\">An Isuzu is then inspected on its inspection form.</span>\n"
+"                        <span invisible=\"vehicle_type == 'isuzu'\">Tick <b>Any Misuse Detected?</b> to inspect it.</span>"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "%(e)s on vacation, %(f)s → %(t)s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/fleet_integration.py:0
+msgid ""
+"%(v)s has %(f)s open: finish or cancel it before releasing the vehicle."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "%s already has its inspection form."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "%s has changed hands since this relief."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "%s is back from vacation."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid ""
+"%s is back, but the vehicle has another form open: hand it back once that is"
+" finished."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/exchange_wizard.py:0
+msgid "%s is not a vehicle of your departments with a driver."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "%s needs no inspection: confirm the handover."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid ""
+").\n"
+"                        Name a <b>relief driver</b> and submit, or <b>Park the Vehicle</b>. It comes back to him\n"
+"                        when his return is confirmed."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid ""
+"): the workshop records the findings,\n"
+"                        Accounting the values; then it comes back here for the handover."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_fleet_vehicle_form_several
+msgid ""
+".\n"
+"                    Its custodian keeps it meanwhile."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
+msgid ""
+"<b>%(t)s</b> added to the leave clearance balance of %(e)s (settled with his"
+" EOS, unpaid or annual leave)."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
+msgid ""
+"<b>Accounting:</b> enter the date of the last change where asked and the value of every\n"
+"                        line, then <b>Confirm Values</b>. The workshop then hands the vehicle over."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
+msgid "<b>Waiting %(d)s days</b> with %(w)s. Please follow it up."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "<b>Waiting %(d)s days</b>: %(w)s. Please follow it up."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
+msgid ""
+"<b>Workshop:</b> record the findings (and the values if you know them), then <b>Send to Accounting</b>.\n"
+"                        <span invisible=\"kind != 'checklist'\">Percentages for the wear items, the water tank's\n"
+"                            condition, text for the rest. Water motor and batteries are Accounting's.</span>\n"
+"                        <span invisible=\"kind != 'misuse'\">Add one line per finding.</span>"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid ""
+"<b>Workshop:</b> the inspection is valued. Hand the vehicle over and press "
+"<b>Confirm Handover</b>."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid ""
+"<span invisible=\"vehicle_type != 'isuzu'\"><b>Workshop:</b> an Isuzu is inspected before it is handed over: press <b>Start Vehicle Inspection</b>.</span>\n"
+"                        <span invisible=\"vehicle_type == 'isuzu'\"><b>Workshop:</b> hand the vehicle over and confirm. If you find misuse, tick <b>Any Misuse Detected?</b> and inspect it first.</span>"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_exchange_wizard__allowed_vehicle_ids
+msgid "Allowed Vehicle"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_step_since
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__x_step_since
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_request_overview__since
+msgid "At This Step Since"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_fleet_vehicle_form_several
+msgid "At the workshop:"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection__clearance_state__pending
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_search
+msgid "Awaiting Leave Clearance"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__leave_date_from
+msgid "Away From"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__leave_date_to
+msgid "Away Until"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/fleet_integration.py:0
+msgid "Back from vacation: return confirmed."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Change Relief Driver"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__charge_kind
+msgid "Charged As"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__charge_employee_id
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_search
+msgid "Charged To"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__clearance_state
+msgid "Clearance"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_list
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_list
+msgid "Days"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_step_days
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__x_step_days
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_request_overview__days
+msgid "Days Waiting"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_search
+msgid "Done Month"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_exchange_wizard__driver_id
+msgid "Driver"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__owner_employee_id
+msgid "Driver on Vacation"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_request_overview__source__4
+msgid "Employee Request"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_request_overview_search
+msgid "Employee Requests and Transfers"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_request_overview__source__5
+msgid "Employee Transfer"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_escalated_on
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__x_escalated_on
+msgid "Escalated On"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.actions.act_window,help:KSW_vehicle_custody.action_ksw_vehicle_request_overview
+msgid ""
+"Every open vehicle request, handover, inspection and employee request or transfer you can see,\n"
+"               with who it waits for and for how long. Remove the filter to see them all."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_fleet_request__x_exchange_request_id
+msgid "Exchange With"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.actions.act_window,name:KSW_vehicle_custody.action_ksw_vehicle_exchange_wizard
+#: model:ir.model,name:KSW_vehicle_custody.model_ksw_vehicle_exchange_wizard
+#: model:ir.ui.menu,name:KSW_vehicle_custody.menu_vehicle_custody_exchange
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_exchange_wizard_form
+msgid "Exchange a Vehicle"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/exchange_wizard.py:0
+msgid "Exchange for %(d)s, instead of %(v)s: %(r)s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/exchange_wizard.py:0
+msgid "Exchange for %(d)s: %(r)s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_fleet_addition_line__x_for_employee_id
+msgid "For Driver"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "Handover (%(f)s, %(k)s): %(a)s → %(b)s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid ""
+"Inspect %s first: its inspection form must be done (findings and values) "
+"before the handover."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "Inspect, then hand over: %s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_request_overview_search
+msgid "Inspection Forms"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_fleet_vehicle__x_inspection_count
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_fleet_vehicle_form_several
+msgid "Inspections"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.actions.act_window,name:KSW_vehicle_custody.action_ksw_vehicle_inspection_clearance
+#: model:ir.ui.menu,name:KSW_vehicle_custody.menu_vehicle_custody_clearance
+msgid "Isuzu Damages for Leave Clearance"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection__charge_kind__clearance
+msgid "Leave Clearance Balance"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_request_overview__res_model
+msgid "Model"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "Name a relief driver: %(v)s (%(e)s on vacation)"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection__charge_kind__none
+msgid "No Charge"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.actions.act_window,help:KSW_vehicle_custody.action_ksw_vehicle_inspection_clearance
+msgid "No Isuzu damage awaiting a leave clearance"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,help:KSW_vehicle_custody.field_ksw_vehicle_custody_request__relief_parked
+msgid "No relief driver: the vehicle waits for its driver."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "No relief driver: the vehicle waits for its driver. Confirm?"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.actions.act_window,help:KSW_vehicle_custody.action_ksw_vehicle_custody_relief
+msgid "No vacation relief waiting for you"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_search
+msgid "Not Updated After 3 Days"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "Not submitted yet for %(d)s: %(e)s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.actions.act_window,help:KSW_vehicle_custody.action_ksw_vehicle_request_overview
+msgid "Nothing waiting for you"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid ""
+"Only a driver change is raised by hand. Hand-ins, receipts and vacation "
+"reliefs come from vehicle releases, transfers and leaves."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid ""
+"Only a vacation relief already handed over can change its relief driver."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "Only a vacation relief waiting for its supervisor can be parked."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "Only the workshop inspects %s."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_request_overview_list
+msgid "Open"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.actions.act_window,name:KSW_vehicle_custody.action_ksw_vehicle_request_overview
+#: model:ir.ui.menu,name:KSW_vehicle_custody.menu_vehicle_custody_overview
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_request_overview_list
+msgid "Open Requests"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model,name:KSW_vehicle_custody.model_ksw_vehicle_request_overview
+msgid "Open Vehicle and Driver Requests"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Park the Vehicle"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__relief_parked
+msgid "Parked"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "Parked by %s: no relief driver, the vehicle waits for its driver."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection_line__photo
+msgid "Photo"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_request_overview__name
+msgid "Reference"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__kind__relief_return
+msgid "Return from Vacation"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_exchange_wizard_form
+msgid "Send to the GM"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection__clearance_state__settled
+msgid "Settled"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection__charge_kind__deduction
+msgid "Spare Parts Deduction"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Start Vehicle Inspection"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid ""
+"TAMM is updated through its TAMM update request; it ticks this by itself."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,help:KSW_vehicle_custody.field_ksw_vehicle_exchange_wizard__driver_id
+msgid ""
+"The employee personally responsible for this vehicle (عهدة). Changes only "
+"through an approved handover form."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
+msgid "The last change date is entered by Accounting, at its step."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,help:KSW_vehicle_custody.field_ksw_fleet_request__x_exchange_request_id
+msgid ""
+"The other half of a vehicle exchange: the release of the old vehicle, or the"
+" request for the new one."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/fleet_integration.py:0
+msgid "The vacation was refused or cancelled."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
+msgid ""
+"The values are complete? The form goes back to the workshop for the "
+"handover."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
+msgid ""
+"The values are entered by the workshop or Accounting, while the form is with"
+" them."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "The vehicle has changed hands: the custody passes now. Confirm?"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model,name:KSW_vehicle_custody.model_hr_leave
+msgid "Time Off"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_exchange_wizard_form
+msgid ""
+"Two requests are sent to the GM, each followed on its own: the vehicle given back goes to\n"
+"                    the workshop, and a vehicle of the type wanted is requested for the same driver. His receipt\n"
+"                    is filled in for him and goes to the workshop once the old vehicle is handed in."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__kind__relief
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_search
+msgid "Vacation Relief"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.actions.act_window,name:KSW_vehicle_custody.action_ksw_vehicle_custody_relief
+#: model:ir.ui.menu,name:KSW_vehicle_custody.menu_vehicle_custody_relief
+msgid "Vacation Reliefs"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/exchange_wizard.py:0
+msgid "Vehicle Exchange"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_request_overview__source__1
+msgid "Vehicle Request"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_request_overview_search
+msgid "Vehicle Requests"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_exchange_wizard__vehicle_type
+msgid "Vehicle Type Wanted"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/exchange_wizard.py:0
+msgid "Vehicle exchange for <b>%(d)s</b>: the other half is %(o)s."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_fleet_request_form_custody
+msgid "Vehicle exchange: the other half is"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.actions.server,name:KSW_vehicle_custody.cron_escalate_waiting_steps_ir_actions_server
+msgid "Vehicle handovers: escalate steps waiting too long"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_exchange_wizard__vehicle_id
+msgid "Vehicle to Give Back"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model,name:KSW_vehicle_custody.model_ksw_fleet_addition_line
+msgid "Vehicles Needed"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_request_overview__waiting_for
+msgid "Waiting For"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__x_waiting_on__handover
+msgid "Waiting for Workshop (Handover)"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid ""
+"Waiting for the <b>vehicle inspection form</b>\n"
+"                        ("
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.actions.act_window,help:KSW_vehicle_custody.action_ksw_vehicle_inspection_clearance
+msgid ""
+"When Accounting values an Isuzu's inspection, the total is listed here for the driver it is\n"
+"               charged to, to settle with his EOS, unpaid or annual leave."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.actions.act_window,help:KSW_vehicle_custody.action_ksw_vehicle_custody_relief
+msgid ""
+"When a driver goes on vacation, each vehicle he holds gets a relief form here: name a relief\n"
+"               driver or park the vehicle. It goes back to him when his return is confirmed."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
+msgid "Who Pays"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid ""
+"goes on vacation\n"
+"                        ("
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
+msgid ""
+"<b>%(t)s</b> charged to the deposits (أمانات) of %(e)s, settled with his "
+"leave clearance."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection__charge_kind__clearance
+msgid "Drivers' Deposits (أمانات)"
 msgstr ""

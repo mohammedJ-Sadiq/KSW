@@ -455,3 +455,21 @@ msgstr "طلب وثائق التسليم من الموارد البشرية"
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
 msgid "The register already holds what this handover needs."
 msgstr "السجل يحتوي بالفعل على ما يحتاجه هذا التسليم."
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "Released with its driver %(e)s (%(r)s)"
+msgstr "استغناء مع سائقها %(e)s (%(r)s)"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "Decided by the GM with %s."
+msgstr "بتّ فيها المدير العام مع %s."
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "Decided by the GM with <b>%(r)s</b>: %(v)s sent to the workshop and held."
+msgstr "بتّ فيها المدير العام مع <b>%(r)s</b>: أُرسلت %(v)s إلى الورشة وهي في الاحتياط."

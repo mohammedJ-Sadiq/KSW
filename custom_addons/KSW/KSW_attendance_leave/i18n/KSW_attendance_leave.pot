@@ -968,5 +968,71 @@ msgstr ""
 #. module: KSW_attendance_leave
 #. odoo-python
 #: code:addons/KSW_attendance_leave/models/biometric_device_details.py:0
-msgid "Only the Settings administrator can change or operate the biometric devices. To re-read a period from a device, use Attendances ▸ Re-read from Device."
+msgid ""
+"Only the Settings administrator can change or operate the biometric devices."
+" To re-read a period from a device, use Attendances ▸ Re-read from Device."
+msgstr ""
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/models/hr_leave.py:0
+msgid ""
+"Another full-day time off already covers %(dates)s. Two full-day requests "
+"cannot share a day:"
+msgstr ""
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/models/hr_leave.py:0
+msgid ""
+"This request overlaps other time off on %(dates)s. It can still be saved; "
+"check it is not a duplicate:"
+msgstr ""
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/models/hr_leave.py:0
+msgid "%(type)s: %(date_from)s → %(date_to)s (%(state)s)"
+msgstr ""
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/models/hr_leave.py:0
+msgid "%(date)s: checked in %(check_in)s, checked out %(check_out)s"
+msgstr ""
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/models/hr_leave.py:0
+msgid ""
+"%(type)s is a full-day time off, but you worked on:\n"
+"%(days)s\n"
+"\n"
+"A full-day time off cannot cover a day you checked in and out. If you were away for part of that day, request an Early/Late Minutes excuse for it instead."
+msgstr ""
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_hr_leave__x_worked_day_notified_att_ids
+msgid "Worked Days Already Notified"
+msgstr ""
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_hr_leave__x_is_worked_day_fix_mine
+msgid "Worked Day to Fix"
+msgstr ""
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields,help:KSW_attendance_leave.field_hr_leave__x_worked_day_notified_att_ids
+msgid ""
+"Punches the employee was already told about, so each one is notified once."
+msgstr ""
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields,help:KSW_attendance_leave.field_hr_leave__x_is_worked_day_fix_mine
+msgid "My own pending full-day time off that covers a day I worked."
+msgstr ""
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_leave_view_search_worked_day
+msgid "Waiting for Me: Worked Day"
 msgstr ""

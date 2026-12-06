@@ -150,6 +150,28 @@ Filled by the Accounting department during the combined annual+unpaid leave appr
         </record>
 
         <!-- ========================================================= -->
+        <!-- Days Worked Before Departure (ALW)                         -->
+        <!-- Reads from payslip input line 'DEPARTURE_DAYS': the days   -->
+        <!-- between the settlement payslip's month and the departure.  -->
+        <!-- Booked like the wage (expense, no posting category).       -->
+        <!-- ========================================================= -->
+        <record id="hr_rule_departure_days" model="hr.salary.rule">
+            <field name="name">Days Worked Before Departure</field>
+            <field name="sequence" eval="15"/>
+            <field name="code">DEPARTURE_DAYS</field>
+            <field name="category_id" ref="om_hr_payroll.ALW"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = inputs.DEPARTURE_DAYS and inputs.DEPARTURE_DAYS.amount</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = inputs.DEPARTURE_DAYS.amount if inputs.DEPARTURE_DAYS else 0.0</field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="x_bas_posting">expense</field>
+            <field name="note">Salary for the days worked before departure in months after
+the settlement payslip's own month. Past days as recorded, days still ahead
+paid in advance. Only appears on vacation / EOS / unpaid settlement payslips.</field>
+        </record>
+
+        <!-- ========================================================= -->
         <!-- Advance HRA for paid vacation months (ALW)                 -->
         <!-- Reads from payslip input line 'VACATION_HRA'.              -->
         <!-- On the vacation payslip the regular HRA rule is suppressed -->
@@ -206,6 +228,7 @@ vacation payslips to avoid double deduction of the vacation month.</field>
                 (4, ref('hr_rule_visa_cost_recovery')),
                 (4, ref('hr_rule_vacation_hra')),
                 (4, ref('hr_rule_vacation_gosi')),
+                (4, ref('hr_rule_departure_days')),
             ]"/>
         </record>
 

@@ -228,3 +228,14 @@ class TestTamm(TransactionCase):
         req.with_user(self.operator).action_mark_done()
         self.assertEqual(req.state, 'done')
         self.assertNotIn(req, self._pending(self.operator))
+
+    def test_finished_tamm_update_ticks_the_handover_form(self):
+        """One home: with this module on, the handover form's TAMM tick comes
+        from the TAMM update, and its manual button is not offered."""
+        form = self.env['ksw.vehicle.custody.request'].sudo().create({
+            'kind': 'driver_change', 'vehicle_id': self.vehicle.id, 'state': 'done', 'gov_update_required': True})
+        self.assertTrue(form.x_tamm_auto)
+        self.vehicle._ksw_set_custodian(self.new, source=form.name)
+        req = self._open().filtered(lambda r: r.source == form.name)
+        req.with_user(self.operator).action_mark_done()
+        self.assertTrue(form.tamm_done)

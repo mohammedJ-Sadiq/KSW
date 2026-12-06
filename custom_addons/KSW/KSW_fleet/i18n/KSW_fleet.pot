@@ -671,3 +671,31 @@ msgstr ""
 #: code:addons/KSW_fleet/models/ksw_fleet_coupling.py:0
 msgid "You may edit tedders only, not %s."
 msgstr ""
+
+#. module: KSW_fleet
+#: model:ir.model.fields,field_description:KSW_fleet.field_ksw_fleet_vehicle__x_documents_only
+#: model_terms:ir.ui.view,arch_db:KSW_fleet.view_ksw_fleet_vehicle_search
+msgid "Held for Another Entity"
+msgstr ""
+
+#. module: KSW_fleet
+#: model:ir.model.fields,help:KSW_fleet.field_ksw_fleet_vehicle__x_documents_only
+msgid "Registered under the company for its papers only; another entity runs it. It appears only in Documents."
+msgstr ""
+
+#. module: KSW_fleet
+#: model_terms:ir.ui.view,arch_db:KSW_fleet.view_ksw_fleet_vehicle_form
+msgid "Another Entity"
+msgstr ""
+
+#. module: KSW_fleet
+#. odoo-python
+#: code:addons/KSW_fleet/models/ksw_fleet_vehicle.py:0
+msgid "Only the system administrator marks a vehicle as held for another entity."
+msgstr ""
+
+#. module: KSW_fleet
+#. odoo-python
+#: code:addons/KSW_fleet/models/ksw_fleet_vehicle.py:0
+msgid "%s is in someone's custody: end the custody first."
+msgstr ""

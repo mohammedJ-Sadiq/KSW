@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ksw_vehicle_inspection_form" model="ir.ui.view">
+        <field name="name">ksw.vehicle.inspection.form</field>
+        <field name="model">ksw.vehicle.inspection</field>
+        <field name="arch" type="xml">
+            <!-- Workshop fills the findings → Accounting enters the values → Done. -->
+            <form string="Vehicle Inspection Form">
+                <header>
+                    <field name="x_can_workshop" invisible="1"/>
+                    <field name="x_can_accounting" invisible="1"/>
+                    <button name="action_send_to_accounting" type="object" string="Send to Accounting"
+                            class="oe_highlight" invisible="not x_can_workshop"
+                            confirm="The findings are complete? Accounting enters the values next."/>
+                    <button name="action_confirm_values" type="object" string="Confirm Values"
+                            class="oe_highlight" invisible="not x_can_accounting"
+                            confirm="The values are complete? The form goes back to the workshop for the handover."/>
+                    <button name="action_open_handover" type="object" string="Open Handover Form"/>
+                    <button name="action_print" type="object" string="Print" icon="fa-print"/>
+                    <field name="state" widget="statusbar" statusbar_visible="workshop,accounting,done"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="status" invisible="state != 'workshop'">
+                        <b>Workshop:</b> record the findings (and the values if you know them), then <b>Send to Accounting</b>.
+                        <span invisible="kind != 'checklist'">Percentages for the wear items, the water tank's
+                            condition, text for the rest. Water motor and batteries are Accounting's.</span>
+                        <span invisible="kind != 'misuse'">Add one line per finding.</span>
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="state != 'accounting'">
+                        <b>Accounting:</b> enter the date of the last change where asked and the value of every
+                        line, then <b>Confirm Values</b>. The workshop then hands the vehicle over.
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                        <h3><field name="kind" readonly="1"/></h3>
+                    </div>
+                    <group>
+                        <group string="Vehicle">
+                            <field name="handover_id" readonly="1"/>
+                            <field name="vehicle_id" readonly="1"/>
+                            <field name="vehicle_type"/>
+                            <field name="department_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="previous_name"/>
+                            <field name="new_name"/>
+                            <field name="inspection_datetime" readonly="not x_can_workshop"
+                                   required="x_can_workshop"/>
+                            <field name="inspected_by_id" invisible="not inspected_by_id"/>
+                            <field name="valued_by_id" invisible="not valued_by_id"/>
+                            <field name="total_value"/>
+                        </group>
+                    </group>
+                    <group string="Who Pays" invisible="not charge_kind">
+                        <group>
+                            <field name="charge_kind"/>
+                            <field name="charge_employee_id" invisible="not charge_employee_id"/>
+                        </group>
+                        <group>
+                            <field name="clearance_state" invisible="charge_kind != 'clearance'"/>
+                        </group>
+                    </group>
+                    <group string="Misuse Reported at the Handover" invisible="kind != 'misuse'">
+                        <field name="misuse_note" nolabel="1" colspan="2" readonly="1"/>
+                    </group>
+                    <div class="alert alert-light" role="status" invisible="not baseline_id or kind != 'checklist'">
+                        <b>Change Since</b> is the depreciation since the last inspection:
+                        <field name="baseline_id" readonly="1" class="d-inline"/>
+                        <field name="baseline_datetime" readonly="1" class="d-inline ms-2"/>
+                    </div>
+                    <field name="line_ids" readonly="state not in ('workshop', 'accounting')">
+                        <list editable="bottom" create="parent.state == 'workshop'" delete="parent.state == 'workshop'">
+                            <field name="sequence" widget="handle"/>
+                            <field name="line_type" column_invisible="True"/>
+                            <field name="state" column_invisible="True"/>
+                            <field name="item_id" column_invisible="True"/>
+                            <field name="name" readonly="item_id or parent.state != 'workshop'"/>
+                            <field name="previous_percent" optional="show" invisible="line_type != 'percent'"/>
+                            <field name="percent" invisible="line_type != 'percent'"
+                                   readonly="parent.state != 'workshop'"/>
+                            <field name="percent_change" optional="show" invisible="line_type != 'percent'"
+                                   decoration-danger="percent_change &gt; 0" decoration-success="percent_change &lt; 0"/>
+                            <field name="tank_state" invisible="line_type != 'tank'"
+                                   readonly="parent.state != 'workshop'"/>
+                            <field name="text_value" invisible="line_type != 'text'"
+                                   readonly="parent.state != 'workshop'"/>
+                            <field name="last_change_date" invisible="line_type != 'accounting'"
+                                   readonly="parent.state != 'accounting'"/>
+                            <field name="value" sum="Total" readonly="parent.state not in ('workshop', 'accounting')"/>
+                            <field name="remark" readonly="parent.state != 'workshop'"/>
+                            <field name="photo" widget="image" options="{'size': [48, 48]}" optional="show"
+                                   readonly="parent.state != 'workshop'"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ksw_vehicle_inspection_list" model="ir.ui.view">
+        <field name="name">ksw.vehicle.inspection.list</field>
+        <field name="model">ksw.vehicle.inspection</field>
+        <field name="arch" type="xml">
+            <list string="Vehicle Inspection Forms" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="kind" widget="badge"/>
+                <field name="handover_id"/>
+                <field name="vehicle_id"/>
+                <field name="department_id"/>
+                <field name="previous_name" optional="show"/>
+                <field name="inspection_datetime"/>
+                <field name="total_value" sum="Total"/>
+                <field name="charge_kind" optional="show"/>
+                <field name="charge_employee_id" optional="show"/>
+                <field name="activity_ids" widget="list_activity" optional="show"/>
+                <field name="x_step_days" string="Days" optional="show"
+                       decoration-danger="x_step_days &gt;= 3" decoration-warning="x_step_days == 2"/>
+                <field name="state" widget="badge" decoration-info="state in ('workshop', 'accounting')"
+                       decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ksw_vehicle_inspection_search" model="ir.ui.view">
+        <field name="name">ksw.vehicle.inspection.search</field>
+        <field name="model">ksw.vehicle.inspection</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="vehicle_id"/>
+                <field name="handover_id"/>
+                <filter string="Waiting for Me" name="filter_mine" domain="[('x_is_pending_my_action', '=', True)]"/>
+                <separator/>
+                <filter string="With the Workshop" name="filter_workshop" domain="[('state', '=', 'workshop')]"/>
+                <filter string="With Accounting" name="filter_accounting" domain="[('state', '=', 'accounting')]"/>
+                <filter string="Done" name="filter_done" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter string="Awaiting Leave Clearance" name="filter_clearance_pending"
+                        domain="[('clearance_state', '=', 'pending')]"/>
+                <group>
+                    <filter string="Charged To" name="groupby_charge_employee" context="{'group_by': 'charge_employee_id'}"/>
+                    <filter string="Status" name="groupby_state" context="{'group_by': 'state'}"/>
+                    <filter string="Department" name="groupby_department" context="{'group_by': 'department_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ksw_vehicle_inspection" model="ir.actions.act_window">
+        <field name="name">Vehicle Inspection Forms</field>
+        <field name="res_model">ksw.vehicle.inspection</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_ksw_vehicle_inspection_search"/>
+        <field name="context">{'search_default_filter_mine': 1, 'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No inspection waiting for you</p>
+            <p>An inspection form opens when the workshop confirms a handover: always for an Isuzu,
+               for any other vehicle when misuse is reported.</p>
+        </field>
+    </record>
+
+    <!-- An Isuzu's damage is settled with the driver's leave clearance
+         (EOS, unpaid or annual leave), never as a deduction. -->
+    <record id="action_ksw_vehicle_inspection_clearance" model="ir.actions.act_window">
+        <field name="name">Isuzu Damages for Leave Clearance</field>
+        <field name="res_model">ksw.vehicle.inspection</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('charge_kind', '=', 'clearance')]</field>
+        <field name="context">{'search_default_filter_clearance_pending': 1, 'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No Isuzu damage awaiting a leave clearance</p>
+            <p>When Accounting values an Isuzu's inspection, the total is listed here for the driver it is
+               charged to, to settle with his EOS, unpaid or annual leave.</p>
+        </field>
+    </record>
+
+    <record id="view_ksw_vehicle_exchange_wizard_form" model="ir.ui.view">
+        <field name="name">ksw.vehicle.exchange.wizard.form</field>
+        <field name="model">ksw.vehicle.exchange.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Exchange a Vehicle">
+                <div class="alert alert-info" role="status">
+                    Two requests are sent to the GM, each followed on its own: the vehicle given back goes to
+                    the workshop, and a vehicle of the type wanted is requested for the same driver. His receipt
+                    is filled in for him and goes to the workshop once the old vehicle is handed in.
+                </div>
+                <group>
+                    <field name="allowed_vehicle_ids" invisible="1"/>
+                    <field name="vehicle_id" options="{'no_create': True}"/>
+                    <field name="driver_id"/>
+                    <field name="vehicle_type"/>
+                    <field name="reason"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Send to the GM" class="btn-primary"/>
+                    <button string="Discard" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ksw_vehicle_exchange_wizard" model="ir.actions.act_window">
+        <field name="name">Exchange a Vehicle</field>
+        <field name="res_model">ksw.vehicle.exchange.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_ksw_vehicle_handover_report_wizard_form" model="ir.ui.view">
+        <field name="name">ksw.vehicle.handover.report.wizard.form</field>
+        <field name="model">ksw.vehicle.handover.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Vehicle Handover Report">
+                <group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group>
+                        <field name="department_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="only_not_updated"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_view" type="object" string="Show" class="btn-primary"/>
+                    <button name="action_print" type="object" string="Print" icon="fa-print" class="btn-secondary"/>
+                    <button string="Discard" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ksw_vehicle_handover_report_wizard" model="ir.actions.act_window">
+        <field name="name">Vehicle Handover Report</field>
+        <field name="res_model">ksw.vehicle.handover.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

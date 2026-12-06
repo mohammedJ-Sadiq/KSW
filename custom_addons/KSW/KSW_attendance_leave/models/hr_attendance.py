@@ -152,7 +152,34 @@ class HrAttendance(models.Model):
             lambda a: a.check_in and a.employee_id and not a.x_is_absent)
         if real_new:
             real_new._relink_attendance_issue_lines()
+            real_new._notify_worked_day_leaves()
         return records
+
+    def write(self, vals):
+        res = super().write(vals)
+        if {'check_in', 'check_out', 'x_is_absent'} & set(vals):
+            self._notify_worked_day_leaves()
+        return res
+
+    def _notify_worked_day_leaves(self):
+        """A full-day time off filed before the day, then a punch came in.
+
+        Creating such a request on a day already worked is refused
+        (hr.leave._check_not_on_worked_day); this is the other order. The
+        employee is told on the request, once per punch.
+        """
+        Leave = self.env['hr.leave'].sudo()
+        for att in self.filtered(lambda a: a.employee_id and a.check_in and a.check_out):
+            day = Leave._ksw_local_date(att.employee_id, att.check_in)
+            leaves = Leave.search([
+                ('employee_id', '=', att.employee_id.id),
+                ('state', 'not in', ['cancel', 'refuse']),
+                ('request_date_from', '<=', day),
+                ('request_date_to', '>=', day),
+            ])
+            for leave, punches in leaves._worked_day_attendances().items():
+                if att in punches:
+                    leave._notify_worked_day(att)
 
     def _relink_attendance_issue_lines(self):
         """Re-attach orphaned late/early-leave excuse lines to a re-downloaded punch.
