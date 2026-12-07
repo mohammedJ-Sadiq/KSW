@@ -3,6 +3,7 @@ from datetime import timedelta
 from markupsafe import Markup
 
 from odoo import _, api, fields, models
+from odoo.tools import format_date
 from odoo.fields import Domain
 from odoo.exceptions import RedirectWarning, UserError, ValidationError
 
@@ -94,6 +95,13 @@ class KswVehicleCustodyRequest(models.Model):
                                  domain="[('x_is_own_fleet', '=', True), ('x_department_id', 'in', allowed_department_ids)]")
     plate_number = fields.Char(related='vehicle_id.plate_number', string='Plate Number')
     vehicle_type = fields.Selection(related='vehicle_id.vehicle_type', string='Vehicle Type')
+    # Header facts: the department's own name (its display name is the whole
+    # tree), the inspection's number, and the new user's licence in one line.
+    department_name = fields.Char(related='department_id.name', string='Department Name')
+    inspection_name = fields.Char(related='inspection_id.name', string='Inspection Number')
+    x_licence_label = fields.Char(string='Licence', compute='_compute_licence_label')
+    x_licence_state = fields.Selection([('valid', 'Valid'), ('expiring', 'Expiring Soon'), ('expired', 'Expired')],
+                                       string='Licence Status', compute='_compute_licence_label')
     department_id = fields.Many2one('hr.department', string='Requesting Department', index=True,
                                     domain="[('id', 'in', allowed_department_ids)]")
     allowed_department_ids = fields.Many2many('hr.department', compute='_compute_allowed_department_ids')
@@ -236,6 +244,18 @@ class KswVehicleCustodyRequest(models.Model):
             # carry the new user's signature.
             form.x_signed_copy_ok = bool(inspection.signed_scan_date) and form.state == 'workshop' \
                 and bool(form.x_step_since) and inspection.signed_scan_date >= form.x_step_since
+
+    @api.depends('license_type', 'license_expiry')
+    def _compute_licence_label(self):
+        today = fields.Date.context_today(self)
+        for form in self:
+            if not form.license_expiry:
+                form.x_licence_label, form.x_licence_state = form.license_type or False, False
+                continue
+            form.x_licence_label = _('%(t)s, valid until %(d)s', t=form.license_type or _('Licence'),
+                                     d=format_date(self.env, form.license_expiry))
+            form.x_licence_state = 'expired' if form.license_expiry < today else (
+                'expiring' if form.license_expiry < today + timedelta(days=30) else 'valid')
 
     @api.depends('vehicle_id', 'department_id', 'kind', 'previous_employee_id')
     def _compute_allowed_new_employee_ids(self):
@@ -827,7 +847,6 @@ class KswVehicleCustodyRequest(models.Model):
             'origin': receipt.name or vals.get('origin'),
             'leave_id': receipt.x_leave_id.id or False, 'owner_employee_id': receipt.x_owner_employee_id.id or False,
             'change_reason': receipt.x_change_reason or False, 'change_reason_note': receipt.x_change_reason_note or False,
-            'deliverer_name': holder['previous_holder'] if holder['previous_employee_id'] else False,
         }, **vals)))
         if form.new_employee_id:
             form._fill_licence_from_register()
@@ -897,8 +916,7 @@ class KswVehicleCustodyRequest(models.Model):
                 form._check_new_driver()
         for form in self.sudo():
             form.write({'handover_datetime': form.handover_datetime or fields.Datetime.now(),
-                        'handover_by_id': self.env.user.id,
-                        'workshop_official_name': form.workshop_official_name or self.env.user.name})
+                        'handover_by_id': self.env.user.id})
             form._finish()
         return True
 

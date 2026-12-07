@@ -6,8 +6,27 @@
             <input type="file" accept="image/*" capture="environment" class="d-none" t-ref="camera" t-on-change="onCameraChange"/>
             <input type="file" accept="image/*,application/pdf" class="d-none" t-ref="file" t-on-change="onFileChange"/>
 
+            <!-- Live camera: the page outlined in yellow as it is found, captured
+                 by itself once it holds still (like the iPhone's scanner). -->
+            <div t-att-class="state.live ? 'o_ksw_scanner_live mb-2' : 'd-none'">
+                <video t-ref="video" playsinline="" muted="" autoplay=""/>
+                <canvas t-ref="overlay" class="o_ksw_scanner_overlay"/>
+                <div t-if="state.liveFlash" class="o_ksw_scanner_flash"/>
+                <div class="o_ksw_scanner_hint">
+                    <span t-esc="state.liveHint"/>
+                    <div class="o_ksw_scanner_progress" t-if="state.liveProgress">
+                        <div t-attf-style="width: {{ liveProgressPct }}%"/>
+                    </div>
+                </div>
+                <div class="o_ksw_scanner_live_bar">
+                    <span class="o_ksw_scanner_count"><t t-esc="state.pages.length"/> <i class="fa fa-file-o"/></span>
+                    <button class="o_ksw_scanner_shutter" t-on-click="shutter" t-att-disabled="state.busy" title="Capture now"/>
+                    <button class="btn btn-light btn-sm" t-on-click="stopLive">Done</button>
+                </div>
+            </div>
             <div t-ref="editor" t-att-class="state.editing ? 'o_ksw_scanner_editor mb-2' : 'd-none'"/>
-            <t t-if="state.editing">
+            <t t-if="state.live"/>
+            <t t-elif="state.editing">
                 <p class="small text-muted mb-2">Drag the four corners onto the edges of the paper.</p>
                 <div class="d-flex gap-2 mb-2">
                     <button class="btn btn-primary flex-grow-1" t-on-click="usePage" t-att-disabled="state.busy">
@@ -18,8 +37,8 @@
             </t>
             <t t-else="">
                 <p class="small text-muted mb-3">
-                    <b t-esc="params.title"/>: photograph the signed paper lying flat on a plain, darker surface.
-                    Each photo becomes one clean page; add every page, then upload.
+                    <b t-esc="params.title"/>: lay the signed paper flat on a plain, darker surface and point the
+                    camera at it. The page is found and captured by itself; add every page, then upload.
                 </p>
 
                 <div t-if="state.pages.length" class="o_ksw_scanner_pages d-flex flex-wrap gap-2 mb-3">
@@ -38,7 +57,7 @@
                 </div>
 
                 <div class="d-flex flex-wrap gap-2 mb-3">
-                    <button class="btn btn-primary flex-grow-1" t-on-click="takePhoto" t-att-disabled="state.busy or state.pdf">
+                    <button class="btn btn-primary flex-grow-1" t-on-click="scanPage" t-att-disabled="state.busy or state.pdf">
                         <i class="fa fa-camera me-1"/>
                         <t t-if="state.pages.length">Scan Another Page</t>
                         <t t-else="">Scan a Page</t>
@@ -48,9 +67,21 @@
                     </button>
                 </div>
 
-                <div class="form-check mb-2">
-                    <input class="form-check-input" type="checkbox" id="ksw_scan_clean" t-model="state.clean"/>
-                    <label class="form-check-label" for="ksw_scan_clean">Clean page (white paper, sharp ink)</label>
+                <p t-if="!liveAvailable" class="small text-muted mb-3">
+                    <i class="fa fa-info-circle me-1"/>The live camera needs the secure (https) address; here the phone's
+                    camera takes a photo, and you set the corners.
+                </p>
+                <!-- The phone scanner's filters, for the next page taken. -->
+                <div class="mb-2">
+                    <div class="small text-muted mb-1">Page look</div>
+                    <div class="btn-group btn-group-sm w-100" role="group">
+                        <button type="button" t-attf-class="btn {{ state.filter === 'colour' ? 'btn-primary' : 'btn-outline-secondary' }}"
+                                t-on-click="() => this.state.filter = 'colour'">Colour</button>
+                        <button type="button" t-attf-class="btn {{ state.filter === 'grey' ? 'btn-primary' : 'btn-outline-secondary' }}"
+                                t-on-click="() => this.state.filter = 'grey'">Greyscale</button>
+                        <button type="button" t-attf-class="btn {{ state.filter === 'original' ? 'btn-primary' : 'btn-outline-secondary' }}"
+                                t-on-click="() => this.state.filter = 'original'">Original</button>
+                    </div>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input" type="checkbox" id="ksw_scan_refused" t-model="state.refused"/>

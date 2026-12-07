@@ -91,6 +91,12 @@ msgstr ""
 #. module: KSW_vehicle_custody
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "%(t)s, valid until %(d)s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
 msgid "%(v)s already has %(f)s open: finish or cancel it first."
 msgstr ""
 
@@ -290,8 +296,8 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.xml:0
 msgid ""
-": photograph the signed paper lying flat on a plain, darker surface.\n"
-"                    Each photo becomes one clean page; add every page, then upload."
+": lay the signed paper flat on a plain, darker surface and point the\n"
+"                    camera at it. The page is found and captured by itself; add every page, then upload."
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -423,24 +429,10 @@ msgid "<b>Waiting %(d)s days</b>: %(w)s. Please follow it up."
 msgstr ""
 
 #. module: KSW_vehicle_custody
-#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
-msgid ""
-"<b>Workshop:</b> an Isuzu. <b>Print Inspection Form</b>, have the new user sign that he takes the\n"
-"                        vehicle in that condition, and <b>Upload Signed Copy</b>. Then press <b>Handed Over</b>."
-msgstr ""
-
-#. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_workshop_request_form_custody
 msgid ""
 "<b>Workshop:</b> check the vehicle. In good condition: <b>Condition Good</b>. Misuse found: describe\n"
 "                    it below and press <b>Report Misuse</b>; it is inspected and valued."
-msgstr ""
-
-#. module: KSW_vehicle_custody
-#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
-msgid ""
-"<b>Workshop:</b> hand the vehicle to the new user, then press <b>Handed "
-"Over</b>."
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -463,7 +455,8 @@ msgstr ""
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 msgid ""
-"<b>Workshop:</b> the signed copy is uploaded. Press <b>Handed Over</b>."
+"<i class=\"fa fa-arrow-right fa-2x text-muted o_ksw_handover_arrow\" "
+"title=\"Handed over to\"/>"
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -747,6 +740,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__state__cancelled
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__x_waiting_on__cancelled
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection__state__cancelled
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 msgid "Cancelled"
 msgstr ""
 
@@ -754,6 +748,18 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
 msgid "Cancelled by %s before the vehicle came in."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-javascript
+#: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.xml:0
+msgid "Capture now"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-javascript
+#: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.js:0
+msgid "Captured. Turn to the next page, or press Done."
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -816,12 +822,6 @@ msgid "Choose the new user of the vehicle."
 msgstr ""
 
 #. module: KSW_vehicle_custody
-#. odoo-javascript
-#: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.xml:0
-msgid "Clean page (white paper, sharp ink)"
-msgstr ""
-
-#. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__clearance_state
 msgid "Clearance"
 msgstr ""
@@ -829,6 +829,12 @@ msgstr ""
 #. module: KSW_vehicle_custody
 #: model:ksw.vehicle.custody.checklist,name:KSW_vehicle_custody.checklist_clutch
 msgid "Clutch / الكلتش"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-javascript
+#: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.xml:0
+msgid "Colour"
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -923,6 +929,11 @@ msgid "Custody History"
 msgstr ""
 
 #. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Custody passes to the new user when you press Handed Over."
+msgstr ""
+
+#. module: KSW_vehicle_custody
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__form_date
@@ -952,10 +963,16 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_driver_change_wizard__department_id
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__department_id
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_request_overview__department_id
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_search
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_search
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_request_overview_search
 msgid "Department"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__department_name
+msgid "Department Name"
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -1026,6 +1043,8 @@ msgid "Documents"
 msgstr ""
 
 #. module: KSW_vehicle_custody
+#. odoo-javascript
+#: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.xml:0
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__state__done
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__x_waiting_on__done
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection__state__done
@@ -1108,6 +1127,16 @@ msgstr ""
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection__charge_kind__clearance
 msgid "Drivers' Deposits (أمانات)"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Earlier Form Details"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Emp. No"
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -1206,6 +1235,7 @@ msgstr ""
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_document__register_status__expired
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__x_licence_state__expired
 msgid "Expired"
 msgstr ""
 
@@ -1216,6 +1246,7 @@ msgstr ""
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_document__register_status__expiring
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__x_licence_state__expiring
 msgid "Expiring Soon"
 msgstr ""
 
@@ -1295,6 +1326,11 @@ msgid "From"
 msgstr ""
 
 #. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "From · المستخدم السابق"
+msgstr ""
+
+#. module: KSW_vehicle_custody
 #: model:ksw.vehicle.custody.checklist,name:KSW_vehicle_custody.checklist_front_brake
 msgid "Front brake / البريك الأمامي"
 msgstr ""
@@ -1312,6 +1348,12 @@ msgstr ""
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__gov_update_required
 msgid "Gov Update Required"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-javascript
+#: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.xml:0
+msgid "Greyscale"
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -1333,6 +1375,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
 msgid "Hand over: %(v)s to %(e)s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Hand the vehicle over"
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -1359,7 +1406,7 @@ msgstr ""
 
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
-msgid "Handover"
+msgid "Handed over on"
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -1397,9 +1444,19 @@ msgid "Handover of %(v)s"
 msgstr ""
 
 #. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Handover steps"
+msgstr ""
+
+#. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__has_message
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__has_message
 msgid "Has Message"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "He takes the vehicle in the condition recorded on the inspection form"
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -1407,6 +1464,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_driver_change_wizard__holder
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__x_outgoing_holder
 msgid "Held By"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-javascript
+#: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.js:0
+msgid "Hold still…"
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -1441,6 +1504,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_request_overview__id
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_part__id
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__id
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 msgid "ID"
 msgstr ""
 
@@ -1518,6 +1582,11 @@ msgid "Inspection Items"
 msgstr ""
 
 #. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__inspection_name
+msgid "Inspection Number"
+msgstr ""
+
+#. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__inspection_state
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__x_inspection_state
 msgid "Inspection Status"
@@ -1580,6 +1649,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_inspection__name
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection_line__name
 msgid "Item"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Its receipt and any inspection are done."
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -1651,6 +1725,18 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/KSW_vehicle_custody/static/src/inspection_lines/inspection_checklist.xml:0
 msgid "Last changed on"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_licence_label
+msgid "Licence"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_licence_state
+msgid "Licence Status"
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -1750,6 +1836,11 @@ msgid ""
 msgstr ""
 
 #. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Name the new user..."
+msgstr ""
+
+#. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_driver_change_wizard__new_employee_id
 msgid "New Driver"
 msgstr ""
@@ -1783,11 +1874,6 @@ msgstr ""
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__new_phone
 msgid "New User Phone"
-msgstr ""
-
-#. module: KSW_vehicle_custody
-#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
-msgid "New Vehicle User"
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -2132,6 +2218,12 @@ msgid "Origin"
 msgstr ""
 
 #. module: KSW_vehicle_custody
+#. odoo-javascript
+#: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.xml:0
+msgid "Original"
+msgstr ""
+
+#. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_checklist__vehicle_type__other
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_document__document_type__other
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__change_reason__other
@@ -2150,6 +2242,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.xml:0
 msgid "Page"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-javascript
+#: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.xml:0
+msgid "Page look"
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -2184,8 +2282,15 @@ msgstr ""
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__plate_number
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__x_receipt_plate
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_workshop_request_form_custody
 msgid "Plate Number"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-javascript
+#: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.js:0
+msgid "Point the camera at the page"
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -2226,19 +2331,9 @@ msgstr ""
 
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
-msgid "Previous Vehicle User"
-msgstr ""
-
-#. module: KSW_vehicle_custody
-#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_handover_report_wizard_form
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
 msgid "Print"
-msgstr ""
-
-#. module: KSW_vehicle_custody
-#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
-msgid "Print Inspection Form"
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -2295,13 +2390,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__change_reason
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_driver_change_wizard__change_reason
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__x_change_reason
-#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 msgid "Reason for User Change"
 msgstr ""
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__workshop_reason
-#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 msgid "Reason to Hand Over to the Workshop"
 msgstr ""
 
@@ -2463,6 +2556,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_document__request_id
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_inspection__request_id
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_refuse_wizard__request_id
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 msgid "Request"
 msgstr ""
 
@@ -2726,7 +2820,6 @@ msgstr ""
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__supervisor_id
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__state__draft
-#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 msgid "Supervisor"
 msgstr ""
 
@@ -2820,6 +2913,20 @@ msgid "The last change date is entered by Accounting, at its step."
 msgstr ""
 
 #. module: KSW_vehicle_custody
+#. odoo-javascript
+#: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.js:0
+msgid "The live camera could not start: take a photo instead."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-javascript
+#: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.xml:0
+msgid ""
+"The live camera needs the secure (https) address; here the phone's\n"
+"                    camera takes a photo, and you set the corners."
+msgstr ""
+
+#. module: KSW_vehicle_custody
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
 msgid "The misuse is recorded by the workshop while it checks the vehicle."
@@ -2835,6 +2942,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
 msgid "The new user is the current custodian."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "The new user signs the inspection form"
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -2964,6 +3076,12 @@ msgstr ""
 #. module: KSW_vehicle_custody
 #. odoo-javascript
 #: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.js:0
+msgid "This page could not be captured. Hold the phone steady and try again."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-javascript
+#: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.js:0
 msgid ""
 "This page could not be flattened. Move the corners onto the paper and try "
 "again."
@@ -2995,6 +3113,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
 msgid "To fill"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "To · المستخدم الجديد"
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -3057,6 +3180,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
 msgid "Update logisti.sa and TAMM: %s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Upload Again"
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -3138,6 +3266,7 @@ msgstr ""
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_document__register_status__valid
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__x_licence_state__valid
 msgid "Valid"
 msgstr ""
 
@@ -3310,6 +3439,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__workshop_request_id
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__x_receipt_reason
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_request_overview__source__6
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 msgid "Vehicle Receipt"
 msgstr ""
 
@@ -3353,6 +3483,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_driver_change_wizard__vehicle_type
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__vehicle_type
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__x_receipt_vehicle_type
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_workshop_request_form_custody
 msgid "Vehicle Type"
 msgstr ""
@@ -3381,6 +3512,11 @@ msgstr ""
 #. module: KSW_vehicle_custody
 #: model:ksw.vehicle.custody.checklist,name:KSW_vehicle_custody.checklist_vehicle_plate
 msgid "Vehicle plate / لوحة المركبة"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Vehicle received and checked"
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -3712,6 +3848,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
 msgid "[HR has %(r)s since %(d)s]"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "by"
 msgstr ""
 
 #. module: KSW_vehicle_custody

@@ -92,6 +92,12 @@ msgstr "%(o)s: %(t)s (%(s)s)"
 #. module: KSW_vehicle_custody
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "%(t)s, valid until %(d)s"
+msgstr "%(t)s، سارية حتى %(d)s"
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
 msgid "%(v)s already has %(f)s open: finish or cancel it first."
 msgstr "للمركبة %(v)s نموذج مفتوح %(f)s: أكمله أو ألغه أولاً."
 
@@ -310,11 +316,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.xml:0
 msgid ""
-": photograph the signed paper lying flat on a plain, darker surface.\n"
-"                    Each photo becomes one clean page; add every page, then upload."
+": lay the signed paper flat on a plain, darker surface and point the\n"
+"                    camera at it. The page is found and captured by itself; add every page, then upload."
 msgstr ""
-": صوّر الورقة الموقّعة وهي مسطّحة على سطح سادة داكن. كل صورة تصبح صفحة "
-"نظيفة؛ أضف كل الصفحات ثم ارفعها."
+": ضع الورقة الموقّعة مسطّحة على سطح سادة داكن ووجّه\n"
+"                    الكاميرا نحوها. تُكتشف الصفحة وتُلتقط تلقائياً؛ أضف كل الصفحات ثم ارفعها."
 
 #. module: KSW_vehicle_custody
 #. odoo-python
@@ -453,15 +459,6 @@ msgid "<b>Waiting %(d)s days</b>: %(w)s. Please follow it up."
 msgstr "<b>بانتظار منذ %(d)s أيام</b>: %(w)s. يرجى المتابعة."
 
 #. module: KSW_vehicle_custody
-#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
-msgid ""
-"<b>Workshop:</b> an Isuzu. <b>Print Inspection Form</b>, have the new user sign that he takes the\n"
-"                        vehicle in that condition, and <b>Upload Signed Copy</b>. Then press <b>Handed Over</b>."
-msgstr ""
-"<b>الورشة:</b> مركبة إيسوزو. <b>اطبع نموذج الفحص</b>، ليوقّع المستخدم الجديد أنه يستلم\n"
-"                        المركبة بهذه الحالة، ثم <b>ارفع النسخة الموقّعة</b>. بعدها اضغط <b>تم التسليم</b>."
-
-#. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_workshop_request_form_custody
 msgid ""
 "<b>Workshop:</b> check the vehicle. In good condition: <b>Condition Good</b>. Misuse found: describe\n"
@@ -469,14 +466,6 @@ msgid ""
 msgstr ""
 "<b>الورشة:</b> افحص المركبة. إن كانت سليمة: <b>الحالة سليمة</b>. إن وُجد سوء استخدام: صِفه\n"
 "                    أدناه واضغط <b>الإبلاغ عن سوء استخدام</b>؛ فتُفحص وتُقيَّم."
-
-#. module: KSW_vehicle_custody
-#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
-msgid ""
-"<b>Workshop:</b> hand the vehicle to the new user, then press <b>Handed "
-"Over</b>."
-msgstr ""
-"<b>الورشة:</b> سلّم المركبة للمستخدم الجديد، ثم اضغط <b>تم التسليم</b>."
 
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
@@ -505,8 +494,11 @@ msgstr ""
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 msgid ""
-"<b>Workshop:</b> the signed copy is uploaded. Press <b>Handed Over</b>."
-msgstr "<b>الورشة:</b> رُفعت النسخة الموقّعة. اضغط <b>تم التسليم</b>."
+"<i class=\"fa fa-arrow-right fa-2x text-muted o_ksw_handover_arrow\" "
+"title=\"Handed over to\"/>"
+msgstr ""
+"<i class=\"fa fa-arrow-right fa-2x text-muted o_ksw_handover_arrow\" "
+"title=\"سُلّمت إلى\"/>"
 
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
@@ -801,6 +793,7 @@ msgstr "إلغاء الاستلام"
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__state__cancelled
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__x_waiting_on__cancelled
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection__state__cancelled
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 msgid "Cancelled"
 msgstr "ملغي"
 
@@ -809,6 +802,18 @@ msgstr "ملغي"
 #: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
 msgid "Cancelled by %s before the vehicle came in."
 msgstr "ألغاه %s قبل وصول المركبة."
+
+#. module: KSW_vehicle_custody
+#. odoo-javascript
+#: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.xml:0
+msgid "Capture now"
+msgstr "التقاط الآن"
+
+#. module: KSW_vehicle_custody
+#. odoo-javascript
+#: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.js:0
+msgid "Captured. Turn to the next page, or press Done."
+msgstr "تم الالتقاط. انتقل إلى الصفحة التالية، أو اضغط «تم»."
 
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
@@ -870,12 +875,6 @@ msgid "Choose the new user of the vehicle."
 msgstr "اختر المستخدم الجديد للمركبة."
 
 #. module: KSW_vehicle_custody
-#. odoo-javascript
-#: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.xml:0
-msgid "Clean page (white paper, sharp ink)"
-msgstr "تنظيف الصفحة (ورق أبيض وكتابة واضحة)"
-
-#. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__clearance_state
 msgid "Clearance"
 msgstr "المخالصة"
@@ -884,6 +883,12 @@ msgstr "المخالصة"
 #: model:ksw.vehicle.custody.checklist,name:KSW_vehicle_custody.checklist_clutch
 msgid "Clutch / الكلتش"
 msgstr "Clutch / الكلتش"
+
+#. module: KSW_vehicle_custody
+#. odoo-javascript
+#: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.xml:0
+msgid "Colour"
+msgstr "ملوّن"
 
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_workshop_request_form_custody
@@ -977,6 +982,11 @@ msgid "Custody History"
 msgstr "سجل العهدة"
 
 #. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Custody passes to the new user when you press Handed Over."
+msgstr "تنتقل العهدة إلى المستخدم الجديد عند الضغط على «تم التسليم»."
+
+#. module: KSW_vehicle_custody
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__form_date
@@ -1006,11 +1016,17 @@ msgstr "أيام الانتظار"
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_driver_change_wizard__department_id
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__department_id
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_request_overview__department_id
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_search
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_search
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_request_overview_search
 msgid "Department"
 msgstr "القسم"
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__department_name
+msgid "Department Name"
+msgstr "اسم القسم"
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_handover_report_wizard__department_ids
@@ -1080,6 +1096,8 @@ msgid "Documents"
 msgstr "المستندات"
 
 #. module: KSW_vehicle_custody
+#. odoo-javascript
+#: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.xml:0
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__state__done
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__x_waiting_on__done
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection__state__done
@@ -1163,6 +1181,16 @@ msgstr "السائق في الإجازة"
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection__charge_kind__clearance
 msgid "Drivers' Deposits (أمانات)"
 msgstr "أمانات السائقين"
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Earlier Form Details"
+msgstr "بيانات النموذج السابقة"
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Emp. No"
+msgstr "الرقم الوظيفي"
 
 #. module: KSW_vehicle_custody
 #: model:ir.model,name:KSW_vehicle_custody.model_hr_employee
@@ -1263,6 +1291,7 @@ msgstr "تبديل لـ %(d)s: %(r)s"
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_document__register_status__expired
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__x_licence_state__expired
 msgid "Expired"
 msgstr "منتهي الصلاحية"
 
@@ -1273,6 +1302,7 @@ msgstr "تنتهي في"
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_document__register_status__expiring
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__x_licence_state__expiring
 msgid "Expiring Soon"
 msgstr "قريبة الانتهاء"
 
@@ -1352,6 +1382,11 @@ msgid "From"
 msgstr "من"
 
 #. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "From · المستخدم السابق"
+msgstr "من · المستخدم السابق"
+
+#. module: KSW_vehicle_custody
 #: model:ksw.vehicle.custody.checklist,name:KSW_vehicle_custody.checklist_front_brake
 msgid "Front brake / البريك الأمامي"
 msgstr "Front brake / البريك الأمامي"
@@ -1370,6 +1405,12 @@ msgstr "تُسلَّم إلى"
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__gov_update_required
 msgid "Gov Update Required"
 msgstr "يتطلب تحديثًا حكوميًا"
+
+#. module: KSW_vehicle_custody
+#. odoo-javascript
+#: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.xml:0
+msgid "Greyscale"
+msgstr "رمادي"
 
 #. module: KSW_vehicle_custody
 #: model:res.groups,name:KSW_vehicle_custody.group_custody_hr
@@ -1391,6 +1432,11 @@ msgstr "تسليم (استغناء)"
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
 msgid "Hand over: %(v)s to %(e)s"
 msgstr "تسليم: %(v)s إلى %(e)s"
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Hand the vehicle over"
+msgstr "تسليم المركبة"
 
 #. module: KSW_vehicle_custody
 #. odoo-python
@@ -1416,8 +1462,8 @@ msgstr "تاريخ التسليم"
 
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
-msgid "Handover"
-msgstr "التسليم"
+msgid "Handed over on"
+msgstr "سُلّمت في"
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__handover_by_id
@@ -1454,10 +1500,20 @@ msgid "Handover of %(v)s"
 msgstr "تسليم المركبة %(v)s"
 
 #. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Handover steps"
+msgstr "خطوات التسليم"
+
+#. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__has_message
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__has_message
 msgid "Has Message"
 msgstr "يحتوي على رسالة"
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "He takes the vehicle in the condition recorded on the inspection form"
+msgstr "يستلم المركبة بالحالة المسجّلة في نموذج الفحص"
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__previous_holder
@@ -1465,6 +1521,12 @@ msgstr "يحتوي على رسالة"
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__x_outgoing_holder
 msgid "Held By"
 msgstr "بحوزة"
+
+#. module: KSW_vehicle_custody
+#. odoo-javascript
+#: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.js:0
+msgid "Hold still…"
+msgstr "ثبّت الجوال…"
 
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_employee_form_custody
@@ -1498,6 +1560,7 @@ msgstr "مسؤول عن أكثر من مركبة"
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_request_overview__id
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_part__id
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__id
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 msgid "ID"
 msgstr "المُعرف"
 
@@ -1575,6 +1638,11 @@ msgid "Inspection Items"
 msgstr "بنود الفحص"
 
 #. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__inspection_name
+msgid "Inspection Number"
+msgstr "رقم الفحص"
+
+#. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__inspection_state
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__x_inspection_state
 msgid "Inspection Status"
@@ -1638,6 +1706,11 @@ msgstr "أضرار الإيسوزو للمخالصة"
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection_line__name
 msgid "Item"
 msgstr "البند"
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Its receipt and any inspection are done."
+msgstr "اكتمل استلامها وأي فحص لها."
 
 #. module: KSW_vehicle_custody
 #: model:ir.module.category,name:KSW_vehicle_custody.module_category_ksw_vehicle_custody
@@ -1709,6 +1782,18 @@ msgstr "آخر تحديث في"
 #: code:addons/KSW_vehicle_custody/static/src/inspection_lines/inspection_checklist.xml:0
 msgid "Last changed on"
 msgstr "آخر تغيير في"
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_licence_label
+msgid "Licence"
+msgstr "الرخصة"
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_licence_state
+msgid "Licence Status"
+msgstr "حالة الرخصة"
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__license_expiry
@@ -1807,6 +1892,11 @@ msgid ""
 msgstr "حدّد المستخدم الجديد وأرسله إلى الورشة لتسلّمه المركبة."
 
 #. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Name the new user..."
+msgstr "حدّد المستخدم الجديد..."
+
+#. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_driver_change_wizard__new_employee_id
 msgid "New Driver"
 msgstr "السائق الجديد"
@@ -1841,11 +1931,6 @@ msgstr "اسم المستخدم الجديد"
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__new_phone
 msgid "New User Phone"
 msgstr "هاتف المستخدم الجديد"
-
-#. module: KSW_vehicle_custody
-#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
-msgid "New Vehicle User"
-msgstr "المستخدم الجديد للمركبة"
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__activity_calendar_event_id
@@ -2198,6 +2283,12 @@ msgid "Origin"
 msgstr "المصدر"
 
 #. module: KSW_vehicle_custody
+#. odoo-javascript
+#: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.xml:0
+msgid "Original"
+msgstr "الأصلي"
+
+#. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_checklist__vehicle_type__other
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_document__document_type__other
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__change_reason__other
@@ -2217,6 +2308,12 @@ msgstr "رفض السائق المسلِّم التوقيع"
 #: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.xml:0
 msgid "Page"
 msgstr "صفحة"
+
+#. module: KSW_vehicle_custody
+#. odoo-javascript
+#: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.xml:0
+msgid "Page look"
+msgstr "مظهر الصفحة"
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__relief_parked
@@ -2250,9 +2347,16 @@ msgstr "صورة"
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__plate_number
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__x_receipt_plate
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_workshop_request_form_custody
 msgid "Plate Number"
 msgstr "رقم اللوحة"
+
+#. module: KSW_vehicle_custody
+#. odoo-javascript
+#: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.js:0
+msgid "Point the camera at the page"
+msgstr "وجّه الكاميرا نحو الصفحة"
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__new_position
@@ -2292,20 +2396,10 @@ msgstr "هاتف المستخدم السابق"
 
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
-msgid "Previous Vehicle User"
-msgstr "المستخدم السابق للمركبة"
-
-#. module: KSW_vehicle_custody
-#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_handover_report_wizard_form
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
 msgid "Print"
 msgstr "طباعة"
-
-#. module: KSW_vehicle_custody
-#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
-msgid "Print Inspection Form"
-msgstr "طباعة نموذج الفحص"
 
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_workshop_request_form_custody
@@ -2361,13 +2455,11 @@ msgstr "تفاصيل السبب"
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__change_reason
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_driver_change_wizard__change_reason
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__x_change_reason
-#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 msgid "Reason for User Change"
 msgstr "سبب تغيير المستخدم"
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__workshop_reason
-#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 msgid "Reason to Hand Over to the Workshop"
 msgstr "سبب التسليم للورشة"
 
@@ -2532,6 +2624,7 @@ msgstr "التقارير"
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_document__request_id
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_inspection__request_id
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_refuse_wizard__request_id
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 msgid "Request"
 msgstr "الطلب"
 
@@ -2799,7 +2892,6 @@ msgstr "بانتظار التعبئة"
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__supervisor_id
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__state__draft
-#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 msgid "Supervisor"
 msgstr "المشرف"
 
@@ -2895,6 +2987,22 @@ msgid "The last change date is entered by Accounting, at its step."
 msgstr "تُدخل الحسابات تاريخ آخر تغيير في مرحلتها."
 
 #. module: KSW_vehicle_custody
+#. odoo-javascript
+#: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.js:0
+msgid "The live camera could not start: take a photo instead."
+msgstr "تعذّر تشغيل الكاميرا المباشرة: التقط صورة بدلاً من ذلك."
+
+#. module: KSW_vehicle_custody
+#. odoo-javascript
+#: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.xml:0
+msgid ""
+"The live camera needs the secure (https) address; here the phone's\n"
+"                    camera takes a photo, and you set the corners."
+msgstr ""
+"تحتاج الكاميرا المباشرة إلى العنوان الآمن (https)؛ هنا تلتقط كاميرا الجوال صورة\n"
+"                    وتحدّد أنت الزوايا."
+
+#. module: KSW_vehicle_custody
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
 msgid "The misuse is recorded by the workshop while it checks the vehicle."
@@ -2911,6 +3019,11 @@ msgstr "السائق الجديد هو صاحب العهدة الحالي."
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
 msgid "The new user is the current custodian."
 msgstr "المستخدم الجديد هو صاحب العهدة الحالي."
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "The new user signs the inspection form"
+msgstr "يوقّع المستخدم الجديد نموذج الفحص"
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,help:KSW_vehicle_custody.field_ksw_fleet_request__x_exchange_request_id
@@ -3044,6 +3157,12 @@ msgstr ""
 #. module: KSW_vehicle_custody
 #. odoo-javascript
 #: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.js:0
+msgid "This page could not be captured. Hold the phone steady and try again."
+msgstr "تعذّر التقاط هذه الصفحة. ثبّت الجوال وحاول مجدداً."
+
+#. module: KSW_vehicle_custody
+#. odoo-javascript
+#: code:addons/KSW_vehicle_custody/static/src/document_scanner/document_scanner.js:0
 msgid ""
 "This page could not be flattened. Move the corners onto the paper and try "
 "again."
@@ -3076,6 +3195,11 @@ msgstr "للتعبئة"
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
 msgid "To fill"
 msgstr "للتعبئة"
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "To · المستخدم الجديد"
+msgstr "إلى · المستخدم الجديد"
 
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_list
@@ -3141,6 +3265,11 @@ msgstr "نوع النشاط المستثنى في السجل."
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
 msgid "Update logisti.sa and TAMM: %s"
 msgstr "تحديث logisti.sa ومنصة تم: %s"
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Upload Again"
+msgstr "رفع مجدداً"
 
 #. module: KSW_vehicle_custody
 #. odoo-javascript
@@ -3221,6 +3350,7 @@ msgstr "بديل إجازة: سائق بديل آخر لـ %s"
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_document__register_status__valid
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__x_licence_state__valid
 msgid "Valid"
 msgstr "صالح"
 
@@ -3393,6 +3523,7 @@ msgstr "حركة المركبة"
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__workshop_request_id
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__x_receipt_reason
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_request_overview__source__6
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 msgid "Vehicle Receipt"
 msgstr "استلام المركبة"
 
@@ -3436,6 +3567,7 @@ msgstr "طلبات المركبات"
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_driver_change_wizard__vehicle_type
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__vehicle_type
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__x_receipt_vehicle_type
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_workshop_request_form_custody
 msgid "Vehicle Type"
 msgstr "نوع المركبة"
@@ -3465,6 +3597,11 @@ msgstr "تسليم المركبات: تصعيد المراحل المتأخرة"
 #: model:ksw.vehicle.custody.checklist,name:KSW_vehicle_custody.checklist_vehicle_plate
 msgid "Vehicle plate / لوحة المركبة"
 msgstr "Vehicle plate / لوحة المركبة"
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Vehicle received and checked"
+msgstr "تم استلام المركبة وفحصها"
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_exchange_wizard__vehicle_id
@@ -3803,6 +3940,11 @@ msgstr ""
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
 msgid "[HR has %(r)s since %(d)s]"
 msgstr "[لدى الموارد البشرية %(r)s منذ %(d)s]"
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "by"
+msgstr "بواسطة"
 
 #. module: KSW_vehicle_custody
 #. odoo-python

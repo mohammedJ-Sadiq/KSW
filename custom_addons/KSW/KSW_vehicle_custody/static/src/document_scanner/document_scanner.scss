@@ -14,3 +14,79 @@
         background: #fff;
     }
 }
+
+// Live camera view (yellow outline as on the iPhone's scanner).
+.o_ksw_scanner_live {
+    position: relative;
+    height: 68vh;
+    background: #000;
+    border-radius: 6px;
+    overflow: hidden;
+    video,
+    .o_ksw_scanner_overlay {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+    .o_ksw_scanner_flash {
+        position: absolute;
+        inset: 0;
+        background: #fff;
+        opacity: 0.7;
+        animation: o_ksw_flash 0.35s ease-out forwards;
+    }
+    .o_ksw_scanner_hint {
+        position: absolute;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.6);
+        color: #fff;
+        font-size: 0.95rem;
+        text-align: center;
+        white-space: nowrap;
+    }
+    .o_ksw_scanner_progress {
+        margin-top: 4px;
+        height: 3px;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 2px;
+        > div {
+            height: 100%;
+            background: #ffcc00;
+            border-radius: 2px;
+            transition: width 0.1s linear;
+        }
+    }
+    .o_ksw_scanner_live_bar {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 20px;
+        color: #fff;
+    }
+    .o_ksw_scanner_count {
+        min-width: 3rem;
+    }
+    .o_ksw_scanner_shutter {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        border: 4px solid #fff;
+        background: rgba(255, 255, 255, 0.85);
+        box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.35);
+    }
+}
+@keyframes o_ksw_flash {
+    to {
+        opacity: 0;
+    }
+}

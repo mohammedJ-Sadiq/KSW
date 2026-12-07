@@ -25,14 +25,6 @@
                     <button name="action_change_relief_driver" type="object" string="Change Relief Driver"
                             invisible="kind != 'relief' or state != 'done'"
                             groups="KSW_fleet_allocation.group_fleet_allocation_user,KSW_vehicle_custody.group_custody_hr,base.group_system"/>
-                    <button name="action_print_inspection" type="object" string="Print Inspection Form"
-                            icon="fa-print" invisible="not x_can_workshop or not x_needs_signed_copy"/>
-                    <button name="action_upload_signed_copy" type="object" string="Upload Signed Copy"
-                            icon="fa-camera" invisible="not x_can_workshop or not x_needs_signed_copy"
-                            class="btn-secondary"/>
-                    <button name="action_confirm_handover" type="object" string="Handed Over"
-                            class="oe_highlight" invisible="not x_can_workshop or (x_needs_signed_copy and not x_signed_copy_ok)"
-                            confirm="The vehicle is in the new user's hands: the custody passes now. Confirm?"/>
                     <button name="action_open_refuse" type="object" string="Return to Supervisor"
                             invisible="not x_can_workshop or kind in ('hand_in', 'relief_return')"/>
                     <button name="action_gov_logisti" type="object" string="logisti.sa Updated" class="oe_highlight"
@@ -73,16 +65,6 @@
                     <div class="alert alert-danger" role="alert" invisible="state != 'draft' or not refuse_reason">
                         <b>Returned by the workshop:</b> <field name="refuse_reason" nolabel="1" class="d-inline"/>
                     </div>
-                    <div class="alert alert-info" role="status" invisible="state != 'workshop' or x_needs_signed_copy">
-                        <b>Workshop:</b> hand the vehicle to the new user, then press <b>Handed Over</b>.
-                    </div>
-                    <div class="alert alert-info" role="status" invisible="state != 'workshop' or not x_needs_signed_copy or x_signed_copy_ok">
-                        <b>Workshop:</b> an Isuzu. <b>Print Inspection Form</b>, have the new user sign that he takes the
-                        vehicle in that condition, and <b>Upload Signed Copy</b>. Then press <b>Handed Over</b>.
-                    </div>
-                    <div class="alert alert-success" role="status" invisible="state != 'workshop' or not x_needs_signed_copy or not x_signed_copy_ok">
-                        <b>Workshop:</b> the signed copy is uploaded. Press <b>Handed Over</b>.
-                    </div>
                     <div class="alert alert-warning" role="status" invisible="not x_can_gov">
                         <b>HR:</b> update the shipping lines on <b>logisti.sa</b> and the actual user on <b>TAMM</b>,
                         then press the two buttons above.
@@ -90,80 +72,147 @@
                     <div class="alert alert-danger" role="alert" invisible="state != 'refused'">
                         <b>Refused:</b> <field name="refuse_reason" nolabel="1" class="d-inline"/>
                     </div>
-                    <div class="oe_title">
-                        <h1><field name="name" readonly="1"/></h1>
-                        <h3><field name="kind" readonly="1"/></h3>
+                    <!-- Object page (SAP Fiori / Dynamics style, user 2026-12-07):
+                         title, the change of hands as From → To person cards,
+                         the steps left at the workshop, then the facts. Nothing
+                         here is typed by the workshop: the handover is stamped
+                         when Handed Over is pressed. -->
+                    <widget name="web_ribbon" title="Handed Over" bg_color="text-bg-success" invisible="state != 'done'"/>
+                    <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-secondary" invisible="state != 'cancelled'"/>
+                    <div class="oe_title mb-3">
+                        <div class="text-muted small text-uppercase fw-semibold">
+                            <field name="kind" readonly="1" class="d-inline"/>
+                        </div>
+                        <h1 class="mb-1"><field name="name" readonly="1"/></h1>
                     </div>
+                    <field name="allowed_department_ids" invisible="1"/>
+                    <!-- Key facts, label over value (Fiori header facets). -->
+                    <div class="o_ksw_facts d-flex flex-wrap gap-4 mb-4">
+                        <div><div class="text-muted small">Vehicle</div>
+                            <field name="vehicle_id" readonly="1" class="fw-semibold" options="{'no_open': True}"/></div>
+                        <div><div class="text-muted small">Plate Number</div>
+                            <field name="plate_number" readonly="1" class="fw-semibold"/></div>
+                        <div><div class="text-muted small">Vehicle Type</div>
+                            <field name="vehicle_type" readonly="1" class="fw-semibold"/></div>
+                        <div><div class="text-muted small">Department</div>
+                            <field name="department_name" readonly="1" class="fw-semibold"/></div>
+                        <div><div class="text-muted small">Workshop</div>
+                            <field name="workshop_id" readonly="1" class="fw-semibold" options="{'no_open': True}"/></div>
+                    </div>
+
+                    <!-- From → To -->
+                    <div class="o_ksw_handover_parties row g-3 align-items-stretch mb-4">
+                        <div class="col-md">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <div class="text-muted small text-uppercase fw-semibold mb-2">From · المستخدم السابق</div>
+                                    <field name="previous_employee_id" readonly="1" widget="many2one_avatar_employee"
+                                           class="fs-5 fw-semibold" invisible="not previous_employee_id"
+                                           options="{'no_open': True}"/>
+                                    <div class="fs-5 fw-semibold" invisible="previous_employee_id">
+                                        <field name="previous_holder" readonly="1"/>
+                                    </div>
+                                    <div class="text-muted small mt-2" invisible="not previous_employee_id">
+                                        <span invisible="not previous_emp_no">Emp. No <field name="previous_emp_no" readonly="1" class="d-inline"/></span>
+                                        <span invisible="not previous_iqama" class="ms-3">ID <field name="previous_iqama" readonly="1" class="d-inline"/></span>
+                                        <span invisible="not previous_phone" class="ms-3"><i class="fa fa-phone me-1"/><field name="previous_phone" readonly="1" class="d-inline"/></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-auto d-flex align-items-center justify-content-center">
+                            <i class="fa fa-arrow-right fa-2x text-muted o_ksw_handover_arrow" title="Handed over to"/>
+                        </div>
+                        <div class="col-md">
+                            <div class="card h-100 border-primary">
+                                <div class="card-body">
+                                    <div class="text-muted small text-uppercase fw-semibold mb-2">To · المستخدم الجديد</div>
+                                    <field name="allowed_new_employee_ids" invisible="1"/>
+                                    <field name="new_employee_id" widget="many2one_avatar_employee" class="fs-5 fw-semibold w-100"
+                                           readonly="not x_can_supervisor" options="{'no_create': True, 'no_open': True}"
+                                           placeholder="Name the new user..."/>
+                                    <div class="text-muted small mt-2" invisible="not new_employee_id">
+                                        <span invisible="not new_emp_no">Emp. No <field name="new_emp_no" readonly="1" class="d-inline"/></span>
+                                        <span invisible="not new_iqama" class="ms-3">ID <field name="new_iqama" readonly="1" class="d-inline"/></span>
+                                        <span invisible="not new_phone" class="ms-3"><i class="fa fa-phone me-1"/><field name="new_phone" readonly="1" class="d-inline"/></span>
+                                    </div>
+                                    <div class="mt-2 small d-flex align-items-center gap-2" invisible="not x_licence_label">
+                                        <i class="fa fa-id-card-o text-muted"/>
+                                        <field name="x_licence_label" readonly="1"/>
+                                        <field name="x_licence_state" readonly="1" widget="badge"
+                                               decoration-success="x_licence_state == 'valid'"
+                                               decoration-warning="x_licence_state == 'expiring'"
+                                               decoration-danger="x_licence_state == 'expired'"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- The steps left at the workshop, each with its own action. -->
+                    <div class="o_ksw_handover_steps card mb-4" invisible="state != 'workshop'">
+                        <div class="card-header bg-transparent fw-semibold">Handover steps</div>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex align-items-center gap-3">
+                                <i class="fa fa-check-circle text-success fa-lg"/>
+                                <div class="flex-grow-1">
+                                    <div class="fw-semibold">Vehicle received and checked</div>
+                                    <div class="text-muted small">Its receipt and any inspection are done.</div>
+                                </div>
+                            </li>
+                            <li class="list-group-item d-flex align-items-center gap-3" invisible="not x_needs_signed_copy">
+                                <i class="fa fa-check-circle text-success fa-lg" invisible="not x_signed_copy_ok"/>
+                                <i class="fa fa-circle-o text-warning fa-lg" invisible="x_signed_copy_ok"/>
+                                <div class="flex-grow-1">
+                                    <div class="fw-semibold">The new user signs the inspection form</div>
+                                    <div class="text-muted small">
+                                        He takes the vehicle in the condition recorded on the inspection form
+                                        <field name="inspection_name" readonly="1" class="d-inline"/>.
+                                    </div>
+                                </div>
+                                <button name="action_print_inspection" type="object" string="Print"
+                                        icon="fa-print" class="btn-secondary btn-sm" invisible="not x_can_workshop"/>
+                                <button name="action_upload_signed_copy" type="object" string="Upload Signed Copy"
+                                        icon="fa-camera" class="btn-primary btn-sm" invisible="not x_can_workshop or x_signed_copy_ok"/>
+                                <button name="action_upload_signed_copy" type="object" string="Upload Again"
+                                        icon="fa-camera" class="btn-secondary btn-sm" invisible="not x_can_workshop or not x_signed_copy_ok"/>
+                            </li>
+                            <li class="list-group-item d-flex align-items-center gap-3">
+                                <i class="fa fa-circle-o text-warning fa-lg"/>
+                                <div class="flex-grow-1">
+                                    <div class="fw-semibold">Hand the vehicle over</div>
+                                    <div class="text-muted small">Custody passes to the new user when you press Handed Over.</div>
+                                </div>
+                                <button name="action_confirm_handover" type="object" string="Handed Over"
+                                        class="btn-primary btn-sm"
+                                        invisible="not x_can_workshop or (x_needs_signed_copy and not x_signed_copy_ok)"
+                                        confirm="The vehicle is in the new user's hands: the custody passes now. Confirm?"/>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Done: the stamp, not a typed field. -->
+                    <div class="alert alert-success d-flex align-items-center gap-2" role="status" invisible="state != 'done' or not handover_by_id">
+                        <i class="fa fa-check-circle fa-lg"/>
+                        <span>Handed over on <b><field name="handover_datetime" readonly="1" class="d-inline"/></b>
+                            by <b><field name="handover_by_id" readonly="1" class="d-inline" options="{'no_open': True}"/></b>.</span>
+                    </div>
+
                     <group>
-                        <group string="Vehicle">
-                            <field name="allowed_department_ids" invisible="1"/>
-                            <field name="vehicle_id" readonly="1"/>
-                            <field name="plate_number"/>
-                            <field name="vehicle_type"/>
-                            <field name="department_id" readonly="1"/>
-                        </group>
-                        <group>
-                            <field name="form_date" readonly="state != 'draft'"/>
+                        <group string="Request">
+                            <field name="change_reason" readonly="1" invisible="not change_reason"/>
+                            <field name="change_reason_note" readonly="1" invisible="not change_reason_note"/>
+                            <field name="leave_id" readonly="1" invisible="not leave_id"/>
+                            <field name="owner_employee_id" readonly="1" invisible="not owner_employee_id"/>
+                            <field name="workshop_request_id" readonly="1" invisible="not workshop_request_id"
+                                   string="Vehicle Receipt"/>
                             <field name="fleet_request_id" invisible="not fleet_request_id"/>
-                            <field name="leave_id" invisible="not leave_id"/>
-                            <field name="owner_employee_id" invisible="not owner_employee_id"/>
-                            <field name="origin" invisible="not origin or fleet_request_id"/>
-                            <field name="workshop_request_id" invisible="1"/>
+                            <field name="form_date" readonly="1"/>
                             <field name="done_date" invisible="not done_date"/>
                         </group>
                     </group>
+
                     <notebook>
-                        <page name="users" string="Handover">
-                            <group>
-                                <!-- Never typed: who held the vehicle when the form opened. -->
-                                <group string="Previous Vehicle User">
-                                    <field name="previous_holder" readonly="1"/>
-                                    <field name="previous_employee_id" readonly="1" invisible="not previous_employee_id"/>
-                                    <field name="previous_emp_no" readonly="1" invisible="not previous_employee_id"/>
-                                    <field name="previous_iqama" readonly="1" invisible="not previous_employee_id"/>
-                                    <field name="previous_phone" readonly="1" invisible="not previous_employee_id"/>
-                                </group>
-                                <group string="New Vehicle User" invisible="kind == 'hand_in'">
-                                    <field name="allowed_new_employee_ids" invisible="1"/>
-                                    <field name="new_employee_id" options="{'no_create': True}"
-                                           readonly="state != 'draft'"/>
-                                    <field name="new_name" readonly="state != 'draft'"/>
-                                    <field name="new_emp_no" readonly="state != 'draft'"/>
-                                    <field name="new_iqama" readonly="state != 'draft'"/>
-                                    <field name="new_phone" readonly="state != 'draft'"/>
-                                    <field name="license_type" readonly="1"/>
-                                    <field name="license_expiry" readonly="1"/>
-                                </group>
-                            </group>
-                            <group>
-                                <group string="Reason for User Change" invisible="kind not in ('driver_change', 'relief', 'relief_return')">
-                                    <field name="change_reason" widget="radio" options="{'horizontal': true}" readonly="1"/>
-                                    <field name="change_reason_note" readonly="state != 'draft'"/>
-                                </group>
-                                <group string="Supervisor">
-                                    <field name="supervisor_id" options="{'no_create': True}"
-                                           readonly="state != 'draft'"/>
-                                </group>
-                            </group>
-                            <group string="Reason to Hand Over to the Workshop" invisible="not workshop_reason">
-                                <field name="workshop_reason" nolabel="1" colspan="2" readonly="1"/>
-                            </group>
-                            <group string="Workshop">
-                                <group>
-                                    <field name="handover_datetime" readonly="not x_can_workshop"/>
-                                    <field name="workshop_official_name" readonly="not x_can_workshop"/>
-                                    <field name="deliverer_name" readonly="not x_can_workshop"/>
-                                    <field name="receiver_name" readonly="not x_can_workshop"
-                                           invisible="kind == 'hand_in'"/>
-                                    <field name="handover_by_id" invisible="not handover_by_id"/>
-                                </group>
-                                <!-- Before 2026-12-07 the handover also recorded misuse. -->
-                                <group invisible="not misuse_detected">
-                                    <field name="misuse_detected" readonly="1"/>
-                                    <field name="misuse_note" readonly="1"/>
-                                </group>
-                            </group>
-                        </page>
                         <page name="history" string="Maintenance While He Held It" invisible="not previous_employee_id">
                             <group>
                                 <field name="history_start" invisible="not history_start"/>
@@ -183,6 +232,19 @@
                                     <field name="tamm_by_id" invisible="not tamm_done"/>
                                     <field name="tamm_date" invisible="not tamm_done"/>
                                 </group>
+                            </group>
+                        </page>
+                        <!-- Typed on the forms before 2026-12-07; kept readable where they exist. -->
+                        <page name="legacy" string="Earlier Form Details"
+                              invisible="not (workshop_official_name or receiver_name or misuse_detected or supervisor_id or workshop_reason)">
+                            <group>
+                                <field name="supervisor_id" readonly="1" invisible="not supervisor_id"/>
+                                <field name="workshop_reason" readonly="1" invisible="not workshop_reason"/>
+                                <field name="workshop_official_name" readonly="1" invisible="not workshop_official_name"/>
+                                <field name="deliverer_name" readonly="1" invisible="not deliverer_name"/>
+                                <field name="receiver_name" readonly="1" invisible="not receiver_name"/>
+                                <field name="misuse_detected" readonly="1" invisible="not misuse_detected"/>
+                                <field name="misuse_note" readonly="1" invisible="not misuse_detected"/>
                             </group>
                         </page>
                     </notebook>

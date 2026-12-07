@@ -66,3 +66,12 @@
         }
     }
 }
+
+// Vehicle handover form: From → To cards (the arrow points the reading way).
+.o_rtl .o_ksw_handover_arrow,
+[dir="rtl"] .o_ksw_handover_arrow {
+    transform: scaleX(-1);
+}
+.o_ksw_handover_parties .o_field_many2one_avatar_employee {
+    font-size: inherit;
+}
