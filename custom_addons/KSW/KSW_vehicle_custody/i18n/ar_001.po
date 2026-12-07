@@ -2541,27 +2541,27 @@ msgstr "خطوة الاستلام"
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_list_status__done
 msgid "Receipt: Received"
-msgstr "تم الاستلام"
+msgstr "استلام: تم الاستلام"
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_list_status__check
 msgid "Receipt: Vehicle Condition"
-msgstr "الورشة: حالة المركبة"
+msgstr "استلام: حالة المركبة"
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_list_status__inspection
 msgid "Receipt: Vehicle Inspection"
-msgstr "فحص المركبة"
+msgstr "استلام: فحص المركبة"
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_list_status__handover
 msgid "Receipt: Waiting for Handover"
-msgstr "بانتظار التسليم"
+msgstr "استلام: بانتظار التسليم"
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_list_status__arrival
 msgid "Receipt: Waiting for the Vehicle"
-msgstr "بانتظار وصول المركبة"
+msgstr "استلام: بانتظار وصول المركبة"
 
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_search
