@@ -279,6 +279,13 @@ msgid ""
 msgstr ""
 
 #. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
+msgid ""
+".\n"
+"                            Accounting's values do not hold it."
+msgstr ""
+
+#. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_fleet_vehicle_form_several
 msgid ""
 ".\n"
@@ -358,6 +365,11 @@ msgid ""
 msgstr ""
 
 #. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
+msgid "<b>Next: hand the vehicle over</b> to"
+msgstr ""
+
+#. module: KSW_vehicle_custody
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
 msgid "<b>No longer needed:</b> %s"
@@ -431,15 +443,14 @@ msgstr ""
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_workshop_request_form_custody
 msgid ""
-"<b>Workshop:</b> check the vehicle. In good condition: <b>Condition Good</b>. Misuse found: describe\n"
-"                    it below and press <b>Report Misuse</b>; it is inspected and valued."
+"<b>Workshop:</b> check the vehicle. In good condition: <b>Condition Good</b>. Misuse found:\n"
+"                    <b>Report Misuse</b> opens the inspection form, where you record what you found."
 msgstr ""
 
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
 msgid ""
 "<b>Workshop:</b> record the findings (and the values if you know them), then <b>Send to Accounting</b>.\n"
-"                        The vehicle is received then and can be handed over.\n"
 "                        <span invisible=\"kind != 'checklist'\">Percentages for the wear items, the water tank's\n"
 "                            condition, text for the rest. Water motor and batteries are Accounting's.</span>\n"
 "                        <span invisible=\"kind != 'misuse'\">Add one line per finding.</span>"
@@ -457,6 +468,25 @@ msgstr ""
 msgid ""
 "<i class=\"fa fa-arrow-right fa-2x text-muted o_ksw_handover_arrow\" "
 "title=\"Handed over to\"/>"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
+msgid ""
+"<i class=\"fa fa-arrow-right me-1\"/><b>Next:</b> once you <b>Send to Accounting</b>, the vehicle is\n"
+"                        received and <b>kept at the workshop</b> (Send to Workshop: Check then Hold). No handover follows."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
+msgid ""
+"<i class=\"fa fa-arrow-right me-1\"/><b>Next:</b> once you <b>Send to Accounting</b>, the vehicle is\n"
+"                        received and its <b>handover</b> to"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_workshop_request_kanban_receipt_mark
+msgid "<i class=\"fa fa-exchange me-1\"/>Vehicle Receipt ·"
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -838,6 +868,11 @@ msgid "Colour"
 msgstr ""
 
 #. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_list_status__completed
+msgid "Completed"
+msgstr ""
+
+#. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_workshop_request_form_custody
 msgid "Completed On"
 msgstr ""
@@ -990,12 +1025,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
 msgid "Depreciation is a percentage between 0 and 100."
-msgstr ""
-
-#. module: KSW_vehicle_custody
-#. odoo-python
-#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
-msgid "Describe the misuse found on %s."
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -1405,6 +1434,11 @@ msgid "Handed Over On"
 msgstr ""
 
 #. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection__x_next_step__handover_done
+msgid "Handed over"
+msgstr ""
+
+#. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 msgid "Handed over on"
 msgstr ""
@@ -1438,6 +1472,11 @@ msgid "Handover Status"
 msgstr ""
 
 #. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection__x_next_step__handover_coming
+msgid "Handover after the findings"
+msgstr ""
+
+#. module: KSW_vehicle_custody
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
 msgid "Handover of %(v)s"
@@ -1446,6 +1485,11 @@ msgstr ""
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 msgid "Handover steps"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection__x_next_step__handover_open
+msgid "Handover waiting"
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -1535,6 +1579,7 @@ msgid "If checked, some messages have a delivery error."
 msgstr ""
 
 #. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_list_status__in_progress
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_search
 msgid "In Progress"
 msgstr ""
@@ -1667,9 +1712,19 @@ msgid "Keep at the Workshop"
 msgstr ""
 
 #. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection__x_next_step__kept
+msgid "Kept at the workshop"
+msgstr ""
+
+#. module: KSW_vehicle_custody
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
 msgid "Kept at the workshop by %s: nobody takes the vehicle for now."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__x_request_kind
+msgid "Kind"
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -1838,6 +1893,11 @@ msgstr ""
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 msgid "Name the new user..."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_list_status__new
+msgid "New"
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -2049,6 +2109,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
 msgid "Not submitted yet for %(d)s: %(e)s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection__x_next_step__none
+msgid "Nothing"
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -2404,6 +2469,31 @@ msgid "Receipt Step"
 msgstr ""
 
 #. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_list_status__done
+msgid "Receipt: Received"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_list_status__check
+msgid "Receipt: Vehicle Condition"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_list_status__inspection
+msgid "Receipt: Vehicle Inspection"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_list_status__handover
+msgid "Receipt: Waiting for Handover"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_list_status__arrival
+msgid "Receipt: Waiting for the Vehicle"
+msgstr ""
+
+#. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_search
 msgid "Receive"
 msgstr ""
@@ -2483,6 +2573,11 @@ msgid "Refused"
 msgstr ""
 
 #. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_list_status__rejected
+msgid "Rejected"
+msgstr ""
+
+#. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__fleet_request_id
 msgid "Release Request"
 msgstr ""
@@ -2533,6 +2628,16 @@ msgid "Remove this finding"
 msgstr ""
 
 #. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_request_kind__repair
+msgid "Repair"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_workshop_request_search_receipt
+msgid "Repair Requests"
+msgstr ""
+
+#. module: KSW_vehicle_custody
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/migrations/19.0.2.0.0/end-migrate.py:0
 msgid ""
@@ -2558,6 +2663,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_refuse_wizard__request_id
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 msgid "Request"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_workshop_request_search_receipt
+msgid "Request Kind"
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -2654,6 +2764,11 @@ msgid "Return to Supervisor"
 msgstr ""
 
 #. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_list_status__returned
+msgid "Returned to Requester"
+msgstr ""
+
+#. module: KSW_vehicle_custody
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
 msgid "Returned to the supervisor: %s"
@@ -2727,7 +2842,7 @@ msgstr ""
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_receipt_reason__workshop
-msgid "Sent to the Workshop"
+msgid "Sent to Workshop: Check then Hold"
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -2782,7 +2897,9 @@ msgid "Spare Parts Deduction"
 msgstr ""
 
 #. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__x_list_status
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_list
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_workshop_request_search_receipt
 msgid "Stage"
 msgstr ""
 
@@ -3439,6 +3556,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__workshop_request_id
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__x_receipt_reason
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_request_overview__source__6
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_request_kind__receipt
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 msgid "Vehicle Receipt"
 msgstr ""
@@ -3647,11 +3765,6 @@ msgid "What happened (he was asked, said why, witnessed by…)"
 msgstr ""
 
 #. module: KSW_vehicle_custody
-#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_workshop_request_form_custody
-msgid "What misuse was found..."
-msgstr ""
-
-#. module: KSW_vehicle_custody
 #. odoo-javascript
 #: code:addons/KSW_vehicle_custody/static/src/inspection_lines/inspection_checklist.js:0
 msgid "What the workshop found."
@@ -3822,6 +3935,21 @@ msgid "X Needs Signed Copy"
 msgstr ""
 
 #. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__x_next_handover_name
+msgid "X Next Handover Name"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__x_next_step
+msgid "X Next Step"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__x_next_user_name
+msgid "X Next User Name"
+msgstr ""
+
+#. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__x_receipt_escalated_on
 msgid "X Receipt Escalated On"
 msgstr ""
@@ -3921,6 +4049,16 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/KSW_vehicle_custody/static/src/inspection_lines/inspection_checklist.xml:0
 msgid "of"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
+msgid "on"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
+msgid "opens for you."
 msgstr ""
 
 #. module: KSW_vehicle_custody

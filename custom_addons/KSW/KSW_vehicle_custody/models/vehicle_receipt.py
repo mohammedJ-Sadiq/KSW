@@ -12,7 +12,7 @@ from .ksw_vehicle_custody_request import OPEN_STATES, RECEIPT_OPEN_STEPS
 # (user, 2026-12-07): nothing (the GM keeps it at the workshop), the transfer
 # the GM decided, or a handover to the new user.
 RECEIPT_REASONS = [
-    ('workshop', 'Sent to the Workshop'),
+    ('workshop', 'Sent to Workshop: Check then Hold'),
     ('transfer', 'Before a Transfer'),
     ('driver_change', 'Driver Change'),
     ('relief', 'Vacation Relief'),
@@ -101,6 +101,55 @@ class KswWorkshopRequest(models.Model):
     x_can_cancel_receipt = fields.Boolean(compute='_compute_receipt_permissions')
     x_is_pending_my_action = fields.Boolean(compute='_compute_is_pending_my_action',
                                             search='_search_is_pending_my_action', string='Waiting for Me')
+    # Lists: what kind of request it is, and one status column that is the
+    # receipt's step for a receipt and the repair's state otherwise.
+    x_request_kind = fields.Selection([('repair', 'Repair'), ('receipt', 'Vehicle Receipt')], string='Kind',
+                                      compute='_compute_list_status')
+    # The board's columns (user, 2026-12-07: receipts in columns of their
+    # own, not spread over New and In Progress): a repair's state, a
+    # receipt's step. Stored, so the board groups by it; the workshop's own
+    # `state` keeps its meaning for every rule and button that reads it.
+    x_list_status = fields.Selection([
+        ('new', 'New'),
+        ('in_progress', 'In Progress'),
+        ('arrival', 'Receipt: Waiting for the Vehicle'),
+        ('check', 'Receipt: Vehicle Condition'),
+        ('inspection', 'Receipt: Vehicle Inspection'),
+        ('handover', 'Receipt: Waiting for Handover'),
+        ('returned', 'Returned to Requester'),
+        ('completed', 'Completed'),
+        ('done', 'Receipt: Received'),
+        ('rejected', 'Rejected'),
+    ], string='Stage', compute='_compute_list_status', store=True, index=True,
+        group_expand='_group_expand_list_status')
+
+    # The columns shown even when empty: the open ones.
+    _BOARD_OPEN = ('new', 'in_progress', 'arrival', 'check', 'inspection', 'handover')
+
+    @api.model
+    def _group_expand_list_status(self, values, domain):
+        return list(self._BOARD_OPEN) + [v for v in values if v not in self._BOARD_OPEN]
+
+    @api.model
+    def _web_read_group_format(self, groupby, aggregates, groups):
+        """An empty board column is folded (user, 2026-12-07): Odoo folds
+        only columns of a relational grouping, from its comodel's fold field."""
+        result = super()._web_read_group_format(groupby, aggregates, groups)
+        if groupby and groupby[0] == 'x_list_status' and '__count' in aggregates:
+            for group in result:
+                if not group.get('__count'):
+                    group['__fold'] = True
+        return result
+
+    @api.depends('x_receipt_reason', 'x_receipt_step', 'state')
+    def _compute_list_status(self):
+        for request in self:
+            receipt = bool(request.x_receipt_reason)
+            request.x_request_kind = 'receipt' if receipt else 'repair'
+            # A dropped receipt reads as the request's own state (rejected).
+            request.x_list_status = request.x_receipt_step if receipt and request.state != 'rejected' \
+                else request.state
+
     # Who the request waits for, for the Open Requests overview.
     x_waiting_on = fields.Selection(RECEIPT_STEPS, string='Status', compute='_compute_waiting_on')
 
@@ -279,12 +328,13 @@ class KswWorkshopRequest(models.Model):
         return True
 
     def action_receipt_misuse(self):
-        """Workshop: misuse found: the vehicle is inspected and valued."""
+        """Workshop: misuse found: straight to the inspection form, where the
+        workshop records what it found and Accounting values it."""
         self.ensure_one()
         if not self.x_can_receipt:
             raise UserError(_('%s is not waiting for the workshop to check the vehicle.', self.name))
-        if not (self.x_misuse_note or '').strip():
-            raise UserError(_('Describe the misuse found on %s.', self.vehicle_id.name))
+        # Nothing to type here (user, 2026-12-07): the findings are recorded on
+        # the inspection form it opens.
         inspection = self.env['ksw.vehicle.inspection'].sudo()._ksw_open_for_receipt(self)
         self.sudo().write({'x_receipt_step': 'inspection', 'x_inspection_id': inspection.id})
         return self.action_open_receipt_inspection()

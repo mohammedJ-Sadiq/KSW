@@ -314,7 +314,7 @@ class KswFleetReleaseLine(models.Model):
     decision = fields.Selection([
         ('pending', 'Waiting for GM'),
         ('transfer', 'Transfer'),
-        ('holding', 'To Workshop / Holding'),
+        ('holding', 'Send to Workshop: Check then Hold'),
         ('keep', 'Kept by Department'),
     ], default='pending', required=True, index=True, copy=False)
     target_department_id = fields.Many2one('hr.department', string='Transfer To', copy=False)

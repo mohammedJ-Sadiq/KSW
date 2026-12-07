@@ -113,6 +113,34 @@ class KswVehicleInspection(models.Model):
     x_can_workshop = fields.Boolean(compute='_compute_permissions')
     x_can_accounting = fields.Boolean(compute='_compute_permissions')
     x_missing_names = fields.Char(string='Still to Fill', compute='_compute_missing_names')
+    # What comes after this form, for the workshop: the handover it leads to
+    # (open: a blue button), one still to be issued, or none (kept at the
+    # workshop). sudo: the receipt and the handover are read for the labels only.
+    x_next_step = fields.Selection([
+        ('handover_coming', 'Handover after the findings'),
+        ('handover_open', 'Handover waiting'),
+        ('handover_done', 'Handed over'),
+        ('kept', 'Kept at the workshop'),
+        ('none', 'Nothing'),
+    ], compute='_compute_next_step', compute_sudo=True)
+    x_next_handover_name = fields.Char(compute='_compute_next_step', compute_sudo=True)
+    x_next_user_name = fields.Char(compute='_compute_next_step', compute_sudo=True)
+
+    @api.depends('state', 'workshop_request_id.x_receipt_reason', 'workshop_request_id.x_custody_request_ids.state')
+    def _compute_next_step(self):
+        for inspection in self:
+            receipt = inspection.workshop_request_id
+            handover = inspection._ksw_handovers()[:1] if inspection.id else self.env['ksw.vehicle.custody.request']
+            inspection.x_next_handover_name = handover.name or False
+            inspection.x_next_user_name = handover.new_name or receipt.x_new_employee_id.name or False
+            if handover:
+                inspection.x_next_step = 'handover_open' if handover.state in ('draft', 'workshop') else 'handover_done'
+            elif receipt.x_receipt_reason == 'workshop':
+                inspection.x_next_step = 'kept'
+            elif receipt.x_receipt_reason:
+                inspection.x_next_step = 'handover_coming'
+            else:
+                inspection.x_next_step = 'none'
 
     @api.depends('line_ids.x_missing', 'state')
     def _compute_missing_names(self):
@@ -579,7 +607,11 @@ class KswVehicleInspectionLine(models.Model):
         for line, vals in zip(lines, vals_list):
             if not self.env.su:
                 # Added by the workshop: a free line (the plate onwards is text).
-                line._check_who_writes(set(vals) - {'inspection_id'} | {'name'})
+                # Only what is filled counts: the form sends every column of a
+                # new line, Accounting's empty date included (VIF/2026/0768,
+                # "Add a finding" refused, 2026-12-07).
+                filled = {key for key, value in vals.items() if value}
+                line._check_who_writes(filled - {'inspection_id'} | {'name'})
         return lines
 
     def write(self, vals):

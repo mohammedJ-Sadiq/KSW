@@ -107,8 +107,8 @@
                     leaves its driver's custody and is in the workshop's.
                 </div>
                 <div class="alert alert-warning" role="status" invisible="not x_can_receipt">
-                    <b>Workshop:</b> check the vehicle. In good condition: <b>Condition Good</b>. Misuse found: describe
-                    it below and press <b>Report Misuse</b>; it is inspected and valued.
+                    <b>Workshop:</b> check the vehicle. In good condition: <b>Condition Good</b>. Misuse found:
+                    <b>Report Misuse</b> opens the inspection form, where you record what you found.
                 </div>
                 <div class="alert alert-info" role="status" invisible="x_receipt_step != 'inspection'">
                     <b>Workshop:</b> record the findings on the inspection form
@@ -168,9 +168,9 @@
                         <field name="create_date" readonly="1" string="Raised On"/>
                         <field name="completion_date" readonly="1" string="Completed On" invisible="not completion_date"/>
                     </group>
-                    <group string="Misuse Found" invisible="not x_can_receipt and not x_misuse_note">
-                        <field name="x_misuse_note" nolabel="1" colspan="2" readonly="not x_can_receipt"
-                               placeholder="What misuse was found..."/>
+                    <!-- Typed before 2026-12-07; the findings are on the inspection form now. -->
+                    <group string="Misuse Found" invisible="not x_misuse_note">
+                        <field name="x_misuse_note" nolabel="1" colspan="2" readonly="1"/>
                     </group>
                     <group string="Details" colspan="2" invisible="not description">
                         <field name="description" nolabel="1" colspan="2" readonly="1"/>
@@ -189,9 +189,78 @@
                 <separator/>
                 <filter string="Waiting for Me" name="filter_receipt_mine"
                         domain="[('x_is_pending_my_action', '=', True)]"/>
+                <filter string="Repair Requests" name="filter_repairs" domain="[('x_receipt_reason', '=', False)]"/>
                 <filter string="Vehicle Receipts" name="filter_receipts" domain="[('x_receipt_reason', '!=', False)]"/>
                 <filter string="Waiting for Handover" name="filter_receipt_handover"
                         domain="[('x_receipt_step', '=', 'handover'), ('state', '=', 'in_progress')]"/>
+                <filter string="Request Kind" name="groupby_receipt_reason" context="{'group_by': 'x_receipt_reason'}"/>
+                <filter string="Stage" name="groupby_list_status" context="{'group_by': 'x_list_status'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- A receipt is not a repair: every list and board of workshop requests
+         marks it (an amber tag with its reason, its own step instead of the
+         repair status, an amber edge on its card), so the workshop tells the
+         two apart at a glance (user, 2026-12-07). -->
+    <record id="view_ksw_workshop_request_list_receipt_mark" model="ir.ui.view">
+        <field name="name">ksw.workshop.request.list.receipt.mark</field>
+        <field name="model">ksw.workshop.request</field>
+        <field name="inherit_id" ref="KSW_workshop.view_ksw_workshop_request_list"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="x_receipt_reason" column_invisible="1"/>
+                <field name="x_request_kind" widget="badge" optional="show" width="130px"
+                       decoration-warning="x_request_kind == 'receipt'" decoration-muted="x_request_kind == 'repair'"/>
+            </field>
+            <!-- One status column: the receipt's step, or the repair's state. -->
+            <field name="state" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </field>
+            <field name="state" position="after">
+                <field name="x_list_status" widget="badge" width="190px"
+                       decoration-success="x_list_status in ('completed', 'done')"
+                       decoration-info="x_list_status in ('in_progress', 'check', 'inspection')"
+                       decoration-warning="x_list_status in ('new', 'returned', 'arrival', 'handover')"
+                       decoration-danger="x_list_status == 'rejected'"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_ksw_workshop_request_list_report_receipt_mark" model="ir.ui.view">
+        <field name="name">ksw.workshop.request.list.report.receipt.mark</field>
+        <field name="model">ksw.workshop.request</field>
+        <field name="inherit_id" ref="KSW_workshop.view_ksw_workshop_request_list_report"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="x_request_kind" widget="badge" optional="show" width="130px"
+                       decoration-warning="x_request_kind == 'receipt'" decoration-muted="x_request_kind == 'repair'"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_ksw_workshop_request_kanban_receipt_mark" model="ir.ui.view">
+        <field name="name">ksw.workshop.request.kanban.receipt.mark</field>
+        <field name="model">ksw.workshop.request</field>
+        <field name="inherit_id" ref="KSW_workshop.view_ksw_workshop_request_kanban"/>
+        <field name="arch" type="xml">
+            <!-- Columns: receipts in their own (x_list_status), not spread over New / In Progress. -->
+            <xpath expr="//kanban" position="attributes">
+                <attribute name="default_group_by">x_list_status</attribute>
+            </xpath>
+            <field name="state" position="after">
+                <field name="x_receipt_reason"/>
+                <field name="x_receipt_step"/>
+                <field name="x_list_status"/>
+            </field>
+            <xpath expr="//t[@t-name='card']/div" position="attributes">
+                <attribute name="t-attf-class">{{ record.x_receipt_reason.raw_value ? 'o_ksw_receipt_card' : '' }}</attribute>
+            </xpath>
+            <xpath expr="//t[@t-name='card']/div/strong" position="after">
+                <div t-if="record.x_receipt_reason.raw_value" class="o_ksw_receipt_tag my-1">
+                    <span class="badge text-bg-warning"><i class="fa fa-exchange me-1"/>Vehicle Receipt ·
+                        <field name="x_receipt_reason"/></span>
+                </div>
             </xpath>
         </field>
     </record>

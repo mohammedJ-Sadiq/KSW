@@ -20,7 +20,12 @@
                     <field name="workshop_request_id" invisible="1"/>
                     <button name="action_open_receipt" type="object" string="Open Vehicle Receipt"
                             invisible="not workshop_request_id"/>
-                    <button name="action_open_handover" type="object" string="Open Handover Form"/>
+                    <!-- Where the workshop goes next: blue while the handover waits. -->
+                    <field name="x_next_step" invisible="1"/>
+                    <button name="action_open_handover" type="object" string="Open Handover Form" class="oe_highlight"
+                            invisible="x_next_step != 'handover_open'"/>
+                    <button name="action_open_handover" type="object" string="Open Handover Form"
+                            invisible="x_next_step != 'handover_done'"/>
                     <button name="action_print" type="object" string="Print" icon="fa-print"/>
                     <button name="action_scan_signed_copy" type="object" string="Scan Signed Copy" icon="fa-camera"
                             invisible="not x_can_scan" class="btn-secondary"/>
@@ -29,10 +34,27 @@
                 <sheet>
                     <div class="alert alert-info" role="status" invisible="state != 'workshop'">
                         <b>Workshop:</b> record the findings (and the values if you know them), then <b>Send to Accounting</b>.
-                        The vehicle is received then and can be handed over.
                         <span invisible="kind != 'checklist'">Percentages for the wear items, the water tank's
                             condition, text for the rest. Water motor and batteries are Accounting's.</span>
                         <span invisible="kind != 'misuse'">Add one line per finding.</span>
+                    </div>
+                    <!-- The next step, in one line. -->
+                    <div class="alert alert-light border" role="status" invisible="state != 'workshop' or x_next_step != 'handover_coming'">
+                        <i class="fa fa-arrow-right me-1"/><b>Next:</b> once you <b>Send to Accounting</b>, the vehicle is
+                        received and its <b>handover</b> to <field name="x_next_user_name" readonly="1" class="d-inline"/>
+                        opens for you.
+                    </div>
+                    <div class="alert alert-light border" role="status" invisible="state != 'workshop' or x_next_step != 'kept'">
+                        <i class="fa fa-arrow-right me-1"/><b>Next:</b> once you <b>Send to Accounting</b>, the vehicle is
+                        received and <b>kept at the workshop</b> (Send to Workshop: Check then Hold). No handover follows.
+                    </div>
+                    <div class="alert alert-primary d-flex align-items-center gap-2" role="status" invisible="x_next_step != 'handover_open'">
+                        <i class="fa fa-arrow-right"/>
+                        <span class="flex-grow-1"><b>Next: hand the vehicle over</b> to
+                            <field name="x_next_user_name" readonly="1" class="d-inline"/> on
+                            <field name="x_next_handover_name" readonly="1" class="d-inline"/>.
+                            Accounting's values do not hold it.</span>
+                        <button name="action_open_handover" type="object" string="Open Handover Form" class="btn-primary btn-sm"/>
                     </div>
                     <div class="alert alert-info" role="status" invisible="state != 'accounting'">
                         <b>Accounting:</b> enter the date of the last change where asked and the value of every
@@ -82,7 +104,7 @@
                             <field name="refusal_reason" invisible="not refused_to_sign"/>
                         </group>
                     </group>
-                    <group string="Misuse Reported at the Receipt" invisible="kind != 'misuse'">
+                    <group string="Misuse Reported at the Receipt" invisible="kind != 'misuse' or not misuse_note">
                         <field name="misuse_note" nolabel="1" colspan="2" readonly="1"/>
                     </group>
                     <div class="alert alert-light" role="status" invisible="not baseline_id or kind != 'checklist'">

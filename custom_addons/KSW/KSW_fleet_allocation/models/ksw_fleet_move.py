@@ -19,7 +19,7 @@ class KswFleetMove(models.Model):
         ('initial', 'Starting Assignment'),
         ('manual', 'Set by Administrator'),
         ('transfer', 'Transfer'),
-        ('holding', 'Sent to Workshop (Holding)'),
+        ('holding', 'Sent to Workshop: Check then Hold'),
     ], required=True, string='Type')
     from_department_id = fields.Many2one('hr.department', string='From', index=True)
     # Empty on a holding move: the vehicle belongs to no department meanwhile.

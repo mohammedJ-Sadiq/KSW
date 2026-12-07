@@ -1604,13 +1604,14 @@ msgstr ""
 
 #. module: KSW_fleet_allocation
 #: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_release_decision_wizard__decision__holding
-msgid "Send to workshop and hold"
-msgstr "إرسال للورشة ثم الاحتياط"
+#: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_release_line__decision__holding
+msgid "Send to Workshop: Check then Hold"
+msgstr "إرسال إلى الورشة: فحص ثم احتياط"
 
 #. module: KSW_fleet_allocation
 #: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_move__kind__holding
-msgid "Sent to Workshop (Holding)"
-msgstr "أُرسلت للورشة (احتياط)"
+msgid "Sent to Workshop: Check then Hold"
+msgstr "أُرسلت إلى الورشة: فحص ثم احتياط"
 
 #. module: KSW_fleet_allocation
 #: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_move__kind__manual
@@ -1822,11 +1823,6 @@ msgstr "بانتظار الاستلام"
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_move_search
 msgid "To Workshop"
 msgstr "إلى الورشة"
-
-#. module: KSW_fleet_allocation
-#: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_release_line__decision__holding
-msgid "To Workshop / Holding"
-msgstr "إلى الورشة / الاحتياط"
 
 #. module: KSW_fleet_allocation
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_addition_line_list
@@ -2320,7 +2316,9 @@ msgstr "المركبة متوقفة: %s لم يعد مسؤولاً عنها."
 #. module: KSW_fleet_allocation
 #. odoo-python
 #: code:addons/KSW_fleet_allocation/models/ksw_fleet_vehicle.py:0
-msgid "%s is in the company fleet (%s): release it before marking it held for another entity."
+msgid ""
+"%s is in the company fleet (%s): release it before marking it held for "
+"another entity."
 msgstr "%s ضمن أسطول الشركة (%s): يُستغنى عنها أولاً قبل تحديدها لجهة أخرى."
 
 #. module: KSW_fleet_allocation

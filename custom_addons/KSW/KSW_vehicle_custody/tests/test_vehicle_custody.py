@@ -149,7 +149,6 @@ class TestVehicleCustody(TransactionCase):
         receipt.with_user(user).action_start()
         if receipt.x_receipt_step == 'check':
             if misuse:
-                receipt.with_user(user).x_misuse_note = misuse
                 receipt.with_user(user).action_receipt_misuse()
             else:
                 receipt.with_user(user).action_receipt_good()
@@ -294,19 +293,18 @@ class TestVehicleCustody(TransactionCase):
         trailer = self._trailer(self.trailer_driver)
         receipt = self._change(self.khalid, trailer)
         receipt.with_user(self.workshop).action_start()
-        with self.assertRaisesRegex(UserError, 'Describe the misuse'):
-            receipt.with_user(self.workshop).action_receipt_misuse()
-        with self.assertRaisesRegex(UserError, 'recorded by the workshop'):
-            receipt.with_user(self.user_a).x_misuse_note = 'x'
-        receipt.with_user(self.workshop).x_misuse_note = 'Gearbox forced, seat torn'
-        receipt.with_user(self.workshop).action_receipt_misuse()
+        with self.assertRaises(UserError):  # the workshop's button
+            receipt.with_user(self.user_a).action_receipt_misuse()
+        # Nothing to describe first (user, 2026-12-07): straight to the inspection.
+        action = receipt.with_user(self.workshop).action_receipt_misuse()
         inspection = receipt.x_inspection_id
+        self.assertEqual((action['res_model'], action['res_id']), ('ksw.vehicle.inspection', inspection.id))
         self.assertEqual((receipt.x_receipt_step, inspection.kind, inspection.misuse_note),
-                         ('inspection', 'misuse', 'Gearbox forced, seat torn'))
+                         ('inspection', 'misuse', False))
         self.assertFalse(inspection.line_ids)  # no checklist outside an Isuzu
         with self.assertRaisesRegex(ValidationError, 'at least one line'):
             inspection.with_user(self.workshop).action_send_to_accounting()
-        inspection.with_user(self.workshop).write({'line_ids': [(0, 0, {'name': 'Seat', 'text_value': 'Torn'})]})
+        inspection.with_user(self.workshop).write({'line_ids': [(0, 0, {'name': 'Seat', 'text_value': 'Gearbox forced, seat torn'})]})
         inspection.with_user(self.workshop).action_send_to_accounting()
         # Findings in: the handover is issued while Accounting still values.
         form = receipt.x_custody_request_ids
@@ -319,7 +317,7 @@ class TestVehicleCustody(TransactionCase):
         self.assertEqual((inspection.total_value, inspection.charge_employee_id), (300, self.trailer_driver))
         html = self.env['ir.actions.report']._render_qweb_html(
             'KSW_vehicle_custody.action_report_vehicle_inspection', inspection.ids)[0].decode()
-        self.assertIn('Gearbox forced', html)
+        self.assertIn('seat torn', html)
         self.assertIn('300.00', html)
         self.assertIn(receipt.name, html)
         # Signed by the outgoing driver, the incoming driver and the inspector.
@@ -662,7 +660,6 @@ class TestVehicleCustody(TransactionCase):
         trailer = self._trailer(self.trailer_driver)
         receipt = self._change(self.khalid, trailer)
         receipt.with_user(self.workshop).action_start()
-        receipt.with_user(self.workshop).x_misuse_note = 'Mirror broken'
         receipt.with_user(self.workshop).action_receipt_misuse()
         inspection = receipt.x_inspection_id.with_user(self.workshop)
         self.assertTrue(inspection.x_can_scan)
@@ -1135,3 +1132,61 @@ class TestVehicleCustody(TransactionCase):
         dated = inspection.line_ids.filtered(lambda l: l.line_type == 'accounting')
         self.assertTrue(all(dated.mapped('x_missing')))  # now Accounting's dates are what is missing
         self.assertFalse(tank.x_missing)
+
+    def test_workshop_adds_a_finding_with_every_column_sent(self):
+        """The form sends a new line with all its columns, Accounting's empty
+        date among them: that is not the workshop writing Accounting's field."""
+        trailer = self._trailer(self.trailer_driver)
+        receipt = self._change(self.khalid, trailer)
+        receipt.with_user(self.workshop).action_start()
+        receipt.with_user(self.workshop).action_receipt_misuse()
+        inspection = receipt.x_inspection_id
+        inspection.with_user(self.workshop).write({'line_ids': [(0, 0, {
+            'name': 'Mirror', 'line_type': 'text', 'text_value': 'Broken', 'last_change_date': False,
+            'value': 0, 'remark': False, 'percent': 0, 'tank_state': False, 'photo': False})]})
+        self.assertEqual(inspection.line_ids.name, 'Mirror')
+        with self.assertRaisesRegex(UserError, 'entered by Accounting'):  # a real date still is Accounting's
+            inspection.with_user(self.workshop).write({'line_ids': [(0, 0, {
+                'name': 'Battery', 'line_type': 'text', 'last_change_date': '2026-01-01'})]})
+
+    def test_inspection_points_the_workshop_to_its_next_step(self):
+        """The workshop sees where it goes after the inspection: the handover
+        (blue while it waits), or nothing when the GM keeps the vehicle."""
+        receipt = self._change(self.khalid)
+        receipt.with_user(self.workshop).action_start()
+        inspection = receipt.x_inspection_id.with_user(self.workshop)
+        self.assertEqual((inspection.x_next_step, inspection.x_next_user_name), ('handover_coming', 'VC Khalid'))
+        self._findings(inspection)
+        inspection.invalidate_recordset(['x_next_step', 'x_next_handover_name'])
+        form = receipt.x_custody_request_ids
+        self.assertEqual((inspection.x_next_step, inspection.x_next_handover_name), ('handover_open', form.name))
+        self.assertEqual(inspection.action_open_handover()['res_id'], form.id)
+        self._hand_over(form)
+        inspection.invalidate_recordset(['x_next_step'])
+        self.assertEqual(inspection.x_next_step, 'handover_done')
+        # Kept at the workshop: no handover to point at.
+        other = self.env['ksw.fleet.vehicle'].create({'name': 'VC-IS7', 'vehicle_type': 'isuzu',
+                                                      'x_department_id': self.dept_a.id})
+        other._ksw_set_custodian(self.ahmed.browse())
+        kept = self.env['ksw.workshop.request'].sudo()._ksw_open_receipt(
+            other, 'workshop', {}, description='Check then hold', requester=self.gm.employee_id)
+        kept.with_user(self.workshop).action_start()
+        self.assertEqual(kept.x_inspection_id.x_next_step, 'kept')
+        self.assertEqual(dict(kept._fields['x_receipt_reason']._description_selection(self.env))['workshop'],
+                         'Sent to Workshop: Check then Hold')
+
+    def test_board_columns_receipts_apart_and_empty_ones_folded(self):
+        """The workshop board groups by Stage: receipts in columns of their own,
+        the open ones always there, an empty one folded."""
+        self._change(self.khalid)  # one receipt waiting for the vehicle
+        Request = self.env['ksw.workshop.request'].with_user(self.workshop).with_context(read_group_expand=True)  # as the board asks
+        groups = Request.web_read_group([('state', 'in', ('new', 'in_progress'))], ['x_list_status'], ['__count'],
+                                        auto_unfold=True, unfold_read_specification={'id': {}})['groups']
+        by_stage = {g['x_list_status']: g for g in groups}
+        for stage in ('new', 'in_progress', 'arrival', 'check', 'inspection', 'handover'):
+            self.assertIn(stage, by_stage)
+        self.assertGreaterEqual(by_stage['arrival']['__count'], 1)
+        self.assertIn('__records', by_stage['arrival'])  # a column with cards opens
+        empty = [g for g in groups if not g['__count']]
+        self.assertTrue(empty)
+        self.assertFalse([g for g in empty if '__records' in g])  # an empty one stays folded

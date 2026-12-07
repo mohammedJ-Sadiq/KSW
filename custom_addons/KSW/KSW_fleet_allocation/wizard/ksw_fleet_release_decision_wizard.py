@@ -18,7 +18,7 @@ class KswFleetReleaseDecisionWizard(models.TransientModel):
     vehicle_types = fields.Char(compute='_compute_sources')
     decision = fields.Selection([
         ('transfer', 'Give them to a department that asked'),
-        ('holding', 'Send to workshop and hold'),
+        ('holding', 'Send to Workshop: Check then Hold'),
         ('keep', 'Keep them where they are'),
     ], required=True, default='transfer')
     with_driver = fields.Boolean(compute='_compute_sources')

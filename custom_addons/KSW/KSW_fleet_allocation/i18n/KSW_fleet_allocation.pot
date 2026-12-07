@@ -1604,12 +1604,13 @@ msgstr ""
 
 #. module: KSW_fleet_allocation
 #: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_release_decision_wizard__decision__holding
-msgid "Send to workshop and hold"
+#: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_release_line__decision__holding
+msgid "Send to Workshop: Check then Hold"
 msgstr ""
 
 #. module: KSW_fleet_allocation
 #: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_move__kind__holding
-msgid "Sent to Workshop (Holding)"
+msgid "Sent to Workshop: Check then Hold"
 msgstr ""
 
 #. module: KSW_fleet_allocation
@@ -1824,11 +1825,6 @@ msgstr ""
 #. module: KSW_fleet_allocation
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_move_search
 msgid "To Workshop"
-msgstr ""
-
-#. module: KSW_fleet_allocation
-#: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_release_line__decision__holding
-msgid "To Workshop / Holding"
 msgstr ""
 
 #. module: KSW_fleet_allocation
@@ -2271,7 +2267,9 @@ msgstr ""
 #. module: KSW_fleet_allocation
 #. odoo-python
 #: code:addons/KSW_fleet_allocation/models/ksw_fleet_vehicle.py:0
-msgid "%s is in the company fleet (%s): release it before marking it held for another entity."
+msgid ""
+"%s is in the company fleet (%s): release it before marking it held for "
+"another entity."
 msgstr ""
 
 #. module: KSW_fleet_allocation
