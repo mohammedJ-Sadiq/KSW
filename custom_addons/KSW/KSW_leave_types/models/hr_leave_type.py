@@ -12,6 +12,18 @@ class HrLeaveType(models.Model):
     is_paternity_leave = fields.Boolean('Is Paternity Leave')
     is_hajj_leave = fields.Boolean('Is Hajj Leave')
 
+    # Saudi practice counts leave in calendar days: a Friday inside the
+    # request is part of it. On by default so a new type behaves like annual
+    # leave; Annual / Unpaid / Extension and attendance-issue types keep their
+    # own rule (hr.leave._has_own_duration_rule) whatever this says.
+    x_counts_calendar_days = fields.Boolean(
+        'Count Weekends and Holidays', default=True,
+        help='Count every calendar day between the first and last day of the '
+             'request, Fridays and public holidays included, as for annual '
+             'leave. Untick for a type that covers specific working days '
+             '(e.g. a fingerprint correction). Applies to new requests and '
+             'when a request\'s dates change.')
+
     # `code` (om_hr_payroll) is a Char, so ordering on it directly would put
     # "10" before "9". This is the code zero-padded, stored so SQL can sort on
     # it. A Char and not an Integer: an empty Integer is stored as 0, which

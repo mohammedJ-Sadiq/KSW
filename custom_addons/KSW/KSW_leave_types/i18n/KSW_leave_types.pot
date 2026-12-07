@@ -167,3 +167,13 @@ msgid ""
 "Validated leave allocations appear here with their allocated, taken and "
 "remaining days."
 msgstr ""
+
+#. module: KSW_leave_types
+#: model:ir.model.fields,field_description:KSW_leave_types.field_hr_leave_type__x_counts_calendar_days
+msgid "Count Weekends and Holidays"
+msgstr ""
+
+#. module: KSW_leave_types
+#: model:ir.model.fields,help:KSW_leave_types.field_hr_leave_type__x_counts_calendar_days
+msgid "Count every calendar day between the first and last day of the request, Fridays and public holidays included, as for annual leave. Untick for a type that covers specific working days (e.g. a fingerprint correction). Applies to new requests and when a request's dates change."
+msgstr ""

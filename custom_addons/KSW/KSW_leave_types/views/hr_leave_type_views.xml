@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Count Weekends and Holidays checkbox on the leave type form -->
+    <record id="view_hr_leave_type_form_inherit_calendar_days" model="ir.ui.view">
+        <field name="name">hr.leave.type.form.inherit.calendar.days</field>
+        <field name="model">hr.leave.type</field>
+        <field name="inherit_id" ref="hr_holidays.edit_holiday_status_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='requires_allocation']" position="before">
+                <field name="x_counts_calendar_days"
+                       invisible="request_unit == 'hour'"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

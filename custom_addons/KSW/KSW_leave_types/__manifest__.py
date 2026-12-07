@@ -1,6 +1,6 @@
 {
     'name': 'KSW Leave Types',
-    'version': '19.0.1.1.1',
+    'version': '19.0.1.2.0',
     'category': 'Human Resources',
     'summary': 'Saudi Labour Law leave types with automatic allocation/accrual',
     'author': 'Mohammed Albadr',
@@ -16,6 +16,7 @@
         'data/accrual_plan_data.xml',
         'data/cron.xml',
         'views/leave_balance_views.xml',
+        'views/hr_leave_type_views.xml',
     ],
     'post_init_hook': '_post_init_hook',
     'installable': True,
