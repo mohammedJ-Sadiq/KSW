@@ -4038,3 +4038,23 @@ msgstr "حُمّل <b>%(t)s</b> على أمانات %(e)s، ويُسوّى مع 
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection__charge_kind__clearance
 msgid "Drivers' Deposits (أمانات)"
 msgstr "أمانات السائقين"
+
+#. module: KSW_vehicle_custody
+#: model:ir.ui.menu,name:KSW_vehicle_custody.menu_vehicle_custody_requests
+msgid "Requests"
+msgstr "الطلبات"
+
+#. module: KSW_vehicle_custody
+#: model:ir.ui.menu,name:KSW_vehicle_custody.menu_vehicle_custody_forms_section
+msgid "Forms"
+msgstr "النماذج"
+
+#. module: KSW_vehicle_custody
+#: model:ir.ui.menu,name:KSW_vehicle_custody.menu_vehicle_custody_vehicles
+msgid "Vehicles"
+msgstr "المركبات"
+
+#. module: KSW_vehicle_custody
+#: model:ir.ui.menu,name:KSW_vehicle_custody.menu_vehicle_custody_driver_change
+msgid "Driver Changes"
+msgstr "تغيير السائقين"

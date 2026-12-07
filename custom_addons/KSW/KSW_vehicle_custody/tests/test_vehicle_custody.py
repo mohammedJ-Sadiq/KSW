@@ -919,3 +919,27 @@ class TestVehicleCustody(TransactionCase):
         self.assertIn(row, Overview.with_user(self.user_a).search([('x_is_pending_my_action', '=', True)]))
         self.assertEqual(row.action_open()['res_id'], mine.id)
         self.assertEqual(self.truck.x_handover_count, 1)  # the vehicle's smart button
+
+    def test_menu_has_five_sections_and_every_item_is_reachable(self):
+        """User, 2026-12-07: ten flat items were too many. Each role sees the
+        sections it works in, and every item it may use is still reachable
+        (an item under a narrower section would vanish, gotcha #41)."""
+        root = self.env.ref('KSW_vehicle_custody.menu_vehicle_custody_root')
+        Menu = self.env['ir.ui.menu']
+        self.assertEqual(root.action, self.env.ref('KSW_vehicle_custody.action_ksw_vehicle_request_overview'))
+        expect = {
+            self.user_a: {'menu_vehicle_custody_overview', 'menu_vehicle_custody_driver_change',
+                          'menu_vehicle_custody_relief', 'menu_vehicle_custody_exchange',
+                          'menu_vehicle_custody_forms', 'menu_vehicle_custody_history',
+                          'menu_vehicle_custody_documents'},
+            self.accounting: {'menu_vehicle_custody_overview', 'menu_vehicle_custody_forms',
+                              'menu_vehicle_custody_inspections', 'menu_vehicle_custody_clearance'},
+            self.workshop: {'menu_vehicle_custody_overview', 'menu_vehicle_custody_forms',
+                            'menu_vehicle_custody_inspections', 'menu_vehicle_custody_history'},
+        }
+        for user, items in expect.items():
+            visible = Menu.with_user(user)._visible_menu_ids()
+            top = Menu.browse(visible).filtered(lambda m: m.parent_id == root)
+            self.assertLessEqual(len(top), 6, user.login)
+            for xmlid in items:
+                self.assertIn(self.env.ref('KSW_vehicle_custody.' + xmlid).id, visible, '%s: %s' % (user.login, xmlid))

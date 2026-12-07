@@ -127,3 +127,59 @@ msgstr "الاحتياط"
 #: code:addons/KSW_vehicle_custody_ledger/models/amanat.py:0
 msgid "the pool account (%s)"
 msgstr "حساب الاحتياط (%s)"
+
+#. module: KSW_vehicle_custody_ledger
+#. odoo-python
+#: code:addons/KSW_vehicle_custody_ledger/models/amanat.py:0
+msgid "Account"
+msgstr "الحساب"
+
+#. module: KSW_vehicle_custody_ledger
+#. odoo-python
+#: code:addons/KSW_vehicle_custody_ledger/models/amanat.py:0
+msgid "Code"
+msgstr "الرمز"
+
+#. module: KSW_vehicle_custody_ledger
+#. odoo-python
+#: code:addons/KSW_vehicle_custody_ledger/models/amanat.py:0
+msgid "Credit"
+msgstr "دائن"
+
+#. module: KSW_vehicle_custody_ledger
+#. odoo-python
+#: code:addons/KSW_vehicle_custody_ledger/models/amanat.py:0
+msgid "Debit"
+msgstr "مدين"
+
+#. module: KSW_vehicle_custody_ledger
+#: model:ir.model.fields,field_description:KSW_vehicle_custody_ledger.field_ksw_vehicle_inspection__amanat_proposal
+msgid "Deposits Voucher (for BAS)"
+msgstr "سند الأمانات (لنظام BAS)"
+
+#. module: KSW_vehicle_custody_ledger
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody_ledger.view_ksw_vehicle_inspection_form_amanat
+msgid "Deposits Voucher for BAS (أمانات)"
+msgstr "سند الأمانات لنظام BAS"
+
+#. module: KSW_vehicle_custody_ledger
+#. odoo-python
+#: code:addons/KSW_vehicle_custody_ledger/models/amanat.py:0
+msgid ""
+"Deposits voucher prepared for BAS (BAS is still the source of the personal "
+"accounts): key it there as shown."
+msgstr ""
+"أُعدّ سند الأمانات لنظام BAS (ما زال BAS مصدر الحسابات الشخصية): أدخله فيه "
+"كما هو."
+
+#. module: KSW_vehicle_custody_ledger
+#. odoo-python
+#: code:addons/KSW_vehicle_custody_ledger/models/amanat.py:0
+msgid "Description"
+msgstr "البيان"
+
+#. module: KSW_vehicle_custody_ledger
+#. odoo-python
+#: code:addons/KSW_vehicle_custody_ledger/models/amanat.py:0
+msgid "Set the pool account (%s), then press Book."
+msgstr "حدد حساب الاحتياط (%s)، ثم اضغط قيد."

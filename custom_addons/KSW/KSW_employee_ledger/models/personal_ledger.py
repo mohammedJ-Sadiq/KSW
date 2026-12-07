@@ -158,6 +158,12 @@ class HrEmployee(models.Model):
                                     compute_sudo=True, groups='hr.group_hr_user',
                                     help='Positive: the company holds this for him. Negative: he owes it.')
     x_personal_synced = fields.Datetime(string='Read From BAS', readonly=True, copy=False, groups='hr.group_hr_user')
+    # A link found from BAS's naming is a proposal: the number at the end of
+    # a BAS account name is not always the Odoo employee number (KSWCO:
+    # «مديونية المرسي حجي اسماعيل 1508» while no. 1508 is someone else).
+    # Accounting confirms it; an account Odoo created for him is confirmed.
+    x_personal_accounts_confirmed = fields.Boolean(string='Account Links Confirmed', copy=False,
+                                                   groups='hr.group_hr_user')
 
     @api.model
     def _ksw_ledger_source(self):
@@ -197,6 +203,22 @@ class HrEmployee(models.Model):
             balance = sum(lines.mapped('debit')) - sum(lines.mapped('credit'))
         return round(balance if debit_positive else -balance, 2)
 
+    def action_confirm_personal_accounts(self):
+        """Accounting: these are his accounts."""
+        if not (self.env.user.has_group('account.group_account_manager') or self.env.user.has_group('base.group_system')
+                or self.env.user.has_group('KSW_annual_leave.group_annual_leave_acc')):
+            raise UserError(_('Only Accounting confirms which accounts are an employee\'s.'))
+        self.sudo().filtered(lambda e: e.x_debt_account_id or e.x_amanat_account_id).write(
+            {'x_personal_accounts_confirmed': True})
+        return True
+
+    def write(self, vals):
+        # Changing a linked account by hand is itself the confirmation.
+        if ('x_debt_account_id' in vals or 'x_amanat_account_id' in vals) and 'x_personal_accounts_confirmed' not in vals \
+                and not self.env.context.get('ksw_link_proposal'):
+            vals = dict(vals, x_personal_accounts_confirmed=True)
+        return super().write(vals)
+
     def action_refresh_personal_accounts(self):
         """Read this employee's accounts from BAS now."""
         for employee in self.sudo():
@@ -224,6 +246,13 @@ class HrEmployee(models.Model):
         number at the end, or the same name as his «مديونية» account."""
         self.ensure_one()
         employee = self.sudo()
+        if not employee.x_debt_account_id and employee.x_employee_no:
+            # Store the «مديونية» BAS's naming points to: the mirror tags his
+            # lines by the linked accounts.
+            found = employee._ksw_debt_account()
+            if found:
+                employee.with_context(ksw_link_proposal=True).write(
+                    {'x_debt_account_id': found.id, 'x_personal_accounts_confirmed': False})
         if employee.x_amanat_account_id or not employee.x_employee_no:
             return 0
         Account = self.env['account.account'].sudo().with_context(active_test=False)
@@ -237,7 +266,8 @@ class HrEmployee(models.Model):
             match = re.search(r'(\d+)\s*$', account.name or '')
             if (match and match.group(1).lstrip('0') == number) or (
                     not match and debt_core and _core(account.name, 'امانات') == debt_core):
-                employee.x_amanat_account_id = account
+                employee.with_context(ksw_link_proposal=True).write(
+                    {'x_amanat_account_id': account.id, 'x_personal_accounts_confirmed': False})
                 return 1
         return 0
 
@@ -261,7 +291,9 @@ class HrEmployee(models.Model):
                                                                      else 'liability_current'),
             'reconcile': siblings.reconcile if siblings else False,
         })
-        employee[field] = account
+        employee.with_context(ksw_link_proposal=True)[field] = account
+        if not (employee.x_debt_account_id | employee.x_amanat_account_id) - account:
+            employee.x_personal_accounts_confirmed = True   # his only account, created by Odoo
         employee.message_post(body=_('Account %(c)s %(n)s created for him. While BAS still runs, open the same '
                                      'code in BAS.', c=account.code, n=account.name), subtype_xmlid='mail.mt_note')
         group = self.env.ref('KSW_vehicle_custody.group_custody_accounting', raise_if_not_found=False) \

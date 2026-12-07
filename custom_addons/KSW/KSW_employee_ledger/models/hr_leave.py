@@ -19,6 +19,7 @@ class HrLeave(models.Model):
     x_personal_synced = fields.Datetime(string='Personal Accounts Read On', compute='_compute_personal_balances',
                                         compute_sudo=True)
     x_has_personal_accounts = fields.Boolean(compute='_compute_personal_balances', compute_sudo=True)
+    x_personal_accounts_confirmed = fields.Boolean(compute='_compute_personal_balances', compute_sudo=True)
 
     @api.depends('employee_id')
     def _compute_personal_balances(self):
@@ -28,6 +29,7 @@ class HrLeave(models.Model):
             leave.x_amanat_balance = employee.x_amanat_balance if employee else 0.0
             leave.x_personal_synced = employee.x_personal_synced if employee else False
             leave.x_has_personal_accounts = bool(employee and any(employee._ksw_personal_accounts()))
+            leave.x_personal_accounts_confirmed = bool(employee and employee.x_personal_accounts_confirmed)
 
     def _ksw_refresh_personal_accounts(self):
         for leave in self.sudo().filtered('employee_id'):

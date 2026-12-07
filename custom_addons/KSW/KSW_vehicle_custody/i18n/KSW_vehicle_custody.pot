@@ -3916,3 +3916,23 @@ msgstr ""
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection__charge_kind__clearance
 msgid "Drivers' Deposits (أمانات)"
 msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.ui.menu,name:KSW_vehicle_custody.menu_vehicle_custody_requests
+msgid "Requests"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.ui.menu,name:KSW_vehicle_custody.menu_vehicle_custody_forms_section
+msgid "Forms"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.ui.menu,name:KSW_vehicle_custody.menu_vehicle_custody_vehicles
+msgid "Vehicles"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.ui.menu,name:KSW_vehicle_custody.menu_vehicle_custody_driver_change
+msgid "Driver Changes"
+msgstr ""

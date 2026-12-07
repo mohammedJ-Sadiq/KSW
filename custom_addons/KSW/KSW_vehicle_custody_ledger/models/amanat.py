@@ -64,8 +64,8 @@ class KswVehicleInspection(models.Model):
         pool = self._ksw_pool_account()
         out_emp = handover.previous_employee_id if handover.kind != 'receive' else self.env['hr.employee']
         in_emp = handover.new_employee_id if handover.kind != 'hand_in' else self.env['hr.employee']
-        out_acc = out_emp._ksw_amanat_account() if out_emp else pool
-        in_acc = in_emp._ksw_amanat_account() if in_emp else pool
+        out_acc = out_emp.sudo().x_amanat_account_id if out_emp else pool
+        in_acc = in_emp.sudo().x_amanat_account_id if in_emp else pool
         return (out_emp, out_acc), (in_emp, in_acc)
 
     def _ksw_post_amanat(self):

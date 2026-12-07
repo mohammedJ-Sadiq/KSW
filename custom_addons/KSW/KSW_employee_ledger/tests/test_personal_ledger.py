@@ -16,8 +16,8 @@ class TestPersonalLedger(TransactionCase):
         super().setUpClass()
         cls.env['ir.config_parameter'].sudo().set_param('ksw_employee_ledger.source', 'bas')
         Account = cls.env['account.account']
-        cls.debt = Account.create({'code': '1207019901', 'name': 'مديونية PL Driver 9901', 'account_type': 'asset_current'})
-        cls.amanat = Account.create({'code': '2110019903', 'name': 'امانات PL Driver', 'account_type': 'liability_current'})
+        cls.debt = Account.create({'code': '1207010991', 'name': 'مديونية PL Driver 9901', 'account_type': 'asset_current'})
+        cls.amanat = Account.create({'code': '2110010993', 'name': 'امانات PL Driver', 'account_type': 'liability_current'})
         cls.employee = cls.env['hr.employee'].create({'name': 'PL Driver', 'x_employee_no': '9901'})
 
     def _row(self, number, serial, debit_code, credit_code, amount, ref='x'):
@@ -33,17 +33,17 @@ class TestPersonalLedger(TransactionCase):
         self.assertEqual(self.employee._ksw_debt_account(), self.debt)  # his number at the end
         self.employee._ksw_link_personal_accounts_one()
         self.assertEqual(self.employee.x_amanat_account_id, self.amanat)  # same name as his «مديونية»
-        self._sync([{'DCODE1': '1207019901', 'OPENING': 500.0}, {'DCODE1': '2110019903', 'OPENING': -1000.0}],
-                   [self._row(1, 1, '1207019901', '', 200, 'سلفة'),
-                    self._row(2, 1, '', '2110019903', 300, 'تشييك س 1 من فلان الكلتش 20%'),
-                    self._row(2, 2, '2110019903', '', 50, 'خصم')])
+        self._sync([{'DCODE1': '1207010991', 'OPENING': 500.0}, {'DCODE1': '2110010993', 'OPENING': -1000.0}],
+                   [self._row(1, 1, '1207010991', '', 200, 'سلفة'),
+                    self._row(2, 1, '', '2110010993', 300, 'تشييك س 1 من فلان الكلتش 20%'),
+                    self._row(2, 2, '2110010993', '', 50, 'خصم')])
         self.employee.invalidate_recordset(['x_debt_balance', 'x_amanat_balance'])
         self.assertEqual(self.employee.x_debt_balance, 700)       # he owes 500 + 200
         self.assertEqual(self.employee.x_amanat_balance, 1250)    # held for him 1000 + 300 - 50
         self.assertTrue(self.employee.x_personal_synced)
         # A voucher deleted in BAS disappears here.
-        self._sync([{'DCODE1': '1207019901', 'OPENING': 500.0}, {'DCODE1': '2110019903', 'OPENING': -1000.0}],
-                   [self._row(1, 1, '1207019901', '', 200)])
+        self._sync([{'DCODE1': '1207010991', 'OPENING': 500.0}, {'DCODE1': '2110010993', 'OPENING': -1000.0}],
+                   [self._row(1, 1, '1207010991', '', 200)])
         self.employee.invalidate_recordset(['x_debt_balance', 'x_amanat_balance'])
         self.assertEqual(self.employee.x_amanat_balance, 1000)
         lines = self.env['ksw.bas.personal.line'].search([('employee_id', '=', self.employee.id)])
@@ -66,3 +66,24 @@ class TestPersonalLedger(TransactionCase):
             except Exception:
                 pass  # no contract in this fixture: only the read matters
             self.assertTrue(refresh.called)
+
+    def test_matched_links_wait_for_accounting(self):
+        """KSWCO: «مديونية المرسي حجي اسماعيل 1508» while no. 1508 is someone
+        else. A match from BAS's naming is a proposal until Accounting says so."""
+        self.employee._ksw_link_personal_accounts_one()
+        self.assertTrue(self.employee.x_debt_account_id and self.employee.x_amanat_account_id)
+        self.assertFalse(self.employee.x_personal_accounts_confirmed)
+        Link = self.env['ksw.personal.account.link']
+        Link.init()
+        link = Link.search([('employee_id', '=', self.employee.id)])
+        self.assertFalse(link.confirmed)
+        clerk = self.env['res.users'].with_context(no_reset_password=True).create(
+            {'name': 'pl_clerk', 'login': 'pl_clerk', 'group_ids': [(6, 0, [self.env.ref('base.group_user').id])]})
+        with self.assertRaises(Exception):
+            link.with_user(clerk).action_confirm()
+        accountant = self.env['res.users'].with_context(no_reset_password=True).create(
+            {'name': 'pl_acc', 'login': 'pl_acc',
+             'group_ids': [(6, 0, [self.env.ref('KSW_annual_leave.group_annual_leave_acc').id])]})
+        link.with_user(accountant).action_confirm()
+        self.employee.invalidate_recordset(['x_personal_accounts_confirmed'])
+        self.assertTrue(self.employee.x_personal_accounts_confirmed)

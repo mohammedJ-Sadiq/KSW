@@ -112,6 +112,10 @@ class KswVehicleRequestOverview(models.Model):
 
     @api.model
     def _search(self, domain, offset=0, limit=None, order=None, **kwargs):
+        # A view over the source tables: their pending writes go first.
+        for _code, model, *_rest in SOURCES:
+            if model in self.env:
+                self.env[model].flush_model()
         if not self.env.su:
             domain = Domain.AND([domain, [('id', 'in', self._allowed_ids())]])
         return super()._search(domain, offset=offset, limit=limit, order=order, **kwargs)
