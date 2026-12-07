@@ -112,7 +112,13 @@ class KswFleetVehicle(models.Model):
             if employee:
                 History.create({'vehicle_id': vehicle.id, 'employee_id': employee.id, 'date_from': date,
                                 'source': source, 'note': note})
-            vehicle.with_context(ksw_custody_change=True).write({'x_custodian_id': employee.id})
+            vals = {'x_custodian_id': employee.id}
+            # A default driver who was only the custodian leaves with him (T134
+            # kept naming Asim after he moved to T138); one set apart, from
+            # Water Delivery, stays.
+            if vehicle.driver_id and vehicle.driver_id == vehicle.x_custodian_id:
+                vals['driver_id'] = employee.id
+            vehicle.with_context(ksw_custody_change=True).write(vals)
         return True
 
     @api.model

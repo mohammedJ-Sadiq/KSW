@@ -34,5 +34,5 @@ msgstr ""
 #. module: KSW_vehicle_custody_deduction
 #. odoo-python
 #: code:addons/KSW_vehicle_custody_deduction/models/ksw_vehicle_inspection.py:0
-msgid "Vehicle inspection %(i)s, %(v)s (handover %(h)s)"
+msgid "Vehicle inspection %(i)s, %(v)s (%(h)s)"
 msgstr ""

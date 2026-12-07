@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- The standard close of every KSW printed form (user, 2026-12-07): a QR
+         that opens the record, so a paper can always be checked against the
+         system, and who printed it when. At the end of the document, not in
+         the page footer: Odoo renders one footer for the whole PDF, so a
+         multi-record print would carry the first record's code on every
+         page. `ksw_record_qr` is set only for KSW reports
+         (ir.actions.report._get_rendering_context); it returns False for a
+         wizard's summary, which has no lasting record. -->
+    <template id="report_record_qr">
+        <t t-set="ksw_qr" t-value="ksw_record_qr and o and ksw_record_qr(o)"/>
+        <div t-if="ksw_qr" class="o_ksw_record_qr" dir="ltr" t-translation="off"
+             style="page-break-inside: avoid; margin-top: 6px; padding-top: 4px; border-top: 1px solid #dee2e6; font-size: 8.5px; color: #6c757d; clear: both;">
+            <img t-att-src="ksw_qr" style="float: right; width: 54px; height: 54px; margin-left: 10px;"/>
+            <div style="direction: rtl; text-align: right; margin-right: 64px;">
+                للتحقق من هذا المستند امسح الرمز لفتح السجل في النظام.
+            </div>
+            <div style="margin-top: 2px;">
+                Scan to open this record in Odoo and check this paper against it: <b t-out="o.display_name"/>.
+            </div>
+            <div style="margin-top: 2px;">
+                Printed by <t t-out="user.name"/> on <t t-out="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d %H:%M')"/>
+                · طُبع بواسطة <t t-out="user.name"/>
+            </div>
+            <div style="clear: both;"/>
+        </div>
+    </template>
+
+    <!-- The same code at the top right of the first page (user, 2026-12-07),
+         where the eye lands. Not in the page header, which is one for the
+         whole PDF (see above): at the start of each record's document, just
+         under the header band, floated so the title flows beside it. -->
+    <template id="report_record_qr_top">
+        <t t-set="ksw_qr" t-value="ksw_record_qr and o and ksw_record_qr(o)"/>
+        <div t-if="ksw_qr" class="o_ksw_record_qr_top" t-translation="off"
+             style="float: right; width: 60px; margin: 0 0 2px 10px; text-align: center; font-size: 6.5px; color: #6c757d; line-height: 1.1;">
+            <img t-att-src="ksw_qr" style="width: 52px; height: 52px; display: block; margin: 0 auto 1px;"/>
+            Verify · للتحقق
+        </div>
+    </template>
+
+    <template id="external_layout_record_qr" inherit_id="web.external_layout">
+        <xpath expr="//t[@t-out='0']" position="before">
+            <t t-call="KSW_base_security.report_record_qr_top"/>
+        </xpath>
+        <xpath expr="//t[@t-out='0']" position="after">
+            <t t-call="KSW_base_security.report_record_qr"/>
+        </xpath>
+        <xpath expr="(//t[@t-out='0'])[2]" position="before">
+            <t t-call="KSW_base_security.report_record_qr_top"/>
+        </xpath>
+        <xpath expr="(//t[@t-out='0'])[2]" position="after">
+            <t t-call="KSW_base_security.report_record_qr"/>
+        </xpath>
+    </template>
+</odoo>

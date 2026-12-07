@@ -6,3 +6,4 @@ from . import res_company
 from . import res_config_settings
 from . import res_users
 from . import ksw_user_group_log
+from . import ir_actions_report

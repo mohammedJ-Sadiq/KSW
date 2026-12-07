@@ -4,31 +4,40 @@
         <field name="name">ksw.vehicle.inspection.form</field>
         <field name="model">ksw.vehicle.inspection</field>
         <field name="arch" type="xml">
-            <!-- Workshop fills the findings → Accounting enters the values → Done. -->
+            <!-- Part of the vehicle receipt: Workshop records the findings (the
+                 vehicle is received then) → Accounting enters the values → Done. -->
             <form string="Vehicle Inspection Form">
                 <header>
                     <field name="x_can_workshop" invisible="1"/>
                     <field name="x_can_accounting" invisible="1"/>
+                    <field name="x_can_scan" invisible="1"/>
                     <button name="action_send_to_accounting" type="object" string="Send to Accounting"
                             class="oe_highlight" invisible="not x_can_workshop"
-                            confirm="The findings are complete? Accounting enters the values next."/>
+                            confirm="The findings are complete? The vehicle is received, and Accounting enters the values."/>
                     <button name="action_confirm_values" type="object" string="Confirm Values"
                             class="oe_highlight" invisible="not x_can_accounting"
-                            confirm="The values are complete? The form goes back to the workshop for the handover."/>
+                            confirm="The values are complete? The previous user is charged with the total."/>
+                    <field name="workshop_request_id" invisible="1"/>
+                    <button name="action_open_receipt" type="object" string="Open Vehicle Receipt"
+                            invisible="not workshop_request_id"/>
                     <button name="action_open_handover" type="object" string="Open Handover Form"/>
                     <button name="action_print" type="object" string="Print" icon="fa-print"/>
+                    <button name="action_scan_signed_copy" type="object" string="Scan Signed Copy" icon="fa-camera"
+                            invisible="not x_can_scan" class="btn-secondary"/>
                     <field name="state" widget="statusbar" statusbar_visible="workshop,accounting,done"/>
                 </header>
                 <sheet>
                     <div class="alert alert-info" role="status" invisible="state != 'workshop'">
                         <b>Workshop:</b> record the findings (and the values if you know them), then <b>Send to Accounting</b>.
+                        The vehicle is received then and can be handed over.
                         <span invisible="kind != 'checklist'">Percentages for the wear items, the water tank's
                             condition, text for the rest. Water motor and batteries are Accounting's.</span>
                         <span invisible="kind != 'misuse'">Add one line per finding.</span>
                     </div>
                     <div class="alert alert-info" role="status" invisible="state != 'accounting'">
                         <b>Accounting:</b> enter the date of the last change where asked and the value of every
-                        line, then <b>Confirm Values</b>. The workshop then hands the vehicle over.
+                        line, then <b>Confirm Values</b>. The previous user is charged with the total; the vehicle
+                        does not wait for this.
                     </div>
                     <div class="oe_title">
                         <h1><field name="name" readonly="1"/></h1>
@@ -36,7 +45,8 @@
                     </div>
                     <group>
                         <group string="Vehicle">
-                            <field name="handover_id" readonly="1"/>
+                            <field name="workshop_request_id" readonly="1" invisible="not workshop_request_id"/>
+                            <field name="handover_id" readonly="1" invisible="not handover_id"/>
                             <field name="vehicle_id" readonly="1"/>
                             <field name="vehicle_type"/>
                             <field name="department_id" readonly="1"/>
@@ -60,7 +70,19 @@
                             <field name="clearance_state" invisible="charge_kind != 'clearance'"/>
                         </group>
                     </group>
-                    <group string="Misuse Reported at the Handover" invisible="kind != 'misuse'">
+                    <!-- Signed by the two drivers and the inspector, scanned from the phone (optional). -->
+                    <group string="Signed Copy" invisible="not signed_scan_ids">
+                        <group>
+                            <field name="signed_scan_ids" widget="many2many_binary" nolabel="1" colspan="2"/>
+                        </group>
+                        <group>
+                            <field name="signed_scan_by_id"/>
+                            <field name="signed_scan_date"/>
+                            <field name="refused_to_sign" invisible="not refused_to_sign"/>
+                            <field name="refusal_reason" invisible="not refused_to_sign"/>
+                        </group>
+                    </group>
+                    <group string="Misuse Reported at the Receipt" invisible="kind != 'misuse'">
                         <field name="misuse_note" nolabel="1" colspan="2" readonly="1"/>
                     </group>
                     <div class="alert alert-light" role="status" invisible="not baseline_id or kind != 'checklist'">
@@ -68,28 +90,28 @@
                         <field name="baseline_id" readonly="1" class="d-inline"/>
                         <field name="baseline_datetime" readonly="1" class="d-inline ms-2"/>
                     </div>
-                    <field name="line_ids" readonly="state not in ('workshop', 'accounting')">
-                        <list editable="bottom" create="parent.state == 'workshop'" delete="parent.state == 'workshop'">
-                            <field name="sequence" widget="handle"/>
-                            <field name="line_type" column_invisible="True"/>
-                            <field name="state" column_invisible="True"/>
-                            <field name="item_id" column_invisible="True"/>
-                            <field name="name" readonly="item_id or parent.state != 'workshop'"/>
-                            <field name="previous_percent" optional="show" invisible="line_type != 'percent'"/>
-                            <field name="percent" invisible="line_type != 'percent'"
-                                   readonly="parent.state != 'workshop'"/>
-                            <field name="percent_change" optional="show" invisible="line_type != 'percent'"
-                                   decoration-danger="percent_change &gt; 0" decoration-success="percent_change &lt; 0"/>
-                            <field name="tank_state" invisible="line_type != 'tank'"
-                                   readonly="parent.state != 'workshop'"/>
-                            <field name="text_value" invisible="line_type != 'text'"
-                                   readonly="parent.state != 'workshop'"/>
-                            <field name="last_change_date" invisible="line_type != 'accounting'"
-                                   readonly="parent.state != 'accounting'"/>
-                            <field name="value" sum="Total" readonly="parent.state not in ('workshop', 'accounting')"/>
-                            <field name="remark" readonly="parent.state != 'workshop'"/>
-                            <field name="photo" widget="image" options="{'size': [48, 48]}" optional="show"
-                                   readonly="parent.state != 'workshop'"/>
+                    <!-- Results recording (widget ksw_inspection_checklist, like SAP's
+                         Record Inspection Results / Dynamics 365 inspections): one row
+                         per item with its own input and status light, grouped by
+                         kind, required items counted in a progress bar. The list
+                         below only declares the fields the widget reads. -->
+                    <field name="line_ids" widget="ksw_inspection_checklist" nolabel="1" colspan="2"
+                           readonly="state not in ('workshop', 'accounting')">
+                        <list editable="bottom">
+                            <field name="sequence"/>
+                            <field name="line_type"/>
+                            <field name="state"/>
+                            <field name="item_id"/>
+                            <field name="is_optional"/>
+                            <field name="name"/>
+                            <field name="previous_percent"/>
+                            <field name="percent"/>
+                            <field name="tank_state"/>
+                            <field name="text_value"/>
+                            <field name="last_change_date"/>
+                            <field name="value"/>
+                            <field name="remark"/>
+                            <field name="photo"/>
                         </list>
                     </field>
                 </sheet>
@@ -105,7 +127,7 @@
             <list string="Vehicle Inspection Forms" decoration-muted="state == 'cancelled'">
                 <field name="name"/>
                 <field name="kind" widget="badge"/>
-                <field name="handover_id"/>
+                <field name="workshop_request_id" optional="show"/>
                 <field name="vehicle_id"/>
                 <field name="department_id"/>
                 <field name="previous_name" optional="show"/>
@@ -129,7 +151,7 @@
             <search>
                 <field name="name"/>
                 <field name="vehicle_id"/>
-                <field name="handover_id"/>
+                <field name="workshop_request_id"/>
                 <filter string="Waiting for Me" name="filter_mine" domain="[('x_is_pending_my_action', '=', True)]"/>
                 <separator/>
                 <filter string="With the Workshop" name="filter_workshop" domain="[('state', '=', 'workshop')]"/>

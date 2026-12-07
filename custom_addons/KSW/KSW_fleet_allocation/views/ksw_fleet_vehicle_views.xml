@@ -80,7 +80,10 @@
                 <field name="brand" optional="hide"/>
                 <field name="model" optional="hide"/>
                 <field name="year" optional="hide"/>
-                <field name="driver_name" optional="show"/>
+                <!-- The custodian (HR-12 / handover forms) is who drives it;
+                     driver_name is the default driver, set mainly by Water Delivery. -->
+                <field name="x_custodian_id" string="Driver" optional="show"/>
+                <field name="driver_name" string="Default Driver" optional="hide"/>
                 <field name="x_tedder_id" optional="show"/>
                 <field name="x_head_id" optional="hide"/>
                 <field name="x_department_id"/>

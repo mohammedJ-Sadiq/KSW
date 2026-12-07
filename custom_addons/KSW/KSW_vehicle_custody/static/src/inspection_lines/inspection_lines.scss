@@ -1,0 +1,68 @@
+// Results recording on the vehicle inspection form (inspection_checklist.xml).
+// A fixed grid so every row lines up under the headers, as in SAP's results
+// recording table. Bootstrap / Odoo tokens only: follows light and dark themes.
+.o_field_ksw_inspection_checklist {
+    width: 100%;
+}
+.o_ksw_checklist {
+    .o_ksw_checklist_grid {
+        display: grid;
+        grid-template-columns: 1.5rem minmax(12rem, 1.3fr) minmax(19rem, 2fr) 9.5rem minmax(12rem, 1.5fr);
+        column-gap: 1rem;
+        align-items: center;
+    }
+    .o_ksw_checklist_bar .progress {
+        height: 6px;
+    }
+    .o_ksw_checklist_section_title {
+        margin-top: 0.25rem;
+    }
+    .o_ksw_checklist_row {
+        border-bottom: 1px solid var(--border-color, #dee2e6);
+        &:last-of-type {
+            border-bottom: 0;
+        }
+    }
+    .o_ksw_checklist_light {
+        text-align: center;
+        font-size: 1.1rem;
+    }
+    .o_ksw_pct {
+        width: 6.5rem;
+        flex: 0 0 auto;
+    }
+    .o_ksw_change {
+        min-width: 4.5rem;
+    }
+    .o_ksw_date,
+    .o_ksw_text {
+        max-width: 18rem;
+    }
+    .o_ksw_checklist_photo img {
+        width: 32px;
+        height: 32px;
+        object-fit: cover;
+        border-radius: 4px;
+    }
+    input[type="number"] {
+        -moz-appearance: textfield;
+    }
+}
+// Phone: each item stacks (headers hidden, every row reads on its own).
+@media (max-width: 991.98px) {
+    .o_ksw_checklist {
+        .o_ksw_checklist_cols {
+            display: none;
+        }
+        .o_ksw_checklist_grid {
+            grid-template-columns: 1.5rem 1fr;
+            row-gap: 0.5rem;
+            > :not(:first-child) {
+                grid-column: 2;
+            }
+        }
+        .o_ksw_checklist_value {
+            max-width: 12rem;
+        }
+    }
+}

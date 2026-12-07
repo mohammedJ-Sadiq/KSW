@@ -1,6 +1,6 @@
 {
     'name': 'KSW Vehicle Custody: Spare Parts Deduction',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'summary': 'The damage valued on a non-Isuzu vehicle inspection becomes a spare parts deduction',
     'description': """
 Bridge between the vehicle inspection form and deductions (user, 2026-12-06):

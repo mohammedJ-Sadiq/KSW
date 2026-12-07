@@ -301,7 +301,8 @@ class KswFleetReleaseLine(models.Model):
         domain="[('x_department_id', 'child_of', department_id), ('x_allocation_state', '=', 'assigned')]")
     vehicle_type = fields.Selection(related='vehicle_id.vehicle_type', store=True)
     plate_number = fields.Char(related='vehicle_id.plate_number')
-    driver_name = fields.Char(related='vehicle_id.driver_name', string='Driver')
+    # Who answers for it (custody), not the default driver: see the vehicle list.
+    driver_name = fields.Char(related='vehicle_id.x_custodian_id.name', string='Driver')
     note = fields.Char(string='Why')
     # Part of the intent: the vehicle goes with the employee who answers for
     # it. It can only fill a need that accepts a driver; executed by the

@@ -1,0 +1,16 @@
+.o_ksw_scanner {
+    .o_ksw_scanner_editor {
+        position: relative;
+        height: 62vh;
+        background: #1f2328;
+        border-radius: 6px;
+        overflow: hidden;
+        touch-action: none; // the corner drag must not scroll the page
+    }
+    .o_ksw_scanner_page img {
+        height: 120px;
+        border: 1px solid $border-color;
+        border-radius: 4px;
+        background: #fff;
+    }
+}

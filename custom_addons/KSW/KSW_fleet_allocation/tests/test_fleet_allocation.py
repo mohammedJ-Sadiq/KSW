@@ -83,40 +83,39 @@ class TestFleetAllocation(TransactionCase):
         wizard.action_confirm()
 
     def _finish_custody(self, forms):
-        """Drive handover forms to Done: the workshop confirms the handover;
-        an Isuzu's (or a reported misuse's) inspection form is filled by the
-        workshop and valued by Accounting (KSW_vehicle_custody)."""
-        accounting = self.env['res.users'].sudo().search(
-            [('group_ids', 'in', self.env.ref('KSW_vehicle_custody.group_custody_accounting').id)], limit=1) \
-            or self.env['res.users'].with_context(no_reset_password=True).create({
-                'name': 'fa_acc', 'login': 'fa_acc',
-                'group_ids': [(6, 0, [self.env.ref('KSW_vehicle_custody.group_custody_accounting').id])]})
+        """Drive handover forms to Done (KSW_vehicle_custody): named ones go
+        to the workshop, which hands over; an Isuzu with an inspection form is
+        signed by the new user first (a scanned copy)."""
         for form in forms.filtered(lambda f: f.state == 'draft' and f.new_employee_id):
             form.sudo().action_submit()
-        for form in forms.filtered(lambda f: f.state == 'workshop' and f.x_needs_inspection and not f.inspection_id):
-            form.with_user(self.workshop).action_start_inspection()
-        for inspection in forms.inspection_id.filtered(lambda i: i.state == 'workshop'):
+        for form in forms.filtered(lambda f: f.state == 'workshop'):
+            if form.x_needs_signed_copy:
+                form.inspection_id.with_user(self.workshop).action_upload_signed_scan(
+                    ['data:application/pdf;base64,JVBERi0xLjQKJSVFT0Y='])
+            form.with_user(self.workshop).action_confirm_handover()
+
+    def _receive_vehicle(self, request):
+        """The workshop receives a vehicle sent to it (KSW_vehicle_custody's
+        receipt): in, checked (an Isuzu inspected), findings sent on."""
+        request = request.sudo()
+        if request.state == 'new':
+            request.with_user(self.workshop).action_start()
+        if request.x_receipt_step == 'check':
+            request.with_user(self.workshop).action_receipt_good()
+        inspection = request.x_inspection_id
+        if request.x_receipt_step == 'inspection' and inspection.state == 'workshop':
             for line in inspection.line_ids:
                 if line.line_type == 'tank':
                     line.sudo().tank_state = 'sound'
                 elif line.line_type == 'text':
                     line.sudo().text_value = 'OK'
             inspection.with_user(self.workshop).action_send_to_accounting()
-        for inspection in forms.inspection_id.filtered(lambda i: i.state == 'accounting'):
-            inspection.line_ids.filtered(lambda l: l.line_type == 'accounting').sudo().write(
-                {'last_change_date': '2026-06-01'})
-            inspection.with_user(accounting).action_confirm_values()
-        for form in forms.filtered(lambda f: f.state == 'workshop'):
-            form.with_user(self.workshop).action_confirm_handover()
 
     def _finish_checkup(self, vehicle):
-        """The workshop checks the vehicle: its hand-in signed, the checkup
-        completed (which starts a reserved transfer)."""
+        """The workshop receives the vehicle; a reserved transfer starts then."""
         request = self.env['ksw.workshop.request'].sudo().search(
             [('vehicle_id', '=', vehicle.id), ('state', '!=', 'completed')], order='id desc', limit=1)
-        self._finish_custody(request.x_custody_request_ids)
-        request.state = 'in_progress'
-        request.with_user(self.workshop).action_complete()
+        self._receive_vehicle(request)
 
     def _transfer(self, lines, addition_line):
         """GM gives released vehicles to an open request: checkup first,
@@ -146,10 +145,6 @@ class TestFleetAllocation(TransactionCase):
             form.with_user(user).action_submit()
         forms = moves.sudo().x_custody_request_ids
         self._finish_custody(forms)
-        # The arrival is the handover workshop request being Done (Nov 2026).
-        for request in forms.workshop_request_id.filtered(lambda r: r.state != 'completed'):
-            request.state = 'in_progress'
-            request.with_user(self.workshop).action_complete()
 
     # tests ------------------------------------------------------------
     def test_starting_assignment_is_logged(self):
@@ -408,8 +403,8 @@ class TestFleetAllocation(TransactionCase):
         self.assertNotIn(self.isuzu_a1, wizard.available_vehicle_ids)
         with self.assertRaises(UserError):  # nor through the back door
             self.isuzu_a1.sudo()._ksw_fleet_start_transfer(self.dept_b, addition_line=line.sudo())
-        self._finish_custody(checkup.x_custody_request_ids)  # its hand-in form first
-        checkup.sudo().write({'state': 'completed'})
+        self._receive_vehicle(checkup)  # received: kept at the workshop, the request completes
+        self.assertEqual(checkup.state, 'completed')
         self.isuzu_a1.invalidate_recordset(['x_checkup_open'])
         wizard.invalidate_recordset(['available_vehicle_ids'])
         self.assertIn(self.isuzu_a1, wizard.available_vehicle_ids)

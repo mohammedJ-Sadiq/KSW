@@ -33,6 +33,7 @@
                                    invisible="disposition != 'driver_change'"
                                    required="disposition == 'driver_change'"/>
                             <field name="document_requests" readonly="1" invisible="not document_requests"/>
+                            <field name="receipt_id" readonly="1" optional="show"/>
                             <field name="custody_request_id" readonly="1" optional="show"/>
                             <field name="fleet_request_id" readonly="1" optional="show"/>
                         </list>

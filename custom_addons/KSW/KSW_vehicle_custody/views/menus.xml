@@ -14,8 +14,8 @@
     <menuitem id="menu_vehicle_custody_requests" name="Requests"
               parent="menu_vehicle_custody_root" sequence="10"
               groups="KSW_fleet_allocation.group_fleet_allocation_user,group_custody_hr,base.group_system"/>
-    <menuitem id="menu_vehicle_custody_driver_change" name="Driver Changes"
-              parent="menu_vehicle_custody_requests" action="action_ksw_vehicle_custody_driver_change" sequence="10"
+    <menuitem id="menu_vehicle_custody_driver_change" name="Change a Driver"
+              parent="menu_vehicle_custody_requests" action="action_ksw_vehicle_driver_change_wizard" sequence="10"
               groups="KSW_fleet_allocation.group_fleet_allocation_user,group_custody_hr"/>
     <menuitem id="menu_vehicle_custody_relief" name="Vacation Reliefs"
               parent="menu_vehicle_custody_requests" action="action_ksw_vehicle_custody_relief" sequence="20"
@@ -26,6 +26,8 @@
 
     <menuitem id="menu_vehicle_custody_forms_section" name="Forms"
               parent="menu_vehicle_custody_root" sequence="20"/>
+    <menuitem id="menu_vehicle_custody_receipts" name="Vehicle Receipts"
+              parent="menu_vehicle_custody_forms_section" action="action_ksw_vehicle_receipts" sequence="5"/>
     <menuitem id="menu_vehicle_custody_forms" name="Vehicle Handover Forms"
               parent="menu_vehicle_custody_forms_section" action="action_ksw_vehicle_custody" sequence="10"/>
     <menuitem id="menu_vehicle_custody_inspections" name="Vehicle Inspection Forms"
@@ -51,6 +53,9 @@
     <menuitem id="menu_vehicle_custody_checklist" name="Inspection Checklist"
               parent="menu_vehicle_custody_config" action="action_ksw_vehicle_custody_checklist" sequence="10"/>
 
+    <menuitem id="menu_ksw_workshop_receipts" name="Vehicle Receipts"
+              parent="KSW_workshop.menu_ksw_workshop_root" action="action_ksw_vehicle_receipts" sequence="24"
+              groups="KSW_workshop.group_workshop_technician,KSW_workshop.group_workshop_reviewer"/>
     <menuitem id="menu_ksw_workshop_custody" name="Vehicle Handover Forms"
               parent="KSW_workshop.menu_ksw_workshop_root" action="action_ksw_vehicle_custody_workshop" sequence="25"
               groups="KSW_workshop.group_workshop_technician,KSW_workshop.group_workshop_reviewer"/>

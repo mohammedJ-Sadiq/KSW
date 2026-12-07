@@ -13,6 +13,6 @@
         <record id="checklist_water_tank" model="ksw.vehicle.custody.checklist"><field name="name">Water tank / خزان المياه</field><field name="sequence">7</field><field name="line_type">tank</field></record>
         <record id="checklist_water_motor" model="ksw.vehicle.custody.checklist"><field name="name">Water motor / ماتور المياه</field><field name="sequence">8</field><field name="line_type">accounting</field></record>
         <record id="checklist_batteries" model="ksw.vehicle.custody.checklist"><field name="name">Batteries / البطاريات</field><field name="sequence">9</field><field name="line_type">accounting</field></record>
-        <record id="checklist_vehicle_plate" model="ksw.vehicle.custody.checklist"><field name="name">Vehicle plate / لوحة المركبة</field><field name="sequence">10</field><field name="line_type">text</field></record>
+        <record id="checklist_vehicle_plate" model="ksw.vehicle.custody.checklist"><field name="name">Vehicle plate / لوحة المركبة</field><field name="sequence">10</field><field name="line_type">text</field><field name="is_optional" eval="True"/></record>
     </data>
 </odoo>

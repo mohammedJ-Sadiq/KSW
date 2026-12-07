@@ -60,10 +60,11 @@ class KswVehicleInspection(models.Model):
         """(outgoing employee, outgoing account), (incoming employee, incoming
         account): a side with no driver is the pool account."""
         self.ensure_one()
-        handover = self.handover_id
         pool = self._ksw_pool_account()
-        out_emp = handover.previous_employee_id if handover.kind != 'receive' else self.env['hr.employee']
-        in_emp = handover.new_employee_id if handover.kind != 'hand_in' else self.env['hr.employee']
+        # The driver who handed the vehicle in, and the one it goes to (not
+        # named yet, or kept at the workshop: the pool).
+        out_emp = self.previous_employee_id
+        in_emp = self.new_employee_id
         out_acc = out_emp.sudo().x_amanat_account_id if out_emp else pool
         in_acc = in_emp.sudo().x_amanat_account_id if in_emp else pool
         return (out_emp, out_acc), (in_emp, in_acc)
@@ -78,7 +79,7 @@ class KswVehicleInspection(models.Model):
             if not Ledger._applies(date):
                 inspection.amanat_error = _('The ledger posts from %s (Settings ▸ Payroll).', Ledger._start_date() or '-')
                 continue
-            for employee in (inspection.handover_id.previous_employee_id, inspection.handover_id.new_employee_id):
+            for employee in (inspection.previous_employee_id, inspection.new_employee_id):
                 if employee and not employee.sudo().x_amanat_account_id:
                     employee._ksw_ensure_account('amanat')   # created as BAS names them
             (out_emp, out_acc), (in_emp, in_acc) = inspection._ksw_amanat_sides()

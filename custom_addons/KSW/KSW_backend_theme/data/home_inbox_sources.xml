@@ -129,6 +129,16 @@
         <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
         <field name="icon">fa-search</field>
     </record>
+    <!-- Vehicle receipts (Dec 2026): a vehicle coming in to change hands,
+         for the workshop manager to receive and check. Existing databases get
+         it from KSW_vehicle_custody's 19.0.2.0.0 migration (same xml id). -->
+    <record id="inbox_vehicle_receipts" model="ksw.home.inbox.source">
+        <field name="name">Vehicle receipts awaiting me</field>
+        <field name="sequence">71</field>
+        <field name="model_name">ksw.workshop.request</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-sign-in</field>
+    </record>
     <!-- TAMM (Dec 2026): a TAMM Operator sends a new actual driver and types
          TAMM's code; also every update TAMM refused. Existing databases get it
          from KSW_tamm's post_init_hook (same xml id). -->

@@ -28,16 +28,16 @@ class TestAmanat(TestVehicleCustody):
         cls.ahmed.sudo().x_amanat_account_id = cls.acc_ahmed
         cls.env['ir.config_parameter'].sudo().set_param('ksw_employee_ledger.source', 'odoo')  # Stage 2
 
-    def _valued(self, form, values):
-        form.with_user(self.workshop).action_start_inspection()
-        lines = form.inspection_id.line_ids
-        self._inspect(form.inspection_id, values={lines[i].name: v for i, v in values.items()})
-        return form.inspection_id.sudo()
+    def _valued(self, receipt, values):
+        """The workshop receives and inspects the vehicle; Accounting values it."""
+        self._receive(receipt)
+        inspection = receipt.x_inspection_id
+        lines = inspection.line_ids
+        self._values(inspection, values={lines[i].name: v for i, v in values.items()})
+        return inspection.sudo()
 
     def test_driver_change_moves_the_wear_between_the_two_drivers(self):
-        form = self._driver_change(self.khalid)
-        form.with_user(self.user_a).action_submit()
-        inspection = self._valued(form, {0: 300, 6: 1250})
+        inspection = self._valued(self._change(self.khalid), {0: 300, 6: 1250})
         # Khalid had no account: created as BAS names them, Accounting told to open it in BAS.
         acc_khalid = self.khalid.sudo().x_amanat_account_id
         self.assertTrue(acc_khalid.code.startswith('2110010'))
@@ -56,15 +56,15 @@ class TestAmanat(TestVehicleCustody):
 
     def test_stage_one_prepares_the_voucher_for_bas(self):
         self.env['ir.config_parameter'].sudo().set_param('ksw_employee_ledger.source', 'bas')
-        request, form = self._release('holding')
-        inspection = self._valued(form, {0: 400})
+        request, receipt = self._release('holding')
+        inspection = self._valued(receipt, {0: 400})
         self.assertFalse(inspection.amanat_move_id)   # BAS is the source: nothing posted
         self.assertIn('2110019901', inspection.amanat_proposal)
         self.assertIn('400.00', inspection.amanat_proposal)
 
     def test_hand_in_credits_the_pool(self):
-        request, form = self._release('holding')
-        inspection = self._valued(form, {0: 400})
+        request, receipt = self._release('holding')
+        inspection = self._valued(receipt, {0: 400})
         move = inspection.amanat_move_id
         self.assertEqual(move.line_ids.filtered(lambda l: l.account_id == self.pool).credit, 400)
         self.assertEqual(move.line_ids.filtered(lambda l: l.account_id == self.acc_ahmed).debit, 400)
@@ -72,8 +72,8 @@ class TestAmanat(TestVehicleCustody):
     def test_nothing_booked_before_the_ledger_start(self):
         self.env['ir.config_parameter'].sudo().set_param(
             'ksw_payroll_ledger.start_date', str(date.today() + timedelta(days=5)))
-        request, form = self._release('holding')
-        inspection = self._valued(form, {0: 400})
+        request, receipt = self._release('holding')
+        inspection = self._valued(receipt, {0: 400})
         self.assertFalse(inspection.amanat_move_id)
         self.assertIn('ledger posts from', inspection.amanat_error)
 

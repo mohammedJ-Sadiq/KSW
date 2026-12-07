@@ -44,9 +44,11 @@ PUBLIC_ONLY_DOCUMENTS = ('operation_card', 'driver_card')
 HR_GROUP = 'KSW_vehicle_custody.group_custody_hr'
 ACCOUNTING_GROUP = 'KSW_vehicle_custody.group_custody_accounting'
 # A form still on its way: its new user is spoken for, its vehicle is busy.
-OPEN_STATES = ('draft', 'workshop', 'inspection')
+OPEN_STATES = ('draft', 'workshop')
 WORKSHOP_GROUP = 'KSW_workshop.group_workshop_technician'
 CLOSED_STATES = ('done', 'refused', 'cancelled')
+# A receipt still on its way (vehicle_receipt.py): it will issue a handover.
+RECEIPT_OPEN_STEPS = ('arrival', 'check', 'inspection')
 # Moved only by the buttons (and the flows that open the forms).
 # Who held the vehicle: set by the system when the form opens, never typed.
 PREVIOUS_FIELDS = ('previous_employee_id', 'previous_holder', 'previous_name', 'previous_emp_no',
@@ -58,18 +60,18 @@ PROTECTED_FIELDS = ('state', 'workshop_request_id', 'workshop_id', 'inspection_i
 
 class KswVehicleCustodyRequest(models.Model):
     """Vehicle Handover Form «نموذج تسليم واستلام المركبة» (was HR-12):
-    executing a decision, never carrying it (the GM decides a vehicle
-    request, a supervisor decides a driver change in his department).
+    handing a vehicle to its new user, nothing else (user, 2026-12-07).
 
-    One sequence for every kind (user, 2026-12-06):
-        Supervisor (or the GM's decision) → Workshop
-        → [Vehicle Inspection Form: the workshop's findings, Accounting's
-           values, then back to the workshop]
-        → Workshop confirms the handover = Done: custody passes, HR updates
-          logisti.sa and TAMM.
-    The inspection comes BEFORE the handover, always for an Isuzu, for any
-    other vehicle only when the workshop reports misuse. No HR step, no
-    signature, no scan.
+    Receiving a vehicle is its own request: the workshop request raised for
+    the exchange (see vehicle_receipt.py), where the workshop takes the
+    vehicle in, checks it and inspects it. A handover is issued from a
+    finished receipt when the vehicle goes to a new user, or stands alone
+    when the vehicle is already free (the holding pool, nobody's custody).
+        [Supervisor names the new user, when nobody has yet]
+        → Workshop: Handed Over = Done, custody passes. An Isuzu with an
+          inspection form is signed by the new user first (print, sign,
+          upload the signed copy).
+    HR then updates logisti.sa and TAMM.
     """
     _name = 'ksw.vehicle.custody.request'
     _description = 'Vehicle Handover Form'
@@ -80,8 +82,7 @@ class KswVehicleCustodyRequest(models.Model):
     kind = fields.Selection(KINDS, string='Request Type', required=True, readonly=True, tracking=True)
     state = fields.Selection([
         ('draft', 'Supervisor'),
-        ('workshop', 'Workshop: Handover'),
-        ('inspection', 'Vehicle Inspection'),
+        ('workshop', 'Workshop: Hand Over'),
         ('done', 'Done'),
         ('refused', 'Refused'),
         ('cancelled', 'Cancelled'),
@@ -198,9 +199,6 @@ class KswVehicleCustodyRequest(models.Model):
     # Who the form waits for now, in one word, for the list.
     x_waiting_on = fields.Selection([
         ('supervisor', 'Waiting for Supervisor'),
-        ('workshop', 'Waiting for Workshop'),
-        ('inspection', 'Waiting for Workshop (Inspection)'),
-        ('accounting', 'Waiting for Accounting'),
         ('handover', 'Waiting for Workshop (Handover)'),
         ('gov_update', 'Done · logisti.sa / TAMM to Update'),
         ('done', 'Done'),
@@ -218,18 +216,26 @@ class KswVehicleCustodyRequest(models.Model):
                                    default=fields.Datetime.now)
     x_step_days = fields.Integer(string='Days Waiting', compute='_compute_step_days')
     x_escalated_on = fields.Date(string='Escalated On', readonly=True, copy=False)
-    x_needs_inspection = fields.Boolean(compute='_compute_needs_inspection')
-    # Inspected and valued: the workshop may hand the vehicle over now.
-    x_inspection_ready = fields.Boolean(compute='_compute_needs_inspection')
+    # An Isuzu handed over with an inspection form: the new user signs that
+    # form (the condition he takes it in), and the workshop uploads the
+    # signed copy before the handover can be confirmed (user, 2026-12-07).
+    x_needs_signed_copy = fields.Boolean(compute='_compute_signed_copy')
+    x_signed_copy_ok = fields.Boolean(compute='_compute_signed_copy')
     # The system administrator: may act on any open step to unblock a form
     # (a fallback, not a role: the steps stay in their owners' inbox).
     x_is_admin = fields.Boolean(compute='_compute_permissions')
 
-    @api.depends('vehicle_id.vehicle_type', 'misuse_detected', 'inspection_id.state')
-    def _compute_needs_inspection(self):
+    @api.depends('vehicle_id.vehicle_type', 'inspection_id.state', 'inspection_id.signed_scan_date', 'x_step_since')
+    def _compute_signed_copy(self):
         for form in self:
-            form.x_needs_inspection = form.vehicle_type == 'isuzu' or form.misuse_detected
-            form.x_inspection_ready = form.inspection_id.state == 'done'
+            inspection = form.inspection_id.sudo()
+            form.x_needs_signed_copy = form.vehicle_type == 'isuzu' and bool(inspection) \
+                and inspection.state != 'cancelled' and form.kind != 'hand_in'
+            # Uploaded once the form reached the workshop for the handover: a
+            # copy scanned at the receipt (the outgoing driver's) does not
+            # carry the new user's signature.
+            form.x_signed_copy_ok = bool(inspection.signed_scan_date) and form.state == 'workshop' \
+                and bool(form.x_step_since) and inspection.signed_scan_date >= form.x_step_since
 
     @api.depends('vehicle_id', 'department_id', 'kind', 'previous_employee_id')
     def _compute_allowed_new_employee_ids(self):
@@ -271,15 +277,21 @@ class KswVehicleCustodyRequest(models.Model):
         """{employee id: where he is already spoken for}. Extended by the
         bridges that plan handovers of their own (a release's vehicles)."""
         found = {}
-        # A driver change still in draft is an intention (it is done at
-        # submit); a receipt in draft comes from a GM decision and binds.
+        # A handover on its way speaks for its new user, and so does a
+        # receipt that will issue one to him (a driver change decided, a
+        # return from vacation).
         for other in self.sudo().search([('new_employee_id', 'in', employees.ids), ('kind', '!=', 'hand_in'),
-                                         ('id', '!=', form.id if form else 0), '|',
-                                         ('state', 'in', ('workshop', 'inspection')),
-                                         '&', ('state', '=', 'draft'), ('kind', '=', 'receive')]):
+                                         ('id', '!=', form.id if form else 0), ('state', 'in', OPEN_STATES)]):
             found.setdefault(other.new_employee_id.id, _('%(e)s is already the new user of %(v)s on %(f)s.',
                                                          e=other.new_employee_id.name, v=other.vehicle_id.name,
                                                          f=other.name))
+        receipt_id = self.env.context.get('ksw_receipt_id') or (form.workshop_request_id.id if form else 0)
+        for receipt in self.env['ksw.workshop.request'].sudo().search([
+                ('x_new_employee_id', 'in', employees.ids), ('x_receipt_step', 'in', RECEIPT_OPEN_STEPS),
+                ('state', 'in', ('new', 'in_progress')), ('id', '!=', receipt_id or 0)]):
+            found.setdefault(receipt.x_new_employee_id.id, _('%(e)s is already the new user of %(v)s (%(r)s).',
+                                                             e=receipt.x_new_employee_id.name,
+                                                             v=receipt.vehicle_id.name, r=receipt.name))
         return found
 
     @api.model
@@ -398,14 +410,6 @@ class KswVehicleCustodyRequest(models.Model):
                 {'active_model': form._name, 'active_id': form.id, 'active_ids': [form.id]},
                 can_request=form.state == 'draft')
 
-    def action_cancel_draft(self):
-        """The supervisor drops a driver change he has not confirmed."""
-        for form in self:
-            if form.kind != 'driver_change' or not form.x_can_supervisor:
-                raise UserError(_('Only a driver change still with its supervisor is cancelled here.'))
-        self._ksw_cancel(_('Cancelled by %s before it was confirmed.', self.env.user.name))
-        return True
-
     def action_request_documents(self):
         self.ensure_one()
         if not self.x_can_supervisor:
@@ -427,15 +431,13 @@ class KswVehicleCustodyRequest(models.Model):
         for form in self:
             form.allowed_department_ids = allowed
 
-    @api.depends('state', 'inspection_id.state', 'gov_update_required', 'logisti_done', 'tamm_done')
+    @api.depends('state', 'gov_update_required', 'logisti_done', 'tamm_done')
     def _compute_waiting_on(self):
         for form in self:
             if form.state == 'draft':
                 form.x_waiting_on = 'supervisor'
             elif form.state == 'workshop':
-                form.x_waiting_on = 'handover' if form.inspection_id.state == 'done' else 'workshop'
-            elif form.state == 'inspection':
-                form.x_waiting_on = 'accounting' if form.inspection_id.state == 'accounting' else 'inspection'
+                form.x_waiting_on = 'handover'
             elif form.state == 'done':
                 form.x_waiting_on = 'gov_update' if form._gov_update_open() else 'done'
             else:
@@ -472,13 +474,14 @@ class KswVehicleCustodyRequest(models.Model):
 
     @api.model
     def _pending_domain(self):
-        """Forms waiting for the current user, whatever his role. The
-        inspection step lives on the inspection form (its own Home item)."""
+        """Forms waiting for the current user, whatever his role. Receiving
+        and inspecting are on the receipt and the inspection form (their own
+        Home items)."""
         user = self.env.user
         scope = user._ksw_fleet_department_ids()
-        mine = [['&', ('state', '=', 'draft'), '|',
-                 '&', ('kind', 'in', ('receive', 'relief')), ('department_id', 'in', scope),
-                 '&', ('kind', '=', 'driver_change'), ('create_uid', '=', user.id)]]
+        # A form waits for the supervisor only to name its new user (a
+        # receipt, a relief) or after the workshop returned it to him.
+        mine = [['&', ('state', '=', 'draft'), ('department_id', 'in', scope)]]
         if self._is_hr():
             mine.append(['&', '&', ('state', '=', 'done'), ('gov_update_required', '=', True),
                          '|', ('logisti_done', '=', False), ('tamm_done', '=', False)])
@@ -569,18 +572,16 @@ class KswVehicleCustodyRequest(models.Model):
             if 'kind' not in vals and self.env.context.get('default_kind'):
                 vals['kind'] = self.env.context['default_kind']
             if not self.env.su:
-                # Only a supervisor's driver change is raised by hand; the
-                # other kinds come from the release, transfer and leave flows.
-                if vals.get('kind') != 'driver_change':
-                    raise UserError(_('Only a driver change is raised by hand. Hand-ins, receipts and '
-                                      'vacation reliefs come from vehicle releases, transfers and leaves.'))
-                for key in PROTECTED_FIELDS + PREVIOUS_FIELDS:
-                    vals.pop(key, None)
+                # Every handover is issued by the system: from a finished
+                # receipt, a GM decision, a vacation, or Change a Driver.
+                raise UserError(_('A handover form is not raised by hand: use Change a Driver, or it is issued '
+                                  'from the receipt, the vehicle request or the vacation it belongs to.'))
             vehicle = self.env['ksw.fleet.vehicle'].sudo().browse(vals.get('vehicle_id'))
-            if vals.get('kind') in ('driver_change', 'relief', 'relief_return') and vehicle:
+            if vehicle and 'previous_holder' not in vals:
                 vals.update(self._ksw_previous_holder(vehicle))
+            if vehicle:
                 vals.setdefault('department_id', vehicle.x_department_id.id)
-            elif vals.get('previous_employee_id') and not vals.get('previous_holder'):
+            if vals.get('previous_employee_id') and not vals.get('previous_holder'):
                 vals['previous_holder'] = self.env['hr.employee'].sudo().browse(vals['previous_employee_id']).name
             self._fill_snapshots(vals)
         forms = super().create(vals_list)
@@ -626,6 +627,8 @@ class KswVehicleCustodyRequest(models.Model):
         elif visit:
             employee = visit.x_custodian_on_hold_id
             label = _('%(e)s (at the workshop, %(r)s)', e=employee.name, r=visit.name)
+        elif vehicle.x_received_request_id:
+            label = _('Nobody: received by the workshop (%s)', vehicle.x_received_request_id.name)
         elif 'x_is_stopped' in vehicle._fields and vehicle.x_is_stopped:
             label = _('Nobody: the vehicle is stopped')
         elif vehicle.x_allocation_state == 'holding':
@@ -763,16 +766,80 @@ class KswVehicleCustodyRequest(models.Model):
             'rows': Markup('').join(rows)}
 
     # ------------------------------------------------------------------
-    # The route: Supervisor → Workshop (handover) → [Inspection] → Done
+    # The route: [Supervisor names the new user] → Workshop hands over → Done
     # ------------------------------------------------------------------
     def _advance(self, state, **vals):
         self.sudo().write(dict(vals, state=state, x_step_since=fields.Datetime.now(), x_escalated_on=False))
         self._sync_activities()
 
+    @api.model
+    def _ksw_last_receipt(self, vehicle):
+        """The vehicle's latest receipt (it may hold it since: the pool)."""
+        return self.env['ksw.workshop.request'].sudo().search(
+            [('vehicle_id', '=', vehicle.id), ('x_receipt_reason', '!=', False), ('state', '!=', 'rejected')],
+            order='id desc', limit=1)
+
+    @api.model
+    def _ksw_start_driver_change(self, vehicle, employee, reason, note=False, origin=False, requester=None):
+        """One decision, only the steps it needs: a vehicle someone holds
+        comes in to the workshop first (a receipt, which then issues the
+        handover); a vehicle nobody holds is only handed over. The caller has
+        checked the new user."""
+        vehicle = vehicle.sudo()
+        Receipt = self.env['ksw.workshop.request'].sudo()
+        other = Receipt._ksw_open_receipt_for(vehicle) or self.sudo().search(
+            [('vehicle_id', '=', vehicle.id), ('state', 'in', OPEN_STATES)], limit=1)
+        if other:
+            raise UserError(_('%(v)s already has %(f)s open: finish or cancel it first.', v=vehicle.name, f=other.name))
+        holder = self._ksw_previous_holder(vehicle)
+        if holder['previous_employee_id'] and not vehicle.x_received_request_id:
+            return Receipt._ksw_open_receipt(vehicle, 'driver_change', {
+                'x_new_employee_id': employee.id, 'x_change_reason': reason, 'x_change_reason_note': note,
+            }, description=_('Driver change: %(v)s from %(a)s to %(b)s', v=vehicle.name, a=holder['previous_holder'],
+                             b=employee.name), requester=requester)
+        return self._ksw_issue(vehicle, 'driver_change', new_employee_id=employee.id, change_reason=reason,
+                               change_reason_note=note, origin=origin)
+
+    @api.model
+    def _ksw_issue(self, vehicle, kind, receipt=None, **vals):
+        """Open a handover for this vehicle: issued by its finished receipt
+        (which waits for it), or alone when the vehicle is already free. With
+        its new user known it goes straight to the workshop, else it waits
+        for the supervisor to name him."""
+        vehicle = vehicle.sudo()
+        receipt = (receipt or self.env['ksw.workshop.request']).sudo()
+        if receipt:
+            holder = {'previous_employee_id': receipt.x_outgoing_employee_id.id or False,
+                      'previous_holder': receipt.x_outgoing_holder
+                      or receipt.x_outgoing_employee_id.name or _('Nobody')}
+        else:
+            holder = self._ksw_previous_holder(vehicle)
+        department = vals.pop('department_id', False) or receipt.x_receipt_department_id.id \
+            or vehicle.x_department_id.id
+        workshop = vals.pop('workshop_id', False) or receipt.workshop_id.id \
+            or self.env['ksw.workshop']._for_department(self.env['hr.department'].browse(department)).id
+        inspection = receipt.x_inspection_id.filtered(lambda i: i.state != 'cancelled') if receipt \
+            else self.env['ksw.vehicle.inspection']._ksw_held_inspection(vehicle)
+        form = self.sudo().create(dict(holder, **dict({
+            'kind': kind, 'vehicle_id': vehicle.id, 'department_id': department,
+            'workshop_id': workshop, 'workshop_request_id': receipt.id or False,
+            'inspection_id': inspection.id or False,
+            'origin': receipt.name or vals.get('origin'),
+            'leave_id': receipt.x_leave_id.id or False, 'owner_employee_id': receipt.x_owner_employee_id.id or False,
+            'change_reason': receipt.x_change_reason or False, 'change_reason_note': receipt.x_change_reason_note or False,
+            'deliverer_name': holder['previous_holder'] if holder['previous_employee_id'] else False,
+        }, **vals)))
+        if form.new_employee_id:
+            form._fill_licence_from_register()
+            form._advance('workshop')
+        else:
+            form._sync_activities()
+        return form
+
     def action_submit(self):
-        """Supervisor: the form goes to the workshop, which hands the
-        vehicle over. Every check on the new user runs here, so the workshop
-        never receives a form that cannot be completed."""
+        """Supervisor: the new user is named; the workshop hands the vehicle
+        over. Every check on the new user runs here, so the workshop never
+        gets a form that cannot be completed."""
         for form in self:
             if not form.x_can_supervisor:
                 raise UserError(_('%s is not waiting for the supervisor.', form.name))
@@ -780,21 +847,11 @@ class KswVehicleCustodyRequest(models.Model):
                 raise UserError(_('Choose the new user of the vehicle.'))
             if form.kind in ('driver_change', 'relief') and form.new_employee_id == form.previous_employee_id:
                 raise UserError(_('The new user is the current custodian.'))
-            if form.kind == 'driver_change':
-                if not form.change_reason:
-                    raise UserError(_('Give the reason for the user change.'))
-                if form.vehicle_id.sudo().x_is_released:
-                    raise UserError(_('%s is on a release request; its department is giving it up.',
-                                      form.vehicle_id.name))
-                if form.vehicle_id.sudo().x_allocation_state != 'assigned':
-                    raise UserError(_('%s is being moved; a driver change waits until it is back '
-                                      'in its department.', form.vehicle_id.name))
         self._check_one_open_form()
         self._check_new_driver()
         for form in self:
             form._fill_licence_from_register()
-            form._advance('workshop')
-            form._ensure_checkup()
+            form._advance('workshop', refuse_reason=False)
         return True
 
     def _fill_licence_from_register(self):
@@ -813,33 +870,29 @@ class KswVehicleCustodyRequest(models.Model):
             ('employee_id', '=', employee.id), ('type_id.code', '=', 'driving_licence'),
             ('state', '=', 'confirmed')], limit=1)
 
-    def action_start_inspection(self):
-        """Workshop: an Isuzu, or a vehicle with misuse reported, is
-        inspected and valued before it is handed over."""
-        for form in self:
-            if not form.x_can_workshop:
-                raise UserError(_('Only the workshop inspects %s.', form.vehicle_id.name))
-            if not form.x_needs_inspection:
-                raise UserError(_('%s needs no inspection: confirm the handover.', form.vehicle_id.name))
-            if form.misuse_detected and not form.misuse_note:
-                raise UserError(_('Describe the misuse found on %s.', form.vehicle_id.name))
-            if form.inspection_id and form.inspection_id.state != 'cancelled':
-                raise UserError(_('%s already has its inspection form.', form.name))
-        for form in self.sudo():
-            inspection = self.env['ksw.vehicle.inspection'].sudo()._ksw_open_for(form)
-            form._advance('inspection', inspection_id=inspection.id)
-        return self.action_open_inspection() if len(self) == 1 else True
+    def action_print_inspection(self):
+        """Workshop: the inspection form the new user signs (an Isuzu)."""
+        self.ensure_one()
+        return self.inspection_id.action_print()
+
+    def action_upload_signed_copy(self):
+        """Workshop: scan the inspection form the new user signed."""
+        self.ensure_one()
+        if not self.x_can_workshop:
+            raise UserError(_('Only the workshop handing %s over uploads its signed copy.', self.vehicle_id.name))
+        return self.inspection_id.action_scan_signed_copy()
 
     def action_confirm_handover(self):
-        """Workshop: the vehicle has changed hands. The request is done and
-        the custody passes now; an inspection, when one is needed, is done
-        first (findings and values)."""
+        """Workshop: Handed Over. The vehicle is in the new user's hands: the
+        custody passes and the form is done. An Isuzu with an inspection form
+        needs the copy the new user signed."""
         for form in self:
             if not form.x_can_workshop:
                 raise UserError(_('Only the workshop confirms the handover of %s.', form.name))
-            if form.x_needs_inspection and not form.x_inspection_ready:
-                raise UserError(_('Inspect %s first: its inspection form must be done (findings and values) '
-                                  'before the handover.', form.vehicle_id.name))
+            if form.x_needs_signed_copy and not form.x_signed_copy_ok:
+                raise UserError(_('%(v)s is an Isuzu: print its inspection form (%(i)s), have %(e)s sign it, and '
+                                  'upload the signed copy first.', v=form.vehicle_id.name,
+                                  i=form.inspection_id.name, e=form.new_name or _('the new user')))
             if form.kind != 'hand_in':
                 form._check_new_driver()
         for form in self.sudo():
@@ -849,26 +902,19 @@ class KswVehicleCustodyRequest(models.Model):
             form._finish()
         return True
 
-    def _ksw_inspection_done(self):
-        """The inspection is valued: back to the workshop for the handover."""
-        forms = self.sudo().filtered(lambda f: f.state == 'inspection')
-        forms._advance('workshop')
-
     def _finish(self):
-        """Done: custody passes, and HR is asked to update logisti.sa and TAMM."""
+        """Done: custody passes, HR is asked to update logisti.sa and TAMM,
+        and the receipt that issued the form is finished with it."""
         for form in self.sudo():
             form._advance('done', done_date=fields.Datetime.now(), gov_update_required=True)
             form._apply_custody()
             form._send_notifications()
-            if form.kind == 'hand_in' and form.previous_employee_id:
-                # An exchange: his new vehicle's receipt waited for this one.
-                self.sudo().search([('kind', '=', 'receive'), ('state', '=', 'draft'),
-                                    ('new_employee_id', '=', form.previous_employee_id.id)])._ksw_try_submit()
+        self.sudo().workshop_request_id._ksw_handover_closed()
 
     def _ksw_try_submit(self):
-        """Submit a receipt filled by the system for the driver of an
-        exchange; while he still holds his old vehicle it waits, with a note."""
-        for form in self.sudo():
+        """Submit a receipt's handover filled by the system for the driver of
+        an exchange; while he still holds his old vehicle it waits, with a note."""
+        for form in self.sudo().filtered(lambda f: f.state == 'draft'):
             try:
                 with self.env.cr.savepoint():
                     form.with_context(ksw_exchange_submit=True).action_submit()
@@ -905,57 +951,33 @@ class KswVehicleCustodyRequest(models.Model):
     def action_open_refuse(self):
         self.ensure_one()
         return {
-            'type': 'ir.actions.act_window', 'name': _('Refuse %s', self.name),
+            'type': 'ir.actions.act_window', 'name': _('Return %s to the Supervisor', self.name),
             'res_model': 'ksw.vehicle.custody.refuse.wizard', 'view_mode': 'form', 'target': 'new',
             'context': {'default_request_id': self.id},
         }
 
     def _refuse(self, reason):
-        """A supervisor's driver change can be refused by the workshop (the
-        driver did not come, the vehicle is not fit). A hand-in or receipt
-        executes the GM's decision: it is changed on the vehicle request."""
+        """Workshop: the vehicle cannot go to this new user (he did not come,
+        his licence lapsed). The vehicle still has to go to someone, so the
+        form goes back to the supervisor, who names another user or keeps the
+        vehicle at the workshop. A receipt's new user is the receiving
+        department's to name; a return from vacation has no one else."""
         for form in self:
-            if form.kind != 'driver_change':
-                raise UserError(_('A hand-in or receipt is part of a GM decision: the GM '
-                                  'changes it on the vehicle request, not here.'))
+            if form.kind in ('hand_in', 'relief_return'):
+                raise UserError(_('%s goes back to its own driver: nothing to return to the supervisor.', form.name))
             if not form.x_can_workshop:
-                raise UserError(_('%s cannot be refused at this step.', form.name))
-        self._advance('refused', refuse_reason=reason)
-        for form in self:
-            form.sudo().message_post(body=Markup(_('Refused: %s')) % reason,
-                                     partner_ids=form.create_uid.partner_id.ids,
-                                     subtype_xmlid='mail.mt_comment')
-            checkup = form.sudo().workshop_request_id
-            if checkup and checkup.state not in ('completed', 'rejected'):
-                checkup.message_post(body=Markup(_('Driver change %(f)s was refused: %(r)s')) % {
-                    'f': form.name, 'r': reason}, subtype_xmlid='mail.mt_note')
-
-    def _ensure_checkup(self):
-        """A driver change is handed over at the workshop of the vehicle's
-        department: its workshop request is raised at Submit."""
-        for form in self.sudo().filtered(lambda f: f.kind in ('driver_change', 'relief', 'relief_return')
-                                         and not f.workshop_request_id):
-            vehicle = form.vehicle_id
-            requester = form.create_uid.employee_id or form.supervisor_id or form.previous_employee_id
-            checkup = self.env['ksw.workshop.request'].sudo().create({
-                'employee_id': requester.id,
-                'client_id': vehicle.client_id.id,
-                'vehicle_type': vehicle.vehicle_type,
-                'vehicle_id': vehicle.id,
-                'driver_id': (form.previous_employee_id or requester).id,
-                'workshop_id': self.env['ksw.workshop']._for_department(form.department_id).id,
-                'description': _('Handover (%(f)s, %(k)s): %(a)s → %(b)s', f=form.name,
-                                 k=dict(form._fields['kind']._description_selection(self.env))[form.kind],
-                                 a=form.previous_name or '-', b=form.new_name or '-'),
-            })
-            form.write({'workshop_request_id': checkup.id, 'workshop_id': checkup.workshop_id.id})
-            form._sync_activities()
+                raise UserError(_('%s cannot be returned at this step.', form.name))
+        self._advance('draft', refuse_reason=reason)
+        for form in self.sudo():
+            partners = form.department_id._ksw_fleet_users().partner_id
+            form.message_post(body=Markup(_('Returned to the supervisor: %s')) % reason,
+                              partner_ids=partners.ids, subtype_xmlid='mail.mt_comment')
 
     def _apply_custody(self):
-        """What a done form changes. A hand-in leaves the vehicle in nobody's
-        custody (it stays at the workshop); a receipt or a driver change
-        gives it to the new user, who also becomes its operating driver. A
-        receipt is the arrival: the vehicle now belongs to the department."""
+        """What a done form changes: the new user answers for the vehicle and
+        becomes its operating driver. A receipt from a transfer is the
+        arrival: the vehicle now belongs to the department. (A hand-in, before
+        2026-12-07, left it in nobody's custody.)"""
         self.ensure_one()
         vehicle = self.vehicle_id.sudo()
         if self.kind == 'hand_in':
@@ -968,37 +990,14 @@ class KswVehicleCustodyRequest(models.Model):
         if self.kind == 'receive' and self.move_id.state == 'in_transfer':
             self.move_id.sudo()._ksw_fleet_complete({})
 
-    def _ksw_open_handover_request(self, move):
-        """An addition's handover is a workshop request too: the vehicle is
-        handed over to the new driver at the workshop."""
-        self.ensure_one()
-        vehicle = self.vehicle_id.sudo()
-        requester = self.env.user.employee_id or move.addition_line_id.request_id.user_id.employee_id
-        if not requester or self.workshop_request_id:
-            return  # no one to name as requester: the form alone hands over
-        request = self.env['ksw.workshop.request'].sudo().create({
-            'employee_id': requester.id,
-            'client_id': vehicle.client_id.id,
-            'vehicle_type': vehicle.vehicle_type,
-            'vehicle_id': vehicle.id,
-            'driver_id': requester.id,
-            'workshop_id': self.workshop_id.id or self.env['ksw.workshop']._for_department(
-                move.to_department_id).id,
-            'description': _('Handover to %(d)s (%(f)s)', d=move.to_department_id.name, f=self.name),
-        })
-        self.write({'workshop_request_id': request.id, 'workshop_id': request.workshop_id.id})
-        return request
-
     def _send_notifications(self):
         """The department is told the handover is done."""
         for form in self.sudo():
             partners = form.department_id._ksw_fleet_users().partner_id - self.env.user.partner_id
             body = Markup(_('<b>%(n)s done</b>: %(k)s, %(v)s. %(p)s → %(w)s.')) % {
                 'n': form.name, 'k': dict(form._fields['kind']._description_selection(self.env))[form.kind],
-                'v': form.vehicle_id.name, 'p': form.previous_name or '-', 'w': form.new_name or '-'}
-            if form.inspection_id:
-                body += Markup(_(' Inspection %(i)s, total value %(t)s.')) % {
-                    'i': form.inspection_id.name, 't': '{:,.2f}'.format(form.inspection_total)}
+                'v': form.vehicle_id.name, 'p': form.previous_name or form.previous_holder or '-',
+                'w': form.new_name or '-'}
             form.message_post(body=body, partner_ids=partners.ids, subtype_xmlid='mail.mt_comment')
 
     def action_print(self):
@@ -1012,12 +1011,25 @@ class KswVehicleCustodyRequest(models.Model):
     def _ksw_cancel(self, reason):
         for form in self.sudo().filtered(lambda f: f.state not in CLOSED_STATES):
             form.state = 'cancelled'
-            form.inspection_id.filtered(lambda i: i.state != 'done').write({'state': 'cancelled'})
             form.message_post(body=reason, subtype_xmlid='mail.mt_note')
         self._sync_activities()
+        # The vehicle stays with the workshop that received it, in nobody's custody.
+        if not self.env.context.get('ksw_keep_receipt_open'):
+            self.sudo().workshop_request_id._ksw_handover_closed()
+
+    def action_park(self):
+        """Supervisor: nobody takes the vehicle now; it stays at the workshop
+        in nobody's custody (a relief: it waits for its driver's return)."""
+        for form in self:
+            if form.kind not in ('relief', 'driver_change') or not form.x_can_supervisor:
+                raise UserError(_('Only a driver change or a vacation relief waiting for its supervisor can be '
+                                  'kept at the workshop.'))
+        self.sudo().write({'relief_parked': True})
+        self._ksw_cancel(_('Kept at the workshop by %s: nobody takes the vehicle for now.', self.env.user.name))
+        return True
 
     # ------------------------------------------------------------------
-    # Vacation relief (user, 2026-12-06)
+    # Escalation
     # ------------------------------------------------------------------
     @api.model
     def _cron_escalate(self):
@@ -1041,88 +1053,120 @@ class KswVehicleCustodyRequest(models.Model):
                 partner_ids=partners.ids, subtype_xmlid='mail.mt_comment')
             form.x_escalated_on = today
         self.env['ksw.vehicle.inspection']._cron_escalate(limit, gm_users)
+        self.env['ksw.workshop.request']._ksw_receipt_escalate(limit, gm_users)
 
+    # ------------------------------------------------------------------
+    # Vacation relief (user, 2026-12-06; through the workshop 2026-12-07)
+    # ------------------------------------------------------------------
     @api.model
     def _ksw_open_reliefs(self, leaves):
-        """A driver goes on vacation: each vehicle he holds gets a relief
-        form, waiting for his supervisor to name a relief driver (or park it)."""
+        """A driver goes on vacation: each vehicle he holds comes in to the
+        workshop (a receipt); once received, its supervisor names a relief
+        driver on the handover it issues, or keeps it at the workshop."""
         Vehicle = self.env['ksw.fleet.vehicle'].sudo()
-        created = self.browse()
+        Receipt = self.env['ksw.workshop.request'].sudo()
+        created = Receipt
         for leave in leaves.sudo():
             for vehicle in Vehicle.search([('x_custodian_id', '=', leave.employee_id.id), ('vehicle_type', '!=', 'tank')]):
-                if self.sudo().search_count([('leave_id', '=', leave.id), ('vehicle_id', '=', vehicle.id),
-                                             ('state', '!=', 'cancelled')], limit=1):
+                if Receipt.search_count([('x_leave_id', '=', leave.id), ('vehicle_id', '=', vehicle.id),
+                                         ('state', '!=', 'rejected')], limit=1):
                     continue
-                if self.sudo().search_count([('vehicle_id', '=', vehicle.id), ('state', 'in', OPEN_STATES)], limit=1):
-                    continue  # already on its way somewhere: no second form
-                created |= self.sudo().create({
-                    'kind': 'relief', 'vehicle_id': vehicle.id, 'department_id': vehicle.x_department_id.id,
-                    'leave_id': leave.id, 'owner_employee_id': leave.employee_id.id,
-                    'origin': leave.display_name, 'change_reason': 'vacation',
-                    'change_reason_note': _('%(e)s on vacation, %(f)s → %(t)s', e=leave.employee_id.name,
-                                            f=leave.request_date_from, t=leave.request_date_to),
-                })
+                if Receipt._ksw_open_receipt_for(vehicle) or self.sudo().search_count(
+                        [('vehicle_id', '=', vehicle.id), ('state', 'in', OPEN_STATES)], limit=1):
+                    continue  # already on its way somewhere
+                created |= Receipt._ksw_open_receipt(vehicle, 'relief', {
+                    'x_leave_id': leave.id, 'x_owner_employee_id': leave.employee_id.id,
+                    'x_change_reason': 'vacation',
+                    'x_change_reason_note': _('%(e)s on vacation, %(f)s → %(t)s', e=leave.employee_id.name,
+                                              f=leave.request_date_from, t=leave.request_date_to),
+                }, description=_('Vacation relief: %(e)s goes on vacation (%(f)s → %(t)s)', e=leave.employee_id.name,
+                                 f=leave.request_date_from, t=leave.request_date_to))
         return created
 
     @api.model
     def _ksw_return_reliefs(self, leaves, note):
-        """The driver is back (or the vacation did not happen): a relief not
-        handed over yet is cancelled; a vehicle the relief driver holds goes
-        back to him through the workshop."""
-        returns = self.browse()
+        """The driver is back (or the vacation did not happen): the vehicle
+        goes back to him. Whatever step it is at decides the request:
+        - still waiting to come in: that receipt is dropped;
+        - at the workshop: its receipt hands it back to him instead;
+        - with a relief driver: it comes in again (a receipt), then goes to him;
+        - kept at the workshop, nobody's: a handover to him alone."""
+        Receipt = self.env['ksw.workshop.request'].sudo()
+        done = self.browse()
         for leave in leaves.sudo():
-            reliefs = self.sudo().search([('leave_id', '=', leave.id), ('kind', '=', 'relief')])
-            reliefs.filtered(lambda f: f.state in OPEN_STATES)._ksw_cancel(note)
-            for relief in reliefs.filtered(lambda f: f.state == 'done'):
+            owner = leave.employee_id
+            back = {'x_receipt_reason': 'relief_return', 'x_new_employee_id': owner.id, 'x_change_reason_note': note}
+            for receipt in Receipt.search([('x_leave_id', '=', leave.id), ('x_receipt_reason', '=', 'relief'),
+                                           ('state', 'in', ('new', 'in_progress'))]):
+                if receipt.state == 'new':
+                    receipt._ksw_drop_receipt(note)
+                elif receipt.x_receipt_step in RECEIPT_OPEN_STEPS:
+                    receipt.write(back)
+                    receipt.message_post(body=_('%(e)s is back: the vehicle goes back to him. %(n)s',
+                                                e=owner.name, n=note), subtype_xmlid='mail.mt_note')
+                else:  # received, its relief handover still waiting for a name
+                    receipt.write(back)
+                    receipt.x_custody_request_ids.filtered(lambda f: f.state in OPEN_STATES and f.kind == 'relief')\
+                        .with_context(ksw_keep_receipt_open=True)._ksw_cancel(note)
+                    if not receipt.x_custody_request_ids.filtered(lambda f: f.state in OPEN_STATES):
+                        done |= self._ksw_issue(receipt.vehicle_id, 'relief_return', receipt=receipt,
+                                                new_employee_id=owner.id)
+            for relief in self.sudo().search([('leave_id', '=', leave.id), ('kind', '=', 'relief')]):
                 vehicle = relief.vehicle_id
-                if vehicle.x_custodian_id != relief.new_employee_id or self.sudo().search_count(
-                        [('leave_id', '=', leave.id), ('vehicle_id', '=', vehicle.id), ('kind', '=', 'relief_return')],
-                        limit=1):
-                    continue  # changed hands since, or already on its way back
-                if self.sudo().search_count([('vehicle_id', '=', vehicle.id), ('state', 'in', OPEN_STATES)], limit=1):
-                    relief.message_post(body=_('%s is back, but the vehicle has another form open: hand it back '
-                                               'once that is finished.', leave.employee_id.name))
+                if relief.state in OPEN_STATES:
+                    relief.with_context(ksw_keep_receipt_open=True)._ksw_cancel(note)
                     continue
-                form = self.sudo().create({
-                    'kind': 'relief_return', 'vehicle_id': vehicle.id, 'department_id': vehicle.x_department_id.id,
-                    'leave_id': leave.id, 'owner_employee_id': leave.employee_id.id,
-                    'new_employee_id': leave.employee_id.id, 'origin': relief.name, 'change_reason': 'vacation',
-                    'change_reason_note': note,
-                })
-                # Decided by the return itself: straight to the workshop.
-                form._fill_licence_from_register()
-                form._advance('workshop')
-                form._ensure_checkup()
-                returns |= form
-        return returns
-
-    def action_park(self):
-        """Supervisor: no relief driver; the vehicle waits for its driver."""
-        for form in self:
-            if form.kind != 'relief' or not form.x_can_supervisor:
-                raise UserError(_('Only a vacation relief waiting for its supervisor can be parked.'))
-        self.sudo().write({'relief_parked': True})
-        self._ksw_cancel(_('Parked by %s: no relief driver, the vehicle waits for its driver.', self.env.user.name))
-        return True
+                already = self.sudo().search_count([('leave_id', '=', leave.id), ('vehicle_id', '=', vehicle.id),
+                                                    ('kind', '=', 'relief_return'), ('state', '!=', 'cancelled')],
+                                                   limit=1) or Receipt.search_count(
+                    [('x_leave_id', '=', leave.id), ('vehicle_id', '=', vehicle.id),
+                     ('x_receipt_reason', '=', 'relief_return'), ('state', '!=', 'rejected')], limit=1)
+                if already:
+                    continue
+                if relief.state == 'done' and vehicle.x_custodian_id == relief.new_employee_id:
+                    if Receipt._ksw_open_receipt_for(vehicle) or self.sudo().search_count(
+                            [('vehicle_id', '=', vehicle.id), ('state', 'in', OPEN_STATES)], limit=1):
+                        relief.message_post(body=_('%s is back, but the vehicle has another request open: hand it '
+                                                   'back once that is finished.', owner.name))
+                        continue
+                    Receipt._ksw_open_receipt(vehicle, 'relief_return', dict(back, **{
+                        'x_leave_id': leave.id, 'x_owner_employee_id': owner.id, 'x_change_reason': 'vacation'}),
+                        description=_('Return from vacation: %(v)s back to %(e)s', v=vehicle.name, e=owner.name))
+                elif relief.state == 'cancelled' and relief.relief_parked and not vehicle.x_custodian_id:
+                    done |= self._ksw_issue(vehicle, 'relief_return', new_employee_id=owner.id,
+                                            department_id=relief.department_id.id,
+                                            workshop_id=relief.workshop_id.id, leave_id=leave.id,
+                                            owner_employee_id=owner.id, change_reason='vacation',
+                                            change_reason_note=note, origin=relief.name)
+        return done
 
     def action_change_relief_driver(self):
-        """Supervisor: another relief driver for the rest of the vacation."""
+        """Supervisor: another relief driver for the rest of the vacation. The
+        vehicle comes back to the workshop first, like any change of driver."""
         self.ensure_one()
         scope = set(self.env.user._ksw_fleet_department_ids())
         if self.kind != 'relief' or self.state != 'done' or not (
                 self.department_id.id in scope or self._is_hr() or self._is_admin()):
             raise UserError(_('Only a vacation relief already handed over can change its relief driver.'))
-        if self.vehicle_id.sudo().x_custodian_id != self.new_employee_id:
+        vehicle = self.vehicle_id.sudo()
+        if vehicle.x_custodian_id != self.new_employee_id:
             raise UserError(_('%s has changed hands since this relief.', self.vehicle_id.name))
         leave = self.leave_id.sudo()
         if 'x_return_state' in leave._fields and leave.x_return_state != 'on_vacation':
             raise UserError(_('%s is back from vacation.', self.owner_employee_id.name))
-        form = self.sudo().create({
-            'kind': 'relief', 'vehicle_id': self.vehicle_id.id, 'department_id': self.department_id.id,
-            'leave_id': self.leave_id.id, 'owner_employee_id': self.owner_employee_id.id,
-            'origin': self.name, 'change_reason': 'vacation', 'change_reason_note': self.change_reason_note,
-        })
-        return {'type': 'ir.actions.act_window', 'res_model': self._name, 'res_id': form.id, 'view_mode': 'form'}
+        Receipt = self.env['ksw.workshop.request'].sudo()
+        if Receipt._ksw_open_receipt_for(vehicle):
+            raise UserError(_('%s is already on its way to the workshop.', vehicle.name))
+        receipt = Receipt._ksw_open_receipt(vehicle, 'relief', {
+            'x_leave_id': leave.id, 'x_owner_employee_id': self.owner_employee_id.id, 'x_change_reason': 'vacation',
+            'x_change_reason_note': self.change_reason_note,
+        }, description=_('Vacation relief: another relief driver for %s', vehicle.name))
+        self.message_post(body=_('Another relief driver: %s brings the vehicle to the workshop first.', receipt.name),
+                          subtype_xmlid='mail.mt_note')
+        return {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {
+            'type': 'success', 'title': receipt.name,
+            'message': _('%s comes back to the workshop; name the new relief driver once it is received.',
+                         vehicle.name)}}
 
     # ------------------------------------------------------------------
     # To-dos: whoever the form waits for
@@ -1137,22 +1181,17 @@ class KswVehicleCustodyRequest(models.Model):
         for form in self.sudo().exists():
             wanted = {}
             if form.state == 'draft':
-                users = form.department_id._ksw_fleet_users() if form.kind in ('receive', 'relief') \
-                    else form.create_uid
+                users = form.department_id._ksw_fleet_users() if form.department_id else self.env['res.users']
                 for user in users:
-                    if form.kind == 'receive':
-                        wanted[user.id] = _('Name the new driver: %s', form.vehicle_id.name)
-                    elif form.kind == 'relief':
+                    if form.kind == 'relief':
                         wanted[user.id] = _('Name a relief driver: %(v)s (%(e)s on vacation)',
                                             v=form.vehicle_id.name, e=form.owner_employee_id.name)
                     else:
-                        wanted[user.id] = _('Submit to the workshop: %s', form.vehicle_id.name)
+                        wanted[user.id] = _('Name the new driver: %s', form.vehicle_id.name)
             elif form.state == 'workshop':
                 managers = self.env.ref('KSW_workshop.group_workshop_manager').sudo().all_user_ids
                 workshop = form.workshop_id
-                todo_text = _('Confirm the handover: %s', form.vehicle_id.name) \
-                    if not form.x_needs_inspection or form.x_inspection_ready \
-                    else _('Inspect, then hand over: %s', form.vehicle_id.name)
+                todo_text = _('Hand over: %(v)s to %(e)s', v=form.vehicle_id.name, e=form.new_name or '-')
                 for user in (managers - technical).filtered(lambda u: u.active and not u.share and (
                         not workshop or workshop.id in u._ksw_workshop_scope_ids())):
                     wanted[user.id] = todo_text
@@ -1167,7 +1206,6 @@ class KswVehicleCustodyRequest(models.Model):
                     activity.unlink()
             for user_id, summary in wanted.items():
                 form.activity_schedule(activity_type_id=todo.id, user_id=user_id, summary=summary)
-
 
 # HR-12's document lines and the register's types: the line shows what the
 # register holds instead of HR re-checking it at every handover. The driver
@@ -1273,4 +1311,6 @@ class KswVehicleCustodyChecklist(models.Model):
         ('tank', 'Tedder (تيدر)'),
         ('other', 'Other'),
     ], string='Vehicle Type', help='Empty: checked on every vehicle type.')
+    # Left empty without holding the form (the plate, user 2026-12-07).
+    is_optional = fields.Boolean(string='Optional', help='The workshop may leave it empty.')
     active = fields.Boolean(default=True)

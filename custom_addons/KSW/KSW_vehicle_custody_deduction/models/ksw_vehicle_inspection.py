@@ -27,8 +27,8 @@ class KswVehicleInspection(models.Model):
                 'amount': inspection.total_value,
                 'installments': 1,
                 'start_month': fields.Date.context_today(self).replace(day=1) + relativedelta(months=1),
-                'reason': _('Vehicle inspection %(i)s, %(v)s (handover %(h)s)', i=inspection.name,
-                            v=inspection.vehicle_id.name, h=inspection.handover_id.name),
+                'reason': _('Vehicle inspection %(i)s, %(v)s (%(h)s)', i=inspection.name,
+                            v=inspection.vehicle_id.name, h=inspection.workshop_request_id.name or inspection.handover_id.name),
                 'description': '\n'.join('%s: %s' % (line.name, '{:,.2f}'.format(line.value))
                                          for line in inspection.line_ids if line.value),
             })

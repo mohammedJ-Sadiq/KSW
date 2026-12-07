@@ -1,6 +1,6 @@
 {
     'name': 'KSW Vehicle Allocation',
-    'version': '19.0.1.10.0',
+    'version': '19.0.1.11.1',
     'summary': 'Move vehicles between departments: release and addition requests decided by the GM',
     'description': """
 Vehicle Allocation

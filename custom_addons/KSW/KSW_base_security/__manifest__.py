@@ -1,6 +1,6 @@
 {
     'name': 'KSW - Base Security Extensions',
-    'version': '19.0.1.8.3',
+    'version': '19.0.1.10.0',
     'category': 'Human Resources',
     'summary': 'Extended security groups and rules for Employees and Attendances',
     'author': 'KSW',
@@ -15,6 +15,7 @@
         'views/res_users_views.xml',
         'views/ksw_user_group_log_views.xml',
         'views/menus.xml',
+        'report/report_record_qr.xml',
     ],
     'assets': {
         'web.assets_web': [

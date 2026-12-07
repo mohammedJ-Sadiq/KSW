@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="KSW_vehicle_custody.DocumentScanner">
+        <div class="o_ksw_scanner">
+            <!-- capture: the phone opens its camera straight away. -->
+            <input type="file" accept="image/*" capture="environment" class="d-none" t-ref="camera" t-on-change="onCameraChange"/>
+            <input type="file" accept="image/*,application/pdf" class="d-none" t-ref="file" t-on-change="onFileChange"/>
+
+            <div t-ref="editor" t-att-class="state.editing ? 'o_ksw_scanner_editor mb-2' : 'd-none'"/>
+            <t t-if="state.editing">
+                <p class="small text-muted mb-2">Drag the four corners onto the edges of the paper.</p>
+                <div class="d-flex gap-2 mb-2">
+                    <button class="btn btn-primary flex-grow-1" t-on-click="usePage" t-att-disabled="state.busy">
+                        <i class="fa fa-check me-1"/>Use This Page
+                    </button>
+                    <button class="btn btn-secondary" t-on-click="retake" t-att-disabled="state.busy">Retake</button>
+                </div>
+            </t>
+            <t t-else="">
+                <p class="small text-muted mb-3">
+                    <b t-esc="params.title"/>: photograph the signed paper lying flat on a plain, darker surface.
+                    Each photo becomes one clean page; add every page, then upload.
+                </p>
+
+                <div t-if="state.pages.length" class="o_ksw_scanner_pages d-flex flex-wrap gap-2 mb-3">
+                    <div t-foreach="state.pages" t-as="page" t-key="page_index" class="o_ksw_scanner_page position-relative">
+                        <img t-att-src="page" alt="Page"/>
+                        <span class="badge text-bg-dark position-absolute bottom-0 start-0 m-1" t-esc="page_index + 1"/>
+                        <button class="btn btn-sm btn-light position-absolute top-0 end-0 m-1 py-0 px-1"
+                                t-on-click="() => this.removePage(page_index)" title="Remove page">
+                            <i class="fa fa-times"/>
+                        </button>
+                    </div>
+                </div>
+                <div t-if="state.pdf" class="alert alert-light d-flex align-items-center mb-3">
+                    <i class="fa fa-file-pdf-o me-2"/><span class="flex-grow-1" t-esc="state.pdfName"/>
+                    <button class="btn btn-sm btn-link" t-on-click="removePdf">Remove</button>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <button class="btn btn-primary flex-grow-1" t-on-click="takePhoto" t-att-disabled="state.busy or state.pdf">
+                        <i class="fa fa-camera me-1"/>
+                        <t t-if="state.pages.length">Scan Another Page</t>
+                        <t t-else="">Scan a Page</t>
+                    </button>
+                    <button class="btn btn-secondary" t-on-click="chooseFile" t-att-disabled="state.busy">
+                        <i class="fa fa-upload me-1"/>Upload a File
+                    </button>
+                </div>
+
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="ksw_scan_clean" t-model="state.clean"/>
+                    <label class="form-check-label" for="ksw_scan_clean">Clean page (white paper, sharp ink)</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="ksw_scan_refused" t-model="state.refused"/>
+                    <label class="form-check-label" for="ksw_scan_refused">The outgoing driver refused to sign</label>
+                </div>
+                <textarea t-if="state.refused" class="form-control mb-3" rows="2" t-model="state.reason"
+                          placeholder="What happened (he was asked, said why, witnessed by…)"/>
+
+                <button class="btn btn-success w-100" t-on-click="upload" t-att-disabled="!canUpload">
+                    <i class="fa fa-cloud-upload me-1"/>Upload Signed Copy
+                    <t t-if="state.pages.length"> (<t t-esc="state.pages.length"/>)</t>
+                </button>
+            </t>
+            <div t-if="state.busy" class="o_ksw_scanner_busy text-center text-muted small mt-2">
+                <i class="fa fa-spinner fa-spin me-1"/>Working…
+            </div>
+        </div>
+    </t>
+</templates>

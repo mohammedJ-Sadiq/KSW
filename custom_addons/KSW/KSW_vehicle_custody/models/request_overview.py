@@ -11,7 +11,7 @@ SOURCES = [
     (1, 'ksw.fleet.request', 'ksw_fleet_request', "state IN ('draft', 'submitted')",
      'NULL', 'NULL', 'department_id', 'write_date'),
     (2, 'ksw.vehicle.custody.request', 'ksw_vehicle_custody_request',
-     "(state IN ('draft', 'workshop', 'inspection') OR (state = 'done' AND gov_update_required "
+     "(state IN ('draft', 'workshop') OR (state = 'done' AND gov_update_required "
      "AND NOT (COALESCE(logisti_done, false) AND COALESCE(tamm_done, false))))",
      'vehicle_id', 'COALESCE(new_employee_id, previous_employee_id)', 'department_id', 'COALESCE(x_step_since, write_date)'),
     (3, 'ksw.vehicle.inspection', 'ksw_vehicle_inspection', "state IN ('workshop', 'accounting')",
@@ -20,6 +20,11 @@ SOURCES = [
      'NULL', 'NULL', 'department_id', 'write_date'),
     (5, 'ksw.employee.transfer', 'ksw_employee_transfer', "state IN ('hr', 'approved')",
      'NULL', 'employee_id', 'to_department_id', 'write_date'),
+    # Vehicle receipts still on their way (once received, their handover is the row).
+    (6, 'ksw.workshop.request', 'ksw_workshop_request',
+     "x_receipt_reason IS NOT NULL AND state IN ('new', 'in_progress') "
+     "AND x_receipt_step IN ('arrival', 'check', 'inspection')",
+     'vehicle_id', 'x_outgoing_employee_id', 'x_receipt_department_id', 'COALESCE(x_receipt_since, create_date)'),
 ]
 OFFSET = 100_000_000  # row id = source × OFFSET + record id, inside a 32-bit integer
 
@@ -38,6 +43,7 @@ class KswVehicleRequestOverview(models.Model):
         ('3', 'Vehicle Inspection Form'),
         ('4', 'Employee Request'),
         ('5', 'Employee Transfer'),
+        ('6', 'Vehicle Receipt'),
     ], string='Type', readonly=True)
     name = fields.Char(string='Reference', readonly=True)
     vehicle_id = fields.Many2one('ksw.fleet.vehicle', string='Vehicle', readonly=True)

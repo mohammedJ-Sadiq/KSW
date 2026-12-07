@@ -1,17 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
 
-    <!-- One sheet per page like the paper: A4 with narrow margins. -->
-    <record id="paperformat_vehicle_custody" model="report.paperformat">
-        <field name="name">Vehicle Handover (A4)</field>
+    <!-- The forms print in the company's own document layout (Settings ▸
+         Document Layout: logo, colours, address, footer), like an Odoo
+         invoice, so a new logo or colour reaches them without a change here
+         (user, 2026-12-07). The company's Saudi A4 keeps 65 mm above the
+         body, which pushed a one-page form onto two; this is the same page
+         with the body starting right under the folder header. -->
+    <record id="paperformat_vehicle_forms" model="report.paperformat">
+        <field name="name">Vehicle Forms (A4)</field>
         <field name="format">A4</field>
         <field name="orientation">Portrait</field>
-        <field name="margin_top">7</field>
-        <field name="margin_bottom">7</field>
-        <field name="margin_left">8</field>
-        <field name="margin_right">8</field>
+        <field name="margin_top">55</field>
+        <field name="margin_bottom">26</field>
+        <field name="margin_left">0</field>
+        <field name="margin_right">0</field>
         <field name="header_line" eval="False"/>
-        <field name="header_spacing">0</field>
+        <field name="header_spacing">55</field>
         <field name="dpi">90</field>
     </record>
 
@@ -24,7 +29,7 @@
         <field name="print_report_name">'Vehicle Inspection %s %s' % (object.name.replace('/', '-'), object.vehicle_id.name)</field>
         <field name="binding_model_id" ref="model_ksw_vehicle_inspection"/>
         <field name="binding_type">report</field>
-        <field name="paperformat_id" ref="paperformat_vehicle_custody"/>
+        <field name="paperformat_id" ref="paperformat_vehicle_forms"/>
     </record>
 
     <record id="action_report_vehicle_handover_period" model="ir.actions.report">
@@ -34,7 +39,7 @@
         <field name="report_name">KSW_vehicle_custody.report_vehicle_handover_period</field>
         <field name="report_file">KSW_vehicle_custody.report_vehicle_handover_period</field>
         <field name="print_report_name">'Vehicle Handovers %s - %s' % (object.date_from, object.date_to)</field>
-        <field name="paperformat_id" ref="paperformat_vehicle_custody"/>
+        <field name="paperformat_id" ref="paperformat_vehicle_forms"/>
     </record>
 
     <record id="action_report_vehicle_custody" model="ir.actions.report">
@@ -46,210 +51,523 @@
         <field name="print_report_name">'Vehicle Handover %s %s' % (object.name.replace('/', '-'), object.vehicle_id.name)</field>
         <field name="binding_model_id" ref="model_ksw_vehicle_custody_request"/>
         <field name="binding_type">report</field>
-        <field name="paperformat_id" ref="paperformat_vehicle_custody"/>
+        <field name="paperformat_id" ref="paperformat_vehicle_forms"/>
     </record>
 
-    <!-- The vehicle handover form and, apart, the vehicle inspection form.
-         Bilingual like the old paper HR-12; nothing is signed by hand any
-         more (user, 2026-12-06): the record says who confirmed each step. -->
-    <template id="report_vehicle_custody_header">
-        <table class="hr12 mb-2" style="border: none;">
-            <tr>
-                <td style="width: 30%; border: none; text-align: left; vertical-align: middle;">
-                    <b>Vehicle Handover / تسليم المركبة</b><br/>
-                    <span t-out="o.name"/>
-                </td>
-                <td style="width: 40%; border: none; text-align: center;">
-                    <img src="/KSW_vehicle_custody/static/src/img/kawther_logo.png" style="max-height: 55px;"/>
-                </td>
-                <td style="width: 30%; border: none; text-align: right; vertical-align: middle;" dir="rtl">
-                    <b>إدارة الموارد البشرية</b><br/>والتطوير التنظيمي
-                </td>
-            </tr>
-        </table>
+    <!-- Shared look. Bilingual labels (English, Arabic on the right), so the
+         body is laid out left to right in either language and is not
+         translated (t-translation="off" on each page). Tables, not flexbox:
+         wkhtmltopdf's WebKit lays tables out reliably. -->
+    <template id="report_vehicle_forms_style">
+        <t t-set="accent" t-value="res_company.primary_color or '#0d8aaf'"/>
+        <style>
+            .o_ksw_vf { font-size: 10.5px; color: #222; }
+            .o_ksw_vf .ar { float: right; direction: rtl; color: #666; font-weight: normal; white-space: nowrap; padding-left: 6px; }
+            .o_ksw_vf .vf-foot-en { float: left; width: 52%; }
+            .o_ksw_vf .vf-foot-ar { float: right; width: 44%; direction: rtl; text-align: right; }
+            .o_ksw_vf table.vf-grid { width: 100%; border-collapse: collapse; margin-bottom: 6px; table-layout: fixed; }
+            .o_ksw_vf table.vf-grid td { padding: 3px 7px; vertical-align: top; border: 1px solid #e3e6e8; background: #f7f9fa; }
+            .o_ksw_vf .vf-l { font-size: 9px; text-transform: uppercase; letter-spacing: .3px; color: #6c757d; margin-bottom: 2px; }
+            .o_ksw_vf .vf-l .ar { text-transform: none; letter-spacing: 0; font-size: 10px; }
+            .o_ksw_vf .vf-v { font-weight: bold; font-size: 11.5px; min-height: 14px; }
+            .o_ksw_vf .vf-sub { color: #555; font-size: 10px; }
+            .o_ksw_vf .vf-muted { color: #8a8f94; }
+            .o_ksw_vf h6.vf-sec { font-size: 11.5px; font-weight: bold; margin: 6px 0 3px; padding-bottom: 2px;
+                                  border-bottom: 2px solid <t t-out="accent"/>; color: <t t-out="accent"/>; }
+            .o_ksw_vf h6.vf-sec .ar { color: <t t-out="accent"/>; font-weight: bold; }
+            .o_ksw_vf .vf-head { margin-bottom: 4px; }
+            .o_ksw_vf .vf-title-ar { font-size: 17px; font-weight: bold; direction: rtl; }
+            .o_ksw_vf .vf-num { font-size: 19px; font-weight: bold; color: <t t-out="accent"/>; margin: 0 0 3px; }
+            .o_ksw_vf .vf-badge { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 10px; font-weight: bold; color: #fff; }
+            .o_ksw_vf .vf-ok { background: #28a745; }
+            .o_ksw_vf .vf-open { background: #e0a100; }
+            .o_ksw_vf .vf-stop { background: #dc3545; }
+            .o_ksw_vf table.vf-sign { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 6px; }
+            .o_ksw_vf table.vf-sign td { border: 1px solid #dee2e6; border-top: 3px solid <t t-out="accent"/>; padding: 5px 8px; vertical-align: top; }
+            .o_ksw_vf .vf-sign-line { height: 34px; border-bottom: 1px solid #555; margin: 4px 0 2px; }
+            .o_ksw_vf td.vf-party { border: 1px solid #dee2e6; border-top: 3px solid <t t-out="accent"/>; padding: 5px 8px; }
+            .o_ksw_vf td.vf-arrow { width: 34px; text-align: center; vertical-align: middle; font-size: 20px;
+                                    color: <t t-out="accent"/>; border: none; font-family: DejaVu Sans, sans-serif; }
+            .o_ksw_vf .vf-name { font-size: 12.5px; font-weight: bold; margin: 1px 0 3px; }
+            .o_ksw_vf .vf-kv div { padding: 1px 0; font-size: 10.5px; }
+            .o_ksw_vf .vf-kv span.k { display: inline-block; color: #6c757d; width: 42%; }
+            .o_ksw_vf table.vf-list { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
+            .o_ksw_vf table.vf-list th { background: <t t-out="accent"/>; color: #fff; font-size: 9.5px; font-weight: bold;
+                                         padding: 4px 6px; text-align: left; }
+            .o_ksw_vf table.vf-list th .ar { color: #eaf6fa; }
+            .o_ksw_vf table.vf-list td { padding: 2px 6px; border-bottom: 1px solid #e3e6e8; vertical-align: top; }
+            .o_ksw_vf table.vf-list tr.even td { background: #f6f8f9; }
+            .o_ksw_vf table.vf-list tr.vf-total td { border-top: 2px solid #333; border-bottom: none; font-weight: bold; font-size: 12px; }
+            .o_ksw_vf .num { text-align: right; white-space: nowrap; }
+            .o_ksw_vf .ctr { text-align: center; }
+            .o_ksw_vf .sym { font-family: DejaVu Sans, sans-serif; font-weight: bold; }
+            .o_ksw_vf .yes { color: #28a745; }
+            .o_ksw_vf .no { color: #dc3545; }
+            .o_ksw_vf .warn { color: #c47f00; }
+            .o_ksw_vf .vf-note { border-left: 3px solid <t t-out="accent"/>; background: #f4f9fb; padding: 3px 8px; margin-bottom: 6px; }
+            .o_ksw_vf .vf-alert { border-left: 3px solid #dc3545; background: #fdf3f4; padding: 4px 8px; margin-bottom: 8px; }
+            .o_ksw_vf .vf-foot { margin-top: 6px; padding-top: 4px; border-top: 1px solid #dee2e6; font-size: 8.5px; color: #6c757d; }
+            .o_ksw_vf .vf-photo { page-break-inside: avoid; text-align: center; padding: 4px; vertical-align: top; }
+            .o_ksw_vf .vf-photo img { max-width: 100%; max-height: 190px; border: 1px solid #dee2e6; }
+            .o_ksw_vf .avoid { page-break-inside: avoid; }
+        </style>
     </template>
 
-    <template id="report_vehicle_custody_style">
-            <style>
-                table.hr12 { width: 100%; border-collapse: collapse; margin-bottom: 4px; }
-                table.hr12 td, table.hr12 th { border: 1px solid #555; padding: 2px 4px; vertical-align: top; }
-                table.hr12 th { background: #dfe9ea; text-align: center; }
-                .hr12-title { text-align: center; font-size: 15px; font-weight: bold; margin: 4px 0 6px; }
-                .hr12-ar { direction: rtl; text-align: right; }
-                .hr12-sign { height: 22px; }
-                table.hr12 td:empty::after { content: '\00a0'; }
-                .hr12-box { font-family: DejaVu Sans, sans-serif; }
-            </style>
+    <!-- One step of the confirmation trail: who confirmed it, and when.
+         Expects step_en, step_ar, who, when (UTC datetime), closed (the
+         form is finished: a missing stamp is then an old record that never
+         had one, not a step still to come) and, optional, pending. -->
+    <template id="report_vehicle_forms_trail_row">
+        <tr t-att-class="'even' if row_even else None" t-translation="off">
+            <td><t t-out="step_en"/><span class="ar" t-out="step_ar"/></td>
+            <t t-if="when">
+                <td t-out="who or ''"/>
+                <td class="num" t-out="context_timestamp(when).strftime('%Y-%m-%d  %H:%M')"/>
+                <td class="ctr"><span class="sym yes">✔</span></td>
+            </t>
+            <t t-else="">
+                <td colspan="2" class="vf-muted" t-out="pending or ('Not recorded · غير مسجل' if closed else 'Pending · بانتظار')"/>
+                <td class="ctr"><span class="sym vf-muted">○</span></td>
+            </t>
+        </tr>
     </template>
 
-    <template id="report_vehicle_custody_document">
-        <t t-set="types" t-value="dict(o._fields['vehicle_type']._description_selection(o.env))"/>
-        <div class="page" style="font-size: 9.5px;">
-            <t t-call="KSW_vehicle_custody.report_vehicle_custody_style"/>
-            <t t-call="KSW_vehicle_custody.report_vehicle_custody_header"/>
-            <div class="hr12-title">نموذج تسليم واستلام المركبة / Vehicle Handover Form</div>
-            <table class="hr12">
-                <tr><th colspan="4">Vehicle Details / معلومات المركبة</th></tr>
-                <tr><th>Request type / نوع الطلب</th><th>Code # / رقم الكود</th>
-                    <th>Plate Num / رقم اللوحة</th><th>Vehicle Type / نوع المركبة</th></tr>
-                <tr>
-                    <td style="text-align: center;" t-out="dict(o._fields['kind']._description_selection(o.env)).get(o.kind)"/>
-                    <td style="text-align: center;" t-out="o.vehicle_id.name"/>
-                    <td style="text-align: center;" t-out="o.plate_number or ''"/>
-                    <td style="text-align: center;" t-out="types.get(o.vehicle_type, '')"/>
-                </tr>
-            </table>
-
-            <table class="hr12">
-                <tr><th colspan="4">Previous Vehicle User / بيانات المستخدم القديم</th></tr>
-                <tr><th>Employee Name / اسم الموظف</th><th>Emp. No / رقم الموظف</th>
-                    <th>ID # / رقم الإقامة</th><th>Phone # / تلفون</th></tr>
-                <tr><td t-out="o.previous_holder or o.previous_name or ''"/><td t-out="o.previous_emp_no or ''"/>
-                    <td t-out="o.previous_iqama or ''"/><td t-out="o.previous_phone or ''"/></tr>
-                <t t-if="o.kind != 'hand_in'">
-                    <tr><th colspan="4">New Vehicle User / بيانات المستخدم الجديد</th></tr>
-                    <tr><th>Employee Name / اسم الموظف</th><th>Emp. No / رقم الموظف</th>
-                        <th>ID # / رقم الإقامة</th><th>Phone # / تلفون</th></tr>
-                    <tr><td t-out="o.new_name or ''"/><td t-out="o.new_emp_no or ''"/>
-                        <td t-out="o.new_iqama or ''"/><td t-out="o.new_phone or ''"/></tr>
+    <!-- The inspection is signed (user, 2026-12-07): it is what the outgoing
+         driver is charged on, so he, the incoming driver and the inspector
+         sign the paper: the outgoing one at the receipt, the incoming one at
+         the handover. An employee when there is one, else the workshop's side
+         (kept at the workshop, given out from the holding pool). -->
+    <template id="report_vehicle_inspection_signatures">
+        <t t-set="ho" t-value="o._ksw_handovers()[:1]"/>
+        <t t-set="ws_name" t-value="(ho.workshop_official_name or ho.handover_by_id.name) if ho else ''"/>
+        <table class="o_ignore_layout_styling vf-sign avoid" t-translation="off"><tr>
+            <td>
+                <t t-if="o.previous_employee_id">
+                    <div class="vf-l">Outgoing Driver (Handing Over)<span class="ar">السائق المسلِّم</span></div>
+                    <div class="vf-v" t-out="o.previous_employee_id.name"/>
+                    <div class="vf-sub" t-if="o._ksw_print_emp_no(o.previous_employee_id)">Emp. No · رقم الموظف <t t-out="o._ksw_print_emp_no(o.previous_employee_id)"/></div>
+                    <div class="vf-sub no" t-if="o.refused_to_sign">Refused to sign · رفض التوقيع: <t t-out="o.refusal_reason"/></div>
                 </t>
-            </table>
+                <t t-else="">
+                    <div class="vf-l">Handed Over By (Workshop)<span class="ar">المسلِّم (الورشة)</span></div>
+                    <div class="vf-v" t-out="(ho.deliverer_name if ho else '') or ws_name or '&#160;'"/>
+                    <div class="vf-sub" t-out="o.workshop_id.name or ''"/>
+                </t>
+                <div class="vf-sign-line"/>
+                <div class="vf-sub">Signature · التوقيع<span class="ar">Date · التاريخ: &#160;&#160;&#160;/&#160;&#160;&#160;/</span></div>
+            </td>
+            <td>
+                <t t-if="o.new_employee_id">
+                    <div class="vf-l">Incoming Driver (Receiving)<span class="ar">السائق المستلم</span></div>
+                    <div class="vf-v" t-out="o.new_employee_id.name"/>
+                    <div class="vf-sub" t-if="o._ksw_print_emp_no(o.new_employee_id)">Emp. No · رقم الموظف <t t-out="o._ksw_print_emp_no(o.new_employee_id)"/></div>
+                </t>
+                <t t-else="">
+                    <div class="vf-l">Received By (Workshop)<span class="ar">المستلم (الورشة)</span></div>
+                    <div class="vf-v" t-out="(ho.receiver_name if ho else '') or ws_name or '&#160;'"/>
+                    <div class="vf-sub" t-out="o.workshop_id.name or ''"/>
+                </t>
+                <div class="vf-sign-line"/>
+                <div class="vf-sub">Signature · التوقيع<span class="ar">Date · التاريخ: &#160;&#160;&#160;/&#160;&#160;&#160;/</span></div>
+            </td>
+            <td>
+                <div class="vf-l">Inspector<span class="ar">الفاحص</span></div>
+                <div class="vf-v" t-out="o.inspected_by_id.name or ws_name or '&#160;'"/>
+                <div class="vf-sub"><t t-out="o.workshop_id.name or ''"/><t t-if="o.inspected_by_id and o.inspection_datetime"> · <t t-out="context_timestamp(o.inspection_datetime).strftime('%Y-%m-%d %H:%M')"/></t></div>
+                <div class="vf-sign-line"/>
+                <div class="vf-sub">Signature · التوقيع<span class="ar">Date · التاريخ: &#160;&#160;&#160;/&#160;&#160;&#160;/</span></div>
+            </td>
+        </tr></table>
+    </template>
 
-            <table class="hr12" t-if="o.kind == 'driver_change' or o.workshop_reason">
-                <tr><th colspan="3">Reason / السبب</th></tr>
-                <tr t-if="o.kind == 'driver_change'">
-                    <td style="width: 33%;"><span class="hr12-box" t-out="'☑' if o.change_reason == 'vacation' else '☐'"/> إجازة Vacation</td>
-                    <td style="width: 33%;"><span class="hr12-box" t-out="'☑' if o.change_reason == 'suspension' else '☐'"/> إيقاف عن العمل Suspension</td>
-                    <td><span class="hr12-box" t-out="'☑' if o.change_reason == 'other' else '☐'"/> أخرى Other</td>
-                </tr>
-                <tr><td colspan="3" t-out="o.change_reason_note or o.workshop_reason or '&#160;'"/></tr>
-            </table>
+    <!-- ============ Vehicle Handover Form ============ -->
+    <template id="report_vehicle_custody_document">
+        <t t-set="layout_document_title">Vehicle Handover Form</t>
+        <t t-call="web.external_layout">
+            <t t-set="sel" t-value="lambda rec, f: dict(rec._fields[f]._description_selection(rec.env)).get(rec[f]) or ''"/>
+            <t t-set="to_workshop" t-value="o.kind == 'hand_in'"/>
+            <t t-set="tone" t-value="'vf-ok' if o.state == 'done' else ('vf-stop' if o.state in ('refused', 'cancelled') else 'vf-open')"/>
+            <t t-set="closed" t-value="o.state in ('done', 'refused', 'cancelled')"/>
+            <div class="page o_ksw_vf" dir="ltr" t-translation="off">
+                <t t-call="KSW_vehicle_custody.report_vehicle_forms_style"/>
 
-            <table class="hr12" t-if="o.kind != 'hand_in'">
-                <tr><th>License Type / نوع الرخصة</th><th>Expiration / صلاحيتها</th><th>Position / المهنة</th></tr>
-                <tr><td t-out="o.license_type or ''"/><td t-out="o.license_expiry or ''"/><td t-out="o.new_position or ''"/></tr>
-            </table>
-            <table class="hr12">
-                <tr><th colspan="4">Workshop Handover / التسليم في الورشة</th></tr>
-                <tr><th>Handed Over On / تاريخ التسليم</th><th>Confirmed By / أكّده</th>
-                    <th>Handed Over By / المسلّم</th><th>Received By / المستلم</th></tr>
-                <t t-set="when" t-value="o.handover_datetime and context_timestamp(o.handover_datetime)"/>
-                <tr><td style="text-align: center;" t-out="when and when.strftime('%Y-%m-%d %H:%M') or ''"/>
-                    <td t-out="o.handover_by_id.name or o.workshop_official_name or ''"/>
-                    <td t-out="o.deliverer_name or o.previous_name or ''"/>
-                    <td t-out="o.receiver_name or o.new_name or ''"/></tr>
-                <tr t-if="o.vehicle_type != 'isuzu'"><td colspan="4">
-                    Misuse detected / سوء استخدام: <b t-out="'Yes / نعم' if o.misuse_detected else 'No / لا'"/>
-                    <span t-if="o.misuse_note"> · <span t-out="o.misuse_note"/></span>
-                </td></tr>
-                <tr t-if="o.inspection_id"><td colspan="4">
-                    Vehicle inspection form / نموذج فحص المركبة: <b t-out="o.inspection_id.name"/>,
-                    total value / القيمة: <b t-out="'{:,.2f}'.format(o.inspection_total)"/>
-                </td></tr>
-            </table>
+                <div class="vf-head">
+                        <div class="vf-title-ar">نموذج تسليم واستلام المركبة</div>
+                        <div class="vf-num"><t t-out="o.name"/>&#160; <span t-attf-class="vf-badge #{tone}" style="vertical-align: middle;" t-out="sel(o, 'x_waiting_on')"/></div>
+                        <div t-if="o.state not in ('done', 'refused', 'cancelled')" class="vf-sub warn" style="margin-top: 4px;">
+                            Not complete: custody has not passed yet. · لم يكتمل: لم تنتقل العهدة بعد.
+                        </div>
+                    <div style="clear: both;"/>
+                </div>
 
-            <table class="hr12" t-if="o.gov_update_required">
-                <tr><th>logisti.sa</th><th>TAMM / تم</th></tr>
-                <tr><td style="text-align: center;" t-out="('%s · %s' % (o.logisti_by_id.name, o.logisti_date.strftime('%Y-%m-%d'))) if o.logisti_done else 'Not yet / لم يحدّث'"/>
-                    <td style="text-align: center;" t-out="('%s · %s' % (o.tamm_by_id.name, o.tamm_date.strftime('%Y-%m-%d'))) if o.tamm_done else 'Not yet / لم يحدّث'"/></tr>
-            </table>
-        </div>
+                <table class="o_ignore_layout_styling vf-grid"><tr>
+                    <td><div class="vf-l">Date<span class="ar">التاريخ</span></div>
+                        <div class="vf-v" t-out="o.form_date and o.form_date.strftime('%Y-%m-%d') or ''"/></td>
+                    <td><div class="vf-l">Request Type<span class="ar">نوع الطلب</span></div>
+                        <div class="vf-v" t-out="sel(o, 'kind')"/></td>
+                    <td><div class="vf-l">Department<span class="ar">القسم</span></div>
+                        <div class="vf-v" t-out="o.department_id.name or '—'"/></td>
+                    <td><div class="vf-l">Workshop<span class="ar">الورشة</span></div>
+                        <div class="vf-v" t-out="o.workshop_id.name or '—'"/>
+                        <div class="vf-sub" t-if="o.workshop_request_id" t-out="o.workshop_request_id.sudo().display_name"/></td>
+                </tr><tr>
+                    <td><div class="vf-l">Vehicle Code<span class="ar">رقم الكود</span></div><div class="vf-v" t-out="o.vehicle_id.name"/></td>
+                    <td><div class="vf-l">Plate Number<span class="ar">رقم اللوحة</span></div><div class="vf-v" t-out="o.plate_number or '—'"/></td>
+                    <td><div class="vf-l">Vehicle Type<span class="ar">نوع المركبة</span></div><div class="vf-v" t-out="sel(o, 'vehicle_type') or '—'"/></td>
+                    <td><div class="vf-l">Origin<span class="ar">المرجع</span></div><div class="vf-v" t-out="o.origin or '—'"/></td>
+                </tr></table>
+
+                <h6 class="vf-sec">Custody<span class="ar">العهدة</span></h6>
+                <table class="o_ignore_layout_styling" style="width: 100%; border-collapse: separate; margin-bottom: 10px;"><tr>
+                    <td class="vf-party" style="width: 48%;">
+                        <div class="vf-l">Handed Over By (Previous User)<span class="ar">المسلِّم (المستخدم السابق)</span></div>
+                        <div class="vf-name" t-out="o.previous_holder or o.previous_name or '—'"/>
+                        <div class="vf-kv">
+                            <div><span class="k">Emp. No · رقم الموظف</span><span t-out="o.previous_emp_no or '—'"/></div>
+                            <div><span class="k">ID # · رقم الإقامة</span><span t-out="o.previous_iqama or '—'"/></div>
+                            <div><span class="k">Phone · الجوال</span><span t-out="o.previous_phone or '—'"/></div>
+                        </div>
+                    </td>
+                    <td class="vf-arrow">➜</td>
+                    <td class="vf-party" style="width: 48%;">
+                        <t t-if="to_workshop">
+                            <div class="vf-l">Received By (Workshop)<span class="ar">المستلم (الورشة)</span></div>
+                            <div class="vf-name" t-out="o.workshop_id.name or 'Workshop'"/>
+                            <div class="vf-kv">
+                                <div><span class="k">Receiver · المستلم</span><span t-out="o.receiver_name or o.handover_by_id.name or o.workshop_official_name or '—'"/></div>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <div class="vf-l">Received By (New User)<span class="ar">المستلم (المستخدم الجديد)</span></div>
+                            <div class="vf-name" t-out="o.new_name or '—'"/>
+                            <div class="vf-kv">
+                                <div><span class="k">Emp. No · رقم الموظف</span><span t-out="o.new_emp_no or '—'"/></div>
+                                <div><span class="k">ID # · رقم الإقامة</span><span t-out="o.new_iqama or '—'"/></div>
+                                <div><span class="k">Phone · الجوال</span><span t-out="o.new_phone or '—'"/></div>
+                                <div><span class="k">Position · المهنة</span><span t-out="o.new_position or '—'"/></div>
+                                <div><span class="k">Licence · الرخصة</span>
+                                    <span><t t-out="o.license_type or '—'"/><t t-if="o.license_expiry">, expires · تنتهي <t t-out="o.license_expiry.strftime('%Y-%m-%d')"/></t></span></div>
+                            </div>
+                        </t>
+                    </td>
+                </tr></table>
+
+                <div class="vf-note avoid" t-if="o.kind in ('driver_change', 'relief', 'relief_return') or o.workshop_reason or o.change_reason_note">
+                    <div class="vf-l">Reason<span class="ar">السبب</span></div>
+                    <div>
+                        <b t-if="o.change_reason" t-out="sel(o, 'change_reason')"/>
+                        <t t-if="o.leave_id"> · Away · غائب <t t-out="o.leave_date_from and o.leave_date_from.strftime('%Y-%m-%d')"/> → <t t-out="o.leave_date_to and o.leave_date_to.strftime('%Y-%m-%d')"/>
+                            <t t-if="o.owner_employee_id"> (<t t-out="o.owner_employee_id.name"/>)</t></t>
+                        <t t-if="o.change_reason and (o.change_reason_note or o.workshop_reason)"> · </t>
+                        <t t-out="o.change_reason_note or o.workshop_reason or ''"/>
+                    </div>
+                </div>
+
+                <!-- Handed Over was ticked by HR until the HR step went
+                     (2026-12-06): shown only on forms that recorded it, or
+                     every newer form would print a row of crosses. -->
+                <t t-set="ticked" t-value="any(o.document_ids.mapped('present'))"/>
+                <t t-if="o.document_ids">
+                    <h6 class="vf-sec">Vehicle Documents<span class="ar">وثائق المركبة</span></h6>
+                    <table class="o_ignore_layout_styling vf-list avoid">
+                        <tr><th style="width: 30%;">Document<span class="ar">الوثيقة</span></th>
+                            <th t-if="ticked" class="ctr" style="width: 16%;">Handed Over<span class="ar">سُلّمت</span></th>
+                            <th style="width: 26%;">In the Register<span class="ar">في السجل</span></th>
+                            <th>Remark<span class="ar">ملاحظة</span></th></tr>
+                        <tr t-foreach="o.document_ids.filtered(lambda d: d.document_type != 'other' or d.present or d.remark)" t-as="d" t-att-class="'even' if d_index % 2 else None">
+                            <td t-out="sel(d, 'document_type')"/>
+                            <td t-if="ticked" class="ctr"><span t-if="d.present" class="sym yes">✔</span><span t-else="" class="sym no">✘</span></td>
+                            <td>
+                                <t t-if="d.register_status and d.register_status != 'none'">
+                                    <span t-att-class="{'valid': 'yes', 'expiring': 'warn'}.get(d.register_status, 'no')" t-out="sel(d, 'register_status')"/>
+                                    <span class="vf-sub" t-if="d.register_expiry"> · <t t-out="d.register_expiry.strftime('%Y-%m-%d')"/></span>
+                                </t>
+                            </td>
+                            <td t-out="d.remark or ''"/>
+                        </tr>
+                    </table>
+                </t>
+
+                <h6 class="vf-sec">Workshop Handover<span class="ar">التسليم في الورشة</span></h6>
+                <table class="o_ignore_layout_styling vf-grid"><tr>
+                    <td><div class="vf-l">Handed Over On<span class="ar">تاريخ التسليم</span></div>
+                        <div class="vf-v" t-out="o.handover_datetime and context_timestamp(o.handover_datetime).strftime('%Y-%m-%d %H:%M') or '—'"/></td>
+                    <td><div class="vf-l">Handed Over By<span class="ar">المسلِّم</span></div>
+                        <div class="vf-v" t-out="o.deliverer_name or (o.handover_datetime and o.previous_name) or '—'"/></td>
+                    <td><div class="vf-l">Received By<span class="ar">المستلم</span></div>
+                        <div class="vf-v" t-out="o.receiver_name or (o.handover_datetime and ((o.handover_by_id.name or o.workshop_official_name) if o.kind == 'hand_in' else o.new_name)) or '—'"/></td>
+                    <td t-if="o.misuse_detected"><div class="vf-l">Misuse Detected<span class="ar">سوء استخدام</span></div>
+                        <div class="vf-v"><span t-if="o.misuse_detected" class="no">Yes · نعم</span><span t-else="" class="yes">No · لا</span></div></td>
+                </tr></table>
+                <div class="vf-alert avoid" t-if="o.misuse_note">
+                    <div class="vf-l">Misuse Details<span class="ar">تفاصيل سوء الاستخدام</span></div>
+                    <div t-out="o.misuse_note"/>
+                </div>
+
+                <t t-if="o.inspection_id">
+                    <t t-set="ins" t-value="o.inspection_id"/>
+                    <table class="o_ignore_layout_styling vf-grid avoid"><tr>
+                        <td><div class="vf-l">Vehicle Inspection Form<span class="ar">نموذج فحص المركبة</span></div>
+                            <div class="vf-v" t-out="ins.name"/><div class="vf-sub" t-out="sel(ins, 'state')"/></td>
+                        <td><div class="vf-l">Total Value<span class="ar">القيمة الإجمالية</span></div>
+                            <div class="vf-v" t-out="ins.total_value" t-options="{'widget': 'monetary', 'display_currency': o.env.company.currency_id}"/></td>
+                        <td><div class="vf-l">Charged As<span class="ar">طريقة التحميل</span></div>
+                            <div class="vf-v" t-out="sel(ins, 'charge_kind') or '—'"/>
+                            <div class="vf-sub" t-if="ins.clearance_state" t-out="sel(ins, 'clearance_state')"/></td>
+                        <td><div class="vf-l">Charged To<span class="ar">على حساب</span></div>
+                            <div class="vf-v" t-out="ins.charge_employee_id.name or '—'"/></td>
+                    </tr></table>
+                </t>
+
+                <div class="vf-alert avoid" t-if="o.state == 'refused' and o.refuse_reason">
+                    <div class="vf-l">Refused<span class="ar">مرفوض</span></div>
+                    <div t-out="o.refuse_reason"/>
+                </div>
+
+                <div class="avoid">
+                    <h6 class="vf-sec">Confirmations: electronic, no handwritten signature needed<span class="ar">سجل الاعتماد الإلكتروني (لا يلزم توقيع)</span></h6>
+                    <table class="o_ignore_layout_styling vf-list">
+                        <tr><th style="width: 40%;">Step<span class="ar">الخطوة</span></th><th>Confirmed By<span class="ar">بواسطة</span></th>
+                            <th class="num" style="width: 20%;">On<span class="ar">التاريخ</span></th><th style="width: 6%;"/></tr>
+                        <t t-call="KSW_vehicle_custody.report_vehicle_forms_trail_row">
+                            <t t-set="row_even" t-value="False"/>
+                            <t t-set="step_en" t-value="'Form raised'"/><t t-set="step_ar" t-value="'إنشاء النموذج'"/>
+                            <t t-set="who" t-value="o.create_uid.name"/><t t-set="when" t-value="o.create_date"/>
+                        </t>
+                        <t t-call="KSW_vehicle_custody.report_vehicle_forms_trail_row">
+                            <t t-set="row_even" t-value="True"/>
+                            <t t-set="step_en" t-value="'Handover confirmed by the workshop'"/><t t-set="step_ar" t-value="'تأكيد الورشة للتسليم'"/>
+                            <t t-set="who" t-value="o.handover_by_id.name or o.workshop_official_name or '—'"/><t t-set="when" t-value="o.handover_datetime"/>
+                        </t>
+                        <t t-if="o.inspection_id">
+                            <t t-call="KSW_vehicle_custody.report_vehicle_forms_trail_row">
+                                <t t-set="row_even" t-value="False"/>
+                                <t t-set="step_en" t-value="'Vehicle inspected'"/><t t-set="step_ar" t-value="'فحص المركبة'"/>
+                                <t t-set="who" t-value="o.inspection_id.inspected_by_id.name"/>
+                                <t t-set="when" t-value="o.inspection_id.inspected_by_id and o.inspection_id.inspection_datetime"/>
+                            </t>
+                            <t t-call="KSW_vehicle_custody.report_vehicle_forms_trail_row">
+                                <t t-set="row_even" t-value="True"/>
+                                <t t-set="step_en" t-value="'Values entered by Accounting'"/><t t-set="step_ar" t-value="'إدخال القيم (المحاسبة)'"/>
+                                <t t-set="who" t-value="o.inspection_id.valued_by_id.name"/><t t-set="when" t-value="o.inspection_id.valued_date"/>
+                            </t>
+                        </t>
+                        <t t-call="KSW_vehicle_custody.report_vehicle_forms_trail_row">
+                            <t t-set="row_even" t-value="not o.inspection_id"/>
+                            <t t-set="step_en" t-value="'Done: custody passed'"/><t t-set="step_ar" t-value="'اكتمل: انتقلت العهدة'"/>
+                            <t t-set="who" t-value="'System · النظام'"/><t t-set="when" t-value="o.done_date"/>
+                            <t t-set="pending" t-value="sel(o, 'state') if o.state in ('refused', 'cancelled') else None"/>
+                        </t>
+                        <t t-if="o.gov_update_required">
+                            <t t-call="KSW_vehicle_custody.report_vehicle_forms_trail_row">
+                                <t t-set="row_even" t-value="o.inspection_id"/><t t-set="closed" t-value="False"/>
+                                <t t-set="step_en" t-value="'logisti.sa updated by HR'"/><t t-set="step_ar" t-value="'تحديث logisti.sa (الموارد البشرية)'"/>
+                                <t t-set="who" t-value="o.logisti_by_id.name"/><t t-set="when" t-value="o.logisti_done and o.logisti_date"/>
+                            </t>
+                            <t t-call="KSW_vehicle_custody.report_vehicle_forms_trail_row">
+                                <t t-set="row_even" t-value="not o.inspection_id"/><t t-set="closed" t-value="False"/>
+                                <t t-set="step_en" t-value="'TAMM updated by HR'"/><t t-set="step_ar" t-value="'تحديث تم (الموارد البشرية)'"/>
+                                <t t-set="who" t-value="o.tamm_by_id.name"/><t t-set="when" t-value="o.tamm_done and o.tamm_date"/>
+                            </t>
+                        </t>
+                    </table>
+                </div>
+
+            </div>
+        </t>
     </template>
 
     <template id="report_vehicle_custody">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="o">
-                <t t-call="web.basic_layout">
-                    <t t-call="KSW_vehicle_custody.report_vehicle_custody_document"/>
-                </t>
+                <t t-call="KSW_vehicle_custody.report_vehicle_custody_document"/>
             </t>
         </t>
     </template>
 
+    <!-- ============ Vehicle Inspection Form ============ -->
     <template id="report_vehicle_inspection_document">
-        <t t-set="types" t-value="dict(o._fields['vehicle_type']._description_selection(o.env))"/>
-        <t t-set="tank" t-value="dict(o.line_ids._fields['tank_state']._description_selection(o.env))"/>
-        <div class="page" style="font-size: 9.5px;">
-            <t t-call="KSW_vehicle_custody.report_vehicle_custody_style"/>
-            <t t-call="KSW_vehicle_custody.report_vehicle_custody_header"/>
-            <div class="hr12-title">نموذج فحص المركبة / Vehicle Inspection Form</div>
-            <table class="hr12">
-                <tr><th>Date / التاريخ</th><th>Code # / رقم الكود</th><th>Plate Num / رقم اللوحة</th>
-                    <th>Vehicle Type / نوع المركبة</th><th>Handover / التسليم</th></tr>
-                <t t-set="when" t-value="o.inspection_datetime and context_timestamp(o.inspection_datetime)"/>
-                <tr><td style="text-align: center;" t-out="when and when.strftime('%Y-%m-%d %H:%M') or ''"/>
-                    <td style="text-align: center;" t-out="o.vehicle_id.name"/>
-                    <td style="text-align: center;" t-out="o.handover_id.plate_number or ''"/>
-                    <td style="text-align: center;" t-out="types.get(o.vehicle_type, '')"/>
-                    <td style="text-align: center;" t-out="o.handover_id.name"/></tr>
-            </table>
-            <table class="hr12" t-if="o.kind == 'misuse'">
-                <tr><th>Misuse reported / سوء الاستخدام المبلّغ عنه</th></tr>
-                <tr><td t-out="o.misuse_note or ''"/></tr>
-            </table>
-            <table class="hr12">
-                <tr><th style="width: 5%;">#</th><th style="width: 30%;">Items / العناصر</th>
-                    <th style="width: 30%;">Finding / النتيجة</th>
-                    <th style="width: 13%;">Value / القيمة</th><th>Remarks / ملاحظة</th></tr>
-                <tr t-foreach="o.line_ids" t-as="line">
-                    <td style="text-align: center;" t-out="line_index + 1"/>
-                    <td t-out="line.name"/>
-                    <td t-if="line.line_type == 'percent'" t-out="'{:g} %'.format(line.percent) + (' ({:+g})'.format(line.percent_change) if line.percent_change else '')"/>
-                    <td t-elif="line.line_type == 'tank'" t-out="tank.get(line.tank_state, '')"/>
-                    <td t-elif="line.line_type == 'accounting'" t-out="line.last_change_date and ('Last changed / آخر تغيير: %s' % line.last_change_date) or ''"/>
-                    <td t-else="" t-out="line.text_value or ''"/>
-                    <td style="text-align: right;" t-out="'{:,.2f}'.format(line.value) if line.value else ''"/>
-                    <td t-out="line.remark or ''"/>
-                </tr>
-                <tr><th colspan="3" style="text-align: right;">Total / الإجمالي</th>
-                    <th style="text-align: right;" t-out="'{:,.2f}'.format(o.total_value)"/><th/></tr>
-            </table>
-            <table class="hr12">
-                <tr><th>Inspected By / الفاحص</th><th>Values By / القيم من</th></tr>
-                <tr><td t-out="o.inspected_by_id.name or ''"/><td t-out="o.valued_by_id.name or ''"/></tr>
-            </table>
-        </div>
+        <t t-set="layout_document_title">Vehicle Inspection Form</t>
+        <t t-call="web.external_layout">
+            <t t-set="sel" t-value="lambda rec, f: dict(rec._fields[f]._description_selection(rec.env)).get(rec[f]) or ''"/>
+            <t t-set="currency" t-value="o.env.company.currency_id"/>
+            <t t-set="tone" t-value="'vf-ok' if o.state == 'done' else ('vf-stop' if o.state == 'cancelled' else 'vf-open')"/>
+            <t t-set="closed" t-value="o.state in ('done', 'cancelled')"/>
+            <t t-set="photos" t-value="o.line_ids.filtered('photo')"/>
+            <div class="page o_ksw_vf" dir="ltr" t-translation="off">
+                <t t-call="KSW_vehicle_custody.report_vehicle_forms_style"/>
+
+                <div class="vf-head">
+                        <div class="vf-title-ar">نموذج فحص المركبة</div>
+                        <div class="vf-num"><t t-out="o.name"/>&#160; <span t-attf-class="vf-badge #{tone}" style="vertical-align: middle;" t-out="sel(o, 'state')"/></div>
+                        <div t-if="o.state in ('workshop', 'accounting')" class="vf-sub warn" style="margin-top: 4px;">
+                            Not final: the values may still change. · غير نهائي: قد تتغير القيم.
+                        </div>
+                    <div style="clear: both;"/>
+                </div>
+
+                <table class="o_ignore_layout_styling vf-grid"><tr>
+                    <td><div class="vf-l">Inspected On<span class="ar">تاريخ الفحص</span></div>
+                        <div class="vf-v" t-out="o.inspection_datetime and context_timestamp(o.inspection_datetime).strftime('%Y-%m-%d %H:%M') or '—'"/></td>
+                    <td><div class="vf-l">Inspection Type<span class="ar">نوع الفحص</span></div>
+                        <div class="vf-v" t-out="sel(o, 'kind')"/></td>
+                    <td t-if="o.workshop_request_id"><div class="vf-l">Vehicle Receipt<span class="ar">استلام المركبة</span></div>
+                        <div class="vf-v" t-out="o.workshop_request_id.sudo().name"/><div class="vf-sub" t-out="sel(o.workshop_request_id.sudo(), 'x_receipt_reason')"/></td>
+                    <td t-else=""><div class="vf-l">Handover Form<span class="ar">نموذج التسليم</span></div>
+                        <div class="vf-v" t-out="o.handover_id.name"/><div class="vf-sub" t-out="sel(o.handover_id, 'kind') if o.handover_id else ''"/></td>
+                    <td><div class="vf-l">Department<span class="ar">القسم</span></div>
+                        <div class="vf-v" t-out="o.department_id.name or '—'"/>
+                        <div class="vf-sub" t-out="o.workshop_id.name or ''"/></td>
+                </tr><tr>
+                    <td><div class="vf-l">Vehicle Code<span class="ar">رقم الكود</span></div><div class="vf-v" t-out="o.vehicle_id.name"/></td>
+                    <td><div class="vf-l">Plate Number<span class="ar">رقم اللوحة</span></div><div class="vf-v" t-out="o.vehicle_id.plate_number or '—'"/></td>
+                    <td><div class="vf-l">Vehicle Type<span class="ar">نوع المركبة</span></div><div class="vf-v" t-out="sel(o, 'vehicle_type') or '—'"/></td>
+                    <td><div class="vf-l">Compared With<span class="ar">مقارنة بفحص</span></div>
+                        <div class="vf-v" t-out="o.baseline_id.name or 'First inspection · أول فحص'"/>
+                        <div class="vf-sub" t-if="o.baseline_datetime" t-out="context_timestamp(o.baseline_datetime).strftime('%Y-%m-%d')"/></td>
+                </tr></table>
+
+                <table class="o_ignore_layout_styling vf-grid"><tr>
+                    <td><div class="vf-l">Previous User (Custody Assessed)<span class="ar">المستخدم السابق (فترة العهدة)</span></div>
+                        <div class="vf-v" t-out="o.previous_name or '—'"/>
+                        <div class="vf-sub" t-if="o._ksw_print_emp_no(o.previous_employee_id)">Emp. No · رقم الموظف <t t-out="o._ksw_print_emp_no(o.previous_employee_id)"/></div></td>
+                    <td><div class="vf-l">New User<span class="ar">المستخدم الجديد</span></div>
+                        <div class="vf-v" t-out="o.new_name or '—'"/>
+                        <div class="vf-sub" t-if="o._ksw_print_emp_no(o.new_employee_id)">Emp. No · رقم الموظف <t t-out="o._ksw_print_emp_no(o.new_employee_id)"/></div></td>
+                </tr></table>
+
+                <div class="vf-alert avoid" t-if="o.kind == 'misuse'">
+                    <div class="vf-l">Misuse Reported<span class="ar">سوء الاستخدام المبلّغ عنه</span></div>
+                    <div t-out="o.misuse_note or '—'"/>
+                </div>
+
+                <h6 class="vf-sec">Findings<span class="ar">نتائج الفحص</span></h6>
+                <t t-set="photo_no" t-value="dict((l.id, i + 1) for i, l in enumerate(photos))"/>
+                <table class="o_ignore_layout_styling vf-list">
+                    <thead><tr>
+                        <th class="ctr" style="width: 4%;">#</th>
+                        <th style="width: 27%;">Item<span class="ar">العنصر</span></th>
+                        <th class="num" style="width: 11%;">Last<br/><span style="color: #eaf6fa;">السابق</span></th>
+                        <th style="width: 19%;">Now<span class="ar">الحالي</span></th>
+                        <th class="num" style="width: 9%;">Change<br/><span style="color: #eaf6fa;">التغيير</span></th>
+                        <th>Remark<span class="ar">ملاحظة</span></th>
+                        <th class="num" style="width: 13%;">Value<span class="ar">القيمة</span></th>
+                    </tr></thead>
+                    <tbody>
+                        <tr t-foreach="o.line_ids" t-as="line" t-att-class="'even' if line_index % 2 else None" style="page-break-inside: avoid;">
+                            <td class="ctr vf-muted" t-out="line_index + 1"/>
+                            <td t-out="line.name"/>
+                            <t t-if="line.line_type == 'percent'">
+                                <td class="num vf-muted" t-out="'{:g} %'.format(line.previous_percent) if o.baseline_id else '—'"/>
+                                <td><b t-out="'{:g} %'.format(line.percent)"/></td>
+                                <td class="num">
+                                    <span t-if="not o.baseline_id" class="vf-muted">—</span>
+                                    <span t-elif="line.percent_change &gt; 0" class="no" t-out="'+{:g}'.format(line.percent_change)"/>
+                                    <span t-elif="line.percent_change &lt; 0" class="yes" t-out="'{:g}'.format(line.percent_change)"/>
+                                    <span t-else="" class="vf-muted">0</span>
+                                </td>
+                            </t>
+                            <t t-else="">
+                                <td class="num vf-muted">—</td>
+                                <td t-if="line.line_type == 'tank'"><b t-att-class="'no' if line.tank_state == 'leak' else None" t-out="sel(line, 'tank_state')"/></td>
+                                <td t-elif="line.line_type == 'accounting'"><t t-if="line.last_change_date">Last changed · آخر تغيير <b t-out="line.last_change_date.strftime('%Y-%m-%d')"/></t></td>
+                                <td t-else="" t-out="line.text_value or ''"/>
+                                <td/>
+                            </t>
+                            <td><t t-out="line.remark or ''"/>
+                                <span t-if="line.id in photo_no" class="vf-sub"> (Photo <t t-out="photo_no[line.id]"/>)</span></td>
+                            <td class="num" t-out="line.value" t-options="{'widget': 'monetary', 'display_currency': currency}" t-if="line.value"/>
+                            <td t-else="" class="num vf-muted">—</td>
+                        </tr>
+                        <tr class="vf-total">
+                            <td colspan="6" class="num">Total · الإجمالي</td>
+                            <td class="num" t-out="o.total_value" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="vf-sub vf-muted" style="margin-top: -6px; margin-bottom: 8px;" t-if="o.baseline_id">
+                    Last = the reading the vehicle was handed over on (<t t-out="o.baseline_id.name"/>). Change = wear while the previous user held it.
+                    <span class="ar">السابق = القراءة عند استلامه. التغيير = الاستهلاك خلال عهدة المستخدم السابق.</span>
+                </div>
+
+                <table class="o_ignore_layout_styling vf-grid avoid"><tr>
+                    <td><div class="vf-l">Charged As<span class="ar">طريقة التحميل</span></div>
+                        <div class="vf-v" t-out="sel(o, 'charge_kind') or '—'"/></td>
+                    <td><div class="vf-l">Charged To<span class="ar">على حساب</span></div>
+                        <div class="vf-v" t-out="o.charge_employee_id.name or '—'"/></td>
+                    <td><div class="vf-l">Clearance<span class="ar">المخالصة</span></div>
+                        <div class="vf-v" t-out="sel(o, 'clearance_state') or '—'"/></td>
+                    <td><div class="vf-l">Values By (Accounting)<span class="ar">القيم من</span></div>
+                        <div class="vf-v" t-out="o.valued_by_id.name or '—'"/>
+                        <div class="vf-sub" t-if="o.valued_date" t-out="context_timestamp(o.valued_date).strftime('%Y-%m-%d %H:%M')"/></td>
+                </tr></table>
+
+
+                <t t-call="KSW_vehicle_custody.report_vehicle_inspection_signatures"/>
+
+                <t t-if="photos">
+                    <div style="page-break-before: always;"/>
+                    <h6 class="vf-sec">Photos<span class="ar">الصور</span></h6>
+                    <table class="o_ignore_layout_styling" style="width: 100%; table-layout: fixed;">
+                        <t t-foreach="range(0, len(photos), 3)" t-as="start">
+                            <tr>
+                                <td class="vf-photo" t-foreach="photos[start:start + 3]" t-as="line">
+                                    <img t-att-src="image_data_uri(line.photo)"/>
+                                    <div class="vf-sub"><b t-out="photo_no[line.id]"/>. <t t-out="line.name"/></div>
+                                </td>
+                            </tr>
+                        </t>
+                    </table>
+                </t>
+            </div>
+        </t>
     </template>
 
     <template id="report_vehicle_inspection">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="o">
-                <t t-call="web.basic_layout">
-                    <t t-call="KSW_vehicle_custody.report_vehicle_inspection_document"/>
-                </t>
+                <t t-call="KSW_vehicle_custody.report_vehicle_inspection_document"/>
             </t>
         </t>
     </template>
 
+    <!-- ============ Period report (HR) ============ -->
     <template id="report_vehicle_handover_period">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="wizard">
-                <t t-call="web.basic_layout">
+                <t t-set="layout_document_title">Vehicle Handovers</t>
+                <t t-call="web.external_layout">
                     <t t-set="forms" t-value="wizard._forms()"/>
-                    <div class="page" style="font-size: 9.5px;">
-                        <t t-call="KSW_vehicle_custody.report_vehicle_custody_style"/>
-                        <div class="hr12-title">Vehicle Handovers / تسليم واستلام المركبات</div>
-                        <p style="text-align: center;">
-                            <span t-out="wizard.date_from"/> – <span t-out="wizard.date_to"/>
-                            <t t-if="wizard.department_ids"> · <span t-out="', '.join(wizard.department_ids.mapped('name'))"/></t>
-                            · <span t-out="len(forms)"/>
-                        </p>
-                        <table class="hr12">
-                            <tr><th>Done / التاريخ</th><th>Form / النموذج</th><th>Type / النوع</th>
-                                <th>Vehicle / المركبة</th><th>Department / القسم</th><th>From / من</th><th>To / إلى</th>
-                                <th>Value / القيمة</th><th>logisti.sa</th><th>TAMM</th></tr>
-                            <tr t-foreach="forms" t-as="f">
-                                <td t-out="context_timestamp(f.done_date).strftime('%Y-%m-%d')"/>
-                                <td t-out="f.name"/>
-                                <td t-out="dict(f._fields['kind']._description_selection(f.env)).get(f.kind)"/>
-                                <td t-out="f.vehicle_id.name"/>
-                                <td t-out="f.department_id.name or ''"/>
-                                <td t-out="f.previous_holder or f.previous_name or ''"/>
-                                <td t-out="f.new_name or ''"/>
-                                <td style="text-align: right;" t-out="'{:,.2f}'.format(f.inspection_total) if f.inspection_id else ''"/>
-                                <td class="hr12-box" style="text-align: center;" t-out="('☑' if f.logisti_done else '☐') if f.gov_update_required else '-'"/>
-                                <td class="hr12-box" style="text-align: center;" t-out="('☑' if f.tamm_done else '☐') if f.gov_update_required else '-'"/>
-                            </tr>
+                    <div class="page o_ksw_vf" dir="ltr" t-translation="off">
+                        <t t-call="KSW_vehicle_custody.report_vehicle_forms_style"/>
+                        <div class="vf-title-ar" style="margin-bottom: 6px;">تسليم واستلام المركبات</div>
+                        <table class="o_ignore_layout_styling vf-grid"><tr>
+                            <td><div class="vf-l">Period<span class="ar">الفترة</span></div>
+                                <div class="vf-v"><t t-out="wizard.date_from"/> → <t t-out="wizard.date_to"/></div></td>
+                            <td><div class="vf-l">Departments<span class="ar">الأقسام</span></div>
+                                <div class="vf-v" t-out="', '.join(wizard.department_ids.mapped('name')) or 'All · الكل'"/></td>
+                            <td><div class="vf-l">Forms<span class="ar">عدد النماذج</span></div>
+                                <div class="vf-v" t-out="len(forms)"/></td>
+                        </tr></table>
+                        <table class="o_ignore_layout_styling vf-list" style="font-size: 9.5px;">
+                            <thead><tr><th>Done<span class="ar">التاريخ</span></th><th>Form<span class="ar">النموذج</span></th>
+                                <th>Type<span class="ar">النوع</span></th><th>Vehicle<span class="ar">المركبة</span></th>
+                                <th>Department<span class="ar">القسم</span></th><th>From<span class="ar">من</span></th><th>To<span class="ar">إلى</span></th>
+                                <th class="num">Value<span class="ar">القيمة</span></th><th class="ctr">logisti.sa</th><th class="ctr">TAMM</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="forms" t-as="f" t-att-class="'even' if f_index % 2 else None">
+                                    <td style="white-space: nowrap;" t-out="context_timestamp(f.done_date).strftime('%Y-%m-%d')"/>
+                                    <td t-out="f.name"/>
+                                    <td t-out="dict(f._fields['kind']._description_selection(f.env)).get(f.kind)"/>
+                                    <td t-out="f.vehicle_id.name"/>
+                                    <td t-out="f.department_id.name or ''"/>
+                                    <td t-out="f.previous_holder or f.previous_name or ''"/>
+                                    <td t-out="f.new_name or ''"/>
+                                    <td class="num" t-out="'{:,.2f}'.format(f.inspection_total) if f.inspection_id else ''"/>
+                                    <td t-att-class="'ctr sym ' + ('yes' if f.logisti_done else 'no')" t-out="('✔' if f.logisti_done else '✘') if f.gov_update_required else '–'"/>
+                                    <td t-att-class="'ctr sym ' + ('yes' if f.tamm_done else 'no')" t-out="('✔' if f.tamm_done else '✘') if f.gov_update_required else '–'"/>
+                                </tr>
+                            </tbody>
                         </table>
                     </div>
                 </t>

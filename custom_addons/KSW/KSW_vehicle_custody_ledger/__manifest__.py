@@ -1,6 +1,6 @@
 {
     'name': 'KSW Vehicle Custody: Drivers Deposits (أمانات) in the Ledger',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'summary': "An Isuzu's valued inspection moves the wear between the drivers' أمانات accounts",
     'description': """
 Bridge between the vehicle inspection form and the ledger (user, 2026-12-06),

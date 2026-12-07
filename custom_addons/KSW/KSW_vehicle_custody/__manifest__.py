@@ -1,6 +1,6 @@
 {
     'name': 'KSW Vehicle Custody (Vehicle Handover Form)',
-    'version': '19.0.1.13.2',
+    'version': '19.0.2.0.1',
     'summary': 'Vehicle handover form and vehicle inspection form: who answers for each vehicle, handed over at the workshop',
     'description': """
 Vehicle Custody
@@ -35,6 +35,12 @@ report). No HR step, no signature, no scan.
         'views/menus.xml',
         'views/document_views.xml',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'KSW_vehicle_custody/static/src/document_scanner/*',
+            'KSW_vehicle_custody/static/src/inspection_lines/*',
+        ],
+    },
     'license': 'LGPL-3',
     'installable': True,
     'application': True,

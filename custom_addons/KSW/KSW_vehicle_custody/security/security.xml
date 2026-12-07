@@ -260,4 +260,24 @@
         <field name="groups" eval="[(4, ref('KSW_workshop.group_workshop_reviewer'))]"/>
         <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
     </record>
+
+    <!-- Vehicle receipts (workshop requests raised for a change of hands,
+         2026-12-07): the department whose vehicle it is follows it, and HR
+         and Accounting read the receipt behind a handover or an inspection.
+         Read only: the steps are the workshop's. -->
+    <record id="rule_vehicle_receipt_department" model="ir.rule">
+        <field name="name">Vehicle receipt: own departments (read)</field>
+        <field name="model_id" ref="KSW_workshop.model_ksw_workshop_request"/>
+        <field name="domain_force">[('x_receipt_reason', '!=', False), ('x_receipt_department_id', 'in', user._ksw_fleet_department_ids())]</field>
+        <field name="groups" eval="[(4, ref('KSW_fleet_allocation.group_fleet_allocation_user'))]"/>
+        <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_vehicle_receipt_hr_accounting" model="ir.rule">
+        <field name="name">Vehicle receipt: custody HR, accounting and GM (read)</field>
+        <field name="model_id" ref="KSW_workshop.model_ksw_workshop_request"/>
+        <field name="domain_force">[('x_receipt_reason', '!=', False)]</field>
+        <field name="groups" eval="[(6, 0, [ref('group_custody_hr'), ref('group_custody_accounting'),
+                                            ref('KSW_fleet_allocation.group_fleet_allocation_gm')])]"/>
+        <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
+    </record>
 </odoo>

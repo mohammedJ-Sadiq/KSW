@@ -73,8 +73,8 @@ class TestHomeCounters(TransactionCase):
         # sub-batches + 1 commission-only settlement + 1 document requests (Nov 2026)
         # + 1 TAMM updates (Dec 2026) + 1 commission months to pay (Dec 2026)
         # + 1 vehicle inspection forms (Dec 2026)
-        # + 1 time off on a worked day (Dec 2026).
-        self.assertEqual(len(seeded), 24)
+        # + 1 time off on a worked day (Dec 2026) + 1 vehicle receipts (Dec 2026).
+        self.assertEqual(len(seeded), 25)
         admin = self.env.ref('base.user_admin')
         for source in seeded:
             Model = self.env.get(source.model_name)

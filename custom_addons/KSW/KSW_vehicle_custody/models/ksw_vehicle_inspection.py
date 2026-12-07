@@ -1,6 +1,10 @@
+import base64
+import binascii
+import io
 from datetime import timedelta
 
 from markupsafe import Markup
+from PIL import Image
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
@@ -21,14 +25,16 @@ TANK_STATES = [
 
 
 class KswVehicleInspection(models.Model):
-    """Vehicle Inspection Form «نموذج فحص المركبة», separate from the
-    handover form it follows (user, 2026-12-06).
+    """Vehicle Inspection Form «نموذج فحص المركبة» (user, 2026-12-06).
 
-    Opened by the workshop before the handover: always for an Isuzu (its
-    checklist, lines prefilled), for any other vehicle only when the workshop
-    reports misuse (a blank form, lines typed by the workshop).
-        Workshop fills it (and may propose values) → Accounting enters the
-        values → Done, which sends the handover back to the workshop.
+    Part of the vehicle receipt (user, 2026-12-07): opened when the workshop
+    receives the vehicle, always for an Isuzu (its checklist, lines
+    prefilled), for any other vehicle only when the workshop reports misuse
+    (a blank form, lines typed by the workshop).
+        Workshop records the findings → the receipt is done (the vehicle may
+        be handed over) → Accounting enters the values → Done: the outgoing
+        driver is charged. Accounting does not hold the vehicle.
+    An Isuzu's form is signed by the new user at the handover.
     """
     _name = 'ksw.vehicle.inspection'
     _description = 'Vehicle Inspection Form'
@@ -36,19 +42,31 @@ class KswVehicleInspection(models.Model):
     _order = 'id desc'
 
     name = fields.Char(default='New', copy=False, readonly=True)
-    handover_id = fields.Many2one('ksw.vehicle.custody.request', string='Vehicle Handover Form', required=True,
-                                  readonly=True, index=True, ondelete='cascade')
-    vehicle_id = fields.Many2one(related='handover_id.vehicle_id', store=True, string='Vehicle')
-    vehicle_type = fields.Selection(related='handover_id.vehicle_type', string='Vehicle Type')
-    department_id = fields.Many2one(related='handover_id.department_id', store=True, string='Department')
-    workshop_id = fields.Many2one(related='handover_id.workshop_id', store=True, string='Workshop')
-    previous_name = fields.Char(related='handover_id.previous_name', string='Previous User')
-    new_name = fields.Char(related='handover_id.new_name', string='New User')
+    # The receipt it belongs to. Forms before 2026-12-07 hung on the
+    # handover form instead (handover_id), kept for them.
+    workshop_request_id = fields.Many2one('ksw.workshop.request', string='Vehicle Receipt', readonly=True,
+                                          index=True, ondelete='set null', copy=False)
+    handover_id = fields.Many2one('ksw.vehicle.custody.request', string='Vehicle Handover Form (old)',
+                                  readonly=True, index=True, ondelete='set null')
+    # Set when the form opens, never typed.
+    vehicle_id = fields.Many2one('ksw.fleet.vehicle', string='Vehicle', readonly=True, index=True)
+    vehicle_type = fields.Selection(related='vehicle_id.vehicle_type', string='Vehicle Type')
+    department_id = fields.Many2one('hr.department', string='Department', readonly=True, index=True)
+    workshop_id = fields.Many2one('ksw.workshop', string='Workshop', readonly=True, index=True)
+    # The outgoing driver: who handed the vehicle in, and who is charged.
+    previous_employee_id = fields.Many2one('hr.employee', string='Previous User (Employee)', readonly=True,
+                                           index=True)
+    previous_name = fields.Char(string='Previous User', compute='_compute_users', compute_sudo=True)
+    # The incoming driver: whoever the vehicle is handed over to after it
+    # (named on the handover; may not be known yet).
+    new_employee_id = fields.Many2one('hr.employee', string='New User (Employee)', compute='_compute_users',
+                                      compute_sudo=True)
+    new_name = fields.Char(string='New User', compute='_compute_users', compute_sudo=True)
     kind = fields.Selection([
         ('checklist', 'Isuzu Checklist'),
         ('misuse', 'Misuse Reported'),
     ], string='Inspection Type', required=True, readonly=True)
-    misuse_note = fields.Text(related='handover_id.misuse_note', string='Misuse Details')
+    misuse_note = fields.Text(string='Misuse Details', readonly=True)
     state = fields.Selection([
         ('workshop', 'Workshop'),
         ('accounting', 'Accounting'),
@@ -94,6 +112,50 @@ class KswVehicleInspection(models.Model):
                                             search='_search_is_pending_my_action', string='Waiting for Me')
     x_can_workshop = fields.Boolean(compute='_compute_permissions')
     x_can_accounting = fields.Boolean(compute='_compute_permissions')
+    x_missing_names = fields.Char(string='Still to Fill', compute='_compute_missing_names')
+
+    @api.depends('line_ids.x_missing', 'state')
+    def _compute_missing_names(self):
+        for inspection in self:
+            inspection.x_missing_names = ', '.join(inspection.line_ids.filtered('x_missing').mapped('name')) or False
+
+    # The paper signed by the outgoing driver, the incoming driver and the
+    # inspector (user, 2026-12-07), scanned from the phone (Scan Signed Copy)
+    # and uploaded as one PDF. Optional: nothing waits for it. Written only by
+    # action_upload_signed_scan; a new scan replaces the copy, the chatter
+    # keeps every one.
+    signed_scan_ids = fields.Many2many('ir.attachment', 'ksw_vehicle_inspection_signed_scan_rel',
+                                       'inspection_id', 'attachment_id', string='Signed Copy',
+                                       readonly=True, copy=False)
+    signed_scan_date = fields.Datetime(string='Signed Copy Uploaded On', readonly=True, copy=False)
+    signed_scan_by_id = fields.Many2one('res.users', string='Signed Copy Uploaded By', readonly=True, copy=False)
+    refused_to_sign = fields.Boolean(string='Outgoing Driver Refused to Sign', readonly=True, copy=False)
+    refusal_reason = fields.Text(string='Refusal Details', readonly=True, copy=False)
+    x_can_scan = fields.Boolean(compute='_compute_permissions')
+
+    def _ksw_handovers(self):
+        """The handover forms that hand over the vehicle this form inspected."""
+        self.ensure_one()
+        return self.env['ksw.vehicle.custody.request'].sudo().search(
+            ['|', ('inspection_id', '=', self.id), ('id', '=', self.handover_id.id), ('state', '!=', 'cancelled')],
+            order='id desc')
+
+    def _ksw_print_emp_no(self, employee):
+        """The employee number the printout shows under a driver's name."""
+        if not employee:
+            return False
+        return self.env['ksw.vehicle.custody.request']._employee_snapshot(employee, 'x')['x_emp_no']
+
+    @api.depends('previous_employee_id', 'workshop_request_id.x_new_employee_id', 'handover_id')
+    def _compute_users(self):
+        for inspection in self:
+            handover = inspection._ksw_handovers()[:1] if inspection.id else inspection.handover_id
+            receipt = inspection.workshop_request_id
+            inspection.previous_name = inspection.previous_employee_id.name or receipt.x_outgoing_holder \
+                or inspection.handover_id.previous_name or False
+            new = handover.new_employee_id if handover and handover.kind != 'hand_in' else receipt.x_new_employee_id
+            inspection.new_employee_id = new
+            inspection.new_name = new.name or (handover.new_name if handover else False) or False
 
     @api.depends('line_ids.value')
     def _compute_total_value(self):
@@ -103,7 +165,7 @@ class KswVehicleInspection(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         if not self.env.su:
-            raise UserError(_('An inspection form opens from the workshop\'s handover confirmation.'))
+            raise UserError(_('An inspection form opens when the workshop receives the vehicle.'))
         for vals in vals_list:
             if not vals.get('name') or vals['name'] == 'New':
                 vals['name'] = self.env['ir.sequence'].next_by_code('ksw.vehicle.inspection') or 'New'
@@ -132,8 +194,11 @@ class KswVehicleInspection(models.Model):
     def write(self, vals):
         if 'state' in vals:
             vals = dict(vals, x_step_since=fields.Datetime.now(), x_escalated_on=False)
-        if not self.env.su and {'state', 'handover_id', 'kind', 'inspected_by_id', 'valued_by_id',
-                                'valued_date', 'baseline_id'} & set(vals):
+        if not self.env.su and {'state', 'handover_id', 'workshop_request_id', 'vehicle_id', 'department_id',
+                                'workshop_id', 'previous_employee_id', 'misuse_note', 'kind', 'inspected_by_id',
+                                'valued_by_id',
+                                'valued_date', 'baseline_id', 'signed_scan_ids', 'signed_scan_date',
+                                'signed_scan_by_id', 'refused_to_sign', 'refusal_reason'} & set(vals):
             raise UserError(_('Use the buttons to move an inspection form on.'))
         if not self.env.su and 'inspection_datetime' in vals and self.filtered(lambda i: i.state != 'workshop'):
             raise UserError(_('The inspection time is the workshop\'s, while the form is with it.'))
@@ -145,11 +210,16 @@ class KswVehicleInspection(models.Model):
         return super().unlink()
 
     @api.model
-    def _ksw_open_for(self, handover):
-        """The form for this handover: the Isuzu checklist, or a blank one."""
-        checklist = handover.vehicle_type == 'isuzu'
+    def _ksw_open_for_receipt(self, receipt):
+        """The form for this receipt: the Isuzu checklist, or a blank one for
+        the misuse the workshop reported."""
+        receipt = receipt.sudo()
+        checklist = receipt.vehicle_id.vehicle_type == 'isuzu'
         inspection = self.sudo().create({
-            'handover_id': handover.id, 'kind': 'checklist' if checklist else 'misuse',
+            'workshop_request_id': receipt.id, 'kind': 'checklist' if checklist else 'misuse',
+            'vehicle_id': receipt.vehicle_id.id, 'department_id': receipt.x_receipt_department_id.id,
+            'workshop_id': receipt.workshop_id.id, 'previous_employee_id': receipt.x_outgoing_employee_id.id,
+            'misuse_note': receipt.x_misuse_note or False,
             'inspection_datetime': fields.Datetime.now(),
         })
         last = inspection._ksw_last_inspection()
@@ -163,10 +233,22 @@ class KswVehicleInspection(models.Model):
                 # An untouched item starts AT the last reading: only what got
                 # worse (or was repaired) is changed, and no change reads 0.
                 lines.append((0, 0, {'sequence': item.sequence, 'item_id': item.id, 'name': item.name,
-                                     'line_type': item.line_type, 'previous_percent': start, 'percent': start}))
+                                     'line_type': item.line_type, 'is_optional': item.is_optional,
+                                     'previous_percent': start, 'percent': start}))
         inspection.write({'line_ids': lines, 'baseline_id': last.id})
         inspection._sync_activities()
         return inspection
+
+    @api.model
+    def _ksw_held_inspection(self, vehicle):
+        """The inspection a vehicle sitting at the workshop was received
+        with (the holding pool, or kept there): its next user signs it."""
+        receipt = self.env['ksw.vehicle.custody.request']._ksw_last_receipt(vehicle)
+        if not receipt or vehicle.sudo().x_custodian_id:
+            return self.browse()
+        if receipt.x_custody_request_ids.filtered(lambda f: f.state == 'done'):
+            return self.browse()  # already handed over since
+        return receipt.x_inspection_id.filtered(lambda i: i.state != 'cancelled')
 
     def _ksw_last_inspection(self):
         self.ensure_one()
@@ -191,6 +273,11 @@ class KswVehicleInspection(models.Model):
             inspection.x_can_workshop = is_workshop and inspection.state == 'workshop' and (
                 workshops is None or inspection.workshop_id.id in workshops)
             inspection.x_can_accounting = is_accounting and inspection.state == 'accounting'
+            # Signed by the outgoing driver at the receipt and by the new user
+            # at the handover: any time but cancelled, by the workshop that
+            # holds the vehicle.
+            inspection.x_can_scan = is_workshop and inspection.state != 'cancelled' and (
+                workshops is None or inspection.workshop_id.id in workshops)
 
     @api.model
     def _pending_domain(self):
@@ -229,13 +316,16 @@ class KswVehicleInspection(models.Model):
                 raise ValidationError(_('Fill in when the vehicle was inspected.'))
             if not inspection.line_ids:
                 raise ValidationError(_('Record what was found: add at least one line.'))
-            missing = inspection.line_ids.filtered(
-                lambda l: (l.line_type == 'tank' and not l.tank_state)
-                or (l.line_type == 'text' and not (l.text_value or l.remark)))
+            missing = inspection.line_ids.filtered(lambda l: l._ksw_missing())
             if missing:
-                raise ValidationError(_('Fill in: %s.', ', '.join(missing.mapped('name'))))
+                raise ValidationError(_('Fill in the lines marked "To fill" (in red): %s.',
+                                        ', '.join(missing.mapped('name'))))
         for inspection in self.sudo():
             inspection.write({'state': 'accounting', 'inspected_by_id': self.env.user.id})
+        # The findings are in: the vehicle is received (Accounting's values
+        # follow without holding it).
+        self.sudo().workshop_request_id.filtered(lambda r: r.x_receipt_step == 'inspection')._ksw_receipt_finished(
+            _('Inspection findings recorded (%s); Accounting enters the values.', ', '.join(self.mapped('name'))))
         self._sync_activities()
         return True
 
@@ -243,9 +333,10 @@ class KswVehicleInspection(models.Model):
         for inspection in self:
             if not inspection.x_can_accounting:
                 raise UserError(_('Only Accounting enters the values of %s.', inspection.name))
-            undated = inspection.line_ids.filtered(lambda l: l.line_type == 'accounting' and not l.last_change_date)
+            undated = inspection.line_ids.filtered(lambda l: l._ksw_missing())
             if undated:
-                raise ValidationError(_('Enter the date of the last change: %s.', ', '.join(undated.mapped('name'))))
+                raise ValidationError(_('Enter the date of the last change on the lines marked "To fill" (in red): '
+                                        '%s.', ', '.join(undated.mapped('name'))))
         for inspection in self.sudo():
             inspection.write({'state': 'done', 'valued_by_id': self.env.user.id,
                               'valued_date': fields.Datetime.now()})
@@ -253,7 +344,6 @@ class KswVehicleInspection(models.Model):
                 'u': self.env.user.name, 't': '{:,.2f}'.format(inspection.total_value)},
                 subtype_xmlid='mail.mt_note')
             inspection._ksw_charge()
-            inspection.handover_id._ksw_inspection_done()
         self._sync_activities()
         return True
 
@@ -261,8 +351,7 @@ class KswVehicleInspection(models.Model):
         """Record who pays for the damage and how. The deduction itself is
         created by the deduction bridge (KSW_vehicle_custody_deduction)."""
         self.ensure_one()
-        handover = self.handover_id
-        employee = handover.previous_employee_id if handover.kind != 'receive' else self.env['hr.employee']
+        employee = self.previous_employee_id
         if self.total_value <= 0:
             self.write({'charge_kind': 'none'})
             return
@@ -283,11 +372,98 @@ class KswVehicleInspection(models.Model):
 
     def action_open_handover(self):
         self.ensure_one()
+        handover = self._ksw_handovers()[:1]
+        if not handover:
+            raise UserError(_('%s has not been handed over yet.', self.vehicle_id.name))
         return {'type': 'ir.actions.act_window', 'res_model': 'ksw.vehicle.custody.request',
-                'res_id': self.handover_id.id, 'view_mode': 'form'}
+                'res_id': handover.id, 'view_mode': 'form'}
+
+    def action_open_receipt(self):
+        self.ensure_one()
+        return {'type': 'ir.actions.act_window', 'res_model': 'ksw.workshop.request',
+                'res_id': self.workshop_request_id.id, 'view_mode': 'form'}
 
     def action_print(self):
         return self.env.ref('KSW_vehicle_custody.action_report_vehicle_inspection').report_action(self)
+
+    # ------------------------------------------------------------------
+    # Signed copy, scanned from the phone
+    # ------------------------------------------------------------------
+    _SCAN_MAX_PAGES = 12
+    _SCAN_MAX_BYTES = 15 * 1024 * 1024  # per page, as sent
+
+    def action_scan_signed_copy(self):
+        self.ensure_one()
+        self._check_can_scan()
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'ksw_vehicle_custody.document_scanner',
+            'name': _('Scan Signed Copy'),
+            'target': 'new',
+            'params': {'res_model': self._name, 'res_id': self.id, 'title': self.name,
+                       'refused_to_sign': self.refused_to_sign, 'refusal_reason': self.refusal_reason or ''},
+        }
+
+    def _check_can_scan(self):
+        if not all(self.mapped('x_can_scan')):
+            raise UserError(_('The signed copy is uploaded by the workshop that holds the vehicle.'))
+
+    def action_upload_signed_scan(self, pages, refused_to_sign=False, refusal_reason=False):
+        """`pages`: data URLs from the scanner, JPEG/PNG pages joined into one
+        PDF here, or a single PDF uploaded as it is."""
+        self.ensure_one()
+        self._check_can_scan()
+        if not pages:
+            raise UserError(_('Scan at least one page.'))
+        if len(pages) > self._SCAN_MAX_PAGES:
+            raise UserError(_('At most %s pages.', self._SCAN_MAX_PAGES))
+        refusal_reason = (refusal_reason or '').strip()
+        if refused_to_sign and not refusal_reason:
+            raise UserError(_('Say why the outgoing driver did not sign.'))
+        decoded = []
+        for page in pages:
+            head, _sep, data = (page or '').partition(',')
+            if len(data) > self._SCAN_MAX_BYTES * 4 // 3:
+                raise UserError(_('A page is too large.'))
+            try:
+                decoded.append((head, base64.b64decode(data, validate=True)))
+            except (binascii.Error, ValueError):
+                raise UserError(_('A page could not be read.'))
+        if decoded[0][0].startswith('data:application/pdf'):
+            if len(decoded) > 1 or not decoded[0][1].startswith(b'%PDF'):
+                raise UserError(_('Upload one PDF, or scanned pages.'))
+            pdf, n_pages = decoded[0][1], None
+        else:
+            images = []
+            for _head, raw in decoded:
+                try:
+                    images.append(Image.open(io.BytesIO(raw)).convert('RGB'))
+                except Exception:  # noqa: BLE001 - anything PIL cannot open is not a page
+                    raise UserError(_('A page could not be read.'))
+            buf = io.BytesIO()
+            # Sized as an A4 width at whatever resolution the page came in.
+            images[0].save(buf, 'PDF', save_all=True, append_images=images[1:],
+                           resolution=max(72.0, images[0].width / 8.27))
+            pdf, n_pages = buf.getvalue(), len(images)
+        attachment = self.env['ir.attachment'].sudo().create({
+            'name': '%s signed.pdf' % self.name.replace('/', '-'),
+            'raw': pdf, 'mimetype': 'application/pdf',
+            'res_model': self._name, 'res_id': self.id,
+        })
+        self.sudo().write({
+            'signed_scan_ids': [(6, 0, attachment.ids)],
+            'signed_scan_date': fields.Datetime.now(),
+            'signed_scan_by_id': self.env.uid,
+            'refused_to_sign': bool(refused_to_sign),
+            'refusal_reason': refusal_reason if refused_to_sign else False,
+        })
+        body = Markup(_('<b>Signed copy uploaded</b>'))
+        if n_pages:
+            body += Markup(_(' (%(n)s page(s), scanned)')) % {'n': n_pages}
+        if refused_to_sign:
+            body += Markup('<br/>') + Markup(_('<b>The outgoing driver refused to sign:</b> %(r)s')) % {'r': refusal_reason}
+        self.sudo().message_post(body=body, attachment_ids=attachment.ids, subtype_xmlid='mail.mt_note')
+        return True
 
     def _sync_activities(self):
         todo = self.env.ref('KSW_vehicle_custody.mail_activity_custody')
@@ -337,8 +513,35 @@ class KswVehicleInspectionLine(models.Model):
     text_value = fields.Char(string='Finding')
     value = fields.Float(string='Value')
     remark = fields.Char()
+    # Copied from the checklist item when the form opens (the plate is optional,
+    # user 2026-12-07); a line the workshop adds itself must be filled.
+    is_optional = fields.Boolean(string='Optional', readonly=True)
+    # What the step waiting on this line still lacks: the row turns red and
+    # the form lists it, so the workshop (or Accounting) sees where to write.
+    x_missing = fields.Boolean(string='To Fill', compute='_compute_missing')
+    x_todo = fields.Char(string='Status', compute='_compute_missing')
     # Optional evidence (misuse, damage), taken by the workshop.
     photo = fields.Image(string='Photo', max_width=1280, max_height=1280, attachment=True)
+
+    @api.depends('line_type', 'tank_state', 'text_value', 'remark', 'last_change_date', 'is_optional',
+                 'inspection_id.state')
+    def _compute_missing(self):
+        for line in self:
+            line.x_missing = line._ksw_missing()
+            line.x_todo = _('To fill') if line.x_missing else False
+
+    def _ksw_missing(self):
+        """True when the step the form is at needs something on this line."""
+        self.ensure_one()
+        state = self.inspection_id.state
+        if state == 'workshop':
+            if self.line_type == 'tank':
+                return not self.tank_state
+            if self.line_type == 'text':
+                return not self.is_optional and not (self.text_value or self.remark)
+        elif state == 'accounting':
+            return self.line_type == 'accounting' and not self.last_change_date
+        return False
 
     @api.depends('percent', 'previous_percent', 'line_type')
     def _compute_percent_change(self):

@@ -30,6 +30,9 @@ class KswEmployeeReleaseVehicle(models.Model):
     allowed_new_driver_ids = fields.Many2many('hr.employee.public', compute='_compute_allowed_new_driver_ids')
     custody_request_id = fields.Many2one('ksw.vehicle.custody.request', string='Driver Change', readonly=True,
                                          copy=False)
+    # A vehicle the leaving employee still holds comes in to the workshop
+    # first: the receipt that will issue the handover to the new driver.
+    receipt_id = fields.Many2one('ksw.workshop.request', string='Vehicle Receipt', readonly=True, copy=False)
     fleet_request_id = fields.Many2one('ksw.fleet.request', string='Vehicle Release', readonly=True, copy=False)
     document_requests = fields.Char(compute='_compute_document_requests', string='Document Requests',
                                     compute_sudo=True)
@@ -111,16 +114,16 @@ class KswEmployeeReleaseVehicle(models.Model):
         department decided for each vehicle."""
         Custody = self.env['ksw.vehicle.custody.request'].sudo()
         FleetRequest = self.env['ksw.fleet.request'].sudo()
-        for row in self.sudo().filtered(lambda r: r.disposition == 'driver_change' and not r.custody_request_id):
-            form = Custody.create({
-                'kind': 'driver_change', 'vehicle_id': row.vehicle_id.id,
-                'new_employee_id': row.new_driver_id.id, 'change_reason': 'other',
-                'change_reason_note': _('%(e)s released (%(r)s)', e=row.employee_id.name,
-                                        r=row.request_id.name),
-                'origin': row.request_id.name,
-            })
-            form.action_submit()
-            row.custody_request_id = form
+        for row in self.sudo().filtered(lambda r: r.disposition == 'driver_change' and not r.custody_request_id
+                                        and not r.receipt_id):
+            record = Custody._ksw_start_driver_change(
+                row.vehicle_id, row.new_driver_id, 'other',
+                note=_('%(e)s released (%(r)s)', e=row.employee_id.name, r=row.request_id.name),
+                origin=row.request_id.name, requester=row.request_id.requested_by_id.employee_id or None)
+            if record._name == 'ksw.workshop.request':
+                row.receipt_id = record
+            else:
+                row.custody_request_id = record
         holding = self.sudo().filtered(lambda r: r.disposition == 'holding' and not r.fleet_request_id)
         for department in holding.vehicle_id.x_department_id:
             rows = holding.filtered(lambda r: r.vehicle_id.x_department_id == department)
@@ -149,7 +152,8 @@ class KswEmployeeReleaseVehicle(models.Model):
         for request in self.sudo().request_id:
             rows = self.filtered(lambda r: r.request_id == request)
             parts = [_('%(v)s: driver change to %(d)s (%(f)s)', v=r.vehicle_id.name, d=r.new_driver_id.name,
-                       f=r.custody_request_id.name) for r in rows if r.custody_request_id] + \
+                       f=(r.custody_request_id or r.receipt_id).name) for r in rows
+                     if r.custody_request_id or r.receipt_id] + \
                     [_('%(v)s: released to the workshop (%(f)s)', v=r.vehicle_id.name, f=r.fleet_request_id.name)
                      for r in rows if r.fleet_request_id]
             if parts:
@@ -273,7 +277,8 @@ class KswVehicleCustodyRequest(models.Model):
                                                     e=line.employee_id.name, r=line.request_id.name))
         planned = Row.search(Domain([
             ('new_driver_id', 'in', employees.ids), ('disposition', '=', 'driver_change'),
-            ('custody_request_id', '=', False), ('vehicle_id', '!=', vehicle.id), ('id', '!=', row.id)]) & scope)
+            ('custody_request_id', '=', False), ('receipt_id', '=', False), ('vehicle_id', '!=', vehicle.id),
+            ('id', '!=', row.id)]) & scope)
         for other in planned:
             found.setdefault(other.new_driver_id.id, _('%(e)s is already the new driver of %(v)s (%(r)s): one '
                                                        'driver takes one vehicle.', e=other.new_driver_id.name,

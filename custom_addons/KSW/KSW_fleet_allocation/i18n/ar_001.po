@@ -771,6 +771,7 @@ msgstr "المسودات"
 
 #. module: KSW_fleet_allocation
 #: model:ir.model.fields,field_description:KSW_fleet_allocation.field_ksw_fleet_release_line__driver_name
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_vehicle_list_allocation
 msgid "Driver"
 msgstr "السائق"
 
@@ -2321,3 +2322,8 @@ msgstr "المركبة متوقفة: %s لم يعد مسؤولاً عنها."
 #: code:addons/KSW_fleet_allocation/models/ksw_fleet_vehicle.py:0
 msgid "%s is in the company fleet (%s): release it before marking it held for another entity."
 msgstr "%s ضمن أسطول الشركة (%s): يُستغنى عنها أولاً قبل تحديدها لجهة أخرى."
+
+#. module: KSW_fleet_allocation
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_vehicle_list_allocation
+msgid "Default Driver"
+msgstr "السائق الافتراضي"

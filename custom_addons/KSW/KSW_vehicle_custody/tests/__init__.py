@@ -1,1 +1,3 @@
 from . import test_vehicle_custody
+from . import test_document_scanner_ui
+from . import test_inspection_checklist_ui

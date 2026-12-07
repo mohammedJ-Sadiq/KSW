@@ -198,13 +198,14 @@ class TestFleetPackage(TransactionCase):
 
     def test_driver_change_when_he_leaves_and_move_waits_for_it(self):
         request = self._release_employee('driver_change', self.driver_3)
-        self.assertFalse(request.x_vehicle_ids.custody_request_id)  # nothing before the GM
+        self.assertFalse(request.x_vehicle_ids.custody_request_id or request.x_vehicle_ids.receipt_id)  # nothing before the GM
         self._gm(request, 'transfer', addition_line_id=self._ask_employee().id)
         # The GM's decision launches the driver change; like every handover it
         # is confirmed at the workshop (user, 2026-12-06).
-        form = request.x_vehicle_ids.custody_request_id
-        self.assertEqual((form.kind, form.state, form.new_employee_id), ('driver_change', 'workshop', self.driver_3))
-        self.assertTrue(form.workshop_request_id)
+        # PK-1 comes in to the workshop first (a receipt for the driver
+        # change), then it is handed over to the new driver (user, 2026-12-07).
+        receipt = request.x_vehicle_ids.receipt_id
+        self.assertEqual((receipt.x_receipt_reason, receipt.x_new_employee_id), ('driver_change', self.driver_3))
         self.assertEqual(self.truck_1.x_custodian_id, self.driver_1)
         transfer = request.release_line_ids.sudo().transfer_id
         transfer.with_user(self.hr).write({'to_manager_id': self.user_b.employee_id.id,
@@ -214,16 +215,17 @@ class TestFleetPackage(TransactionCase):
         self.assertEqual(transfer.state, 'approved')  # still answers for PK-1
         workshop = self.env['res.users'].with_context(no_reset_password=True).create({
             'name': 'pk_ws', 'login': 'pk_ws', 'group_ids': [(6, 0, [self.env.ref('KSW_workshop.group_workshop_manager').id])]})
-        form.with_user(workshop).action_start_inspection()
-        inspection = form.inspection_id  # PK-1 is an Isuzu
+        receipt.with_user(workshop).action_start()
+        inspection = receipt.x_inspection_id  # PK-1 is an Isuzu
         for line in inspection.line_ids:
             if line.line_type == 'tank':
                 line.sudo().tank_state = 'sound'
             elif line.line_type == 'text':
                 line.sudo().text_value = 'OK'
         inspection.with_user(workshop).action_send_to_accounting()
-        inspection.line_ids.filtered(lambda l: l.line_type == 'accounting').sudo().write({'last_change_date': '2026-06-01'})
-        inspection.with_user(self.accounting).action_confirm_values()
+        form = receipt.x_custody_request_ids
+        self.assertEqual((form.kind, form.state, form.new_employee_id), ('driver_change', 'workshop', self.driver_3))
+        inspection.with_user(workshop).action_upload_signed_scan(['data:application/pdf;base64,JVBERi0xLjQKJSVFT0Y='])
         form.with_user(workshop).action_confirm_handover()
         self.assertEqual(self.truck_1.x_custodian_id, self.driver_3)
         self.assertEqual(transfer.state, 'applied')  # applied the moment PK-1 changed hands

@@ -17,7 +17,6 @@ msgstr ""
 
 #. module: KSW_fleet_package
 #. odoo-python
-#: code:addons/KSW/KSW_fleet_package/models/release_vehicle.py:0
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
 msgid ""
 "%(e)s answers for %(v)s: say in Vehicles in Their Custody what happens to it"
@@ -26,7 +25,6 @@ msgstr ""
 
 #. module: KSW_fleet_package
 #. odoo-python
-#: code:addons/KSW/KSW_fleet_package/models/release_vehicle.py:0
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
 msgid ""
 "%(e)s is already the new driver of %(v)s (%(r)s): one driver takes one "
@@ -35,35 +33,30 @@ msgstr ""
 
 #. module: KSW_fleet_package
 #. odoo-python
-#: code:addons/KSW/KSW_fleet_package/models/release_vehicle.py:0
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
 msgid "%(e)s is being released himself (%(r)s)."
 msgstr ""
 
 #. module: KSW_fleet_package
 #. odoo-python
-#: code:addons/KSW/KSW_fleet_package/models/release_vehicle.py:0
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
 msgid "%(e)s released (%(r)s)"
 msgstr ""
 
 #. module: KSW_fleet_package
 #. odoo-python
-#: code:addons/KSW/KSW_fleet_package/models/release_vehicle.py:0
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
 msgid "%(v)s: driver change to %(d)s (%(f)s)"
 msgstr ""
 
 #. module: KSW_fleet_package
 #. odoo-python
-#: code:addons/KSW/KSW_fleet_package/models/release_vehicle.py:0
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
 msgid "%(v)s: released to the workshop (%(f)s)"
 msgstr ""
 
 #. module: KSW_fleet_package
 #. odoo-python
-#: code:addons/KSW/KSW_fleet_package/models/fleet_package.py:0
 #: code:addons/KSW_fleet_package/models/fleet_package.py:0
 msgid ""
 "%s has no custodian to move with it. Release it without its driver, or have "
@@ -72,14 +65,12 @@ msgstr ""
 
 #. module: KSW_fleet_package
 #. odoo-python
-#: code:addons/KSW/KSW_fleet_package/models/release_vehicle.py:0
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
 msgid "%s released"
 msgstr ""
 
 #. module: KSW_fleet_package
 #. odoo-python
-#: code:addons/KSW/KSW_fleet_package/models/fleet_package.py:0
 #: code:addons/KSW_fleet_package/models/fleet_package.py:0
 msgid ""
 "<b>%(v)s</b> moved to <b>%(d)s</b> together with their drivers (%(e)s), "
@@ -99,14 +90,12 @@ msgstr ""
 
 #. module: KSW_fleet_package
 #. odoo-python
-#: code:addons/KSW/KSW_fleet_package/models/release_vehicle.py:0
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
 msgid "Choose the new driver of %s first."
 msgstr ""
 
 #. module: KSW_fleet_package
 #. odoo-python
-#: code:addons/KSW/KSW_fleet_package/models/release_vehicle.py:0
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
 msgid "Choose the new driver of %s."
 msgstr ""
@@ -127,10 +116,24 @@ msgid "Decide Released Employees"
 msgstr ""
 
 #. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "Decided by the GM with %s."
+msgstr ""
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid ""
+"Decided by the GM with <b>%(r)s</b>: %(v)s sent to the workshop and held."
+msgstr ""
+
+#. module: KSW_fleet_package
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_decision_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_line__display_name
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_vehicle__display_name
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_request__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_transfer__display_name
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_fleet_release_line__display_name
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_fleet_request__display_name
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_vehicle_custody_request__display_name
@@ -164,6 +167,7 @@ msgid "Employee Release / Request"
 msgstr ""
 
 #. module: KSW_fleet_package
+#: model:ir.model,name:KSW_fleet_package.model_ksw_employee_transfer
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_fleet_release_line__x_employee_transfer_id
 msgid "Employee Transfer"
 msgstr ""
@@ -173,6 +177,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_line__id
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_vehicle__id
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_request__id
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_transfer__id
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_fleet_release_line__id
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_fleet_request__id
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_vehicle_custody_request__id
@@ -197,7 +202,6 @@ msgstr ""
 
 #. module: KSW_fleet_package
 #. odoo-python
-#: code:addons/KSW/KSW_fleet_package/models/fleet_package.py:0
 #: code:addons/KSW_fleet_package/models/fleet_package.py:0
 msgid "Moves with %(v)s (%(r)s)."
 msgstr ""
@@ -214,14 +218,12 @@ msgstr ""
 
 #. module: KSW_fleet_package
 #. odoo-python
-#: code:addons/KSW/KSW_fleet_package/models/release_vehicle.py:0
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
 msgid "New driver of %(v)s"
 msgstr ""
 
 #. module: KSW_fleet_package
 #. odoo-python
-#: code:addons/KSW/KSW_fleet_package/models/release_vehicle.py:0
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
 msgid "Only what happens to the vehicle is chosen here."
 msgstr ""
@@ -242,6 +244,12 @@ msgid "Released Employee"
 msgstr ""
 
 #. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "Released with its driver %(e)s (%(r)s)"
+msgstr ""
+
+#. module: KSW_fleet_package
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_vehicle__request_id
 msgid "Request"
 msgstr ""
@@ -253,7 +261,6 @@ msgstr ""
 
 #. module: KSW_fleet_package
 #. odoo-python
-#: code:addons/KSW/KSW_fleet_package/models/release_vehicle.py:0
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
 msgid "The register already holds what this handover needs."
 msgstr ""
@@ -265,14 +272,12 @@ msgstr ""
 
 #. module: KSW_fleet_package
 #. odoo-python
-#: code:addons/KSW/KSW_fleet_package/models/release_vehicle.py:0
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
 msgid "Their driver leaves the department (%s)."
 msgstr ""
 
 #. module: KSW_fleet_package
 #. odoo-python
-#: code:addons/KSW/KSW_fleet_package/models/release_vehicle.py:0
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
 msgid "Their vehicles, if they leave:"
 msgstr ""
@@ -299,7 +304,12 @@ msgstr ""
 
 #. module: KSW_fleet_package
 #: model:ir.model,name:KSW_fleet_package.model_ksw_vehicle_custody_request
-msgid "Vehicle Handover Form (HR-12)"
+msgid "Vehicle Handover Form"
+msgstr ""
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_vehicle__receipt_id
+msgid "Vehicle Receipt"
 msgstr ""
 
 #. module: KSW_fleet_package
@@ -330,39 +340,18 @@ msgstr ""
 
 #. module: KSW_fleet_package
 #. odoo-python
-#: code:addons/KSW/KSW_fleet_package/models/release_vehicle.py:0
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
 msgid "Vehicles of the leaving employees: %s"
 msgstr ""
 
 #. module: KSW_fleet_package
 #. odoo-python
-#: code:addons/KSW/KSW_fleet_package/models/release_vehicle.py:0
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
 msgid "driver change to %s"
 msgstr ""
 
 #. module: KSW_fleet_package
 #. odoo-python
-#: code:addons/KSW/KSW_fleet_package/models/release_vehicle.py:0
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
 msgid "released to the workshop"
-msgstr ""
-
-#. module: KSW_fleet_package
-#. odoo-python
-#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
-msgid "Released with its driver %(e)s (%(r)s)"
-msgstr ""
-
-#. module: KSW_fleet_package
-#. odoo-python
-#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
-msgid "Decided by the GM with %s."
-msgstr ""
-
-#. module: KSW_fleet_package
-#. odoo-python
-#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
-msgid "Decided by the GM with <b>%(r)s</b>: %(v)s sent to the workshop and held."
 msgstr ""
