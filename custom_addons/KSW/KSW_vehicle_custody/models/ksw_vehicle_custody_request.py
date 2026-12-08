@@ -50,11 +50,15 @@ WORKSHOP_GROUP = 'KSW_workshop.group_workshop_technician'
 CLOSED_STATES = ('done', 'refused', 'cancelled')
 # A receipt still on its way (vehicle_receipt.py): it will issue a handover.
 RECEIPT_OPEN_STEPS = ('arrival', 'check', 'inspection')
+# Receipts inspected on the checklist whatever the vehicle (user, 2026-12-08:
+# a replacement, and the repaired vehicle after it, always are).
+INSPECT_ALWAYS = ('replacement', 'after_repair', 'replacement_return')
 # Moved only by the buttons (and the flows that open the forms).
 # Who held the vehicle: set by the system when the form opens, never typed.
 PREVIOUS_FIELDS = ('previous_employee_id', 'previous_holder', 'previous_name', 'previous_emp_no',
                    'previous_iqama', 'previous_phone')
 PROTECTED_FIELDS = ('state', 'workshop_request_id', 'workshop_id', 'inspection_id', 'handover_by_id', 'done_date',
+                    'x_waiting_receipt_id',
                     'gov_update_required', 'logisti_done', 'logisti_by_id', 'logisti_date', 'tamm_done', 'tamm_by_id',
                     'tamm_date', 'x_step_since', 'x_escalated_on')
 
@@ -153,6 +157,7 @@ class KswVehicleCustodyRequest(models.Model):
     change_reason = fields.Selection([
         ('vacation', 'Vacation'),
         ('suspension', 'Suspension'),
+        ('repair', 'Workshop Repair'),
         ('other', 'Other'),
     ], string='Reason for User Change')
     change_reason_note = fields.Char(string='Reason Details')
@@ -199,6 +204,41 @@ class KswVehicleCustodyRequest(models.Model):
     workshop_official_name = fields.Char(string='Workshop Official')
 
     refuse_reason = fields.Text(readonly=True, copy=False)
+
+    # After a repair (user, 2026-12-08): the driver the vehicle was taken from
+    # when he got a replacement, offered back in one click; while his
+    # replacement comes back in, the form waits for that receipt.
+    x_back_to_driver_id = fields.Many2one('hr.employee', string='Driver Before the Repair',
+                                          compute='_compute_back_to_driver', compute_sudo=True)
+    x_back_returns_vehicle = fields.Char(string='Replacement He Gives Back', compute='_compute_back_to_driver',
+                                         compute_sudo=True)
+    # Whole sentences for the banners (a sentence cut around fields does not translate).
+    x_back_summary = fields.Char(string='Before the Repair', compute='_compute_back_to_driver', compute_sudo=True)
+    x_waiting_receipt_id = fields.Many2one('ksw.workshop.request', string='Waits for', readonly=True, copy=False,
+                                           index=True, ondelete='set null')
+    x_waiting_summary = fields.Char(string='Waiting', compute='_compute_back_to_driver', compute_sudo=True)
+
+    @api.depends('state', 'workshop_request_id', 'x_waiting_receipt_id')
+    def _compute_back_to_driver(self):
+        for form in self:
+            repair = form.workshop_request_id.x_repair_request_id \
+                if form.workshop_request_id.x_receipt_reason == 'after_repair' else False
+            driver = repair.x_replaced_driver_id if repair and form.state == 'draft' \
+                and not form.x_waiting_receipt_id else self.env['hr.employee']
+            form.x_back_to_driver_id = driver
+            replacement = repair.x_replacement_vehicle_id if driver else False
+            form.x_back_returns_vehicle = replacement.name \
+                if replacement and replacement.x_custodian_id == driver else False
+            if not driver:
+                form.x_back_summary = False
+            elif form.x_back_returns_vehicle:
+                form.x_back_summary = _('%(e)s drove it before the repair; he has %(v)s meanwhile.',
+                                        e=driver.name, v=form.x_back_returns_vehicle)
+            else:
+                form.x_back_summary = _('%s drove it before the repair.', driver.name)
+            form.x_waiting_summary = _(
+                'Waits for %s: the replacement comes back in first, then this form goes to the workshop by '
+                'itself.', form.x_waiting_receipt_id.name) if form.x_waiting_receipt_id else False
 
     # Home ▸ Waiting for you, and the "Waiting for Me" filter.
     x_is_pending_my_action = fields.Boolean(compute='_compute_is_pending_my_action',
@@ -315,9 +355,10 @@ class KswVehicleCustodyRequest(models.Model):
         return found
 
     @api.model
-    def _ksw_driver_problems(self, employee, vehicle, department, form=None):
+    def _ksw_driver_problems(self, employee, vehicle, department, form=None, giving_back=None):
         """Why this employee cannot take this vehicle ([] when he can). The
-        licence is checked apart: it is the one HR can fix."""
+        licence is checked apart: it is the one HR can fix. `giving_back`: a
+        vehicle he hands in first, which does not count against his limit."""
         employee, vehicle = employee.sudo(), vehicle.sudo()
         problems = []
         if not employee.active:
@@ -325,6 +366,9 @@ class KswVehicleCustodyRequest(models.Model):
         if not vehicle._ksw_is_driven():
             problems.append(_('%s is a Tedder: whoever drives its head answers for it.', vehicle.name))
         other = vehicle._ksw_custody_full(employee) if vehicle._ksw_is_driven() else vehicle.browse()
+        if other and giving_back:
+            rest = vehicle._ksw_other_driven(employee) - giving_back
+            other = rest if len(rest) >= max(employee.x_vehicle_limit, 1) else rest.browse()
         if other:
             problems.append(_('%(e)s already answers for %(o)s, as many vehicles as he may hold (%(n)s).',
                               e=employee.name, o=', '.join(other.mapped('name')),
@@ -487,7 +531,8 @@ class KswVehicleCustodyRequest(models.Model):
         scope = set(self.env.user._ksw_fleet_department_ids())
         for form in self:
             form.x_is_admin = is_admin
-            form.x_can_supervisor = form.state == 'draft' and (form.department_id.id in scope or is_hr)
+            form.x_can_supervisor = form.state == 'draft' and not form.x_waiting_receipt_id \
+                and (form.department_id.id in scope or is_hr)
             form.x_can_workshop = is_workshop and form.state == 'workshop' \
                 and (workshops is None or form.workshop_id.id in workshops)
             form.x_can_gov = is_hr and form._gov_update_open()
@@ -501,7 +546,8 @@ class KswVehicleCustodyRequest(models.Model):
         scope = user._ksw_fleet_department_ids()
         # A form waits for the supervisor only to name its new user (a
         # receipt, a relief) or after the workshop returned it to him.
-        mine = [['&', ('state', '=', 'draft'), ('department_id', 'in', scope)]]
+        mine = [['&', '&', ('state', '=', 'draft'), ('department_id', 'in', scope),
+                 ('x_waiting_receipt_id', '=', False)]]
         if self._is_hr():
             mine.append(['&', '&', ('state', '=', 'done'), ('gov_update_required', '=', True),
                          '|', ('logisti_done', '=', False), ('tamm_done', '=', False)])
@@ -649,6 +695,10 @@ class KswVehicleCustodyRequest(models.Model):
             label = _('%(e)s (at the workshop, %(r)s)', e=employee.name, r=visit.name)
         elif vehicle.x_received_request_id:
             label = _('Nobody: received by the workshop (%s)', vehicle.x_received_request_id.name)
+        elif vehicle.x_at_workshop_request_id.x_replacement_vehicle_id:
+            repair = vehicle.x_at_workshop_request_id
+            label = _('Nobody: under repair (%(r)s); %(e)s has %(v)s meanwhile', r=repair.name,
+                      e=repair.x_replaced_driver_id.name or '-', v=repair.x_replacement_vehicle_id.name)
         elif 'x_is_stopped' in vehicle._fields and vehicle.x_is_stopped:
             label = _('Nobody: the vehicle is stopped')
         elif vehicle.x_allocation_state == 'holding':
@@ -812,6 +862,11 @@ class KswVehicleCustodyRequest(models.Model):
         if other:
             raise UserError(_('%(v)s already has %(f)s open: finish or cancel it first.', v=vehicle.name, f=other.name))
         holder = self._ksw_previous_holder(vehicle)
+        repair = Receipt.search([('vehicle_id', '=', vehicle.id), ('x_replacement_vehicle_id', '!=', False),
+                                 ('x_receipt_reason', '=', False), ('state', 'in', ('new', 'in_progress'))], limit=1)
+        if repair:
+            raise UserError(_('%(v)s is under repair (%(r)s) and its driver has a replacement: its driver is named '
+                              'when the repair is done.', v=vehicle.name, r=repair.name))
         if holder['previous_employee_id'] and not vehicle.x_received_request_id:
             return Receipt._ksw_open_receipt(vehicle, 'driver_change', {
                 'x_new_employee_id': employee.id, 'x_change_reason': reason, 'x_change_reason_note': note,
@@ -1035,6 +1090,43 @@ class KswVehicleCustodyRequest(models.Model):
         if not self.env.context.get('ksw_keep_receipt_open'):
             self.sudo().workshop_request_id._ksw_handover_closed()
 
+    def action_back_to_driver(self):
+        """Supervisor, after a repair: the vehicle goes back to the driver it
+        was taken from. While he holds his replacement, it comes back in first
+        (a receipt: check and inspection) and this form is sent to the workshop
+        by itself once it is received; the replacement then stays in the
+        department, free."""
+        self.ensure_one()
+        driver = self.x_back_to_driver_id
+        if not (self.x_can_supervisor and driver):
+            raise UserError(_('%s is not a repaired vehicle waiting for its supervisor.', self.name))
+        repair = self.sudo().workshop_request_id.x_repair_request_id
+        replacement = repair.x_replacement_vehicle_id
+        Receipt = self.env['ksw.workshop.request'].sudo()
+        holds_it = bool(replacement) and replacement.x_custodian_id == driver
+        problems = self._ksw_driver_problems(driver, self.vehicle_id, self._new_user_department(), form=self,
+                                             giving_back=replacement if holds_it else None)
+        if problems:
+            raise UserError('\n'.join(problems))
+        self.sudo().write({'new_employee_id': driver.id})
+        if not holds_it:
+            return self.action_submit()
+        receipt = Receipt._ksw_open_receipt_for(replacement)
+        if receipt:
+            raise UserError(_('%(v)s is already on its way to the workshop (%(r)s): bring it back once that is '
+                              'finished.', v=replacement.name, r=receipt.name))
+        receipt = Receipt._ksw_open_receipt(replacement, 'replacement_return', {
+            'x_repair_request_id': repair.id, 'x_change_reason': 'repair',
+            'x_change_reason_note': _('%(e)s gets %(v)s back after its repair.', e=driver.name, v=self.vehicle_id.name),
+        }, description=_('Replacement given back: %(r)s from %(e)s, who gets %(v)s back', r=replacement.name,
+                         e=driver.name, v=self.vehicle_id.name))
+        self.sudo().write({'x_waiting_receipt_id': receipt.id})
+        self._sync_activities()
+        self.message_post(body=Markup(_('<b>Back to %(e)s.</b> %(r)s brings his replacement %(v)s back in first; '
+                                        'this form goes to the workshop once it is received.')) % {
+            'e': driver.name, 'r': receipt.name, 'v': replacement.name}, subtype_xmlid='mail.mt_note')
+        return True
+
     def action_park(self):
         """Supervisor: nobody takes the vehicle now; it stays at the workshop
         in nobody's custody (a relief: it waits for its driver's return)."""
@@ -1201,9 +1293,13 @@ class KswVehicleCustodyRequest(models.Model):
             if form.state == 'draft':
                 users = form.department_id._ksw_fleet_users() if form.department_id else self.env['res.users']
                 for user in users:
+                    if form.x_waiting_receipt_id:
+                        continue
                     if form.kind == 'relief':
                         wanted[user.id] = _('Name a relief driver: %(v)s (%(e)s on vacation)',
                                             v=form.vehicle_id.name, e=form.owner_employee_id.name)
+                    elif form.x_back_to_driver_id:
+                        wanted[user.id] = _('Back from repair: who drives %s?', form.vehicle_id.name)
                     else:
                         wanted[user.id] = _('Name the new driver: %s', form.vehicle_id.name)
             elif form.state == 'workshop':

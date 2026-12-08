@@ -10,7 +10,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
 
-from .ksw_vehicle_custody_request import ACCOUNTING_GROUP, LINE_TYPES, WORKSHOP_GROUP
+from .ksw_vehicle_custody_request import ACCOUNTING_GROUP, INSPECT_ALWAYS, LINE_TYPES, WORKSHOP_GROUP
 
 # What each side fills (user, 2026-12-06): the workshop its findings, and it
 # may propose the values; Accounting the last change dates and the final
@@ -63,7 +63,7 @@ class KswVehicleInspection(models.Model):
                                       compute_sudo=True)
     new_name = fields.Char(string='New User', compute='_compute_users', compute_sudo=True)
     kind = fields.Selection([
-        ('checklist', 'Isuzu Checklist'),
+        ('checklist', 'Checklist'),
         ('misuse', 'Misuse Reported'),
     ], string='Inspection Type', required=True, readonly=True)
     misuse_note = fields.Text(string='Misuse Details', readonly=True)
@@ -239,10 +239,12 @@ class KswVehicleInspection(models.Model):
 
     @api.model
     def _ksw_open_for_receipt(self, receipt):
-        """The form for this receipt: the Isuzu checklist, or a blank one for
-        the misuse the workshop reported."""
+        """The form for this receipt: the checklist (an Isuzu, or any vehicle
+        a replacement brings in), or a blank one for the misuse the workshop
+        reported. Checklist items apply to every type unless set to one."""
         receipt = receipt.sudo()
-        checklist = receipt.vehicle_id.vehicle_type == 'isuzu'
+        vehicle_type = receipt.vehicle_id.vehicle_type
+        checklist = vehicle_type == 'isuzu' or receipt.x_receipt_reason in INSPECT_ALWAYS
         inspection = self.sudo().create({
             'workshop_request_id': receipt.id, 'kind': 'checklist' if checklist else 'misuse',
             'vehicle_id': receipt.vehicle_id.id, 'department_id': receipt.x_receipt_department_id.id,
@@ -255,7 +257,7 @@ class KswVehicleInspection(models.Model):
         if checklist:
             previous = {l.item_id.id: l.percent for l in last.line_ids if l.item_id and l.line_type == 'percent'}
             items = self.env['ksw.vehicle.custody.checklist'].search([
-                '|', ('vehicle_type', '=', False), ('vehicle_type', '=', 'isuzu')])
+                '|', ('vehicle_type', '=', False), ('vehicle_type', '=', vehicle_type)])
             for item in items:
                 start = previous.get(item.id, 0.0)
                 # An untouched item starts AT the last reading: only what got

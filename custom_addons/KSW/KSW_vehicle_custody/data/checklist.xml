@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- The Isuzu inspection checklist (vehicle inspection form). Items 1-6
-         are percentages, 7 the water tank's condition, 8-9 a last-change date
-         Accounting enters, 10 and every item added later text. -->
+    <!-- The inspection checklist (vehicle inspection form): an Isuzu's, and
+         any vehicle's a replacement brings in (an item with no type applies
+         to every type). Items 1-6 are percentages, 7 the water tank's
+         condition, 8-9 a last-change date Accounting enters, 10 and every
+         item added later text. 7 and 8 are an Isuzu's only. -->
     <data noupdate="1">
         <record id="checklist_clutch" model="ksw.vehicle.custody.checklist"><field name="name">Clutch / الكلتش</field><field name="sequence">1</field><field name="line_type">percent</field></record>
         <record id="checklist_front_tires" model="ksw.vehicle.custody.checklist"><field name="name">Front tires / الكفرات الأمامية</field><field name="sequence">2</field><field name="line_type">percent</field></record>
@@ -10,8 +12,8 @@
         <record id="checklist_rear_left_tires" model="ksw.vehicle.custody.checklist"><field name="name">Rear left tires / الكفرات الخلفية يسار</field><field name="sequence">4</field><field name="line_type">percent</field></record>
         <record id="checklist_front_brake" model="ksw.vehicle.custody.checklist"><field name="name">Front brake / البريك الأمامي</field><field name="sequence">5</field><field name="line_type">percent</field></record>
         <record id="checklist_rear_brake" model="ksw.vehicle.custody.checklist"><field name="name">Rear brake / البريك الخلفي</field><field name="sequence">6</field><field name="line_type">percent</field></record>
-        <record id="checklist_water_tank" model="ksw.vehicle.custody.checklist"><field name="name">Water tank / خزان المياه</field><field name="sequence">7</field><field name="line_type">tank</field></record>
-        <record id="checklist_water_motor" model="ksw.vehicle.custody.checklist"><field name="name">Water motor / ماتور المياه</field><field name="sequence">8</field><field name="line_type">accounting</field></record>
+        <record id="checklist_water_tank" model="ksw.vehicle.custody.checklist"><field name="name">Water tank / خزان المياه</field><field name="sequence">7</field><field name="line_type">tank</field><field name="vehicle_type">isuzu</field></record>
+        <record id="checklist_water_motor" model="ksw.vehicle.custody.checklist"><field name="name">Water motor / ماتور المياه</field><field name="sequence">8</field><field name="line_type">accounting</field><field name="vehicle_type">isuzu</field></record>
         <record id="checklist_batteries" model="ksw.vehicle.custody.checklist"><field name="name">Batteries / البطاريات</field><field name="sequence">9</field><field name="line_type">accounting</field></record>
         <record id="checklist_vehicle_plate" model="ksw.vehicle.custody.checklist"><field name="name">Vehicle plate / لوحة المركبة</field><field name="sequence">10</field><field name="line_type">text</field><field name="is_optional" eval="True"/></record>
     </data>

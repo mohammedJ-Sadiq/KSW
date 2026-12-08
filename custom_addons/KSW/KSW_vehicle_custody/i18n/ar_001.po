@@ -4203,3 +4203,367 @@ msgstr "يوجد تهريب"
 #: code:addons/KSW_vehicle_custody/static/src/inspection_lines/inspection_checklist.xml:0
 msgid "يوجد تهريب · Leak"
 msgstr "يوجد تهريب"
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "%(e)s drove it before the repair; he has %(v)s meanwhile."
+msgstr "كان %(e)s يقودها قبل الإصلاح؛ ولديه %(v)s خلال ذلك."
+
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "%(e)s gets %(v)s back after its repair."
+msgstr "تعود %(v)s إلى %(e)s بعد إصلاحها."
+
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/replacement_wizard.py:0
+msgid "%(r)s is not a free vehicle of %(d)s."
+msgstr "%(r)s ليست مركبة متاحة في %(d)s."
+
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid ""
+"%(v)s is already on its way to the workshop (%(r)s): bring it back once that"
+" is finished."
+msgstr "%(v)s في طريقها إلى الورشة بالفعل (%(r)s): أعدها بعد انتهاء ذلك."
+
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid ""
+"%(v)s is under repair (%(r)s) and its driver has a replacement: its driver "
+"is named when the repair is done."
+msgstr ""
+"%(v)s قيد الإصلاح (%(r)s) ولدى سائقها مركبة بديلة: يُحدد سائقها عند انتهاء "
+"الإصلاح."
+
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/replacement_wizard.py:0
+msgid "%(v)s under repair (%(r)s)"
+msgstr "%(v)s قيد الإصلاح (%(r)s)"
+
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "%s drove it before the repair."
+msgstr "كان %s يقودها قبل الإصلاح."
+
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "%s is not a repaired vehicle waiting for its supervisor."
+msgstr "%s ليست مركبة تم إصلاحها بانتظار مشرفها."
+
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/replacement_wizard.py:0
+msgid "%s is not a vehicle of your departments under repair with its driver."
+msgstr "%s ليست مركبة من أقسامك قيد الإصلاح ومعها سائقها."
+
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "<b>Back from repair: who drives it?</b>"
+msgstr "<b>عادت من الإصلاح: من يقودها؟</b>"
+
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid ""
+"<b>Back to %(e)s.</b> %(r)s brings his replacement %(v)s back in first; this"
+" form goes to the workshop once it is received."
+msgstr ""
+"<b>إعادة إلى %(e)s.</b> يُعيد %(r)s مركبته البديلة %(v)s إلى الورشة أولاً، "
+"ثم يُرسل هذا النموذج إلى الورشة عند استلامها."
+
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid ""
+"<b>Back to Its Driver</b>: it goes back to him (a replacement he holds comes back to the\n"
+"                        workshop first and stays in the department, free). Or name another driver and\n"
+"                        <b>Send to the Workshop</b> (he keeps his replacement), or <b>Keep at the Workshop</b>."
+msgstr ""
+"<b>إعادة إلى سائقها</b>: تعود إليه (وأي مركبة بديلة معه تعود إلى الورشة "
+"أولاً وتبقى في القسم متاحة). أو حدد سائقاً آخر واضغط <b>إرسال إلى الورشة</b>"
+" (وتبقى المركبة البديلة معه)، أو <b>إبقاء في الورشة</b>."
+
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid ""
+"<b>Repaired.</b> %(v)s comes in as %(r)s: checked and inspected, then its "
+"supervisor names its driver."
+msgstr ""
+"<b>تم الإصلاح.</b> تُستلم %(v)s في %(r)s: تُفحص ويُعبأ نموذج فحصها، ثم يحدد "
+"مشرفها سائقها."
+
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/replacement_wizard.py:0
+msgid ""
+"<b>Replacement vehicle:</b> %(e)s takes %(r)s meanwhile (%(n)s). When this "
+"repair is completed, %(v)s comes in for the driver its supervisor names."
+msgstr ""
+"<b>مركبة بديلة:</b> يستلم %(e)s المركبة %(r)s خلال الإصلاح (%(n)s). عند "
+"اكتمال هذا الإصلاح تُستلم %(v)s للسائق الذي يحدده مشرفها."
+
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_receipt_reason__after_repair
+msgid "After Repair: Driver to Name"
+msgstr "بعد الإصلاح: تحديد السائق"
+
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid ""
+"After repair (%(r)s): %(v)s comes in for the driver its supervisor names"
+msgstr "بعد الإصلاح (%(r)s): تُستلم %(v)s للسائق الذي يحدده مشرفها"
+
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "Back from repair: who drives %s?"
+msgstr "عادت من الإصلاح: من يقود %s؟"
+
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Back to Its Driver"
+msgstr "إعادة إلى سائقها"
+
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_back_summary
+msgid "Before the Repair"
+msgstr "قبل الإصلاح"
+
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection__kind__checklist
+msgid "Checklist"
+msgstr "قائمة الفحص"
+
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_back_to_driver_id
+msgid "Driver Before the Repair"
+msgstr "السائق قبل الإصلاح"
+
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__x_replaced_driver_id
+msgid "Driver Given a Replacement"
+msgstr "السائق الذي أُعطي مركبة بديلة"
+
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__allowed_replacement_ids
+msgid "Free Vehicles"
+msgstr "المركبات المتاحة"
+
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid ""
+"Its driver %(e)s has %(v)s meanwhile. When this repair is completed, the "
+"vehicle comes in as a receipt (checked and inspected) and its supervisor "
+"names its driver."
+msgstr ""
+"لدى سائقها %(e)s المركبة %(v)s خلال الإصلاح. عند اكتمال هذا الإصلاح تُستلم "
+"المركبة (تُفحص ويُعبأ نموذج فحصها) ويحدد مشرفها سائقها."
+
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_replacement_wizard_form
+msgid "Meanwhile"
+msgstr "خلال الإصلاح"
+
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "Nobody: under repair (%(r)s); %(e)s has %(v)s meanwhile"
+msgstr "لا أحد: قيد الإصلاح (%(r)s)؛ لدى %(e)s المركبة %(v)s خلال ذلك"
+
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__repair_name
+msgid "Repair Request"
+msgstr "طلب الإصلاح"
+
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid "Repaired on %(r)s; %(e)s has %(v)s meanwhile."
+msgstr "تم الإصلاح في %(r)s؛ لدى %(e)s المركبة %(v)s خلال ذلك."
+
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid ""
+"Repaired, but %s already has a vehicle receipt open: its driver is named "
+"there."
+msgstr "تم الإصلاح، لكن لدى %s استلام مركبة مفتوح بالفعل: يُحدد سائقها هناك."
+
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_receipt_reason__replacement_return
+msgid "Replacement Given Back"
+msgstr "إعادة المركبة البديلة"
+
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_back_returns_vehicle
+msgid "Replacement He Gives Back"
+msgstr "المركبة البديلة التي يعيدها"
+
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__x_replacement_note
+msgid "Replacement Meanwhile"
+msgstr "المركبة البديلة خلال الإصلاح"
+
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__replacement_type
+msgid "Replacement Type"
+msgstr "نوع المركبة البديلة"
+
+
+#. module: KSW_vehicle_custody
+#: model:ir.actions.act_window,name:KSW_vehicle_custody.action_ksw_vehicle_replacement_wizard
+#: model:ir.model,name:KSW_vehicle_custody.model_ksw_vehicle_replacement_wizard
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__replacement_id
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__x_replacement_vehicle_id
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_receipt_reason__replacement
+#: model:ir.ui.menu,name:KSW_vehicle_custody.menu_vehicle_custody_replacement
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_replacement_wizard_form
+msgid "Replacement Vehicle"
+msgstr "مركبة بديلة"
+
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "Replacement given back: %(r)s from %(e)s, who gets %(v)s back"
+msgstr "إعادة المركبة البديلة: %(r)s من %(e)s، الذي تعود إليه %(v)s"
+
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/replacement_wizard.py:0
+msgid ""
+"Replacement vehicle: %(r)s for %(e)s while %(v)s is under repair (%(w)s)"
+msgstr "مركبة بديلة: %(r)s للسائق %(e)s خلال إصلاح %(v)s (%(w)s)"
+
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Send to the Workshop (Another Driver)"
+msgstr "إرسال إلى الورشة (سائق آخر)"
+
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_replacement_wizard_form
+msgid ""
+"The department has no free vehicle to give. A vehicle from the holding pool is the GM's: ask\n"
+"                    for one with a vehicle request."
+msgstr ""
+"لا توجد لدى القسم مركبة متاحة. مركبات الاحتياط قرار المدير العام: اطلب واحدة"
+" بطلب مركبات."
+
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid ""
+"The vehicle goes back to the driver it was taken from for the repair. If he "
+"still holds his replacement, it comes back to the workshop first. Confirm?"
+msgstr ""
+"تعود المركبة إلى السائق الذي أُخذت منه للإصلاح. إن كانت المركبة البديلة لا "
+"تزال معه، تعود إلى الورشة أولاً. تأكيد؟"
+
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_replacement_wizard_form
+msgid ""
+"The vehicle under repair leaves the driver's custody now and stays in the department. The\n"
+"                    replacement comes in to the workshop, is checked and inspected, and is handed over to him there.\n"
+"                    When the repair is done, the repaired vehicle is checked and inspected too, and you name its\n"
+"                    driver: him back (the replacement then comes back), or someone else."
+msgstr ""
+"تخرج المركبة قيد الإصلاح من عهدة السائق الآن وتبقى في القسم. تُستلم المركبة "
+"البديلة في الورشة وتُفحص ويُعبأ نموذج فحصها، ثم تُسلم له هناك. عند انتهاء "
+"الإصلاح تُفحص المركبة المُصلحة أيضاً ويُعبأ نموذج فحصها، ثم تحدد سائقها: "
+"يعود إليها هو (فتعود المركبة البديلة)، أو سائق آخر."
+
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_replacement_wizard_form
+msgid "Under Repair"
+msgstr "قيد الإصلاح"
+
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/replacement_wizard.py:0
+msgid "Under repair; %s given meanwhile."
+msgstr "قيد الإصلاح؛ أُعطي %s خلال ذلك."
+
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__vehicle_id
+msgid "Vehicle Under Repair"
+msgstr "المركبة قيد الإصلاح"
+
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_waiting_summary
+msgid "Waiting"
+msgstr "بالانتظار"
+
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_waiting_receipt_id
+msgid "Waits for"
+msgstr "بانتظار"
+
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid ""
+"Waits for %s: the replacement comes back in first, then this form goes to "
+"the workshop by itself."
+msgstr ""
+"بانتظار %s: تعود المركبة البديلة إلى الورشة أولاً، ثم يُرسل هذا النموذج إلى "
+"الورشة تلقائياً."
+
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__change_reason__repair
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_change_reason__repair
+msgid "Workshop Repair"
+msgstr "إصلاح في الورشة"
+

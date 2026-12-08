@@ -99,6 +99,11 @@
                 <field name="x_can_cancel_receipt" invisible="1"/>
                 <field name="x_custody_count" invisible="1"/>
                 <field name="x_custody_pending" invisible="1"/>
+                <field name="x_replacement_vehicle_id" invisible="1"/>
+                <div class="alert alert-warning" role="status"
+                     invisible="not x_replacement_vehicle_id or x_receipt_reason or state not in ('new', 'in_progress')">
+                    <field name="x_replacement_note" readonly="1" nolabel="1"/>
+                </div>
                 <div class="alert alert-secondary" role="status" invisible="not x_receipt_reason or state != 'rejected'">
                     <b>Cancelled:</b> <field name="rejection_reason" readonly="1" class="d-inline"/>
                 </div>
@@ -161,6 +166,8 @@
                         <field name="x_change_reason" readonly="1" invisible="not x_change_reason"/>
                         <field name="x_change_reason_note" readonly="1" invisible="not x_change_reason_note"/>
                         <field name="x_leave_id" readonly="1" invisible="not x_leave_id"/>
+                        <field name="x_repair_request_id" readonly="1" invisible="not x_repair_request_id"
+                               options="{'no_create': True}"/>
                         <field name="x_receipt_since" readonly="1" string="At This Step Since"/>
                     </group>
                     <group string="Raised">

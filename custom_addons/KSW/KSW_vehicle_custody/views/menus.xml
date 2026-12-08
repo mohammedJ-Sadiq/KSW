@@ -17,6 +17,9 @@
     <menuitem id="menu_vehicle_custody_driver_change" name="Change a Driver"
               parent="menu_vehicle_custody_requests" action="action_ksw_vehicle_driver_change_wizard" sequence="10"
               groups="KSW_fleet_allocation.group_fleet_allocation_user,group_custody_hr"/>
+    <menuitem id="menu_vehicle_custody_replacement" name="Replacement Vehicle"
+              parent="menu_vehicle_custody_requests" action="action_ksw_vehicle_replacement_wizard" sequence="15"
+              groups="KSW_fleet_allocation.group_fleet_allocation_user,group_custody_hr"/>
     <menuitem id="menu_vehicle_custody_relief" name="Vacation Reliefs"
               parent="menu_vehicle_custody_requests" action="action_ksw_vehicle_custody_relief" sequence="20"
               groups="KSW_fleet_allocation.group_fleet_allocation_user,group_custody_hr,base.group_system"/>

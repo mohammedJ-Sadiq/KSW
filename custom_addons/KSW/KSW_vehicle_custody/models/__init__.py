@@ -7,3 +7,4 @@ from . import refuse_wizard
 from . import exchange_wizard
 from . import driver_change_wizard
 from . import request_overview
+from . import replacement_wizard

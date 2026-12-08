@@ -17,8 +17,15 @@
                     <field name="x_is_admin" invisible="1"/>
                     <field name="x_needs_signed_copy" invisible="1"/>
                     <field name="x_signed_copy_ok" invisible="1"/>
-                    <button name="action_submit" type="object" string="Send to the Workshop" class="oe_highlight"
-                            invisible="not x_can_supervisor"/>
+                    <field name="x_back_to_driver_id" invisible="1"/>
+                    <field name="x_waiting_receipt_id" invisible="1"/>
+                    <button name="action_back_to_driver" type="object" string="Back to Its Driver" class="oe_highlight"
+                            invisible="not x_can_supervisor or not x_back_to_driver_id"
+                            confirm="The vehicle goes back to the driver it was taken from for the repair. If he still holds his replacement, it comes back to the workshop first. Confirm?"/>
+                    <button name="action_submit" type="object" string="Send to the Workshop"
+                            class="oe_highlight" invisible="not x_can_supervisor or x_back_to_driver_id"/>
+                    <button name="action_submit" type="object" string="Send to the Workshop (Another Driver)"
+                            invisible="not x_can_supervisor or not x_back_to_driver_id"/>
                     <button name="action_park" type="object" string="Keep at the Workshop"
                             invisible="not x_can_supervisor or kind not in ('relief', 'driver_change')"
                             confirm="Nobody takes the vehicle for now: it stays at the workshop in nobody's custody. Confirm?"/>
@@ -52,8 +59,20 @@
                         </button>
                     </div>
                     <!-- What happens next, in one line. -->
-                    <div class="alert alert-info" role="status" invisible="state != 'draft' or kind == 'relief'">
+                    <div class="alert alert-info" role="status"
+                         invisible="state != 'draft' or kind == 'relief' or x_back_to_driver_id or x_waiting_receipt_id">
                         Name the new user and send it to the workshop, which hands the vehicle over.
+                    </div>
+                    <!-- After a repair whose driver had a replacement (user, 2026-12-08). -->
+                    <div class="alert alert-warning" role="status" invisible="not x_back_to_driver_id">
+                        <div><b>Back from repair: who drives it?</b></div>
+                        <div><field name="x_back_summary" readonly="1" nolabel="1"/></div>
+                        <div><b>Back to Its Driver</b>: it goes back to him (a replacement he holds comes back to the
+                        workshop first and stays in the department, free). Or name another driver and
+                        <b>Send to the Workshop</b> (he keeps his replacement), or <b>Keep at the Workshop</b>.</div>
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="not x_waiting_receipt_id">
+                        <field name="x_waiting_summary" readonly="1" nolabel="1"/>
                     </div>
                     <div class="alert alert-warning" role="status" invisible="state != 'draft' or kind != 'relief'">
                         <b><field name="owner_employee_id" readonly="1" class="d-inline"/></b> is on vacation
@@ -431,6 +450,54 @@
     <record id="action_ksw_vehicle_driver_change_wizard" model="ir.actions.act_window">
         <field name="name">Change a Driver</field>
         <field name="res_model">ksw.vehicle.driver.change.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- A driver's vehicle under repair: he takes a free vehicle of his
+         department meanwhile (user, 2026-12-08). -->
+    <record id="view_ksw_vehicle_replacement_wizard_form" model="ir.ui.view">
+        <field name="name">ksw.vehicle.replacement.wizard.form</field>
+        <field name="model">ksw.vehicle.replacement.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Replacement Vehicle">
+                <group>
+                    <group string="Under Repair">
+                        <field name="allowed_vehicle_ids" invisible="1"/>
+                        <field name="vehicle_id" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="department_id" invisible="not vehicle_id"/>
+                        <field name="driver_name" invisible="not vehicle_id"/>
+                        <field name="repair_name" invisible="not vehicle_id"/>
+                    </group>
+                    <group string="Meanwhile">
+                        <field name="allowed_replacement_ids" invisible="1"/>
+                        <field name="replacement_id" options="{'no_create': True, 'no_open': True}"
+                               readonly="not vehicle_id"/>
+                        <field name="replacement_type" invisible="not replacement_id"/>
+                        <field name="note"/>
+                    </group>
+                </group>
+                <div class="alert alert-warning" role="status" invisible="not vehicle_id or allowed_replacement_ids">
+                    The department has no free vehicle to give. A vehicle from the holding pool is the GM's: ask
+                    for one with a vehicle request.
+                </div>
+                <div class="alert alert-info" role="status">
+                    The vehicle under repair leaves the driver's custody now and stays in the department. The
+                    replacement comes in to the workshop, is checked and inspected, and is handed over to him there.
+                    When the repair is done, the repaired vehicle is checked and inspected too, and you name its
+                    driver: him back (the replacement then comes back), or someone else.
+                </div>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                    <button string="Discard" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ksw_vehicle_replacement_wizard" model="ir.actions.act_window">
+        <field name="name">Replacement Vehicle</field>
+        <field name="res_model">ksw.vehicle.replacement.wizard</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>
     </record>
