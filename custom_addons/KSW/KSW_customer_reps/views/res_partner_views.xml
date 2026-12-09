@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Next to each rep, whether it follows BAS. Setting a rep by hand
+         clears the box; ticking it hands the field back to BAS. -->
+    <record id="view_partner_form_ksw_customer_reps" model="ir.ui.view">
+        <field name="name">res.partner.form.ksw.customer.reps</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="KSW_commissions.view_partner_form_ksw_commission"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='x_collection_rep_id']" position="after">
+                <field name="x_sales_rep_from_bas"/>
+                <field name="x_collector_from_bas"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

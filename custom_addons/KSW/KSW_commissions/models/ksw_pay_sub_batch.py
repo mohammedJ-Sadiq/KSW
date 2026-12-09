@@ -210,7 +210,8 @@ class KswPaySubBatch(models.Model):
             is_my_gm = bool(rec.gm_id) and rec.gm_id == user
             open_ = rec.state in ('draft', 'returned')
             rec.x_can_edit = is_supervisor and month_open and open_
-            rec.x_can_submit = rec.x_can_edit
+            rec.x_can_submit = rec.x_can_edit \
+                and rec.submission_id._may_hand_over(user)
             rec.x_can_edit_dates = month_open and open_ and (
                 is_admin or rec.sudo().create_uid == user)
             rec.x_can_review = is_my_gm and month_open and bool(
@@ -636,6 +637,8 @@ class KswPaySubBatch(models.Model):
         """
         for rec in self:
             rec._check_can_prepare(_("Submitting it"))
+            # Preparing is the assistant's too; sending is the supervisor's.
+            rec.submission_id._check_can_hand_over()
             rec._collect_entries()
             rows = rec.sudo().entry_ids.filtered(lambda e: e.state == 'draft')
             if not rows:

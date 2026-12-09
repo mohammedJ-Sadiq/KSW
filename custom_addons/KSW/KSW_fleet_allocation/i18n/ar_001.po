@@ -150,7 +150,7 @@ msgstr ""
 msgid ""
 "<b>%(v)s</b> sent to the workshop for a checkup (%(w)s), now in the Holding "
 "pool."
-msgstr "أُرسلت <b>%(v)s</b> إلى الورشة للفحص (%(w)s)، وهي الآن في الاحتياط."
+msgstr "أُرسلت <b>%(v)s</b> إلى الورشة للفحص (%(w)s)، وهي الآن تحت تصرف المدير العام."
 
 #. module: KSW_fleet_allocation
 #. odoo-python
@@ -165,7 +165,7 @@ msgid ""
 "<b>%(v)s</b> was sent to the workshop for a checkup (%(w)s) and is now in "
 "the Holding pool.%(n)s"
 msgstr ""
-"أُرسلت <b>%(v)s</b> إلى الورشة للفحص (%(w)s) وهي الآن في الاحتياط.%(n)s"
+"أُرسلت <b>%(v)s</b> إلى الورشة للفحص (%(w)s) وهي الآن تحت تصرف المدير العام.%(n)s"
 
 #. module: KSW_fleet_allocation
 #. odoo-python
@@ -913,19 +913,19 @@ msgstr "يحتوي على رسالة"
 #: code:addons/KSW_fleet_allocation/models/ksw_fleet_move.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_vehicle_search_allocation
 msgid "Holding"
-msgstr "الاحتياط"
+msgstr "تحت تصرف المدير العام"
 
 #. module: KSW_fleet_allocation
 #: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_move__from_state__holding
 #: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_vehicle__x_allocation_state__holding
 msgid "Holding (Workshop)"
-msgstr "احتياط (الورشة)"
+msgstr "تحت تصرف المدير العام (الورشة)"
 
 #. module: KSW_fleet_allocation
 #: model:ir.actions.act_window,name:KSW_fleet_allocation.action_ksw_fleet_allocation_holding
 #: model:ir.ui.menu,name:KSW_fleet_allocation.menu_ksw_fleet_allocation_holding
 msgid "Holding Pool"
-msgstr "مركبات الاحتياط"
+msgstr "المركبات تحت تصرف المدير العام"
 
 #. module: KSW_fleet_allocation
 #: model:ir.model.fields,field_description:KSW_fleet_allocation.field_hr_department__x_fleet_holder
@@ -977,7 +977,7 @@ msgstr "إذا كان محددًا، فقد حدث خطأ في تسليم بعض
 #. module: KSW_fleet_allocation
 #: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_release_line__status__holding
 msgid "In Holding"
-msgstr "في الاحتياط"
+msgstr "تحت تصرف المدير العام"
 
 #. module: KSW_fleet_allocation
 #: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_addition_line__status__in_transfer
@@ -1268,7 +1268,7 @@ msgid ""
 "                        no department."
 msgstr ""
 "المعروض: المركبات التي استغنت عنها أقسام أخرى وتناسب هذا الاحتياج، ولاحتياج "
-"بدون سائق: مركبات الاحتياط (بعد اكتمال الفحص) والمركبات بلا قسم."
+"بدون سائق: المركبات تحت تصرف المدير العام (بعد اكتمال الفحص) والمركبات بلا قسم."
 
 #. module: KSW_fleet_allocation
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_allocate_wizard_form
@@ -1395,7 +1395,7 @@ msgstr "أسطول الشركة"
 #. odoo-python
 #: code:addons/KSW_fleet_allocation/models/ksw_fleet_move.py:0
 msgid "Pool"
-msgstr "الاحتياط"
+msgstr "تحت تصرف المدير العام"
 
 #. module: KSW_fleet_allocation
 #: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_addition_line__external_method__purchase
@@ -1606,12 +1606,12 @@ msgstr ""
 #: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_release_decision_wizard__decision__holding
 #: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_release_line__decision__holding
 msgid "Send to Workshop: Check then Hold"
-msgstr "إرسال إلى الورشة: فحص ثم احتياط"
+msgstr "إرسال إلى الورشة: فحص ثم تحت تصرف المدير العام"
 
 #. module: KSW_fleet_allocation
 #: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_move__kind__holding
 msgid "Sent to Workshop: Check then Hold"
-msgstr "أُرسلت إلى الورشة: فحص ثم احتياط"
+msgstr "أُرسلت إلى الورشة: فحص ثم تحت تصرف المدير العام"
 
 #. module: KSW_fleet_allocation
 #: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_move__kind__manual
@@ -1670,7 +1670,7 @@ msgstr "المتبقي"
 msgid ""
 "Still at the workshop: %s. A held vehicle is given out once its checkup is "
 "completed."
-msgstr "لا تزال في الورشة: %s. تُمنح مركبة الاحتياط بعد اكتمال فحصها."
+msgstr "لا تزال في الورشة: %s. تُمنح المركبة التي تحت تصرف المدير العام بعد اكتمال فحصها."
 
 #. module: KSW_fleet_allocation
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_request_form
@@ -1717,7 +1717,7 @@ msgid ""
 "               workshop's holding pool; a need is met from vehicles we have or obtained outside."
 msgstr ""
 "يبت المدير العام في كل طلب: تنتقل المركبة المستغنى عنها إلى قسم آخر أو إلى "
-"احتياط الورشة، ويُلبّى الاحتياج من مركباتنا أو بتوفير خارجي."
+"الورشة تحت تصرف المدير العام، ويُلبّى الاحتياج من مركباتنا أو بتوفير خارجي."
 
 #. module: KSW_fleet_allocation
 #. odoo-python
@@ -1753,7 +1753,7 @@ msgstr ""
 #. module: KSW_fleet_allocation
 #: model_terms:ir.actions.act_window,help:KSW_fleet_allocation.action_ksw_fleet_allocation_holding
 msgid "The pool is empty"
-msgstr "لا توجد مركبات في الاحتياط"
+msgstr "لا توجد مركبات تحت تصرف المدير العام"
 
 #. module: KSW_fleet_allocation
 #: model:ir.model.constraint,message:KSW_fleet_allocation.constraint_ksw_fleet_addition_line_quantity_positive

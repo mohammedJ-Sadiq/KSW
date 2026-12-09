@@ -186,6 +186,14 @@ class KswPayBatch(models.Model):
 
     is_locked = fields.Boolean(compute='_compute_is_locked')
     x_can_reopen = fields.Boolean(compute='_compute_can_reopen')
+    # Two keys: a Manager Assistant prepares and submits, the department's
+    # supervisor sends it on — that send is his approval. No model-level
+    # groups= on these: the view's invisible= reads them (Pitfalls #31).
+    x_can_hand_over = fields.Boolean(compute='_compute_hand_over')
+    x_hand_over_user_id = fields.Many2one(
+        'res.users', compute='_compute_hand_over', string='Sent On By')
+    x_can_send_back = fields.Boolean(compute='_compute_hand_over')
+    x_waits_on_supervisor = fields.Boolean(compute='_compute_hand_over')
     # Whether the Entries tab is read-only *for this user*. Deliberately no
     # model-level groups= on it: a readonly= expression in the view is
     # resolved against fields_get(), and a gated field is simply missing
@@ -277,6 +285,35 @@ class KswPayBatch(models.Model):
             rec.x_can_reopen = is_gm or \
                 rec.submission_id.state not in HANDED_STATES
 
+    def _may_hand_over(self, user):
+        """Is ``user`` the one who sends this batch's department on?"""
+        self.ensure_one()
+        return self.env['ksw.pay.submission']._ksw_may_hand_over(
+            user, self.department_id, self.sudo().create_uid or user)
+
+    def _waiting_on_supervisor(self):
+        """Submitted by someone other than its supervisor, and not sent on
+        yet: the supervisor's to send, or to send back."""
+        self.ensure_one()
+        rec = self.sudo()
+        return rec.state == 'submitted' and not rec.handed_over_date \
+            and rec.submission_id.state in (False, 'draft') \
+            and bool(rec.submitted_by) \
+            and not rec._may_hand_over(rec.submitted_by)
+
+    @api.depends_context('uid')
+    @api.depends('department_id', 'state', 'submitted_by',
+                 'handed_over_date', 'submission_id.state')
+    def _compute_hand_over(self):
+        user = self.env.user
+        for rec in self:
+            rec.x_can_hand_over = rec._may_hand_over(user)
+            rec.x_hand_over_user_id = \
+                rec.department_id.sudo().manager_id.user_id
+            waiting = rec._waiting_on_supervisor()
+            rec.x_can_send_back = waiting and rec.x_can_hand_over
+            rec.x_waits_on_supervisor = waiting and not rec.x_can_hand_over
+
     @api.depends_context('uid')
     @api.depends('component_id', 'component_id.entries_import_only')
     def _compute_entries_readonly(self):
@@ -309,8 +346,9 @@ class KswPayBatch(models.Model):
 
         * he is the department's manager (``hr.department.manager_id``);
         * he assists that manager — the two-key delegation from
-          KSW_base_security, where ``x_assisted_manager_ids`` lists the
-          managers a user may prepare work for but never approve for.
+          KSW_base_security (``_ksw_assisted_manager_ids``, the same list
+          the record rules and time off read). An assistant prepares; only
+          the manager hands over (``ksw.pay.submission._check_can_hand_over``).
 
         Officers and above see everything, because their whole job is the
         company-wide view.
@@ -321,7 +359,7 @@ class KswPayBatch(models.Model):
                 'KSW_commissions.group_commission_officer'):
             return Department.sudo().search([])
 
-        manager_users = user | user.sudo().x_assisted_manager_ids
+        manager_users = user | user._ksw_assisted_managers()
         employees = self.env['hr.employee'].sudo().search([
             ('user_id', 'in', manager_users.ids),
         ])
@@ -349,8 +387,8 @@ class KswPayBatch(models.Model):
         """
         user = user or self.env.user
         Employee = self.env['hr.employee'].sudo()
-        managers = user | user.sudo().x_assisted_manager_ids
-        roots = Employee.search([('user_id', 'in', managers.ids)])
+        managers = user | user._ksw_assisted_managers()
+        roots =Employee.search([('user_id', 'in', managers.ids)])
         if not roots:
             return Employee.browse()
         return Employee.search([('id', 'child_of', roots.ids)])
@@ -859,6 +897,20 @@ class KswPayBatch(models.Model):
                                   gm=rec._lock_gm())
             rec._check_no_held_entries()
             rec._ensure_submission()
+            # A Submit inside a department already with Accounting or the
+            # GM puts the rows straight back in front of them — that is a
+            # handover, so an assistant's corrections go through his
+            # supervisor (he fixes the rows, the supervisor presses Submit).
+            prepared_for_review = not self.env.su \
+                and not rec._may_hand_over(self.env.user)
+            if prepared_for_review \
+                    and rec.sudo().submission_id.state != 'draft':
+                raise UserError(_(
+                    "%(scope)s is already with Accounting or the General "
+                    "Manager, so resending it is %(who)s's to do. Fix the "
+                    "entries here and ask %(who)s to press Submit.",
+                    scope=rec.submission_id.display_name,
+                    who=rec.x_hand_over_user_id.name or _('its supervisor')))
             # Read before _wf_submit clears them: the department's chatter
             # says which returned rows came back corrected (Dec 2026).
             corrected = rec.sudo().entry_ids._returned_for_correction()
@@ -893,7 +945,94 @@ class KswPayBatch(models.Model):
             )
             if corrected:
                 rec._post_corrected(corrected)
+            # One message, not two: a correction of rows the supervisor
+            # sent back already tells him (_post_corrected).
+            if prepared_for_review and not corrected:
+                rec._notify_supervisor_prepared()
         self.mapped('submission_id.run_id')._refresh_register()
+        return True
+
+    def _notify_supervisor_prepared(self):
+        """Tell the supervisor his assistant has finished a component. On
+        the department, because that is where he sends it on (one home per
+        decision); his Home list carries it until he does."""
+        self.ensure_one()
+        supervisor = self.x_hand_over_user_id
+        if not supervisor or not self.submission_id:
+            return
+        self.submission_id.sudo().message_post(
+            body=Markup(
+                '<strong>%(title)s</strong><br/>'
+                '<b>%(l_comp)s</b> %(comp)s (%(batch)s)<br/>'
+                '<b>%(l_by)s</b> %(user)s<br/>'
+                '<b>%(l_rows)s</b> %(rows)s · <b>%(l_total)s</b> '
+                '%(total).2f<br/><i>%(next)s</i>'
+            ) % {
+                'title': _('📝 Prepared for your review'),
+                'l_comp': _('Component:'), 'comp': self.component_id.name,
+                'batch': self.name,
+                'l_by': _('Prepared by:'), 'user': self.env.user.name,
+                'l_rows': _('Entries:'), 'rows': self.entry_count,
+                'l_total': _('Total:'), 'total': self.total_amount or 0.0,
+                'next': _('Review it, then press Submit on this department '
+                          'to send it to Accounting and the General '
+                          'Manager — or Send Back on the batch with a '
+                          'reason.'),
+            },
+            partner_ids=supervisor.partner_id.ids,
+            subtype_xmlid='mail.mt_comment',
+        )
+
+    def action_open_send_back(self):
+        """Send Back…: ask for the reason, then action_send_back."""
+        self.ensure_one()
+        dialog = self.env['ksw.pay.batch.send.back'].create(
+            {'batch_id': self.id})
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Send Back to %(who)s', who=self.submitted_by.name),
+            'res_model': dialog._name, 'res_id': dialog.id,
+            'view_mode': 'form', 'target': 'new',
+        }
+
+    def action_send_back(self, reason):
+        """The supervisor's no: an assistant's component goes back to him
+        with a reason, before anything reaches Accounting. Only the rows
+        this batch submitted — a sub-batch's rows are the sub-batch's."""
+        self.ensure_one()
+        reason = (reason or '').strip()
+        if not reason:
+            raise UserError(_(
+                "Say why it is going back — the assistant needs to know "
+                "what to fix."))
+        if not self.env.su and not self._may_hand_over(self.env.user):
+            raise UserError(_(
+                "Only %(who)s can send %(name)s back.",
+                who=self.x_hand_over_user_id.name or _('its supervisor'),
+                name=self.name))
+        if not self._waiting_on_supervisor():
+            raise UserError(_(
+                "%(name)s is not waiting for you: only a batch your "
+                "assistant submitted, and you have not sent on, can be sent "
+                "back.", name=self.name))
+        preparer = self.submitted_by
+        rows = self.entry_ids - self.entry_ids._sub_batch_controlled()
+        rows._wf_return(reason)
+        self.with_context(ksw_entry_sync=True).write({
+            'state': 'draft', 'return_reason': reason,
+            'submitted_by': False, 'submitted_date': False})
+        rows._join_open_sub_batch()
+        self.sudo().message_post(
+            body=Markup(
+                '<strong>%(title)s</strong><br/>'
+                '<b>%(l_by)s</b> %(user)s<br/><b>%(l_why)s</b> %(reason)s'
+            ) % {'title': _('↩ Sent back by the supervisor'),
+                 'l_by': _('By:'), 'user': self.env.user.name,
+                 'l_why': _('Reason:'), 'reason': reason},
+            partner_ids=preparer.partner_id.ids,
+            subtype_xmlid='mail.mt_comment',
+        )
+        self.submission_id.run_id._refresh_register()
         return True
 
     # ------------------------------------------------------------------
@@ -922,8 +1061,12 @@ class KswPayBatch(models.Model):
         dates = [c[5] for c in corrected if c[5]]
         answers = self._answers_since(min(dates) if dates else False)
         returners = self.env['res.users'].union(*[c[4] for c in corrected])
-        partners = (returners
-                    | self.submission_id._accountant_users()).partner_id
+        # Accounting only once the department has reached it: rows the
+        # supervisor sent back to his assistant never left the department.
+        checkers = self.submission_id._accountant_users() \
+            if self.submission_id.sudo().state != 'draft' \
+            else self.env['res.users']
+        partners = (returners | checkers).partner_id
         body = Markup(
             '<strong>%(title)s</strong><br/>'
             '<b>%(l_batch)s</b> %(batch)s · <b>%(l_by)s</b> %(user)s<ul>'
@@ -1107,7 +1250,7 @@ class KswPayBatch(models.Model):
         finished" is the explicit "Every component" choice, because the
         department's approval is what can finalise and lock the month.
         """
-        self.mapped('submission_id')._check_mine()
+        self.mapped('submission_id')._check_can_hand_over()
         batches = self.filtered(lambda b: b._has_something_to_send())
         if not batches:
             raise UserError(_("Pick at least one component to send."))
@@ -1166,7 +1309,7 @@ class KswPayBatch(models.Model):
         self.ensure_one()
         self._check_editable_batch(_("Sending employees early"))
         self._ensure_submission()
-        self.submission_id._check_mine()
+        self.submission_id._check_can_hand_over()
         return self.env['ksw.pay.submit.wizard']._open_for(
             self.submission_id, batch=self)
 

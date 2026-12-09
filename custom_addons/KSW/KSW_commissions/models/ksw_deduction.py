@@ -11,6 +11,8 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 
+from .ksw_commission_lock import LOCKING_STATES
+
 _logger = logging.getLogger(__name__)
 
 
@@ -174,6 +176,12 @@ class KswDeduction(models.Model):
             except Exception:
                 _logger.exception(
                     'Commission recovery failed for deduction %s', ded.id)
+        # An installment that fell due today changes what approving an
+        # open month would take, with nothing written to trigger it.
+        RunLine = self.env['ksw.pay.run.line'].sudo()
+        RunLine._refresh_open_estimates_for_employees(RunLine.search([
+            ('run_id.state', 'not in', LOCKING_STATES),
+        ]).employee_id)
 
     @api.model
     def _recover_newly_due_before_export(self, run):

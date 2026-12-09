@@ -1403,3 +1403,6 @@ You have no loan requests yet,لا توجد لديك طلبات قروض بعد,
 # KEEP: Total Payable = الإجمالي المستحق — ترجمة الأساسي بها خطأ إملائي
 # KEEP: Receipts = المقبوضات — المصطلح المحاسبي «المقبوضات»
 # KEEP: Day of Week = يوم الأسبوع — الأساسي «اليوم من الأسبوع» — ركيكة
+# ═══ [changed] أسطول المركبات — two vehicle pools (2026-12-08) ═══
+Holding,الاحتياط,تحت تصرف المدير العام,changed,unify,KSW_fleet_allocation;KSW_vehicle_custody;KSW_fleet_package;KSW_vehicle_custody_ledger,"The GM's pool, reached only by a release. «احتياط» is reserved for the department spare."
+Department Spare,,احتياط القسم,changed,unify,KSW_vehicle_custody;KSW_fleet_package,"At the workshop, still the department's, nobody's custody; only its supervisor gives it."

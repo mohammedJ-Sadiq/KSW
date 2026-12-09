@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Aged Partner Balance: partner-first, clickable, replaces the OCA wizard in the menu -->
+    <record id="action_ksw_aged_balance" model="ir.actions.client">
+        <field name="name">Aged Receivables</field>
+        <field name="tag">ksw_aged_balance</field>
+        <field name="path">aged-receivables</field>
+        <field name="context">{'default_mode': 'receivable'}</field>
+    </record>
+    <record id="action_ksw_aged_payables" model="ir.actions.client">
+        <field name="name">Aged Payables</field>
+        <field name="tag">ksw_aged_balance</field>
+        <field name="path">aged-payables</field>
+        <field name="context">{'default_mode': 'payable'}</field>
+    </record>
+
+    <!-- Same split as Enterprise; either page switches side with its own toggle -->
+    <menuitem id="menu_ksw_aged_balance" name="Aged Receivables" sequence="20"
+              parent="account.account_reports_partners_reports_menu" action="action_ksw_aged_balance"
+              groups="account.group_account_readonly"/>
+    <menuitem id="menu_ksw_aged_payables" name="Aged Payables" sequence="21"
+              parent="account.account_reports_partners_reports_menu" action="action_ksw_aged_payables"
+              groups="account.group_account_readonly"/>
+</odoo>

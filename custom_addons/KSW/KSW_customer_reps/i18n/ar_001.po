@@ -1,0 +1,37 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* KSW_customer_reps
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+"Language: ar_001\n"
+
+#. module: KSW_customer_reps
+#: model:ir.model.fields,field_description:KSW_customer_reps.field_res_partner__x_sales_rep_from_bas
+#: model:ir.model.fields,field_description:KSW_customer_reps.field_res_users__x_sales_rep_from_bas
+msgid "Salesperson from BAS"
+msgstr "مندوب المبيعات من BAS"
+
+#. module: KSW_customer_reps
+#: model:ir.model.fields,field_description:KSW_customer_reps.field_res_partner__x_collector_from_bas
+#: model:ir.model.fields,field_description:KSW_customer_reps.field_res_users__x_collector_from_bas
+msgid "Collection Rep from BAS"
+msgstr "مندوب التحصيل من BAS"
+
+#. module: KSW_customer_reps
+#: model:ir.model.fields,help:KSW_customer_reps.field_res_partner__x_sales_rep_from_bas
+#: model:ir.model.fields,help:KSW_customer_reps.field_res_users__x_sales_rep_from_bas
+msgid "The Salesperson follows BAS (COD10.SELLER through the BAS rep code mapping) and changes when BAS does. Setting the Salesperson by hand clears this; tick it to follow BAS again."
+msgstr "مندوب المبيعات يتبع BAS (حقل البائع في بطاقة العميل عبر ربط أكواد المناديب) ويتغير بتغيره في BAS. تحديد المندوب يدويًا يلغي هذا الخيار؛ فعّله ليعود المندوب إلى اتباع BAS."
+
+#. module: KSW_customer_reps
+#: model:ir.model.fields,help:KSW_customer_reps.field_res_partner__x_collector_from_bas
+#: model:ir.model.fields,help:KSW_customer_reps.field_res_users__x_collector_from_bas
+msgid "The Collection Rep follows BAS (COD10.SELLER2 through the BAS rep code mapping) and changes when BAS does. Setting the Collection Rep by hand clears this; tick it to follow BAS again."
+msgstr "مندوب التحصيل يتبع BAS (حقل المحصل في بطاقة العميل عبر ربط أكواد المناديب) ويتغير بتغيره في BAS. تحديد مندوب التحصيل يدويًا يلغي هذا الخيار؛ فعّله ليعود إلى اتباع BAS."

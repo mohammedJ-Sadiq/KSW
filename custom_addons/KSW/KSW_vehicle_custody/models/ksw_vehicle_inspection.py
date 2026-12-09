@@ -121,6 +121,7 @@ class KswVehicleInspection(models.Model):
         ('handover_open', 'Handover waiting'),
         ('handover_done', 'Handed over'),
         ('kept', 'Kept at the workshop'),
+        ('spare', "Kept as the department's spare"),
         ('none', 'Nothing'),
     ], compute='_compute_next_step', compute_sudo=True)
     x_next_handover_name = fields.Char(compute='_compute_next_step', compute_sudo=True)
@@ -137,6 +138,8 @@ class KswVehicleInspection(models.Model):
                 inspection.x_next_step = 'handover_open' if handover.state in ('draft', 'workshop') else 'handover_done'
             elif receipt.x_receipt_reason == 'workshop':
                 inspection.x_next_step = 'kept'
+            elif receipt.x_receipt_reason == 'spare':
+                inspection.x_next_step = 'spare'
             elif receipt.x_receipt_reason:
                 inspection.x_next_step = 'handover_coming'
             else:

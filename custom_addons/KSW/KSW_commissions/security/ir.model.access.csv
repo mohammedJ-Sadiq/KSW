@@ -118,3 +118,4 @@ access_ksw_pay_bank_file_line_accountant,ksw.pay.bank.file.line accountant,model
 access_ksw_pay_bank_file_line_officer,ksw.pay.bank.file.line officer,model_ksw_pay_bank_file_line,group_commission_officer,1,0,0,0
 access_ksw_pay_bank_file_line_gm,ksw.pay.bank.file.line gm,model_ksw_pay_bank_file_line,group_commission_gm,1,0,0,0
 access_ksw_pay_run_return_wizard_accountant,ksw.pay.run.return.wizard accountant,model_ksw_pay_run_return_wizard,group_commission_accountant,1,1,1,1
+access_ksw_pay_batch_send_back_supervisor,ksw.pay.batch.send.back supervisor,model_ksw_pay_batch_send_back,group_commission_supervisor,1,1,1,1

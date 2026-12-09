@@ -23,13 +23,29 @@
                 <field name="x_vacation_hold_warning" invisible="1"/>
                 <field name="x_vacation_settled_note" invisible="1"/>
                 <field name="x_can_reopen" invisible="1"/>
+                <field name="x_can_hand_over" invisible="1"/>
+                <field name="x_can_send_back" invisible="1"/>
+                <field name="x_waits_on_supervisor" invisible="1"/>
                 <field name="submission_state" invisible="1"/>
                 <field name="entry_count" invisible="1"/>
 
                 <header>
                     <button name="action_submit" string="Submit"
                             type="object" class="btn-primary"
-                            invisible="state != 'draft'"/>
+                            invisible="state != 'draft' or not x_can_hand_over"/>
+                    <!-- A Manager Assistant prepares; his supervisor sends
+                         it on. Same method, the label says where it goes. -->
+                    <button name="action_submit" string="Submit for Review"
+                            type="object" class="btn-primary"
+                            invisible="state != 'draft' or x_can_hand_over"
+                            title="Send it to your supervisor, who reviews it and sends it to Accounting and the General Manager"/>
+                    <!-- The supervisor's no to what his assistant prepared.
+                         His yes is Submit on the department. -->
+                    <button name="action_open_send_back" string="Send Back…"
+                            type="object" class="btn-secondary"
+                            icon="fa-undo"
+                            invisible="not x_can_send_back"
+                            title="Return it to your assistant with a reason"/>
                     <!-- Nothing to pull in for a component whose lines
                          only ever come from its import. -->
                     <button name="action_add_recurring" string="Add Recurring"
@@ -46,7 +62,7 @@
                             type="object" class="btn-secondary"
                             icon="fa-paper-plane"
                             groups="KSW_commissions.group_commission_supervisor"
-                            invisible="state != 'draft' or not id"
+                            invisible="state != 'draft' or not id or not x_can_hand_over"
                             title="Send some employees of this component to the General Manager now, without locking this batch"/>
                     <!-- Available in every state, not just Draft:
                          the reason to export an approved batch (file it,
@@ -109,6 +125,25 @@
                     </div>
 
                     <field name="handed_over_date" invisible="1"/>
+                    <div class="alert alert-info" role="status"
+                         invisible="not x_waits_on_supervisor">
+                        <strong>Waiting for
+                            <field name="x_hand_over_user_id" readonly="1"
+                                   nolabel="1" class="oe_inline"/>.</strong>
+                        Your supervisor reviews it and sends it to Accounting
+                        and the General Manager, or sends it back to you.
+                    </div>
+                    <div class="alert alert-info" role="status"
+                         invisible="not x_can_send_back">
+                        <strong>Prepared by
+                            <field name="submitted_by" readonly="1"
+                                   nolabel="1" class="oe_inline"/>
+                            for your review.</strong>
+                        Send it on with Submit on
+                        <field name="submission_id" readonly="1" nolabel="1"
+                               class="oe_inline"/>,
+                        or Send Back with a reason.
+                    </div>
                     <div class="alert alert-info" role="alert"
                          invisible="not handed_over_date or state != 'submitted' or submission_state == 'submitted'">
                         <strong>Sent to the General Manager on its own.</strong>
@@ -570,6 +605,27 @@
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_ksw_pay_entry_search"/>
         <field name="context">{'search_default_grp_employee': 1}</field>
+    </record>
+
+    <!-- Send Back…: the supervisor's no to his assistant's component -->
+    <record id="view_ksw_pay_batch_send_back_form" model="ir.ui.view">
+        <field name="name">ksw.pay.batch.send.back.form</field>
+        <field name="model">ksw.pay.batch.send.back</field>
+        <field name="arch" type="xml">
+            <form string="Send Back">
+                <field name="batch_id" invisible="1"/>
+                <group>
+                    <field name="reason" required="1"
+                           placeholder="What has to be corrected?"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object"
+                            class="btn-primary" string="Send Back"/>
+                    <button string="Cancel" special="cancel"
+                            class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
     </record>
 
 </odoo>

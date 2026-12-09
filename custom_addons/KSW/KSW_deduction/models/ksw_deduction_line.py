@@ -608,15 +608,7 @@ class KswDeductionLine(models.Model):
                 },
                 subtype_xmlid='mail.mt_note',
             )
-            # Auto-complete if all lines are now paid
-            if all(l.state == 'paid' for l in ded.line_ids):
-                ded.sudo().write({'state': 'completed'})
-                ded.sudo().message_post(
-                    body=Markup(
-                        '<strong>🏁 Completed</strong> — all installments paid.'
-                    ),
-                    subtype_xmlid='mail.mt_note',
-                )
+            ded._complete_if_fully_paid()
 
     # ==================================================================
     # Drill-down: jump from an installment back to its source deduction

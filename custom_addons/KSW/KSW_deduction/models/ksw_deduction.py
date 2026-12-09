@@ -2943,11 +2943,31 @@ class KswDeduction(models.Model):
                     }))
             if commands:
                 ded.sudo().write({'line_ids': commands})
-            # Auto-complete a deduction when every line is now paid.
-            if ded.line_ids and all(
-                    l.state == 'paid' for l in ded.line_ids):
-                ded.sudo().write({'state': 'completed'})
-                ded.sudo().message_post(
+            ded._complete_if_fully_paid()
+
+    def _complete_if_fully_paid(self):
+        """Complete every active deduction whose installments are all paid.
+
+        The one rule for every collection route: payslip, manual payment and
+        commission (``ksw.pay.run.line._apply_loan_offset``). The commission
+        route never called it, so 61 fully-paid deductions stayed Active on
+        KSWCO (PE00289, Dec 2026). The routes that give an installment back
+        reactivate (``_unmark_lines_paid``, ``_unwind_loan_offset``).
+
+        A 0.00 pending row owes nothing and is removed on completion
+        (KSWCO LO00066 / LO00068: July leftovers kept fully paid loans
+        Active).
+        """
+        for ded in self.sudo():
+            if ded.state != 'active' or not ded.line_ids:
+                continue
+            empty = ded.line_ids.filtered(
+                lambda l: l.state == 'pending' and round(l.amount, 2) == 0)
+            owed = ded.line_ids - empty
+            if owed and all(l.state == 'paid' for l in owed):
+                empty.with_context(_skip_installment_total_check=True).unlink()
+                ded.write({'state': 'completed'})
+                ded.message_post(
                     body=Markup('<strong>🏁 Completed</strong> — all '
                                 'installments paid.'),
                     subtype_xmlid='mail.mt_note',

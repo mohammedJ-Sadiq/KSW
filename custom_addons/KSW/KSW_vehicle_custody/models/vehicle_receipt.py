@@ -13,6 +13,10 @@ from .ksw_vehicle_custody_request import INSPECT_ALWAYS, OPEN_STATES, RECEIPT_OP
 # the GM decided, or a handover to the new user.
 RECEIPT_REASONS = [
     ('workshop', 'Sent to Workshop: Check then Hold'),
+    # Its driver leaves and the department keeps it, nobody's, at the
+    # workshop (user, 2026-12-08): not the GM's holding pool, which only a
+    # release reaches. Nothing follows the receipt; its supervisor gives it.
+    ('spare', 'Department Spare: Check then Keep'),
     ('transfer', 'Before a Transfer'),
     ('driver_change', 'Driver Change'),
     ('relief', 'Vacation Relief'),

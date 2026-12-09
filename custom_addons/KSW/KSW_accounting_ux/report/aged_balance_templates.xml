@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_ksw_aged_balance" model="report.paperformat">
+        <field name="name">Aged Partner Balance (A4 landscape)</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">20</field>
+        <field name="margin_bottom">12</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">12</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_aged_balance" model="ir.actions.report">
+        <field name="name">Aged Partner Balance</field>
+        <field name="model">ksw.aged.balance</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">KSW_accounting_ux.report_aged_balance</field>
+        <field name="report_file">KSW_accounting_ux.report_aged_balance</field>
+        <field name="paperformat_id" ref="paperformat_ksw_aged_balance"/>
+    </record>
+
+    <template id="report_aged_balance">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="r">
+                <t t-call="web.internal_layout">
+                    <t t-set="opt" t-value="r['options']"/>
+                    <t t-set="split" t-value="opt['mode'] != 'both'"/>
+                    <t t-set="k" t-value="r['kpi']"/>
+                    <div class="page" style="font-size: 9px;">
+                        <h4 class="mb-0" t-out="title"/>
+                        <div class="text-muted mb-2" t-out="subtitle"/>
+                        <!-- Headline figures -->
+                        <table class="table table-sm table-borderless mb-2" style="width: auto;">
+                            <tr>
+                                <td><span class="text-muted">Total balance</span><br/><b t-out="fmt(k['total'])"/></td>
+                                <td><span class="text-muted">Overdue</span><br/><b t-out="fmt(k['overdue'])"/> (<t t-out="p1(k['overdue_pct'])"/>)</td>
+                                <td><span class="text-muted">Over 90 days overdue</span><br/><b t-out="fmt(k['over_90'])"/></td>
+                                <td t-if="k['turnover_days'] is not None">
+                                    <span class="text-muted" t-out="opt['mode'] == 'payable' and 'DPO' or 'DSO'"/><br/>
+                                    <b t-out="k['turnover_days']"/> days
+                                </td>
+                                <td><span class="text-muted">Top 10 partners</span><br/><b t-out="p1(k['top10_share'])"/></td>
+                                <td t-if="split"><span class="text-muted">Unapplied</span><br/><b t-out="fmt(k['credits'])"/></td>
+                                <td t-if="k['opening']"><span class="text-muted">Opening balances</span><br/><b t-out="fmt(k['opening'])"/></td>
+                            </tr>
+                        </table>
+                        <table class="table table-sm" style="width: 100%;">
+                            <thead>
+                                <tr style="background-color: #ededed;">
+                                    <th>Partner</th>
+                                    <t t-foreach="extra" t-as="x">
+                                        <th t-att-class="x[0] == 'limit' and 'text-end' or ''" t-out="x[1]"/>
+                                    </t>
+                                    <t t-foreach="r['columns']" t-as="c">
+                                        <th class="text-end" t-out="c['label']"/>
+                                    </t>
+                                    <th t-if="split" class="text-end">Unapplied</th>
+                                    <th class="text-end">Total</th>
+                                    <th class="text-end">Overdue %</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="r['groups']" t-as="g">
+                                    <tr t-if="opt['group_by'] != 'none'" style="background-color: #f5f5f5; font-weight: bold;">
+                                        <td t-att-colspan="1 + len(extra)" t-out="g['name']"/>
+                                        <t t-foreach="g['buckets']" t-as="v"><td class="text-end" t-out="fmt(v)"/></t>
+                                        <td t-if="split" class="text-end" t-out="fmt(g['credits'])"/>
+                                        <td class="text-end" t-out="fmt(g['total'])"/>
+                                        <td/>
+                                    </tr>
+                                    <t t-foreach="g['partners']" t-as="p">
+                                        <tr>
+                                            <td>
+                                                <span t-out="p['name']"/>
+                                                <span t-if="p['ref']" class="text-muted"> · <t t-out="p['ref']"/></span>
+                                                <b t-if="p['over_limit']" style="color: #b02a37;"> · Over limit</b>
+                                            </td>
+                                            <t t-foreach="extra" t-as="x">
+                                                <td t-if="x[0] == 'salesperson'" t-out="p['salesperson']"/>
+                                                <td t-elif="x[0] == 'terms'">
+                                                    <t t-out="p['payment_term']"/><t t-if="p['grace_days']"> +<t t-out="p['grace_days']"/></t>
+                                                </td>
+                                                <td t-elif="x[0] == 'limit'" class="text-end" t-out="fmt(p['credit_limit'])"/>
+                                                <td t-elif="x[0] == 'last_payment'">
+                                                    <t t-if="p['last_payment_date']">
+                                                        <t t-out="d(p['last_payment_date'])"/> · <t t-out="fmt(p['last_payment_amount'])"/>
+                                                    </t>
+                                                </td>
+                                            </t>
+                                            <t t-foreach="p['buckets']" t-as="v"><td class="text-end" t-out="fmt(v)"/></t>
+                                            <td t-if="split" class="text-end" t-out="fmt(p['credits'])"/>
+                                            <td class="text-end"><b t-out="fmt(p['total'])"/></td>
+                                            <td class="text-end" t-out="p1(p['overdue_pct'])"/>
+                                        </tr>
+                                        <t t-if="opt['details']">
+                                            <tr t-foreach="p['lines']" t-as="l" style="color: #555555;">
+                                                <td t-att-colspan="1 + len(extra)" style="padding-left: 14px;">
+                                                    <t t-out="d(l['date'])"/> · <t t-out="l['move']"/>
+                                                    <t t-if="l['bas_number']"> · <t t-out="l['bas_number']"/></t>
+                                                    <t t-if="l['ref'] or l['label']"> · <t t-out="l['ref'] or l['label']"/></t>
+                                                    · due <t t-out="d(l['due'])"/>
+                                                    <t t-if="l['overdue_days'] &gt; 0"> · <t t-out="l['overdue_days']"/> days late</t>
+                                                    <t t-if="l['opening']"> · Opening balance</t>
+                                                </td>
+                                                <t t-foreach="r['columns']" t-as="c">
+                                                    <td class="text-end"><t t-if="l['bucket'] == c_index" t-out="fmt(l['residual'])"/></td>
+                                                </t>
+                                                <td t-if="split" class="text-end"><t t-if="l['bucket'] == -1" t-out="fmt(l['residual'])"/></td>
+                                                <td/>
+                                                <td/>
+                                            </tr>
+                                        </t>
+                                    </t>
+                                </t>
+                                <!-- A body row, not tfoot: wkhtmltopdf repeats tfoot on every page -->
+                                <tr style="background-color: #ededed; font-weight: bold;">
+                                    <td t-att-colspan="1 + len(extra)">Total (<t t-out="r['partner_count']"/>)</td>
+                                    <t t-foreach="r['totals']['buckets']" t-as="v"><td class="text-end" t-out="fmt(v)"/></t>
+                                    <td t-if="split" class="text-end" t-out="fmt(r['totals']['credits'])"/>
+                                    <td class="text-end" t-out="fmt(r['totals']['total'])"/>
+                                    <td class="text-end" t-out="pct(r['totals']['overdue'], r['totals']['open_items'])"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -14625,3 +14625,205 @@ msgstr "الأيام"
 #: code:addons/KSW_commissions/models/ksw_pay_component.py:0
 msgid "hour"
 msgstr "الساعات"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_deduction_line.py:0
+msgid "%(amount).2f to be taken from the %(run)s commission when it is approved"
+msgstr "سيُخصم %(amount).2f من عمولة %(run)s عند اعتمادها"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_deduction_line.py:0
+msgid "To be taken from the %(run)s commission when it is approved"
+msgstr "سيُخصم من عمولة %(run)s عند اعتمادها"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_submission.py:0
+msgid ""
+"%(name)s has no manager with a user, so nobody can send it to Accounting. "
+"Ask HR to set the department's manager."
+msgstr ""
+"لا يوجد لـ %(name)s مدير له مستخدم، فلا يمكن لأحد إرساله إلى المحاسبة. اطلب "
+"من الموارد البشرية تعيين مدير القسم."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid ""
+"%(name)s is not waiting for you: only a batch your assistant submitted, and "
+"you have not sent on, can be sent back."
+msgstr ""
+"%(name)s ليست بانتظارك: لا تُعاد إلا الدفعة التي قدّمها مساعدك ولم ترسلها "
+"بعد."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid ""
+"%(scope)s is already with Accounting or the General Manager, so resending it"
+" is %(who)s's to do. Fix the entries here and ask %(who)s to press Submit."
+msgstr ""
+"%(scope)s لدى المحاسبة أو المدير العام بالفعل، لذا فإعادة إرساله من مهام "
+"%(who)s. صحّح القيود هنا واطلب من %(who)s الضغط على «إرسال»."
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_form
+msgid ""
+",\n"
+"                        or Send Back with a reason."
+msgstr ""
+"،\n"
+"                        أو «إعادة» مع ذكر السبب."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "Component:"
+msgstr "المكوّن:"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "Only %(who)s can send %(name)s back."
+msgstr "لا يستطيع إعادة %(name)s إلا %(who)s."
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_form
+msgid "Prepared by"
+msgstr "أعدّها"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "Prepared by:"
+msgstr "أعدّها:"
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_form
+msgid "Return it to your assistant with a reason"
+msgstr "أعدها إلى مساعدك مع ذكر السبب"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid ""
+"Review it, then press Submit on this department to send it to Accounting and"
+" the General Manager — or Send Back on the batch with a reason."
+msgstr ""
+"راجعها، ثم اضغط «إرسال» في هذا القسم لإرسالها إلى المحاسبة والمدير العام — "
+"أو «إعادة» في الدفعة مع ذكر السبب."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "Say why it is going back — the assistant needs to know what to fix."
+msgstr "اذكر سبب الإعادة — يحتاج المساعد إلى معرفة ما يجب تصحيحه."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "Send Back to %(who)s"
+msgstr "إعادة إلى %(who)s"
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_form
+msgid "Send Back…"
+msgstr "إعادة…"
+
+#. module: KSW_commissions
+#: model:ir.model,name:KSW_commissions.model_ksw_pay_batch_send_back
+msgid "Send a prepared component back to the assistant"
+msgstr "إعادة مكوّن مُعَدّ إلى المساعد"
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_form
+msgid "Send it on with Submit on"
+msgstr "أرسلها بالضغط على «إرسال» في"
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_form
+msgid ""
+"Send it to your supervisor, who reviews it and sends it to Accounting and "
+"the General Manager"
+msgstr "أرسلها إلى مشرفك، ليراجعها ويرسلها إلى المحاسبة والمدير العام"
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_batch__x_hand_over_user_id
+msgid "Sent On By"
+msgstr "يرسلها"
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
+msgid "Sent on by"
+msgstr "يرسله"
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_form
+msgid "Submit for Review"
+msgstr "إرسال للمراجعة"
+
+#. module: KSW_commissions
+#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_batch_send_back__reason
+msgid "The assistant sees this on the batch."
+msgstr "يرى المساعد هذا في الدفعة."
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_form
+msgid "Waiting for"
+msgstr "بانتظار"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_submission.py:0
+msgid ""
+"You prepare %(name)s; %(who)s sends it on. Submit your batches and %(who)s "
+"will review them and send the department to Accounting and the General "
+"Manager."
+msgstr ""
+"أنت تُعِدّ %(name)s، و%(who)s يرسله. أرسل دفعاتك وسيراجعها %(who)s ويرسل "
+"القسم إلى المحاسبة والمدير العام."
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
+msgid ""
+"You prepare and submit the batches; your supervisor\n"
+"                        reviews them and sends the department to Accounting\n"
+"                        and the General Manager."
+msgstr ""
+"أنت تُعِدّ الدفعات وترسلها، ومشرفك\n"
+"                        يراجعها ويرسل القسم إلى المحاسبة\n"
+"                        والمدير العام."
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_form
+msgid ""
+"Your supervisor reviews it and sends it to Accounting\n"
+"                        and the General Manager, or sends it back to you."
+msgstr ""
+"يراجعها مشرفك ويرسلها إلى المحاسبة\n"
+"                        والمدير العام، أو يعيدها إليك."
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_form
+msgid "for your review."
+msgstr "لمراجعتك."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "its supervisor"
+msgstr "مشرفه"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "↩ Sent back by the supervisor"
+msgstr "↩ أعادها المشرف"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "📝 Prepared for your review"
+msgstr "📝 مُعَدّة لمراجعتك"

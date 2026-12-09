@@ -48,6 +48,10 @@
                         <i class="fa fa-arrow-right me-1"/><b>Next:</b> once you <b>Send to Accounting</b>, the vehicle is
                         received and <b>kept at the workshop</b> (Send to Workshop: Check then Hold). No handover follows.
                     </div>
+                    <div class="alert alert-light border" role="status" invisible="state != 'workshop' or x_next_step != 'spare'">
+                        <i class="fa fa-arrow-right me-1"/><b>Next:</b> once you <b>Send to Accounting</b>, the vehicle is
+                        received and stays at the workshop as <b>its department's spare</b>. No handover follows.
+                    </div>
                     <div class="alert alert-primary d-flex align-items-center gap-2" role="status" invisible="x_next_step != 'handover_open'">
                         <i class="fa fa-arrow-right"/>
                         <span class="flex-grow-1"><b>Next: hand the vehicle over</b> to

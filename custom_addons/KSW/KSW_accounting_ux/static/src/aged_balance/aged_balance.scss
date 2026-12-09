@@ -1,0 +1,274 @@
+// Aged Partner Balance. Theme colours are Bootstrap SCSS variables (compiled
+// once per colour scheme); RTL flips through rtlcss.
+//
+// Age tones: "not due" is neutral; the overdue columns step through ONE blue
+// ramp, lighter = younger, darker = older (an ordered magnitude, not a status).
+// Steps validated with the dataviz ordinal check: 5 overdue steps is the most
+// one ramp holds with visible gaps, so longer interval sets reuse the last.
+// Dark mode is its own bundle (web.assets_web_dark): see aged_balance.dark.scss.
+$o-ksw-ag-tones: (
+    0: #c9c7c1,
+    1: #86b6ef,
+    2: #5598e7,
+    3: #2a78d6,
+    4: #184f95,
+    5: #0d366b,
+);
+
+.o_ksw_ag {
+    background: $body-bg;
+
+    @each $i, $color in $o-ksw-ag-tones {
+        .o_ksw_ag_t#{$i} {
+            background-color: $color;
+        }
+    }
+
+    .o_ksw_ag_head {
+        background: $body-bg;
+
+        .form-control,
+        .form-select {
+            width: auto;
+        }
+    }
+
+    // KPI tiles
+    .o_ksw_ag_kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 12px;
+    }
+    .o_ksw_ag_kpi {
+        display: block;
+        text-align: start;
+        padding: 10px 14px;
+        border: 1px solid $border-color;
+        border-radius: 8px;
+        background: $body-bg;
+        color: inherit;
+        min-width: 0;
+    }
+    .o_ksw_ag_kpi_click {
+        cursor: pointer;
+
+        &:hover {
+            border-color: $primary;
+        }
+    }
+    .o_ksw_ag_kpi_on {
+        border-color: $primary;
+        box-shadow: inset 0 0 0 1px $primary;
+    }
+    .o_ksw_ag_kpi_label {
+        font-size: 0.78rem;
+        color: $text-muted;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .o_ksw_ag_kpi_value {
+        font-size: 1.35rem;
+        font-weight: 600;
+        line-height: 1.3;
+    }
+    .o_ksw_ag_kpi_hero {
+        font-size: 1.6rem;
+    }
+    .o_ksw_ag_kpi_sub {
+        font-size: 0.75rem;
+        color: $text-muted;
+        line-height: 1.3;
+    }
+
+    // Aging bar: segments separated by a 2px surface gap, rounded data ends
+    .o_ksw_ag_bar {
+        display: flex;
+        gap: 2px;
+        height: 14px;
+    }
+    .o_ksw_ag_seg {
+        flex-basis: 0;
+        min-width: 4px;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+
+        &:first-child {
+            border-start-start-radius: 4px;
+            border-end-start-radius: 4px;
+        }
+        &:last-child {
+            border-start-end-radius: 4px;
+            border-end-end-radius: 4px;
+        }
+    }
+    .o_ksw_ag_bar_filtered .o_ksw_ag_seg:not(.o_ksw_ag_seg_on) {
+        opacity: 0.3;
+    }
+    .o_ksw_ag_legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 18px;
+        margin-top: 6px;
+    }
+    .o_ksw_ag_legend_item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 0;
+        background: none;
+        padding: 2px 4px;
+        border-radius: 4px;
+        font-size: 0.82rem;
+        color: inherit;
+
+        &:hover {
+            background: $body-tertiary-bg;
+        }
+    }
+    .o_ksw_ag_legend_on {
+        background: $body-tertiary-bg;
+        box-shadow: inset 0 0 0 1px $border-color;
+    }
+    .o_ksw_ag_swatch {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        flex-shrink: 0;
+    }
+
+    .o_ksw_ag_search {
+        min-width: 220px;
+        max-width: 360px;
+        flex: 1 1 220px;
+
+        .form-control {
+            padding-inline-start: 2rem;
+            border-radius: 2rem;
+        }
+    }
+    .o_ksw_ag_search_icon {
+        inset-inline-start: 0.8rem;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+    .o_ksw_ag_colmenu {
+        min-width: 200px;
+        z-index: 10;
+    }
+
+    // Table
+    .o_ksw_ag_table {
+        font-size: 0.86rem;
+
+        thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: $body-tertiary-bg;
+            font-size: 0.74rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+            vertical-align: bottom;
+        }
+        tfoot td {
+            position: sticky;
+            bottom: 0;
+            z-index: 2;
+            background: $body-tertiary-bg;
+            font-weight: 600;
+            border-top: 2px solid $border-color;
+        }
+        td {
+            vertical-align: middle;
+        }
+    }
+    .o_ksw_ag_sortable {
+        cursor: pointer;
+        user-select: none;
+
+        &:hover {
+            color: $primary;
+        }
+    }
+    .o_ksw_ag_num {
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+    .o_ksw_ag_partner_col {
+        min-width: 260px;
+        max-width: 420px;
+    }
+    .o_ksw_ag_pct_col {
+        width: 96px;
+        white-space: nowrap;
+    }
+    .o_ksw_ag_name {
+        font-weight: 500;
+    }
+    .o_ksw_ag_toggle {
+        max-width: 100%;
+        text-decoration: none;
+    }
+    .o_ksw_ag_actions {
+        visibility: hidden;
+    }
+    .o_ksw_ag_partner:hover .o_ksw_ag_actions,
+    .o_ksw_ag_open .o_ksw_ag_actions {
+        visibility: visible;
+    }
+    .o_ksw_ag_cell {
+        color: inherit;
+        text-decoration: none;
+
+        &:hover {
+            color: $primary;
+            text-decoration: underline;
+        }
+    }
+    .o_ksw_ag_hl {
+        background: rgba($primary, 0.06);
+    }
+    .o_ksw_ag_group td {
+        background: $body-secondary-bg;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .o_ksw_ag_open td {
+        border-bottom-color: transparent;
+    }
+    .o_ksw_ag_line td {
+        background: $body-tertiary-bg;
+        font-size: 0.8rem;
+        border-bottom-color: $border-color;
+    }
+    .o_ksw_ag_line_info {
+        padding-inline-start: 2rem;
+    }
+    .o_ksw_ag_ref {
+        max-width: 280px;
+    }
+
+    // Overdue meter: one ramp, track a lighter step of the same hue
+    .o_ksw_ag_meter {
+        display: inline-block;
+        vertical-align: middle;
+        width: 32px;
+        height: 6px;
+        margin-inline-end: 6px;
+        border-radius: 3px;
+        background: rgba(map-get($o-ksw-ag-tones, 3), 0.2);
+        overflow: hidden;
+    }
+    .o_ksw_ag_meter_fill {
+        height: 100%;
+        background: map-get($o-ksw-ag-tones, 2);
+    }
+    .o_ksw_ag_meter_bad {
+        background: map-get($o-ksw-ag-tones, 4);
+    }
+}

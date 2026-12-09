@@ -121,7 +121,6 @@
             ('account_financial_report.menu_general_ledger_wizard', 'KSW_accounting_ux.menu_ksw_reports_audit', 10),
             ('account_financial_report.menu_trial_balance_wizard', 'KSW_accounting_ux.menu_ksw_reports_audit', 20),
             ('account_financial_report.menu_journal_ledger_wizard', 'KSW_accounting_ux.menu_ksw_reports_audit', 30),
-            ('account_financial_report.menu_aged_partner_balance_wizard', 'account.account_reports_partners_reports_menu', 20),
             ('account_financial_report.menu_open_items_wizard', 'account.account_reports_partners_reports_menu', 30),
             ('account_financial_report.menu_vat_report_wizard', 'account.account_reports_taxes_and_fiscal_menu', 10),
             ('account_tax_balance.menu_action_open_tax_balances', 'account.account_reports_taxes_and_fiscal_menu', 20),
@@ -169,6 +168,7 @@
             ref('account_asset_management.wiz_account_asset_report_menu'),
             ref('mis_builder_budget.mis_budget_by_account_menu'),
             ref('account_financial_report.menu_oca_reports'),
+            ref('account_financial_report.menu_aged_partner_balance_wizard'),
             ref('account_tax_balance.menu_tax_balances'),
             ref('mis_builder.mis_report_finance_menu'),
         ]"/>

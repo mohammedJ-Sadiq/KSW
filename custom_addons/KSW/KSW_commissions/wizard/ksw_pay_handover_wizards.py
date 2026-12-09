@@ -614,3 +614,20 @@ class KswPayGmReviewReason(models.TransientModel):
         self.ensure_one()
         self.line_ids._wizard()._act(self.line_ids, self.action, self.reason)
         return {'type': 'ir.actions.act_window_close'}
+
+
+class KswPayBatchSendBack(models.TransientModel):
+    """The supervisor's no to a component his Manager Assistant prepared —
+    with the reason the assistant sees on the batch and in his Home list."""
+    _name = 'ksw.pay.batch.send.back'
+    _description = 'Send a prepared component back to the assistant'
+
+    batch_id = fields.Many2one('ksw.pay.batch', required=True, readonly=True,
+                               ondelete='cascade')
+    # Required in the view, not here: the dialog opens before it is typed.
+    reason = fields.Text(help='The assistant sees this on the batch.')
+
+    def action_confirm(self):
+        self.ensure_one()
+        self.batch_id.action_send_back(self.reason)
+        return {'type': 'ir.actions.act_window_close'}

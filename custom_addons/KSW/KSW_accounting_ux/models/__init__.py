@@ -9,3 +9,4 @@ from . import bas_supplier_payment
 from . import bas_native
 from . import account_tree
 from . import account_move
+from . import aged_balance

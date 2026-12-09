@@ -206,8 +206,10 @@
 
           • he is the department's manager (hr.department.manager_id);
           • he assists that manager — the two-key delegation from
-            KSW_base_security, where x_assisted_manager_ids lists the managers
-            a user may prepare work for but never approve for;
+            KSW_base_security. user._ksw_assisted_manager_ids() lists the
+            managers a user may prepare work for but never hand over for
+            (his own manager, plus any named on his user). Never read
+            x_assisted_manager_ids here: it drops the automatic half;
           • create_uid, so he can always see what he created — which is also
             what makes a per-SITE batch like Driver Trips workable, since a
             site has no department to match on.
@@ -220,7 +222,7 @@
         <field name="name">KSW Pay Batch: departments I manage or assist, or created by me</field>
         <field name="model_id" ref="model_ksw_pay_batch"/>
         <field name="groups" eval="[(4, ref('group_commission_supervisor'))]"/>
-        <field name="domain_force">['|', '|', ('create_uid', '=', user.id), ('department_id.manager_id.user_id', '=', user.id), ('department_id.manager_id.user_id', 'in', user.x_assisted_manager_ids.ids)]</field>
+        <field name="domain_force">['|', '|', ('create_uid', '=', user.id), ('department_id.manager_id.user_id', '=', user.id), ('department_id.manager_id.user_id', 'in', user._ksw_assisted_manager_ids())]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="True"/>
         <field name="perm_create" eval="True"/>
@@ -242,7 +244,7 @@
         <field name="name">KSW Pay Entry: departments I manage or assist, or created by me</field>
         <field name="model_id" ref="model_ksw_pay_entry"/>
         <field name="groups" eval="[(4, ref('group_commission_supervisor'))]"/>
-        <field name="domain_force">['|', '|', ('batch_id.create_uid', '=', user.id), ('batch_id.department_id.manager_id.user_id', '=', user.id), ('batch_id.department_id.manager_id.user_id', 'in', user.x_assisted_manager_ids.ids)]</field>
+        <field name="domain_force">['|', '|', ('batch_id.create_uid', '=', user.id), ('batch_id.department_id.manager_id.user_id', '=', user.id), ('batch_id.department_id.manager_id.user_id', 'in', user._ksw_assisted_manager_ids())]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="True"/>
         <field name="perm_create" eval="True"/>
@@ -287,7 +289,7 @@
             ('create_uid', '=', user.id),
             ('employee_id.parent_id.user_id', '=', user.id),
             ('employee_id.department_id.manager_id.user_id', '=', user.id),
-            ('employee_id.department_id.manager_id.user_id', 'in', user.x_assisted_manager_ids.ids)]</field>
+            ('employee_id.department_id.manager_id.user_id', 'in', user._ksw_assisted_manager_ids())]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="True"/>
         <field name="perm_create" eval="True"/>
@@ -318,7 +320,7 @@
         <field name="name">KSW Pay Submission: my departments</field>
         <field name="model_id" ref="model_ksw_pay_submission"/>
         <field name="groups" eval="[(4, ref('group_commission_supervisor'))]"/>
-        <field name="domain_force">['|', '|', ('department_id.manager_id.user_id', '=', user.id), ('department_id.manager_id.user_id', 'in', user.x_assisted_manager_ids.ids), ('batch_ids.create_uid', '=', user.id)]</field>
+        <field name="domain_force">['|', '|', ('department_id.manager_id.user_id', '=', user.id), ('department_id.manager_id.user_id', 'in', user._ksw_assisted_manager_ids()), ('batch_ids.create_uid', '=', user.id)]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="True"/>
         <field name="perm_create" eval="True"/>
@@ -349,7 +351,7 @@
         <field name="name">KSW Payment Register: my people</field>
         <field name="model_id" ref="model_ksw_pay_run_line"/>
         <field name="groups" eval="[(4, ref('group_commission_supervisor'))]"/>
-        <field name="domain_force">['|', '|', '|', ('employee_id.user_id', '=', user.id), ('employee_id.parent_id.user_id', '=', user.id), ('department_id.manager_id.user_id', '=', user.id), ('department_id.manager_id.user_id', 'in', user.x_assisted_manager_ids.ids)]</field>
+        <field name="domain_force">['|', '|', '|', ('employee_id.user_id', '=', user.id), ('employee_id.parent_id.user_id', '=', user.id), ('department_id.manager_id.user_id', '=', user.id), ('department_id.manager_id.user_id', 'in', user._ksw_assisted_manager_ids())]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>
@@ -415,7 +417,7 @@
         <field name="name">KSW Pay Run: months my departments are on</field>
         <field name="model_id" ref="model_ksw_pay_run"/>
         <field name="groups" eval="[(4, ref('group_commission_supervisor'))]"/>
-        <field name="domain_force">['|', '|', ('submission_ids.department_id.manager_id.user_id', '=', user.id), ('submission_ids.department_id.manager_id.user_id', 'in', user.x_assisted_manager_ids.ids), ('submission_ids.batch_ids.create_uid', '=', user.id)]</field>
+        <field name="domain_force">['|', '|', ('submission_ids.department_id.manager_id.user_id', '=', user.id), ('submission_ids.department_id.manager_id.user_id', 'in', user._ksw_assisted_manager_ids()), ('submission_ids.batch_ids.create_uid', '=', user.id)]</field>
     </record>
 
     <record id="pay_run_rule_department_gm" model="ir.rule">
@@ -463,7 +465,7 @@
         <field name="name">KSW Pay Sub-Batch: departments I manage or assist, or created by me</field>
         <field name="model_id" ref="model_ksw_pay_sub_batch"/>
         <field name="groups" eval="[(4, ref('group_commission_supervisor'))]"/>
-        <field name="domain_force">['|', '|', ('department_id.manager_id.user_id', '=', user.id), ('department_id.manager_id.user_id', 'in', user.x_assisted_manager_ids.ids), ('create_uid', '=', user.id)]</field>
+        <field name="domain_force">['|', '|', ('department_id.manager_id.user_id', '=', user.id), ('department_id.manager_id.user_id', 'in', user._ksw_assisted_manager_ids()), ('create_uid', '=', user.id)]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="True"/>
         <field name="perm_create" eval="True"/>
@@ -574,7 +576,7 @@
         <field name="name">KSW Import Log: departments I manage or assist, or created by me</field>
         <field name="model_id" ref="model_ksw_pay_batch_skip_line"/>
         <field name="groups" eval="[(4, ref('group_commission_supervisor'))]"/>
-        <field name="domain_force">['|', '|', ('batch_id.create_uid', '=', user.id), ('batch_id.department_id.manager_id.user_id', '=', user.id), ('batch_id.department_id.manager_id.user_id', 'in', user.x_assisted_manager_ids.ids)]</field>
+        <field name="domain_force">['|', '|', ('batch_id.create_uid', '=', user.id), ('batch_id.department_id.manager_id.user_id', '=', user.id), ('batch_id.department_id.manager_id.user_id', 'in', user._ksw_assisted_manager_ids())]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="True"/>
         <field name="perm_create" eval="True"/>
@@ -773,7 +775,7 @@
         -->
         <field name="domain_force">['|', '|',
             ('department_id.manager_id.user_id', '=', user.id),
-            ('department_id.manager_id.user_id', 'in', user.x_assisted_manager_ids.ids),
+            ('department_id.manager_id.user_id', 'in', user._ksw_assisted_manager_ids()),
             ('id', 'child_of', user.employee_ids.ids)]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="False"/>
@@ -839,7 +841,7 @@
         <field name="name">KSW Employee Review: my departments</field>
         <field name="model_id" ref="model_ksw_pay_employee_review"/>
         <field name="groups" eval="[(4, ref('group_commission_supervisor'))]"/>
-        <field name="domain_force">['|', '|', ('submission_id.department_id.manager_id.user_id', '=', user.id), ('submission_id.department_id.manager_id.user_id', 'in', user.x_assisted_manager_ids.ids), ('submission_id.batch_ids.create_uid', '=', user.id)]</field>
+        <field name="domain_force">['|', '|', ('submission_id.department_id.manager_id.user_id', '=', user.id), ('submission_id.department_id.manager_id.user_id', 'in', user._ksw_assisted_manager_ids()), ('submission_id.batch_ids.create_uid', '=', user.id)]</field>
     </record>
 
     <record id="pay_employee_review_rule_department_gm" model="ir.rule">

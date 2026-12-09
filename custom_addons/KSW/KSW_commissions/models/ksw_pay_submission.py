@@ -163,6 +163,10 @@ class KswPaySubmission(models.Model):
     x_can_approve = fields.Boolean(compute='_compute_permissions')
     x_can_reopen_rows = fields.Boolean(compute='_compute_permissions')
     x_can_split = fields.Boolean(compute='_compute_permissions')
+    # The viewer prepares this department (a Manager Assistant) but its
+    # supervisor is the one who sends it on — a notice in place of Submit.
+    x_waits_on_supervisor = fields.Boolean(compute='_compute_permissions')
+    x_may_hand_over = fields.Boolean(compute='_compute_permissions')
 
     # ------------------------------------------------------------------
     # Computes
@@ -289,18 +293,21 @@ class KswPaySubmission(models.Model):
             # Per record, not per user: being a GM somewhere says nothing
             # about whether this department is his.
             is_my_gm = bool(rec.gm_id) and rec.gm_id == user
-            rec.x_can_submit = (
+            preparing = (
                 not locked
                 and rec.state in ('draft', 'returned')
                 and bool(rec.batch_ids)
             )
+            signs = rec._may_hand_over(user)
+            rec.x_may_hand_over = signs
+            rec.x_can_submit = preparing and signs
+            rec.x_waits_on_supervisor = preparing and not signs
             waiting = bool(rec.pending_entry_count)
             rec.x_can_return = is_my_gm and not locked and waiting
             rec.x_can_approve = is_my_gm and not locked and waiting
             rec.x_can_reopen_rows = is_my_gm and not locked \
                 and bool(rec.approved_entry_count)
-            rec.x_can_split = is_supervisor and not locked \
-                and rec.state in ('draft', 'returned') and bool(rec.batch_ids)
+            rec.x_can_split = is_supervisor and rec.x_can_submit
             rec.x_can_acc_check = rec._is_accounting_pending_for(user)
             rec.x_is_pending_my_action = rec._is_pending_for(user)
 
@@ -347,22 +354,48 @@ class KswPaySubmission(models.Model):
         manager, or whoever typed the batch they sit in."""
         self.ensure_one()
         rec = self.sudo()
-        returned = rec.x_returned_entry_ids
+        # Never your own return: rows the supervisor sent back to his
+        # assistant wait on the assistant, not on him.
+        returned = rec.x_returned_entry_ids.filtered(
+            lambda e: e.x_returned_by != user)
         if not returned or rec.run_id.state in LOCKING_STATES:
             return False
+        # Whoever typed the rows fixes them too — an assistant filling a
+        # batch his supervisor opened.
         return rec.responsible_id == user \
-            or user in returned.batch_id.create_uid
+            or user in returned.batch_id.create_uid \
+            or user in returned.create_uid
+
+    def _assistant_batches(self):
+        """Batches a Manager Assistant finished and submitted, waiting on
+        the supervisor to send them on (or back)."""
+        self.ensure_one()
+        return self.sudo().batch_ids.filtered(
+            lambda b: b._waiting_on_supervisor())
+
+    def _is_handover_pending_for(self, user):
+        """The supervisor's approval: components his assistant prepared,
+        still in a department being prepared. Sending it on is the
+        approval — there is no separate approve step."""
+        self.ensure_one()
+        rec = self.sudo()
+        if rec.state != 'draft' or rec.run_id.state in LOCKING_STATES:
+            return False
+        return rec.responsible_id == user \
+            and bool(rec._assistant_batches())
 
     def _is_pending_for(self, user):
         """A step here waits on ``user``: his check as one of the
-        department's accountants, his decision as its General Manager, or
-        his correction of rows they sent back."""
+        department's accountants, his decision as its General Manager, his
+        correction of rows they sent back, or — as its supervisor — sending
+        on what his assistant prepared."""
         self.ensure_one()
         rec = self.sudo()
         gm_step = rec.run_id.state not in LOCKING_STATES \
             and bool(rec.pending_entry_count) and rec.gm_id == user
         return gm_step or rec._is_accounting_pending_for(user) \
-            or rec._is_correction_pending_for(user)
+            or rec._is_correction_pending_for(user) \
+            or rec._is_handover_pending_for(user)
 
     def _search_is_pending_my_action(self, operator, value):
         # Odoo 19 hands '=' / '!=' over as 'in' / 'not in' (gotcha #24).
@@ -512,6 +545,57 @@ class KswPaySubmission(models.Model):
             raise UserError(_(
                 "%(name)s is not yours to submit.", name=rec.display_name))
 
+    @api.model
+    def _ksw_may_hand_over(self, user, department, creators):
+        """May ``user`` send this scope on to Accounting and the GM?
+
+        Preparing and sending are two keys. A Manager Assistant reaches a
+        department through his manager and may type, import and submit its
+        batches — but sending it on is the supervisor's approval, so it is
+        the department's manager's, never his assistant's.
+
+        Only the assistant is held back: everyone else (the supervisor,
+        an Administrator, a GM adding rows to his approved month) sends as
+        before. A scope with no department (a legacy work site) is its
+        creator's.
+        """
+        if user.has_group('KSW_commissions.group_commission_officer'):
+            return True
+        if not department:
+            return user in creators
+        manager = department.sudo().manager_id.user_id
+        if manager == user:
+            return True
+        return not (manager and manager.id in user._ksw_assisted_manager_ids())
+
+    def _may_hand_over(self, user):
+        self.ensure_one()
+        rec = self.sudo()
+        return self._ksw_may_hand_over(
+            user, rec.department_id, rec.batch_ids.create_uid)
+
+    def _check_can_hand_over(self):
+        """The guard on every route that puts a department's rows in front
+        of Accounting: Submit, Submit My Entries, a component sent on its
+        own, Send Early, a sub-batch's Submit — and taking it back."""
+        if self.env.su:
+            return
+        self._check_mine()
+        for rec in self:
+            if rec._may_hand_over(self.env.user):
+                continue
+            supervisor = rec.sudo().department_id.manager_id
+            if not supervisor.user_id:
+                raise UserError(_(
+                    "%(name)s has no manager with a user, so nobody can send "
+                    "it to Accounting. Ask HR to set the department's "
+                    "manager.", name=rec.display_name))
+            raise UserError(_(
+                "You prepare %(name)s; %(who)s sends it on. Submit your "
+                "batches and %(who)s will review them and send the "
+                "department to Accounting and the General Manager.",
+                name=rec.display_name, who=supervisor.name))
+
     # ------------------------------------------------------------------
     # Workflow
     # ------------------------------------------------------------------
@@ -523,7 +607,7 @@ class KswPaySubmission(models.Model):
         supervisor has one button to press rather than one per batch — and
         from this moment his batches are frozen until the GM returns them.
         """
-        self._check_mine()
+        self._check_can_hand_over()
         for rec in self:
             check_period_unlocked(
                 self.env, rec.period, _("Submitting this department"),
@@ -709,7 +793,7 @@ class KswPaySubmission(models.Model):
 
     def action_reset_to_draft(self):
         """Take a submission back before the GM has acted on it."""
-        self._check_mine()
+        self._check_can_hand_over()
         for rec in self:
             check_period_unlocked(
                 self.env, rec.period, _("Reopening this department"),
@@ -811,7 +895,7 @@ class KswPaySubmission(models.Model):
 
     def action_submit_prompt(self):
         """Submit to GM — some employees early, or the whole month?"""
-        self._check_mine()
+        self._check_can_hand_over()
         return self.env['ksw.pay.submit.wizard']._open_for(self)
 
     def _drop_empty_batches(self):

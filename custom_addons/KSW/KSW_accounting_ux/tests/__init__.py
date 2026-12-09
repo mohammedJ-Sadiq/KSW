@@ -11,3 +11,4 @@ from . import test_bas_document_number
 from . import test_account_tree
 from . import test_account_tree_ui
 from . import test_account_statement
+from . import test_aged_balance

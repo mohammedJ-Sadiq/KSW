@@ -14,6 +14,8 @@
                 <field name="x_can_approve" invisible="1"/>
                 <field name="x_can_reopen_rows" invisible="1"/>
                 <field name="x_can_split" invisible="1"/>
+                <field name="x_waits_on_supervisor" invisible="1"/>
+                <field name="x_may_hand_over" invisible="1"/>
                 <field name="x_can_acc_check" invisible="1"/>
                 <field name="state" invisible="1"/>
 
@@ -26,7 +28,7 @@
                     <button name="action_reset_to_draft"
                             string="Take Back" type="object"
                             class="btn-secondary"
-                            invisible="state not in ('checking', 'submitted')"
+                            invisible="state not in ('checking', 'submitted') or not x_may_hand_over"
                             groups="KSW_commissions.group_commission_supervisor"
                             confirm="Take the submission back so you can keep editing? Accounting and the General Manager will no longer see it as handed over."/>
                     <!-- Accounting's check, before the GM (Nov 2026). No
@@ -112,6 +114,17 @@
                         <button name="action_open_returned_batches"
                                 type="object" class="btn btn-link p-0"
                                 string="Open the batch to fix"/>
+                    </div>
+                    <!-- A Manager Assistant prepares; the supervisor
+                         sends it on. Where it waits, not a second button. -->
+                    <div class="alert alert-info" role="status"
+                         invisible="not x_waits_on_supervisor">
+                        <strong>Sent on by
+                            <field name="responsible_id" readonly="1"
+                                   nolabel="1" class="oe_inline"/>.</strong>
+                        You prepare and submit the batches; your supervisor
+                        reviews them and sends the department to Accounting
+                        and the General Manager.
                     </div>
                     <!-- One home per decision (Dec 2026): a sub-batch's
                          rows are checked and approved on the sub-batch;

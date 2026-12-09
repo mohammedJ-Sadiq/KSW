@@ -56,12 +56,6 @@ msgstr "%(v)s: تغيير السائق إلى %(d)s (%(f)s)"
 
 #. module: KSW_fleet_package
 #. odoo-python
-#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
-msgid "%(v)s: released to the workshop (%(f)s)"
-msgstr "%(v)s: استغناء إلى الورشة (%(f)s)"
-
-#. module: KSW_fleet_package
-#. odoo-python
 #: code:addons/KSW_fleet_package/models/fleet_package.py:0
 msgid ""
 "%s has no custodian to move with it. Release it without its driver, or have "
@@ -124,21 +118,6 @@ msgstr "أنشئ في"
 #: model:ir.model,name:KSW_fleet_package.model_ksw_employee_release_decision_wizard
 msgid "Decide Released Employees"
 msgstr "البت في الموظفين المستغنى عنهم"
-
-#. module: KSW_fleet_package
-#. odoo-python
-#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
-msgid "Decided by the GM with %s."
-msgstr "بتّ فيها المدير العام مع %s."
-
-#. module: KSW_fleet_package
-#. odoo-python
-#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
-msgid ""
-"Decided by the GM with <b>%(r)s</b>: %(v)s sent to the workshop and held."
-msgstr ""
-"بتّ فيها المدير العام مع <b>%(r)s</b>: أُرسلت %(v)s إلى الورشة وهي في "
-"الاحتياط."
 
 #. module: KSW_fleet_package
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_decision_wizard__display_name
@@ -246,20 +225,9 @@ msgid "Release Line"
 msgstr "بند الاستغناء"
 
 #. module: KSW_fleet_package
-#: model:ir.model.fields.selection,name:KSW_fleet_package.selection__ksw_employee_release_vehicle__disposition__holding
-msgid "Release to the Workshop"
-msgstr "استغناء إلى الورشة"
-
-#. module: KSW_fleet_package
 #: model:ir.model,name:KSW_fleet_package.model_ksw_employee_release_line
 msgid "Released Employee"
 msgstr "موظف مستغنى عنه"
-
-#. module: KSW_fleet_package
-#. odoo-python
-#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
-msgid "Released with its driver %(e)s (%(r)s)"
-msgstr "استغناء مع سائقها %(e)s (%(r)s)"
 
 #. module: KSW_fleet_package
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_release_vehicle__request_id
@@ -363,7 +331,53 @@ msgid "driver change to %s"
 msgstr "تغيير السائق إلى %s"
 
 #. module: KSW_fleet_package
+#: model:ir.model.fields.selection,name:KSW_fleet_package.selection__ksw_employee_release_vehicle__disposition__spare
+msgid "Keep in Our Department (Spare at the Workshop)"
+msgstr "إبقاؤها في قسمنا (احتياط في الورشة)"
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields.selection,name:KSW_fleet_package.selection__ksw_employee_release_vehicle__disposition__holding
+msgid "Release from Our Department (to the GM)"
+msgstr "الاستغناء عنها من قسمنا (للمدير العام)"
+
+#. module: KSW_fleet_package
 #. odoo-python
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
-msgid "released to the workshop"
-msgstr "إرجاع للورشة"
+msgid "%(v)s already has a vehicle receipt open (%(r)s): it is not kept as a spare from here."
+msgstr "لدى %(v)s طلب استلام مفتوح (%(r)s): لا تُحفظ احتياطًا للقسم من هنا."
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "%(e)s leaves the department (%(r)s)"
+msgstr "%(e)s يغادر القسم (%(r)s)"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "Department spare: %(v)s comes in from %(e)s, who leaves the department (%(r)s); it stays with %(d)s, nobody's"
+msgstr "احتياط القسم: تُستلم %(v)s من %(e)s المغادر للقسم (%(r)s)، وتبقى لدى %(d)s دون عهدة"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "%(v)s: kept as our spare at the workshop (%(f)s)"
+msgstr "%(v)s: تبقى احتياطًا لقسمنا في الورشة (%(f)s)"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "kept as our spare at the workshop"
+msgstr "تبقى احتياطًا لقسمنا في الورشة"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "released to the GM"
+msgstr "استُغني عنها للمدير العام"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "%(v)s: released to the GM, waiting for his decision in Vehicle Allocation (%(f)s)"
+msgstr "%(v)s: استُغني عنها للمدير العام، بانتظار قراره في تخصيص المركبات (%(f)s)"

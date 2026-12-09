@@ -1,0 +1,385 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="KSW_accounting_ux.AgedBalance">
+        <div class="o_action o_ksw_ag d-flex flex-column h-100 overflow-auto">
+            <!-- Options -->
+            <div class="o_ksw_ag_head border-bottom px-3 pt-3 pb-2">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <h4 class="mb-0 me-2" t-esc="title"/>
+                    <div class="btn-group btn-group-sm o_ksw_ag_mode" role="group">
+                        <t t-foreach="['receivable', 'payable', 'both']" t-as="mode" t-key="mode">
+                            <button type="button" class="btn"
+                                    t-att-class="state.options.mode === mode ? 'btn-primary' : 'btn-outline-secondary'"
+                                    t-on-click="() => this.setOption('mode', mode)" t-esc="labels[mode]"/>
+                        </t>
+                    </div>
+                    <div class="ms-auto d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary o_ksw_ag_xlsx" t-on-click="exportExcel">
+                            <i class="fa fa-file-excel-o me-1"/><t t-esc="labels.excel"/>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary o_ksw_ag_pdf" t-on-click="exportPdf">
+                            <i class="fa fa-print me-1"/><t t-esc="labels.pdf"/>
+                        </button>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-3 o_ksw_ag_options">
+                    <label class="d-flex align-items-center gap-2 mb-0">
+                        <span class="text-muted small" t-esc="labels.asOf"/>
+                        <input type="date" class="form-control form-control-sm o_ksw_ag_date"
+                               t-att-value="state.options.date_at"
+                               t-on-change="onDateChange"/>
+                    </label>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="text-muted small" t-esc="labels.basedOn"/>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button type="button" class="btn"
+                                    t-att-class="state.options.basis === 'due' ? 'btn-secondary' : 'btn-outline-secondary'"
+                                    t-on-click="() => this.setOption('basis', 'due')" t-esc="labels.dueDate"/>
+                            <button type="button" class="btn"
+                                    t-att-class="state.options.basis === 'invoice' ? 'btn-secondary' : 'btn-outline-secondary'"
+                                    t-on-click="() => this.setOption('basis', 'invoice')" t-esc="labels.docDate"/>
+                        </div>
+                    </div>
+                    <label class="d-flex align-items-center gap-2 mb-0">
+                        <span class="text-muted small" t-esc="labels.period"/>
+                        <select class="form-select form-select-sm o_ksw_ag_period"
+                                t-on-change="(ev) => this.onPeriodChange(ev.target.value)">
+                            <t t-foreach="periodChoices" t-as="p" t-key="p">
+                                <option t-att-value="'p' + p"
+                                        t-att-selected="!state.options.config_id and state.options.period === p">
+                                    <t t-esc="labels.byPeriod"/> <t t-esc="p"/> <t t-esc="labels.days"/>
+                                </option>
+                            </t>
+                            <t t-foreach="state.data?.configs or []" t-as="cfg" t-key="cfg.id">
+                                <option t-att-value="'c' + cfg.id" t-att-selected="state.options.config_id === cfg.id"
+                                        t-esc="cfg.name"/>
+                            </t>
+                        </select>
+                    </label>
+                    <label class="d-flex align-items-center gap-2 mb-0">
+                        <span class="text-muted small" t-esc="labels.groupBy"/>
+                        <select class="form-select form-select-sm o_ksw_ag_groupby"
+                                t-on-change="(ev) => this.setOption('group_by', ev.target.value)">
+                            <t t-foreach="['none', 'salesperson', 'branch', 'account']" t-as="g" t-key="g">
+                                <option t-att-value="g" t-att-selected="state.options.group_by === g" t-esc="labels[g]"/>
+                            </t>
+                        </select>
+                    </label>
+                </div>
+            </div>
+
+            <t t-if="state.data">
+                <!-- KPIs -->
+                <div class="o_ksw_ag_kpis px-3 pt-3">
+                    <div class="o_ksw_ag_kpi">
+                        <div class="o_ksw_ag_kpi_label" t-esc="labels.totalBalance"/>
+                        <div class="o_ksw_ag_kpi_value o_ksw_ag_kpi_hero" t-att-title="amount(kpi.total)" t-esc="compact(kpi.total)"/>
+                        <div class="o_ksw_ag_kpi_sub">
+                            <t t-esc="kpi.partners"/> <t t-esc="labels.customers"/>
+                            <t t-if="kpi.opening"> · <t t-esc="compact(kpi.opening)"/> <t t-esc="labels.inclOpening"/></t>
+                        </div>
+                    </div>
+                    <button type="button" class="o_ksw_ag_kpi o_ksw_ag_kpi_click"
+                            t-att-class="{'o_ksw_ag_kpi_on': state.options.overdue_only}"
+                            t-on-click="() => this.toggleOption('overdue_only')">
+                        <div class="o_ksw_ag_kpi_label"><i class="fa fa-exclamation-circle text-danger me-1"/><t t-esc="labels.overdue"/></div>
+                        <div class="o_ksw_ag_kpi_value" t-att-title="amount(kpi.overdue)" t-esc="compact(kpi.overdue)"/>
+                        <div class="o_ksw_ag_kpi_sub"><t t-esc="pct(kpi.overdue_pct)"/> <t t-esc="labels.ofOpen"/></div>
+                    </button>
+                    <div class="o_ksw_ag_kpi">
+                        <div class="o_ksw_ag_kpi_label" t-esc="labels.over90"/>
+                        <div class="o_ksw_ag_kpi_value" t-att-title="amount(kpi.over_90)" t-esc="compact(kpi.over_90)"/>
+                        <div class="o_ksw_ag_kpi_sub"><t t-esc="pct(share(kpi.over_90))"/> <t t-esc="labels.ofOpen"/></div>
+                    </div>
+                    <div class="o_ksw_ag_kpi" t-if="kpi.turnover_days !== null"
+                         t-att-title="state.options.mode === 'payable' ? labels.dpoHelp : labels.dsoHelp">
+                        <div class="o_ksw_ag_kpi_label" t-esc="state.options.mode === 'payable' ? labels.dpo : labels.dso"/>
+                        <div class="o_ksw_ag_kpi_value"><t t-esc="kpi.turnover_days"/> <small class="fw-normal text-muted" t-esc="labels.days"/></div>
+                        <div class="o_ksw_ag_kpi_sub" t-esc="labels.last90"/>
+                    </div>
+                    <div class="o_ksw_ag_kpi">
+                        <div class="o_ksw_ag_kpi_label" t-esc="labels.top10"/>
+                        <div class="o_ksw_ag_kpi_value" t-esc="pct(kpi.top10_share)"/>
+                        <div class="o_ksw_ag_kpi_sub" t-esc="labels.ofBalance"/>
+                    </div>
+                    <button type="button" class="o_ksw_ag_kpi o_ksw_ag_kpi_click" t-if="state.options.mode !== 'payable'"
+                            t-att-class="{'o_ksw_ag_kpi_on': state.options.over_limit_only}"
+                            t-on-click="() => this.toggleOption('over_limit_only')">
+                        <div class="o_ksw_ag_kpi_label"><i class="fa fa-ban text-danger me-1"/><t t-esc="labels.overLimit"/></div>
+                        <div class="o_ksw_ag_kpi_value" t-esc="kpi.over_limit"/>
+                        <div class="o_ksw_ag_kpi_sub" t-esc="labels.customers"/>
+                    </button>
+                    <button type="button" class="o_ksw_ag_kpi o_ksw_ag_kpi_click" t-if="splitCredits"
+                            t-att-class="{'o_ksw_ag_kpi_on': state.options.bucket === -1}"
+                            t-att-title="labels.unappliedHelp"
+                            t-on-click="() => this.toggleBucket(-1)">
+                        <div class="o_ksw_ag_kpi_label" t-esc="labels.unapplied"/>
+                        <div class="o_ksw_ag_kpi_value" t-att-title="amount(kpi.credits)" t-esc="compact(kpi.credits)"/>
+                        <div class="o_ksw_ag_kpi_sub" t-esc="labels.unappliedHelp"/>
+                    </button>
+                </div>
+
+                <!-- Aging bar: one segment per column, click to filter -->
+                <div class="o_ksw_ag_aging px-3 pt-3" t-if="kpi.open_items > 0">
+                    <div class="small text-muted mb-1" t-esc="labels.agingTitle"/>
+                    <div class="o_ksw_ag_bar" t-att-class="{'o_ksw_ag_bar_filtered': state.options.bucket !== null and state.options.bucket >= 0}">
+                        <t t-foreach="agingSegments" t-as="seg" t-key="seg.index">
+                            <button type="button" t-if="seg.share > 0" class="o_ksw_ag_seg"
+                                    t-att-class="seg.tone + (state.options.bucket === seg.index ? ' o_ksw_ag_seg_on' : '')"
+                                    t-att-style="'flex-grow: ' + seg.share"
+                                    t-att-title="seg.label + ': ' + amount(seg.amount) + ' (' + pct(seg.share) + ')'"
+                                    t-on-click="() => this.toggleBucket(seg.index)"/>
+                        </t>
+                    </div>
+                    <div class="o_ksw_ag_legend">
+                        <t t-foreach="agingSegments" t-as="seg" t-key="seg.index">
+                            <button type="button" class="o_ksw_ag_legend_item"
+                                    t-att-class="{'o_ksw_ag_legend_on': state.options.bucket === seg.index}"
+                                    t-on-click="() => this.toggleBucket(seg.index)">
+                                <span class="o_ksw_ag_swatch" t-att-class="seg.tone"/>
+                                <span class="text-muted" t-esc="seg.label"/>
+                                <span class="fw-semibold" t-esc="compact(seg.amount)"/>
+                                <span class="text-muted small" t-esc="pct(seg.share)"/>
+                            </button>
+                        </t>
+                    </div>
+                </div>
+
+                <!-- Search, filters, columns -->
+                <div class="d-flex flex-wrap align-items-center gap-2 px-3 pt-3 pb-2 o_ksw_ag_tools">
+                    <div class="o_ksw_ag_search position-relative">
+                        <i class="fa fa-search position-absolute text-muted o_ksw_ag_search_icon"/>
+                        <input type="search" class="form-control form-control-sm" t-att-placeholder="labels.search"
+                               t-att-value="state.options.search" t-on-input="onSearchInput"/>
+                    </div>
+                    <button type="button" class="btn btn-sm"
+                            t-att-class="state.options.overdue_only ? 'btn-primary' : 'btn-outline-secondary'"
+                            t-on-click="() => this.toggleOption('overdue_only')" t-esc="labels.overdueOnly"/>
+                    <button type="button" class="btn btn-sm" t-if="state.options.mode !== 'payable'"
+                            t-att-class="state.options.over_limit_only ? 'btn-primary' : 'btn-outline-secondary'"
+                            t-on-click="() => this.toggleOption('over_limit_only')" t-esc="labels.overLimitOnly"/>
+                    <button type="button" class="btn btn-sm o_ksw_ag_details"
+                            t-att-class="state.details ? 'btn-primary' : 'btn-outline-secondary'"
+                            t-on-click="toggleDetails">
+                        <i class="fa fa-list-ul me-1"/><t t-esc="labels.details"/>
+                    </button>
+                    <div class="position-relative">
+                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                                t-on-click="() => this.state.columnsMenu = !this.state.columnsMenu">
+                            <i class="fa fa-columns me-1"/><t t-esc="labels.columns"/>
+                        </button>
+                        <div t-if="state.columnsMenu" class="o_ksw_ag_colmenu dropdown-menu show p-2">
+                            <t t-foreach="optionalColumns" t-as="c" t-key="c.key">
+                                <label class="dropdown-item d-flex align-items-center gap-2 mb-0">
+                                    <input type="checkbox" class="form-check-input mt-0" t-att-checked="state.columns[c.key]"
+                                           t-on-change="() => this.toggleColumn(c.key)"/>
+                                    <span t-esc="c.label"/>
+                                </label>
+                            </t>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-1 small" t-if="hasFilters">
+                        <span class="text-muted" t-esc="labels.filteredBy"/>
+                        <t t-foreach="filterChips" t-as="chip" t-key="chip_index">
+                            <span class="badge rounded-pill text-bg-light border" t-esc="chip"/>
+                        </t>
+                        <button type="button" class="btn btn-link btn-sm p-0 ms-1" t-on-click="clearFilters" t-esc="labels.clear"/>
+                    </div>
+                    <span class="ms-auto small text-muted">
+                        <t t-esc="labels.showing"/> <t t-esc="state.data.partner_count"/> <t t-esc="labels.of"/> <t t-esc="kpi.partners"/>
+                        <i t-if="state.loading" class="fa fa-circle-o-notch fa-spin ms-2"/>
+                    </span>
+                </div>
+
+                <!-- The table -->
+                <div class="px-3 pb-3 flex-grow-1">
+                    <table class="table table-sm o_ksw_ag_table mb-0">
+                        <thead>
+                            <tr>
+                                <th class="o_ksw_ag_sortable o_ksw_ag_partner_col" t-on-click="() => this.sortBy('name')">
+                                    <t t-esc="labels.partner"/> <i t-att-class="'fa ' + sortIcon('name')"/>
+                                </th>
+                                <th t-if="show('salesperson')" t-esc="labels.salesperson"/>
+                                <th t-if="show('terms')" t-esc="labels.terms"/>
+                                <th t-if="show('limit')" class="text-end o_ksw_ag_sortable" t-on-click="() => this.sortBy('credit_limit')">
+                                    <t t-esc="labels.limit"/> <i t-att-class="'fa ' + sortIcon('credit_limit')"/>
+                                </th>
+                                <th t-if="show('last_payment')" class="o_ksw_ag_sortable" t-on-click="() => this.sortBy('last_payment_date')">
+                                    <t t-esc="labels.lastPayment"/> <i t-att-class="'fa ' + sortIcon('last_payment_date')"/>
+                                </th>
+                                <t t-foreach="columns" t-as="col" t-key="col_index">
+                                    <th class="text-end o_ksw_ag_sortable o_ksw_ag_num" t-on-click="() => this.sortBy('b' + col_index)">
+                                        <span class="o_ksw_ag_swatch me-1" t-att-class="tone(col_index)"/>
+                                        <t t-esc="col.label"/> <i t-att-class="'fa ' + sortIcon('b' + col_index)"/>
+                                    </th>
+                                </t>
+                                <th t-if="splitCredits" class="text-end o_ksw_ag_sortable o_ksw_ag_num" t-att-title="labels.unappliedHelp"
+                                    t-on-click="() => this.sortBy('credits')">
+                                    <t t-esc="labels.unapplied"/> <i t-att-class="'fa ' + sortIcon('credits')"/>
+                                </th>
+                                <th class="text-end o_ksw_ag_sortable o_ksw_ag_num" t-on-click="() => this.sortBy('total')">
+                                    <t t-esc="labels.total"/> <i t-att-class="'fa ' + sortIcon('total')"/>
+                                </th>
+                                <th class="text-end o_ksw_ag_sortable o_ksw_ag_pct_col" t-on-click="() => this.sortBy('overdue_pct')">
+                                    <t t-esc="labels.overduePct"/> <i t-att-class="'fa ' + sortIcon('overdue_pct')"/>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-if="!state.data.groups.length">
+                                <td t-att-colspan="infoColspan + columns.length + (splitCredits ? 3 : 2)" class="text-center text-muted py-5" t-esc="emptyText"/>
+                            </tr>
+                            <t t-foreach="groups" t-as="group" t-key="group.key">
+                                <tr t-if="grouped" class="o_ksw_ag_group" t-on-click="() => this.toggleGroup(group)">
+                                    <td t-att-colspan="infoColspan">
+                                        <i class="fa fa-fw" t-att-class="state.collapsed[group.key] ? 'fa-caret-right' : 'fa-caret-down'"/>
+                                        <span t-esc="group.name"/>
+                                        <span class="text-muted small ms-1">(<t t-esc="group.partners.length"/>)</span>
+                                    </td>
+                                    <t t-foreach="columns" t-as="col" t-key="col_index">
+                                        <td class="text-end o_ksw_ag_num">
+                                            <a t-if="group.buckets[col_index]" href="#" class="o_ksw_ag_cell"
+                                               t-on-click.prevent.stop="() => this.openGroupLines(group, col_index)" t-esc="amount(group.buckets[col_index])"/>
+                                            <t t-else="">–</t>
+                                        </td>
+                                    </t>
+                                    <td t-if="splitCredits" class="text-end o_ksw_ag_num">
+                                        <a t-if="group.credits" href="#" class="o_ksw_ag_cell"
+                                           t-on-click.prevent.stop="() => this.openGroupLines(group, -1)" t-esc="amount(group.credits)"/>
+                                        <t t-else="">–</t>
+                                    </td>
+                                    <td class="text-end o_ksw_ag_num">
+                                        <a href="#" class="o_ksw_ag_cell" t-on-click.prevent.stop="() => this.openGroupLines(group)" t-esc="amount(group.total)"/>
+                                    </td>
+                                    <td/>
+                                </tr>
+                                <t t-if="!grouped or !state.collapsed[group.key]">
+                                    <t t-foreach="group.partners" t-as="partner" t-key="partner.id">
+                                        <t t-set="open" t-value="isExpanded(group, partner)"/>
+                                        <tr class="o_ksw_ag_partner" t-att-class="{'o_ksw_ag_open': open}">
+                                            <td class="o_ksw_ag_partner_col">
+                                                <div class="d-flex align-items-center gap-1">
+                                                    <button type="button" class="btn btn-link btn-sm p-0 o_ksw_ag_toggle text-reset text-start text-truncate"
+                                                            t-on-click="() => this.toggleExpanded(group, partner)">
+                                                        <i class="fa fa-fw" t-att-class="open ? 'fa-caret-down' : 'fa-caret-right'"/>
+                                                        <span class="o_ksw_ag_name" t-esc="partner.name"/>
+                                                    </button>
+                                                    <span t-if="partner.ref" class="text-muted small text-nowrap" t-esc="partner.ref"/>
+                                                    <span t-if="partner.over_limit" class="badge text-bg-danger" t-esc="labels.overLimitBadge"/>
+                                                    <span class="o_ksw_ag_actions ms-auto text-nowrap" t-if="partner.id">
+                                                        <button type="button" class="btn btn-link btn-sm p-0 px-1" t-att-title="labels.openPartner"
+                                                                t-on-click="() => this.openPartner(partner)"><i class="fa fa-user"/></button>
+                                                        <button type="button" class="btn btn-link btn-sm p-0 px-1 o_ksw_ag_statement" t-att-title="labels.statement"
+                                                                t-on-click="() => this.openStatement(partner)"><i class="fa fa-file-text-o"/></button>
+                                                        <button type="button" class="btn btn-link btn-sm p-0 px-1" t-att-title="labels.ledger"
+                                                                t-on-click="() => this.openLedger(partner)"><i class="fa fa-book"/></button>
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td t-if="show('salesperson')" class="text-truncate" t-esc="partner.salesperson"/>
+                                            <td t-if="show('terms')" class="small text-truncate">
+                                                <t t-esc="partner.payment_term"/>
+                                                <span t-if="partner.grace_days" class="text-muted"> +<t t-esc="partner.grace_days"/> <t t-esc="labels.grace"/></span>
+                                            </td>
+                                            <td t-if="show('limit')" class="text-end o_ksw_ag_num">
+                                                <t t-if="partner.credit_limit" t-esc="amount(partner.credit_limit)"/>
+                                            </td>
+                                            <td t-if="show('last_payment')" class="small text-nowrap">
+                                                <span t-if="partner.last_payment_date" t-att-title="amount(partner.last_payment_amount)"
+                                                      t-esc="date(partner.last_payment_date)"/>
+                                            </td>
+                                            <t t-foreach="columns" t-as="col" t-key="col_index">
+                                                <td class="text-end o_ksw_ag_num" t-att-class="{'o_ksw_ag_hl': state.options.bucket === col_index}">
+                                                    <a t-if="partner.buckets[col_index]" href="#" class="o_ksw_ag_cell"
+                                                       t-on-click.prevent="() => this.openPartnerLines(partner, col_index)" t-esc="amount(partner.buckets[col_index])"/>
+                                                    <span t-else="" class="text-muted">–</span>
+                                                </td>
+                                            </t>
+                                            <td t-if="splitCredits" class="text-end o_ksw_ag_num" t-att-class="{'o_ksw_ag_hl': state.options.bucket === -1}">
+                                                <a t-if="partner.credits" href="#" class="o_ksw_ag_cell"
+                                                   t-on-click.prevent="() => this.openPartnerLines(partner, -1)" t-esc="amount(partner.credits)"/>
+                                                <span t-else="" class="text-muted">–</span>
+                                            </td>
+                                            <td class="text-end o_ksw_ag_num fw-semibold">
+                                                <a href="#" class="o_ksw_ag_cell" t-on-click.prevent="() => this.openPartnerLines(partner)" t-esc="amount(partner.total)"/>
+                                            </td>
+                                            <td class="text-end o_ksw_ag_pct_col">
+                                                <div class="o_ksw_ag_meter" t-att-title="pct(partner.overdue_pct)">
+                                                    <div class="o_ksw_ag_meter_fill" t-att-style="'width: ' + Math.min(partner.overdue_pct, 100) + '%'"
+                                                         t-att-class="partner.overdue_pct >= 50 ? 'o_ksw_ag_meter_bad' : ''"/>
+                                                </div>
+                                                <span class="small" t-esc="pct(partner.overdue_pct)"/>
+                                            </td>
+                                        </tr>
+                                        <t t-if="open">
+                                            <t t-foreach="partner.lines" t-as="line" t-key="line.id">
+                                                <tr class="o_ksw_ag_line">
+                                                    <td t-att-colspan="infoColspan" class="o_ksw_ag_line_info">
+                                                        <div class="d-flex flex-wrap align-items-center gap-2">
+                                                            <span class="text-muted text-nowrap" t-esc="date(line.date)"/>
+                                                            <a href="#" class="text-nowrap" t-on-click.prevent="() => this.openMove(line)" t-esc="line.move"/>
+                                                            <span t-if="line.bas_number" class="text-muted small text-nowrap" t-esc="line.bas_number"/>
+                                                            <span t-if="line.opening" class="badge text-bg-secondary" t-esc="labels.opening"/>
+                                                            <span class="text-truncate small o_ksw_ag_ref" t-att-title="line.ref || line.label" t-esc="line.ref || line.label"/>
+                                                            <span class="ms-auto text-nowrap small">
+                                                                <span class="text-muted"><t t-esc="labels.due"/> <t t-esc="date(line.due)"/></span>
+                                                                · <span t-att-class="lateClass(line)" t-esc="lateText(line)"/>
+                                                            </span>
+                                                        </div>
+                                                    </td>
+                                                    <t t-foreach="columns" t-as="col" t-key="col_index">
+                                                        <td class="text-end o_ksw_ag_num">
+                                                            <t t-if="line.bucket === col_index" t-esc="amount(line.residual)"/>
+                                                        </td>
+                                                    </t>
+                                                    <td t-if="splitCredits" class="text-end o_ksw_ag_num">
+                                                        <t t-if="line.bucket === -1" t-esc="amount(line.residual)"/>
+                                                    </td>
+                                                    <td class="text-end o_ksw_ag_num text-muted small">
+                                                        <t t-if="Math.abs(line.amount - line.residual) > 0.005">
+                                                            <t t-esc="labels.of"/> <t t-esc="amount(line.amount)"/>
+                                                        </t>
+                                                    </td>
+                                                    <td/>
+                                                </tr>
+                                            </t>
+                                        </t>
+                                    </t>
+                                </t>
+                            </t>
+                        </tbody>
+                        <tfoot t-if="state.data.groups.length">
+                            <tr class="o_ksw_ag_total">
+                                <td t-att-colspan="infoColspan">
+                                    <t t-esc="labels.total"/>
+                                    <span class="text-muted small fw-normal ms-1">(<t t-esc="state.data.partner_count"/>)</span>
+                                </td>
+                                <t t-foreach="columns" t-as="col" t-key="col_index">
+                                    <td class="text-end o_ksw_ag_num">
+                                        <a t-if="state.data.totals.buckets[col_index]" href="#" class="o_ksw_ag_cell"
+                                           t-on-click.prevent="() => this.openTotalLines(col_index)" t-esc="amount(state.data.totals.buckets[col_index])"/>
+                                        <t t-else="">–</t>
+                                    </td>
+                                </t>
+                                <td t-if="splitCredits" class="text-end o_ksw_ag_num">
+                                    <a t-if="state.data.totals.credits" href="#" class="o_ksw_ag_cell"
+                                       t-on-click.prevent="() => this.openTotalLines(-1)" t-esc="amount(state.data.totals.credits)"/>
+                                    <t t-else="">–</t>
+                                </td>
+                                <td class="text-end o_ksw_ag_num">
+                                    <a href="#" class="o_ksw_ag_cell" t-on-click.prevent="() => this.openTotalLines()" t-esc="amount(state.data.totals.total)"/>
+                                </td>
+                                <td class="text-end o_ksw_ag_pct_col small">
+                                    <t t-esc="pct(state.data.totals.open_items > 0 ? state.data.totals.overdue / state.data.totals.open_items * 100 : 0)"/>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </t>
+            <div t-else="" class="d-flex flex-grow-1 align-items-center justify-content-center text-muted">
+                <i class="fa fa-circle-o-notch fa-spin fa-2x"/>
+            </div>
+        </div>
+    </t>
+</templates>

@@ -492,7 +492,7 @@ class KswPayRun(models.Model):
                 "entries first — or they have already been submitted.",
                 period=self.display_name))
         # He chooses what goes: every component, or only the ones he ticks.
-        mine._check_mine()
+        mine._check_can_hand_over()
         return self.env['ksw.pay.submit.wizard']._open_for(mine)
 
     def action_submit(self):
@@ -724,6 +724,9 @@ class KswPayRun(models.Model):
         # Added step for non-loan deductions: whatever they still owe comes
         # out of this month if it is free (the 'next commission' route).
         self.env['ksw.deduction']._recover_for_approved_run(self)
+        # What this month could not cover now shows on the next open one.
+        self.env['ksw.pay.run.line']._refresh_open_estimates_for_employees(
+            self.sudo().line_ids.employee_id)
         body = Markup(
             '<strong>✅ Approved</strong><br/>'
             '<b>Departments:</b> %(depts)s<br/>'
@@ -1518,26 +1521,97 @@ class KswPayRunLine(models.Model):
             self.employee_id, self.period)
         return total
 
-    def _estimated_loan_total(self):
-        """What approval would park for this line: the installments already
-        parked, plus — for an employee on 'Settle Deductions from Commission
-        First' — the month's other pending installments, which
-        ``_auto_flag_priority_installments`` parks at approval."""
+    def _estimated_parked(self):
+        """``(total, lines)`` approval would park for this line: the
+        installments already parked, plus — for an employee on 'Settle
+        Deductions from Commission First' — the month's other pending
+        installments, which ``_auto_flag_priority_installments`` parks at
+        approval."""
         self.ensure_one()
-        total = self._pending_loan_total()
+        total, lines = self.env['ksw.deduction'].sudo(
+        )._get_pending_commission_lines_for_period(
+            self.employee_id, self.period)
         if self.employee_id.x_deduct_commission_priority:
             year, month = self.env['ksw.deduction']._period_to_year_month(
                 self.period)
-            total += sum(self.env['ksw.deduction.line'].sudo().search([
+            same_month = self.env['ksw.deduction.line'].sudo().search([
                 ('employee_id', '=', self.employee_id.id),
                 ('state', '=', 'pending'),
                 ('year', '=', year), ('month', '=', month),
                 ('x_awaiting_commission', '=', False),
                 ('deduction_id.state', '=', 'active'),
-                # already in _pending_loan_total
+                # already in _get_pending_commission_lines_for_period
                 ('deduction_id.x_commission_only', '=', False),
-            ]).mapped('amount'))
-        return total
+            ])
+            total += sum(same_month.mapped('amount'))
+            lines |= same_month
+        return total, lines
+
+    def _estimated_loan_total(self):
+        """What approval would take from this line: what it parks, plus what
+        it recovers for non-loan deductions still owed."""
+        self.ensure_one()
+        total, lines = self._estimated_parked()
+        return total + sum(
+            take for _line, take in self._estimated_recoveries(total, lines))
+
+    def _estimated_recoveries(self, parked_total=None, parked_lines=None):
+        """What approving this open month will take for non-loan deductions
+        already due (``ksw.deduction._recover_for_approved_run``), as
+        ``[(installment, amount)]``.
+
+        Same walk as the real step: due installments, oldest charge first,
+        whole riyals, out of what the month's own installments leave. Shown
+        on the employee's oldest open month only, so one debt is never
+        counted on two months (PE00226 / PR000008, Dec 2026: the open month
+        showed net 2,377 while approval was going to take all of it).
+        """
+        self.ensure_one()
+        if self.run_id.state in LOCKING_STATES or not self.employee_id:
+            return []
+        oldest = self.sudo().search([
+            ('employee_id', '=', self.employee_id.id),
+            ('run_id.state', 'not in', LOCKING_STATES),
+        ], order='period, id', limit=1)
+        if oldest != self:
+            return []
+        if parked_total is None:
+            parked_total, parked_lines = self._estimated_parked()
+        available = math.floor(
+            (self.earnings or 0.0) - parked_total + 1e-6)
+        if available <= 0:
+            return []
+        this_month = fields.Date.context_today(self).replace(day=1)
+        deductions = self.env['ksw.deduction'].sudo().search([
+            ('employee_id', '=', self.employee_id.id),
+            ('state', '=', 'active'),
+            ('type_id.is_loan', '=', False),
+        ], order='x_charge_date, id')
+        result = []
+        for ded in deductions:
+            due = ded.line_ids.filtered(
+                lambda l: l.state == 'pending' and not l.x_awaiting_commission
+                and not l.x_recover_from_run_id and l.amount >= 1.0
+                and l.period_date and l.period_date <= this_month
+                and l not in parked_lines
+            ).sorted(lambda l: (l.period_date, l.sequence, l.id))
+            for line in due:
+                take = min(math.floor(line.amount + 1e-6), available)
+                if take <= 0:
+                    return result
+                result.append((line, take))
+                available -= take
+        return result
+
+    @api.model
+    def _refresh_open_estimates_for_employees(self, employees):
+        """Refresh every open month of ``employees``: an installment due in
+        one month can be recovered by any later open month."""
+        if employees:
+            self.sudo().search([
+                ('employee_id', 'in', employees.ids),
+                ('run_id.state', 'not in', LOCKING_STATES),
+            ])._refresh_loan_estimate()
 
     def _refresh_loan_estimate(self):
         """Show, on an open month, the loans approval would settle.
@@ -1562,16 +1636,11 @@ class KswPayRunLine(models.Model):
         keys = {k for k in keys if all(k)}
         if not keys:
             return
-        lines = self.sudo().search([
-            ('employee_id', 'in', list({k[0] for k in keys})),
-            ('period', 'in', list({
-                fields.Date.to_date('%04d-%02d-01' % (k[1], k[2]))
-                for k in keys})),
-            ('state', 'not in', LOCKING_STATES),
-        ])
-        lines.filtered(lambda l: (
-            l.employee_id.id, l.period.year, l.period.month) in keys
-        )._refresh_loan_estimate()
+        # Every open month of these employees, not only the due month's: an
+        # overdue non-loan installment is recovered by a later month
+        # (``_estimated_recoveries``).
+        self._refresh_open_estimates_for_employees(
+            self.env['hr.employee'].browse({k[0] for k in keys}))
 
     # ------------------------------------------------------------------
     # Recovery from a chosen month (ksw.commission.recovery.wizard)
@@ -1815,6 +1884,7 @@ class KswPayRunLine(models.Model):
 
             for ded in touched:
                 ded._validate_installments_total()
+            touched._complete_if_fully_paid()
 
             rec.loan_offset = amount
             rec.x_unwind_data = json.dumps(

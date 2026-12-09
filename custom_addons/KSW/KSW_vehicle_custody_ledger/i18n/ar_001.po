@@ -120,13 +120,13 @@ msgstr "حساب أمانات %s"
 #. odoo-python
 #: code:addons/KSW_vehicle_custody_ledger/models/amanat.py:0
 msgid "the holding pool"
-msgstr "الاحتياط"
+msgstr "المركبات تحت تصرف المدير العام"
 
 #. module: KSW_vehicle_custody_ledger
 #. odoo-python
 #: code:addons/KSW_vehicle_custody_ledger/models/amanat.py:0
 msgid "the pool account (%s)"
-msgstr "حساب الاحتياط (%s)"
+msgstr "حساب المركبات تحت تصرف المدير العام (%s)"
 
 #. module: KSW_vehicle_custody_ledger
 #. odoo-python
@@ -182,4 +182,4 @@ msgstr "البيان"
 #. odoo-python
 #: code:addons/KSW_vehicle_custody_ledger/models/amanat.py:0
 msgid "Set the pool account (%s), then press Book."
-msgstr "حدد حساب الاحتياط (%s)، ثم اضغط قيد."
+msgstr "حدد حساب المركبات تحت تصرف المدير العام (%s)، ثم اضغط قيد."
