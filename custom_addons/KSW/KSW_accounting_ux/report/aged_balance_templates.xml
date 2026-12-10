@@ -81,6 +81,7 @@
                                             </td>
                                             <t t-foreach="extra" t-as="x">
                                                 <td t-if="x[0] == 'salesperson'" t-out="p['salesperson']"/>
+                                                <td t-elif="x[0] == 'collector'" t-out="p['collector']"/>
                                                 <td t-elif="x[0] == 'terms'">
                                                     <t t-out="p['payment_term']"/><t t-if="p['grace_days']"> +<t t-out="p['grace_days']"/></t>
                                                 </td>

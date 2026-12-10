@@ -1,6 +1,6 @@
 {
     'name': "KSW Employee Personal Accounts (مديونية and أمانات)",
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'summary': "Each employee's «مديونية» (1207…) and drivers' «أمانات» (2110…) balances, mirrored from BAS",
     'description': """
 Stage 1 of moving the employees' personal accounts into Odoo (user, 2026-12-06):

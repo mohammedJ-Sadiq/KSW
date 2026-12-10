@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Run Depreciation: what it does, and what it is about to post -->
+    <record id="account_asset_compute_view_form_ksw" model="ir.ui.view">
+        <field name="name">account.asset.compute.form.ksw</field>
+        <field name="model">account.asset.compute</field>
+        <field name="inherit_id" ref="account_asset_management.account_asset_compute_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group" position="before">
+                <div class="alert alert-info mb-3" role="note">
+                    <strong>Monthly depreciation run.</strong>
+                    Posts every depreciation line of every running asset that is due up to the date
+                    below and not posted yet: one journal entry per asset and month, debit the asset's
+                    depreciation expense, credit its accumulated depreciation. Months already posted are
+                    never posted again; assets at their 1 SAR symbolic value get nothing.
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='date_end']" position="attributes">
+                <attribute name="string">Post Up To</attribute>
+            </xpath>
+            <xpath expr="//field[@name='date_end']" position="after">
+                <field name="x_last_posted" readonly="1"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="x_assets_to_post" readonly="1"/>
+                <field name="x_lines_to_post" readonly="1"/>
+                <field name="x_amount_to_post" readonly="1" widget="monetary"/>
+            </xpath>
+            <xpath expr="//button[@name='asset_compute']" position="attributes">
+                <attribute name="string">Post Depreciation</attribute>
+                <attribute name="invisible">not x_lines_to_post</attribute>
+                <attribute name="confirm">Post the depreciation shown for every running asset?</attribute>
+            </xpath>
+        </field>
+    </record>
+    <record id="account_asset_management.account_asset_compute_action" model="ir.actions.act_window">
+        <field name="name">Run Depreciation</field>
+    </record>
+</odoo>

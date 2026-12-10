@@ -50,7 +50,7 @@
         </field>
     </record>
     <menuitem id="menu_ksw_bas_personal_line" name="Employees' Personal Accounts"
-              parent="account.menu_finance_reports" action="action_ksw_bas_personal_line" sequence="80"
+              parent="account.account_reports_partners_reports_menu" action="action_ksw_bas_personal_line" sequence="60"
               groups="account.group_account_readonly,hr.group_hr_user"/>
 
     <!-- Links proposed from BAS's naming, for Accounting to confirm. -->
@@ -92,8 +92,9 @@
                not always the employee number: check each, correct it if needed, then Confirm Links.</p>
         </field>
     </record>
+    <!-- A task to confirm, not a report: with the other review queues -->
     <menuitem id="menu_employee_personal_links" name="Personal Account Links to Confirm"
-              parent="account.menu_finance_reports" action="action_employee_personal_links" sequence="81"
+              parent="account.account_audit_control_menu" action="action_employee_personal_links" sequence="30"
               groups="account.group_account_manager,KSW_annual_leave.group_annual_leave_acc,base.group_system"/>
 
     <!-- The employee: both accounts and their balances. -->

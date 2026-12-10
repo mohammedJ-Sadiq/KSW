@@ -427,7 +427,7 @@ msgstr "المقارنة"
 
 #. module: KSW_accounting_ux
 #: model:ir.ui.menu,name:KSW_accounting_ux.menu_ksw_asset_compute
-msgid "Compute Depreciation"
+msgid "Run Depreciation"
 msgstr "احتساب الإهلاك"
 
 #. module: KSW_accounting_ux
@@ -3012,4 +3012,24 @@ msgstr ""
 #. module: KSW_accounting_ux
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_aged_balance
 msgid "· due"
+msgstr ""
+
+#. module: KSW_accounting_ux
+#. odoo-javascript
+#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
+msgid "Collection Target"
+msgstr ""
+
+#. module: KSW_accounting_ux
+#. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/aged_balance.py:0
+#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
+msgid "Collector"
+msgstr ""
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/aged_balance.py:0
+msgid "No collector"
 msgstr ""

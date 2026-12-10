@@ -61,7 +61,7 @@
     <!-- Accounting -->
     <menuitem id="menu_ksw_account_reconcile" name="Account Reconciliation" sequence="20"
               parent="menu_ksw_entries_actions" action="account_reconcile_oca.account_account_reconcile_act_window"/>
-    <menuitem id="menu_ksw_asset_compute" name="Compute Depreciation" sequence="20"
+    <menuitem id="menu_ksw_asset_compute" name="Run Depreciation" sequence="20"
               parent="menu_ksw_entries_management" action="account_asset_management.account_asset_compute_action"/>
     <menuitem id="menu_ksw_budgets_by_account" name="Budgets by Account" sequence="40"
               parent="menu_ksw_entries_management" action="mis_builder_budget.mis_budget_by_account_act_window"/>
@@ -103,7 +103,9 @@
     <menuitem id="menu_ksw_aged_config" name="Aged Report Intervals" sequence="30"
               parent="menu_ksw_config_reporting" action="account_financial_report.action_aged_partner_report_configuration"/>
 
-    <!-- ============ Existing menus, re-homed: (menu, new parent, sequence[, groups]) ============ -->
+    <!-- ============ Existing menus, re-homed: (menu, new parent, sequence[, groups]) ============
+         ['base.group_no_one'] = not used here (Dec 2026 menu review), debug mode only.
+         No comments inside the eval: XML flattens the attribute to one line. -->
     <function model="ir.ui.menu" name="_ksw_place_menus">
         <value eval="[
             ('account.menu_finance_entries', 'account.menu_finance', 5),
@@ -124,7 +126,6 @@
             ('account_financial_report.menu_open_items_wizard', 'account.account_reports_partners_reports_menu', 30),
             ('account_financial_report.menu_vat_report_wizard', 'account.account_reports_taxes_and_fiscal_menu', 10),
             ('account_tax_balance.menu_action_open_tax_balances', 'account.account_reports_taxes_and_fiscal_menu', 20),
-            ('mis_builder.mis_report_instance_view_menu', 'account.account_reports_management_menu', 20),
             ('mis_builder.last_wizard_mis_report_instance_view_menu', 'account.account_reports_management_menu', 30, ['base.group_no_one']),
 
             ('account_usability.account_group_menu', 'account.account_account_menu', 2),
@@ -134,20 +135,23 @@
             ('account.menu_action_account_journal_form', 'account.account_account_menu', 6),
             ('account.menu_action_currency_form', 'account.account_account_menu', 7),
             ('account.menu_action_account_fiscal_position_form', 'account.account_account_menu', 8),
-            ('account.menu_action_account_journal_group_list', 'account.account_account_menu', 9),
-            ('account.menu_action_rounding_form_view', 'account.account_account_menu', 10),
+            ('account.menu_action_account_journal_group_list', 'account.account_account_menu', 9, ['base.group_no_one']),
+            ('account.menu_action_rounding_form_view', 'account.account_account_menu', 10, ['base.group_no_one']),
+            ('account.menu_action_incoterm_open', 'account.account_invoicing_menu', 20, ['base.group_no_one']),
+            ('account.root_payment_menu', 'account.menu_finance_configuration', 30, ['base.group_no_one']),
             ('account_move_template.account_move_template_menu', 'account.account_account_menu', 20),
 
             ('account_fiscal_year.menu_actions_account_fiscal_year', 'KSW_accounting_ux.menu_ksw_config_periods', 10),
-            ('date_range_account.menu_date_range', 'KSW_accounting_ux.menu_ksw_config_periods', 20),
-            ('date_range_account.menu_date_range_type', 'KSW_accounting_ux.menu_ksw_config_periods', 30),
-            ('date_range_account.menu_date_range_generator', 'KSW_accounting_ux.menu_ksw_config_periods', 40),
+            ('date_range_account.menu_date_range', 'KSW_accounting_ux.menu_ksw_config_periods', 20, ['base.group_no_one']),
+            ('date_range_account.menu_date_range_type', 'KSW_accounting_ux.menu_ksw_config_periods', 30, ['base.group_no_one']),
+            ('date_range_account.menu_date_range_generator', 'KSW_accounting_ux.menu_ksw_config_periods', 40, ['base.group_no_one']),
 
             ('account_reconcile_oca.menu_account_reconcile_model', 'KSW_accounting_ux.menu_ksw_config_banks', 20),
             ('account_statement_import_sheet_file.menu_statement_import_sheet_mapping', 'KSW_accounting_ux.menu_ksw_config_banks', 30),
 
             ('account_budget_oca.menu_budget_post_form', 'KSW_accounting_ux.menu_ksw_config_budgets', 10),
 
+            ('mis_builder.mis_report_instance_view_menu', 'KSW_accounting_ux.menu_ksw_config_reporting', 5),
             ('mis_builder.mis_report_view_menu', 'KSW_accounting_ux.menu_ksw_config_reporting', 10),
             ('mis_builder.mis_report_style_view_menu', 'KSW_accounting_ux.menu_ksw_config_reporting', 20),
 
@@ -157,7 +161,11 @@
         ]"/>
     </function>
 
-    <!-- ============ Retired: replaced by a KSW entry above, or a wrapper left empty ============ -->
+    <!-- ============ Retired: replaced by a KSW entry above, or a wrapper left empty ============
+         Dec 2026 review: Open Items (= Aged Receivables/Payables), Analytic Report and the
+         second Cost Centres entry (= Cost Centre Statement), Last Reports Generated, and every
+         budget menu (three engines, 0 budgets: pick one when budgeting starts). Hidden, not
+         deleted: set active again to bring one back. -->
     <function model="ir.ui.menu" name="write">
         <value eval="[
             ref('account_reconcile_oca.account_account_reconcile_menu'),
@@ -169,6 +177,16 @@
             ref('mis_builder_budget.mis_budget_by_account_menu'),
             ref('account_financial_report.menu_oca_reports'),
             ref('account_financial_report.menu_aged_partner_balance_wizard'),
+            ref('account_financial_report.menu_open_items_wizard'),
+            ref('account.menu_action_analytic_reporting'),
+            ref('KSW_accounting_ux.menu_ksw_cost_centres_statement'),
+            ref('mis_builder.last_wizard_mis_report_instance_view_menu'),
+            ref('KSW_accounting_ux.menu_ksw_budget_analysis'),
+            ref('account_budget_oca.menu_act_crossovered_budget_view'),
+            ref('KSW_accounting_ux.menu_ksw_budgets_by_account'),
+            ref('mis_builder_budget.mis_budget_menu'),
+            ref('account_budget_oca.menu_budget_post_form'),
+            ref('KSW_accounting_ux.menu_ksw_config_budgets'),
             ref('account_tax_balance.menu_tax_balances'),
             ref('mis_builder.mis_report_finance_menu'),
         ]"/>

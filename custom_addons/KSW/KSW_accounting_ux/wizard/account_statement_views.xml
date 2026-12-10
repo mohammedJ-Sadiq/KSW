@@ -223,7 +223,8 @@
         </t>
     </template>
 
+    <!-- A ledger per account: with General Ledger and Trial Balance -->
     <menuitem id="menu_ksw_account_statement" name="Account Statement"
-              parent="account.account_reports_management_menu"
-              action="action_account_statement" sequence="24"/>
+              parent="KSW_accounting_ux.menu_ksw_reports_audit"
+              action="action_account_statement" sequence="15"/>
 </odoo>

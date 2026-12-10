@@ -26,11 +26,657 @@ msgstr ""
 #. module: KSW_customer_reps
 #: model:ir.model.fields,help:KSW_customer_reps.field_res_partner__x_sales_rep_from_bas
 #: model:ir.model.fields,help:KSW_customer_reps.field_res_users__x_sales_rep_from_bas
-msgid "The Salesperson follows BAS (COD10.SELLER through the BAS rep code mapping) and changes when BAS does. Setting the Salesperson by hand clears this; tick it to follow BAS again."
+msgid ""
+"The Salesperson follows BAS (COD10.SELLER through the BAS rep code mapping) "
+"and changes when BAS does. Setting the Salesperson by hand clears this; tick"
+" it to follow BAS again."
 msgstr ""
 
 #. module: KSW_customer_reps
 #: model:ir.model.fields,help:KSW_customer_reps.field_res_partner__x_collector_from_bas
 #: model:ir.model.fields,help:KSW_customer_reps.field_res_users__x_collector_from_bas
-msgid "The Collection Rep follows BAS (COD10.SELLER2 through the BAS rep code mapping) and changes when BAS does. Setting the Collection Rep by hand clears this; tick it to follow BAS again."
+msgid ""
+"The Collection Rep follows BAS (COD10.SELLER2 through the BAS rep code "
+"mapping) and changes when BAS does. Setting the Collection Rep by hand "
+"clears this; tick it to follow BAS again."
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/collection_target.py:0
+msgid "%s customers"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/collection_target.py:0
+msgid "Account"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Achieved"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "All collectors"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/collection_target.py:0
+msgid "All customer ledgers"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "All ledgers"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Amounts"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "BAS data up to"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "BAS ledger"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/collection_target.py:0
+msgid "BAS ledger %s"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/collection_target.py:0
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Balance"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Balance at the end of last month"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "By collector"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Clear"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/collection_target.py:0
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Collected"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/collection_target.py:0
+msgid "Collected %"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_customer_reps/controllers/collection_target.py:0
+#: code:addons/KSW_customer_reps/models/collection_target.py:0
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+#: model:ir.actions.client,name:KSW_customer_reps.action_ksw_collection_target
+#: model:ir.model,name:KSW_customer_reps.model_ksw_collection_target
+#: model:ir.ui.menu,name:KSW_customer_reps.menu_ksw_collection_target
+#: model:ir.ui.menu,name:KSW_customer_reps.menu_ksw_collection_target_sc
+msgid "Collection Target"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/collection_target.py:0
+msgid "Collection Target %s"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/collection_target.py:0
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Collector"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/collection_target.py:0
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Commission ledgers"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/collection_target.py:0
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Customer"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Customers"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid ""
+"Customers on a No Commission code (e.g. defaulted accounts) or on a BAS code"
+" with no employee: shown apart, not in the totals"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Defaulted / no collector"
+msgstr ""
+
+#. module: KSW_customer_reps
+#: model:ir.model.fields,field_description:KSW_customer_reps.field_account_move__display_name
+#: model:ir.model.fields,field_description:KSW_customer_reps.field_ksw_bas_customer__display_name
+#: model:ir.model.fields,field_description:KSW_customer_reps.field_ksw_collection_target__display_name
+#: model:ir.model.fields,field_description:KSW_customer_reps.field_ksw_sales_commission_bas__display_name
+#: model:ir.model.fields,field_description:KSW_customer_reps.field_res_partner__display_name
+#: model:ir.model.fields,field_description:KSW_customer_reps.field_sale_order__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Excel"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/collection_target.py:0
+msgid "Excluding VAT"
+msgstr ""
+
+#. module: KSW_customer_reps
+#: model:ir.model.fields,field_description:KSW_customer_reps.field_account_move__id
+#: model:ir.model.fields,field_description:KSW_customer_reps.field_ksw_bas_customer__id
+#: model:ir.model.fields,field_description:KSW_customer_reps.field_ksw_collection_target__id
+#: model:ir.model.fields,field_description:KSW_customer_reps.field_ksw_sales_commission_bas__id
+#: model:ir.model.fields,field_description:KSW_customer_reps.field_res_partner__id
+#: model:ir.model.fields,field_description:KSW_customer_reps.field_sale_order__id
+msgid "ID"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/collection_target.py:0
+msgid "Including VAT"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Invoices still inside the payment term"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/collection_target.py:0
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Last receipt"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Month"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "My customers"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "No collection target for this month"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/collection_target.py:0
+msgid "No collector"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Not started"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/collection_target.py:0
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Not yet due"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/collection_target.py:0
+msgid ""
+"Only accounting and Sales & Collection users can see collection targets."
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Open customer"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Paid with no target"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Partly collected"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Receipts"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/collection_target.py:0
+msgid "Receipts %(account)s %(month)s"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/collection_target.py:0
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Remaining"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Search customer or account…"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Statement of account"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Status"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/collection_target.py:0
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Target"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Term"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/collection_target.py:0
+msgid "Term (days)"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Total"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/collection_target.py:0
+msgid "Total (with a collector)"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "With VAT"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Without VAT"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Without VAT is the commission basis (as in the commission workbook)"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "customers"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "days"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "days left"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "month closed"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "needed per day"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/collection_target.py:0
+msgid "BAS code %s"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/sales_target.py:0
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "Actual"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "All salespeople"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "By month"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "By salesperson"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/sales_target.py:0
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "Difference"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "Invoices"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/sales_target.py:0
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "Last invoice"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "No sales or targets for this month"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/sales_target.py:0
+msgid "No salesperson"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "On track"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/sales_target.py:0
+msgid "Only accounting and Sales & Collection users can see sales targets."
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "Sales"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/sales_target.py:0
+msgid "Sales %s"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_customer_reps/controllers/collection_target.py:0
+#: code:addons/KSW_customer_reps/models/sales_target.py:0
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+#: model:ir.actions.client,name:KSW_customer_reps.action_ksw_sales_target
+#: model:ir.ui.menu,name:KSW_customer_reps.menu_ksw_sales_target
+#: model:ir.ui.menu,name:KSW_customer_reps.menu_ksw_sales_target_acc
+#: model:ir.ui.menu,name:KSW_customer_reps.menu_ksw_sales_target_sc
+msgid "Sales Target"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/sales_target.py:0
+msgid "Sales Target %s (without VAT)"
+msgstr ""
+
+#. module: KSW_customer_reps
+#: model:ir.model,name:KSW_customer_reps.model_ksw_sales_target
+msgid "Sales Target vs Actual"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid ""
+"Sales on a BAS code with no employee or a No Commission code: shown apart, "
+"not in the totals"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/sales_target.py:0
+msgid "Sales this month"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/sales_target.py:0
+msgid "Sales this year"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "Sales with no salesperson"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid ""
+"Salespeople whose sales have kept pace with the share of the month already "
+"gone"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/sales_target.py:0
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "Salesperson"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "Share"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-python
+#: code:addons/KSW_customer_reps/models/sales_target.py:0
+msgid "Share %"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "This month"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "This year"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "Without VAT, as in the commission summary"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "Year target"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "Year to date"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "no target set"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "of"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "salespeople with a target"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "Other sales"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid ""
+"Sales of people with no sales target (e.g. collectors) and of BAS codes with"
+" no employee: not compared with any target"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "All sales"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid ""
+"BAS invoices credit customers at month end: this month fills in about 10 "
+"days after it closes"
 msgstr ""

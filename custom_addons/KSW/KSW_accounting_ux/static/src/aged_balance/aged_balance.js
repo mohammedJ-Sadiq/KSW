@@ -12,7 +12,7 @@ import { standardActionServiceProps } from "@web/webclient/actions/action_servic
 
 const CREDITS = -1;
 const COLUMNS_KEY = "ksw_aged_balance_columns";
-const OPTIONAL_COLUMNS = ["salesperson", "terms", "limit", "last_payment"];
+const OPTIONAL_COLUMNS = ["salesperson", "collector", "terms", "limit", "last_payment"];
 
 /**
  * Aged Partner Balance: one row per partner, age columns, unapplied credits
@@ -66,6 +66,8 @@ export class KswAgedBalance extends Component {
             groupBy: _t("Group by"),
             none: _t("Partner"),
             salesperson: _t("Salesperson"),
+            collector: _t("Collector"),
+            collectionTarget: _t("Collection Target"),
             branch: _t("Branch"),
             account: _t("Account"),
             search: _t("Search partner or reference…"),
@@ -216,7 +218,7 @@ export class KswAgedBalance extends Component {
     // ------------------------------------------------------------------
 
     loadColumns() {
-        const defaults = { salesperson: false, terms: true, limit: true, last_payment: true };
+        const defaults = { salesperson: false, collector: false, terms: true, limit: true, last_payment: true };
         try {
             const saved = JSON.parse(browser.localStorage.getItem(COLUMNS_KEY) || "{}");
             for (const key of OPTIONAL_COLUMNS) {
@@ -257,6 +259,7 @@ export class KswAgedBalance extends Component {
     get optionalColumns() {
         return [
             { key: "salesperson", label: this.labels.salesperson },
+            { key: "collector", label: this.labels.collector },
             { key: "terms", label: this.labels.terms },
             { key: "limit", label: this.labels.limit },
             { key: "last_payment", label: this.labels.lastPayment },
@@ -464,6 +467,15 @@ export class KswAgedBalance extends Component {
     // ------------------------------------------------------------------
     // Display
     // ------------------------------------------------------------------
+
+    /** The Collection Target page lives in KSW_customer_reps, when installed. */
+    get hasCollectionTarget() {
+        return registry.category("actions").contains("ksw_collection_target");
+    }
+
+    openCollectionTarget() {
+        return this.action.doAction({ type: "ir.actions.client", tag: "ksw_collection_target" });
+    }
 
     get title() {
         return {

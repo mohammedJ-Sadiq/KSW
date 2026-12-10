@@ -12,7 +12,7 @@ MODES = {
     'payable': (('liability_payable',), -1),
     'both': (('asset_receivable', 'liability_payable'), 1),
 }
-GROUP_BYS = ('none', 'salesperson', 'branch', 'account')
+GROUP_BYS = ('none', 'salesperson', 'collector', 'branch', 'account')
 SORT_KEYS = ('name', 'total', 'overdue', 'overdue_pct', 'credits', 'credit_limit', 'last_payment_date')
 # Same definitions as the Accounting Overview dashboard (KSW_erp_dashboard), so DSO/DPO agree.
 _INCOME = ('income', 'income_other')
@@ -196,6 +196,8 @@ class KswAgedBalance(models.AbstractModel):
         partners = self.env['res.partner'].with_context(active_test=False).browse(partner_ids)
         payable = o['mode'] == 'payable'
         has_grace = 'x_risk_effective_grace' in partners._fields
+        # Collection Rep is KSW_commissions' field: used when it is installed.
+        has_collector = 'x_collection_rep_id' in partners._fields
         last = self._last_payments(o, partner_ids)
         info = {}
         for partner in partners:
@@ -208,6 +210,8 @@ class KswAgedBalance(models.AbstractModel):
                 'email': partner.email or '',
                 'salesperson_id': partner.user_id.id,
                 'salesperson': partner.user_id.name or '',
+                'collector_id': partner.x_collection_rep_id.id if has_collector else False,
+                'collector': partner.x_collection_rep_id.name or '' if has_collector else '',
                 'payment_term': term.name or '',
                 'credit_limit': 0.0 if payable else partner.credit_limit,
                 'grace_days': partner.x_risk_effective_grace if has_grace and not payable else None,
@@ -274,7 +278,8 @@ class KswAgedBalance(models.AbstractModel):
         rows = self._line_rows(o, columns)
         info = self._partner_info(o, {r['partner_id'] for r in rows if r['partner_id']})
         no_partner = {'id': 0, 'name': self.env._('No partner'), 'ref': '', 'phone': '', 'email': '',
-                      'salesperson_id': False, 'salesperson': '', 'payment_term': '', 'credit_limit': 0.0,
+                      'salesperson_id': False, 'salesperson': '', 'collector_id': False, 'collector': '',
+                      'payment_term': '', 'credit_limit': 0.0,
                       'grace_days': None, 'last_payment_date': False, 'last_payment_amount': 0.0}
 
         def empty():
@@ -326,6 +331,9 @@ class KswAgedBalance(models.AbstractModel):
             if o['group_by'] == 'salesperson':
                 p = info.get(row['partner_id'], no_partner)
                 return p['salesperson_id'] or 0, p['salesperson'] or self.env._('No salesperson')
+            if o['group_by'] == 'collector':
+                p = info.get(row['partner_id'], no_partner)
+                return p['collector_id'] or 0, p['collector'] or self.env._('No collector')
             if o['group_by'] == 'branch':
                 return row['branch_id'] or 0, row['branch'] or self.env._('No branch')
             if o['group_by'] == 'account':
@@ -458,6 +466,8 @@ class KswAgedBalance(models.AbstractModel):
         out = []
         if shown.get('salesperson'):
             out.append(('salesperson', _('Salesperson')))
+        if shown.get('collector'):
+            out.append(('collector', _('Collector')))
         if shown.get('terms'):
             out.append(('terms', _('Payment terms')))
         # Like the page: no column when nobody on the list has a limit.
@@ -490,7 +500,7 @@ class KswAgedBalance(models.AbstractModel):
     @api.model
     def _group_by_labels(self):
         _ = self.env._
-        return [('none', _('Partner')), ('salesperson', _('Salesperson')),
+        return [('none', _('Partner')), ('salesperson', _('Salesperson')), ('collector', _('Collector')),
                 ('branch', _('Branch')), ('account', _('Account'))]
 
     @api.model
@@ -574,6 +584,8 @@ class KswAgedBalance(models.AbstractModel):
                 for key, _label in extra:
                     if key == 'salesperson':
                         sheet.write(row, col, p['salesperson'])
+                    elif key == 'collector':
+                        sheet.write(row, col, p['collector'])
                     elif key == 'terms':
                         grace = f" +{p['grace_days']}" if p.get('grace_days') else ''
                         sheet.write(row, col, f"{p['payment_term']}{grace}")

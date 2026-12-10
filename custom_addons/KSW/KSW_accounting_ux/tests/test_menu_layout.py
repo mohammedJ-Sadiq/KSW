@@ -61,8 +61,24 @@ class TestMenuLayout(TransactionCase):
         self.assertEqual(self._names(headers['Statement Reports']),
                          ['Balance Sheet', 'Profit and Loss', 'Cash Flow Statement'])
         self.assertEqual(self._names(headers['Audit Reports']),
-                         ['General Ledger', 'Trial Balance', 'Journal Ledger'])
+                         ['General Ledger', 'Account Statement', 'Trial Balance', 'Journal Ledger'])
         self.assertIn('Statement of Account', self._names(headers['Partner Reports']))
+
+    def test_december_review(self):
+        """Dec 2026 review: replaced, duplicate and unused entries are gone."""
+        reporting = self.env.ref('account.menu_finance_reports').id
+        headers = {m['name']: m['id'] for m in self._children(reporting)}
+        management = self._names(headers['Management'])
+        for gone in ('Analytic Report', 'Cost Centres Statement', 'Budget Analysis', 'MIS Reports',
+                     'Last Reports Generated', 'Account Statement'):
+            self.assertNotIn(gone, management)
+        self.assertIn('Cost Centre Statement', management)
+        self.assertNotIn('Open Items', self._names(headers['Partner Reports']))
+        for xmlid in ('account_budget_oca.menu_act_crossovered_budget_view',
+                      'mis_builder_budget.mis_budget_menu',
+                      'account_budget_oca.menu_budget_post_form',
+                      'account.root_payment_menu'):
+            self.assertNotIn(self.env.ref(xmlid).id, self.menus, xmlid)
 
     def test_vendor_oca_wrappers_hidden(self):
         """The OCA folders emptied by the layout must not reach the client."""

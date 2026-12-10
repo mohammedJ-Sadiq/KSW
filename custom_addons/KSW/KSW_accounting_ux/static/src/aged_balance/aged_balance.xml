@@ -14,6 +14,9 @@
                         </t>
                     </div>
                     <div class="ms-auto d-flex gap-2">
+                        <button type="button" t-if="hasCollectionTarget" class="btn btn-sm btn-outline-primary o_ksw_ag_ct" t-on-click="openCollectionTarget">
+                            <i class="fa fa-bullseye me-1"/><t t-esc="labels.collectionTarget"/>
+                        </button>
                         <button type="button" class="btn btn-sm btn-outline-secondary o_ksw_ag_xlsx" t-on-click="exportExcel">
                             <i class="fa fa-file-excel-o me-1"/><t t-esc="labels.excel"/>
                         </button>
@@ -60,7 +63,7 @@
                         <span class="text-muted small" t-esc="labels.groupBy"/>
                         <select class="form-select form-select-sm o_ksw_ag_groupby"
                                 t-on-change="(ev) => this.setOption('group_by', ev.target.value)">
-                            <t t-foreach="['none', 'salesperson', 'branch', 'account']" t-as="g" t-key="g">
+                            <t t-foreach="['none', 'salesperson', 'collector', 'branch', 'account']" t-as="g" t-key="g">
                                 <option t-att-value="g" t-att-selected="state.options.group_by === g" t-esc="labels[g]"/>
                             </t>
                         </select>
@@ -200,6 +203,7 @@
                                     <t t-esc="labels.partner"/> <i t-att-class="'fa ' + sortIcon('name')"/>
                                 </th>
                                 <th t-if="show('salesperson')" t-esc="labels.salesperson"/>
+                                <th t-if="show('collector')" t-esc="labels.collector"/>
                                 <th t-if="show('terms')" t-esc="labels.terms"/>
                                 <th t-if="show('limit')" class="text-end o_ksw_ag_sortable" t-on-click="() => this.sortBy('credit_limit')">
                                     <t t-esc="labels.limit"/> <i t-att-class="'fa ' + sortIcon('credit_limit')"/>
@@ -277,6 +281,7 @@
                                                 </div>
                                             </td>
                                             <td t-if="show('salesperson')" class="text-truncate" t-esc="partner.salesperson"/>
+                                            <td t-if="show('collector')" class="text-truncate" t-esc="partner.collector"/>
                                             <td t-if="show('terms')" class="small text-truncate">
                                                 <t t-esc="partner.payment_term"/>
                                                 <span t-if="partner.grace_days" class="text-muted"> +<t t-esc="partner.grace_days"/> <t t-esc="labels.grace"/></span>
