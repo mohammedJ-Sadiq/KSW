@@ -4,7 +4,6 @@ from . import vehicle_receipt
 from . import handover_report_wizard
 from . import fleet_integration
 from . import refuse_wizard
-from . import exchange_wizard
 from . import driver_change_wizard
 from . import request_overview
 from . import replacement_wizard

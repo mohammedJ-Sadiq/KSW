@@ -19,6 +19,7 @@
                     <field name="x_signed_copy_ok" invisible="1"/>
                     <field name="x_back_to_driver_id" invisible="1"/>
                     <field name="x_waiting_receipt_id" invisible="1"/>
+                    <field name="x_waits_for_vehicle_id" invisible="1"/>
                     <button name="action_back_to_driver" type="object" string="Back to Its Driver" class="oe_highlight"
                             invisible="not x_can_supervisor or not x_back_to_driver_id"
                             confirm="The vehicle goes back to the driver it was taken from for the repair. If he still holds his replacement, it comes back to the workshop first. Confirm?"/>
@@ -60,7 +61,7 @@
                     </div>
                     <!-- What happens next, in one line. -->
                     <div class="alert alert-info" role="status"
-                         invisible="state != 'draft' or kind == 'relief' or x_back_to_driver_id or x_waiting_receipt_id">
+                         invisible="state != 'draft' or kind == 'relief' or x_back_to_driver_id or x_waiting_receipt_id or x_waits_for_vehicle_id">
                         Name the new user and send it to the workshop, which hands the vehicle over.
                     </div>
                     <!-- After a repair whose driver had a replacement (user, 2026-12-08). -->
@@ -73,6 +74,9 @@
                     </div>
                     <div class="alert alert-info" role="status" invisible="not x_waiting_receipt_id">
                         <field name="x_waiting_summary" readonly="1" nolabel="1"/>
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="not x_waits_for_vehicle_id">
+                        <field name="x_hand_in_summary" readonly="1" nolabel="1"/>
                     </div>
                     <div class="alert alert-warning" role="status" invisible="state != 'draft' or kind != 'relief'">
                         <b><field name="owner_employee_id" readonly="1" class="d-inline"/></b> is on vacation
@@ -462,30 +466,60 @@
         <field name="arch" type="xml">
             <form string="Replacement Vehicle">
                 <group>
-                    <group string="Under Repair">
+                    <group string="His Vehicle">
                         <field name="allowed_vehicle_ids" invisible="1"/>
+                        <field name="can_request" invisible="1"/>
                         <field name="vehicle_id" options="{'no_create': True, 'no_open': True}"/>
                         <field name="department_id" invisible="not vehicle_id"/>
                         <field name="driver_name" invisible="not vehicle_id"/>
-                        <field name="repair_name" invisible="not vehicle_id"/>
+                        <field name="outcome" widget="radio" readonly="not vehicle_id" invisible="not can_request"/>
+                        <field name="repair_name" invisible="not vehicle_id or outcome != 'fix' or not repair_name"/>
+                        <field name="repair_description"
+                               invisible="not vehicle_id or outcome != 'fix' or repair_name"
+                               required="vehicle_id and outcome == 'fix' and not repair_name"/>
                     </group>
-                    <group string="Meanwhile">
+                    <group string="The Other Vehicle">
                         <field name="allowed_replacement_ids" invisible="1"/>
+                        <field name="source" widget="radio" readonly="not vehicle_id" invisible="not can_request"/>
                         <field name="replacement_id" options="{'no_create': True, 'no_open': True}"
-                               readonly="not vehicle_id"/>
-                        <field name="replacement_type" invisible="not replacement_id"/>
-                        <field name="note"/>
+                               invisible="source != 'department'" readonly="not vehicle_id"
+                               required="source == 'department'"/>
+                        <field name="replacement_type" invisible="source != 'department' or not replacement_id"/>
+                        <field name="vehicle_type" invisible="source != 'gm'" required="source == 'gm'"/>
+                        <field name="note" required="source == 'gm'"/>
                     </group>
                 </group>
-                <div class="alert alert-warning" role="status" invisible="not vehicle_id or allowed_replacement_ids">
-                    The department has no free vehicle to give. A vehicle from the holding pool is the GM's: ask
-                    for one with a vehicle request.
+                <div class="alert alert-warning" role="status"
+                     invisible="not vehicle_id or allowed_replacement_ids or source != 'department'">
+                    The department has no free vehicle to give: ask the GM for one.
                 </div>
-                <div class="alert alert-info" role="status">
-                    The vehicle under repair leaves the driver's custody now and stays in the department. The
-                    replacement comes in to the workshop, is checked and inspected, and is handed over to him there.
-                    When the repair is done, the repaired vehicle is checked and inspected too, and you name its
-                    driver: him back (the replacement then comes back), or someone else.
+                <!-- What each answer raises: every request is then followed on its own. -->
+                <div class="alert alert-info" role="status" invisible="not vehicle_id">
+                    <div invisible="outcome != 'fix' or repair_name">
+                        <b>A workshop request</b> is raised for the repair, with what needs fixing.
+                    </div>
+                    <div invisible="outcome != 'fix'">
+                        His vehicle stays in the department. It leaves his custody when the workshop starts the
+                        repair; when the repair is done it is checked and inspected, and you name its driver: him
+                        back (the other vehicle then comes back), or someone else.
+                    </div>
+                    <div invisible="outcome != 'release'">
+                        <b>A release request</b> goes to the GM, who decides where his vehicle goes (the usual
+                        release steps).
+                    </div>
+                    <div invisible="source != 'department' or outcome != 'fix'">
+                        The free vehicle comes in to the workshop, is checked and inspected, and is handed over to
+                        him there once his own is in.
+                    </div>
+                    <div invisible="source != 'department' or outcome != 'release'">
+                        The free vehicle is handed over to him at the workshop once he has handed his own in.
+                    </div>
+                    <div invisible="source != 'gm'">
+                        <b>A vehicle request</b> goes to the GM, for this driver. The vehicle the GM gives is handed
+                        over to him at the workshop once he has handed his own in, and stays in the department.
+                        <span invisible="outcome != 'fix'">If the repair is done first, the request is
+                        withdrawn.</span>
+                    </div>
                 </div>
                 <footer>
                     <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>

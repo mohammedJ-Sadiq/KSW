@@ -7,8 +7,8 @@
         <field name="inherit_id" ref="KSW_fleet_allocation.view_ksw_fleet_request_form"/>
         <field name="arch" type="xml">
             <xpath expr="//sheet/*[1]" position="before">
-                <div class="alert alert-info" role="status" invisible="not x_exchange_request_id">
-                    Vehicle exchange: the other half is <field name="x_exchange_request_id" readonly="1" class="d-inline"/>.
+                <div class="alert alert-info" role="status" invisible="not x_replacement_summary">
+                    <field name="x_replacement_summary" readonly="1"/>
                 </div>
             </xpath>
             <xpath expr="//field[@name='release_line_ids']/list/field[@name='status']" position="after">

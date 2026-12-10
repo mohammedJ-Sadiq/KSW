@@ -50,15 +50,12 @@ WORKSHOP_GROUP = 'KSW_workshop.group_workshop_technician'
 CLOSED_STATES = ('done', 'refused', 'cancelled')
 # A receipt still on its way (vehicle_receipt.py): it will issue a handover.
 RECEIPT_OPEN_STEPS = ('arrival', 'check', 'inspection')
-# Receipts inspected on the checklist whatever the vehicle (user, 2026-12-08:
-# a replacement, and the repaired vehicle after it, always are).
-INSPECT_ALWAYS = ('replacement', 'after_repair', 'replacement_return')
 # Moved only by the buttons (and the flows that open the forms).
 # Who held the vehicle: set by the system when the form opens, never typed.
 PREVIOUS_FIELDS = ('previous_employee_id', 'previous_holder', 'previous_name', 'previous_emp_no',
                    'previous_iqama', 'previous_phone')
 PROTECTED_FIELDS = ('state', 'workshop_request_id', 'workshop_id', 'inspection_id', 'handover_by_id', 'done_date',
-                    'x_waiting_receipt_id',
+                    'x_waiting_receipt_id', 'x_waits_for_vehicle_id',
                     'gov_update_required', 'logisti_done', 'logisti_by_id', 'logisti_date', 'tamm_done', 'tamm_by_id',
                     'tamm_date', 'x_step_since', 'x_escalated_on')
 
@@ -217,6 +214,20 @@ class KswVehicleCustodyRequest(models.Model):
     x_waiting_receipt_id = fields.Many2one('ksw.workshop.request', string='Waits for', readonly=True, copy=False,
                                            index=True, ondelete='set null')
     x_waiting_summary = fields.Char(string='Waiting', compute='_compute_back_to_driver', compute_sudo=True)
+    # A driver given another vehicle keeps his own until he hands it in (to
+    # the workshop for a repair, or on its release): his new vehicle's form
+    # waits, and goes to the workshop by itself then (user, 2026-12-10).
+    x_waits_for_vehicle_id = fields.Many2one('ksw.fleet.vehicle', string='Waits for the Hand-in of', readonly=True,
+                                             copy=False, index=True, ondelete='set null')
+    x_hand_in_summary = fields.Char(string='Hand-in', compute='_compute_hand_in_summary', compute_sudo=True)
+
+    @api.depends('x_waits_for_vehicle_id', 'new_employee_id')
+    def _compute_hand_in_summary(self):
+        for form in self:
+            form.x_hand_in_summary = _(
+                'Waits for %(e)s to hand in %(v)s (to the workshop for its repair, or on its release); then this '
+                'form goes to the workshop by itself.', e=form.new_employee_id.name or '-',
+                v=form.x_waits_for_vehicle_id.name) if form.x_waits_for_vehicle_id else False
 
     @api.depends('state', 'workshop_request_id', 'x_waiting_receipt_id')
     def _compute_back_to_driver(self):
@@ -522,7 +533,8 @@ class KswVehicleCustodyRequest(models.Model):
         return self.state == 'done' and self.gov_update_required and not (self.logisti_done and self.tamm_done)
 
     @api.depends_context('uid')
-    @api.depends('state', 'department_id', 'gov_update_required', 'logisti_done', 'tamm_done')
+    @api.depends('state', 'department_id', 'gov_update_required', 'logisti_done', 'tamm_done',
+                 'x_waiting_receipt_id', 'x_waits_for_vehicle_id')
     def _compute_permissions(self):
         is_admin = self._is_admin()
         is_hr = self._is_hr() or is_admin
@@ -532,6 +544,7 @@ class KswVehicleCustodyRequest(models.Model):
         for form in self:
             form.x_is_admin = is_admin
             form.x_can_supervisor = form.state == 'draft' and not form.x_waiting_receipt_id \
+                and not form.x_waits_for_vehicle_id \
                 and (form.department_id.id in scope or is_hr)
             form.x_can_workshop = is_workshop and form.state == 'workshop' \
                 and (workshops is None or form.workshop_id.id in workshops)
@@ -546,8 +559,8 @@ class KswVehicleCustodyRequest(models.Model):
         scope = user._ksw_fleet_department_ids()
         # A form waits for the supervisor only to name its new user (a
         # receipt, a relief) or after the workshop returned it to him.
-        mine = [['&', '&', ('state', '=', 'draft'), ('department_id', 'in', scope),
-                 ('x_waiting_receipt_id', '=', False)]]
+        mine = [['&', '&', '&', ('state', '=', 'draft'), ('department_id', 'in', scope),
+                 ('x_waiting_receipt_id', '=', False), ('x_waits_for_vehicle_id', '=', False)]]
         if self._is_hr():
             mine.append(['&', '&', ('state', '=', 'done'), ('gov_update_required', '=', True),
                          '|', ('logisti_done', '=', False), ('tamm_done', '=', False)])
@@ -850,7 +863,8 @@ class KswVehicleCustodyRequest(models.Model):
             order='id desc', limit=1)
 
     @api.model
-    def _ksw_start_driver_change(self, vehicle, employee, reason, note=False, origin=False, requester=None):
+    def _ksw_start_driver_change(self, vehicle, employee, reason, note=False, origin=False, requester=None,
+                                 waits_for=None):
         """One decision, only the steps it needs: a vehicle someone holds
         comes in to the workshop first (a receipt, which then issues the
         handover); a vehicle nobody holds is only handed over. The caller has
@@ -867,20 +881,29 @@ class KswVehicleCustodyRequest(models.Model):
         if repair:
             raise UserError(_('%(v)s is under repair (%(r)s) and its driver has a replacement: its driver is named '
                               'when the repair is done.', v=vehicle.name, r=repair.name))
+        asked = Receipt.search([('vehicle_id', '=', vehicle.id), ('x_replacement_line_id', '!=', False),
+                                ('x_receipt_reason', '=', False), ('state', 'in', ('new', 'in_progress'))]
+                               ).filtered(lambda r: r._ksw_waiting_gm_replacement())[:1]
+        if asked:
+            raise UserError(_('%(v)s is under repair (%(r)s) and its driver asked the GM for a replacement (%(q)s): '
+                              'cancel that request first.', v=vehicle.name, r=asked.name,
+                              q=asked.x_replacement_line_id.request_id.name))
         if holder['previous_employee_id'] and not vehicle.x_received_request_id:
             return Receipt._ksw_open_receipt(vehicle, 'driver_change', {
                 'x_new_employee_id': employee.id, 'x_change_reason': reason, 'x_change_reason_note': note,
             }, description=_('Driver change: %(v)s from %(a)s to %(b)s', v=vehicle.name, a=holder['previous_holder'],
                              b=employee.name), requester=requester)
         return self._ksw_issue(vehicle, 'driver_change', new_employee_id=employee.id, change_reason=reason,
-                               change_reason_note=note, origin=origin)
+                               change_reason_note=note, origin=origin, waits_for=waits_for)
 
     @api.model
-    def _ksw_issue(self, vehicle, kind, receipt=None, **vals):
+    def _ksw_issue(self, vehicle, kind, receipt=None, waits_for=None, **vals):
         """Open a handover for this vehicle: issued by its finished receipt
         (which waits for it), or alone when the vehicle is already free. With
         its new user known it goes straight to the workshop, else it waits
-        for the supervisor to name him."""
+        for the supervisor to name him. `waits_for`: the vehicle that new user
+        gives up for this one; while he still holds it the form waits, and it
+        is then submitted with every check on him (_ksw_hand_in_done)."""
         vehicle = vehicle.sudo()
         receipt = (receipt or self.env['ksw.workshop.request']).sudo()
         if receipt:
@@ -903,12 +926,39 @@ class KswVehicleCustodyRequest(models.Model):
             'leave_id': receipt.x_leave_id.id or False, 'owner_employee_id': receipt.x_owner_employee_id.id or False,
             'change_reason': receipt.x_change_reason or False, 'change_reason_note': receipt.x_change_reason_note or False,
         }, **vals)))
-        if form.new_employee_id:
+        if waits_for is not None and form.new_employee_id:
+            if waits_for.sudo().x_custodian_id == form.new_employee_id:
+                form.write({'x_waits_for_vehicle_id': waits_for.id})
+                form._sync_activities()
+                form.message_post(body=form.x_hand_in_summary, subtype_xmlid='mail.mt_note')
+            else:
+                form._ksw_try_submit()
+        elif form.new_employee_id:
             form._fill_licence_from_register()
             form._advance('workshop')
         else:
             form._sync_activities()
         return form
+
+    @api.model
+    def _ksw_hand_in_done(self, vehicles):
+        """These vehicles changed hands: the forms waiting for their driver to
+        hand one in go to the workshop (or back to their supervisor, with the
+        reason, when a check on him fails)."""
+        forms = self.sudo().search([('x_waits_for_vehicle_id', 'in', vehicles.ids), ('state', '=', 'draft')])
+        forms = forms.filtered(lambda f: f.x_waits_for_vehicle_id.x_custodian_id != f.new_employee_id)
+        if forms:
+            forms.write({'x_waits_for_vehicle_id': False})
+            forms._ksw_try_submit()
+            forms._sync_activities()
+
+    @api.model
+    def _ksw_cancel_waiting(self, vehicles, reason):
+        """The hand-in these forms wait for will not happen (the GM kept the
+        vehicle, the release or the repair was dropped): the driver keeps his
+        own and the other vehicle stays free in the department."""
+        forms = self.sudo().search([('x_waits_for_vehicle_id', 'in', vehicles.ids), ('state', '=', 'draft')])
+        forms._ksw_cancel(reason)
 
     def action_submit(self):
         """Supervisor: the new user is named; the workshop hands the vehicle
@@ -985,12 +1035,13 @@ class KswVehicleCustodyRequest(models.Model):
         self.sudo().workshop_request_id._ksw_handover_closed()
 
     def _ksw_try_submit(self):
-        """Submit a receipt's handover filled by the system for the driver of
-        an exchange; while he still holds his old vehicle it waits, with a note."""
+        """Submit a handover the system filled (a repaired vehicle back to its
+        driver, once his replacement is in); one that cannot go yet stays
+        with its supervisor, with the reason as a note."""
         for form in self.sudo().filtered(lambda f: f.state == 'draft'):
             try:
                 with self.env.cr.savepoint():
-                    form.with_context(ksw_exchange_submit=True).action_submit()
+                    form.action_submit()
             except (UserError, RedirectWarning) as error:
                 form.message_post(body=_('Not submitted yet for %(d)s: %(e)s', d=form.new_employee_id.name,
                                          e=str(error)), subtype_xmlid='mail.mt_note')
@@ -1293,7 +1344,7 @@ class KswVehicleCustodyRequest(models.Model):
             if form.state == 'draft':
                 users = form.department_id._ksw_fleet_users() if form.department_id else self.env['res.users']
                 for user in users:
-                    if form.x_waiting_receipt_id:
+                    if form.x_waiting_receipt_id or form.x_waits_for_vehicle_id:
                         continue
                     if form.kind == 'relief':
                         wanted[user.id] = _('Name a relief driver: %(v)s (%(e)s on vacation)',

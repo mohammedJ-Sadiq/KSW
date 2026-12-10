@@ -23,9 +23,6 @@
     <menuitem id="menu_vehicle_custody_relief" name="Vacation Reliefs"
               parent="menu_vehicle_custody_requests" action="action_ksw_vehicle_custody_relief" sequence="20"
               groups="KSW_fleet_allocation.group_fleet_allocation_user,group_custody_hr,base.group_system"/>
-    <menuitem id="menu_vehicle_custody_exchange" name="Exchange a Vehicle"
-              parent="menu_vehicle_custody_requests" action="action_ksw_vehicle_exchange_wizard" sequence="30"
-              groups="KSW_fleet_allocation.group_fleet_allocation_user,base.group_system"/>
 
     <menuitem id="menu_vehicle_custody_forms_section" name="Forms"
               parent="menu_vehicle_custody_root" sequence="20"/>

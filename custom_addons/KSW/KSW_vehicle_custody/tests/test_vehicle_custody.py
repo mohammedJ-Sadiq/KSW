@@ -983,32 +983,6 @@ class TestVehicleCustody(TransactionCase):
         self.env['ksw.vehicle.custody.request']._cron_escalate()  # not again the same day
         self.assertEqual(len(form.message_ids.filtered(lambda m: m.id not in before)), 1)
 
-    def test_exchange_runs_two_separate_tracks(self):
-        """Ahmed gives VC-IS1 back and gets a pool Isuzu: the old one is
-        received at the workshop, the new one handed over to him once the old
-        one is in."""
-        self._licence(self.ahmed)
-        pool = self.env['ksw.fleet.vehicle'].create({'name': 'VC-IS8', 'vehicle_type': 'isuzu'})
-        _register_papers(self.env, pool)
-        wizard = self.env['ksw.vehicle.exchange.wizard'].with_user(self.user_a).create(
-            {'vehicle_id': self.truck.id, 'vehicle_type': 'isuzu', 'reason': 'Gearbox worn'})
-        requests = self.env['ksw.fleet.request'].search(wizard.action_confirm()['domain'])
-        release = requests.filtered(lambda r: r.request_type == 'release')
-        addition = requests - release
-        self.env['ksw.fleet.allocate.wizard'].with_user(self.gm).create({
-            'addition_line_id': addition.addition_line_ids.id, 'mode': 'internal',
-            'vehicle_ids': [(6, 0, pool.ids)]}).action_confirm()
-        handover = self.env['ksw.vehicle.custody.request'].search([('vehicle_id', '=', pool.id), ('kind', '=', 'receive')])
-        self.assertEqual((handover.state, handover.new_employee_id), ('draft', self.ahmed))  # he still holds VC-IS1
-        self.env['ksw.fleet.release.decision.wizard'].with_user(self.gm).create(
-            {'release_line_ids': [(6, 0, release.release_line_ids.ids)], 'decision': 'holding'}).action_confirm()
-        receipt = self._receipt_of(self.truck)
-        receipt.with_user(self.workshop).action_start()  # VC-IS1 is in: Ahmed is free for VC-IS8
-        self.assertFalse(self.truck.x_custodian_id)
-        self.assertEqual(handover.state, 'workshop')
-        self._hand_over(handover)
-        self.assertEqual(pool.x_custodian_id, self.ahmed)
-
     def test_open_requests_overview_follows_each_apps_scope(self):
         mine = self._change(self.khalid)
         bravo_truck = self.env['ksw.fleet.vehicle'].create({'name': 'VC-B9', 'vehicle_type': 'trailer',
@@ -1036,7 +1010,7 @@ class TestVehicleCustody(TransactionCase):
         expect = {
             self.user_a: {'menu_vehicle_custody_overview', 'menu_vehicle_custody_driver_change',
                           'menu_vehicle_custody_replacement',
-                          'menu_vehicle_custody_relief', 'menu_vehicle_custody_exchange',
+                          'menu_vehicle_custody_relief',
                           'menu_vehicle_custody_receipts', 'menu_vehicle_custody_forms',
                           'menu_vehicle_custody_history', 'menu_vehicle_custody_documents'},
             self.accounting: {'menu_vehicle_custody_overview', 'menu_vehicle_custody_forms',
@@ -1212,8 +1186,8 @@ class TestVehicleCustody(TransactionCase):
     def _replace(self, vehicle, spare, user=None):
         wizard = self.env['ksw.vehicle.replacement.wizard'].with_user(user or self.user_a).create({
             'vehicle_id': vehicle.id, 'replacement_id': spare.id})
-        action = wizard.action_confirm()
-        return self.env[action['res_model']].browse(action['res_id'])
+        wizard.action_confirm()
+        return self._receipt_of(spare)
 
     def test_replacement_while_under_repair_then_back_to_its_driver(self):
         """Ahmed's Isuzu is under repair: he takes the department's free Isuzu,
@@ -1266,30 +1240,28 @@ class TestVehicleCustody(TransactionCase):
         self.assertEqual(self.truck.x_custodian_id, self.ahmed)
         self.assertEqual(after.state, 'completed')
 
-    def test_replacement_trailer_inspected_then_repaired_one_to_another_driver(self):
-        """Any vehicle a replacement brings in is inspected, a trailer too, on
-        the checklist without the Isuzu's water items. The supervisor gives the
-        repaired trailer to someone else; the driver keeps his replacement."""
+    def test_replacement_trailer_condition_check_then_repaired_one_to_another_driver(self):
+        """A replacement trailer gets the trailer's usual condition check (its
+        inspection), not the Isuzu's form (user, 2026-12-10, WS20039); misuse
+        opens the form. The supervisor gives the repaired trailer to someone
+        else; the driver keeps his replacement."""
         self._licence(self.trailer_driver)
         trailer = self._trailer(self.trailer_driver)
         spare = self._spare('VC-T9', 'trailer')
         visit = self._under_repair(trailer, self.trailer_driver)
         receipt = self._replace(trailer, spare)
         receipt.with_user(self.workshop).action_start()
-        self.assertEqual(receipt.x_receipt_step, 'inspection')  # not the trailer's usual condition check
-        inspection = receipt.x_inspection_id
-        self.assertEqual(inspection.kind, 'checklist')
-        names = inspection.line_ids.mapped('name')
-        self.assertIn('Clutch / الكلتش', names)
-        self.assertNotIn('Water tank / خزان المياه', names)
-        self.assertNotIn('Water motor / ماتور المياه', names)
-        self._findings(inspection)
+        self.assertEqual((receipt.x_receipt_step, receipt.x_inspection_id.id), ('check', False))
+        receipt.with_user(self.workshop).action_receipt_good()
         self._hand_over(receipt.x_custody_request_ids)
         self.assertEqual(spare.x_custodian_id, self.trailer_driver)
 
         visit.with_user(self.workshop).action_complete()
         after = self._receipt_of(trailer)
-        self.assertEqual(after.x_inspection_id.kind, 'checklist')
+        self.assertEqual((after.state, after.x_receipt_step), ('in_progress', 'check'))  # already in
+        after.with_user(self.workshop).action_receipt_misuse()
+        self.assertEqual((after.x_receipt_step, after.x_inspection_id.kind), ('inspection', 'misuse'))
+        self.assertFalse(after.x_inspection_id.line_ids)
         self._findings(after.x_inspection_id)
         form = after.x_custody_request_ids
         form.with_user(self.user_a).write({'new_employee_id': self.khalid.id})
@@ -1309,7 +1281,6 @@ class TestVehicleCustody(TransactionCase):
         held = self._spare('VC-IS11')
         held._ksw_set_custodian(self.khalid)
         bravo = self._spare('VC-IS12', department=self.dept_b)
-        self.assertNotIn(self.truck.id, Wizard.with_user(self.user_a).new({}).allowed_vehicle_ids._origin.ids)  # not under repair
         self._under_repair(self.truck, self.ahmed)
         wizard = Wizard.with_user(self.user_a).new({'vehicle_id': self.truck.id})
         self.assertIn(self.truck.id, wizard.allowed_vehicle_ids._origin.ids)
@@ -1332,3 +1303,221 @@ class TestVehicleCustody(TransactionCase):
         self.assertEqual(self.truck.x_custodian_id, self.ahmed)
         self.assertFalse(visit.x_replacement_vehicle_id)
         self.assertFalse(self._receipt_of(spare))
+
+    # ---- one wizard: fix or release, a free vehicle or the GM (user, 2026-12-10)
+    def _wizard_for(self, vehicle, user=None, **vals):
+        vals = dict({'vehicle_id': vehicle.id, 'note': 'Injectors'}, **vals)
+        action = self.env['ksw.vehicle.replacement.wizard'].with_user(user or self.user_a).create(vals).action_confirm()
+        return self.env['ksw.vehicle.request.overview'].search(action['domain'])
+
+    def _ask_gm(self, vehicle, vehicle_type='isuzu', user=None, outcome='fix'):
+        self._wizard_for(vehicle, user=user, outcome=outcome, source='gm', vehicle_type=vehicle_type)
+        return self.env['ksw.fleet.request'].search([('request_type', '=', 'addition')], order='id desc', limit=1)
+
+    def _pool(self, name, vehicle_type='isuzu'):
+        """A vehicle in the GM's holding pool, its checkup finished."""
+        pool = self.env['ksw.fleet.vehicle'].create({'name': name, 'vehicle_type': vehicle_type,
+                                                     'x_allocation_state': 'holding'})
+        _register_papers(self.env, pool)
+        return pool
+
+    def _allocate(self, request, vehicle):
+        self.env['ksw.fleet.allocate.wizard'].with_user(self.gm).create({
+            'addition_line_id': request.addition_line_ids.id, 'mode': 'internal',
+            'vehicle_ids': [(6, 0, vehicle.ids)]}).action_confirm()
+
+    def test_replacement_from_the_gm_pool_then_back_to_its_driver(self):
+        """Nothing free in the department: the supervisor asks the GM. The
+        vehicle under repair is never released; Ahmed keeps it until the GM
+        gives a pool vehicle, which is checked and inspected at the workshop,
+        handed over to him there (the transfer's arrival) and stays in the
+        department after he gets his own back."""
+        self._licence(self.ahmed)
+        visit = self._under_repair(self.truck, self.ahmed)
+        wizard = self.env['ksw.vehicle.replacement.wizard'].with_user(self.user_a).new({'vehicle_id': self.truck.id})
+        wizard._onchange_vehicle_source()
+        self.assertEqual((wizard.source, wizard.vehicle_type, wizard.repair_name), ('gm', 'isuzu', visit.name))
+        request = self._ask_gm(self.truck)
+        line = request.addition_line_ids
+        self.assertEqual((request.state, line.quantity, line.x_for_employee_id, line.x_repair_request_id),
+                         ('submitted', 1, self.ahmed, visit))
+        self.assertIn('under repair', request.with_user(self.gm).x_replacement_summary)
+        self.assertIn(request, self.env['ksw.fleet.request'].with_user(self.gm).search(self.PENDING))
+        self.assertFalse(self.env['ksw.fleet.release.line'].search([('vehicle_id', '=', self.truck.id)]))
+        self.assertEqual(self.truck.x_custodian_id, self.ahmed)  # nothing moved yet
+        # Asked once: neither a second replacement nor a driver change meanwhile.
+        Wizard = self.env['ksw.vehicle.replacement.wizard']
+        self.assertNotIn(self.truck.id, Wizard.with_user(self.user_a).new({}).allowed_vehicle_ids._origin.ids)
+        with self.assertRaises(UserError):
+            self._change(self.khalid)
+
+        pool = self._pool('VC-IS20')
+        self._allocate(request, pool)
+        receipt = self._receipt_of(pool)
+        self.assertEqual((receipt.x_receipt_reason, receipt.x_new_employee_id, receipt.x_receipt_department_id),
+                         ('replacement', self.ahmed, self.dept_a))
+        self.assertFalse(self.truck.x_custodian_id)  # in for its repair already
+        self.assertEqual(visit.x_replacement_vehicle_id, pool)
+        form = self._receive(receipt)
+        self.assertEqual((form.kind, form.new_employee_id, form.state), ('receive', self.ahmed, 'workshop'))
+        self.assertEqual(receipt.x_inspection_id.kind, 'checklist')
+        self._hand_over(form)
+        self.assertEqual((pool.x_custodian_id, pool.x_department_id, pool.x_allocation_state),
+                         (self.ahmed, self.dept_a, 'assigned'))
+        self.assertEqual(form.move_id.state, 'done')
+
+        visit.with_user(self.workshop).action_complete()
+        after = self._receipt_of(self.truck)
+        self._findings(after.x_inspection_id)
+        back = after.x_custody_request_ids
+        self.assertEqual((back.x_back_to_driver_id, back.x_back_returns_vehicle), (self.ahmed, pool.name))
+        back.with_user(self.user_a).action_back_to_driver()
+        self.assertFalse(self._receive(self._receipt_of(pool)))
+        self._hand_over(back)
+        self.assertEqual(self.truck.x_custodian_id, self.ahmed)
+        self.assertEqual((pool.x_custodian_id, pool.x_department_id), (self.env['hr.employee'], self.dept_a))
+
+    def test_replacement_raises_the_repair_and_waits_for_the_vehicle(self):
+        """No workshop request yet: the wizard raises it. The free trailer is
+        checked and inspected, but handed over only once his own trailer is
+        in: he never holds both."""
+        self._licence(self.trailer_driver)
+        trailer = self._trailer(self.trailer_driver)
+        spare = self._spare('VC-T30', 'trailer')
+        # Every supervisor on KSWCO raises workshop requests (2026-12-10).
+        self.user_a.group_ids = [(4, self.env.ref('KSW_workshop.group_workshop_requester').id)]
+        raised = self._wizard_for(trailer, replacement_id=spare.id, repair_description='Brakes')
+        repair = self.env['ksw.workshop.request'].search([('vehicle_id', '=', trailer.id),
+                                                          ('x_receipt_reason', '=', False)])
+        self.assertEqual((repair.state, repair.description, repair.x_replacement_vehicle_id), ('new', 'Brakes', spare))
+        self.assertIn(self._receipt_of(spare).name, raised.mapped('name'))
+        form = self._receive(self._receipt_of(spare))
+        self.assertEqual((form.state, form.x_waits_for_vehicle_id), ('draft', trailer))
+        self.assertEqual(trailer.x_custodian_id, self.trailer_driver)
+        Form = self.env['ksw.vehicle.custody.request']
+        self.assertNotIn(form, Form.with_user(self.user_a).search(self.PENDING))  # nothing for him to do
+        self.assertFalse(form.with_user(self.user_a).x_can_supervisor)
+        repair.with_user(self.workshop).action_start()
+        self.assertFalse(trailer.x_custodian_id)
+        self.assertEqual((form.state, form.x_waits_for_vehicle_id), ('workshop', self.env['ksw.fleet.vehicle']))
+        self._hand_over(form)
+        self.assertEqual(spare.x_custodian_id, self.trailer_driver)
+
+    def test_release_for_good_with_a_free_vehicle_waits_for_the_hand_in(self):
+        """Released for good: the usual release request, and the free vehicle
+        goes to him once the GM's decision has taken his own in. The GM keeping
+        his vehicle cancels the other handover."""
+        self._licence(self.ahmed)
+        spare = self._spare('VC-IS31')
+        self._wizard_for(self.truck, outcome='release', replacement_id=spare.id)
+        release = self.env['ksw.fleet.request'].search([('request_type', '=', 'release')], order='id desc', limit=1)
+        self.assertEqual((release.state, release.release_line_ids.vehicle_id), ('submitted', self.truck))
+        form = self.env['ksw.vehicle.custody.request'].search([('vehicle_id', '=', spare.id)])
+        self.assertEqual((form.state, form.new_employee_id, form.x_waits_for_vehicle_id),
+                         ('draft', self.ahmed, self.truck))
+        self.assertIn(spare.name, release.with_user(self.gm).x_replacement_summary)
+        self.env['ksw.fleet.release.decision.wizard'].with_user(self.gm).create(
+            {'release_line_ids': [(6, 0, release.release_line_ids.ids)], 'decision': 'holding'}).action_confirm()
+        self._receive(self._receipt_of(self.truck))
+        self.assertEqual(form.state, 'workshop')
+        self._hand_over(form)
+        self.assertEqual(spare.x_custodian_id, self.ahmed)
+
+        # The GM keeps the vehicle: the other one stays free.
+        self._licence(self.khalid)
+        other = self._spare('VC-IS32')
+        held = self._spare('VC-IS33')
+        held._ksw_set_custodian(self.khalid)
+        self._wizard_for(held, outcome='release', replacement_id=other.id)
+        release = self.env['ksw.fleet.request'].search([('request_type', '=', 'release')], order='id desc', limit=1)
+        form = self.env['ksw.vehicle.custody.request'].search([('vehicle_id', '=', other.id)])
+        self.env['ksw.fleet.release.decision.wizard'].with_user(self.gm).create(
+            {'release_line_ids': [(6, 0, release.release_line_ids.ids)], 'decision': 'keep',
+             'note': 'Still needed'}).action_confirm()
+        self.assertEqual(form.state, 'cancelled')
+        self.assertEqual((held.x_custodian_id, other.x_custodian_id), (self.khalid, self.env['hr.employee']))
+
+    def test_release_for_good_with_a_gm_vehicle(self):
+        """Released for good, another asked of the GM: two requests, each the
+        usual one; the GM's vehicle goes to him once his own is in."""
+        self._licence(self.ahmed)
+        request = self._ask_gm(self.truck, outcome='release')
+        release = self.env['ksw.fleet.request'].search([('request_type', '=', 'release')], order='id desc', limit=1)
+        self.assertEqual(release.release_line_ids.vehicle_id, self.truck)
+        self.assertEqual(request.addition_line_ids.x_replaces_vehicle_id, self.truck)
+        self.assertIn(request.name, release.with_user(self.gm).x_replacement_summary)
+        self.assertIn('for good', request.with_user(self.gm).x_replacement_summary)
+        pool = self._pool('VC-IS34')
+        self._allocate(request, pool)
+        form = self.env['ksw.vehicle.custody.request'].search([('vehicle_id', '=', pool.id), ('kind', '=', 'receive')])
+        self.assertEqual((form.state, form.new_employee_id, form.x_waits_for_vehicle_id),
+                         ('draft', self.ahmed, self.truck))
+        self.env['ksw.fleet.release.decision.wizard'].with_user(self.gm).create(
+            {'release_line_ids': [(6, 0, release.release_line_ids.ids)], 'decision': 'holding'}).action_confirm()
+        self._receive(self._receipt_of(self.truck))
+        self.assertEqual(form.state, 'workshop')
+        self._hand_over(form)
+        self.assertEqual((pool.x_custodian_id, pool.x_department_id), (self.ahmed, self.dept_a))
+
+    def test_replacement_from_the_gm_released_vehicle_is_checked(self):
+        """The GM gives a trailer another department released: its receipt
+        before the transfer takes the trailer's usual condition check (user,
+        2026-12-10), and its handover goes to the driver."""
+        self._licence(self.trailer_driver)
+        trailer = self._trailer(self.trailer_driver)
+        self._under_repair(trailer, self.trailer_driver)
+        request = self._ask_gm(trailer, 'trailer')
+        bravo_trailer = self._spare('VC-T21', 'trailer', department=self.dept_b)
+        release = self.env['ksw.fleet.request'].with_user(self.user_b).create({
+            'request_type': 'release', 'department_id': self.dept_b.id, 'reason': 'Not needed',
+            'release_line_ids': [(0, 0, {'vehicle_id': bravo_trailer.id})]})
+        release.action_submit()
+        self._allocate(request, bravo_trailer)
+        receipt = self._receipt_of(bravo_trailer)
+        self.assertEqual(receipt.x_receipt_reason, 'transfer')
+        receipt.with_user(self.workshop).action_start()
+        self.assertEqual((receipt.x_receipt_step, receipt.x_inspection_id.id), ('check', False))
+        receipt.with_user(self.workshop).action_receipt_good()
+        form = receipt.x_custody_request_ids.filtered(lambda f: f.state == 'workshop')
+        self.assertEqual((form.kind, form.new_employee_id), ('receive', self.trailer_driver))
+        self.assertFalse(trailer.x_custodian_id)
+        self._hand_over(form)
+        self.assertEqual((bravo_trailer.x_custodian_id, bravo_trailer.x_department_id),
+                         (self.trailer_driver, self.dept_a))
+
+    def test_replacement_asked_of_the_gm_withdrawn_or_refused(self):
+        """Repaired before the GM decides: the request is withdrawn and the
+        driver keeps his vehicle. Refused: he keeps it too, and the supervisor
+        may ask again."""
+        self._licence(self.ahmed)
+        visit = self._under_repair(self.truck, self.ahmed)
+        request = self._ask_gm(self.truck)
+        visit.with_user(self.workshop).action_complete()
+        self.assertEqual(request.state, 'cancelled')
+        self.assertEqual(self.truck.x_custodian_id, self.ahmed)
+        self.assertFalse(self._receipt_of(self.truck))  # no after-repair receipt: nothing was given
+
+        self._under_repair(self.truck, self.ahmed)
+        request = self._ask_gm(self.truck)
+        self.env['ksw.fleet.allocate.wizard'].with_user(self.gm).create({
+            'addition_line_id': request.addition_line_ids.id, 'mode': 'refuse', 'decide_quantity': 1,
+            'note': 'None free'}).action_confirm()
+        self.assertEqual(self.truck.x_custodian_id, self.ahmed)
+        self.env.invalidate_all()
+        Wizard = self.env['ksw.vehicle.replacement.wizard']
+        self.assertIn(self.truck.id, Wizard.with_user(self.user_a).new({}).allowed_vehicle_ids._origin.ids)
+
+    def test_replacement_hr_gives_a_free_vehicle_only(self):
+        """HR gives a department's free vehicle during a repair; releasing and
+        asking the GM are the supervisor's (Vehicle Allocation)."""
+        self._licence(self.ahmed)
+        self._under_repair(self.truck, self.ahmed)
+        Wizard = self.env['ksw.vehicle.replacement.wizard']
+        self.assertTrue(Wizard.with_user(self.user_a).new({'vehicle_id': self.truck.id}).can_request)
+        hr_wizard = Wizard.with_user(self.hr).new({'vehicle_id': self.truck.id})
+        self.assertFalse(hr_wizard.can_request)
+        hr_wizard._onchange_vehicle_source()
+        self.assertEqual(hr_wizard.source, 'department')
+        with self.assertRaises(UserError):
+            self._ask_gm(self.truck, user=self.hr)
+        self.assertFalse(self.env['ksw.fleet.request'].search([('department_id', '=', self.dept_a.id)]))

@@ -6,7 +6,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
 
-from .ksw_vehicle_custody_request import INSPECT_ALWAYS, OPEN_STATES, RECEIPT_OPEN_STEPS
+from .ksw_vehicle_custody_request import OPEN_STATES, RECEIPT_OPEN_STEPS
 
 # Why the vehicle comes in. Each reason decides what follows the receipt
 # (user, 2026-12-07): nothing (the GM keeps it at the workshop), the transfer
@@ -43,7 +43,8 @@ HANDOVER_FOR = {'driver_change': 'driver_change', 'relief': 'relief', 'relief_re
 RECEIPT_FIELDS = ('x_receipt_reason', 'x_receipt_step', 'x_receipt_department_id', 'x_outgoing_employee_id',
                   'x_outgoing_holder', 'x_new_employee_id', 'x_change_reason', 'x_change_reason_note', 'x_leave_id',
                   'x_owner_employee_id', 'x_inspection_id', 'x_receipt_since', 'x_receipt_escalated_on',
-                  'x_repair_request_id', 'x_replacement_vehicle_id', 'x_replaced_driver_id')
+                  'x_repair_request_id', 'x_replacement_vehicle_id', 'x_replaced_driver_id',
+                  'x_replacement_line_id')
 MANAGER_GROUP = 'KSW_workshop.group_workshop_manager'
 
 
@@ -103,12 +104,24 @@ class KswWorkshopRequest(models.Model):
                                            copy=False)
     x_repair_request_id = fields.Many2one('ksw.workshop.request', string='Repair', readonly=True, copy=False,
                                           index=True, ondelete='set null')
+    # On the repair: the replacement asked of the GM (user, 2026-12-10); the
+    # driver keeps his vehicle until the GM gives one.
+    x_replacement_line_id = fields.Many2one('ksw.fleet.addition.line', string='Replacement Asked of the GM',
+                                            readonly=True, copy=False, index=True, ondelete='set null')
     x_replacement_note = fields.Char(string='Replacement Meanwhile', compute='_compute_replacement_note',
                                      compute_sudo=True)
 
-    @api.depends('x_replacement_vehicle_id', 'x_replaced_driver_id')
+    @api.depends('x_replacement_vehicle_id', 'x_replaced_driver_id', 'x_replacement_line_id.open_quantity',
+                 'x_replacement_line_id.request_id.state')
     def _compute_replacement_note(self):
         for request in self:
+            if not request.x_replacement_vehicle_id and request._ksw_waiting_gm_replacement():
+                line = request.x_replacement_line_id
+                request.x_replacement_note = _(
+                    '%(e)s asked the GM for a replacement (%(q)s) and keeps this vehicle until the GM gives one. '
+                    'If this repair is completed first, the request is withdrawn.',
+                    e=line.x_for_employee_id.name or '-', q=line.request_id.name)
+                continue
             request.x_replacement_note = _(
                 'Its driver %(e)s has %(v)s meanwhile. When this repair is completed, the vehicle comes in as a '
                 'receipt (checked and inspected) and its supervisor names its driver.',
@@ -249,7 +262,15 @@ class KswWorkshopRequest(models.Model):
             raise UserError(_('The misuse is recorded by the workshop while it checks the vehicle.'))
         if 'x_receipt_step' in vals:
             vals = dict(vals, x_receipt_since=fields.Datetime.now(), x_receipt_escalated_on=False)
-        return super().write(vals)
+        res = super().write(vals)
+        if vals.get('state') == 'rejected':
+            # A repair dropped before the driver handed his vehicle in: he
+            # keeps it, and his replacement is not handed over.
+            repairs = self.sudo().filtered(lambda r: not r.x_receipt_reason and r.x_replaced_driver_id)
+            if repairs:
+                self.env['ksw.vehicle.custody.request']._ksw_cancel_waiting(
+                    repairs.vehicle_id, _('The repair it waited for was rejected.'))
+        return res
 
     # ------------------------------------------------------------------
     # Opening a receipt
@@ -327,6 +348,13 @@ class KswWorkshopRequest(models.Model):
     def action_start(self):
         res = super().action_start()
         self.sudo().filtered('x_receipt_reason')._ksw_receive()
+        for repair in self.sudo().filtered(lambda r: not r.x_receipt_reason and r.x_replaced_driver_id):
+            # In for its repair: out of its driver's custody, so the vehicle
+            # given to him meanwhile can be handed over.
+            if repair.vehicle_id.x_custodian_id == repair.x_replaced_driver_id:
+                repair.vehicle_id._ksw_set_custodian(
+                    self.env['hr.employee'], source=repair.name,
+                    note=_('Under repair; %s given meanwhile.', repair.x_replacement_vehicle_id.name or '-'))
         return res
 
     def _ksw_receive(self):
@@ -340,17 +368,13 @@ class KswWorkshopRequest(models.Model):
             if vehicle.x_custodian_id:
                 vehicle._ksw_set_custodian(self.env['hr.employee'], source=request.name,
                                            note=_('Received by the workshop.'))
-            if vehicle.vehicle_type == 'isuzu' or request.x_receipt_reason in INSPECT_ALWAYS:
+            if request._ksw_takes_checklist():
                 request.write({'x_receipt_step': 'inspection',
                                'x_inspection_id': Inspection._ksw_open_for_receipt(request).id})
             else:
                 request.write({'x_receipt_step': 'check'})
             request.message_post(body=Markup(_('<b>Vehicle received</b> by the workshop: out of %(e)s\'s custody.'))
                                  % {'e': request.x_outgoing_holder or '-'}, subtype_xmlid='mail.mt_note')
-            if request.x_outgoing_employee_id:
-                # An exchange: his new vehicle's handover waited for this one.
-                Form.search([('kind', '=', 'receive'), ('state', '=', 'draft'),
-                             ('new_employee_id', '=', request.x_outgoing_employee_id.id)])._ksw_try_submit()
             # A repaired vehicle going back to its driver waited for his
             # replacement to come in (one that cannot go is back with its
             # supervisor, with the reason on it).
@@ -388,9 +412,32 @@ class KswWorkshopRequest(models.Model):
             if request.x_receipt_reason == 'transfer':
                 request.with_context(ksw_receipt_id=request.id)._ksw_fleet_start_reserved_transfer()
             elif request.x_receipt_reason in HANDOVER_FOR:
-                Form._ksw_issue(request.vehicle_id, HANDOVER_FOR[request.x_receipt_reason], receipt=request,
-                                new_employee_id=request.x_new_employee_id.id or False)
+                move = request._ksw_transfer_in_progress()
+                extra = {'kind': 'receive', 'move_id': move.id, 'department_id': move.to_department_id.id} \
+                    if move else {'kind': HANDOVER_FOR[request.x_receipt_reason]}
+                if request.x_receipt_reason == 'replacement':
+                    # His own may not be in for its repair yet.
+                    extra['waits_for'] = request.x_repair_request_id.vehicle_id
+                Form._ksw_issue(request.vehicle_id, extra.pop('kind'), receipt=request,
+                                new_employee_id=request.x_new_employee_id.id or False, **extra)
             request._ksw_handover_closed()
+
+    def _ksw_takes_checklist(self):
+        """The full checklist inspection, not the usual condition check: an
+        Isuzu only, whatever brings it in. Any other vehicle, a replacement
+        too, gets the condition check, which is its inspection; Report Misuse
+        opens the form (user, 2026-12-10, WS20039 reversing 2026-12-08)."""
+        self.ensure_one()
+        return self.vehicle_id.sudo().vehicle_type == 'isuzu'
+
+    def _ksw_transfer_in_progress(self):
+        """A replacement the GM gave comes from the holding pool: its handover
+        to the driver is the transfer's arrival."""
+        self.ensure_one()
+        if self.x_receipt_reason != 'replacement' or self.vehicle_id.x_allocation_state != 'in_transfer':
+            return self.env['ksw.fleet.move']
+        return self.env['ksw.fleet.move'].sudo().search(
+            [('vehicle_id', '=', self.vehicle_id.id), ('state', '=', 'in_transfer')], limit=1)
 
     def _ksw_handover_closed(self):
         """Nothing left to hand over: the receipt is done and the request
@@ -445,7 +492,75 @@ class KswWorkshopRequest(models.Model):
         for request in self.sudo():
             request._ksw_custody_on_complete()
         self.sudo().filtered(lambda r: r.x_replacement_vehicle_id and not r.x_receipt_reason)._ksw_after_repair()
+        self.sudo().filtered(lambda r: r._ksw_waiting_gm_replacement())._ksw_withdraw_gm_replacement()
         return res
+
+    # ------------------------------------------------------------------
+    # A replacement while the vehicle is under repair (user, 2026-12-08;
+    # asked of the GM too, 2026-12-10)
+    # ------------------------------------------------------------------
+    def _ksw_waiting_gm_replacement(self):
+        """Its driver asked the GM for a replacement and the GM has not given
+        or refused it yet."""
+        self.ensure_one()
+        line = self.sudo().x_replacement_line_id
+        return bool(line) and not self.x_replacement_vehicle_id and line.request_id.state == 'submitted' \
+            and line.open_quantity > 0
+
+    def _ksw_withdraw_gm_replacement(self):
+        """Repaired before the GM gave a replacement: not needed any more."""
+        for repair in self.sudo():
+            request = repair.x_replacement_line_id.request_id
+            request.action_cancel()
+            request._ksw_fleet_post(Markup(_('<b>Withdrawn:</b> %(v)s was repaired (%(r)s) before a replacement was '
+                                             'given; %(e)s keeps it.')) % {
+                'v': repair.vehicle_id.name, 'r': repair.name, 'e': repair.x_replacement_line_id.x_for_employee_id.name})
+
+    def _ksw_give_replacement(self, replacement, driver, note=False, receipt=None, move=None):
+        """The driver of this repair takes `replacement` meanwhile: he leaves
+        the repaired vehicle's custody now (it stays in the department), and
+        the replacement is checked and inspected at the workshop and handed
+        over to him there. A department's own free vehicle, or the one the GM
+        gave (`move`): from the holding pool it comes in on a receipt of its
+        own; already received before its transfer (`receipt`), it is handed
+        over from that receipt. A repair not started yet (the vehicle is not
+        in): he keeps it until the workshop starts the repair, and the
+        replacement's handover waits for that. Every check runs before
+        anything is opened, so a refusal rolls everything back."""
+        self.ensure_one()
+        repair, vehicle, replacement = self.sudo(), self.vehicle_id.sudo(), replacement.sudo()
+        Form = self.env['ksw.vehicle.custody.request'].sudo()
+        department = vehicle.x_department_id
+        repair.write({'x_replacement_vehicle_id': replacement.id, 'x_replaced_driver_id': driver.id})
+        # In already: out of his custody now. Not in yet: when the workshop
+        # starts the repair, and the replacement's handover waits until then.
+        started = repair.state == 'in_progress'
+        if started and vehicle.x_custodian_id == driver:
+            vehicle._ksw_set_custodian(self.env['hr.employee'], source=repair.name,
+                                       note=_('Under repair; %s given meanwhile.', replacement.name))
+        problems = Form._ksw_driver_problems(driver, replacement, department,
+                                             giving_back=None if started else vehicle)
+        if problems:
+            raise UserError('\n'.join(problems))
+        Form._ksw_check_documents(driver, replacement, False, {}, can_request=False)
+        reason = note or _('%(v)s under repair (%(r)s)', v=vehicle.name, r=repair.name)
+        if receipt:
+            follow = Form._ksw_issue(
+                replacement, 'receive', receipt=receipt, department_id=department.id, move_id=move.id,
+                workshop_id=receipt.workshop_id.id, origin=move.addition_line_id.request_id.name,
+                new_employee_id=driver.id, change_reason='repair', change_reason_note=reason, waits_for=vehicle)
+        else:
+            follow = self._ksw_open_receipt(replacement, 'replacement', {
+                'x_new_employee_id': driver.id, 'x_change_reason': 'repair', 'x_repair_request_id': repair.id,
+                'x_change_reason_note': reason, 'x_receipt_department_id': department.id,
+            }, description=_('Replacement vehicle: %(r)s for %(e)s while %(v)s is under repair (%(w)s)',
+                             r=replacement.name, e=driver.name, v=vehicle.name, w=repair.name),
+                requester=self.env.user.employee_id or repair.employee_id)
+        repair.message_post(body=Markup(_('<b>Replacement vehicle:</b> %(e)s takes %(r)s meanwhile (%(n)s). When '
+                                          'this repair is completed, %(v)s comes in for the driver its supervisor '
+                                          'names.')) % {'e': driver.name, 'r': replacement.name, 'n': follow.name,
+                                                        'v': vehicle.name}, subtype_xmlid='mail.mt_note')
+        return follow
 
     def _ksw_after_repair(self):
         """A repair whose driver was given a replacement is done: the vehicle,

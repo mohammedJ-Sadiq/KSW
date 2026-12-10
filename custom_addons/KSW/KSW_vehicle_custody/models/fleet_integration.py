@@ -12,11 +12,65 @@ class KswFleetRequest(models.Model):
 
     x_custody_request_ids = fields.One2many('ksw.vehicle.custody.request', 'fleet_request_id',
                                             string='Handover Forms')
+    # Whole sentence for the banner (a sentence cut around fields does not translate).
+    x_replacement_summary = fields.Char(string='Replacement During a Repair', compute='_compute_replacement_summary',
+                                        compute_sudo=True)
+
+    @api.depends('addition_line_ids.x_for_employee_id', 'release_line_ids.vehicle_id')
+    def _compute_replacement_summary(self):
+        """The other half of a Replacement Vehicle, so the GM decides each
+        request knowing what it belongs to."""
+        Line = self.env['ksw.fleet.addition.line']
+        Form = self.env['ksw.vehicle.custody.request']
+        for request in self:
+            line = request.addition_line_ids.filtered('x_for_employee_id')[:1]
+            if line.x_repair_request_id:
+                summary = _('Replacement vehicle for %(e)s while %(v)s is under repair (%(r)s). The vehicle you give '
+                            'is checked and inspected at the workshop and handed over to him there; it stays in '
+                            '%(d)s afterwards.', e=line.x_for_employee_id.name, v=line.x_replaces_vehicle_id.name,
+                            r=line.x_repair_request_id.name, d=request.department_id.name)
+            elif line:
+                summary = _('Another vehicle for %(e)s, who gives %(v)s back for good (its release is requested '
+                            'apart). The vehicle you give is handed over to him once he has handed %(v)s in.',
+                            e=line.x_for_employee_id.name, v=line.x_replaces_vehicle_id.name)
+            else:
+                vehicles = request.release_line_ids.vehicle_id
+                asked = Line.search([('x_replaces_vehicle_id', 'in', vehicles.ids), ('open_quantity', '>', 0),
+                                     ('request_id.state', '=', 'submitted')], limit=1) if vehicles else Line
+                waiting = Form.search([('x_waits_for_vehicle_id', 'in', vehicles.ids),
+                                       ('state', '=', 'draft')], limit=1) if vehicles else Form
+                if asked:
+                    summary = _('%(e)s gives %(v)s back for good and asked for another vehicle: %(q)s.',
+                                e=asked.x_for_employee_id.name, v=asked.x_replaces_vehicle_id.name,
+                                q=asked.request_id.name)
+                elif waiting:
+                    summary = _('%(e)s gives %(v)s back for good and gets %(o)s of the department instead (%(f)s), '
+                                'once %(v)s is handed in.', e=waiting.new_employee_id.name,
+                                v=waiting.x_waits_for_vehicle_id.name, o=waiting.vehicle_id.name, f=waiting.name)
+                else:
+                    summary = False
+            request.x_replacement_summary = summary
 
     def action_cancel(self):
         res = super().action_cancel()
         self.sudo().x_custody_request_ids._ksw_cancel(_('The release request was cancelled.'))
+        self.env['ksw.vehicle.custody.request']._ksw_cancel_waiting(
+            self.sudo().release_line_ids.vehicle_id, _('The release of the vehicle he was to hand in was cancelled.'))
         return res
+
+
+class KswFleetAdditionLine(models.Model):
+    _inherit = 'ksw.fleet.addition.line'
+
+    # Another vehicle asked of the GM for a driver (Replacement Vehicle, user
+    # 2026-12-10): it goes to him once he hands his own in. His own is under
+    # repair (the same receipt and inspection as a department's replacement)
+    # or released for good.
+    x_for_employee_id = fields.Many2one('hr.employee', string='For Driver', readonly=True, copy=False)
+    x_replaces_vehicle_id = fields.Many2one('ksw.fleet.vehicle', string='Instead of', readonly=True, copy=False,
+                                            index=True, ondelete='set null')
+    x_repair_request_id = fields.Many2one('ksw.workshop.request', string='Replacement During Repair', readonly=True,
+                                          copy=False, index=True, ondelete='set null')
 
 
 class KswFleetReleaseLine(models.Model):
@@ -25,6 +79,13 @@ class KswFleetReleaseLine(models.Model):
     x_custody_request_id = fields.Many2one('ksw.vehicle.custody.request', string='Handover Form', readonly=True,
                                            copy=False)
     x_custody_state = fields.Selection(related='x_custody_request_id.state', string='Handover Status')
+
+    def write(self, vals):
+        res = super().write(vals)
+        if vals.get('decision') == 'keep':
+            self.env['ksw.vehicle.custody.request']._ksw_cancel_waiting(
+                self.sudo().vehicle_id, _('The GM kept the vehicle he was to hand in.'))
+        return res
 
     def _check_vehicles(self):
         """A vehicle with a handover form on its way (a driver change, a
@@ -75,6 +136,12 @@ class KswFleetVehicle(models.Model):
         Form = self.env['ksw.vehicle.custody.request'].sudo()
         receipt = self.env['ksw.workshop.request'].sudo().browse(self.env.context.get('ksw_receipt_id') or [])
         for vehicle in self:
+            line = move.addition_line_id.sudo()
+            repair = line.x_repair_request_id
+            if repair.state in ('new', 'in_progress'):
+                # A replacement for a vehicle under repair: its driver's.
+                repair._ksw_give_replacement(vehicle, line.x_for_employee_id, receipt=receipt, move=move)
+                continue
             held = receipt or Form._ksw_last_receipt(vehicle)
             extra = {}
             if not receipt:
@@ -83,15 +150,19 @@ class KswFleetVehicle(models.Model):
                 extra = {'previous_employee_id': False,
                          'previous_holder': _('Nobody: from the holding pool (last: %s)', last) if last
                          else _('Nobody: from the holding pool')}
+            if line.x_for_employee_id and not repair:
+                # Instead of a vehicle he gives back for good: his, once he has.
+                extra.update(new_employee_id=line.x_for_employee_id.id, waits_for=line.x_replaces_vehicle_id)
             form = Form._ksw_issue(
                 vehicle, 'receive', receipt=receipt, department_id=move.to_department_id.id, move_id=move.id,
                 origin=move.addition_line_id.request_id.name or move.display_name,
                 workshop_id=(held.workshop_id or self.env['ksw.workshop']._for_department(move.to_department_id)).id,
                 **extra)
-            driver = move.addition_line_id.sudo().x_for_employee_id
-            if driver:  # an exchange: the vehicle is for him
-                form.write({'new_employee_id': driver.id})
-                form._ksw_try_submit()
+            # A repair finished before the GM gave its replacement: the
+            # vehicle is the department's; its supervisor names the driver.
+            if repair:
+                form.message_post(body=_('Asked as a replacement during %s, which is completed: name its driver.',
+                                         repair.name), subtype_xmlid='mail.mt_note')
         return res
 
 
@@ -292,6 +363,7 @@ class KswFleetVehicleCustodyAlerts(models.Model):
 
     def _ksw_set_custodian(self, employee, source=False, date=False, note=False):
         res = super()._ksw_set_custodian(employee, source=source, date=date, note=note)
+        self.env['ksw.vehicle.custody.request']._ksw_hand_in_done(self)
         if employee:
             held = self.sudo().search([('x_custodian_id', '=', employee.id), ('vehicle_type', '!=', 'tank')])
             if len(held) > 1:

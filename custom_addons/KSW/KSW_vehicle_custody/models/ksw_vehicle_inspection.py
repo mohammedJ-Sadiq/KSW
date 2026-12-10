@@ -10,7 +10,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
 
-from .ksw_vehicle_custody_request import ACCOUNTING_GROUP, INSPECT_ALWAYS, LINE_TYPES, WORKSHOP_GROUP
+from .ksw_vehicle_custody_request import ACCOUNTING_GROUP, LINE_TYPES, WORKSHOP_GROUP
 
 # What each side fills (user, 2026-12-06): the workshop its findings, and it
 # may propose the values; Accounting the last change dates and the final
@@ -242,12 +242,11 @@ class KswVehicleInspection(models.Model):
 
     @api.model
     def _ksw_open_for_receipt(self, receipt):
-        """The form for this receipt: the checklist (an Isuzu, or any vehicle
-        a replacement brings in), or a blank one for the misuse the workshop
-        reported. Checklist items apply to every type unless set to one."""
+        """The form for this receipt: the checklist (an Isuzu), or a blank
+        one for the misuse the workshop reported. Checklist items apply to every type unless set to one."""
         receipt = receipt.sudo()
         vehicle_type = receipt.vehicle_id.vehicle_type
-        checklist = vehicle_type == 'isuzu' or receipt.x_receipt_reason in INSPECT_ALWAYS
+        checklist = receipt._ksw_takes_checklist()
         inspection = self.sudo().create({
             'workshop_request_id': receipt.id, 'kind': 'checklist' if checklist else 'misuse',
             'vehicle_id': receipt.vehicle_id.id, 'department_id': receipt.x_receipt_department_id.id,

@@ -4462,3 +4462,317 @@ msgid ""
 "<i class=\"fa fa-arrow-right me-1\"/><b>Next:</b> once you <b>Send to Accounting</b>, the vehicle is\n"
 "                        received and stays at the workshop as <b>its department's spare</b>. No handover follows."
 msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid ""
+"%(e)s asked the GM for a replacement (%(q)s) and keeps this vehicle until "
+"the GM gives one. If this repair is completed first, the request is "
+"withdrawn."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/fleet_integration.py:0
+msgid "%(e)s gives %(v)s back for good and asked for another vehicle: %(q)s."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/fleet_integration.py:0
+msgid ""
+"%(e)s gives %(v)s back for good and gets %(o)s of the department instead "
+"(%(f)s), once %(v)s is handed in."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/replacement_wizard.py:0
+msgid "%(e)s gives %(v)s back for good: %(n)s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid ""
+"%(v)s is under repair (%(r)s) and its driver asked the GM for a replacement "
+"(%(q)s): cancel that request first."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/replacement_wizard.py:0
+msgid "%s is not a vehicle of your departments with its driver."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_replacement_wizard_form
+msgid ""
+"<b>A release request</b> goes to the GM, who decides where his vehicle goes (the usual\n"
+"                        release steps)."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_replacement_wizard_form
+msgid ""
+"<b>A vehicle request</b> goes to the GM, for this driver. The vehicle the GM gives is handed\n"
+"                        over to him at the workshop once he has handed his own in, and stays in the department.\n"
+"                        <span invisible=\"outcome != 'fix'\">If the repair is done first, the request is\n"
+"                        withdrawn.</span>"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_replacement_wizard_form
+msgid ""
+"<b>A workshop request</b> is raised for the repair, with what needs fixing."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/replacement_wizard.py:0
+msgid ""
+"<b>Replacement asked of the GM</b> (%(q)s) for %(e)s. He keeps %(v)s until "
+"the GM gives one."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid ""
+"<b>Withdrawn:</b> %(v)s was repaired (%(r)s) before a replacement was given;"
+" %(e)s keeps it."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_replacement_wizard__source__department
+msgid "A Free Vehicle of My Department"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/replacement_wizard.py:0
+msgid "Another vehicle for %(e)s, instead of %(v)s released for good: %(n)s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/fleet_integration.py:0
+msgid ""
+"Another vehicle for %(e)s, who gives %(v)s back for good (its release is "
+"requested apart). The vehicle you give is handed over to him once he has "
+"handed %(v)s in."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_replacement_wizard__source__gm
+msgid "Ask the GM"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/fleet_integration.py:0
+msgid "Asked as a replacement during %s, which is completed: name its driver."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__can_request
+msgid "Can Request"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/replacement_wizard.py:0
+msgid "Choose the free vehicle, or ask the GM for one."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__vehicle_id
+msgid "Driver's Vehicle"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_replacement_wizard__outcome__fix
+msgid "Fix It at the Workshop, Then Back"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/replacement_wizard.py:0
+msgid "For %s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__replacement_id
+msgid "Free Vehicle"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/replacement_wizard.py:0
+msgid "Give the vehicle type wanted and the reason, so the GM knows why."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_hand_in_summary
+msgid "Hand-in"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__outcome
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_replacement_wizard_form
+msgid "His Vehicle"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_replacement_wizard_form
+msgid ""
+"His vehicle stays in the department. It leaves his custody when the workshop starts the\n"
+"                        repair; when the repair is done it is checked and inspected, and you name its driver: him\n"
+"                        back (the other vehicle then comes back), or someone else."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_fleet_addition_line__x_replaces_vehicle_id
+msgid "Instead of"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/replacement_wizard.py:0
+msgid "Instead of %s, released"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__replacement_type
+msgid "Its Type"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/replacement_wizard.py:0
+msgid ""
+"No workshop request is open for %s, and you may not raise one: ask the "
+"workshop."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/replacement_wizard.py:0
+msgid "No workshop request is open for %s: say what needs fixing."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,help:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__repair_description
+msgid "No workshop request is open for this vehicle: one is raised with this."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_replacement_wizard__outcome__release
+msgid "Release It for Good"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/replacement_wizard.py:0
+msgid ""
+"Releasing a vehicle or asking the GM for one is the department supervisor's,"
+" on Vehicle Allocation."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__x_replacement_line_id
+msgid "Replacement Asked of the GM"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_fleet_addition_line__x_repair_request_id
+msgid "Replacement During Repair"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_fleet_request__x_replacement_summary
+msgid "Replacement During a Repair"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/replacement_wizard.py:0
+msgid "Replacement Vehicle: %s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/replacement_wizard.py:0
+msgid "Replacement for %(e)s while %(v)s is under repair (%(r)s): %(n)s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/fleet_integration.py:0
+msgid ""
+"Replacement vehicle for %(e)s while %(v)s is under repair (%(r)s). The "
+"vehicle you give is checked and inspected at the workshop and handed over to"
+" him there; it stays in %(d)s afterwards."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/fleet_integration.py:0
+msgid "The GM kept the vehicle he was to hand in."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__source
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_replacement_wizard_form
+msgid "The Other Vehicle"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_replacement_wizard_form
+msgid "The department has no free vehicle to give: ask the GM for one."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_replacement_wizard_form
+msgid ""
+"The free vehicle comes in to the workshop, is checked and inspected, and is handed over to\n"
+"                        him there once his own is in."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_replacement_wizard_form
+msgid ""
+"The free vehicle is handed over to him at the workshop once he has handed "
+"his own in."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/fleet_integration.py:0
+msgid "The release of the vehicle he was to hand in was cancelled."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid "The repair it waited for was rejected."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid ""
+"Waits for %(e)s to hand in %(v)s (to the workshop for its repair, or on its "
+"release); then this form goes to the workshop by itself."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_waits_for_vehicle_id
+msgid "Waits for the Hand-in of"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__repair_description
+msgid "What Needs Fixing"
+msgstr ""
