@@ -1195,7 +1195,9 @@ class KswVehicleCustodyRequest(models.Model):
     @api.model
     def _cron_escalate(self):
         """Steps waiting longer than the limit: the department's supervisors
-        and the GM are told, again every `limit` days while it waits."""
+        and the GM are told, again every `limit` days while it waits. HR's
+        logisti.sa / TAMM step goes to HR alone, as one list (user,
+        2026-12-10: the GM got eight emails for a step only HR can do)."""
         limit = int(self.env['ir.config_parameter'].sudo().get_param(
             'KSW_vehicle_custody.escalation_days', 3) or 3)
         today = fields.Date.context_today(self)
@@ -1206,15 +1208,54 @@ class KswVehicleCustodyRequest(models.Model):
         stuck = self.sudo().search(['&', ('x_step_since', '<', cutoff), '|', ('state', 'in', OPEN_STATES),
                                     '&', '&', ('state', '=', 'done'), ('gov_update_required', '=', True),
                                     '|', ('logisti_done', '=', False), ('tamm_done', '=', False)])
-        for form in stuck.filtered(lambda f: not f.x_escalated_on or (today - f.x_escalated_on).days >= limit):
+        due = stuck.filtered(lambda f: not f.x_escalated_on or (today - f.x_escalated_on).days >= limit)
+        gov = due.filtered(lambda f: f._gov_update_open())
+        for form in due - gov:
             labels = dict(form._fields['x_waiting_on']._description_selection(self.env))
             partners = (form.department_id._ksw_fleet_users() | gm_users).partner_id
             form.message_post(body=Markup(_('<b>Waiting %(d)s days</b>: %(w)s. Please follow it up.')) % {
                 'd': form.x_step_days, 'w': labels.get(form.x_waiting_on, '')},
                 partner_ids=partners.ids, subtype_xmlid='mail.mt_comment')
             form.x_escalated_on = today
+        gov._escalate_gov_update(today)
         self.env['ksw.vehicle.inspection']._cron_escalate(limit, gm_users)
         self.env['ksw.workshop.request']._ksw_receipt_escalate(limit, gm_users)
+
+    def _escalate_gov_update(self, today):
+        """One list to HR of every handover still to update on logisti.sa /
+        TAMM, in each reader's language; the forms keep a note of it."""
+        if not self:
+            return
+        hr = self._gov_update_users().partner_id
+        forms = self.sorted(lambda f: (f.x_step_since, f.id))
+        for lang in set(hr.mapped('lang')):
+            forms.with_context(lang=lang or 'en_US')._notify_gov_update_list(
+                hr.filtered(lambda p: p.lang == lang))
+        for form in forms:
+            form.message_post(body=Markup(_('<b>Waiting %(d)s days</b>: logisti.sa / TAMM to update. '
+                                            'HR has been reminded.')) % {'d': form.x_step_days},
+                              subtype_xmlid='mail.mt_note')
+        self.x_escalated_on = today
+
+    def _notify_gov_update_list(self, partners):
+        rows = Markup('').join(
+            Markup('<li><a href="/odoo/ksw.vehicle.custody.request/%(id)s">%(n)s</a>: %(r)s</li>') % {
+                'id': form.id, 'n': form.name,
+                'r': self.env._('%(v)s, waiting %(d)s days', v=form.vehicle_id.name or '-', d=form.x_step_days)}
+            for form in self)
+        self[0].message_notify(
+            partner_ids=partners.ids, subject=_('logisti.sa and TAMM still to update'),
+            body=Markup('<p><b>%(t)s</b></p><ul>%(rows)s</ul><p>%(h)s</p>') % {
+                't': _('%s handovers are done but not yet updated on logisti.sa and TAMM:', len(self)),
+                'rows': rows,
+                'h': _('Update each vehicle on both, then press logisti.sa Updated and TAMM Updated on its form.')})
+
+    @api.model
+    def _gov_update_users(self):
+        # admin and OdooBot hold these roles for system access, not as people
+        # who do the work (same rule as KSW_workshop's notifications).
+        technical = self.env.ref('base.user_admin') | self.env.ref('base.user_root')
+        return self.env.ref(HR_GROUP).sudo().all_user_ids.filtered(lambda u: u.active and not u.share) - technical
 
     # ------------------------------------------------------------------
     # Vacation relief (user, 2026-12-06; through the workshop 2026-12-07)
@@ -1334,11 +1375,8 @@ class KswVehicleCustodyRequest(models.Model):
     # ------------------------------------------------------------------
     def _sync_activities(self):
         todo = self.env.ref('KSW_vehicle_custody.mail_activity_custody')
-        # admin and OdooBot hold these roles for system access, not as people
-        # who do the work (same rule as KSW_workshop's notifications).
         technical = self.env.ref('base.user_admin') | self.env.ref('base.user_root')
-        hr_users = self.env.ref(HR_GROUP).sudo().all_user_ids.filtered(
-            lambda u: u.active and not u.share) - technical
+        hr_users = self._gov_update_users()
         for form in self.sudo().exists():
             wanted = {}
             if form.state == 'draft':

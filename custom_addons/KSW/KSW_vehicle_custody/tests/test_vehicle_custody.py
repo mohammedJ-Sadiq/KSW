@@ -983,6 +983,41 @@ class TestVehicleCustody(TransactionCase):
         self.env['ksw.vehicle.custody.request']._cron_escalate()  # not again the same day
         self.assertEqual(len(form.message_ids.filtered(lambda m: m.id not in before)), 1)
 
+    def test_overdue_government_update_goes_to_hr_alone_in_one_list(self):
+        # KSWCO 2026-12-10: the GM got eight emails for HR's logisti.sa / TAMM step.
+        Form = self.env['ksw.vehicle.custody.request']
+        forms = Form
+        omar = self.env['hr.employee'].create({'name': 'VC Omar', 'identification_id': '2400000009',
+                                               'department_id': self.dept_a.id})
+        self._licence(omar)
+        for name, driver in (('VC-T1', self.khalid), ('VC-T2', omar)):
+            trailer = self.env['ksw.fleet.vehicle'].create({'name': name, 'vehicle_type': 'trailer',
+                                                            'x_department_id': self.dept_a.id})
+            trailer._ksw_set_custodian(self.trailer_driver)
+            _register_papers(self.env, trailer)
+            forms |= self._hand_over(self._receive(self._change(driver, trailer)))
+        self.assertEqual(set(forms.mapped('x_waiting_on')), {'gov_update'})
+        (Form.sudo().search([('state', '=', 'done')]) - forms).write({'logisti_done': True, 'tamm_done': True})
+        forms.sudo().x_step_since = fields.Datetime.now() - timedelta(days=4)
+        Message = self.env['mail.message']
+        before = Message.search([]).ids
+        Form._cron_escalate()
+        new = Message.search([('id', 'not in', before), ('model', '=', Form._name), ('res_id', 'in', forms.ids)])
+        told = new.filtered('partner_ids')
+        # one list per reader (one per language), both forms in it, HR alone
+        hr = Form._gov_update_users().partner_id
+        self.assertIn(self.hr.partner_id, hr)
+        self.assertEqual(told.partner_ids, hr)
+        for partner in hr:
+            self.assertEqual(len(told.filtered(lambda m: partner in m.partner_ids)), 1)
+        self.assertTrue(all(f.name in m.body for f in forms for m in told))
+        self.assertNotIn(self.gm.partner_id, new.partner_ids)
+        self.assertNotIn(self.user_a.partner_id, new.partner_ids)
+        self.assertEqual(len(new.filtered(lambda m: 'HR has been reminded' in m.body)), 2)  # a note on each form
+        Form._cron_escalate()  # not again the same day
+        self.assertEqual(Message.search_count([('id', 'not in', before + new.ids), ('model', '=', Form._name),
+                                               ('res_id', 'in', forms.ids)]), 0)
+
     def test_open_requests_overview_follows_each_apps_scope(self):
         mine = self._change(self.khalid)
         bravo_truck = self.env['ksw.fleet.vehicle'].create({'name': 'VC-B9', 'vehicle_type': 'trailer',

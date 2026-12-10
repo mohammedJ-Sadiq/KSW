@@ -4776,3 +4776,33 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__repair_description
 msgid "What Needs Fixing"
 msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "<b>Waiting %(d)s days</b>: logisti.sa / TAMM to update. HR has been reminded."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "%(v)s, waiting %(d)s days"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "logisti.sa and TAMM still to update"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "%s handovers are done but not yet updated on logisti.sa and TAMM:"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "Update each vehicle on both, then press logisti.sa Updated and TAMM Updated on its form."
+msgstr ""
