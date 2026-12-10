@@ -7,7 +7,7 @@ from odoo.tools import format_date
 from odoo.fields import Domain
 from odoo.exceptions import RedirectWarning, UserError, ValidationError
 
-from odoo.addons.KSW_documents.models.ksw_document_import import LICENCE_FOR
+from odoo.addons.KSW_documents.models.ksw_document_import import LICENCE_CLASSES, licence_classes_for
 
 # Employee details the form records. Copied onto the form when the employee is
 # chosen, never computed: the paper is a record of that day, and a later
@@ -333,6 +333,17 @@ class KswVehicleCustodyRequest(models.Model):
     def _ksw_driver_candidates(self, vehicle, department, form=None):
         Employee = self.env['hr.employee'].sudo()
         people = Employee.search([('department_id', 'child_of', department.id)])
+        allowed = licence_classes_for(vehicle)
+        if allowed:
+            # Only who may drive it: a confirmed licence of a class that does
+            # (user, 2026-12-10; Mishal was offered himself for a trailer).
+            # A class the register could not read is left to HR's check.
+            licences = self.env['ksw.document'].sudo().search([
+                ('employee_id', 'in', people.ids), ('type_id.code', '=', 'driving_licence'),
+                ('state', '=', 'confirmed')])
+            drivers = licences.filtered(
+                lambda d: d.license_class in allowed or d.license_class not in LICENCE_CLASSES).employee_id
+            people &= drivers
         if vehicle._ksw_is_driven():
             held = self.env['ksw.fleet.vehicle'].sudo().search([
                 ('x_custodian_id', 'in', people.ids), ('vehicle_type', '!=', 'tank'), ('id', '!=', vehicle.id)])
@@ -397,9 +408,8 @@ class KswVehicleCustodyRequest(models.Model):
         """A licence of the wrong class: HR cannot fix it by registering it."""
         employee, vehicle = employee.sudo(), vehicle.sudo()
         licence = self._ksw_register_licence(employee)
-        allowed = LICENCE_FOR.get(vehicle.vehicle_type)
-        known = {c for classes in LICENCE_FOR.values() for c in classes} | {'خاصة'}
-        if licence and allowed and licence.license_class in known and licence.license_class not in allowed:
+        allowed = licence_classes_for(vehicle)
+        if licence and allowed and licence.license_class in LICENCE_CLASSES and licence.license_class not in allowed:
             return _('%(e)s holds a %(c)s licence; %(v)s needs %(n)s.', e=employee.name, c=licence.license_class,
                      v=vehicle.name, n=_(' or ').join(allowed))
         return False

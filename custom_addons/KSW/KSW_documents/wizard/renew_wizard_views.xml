@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ksw_document_renew_wizard_form" model="ir.ui.view">
+        <field name="name">ksw.document.renew.wizard.form</field>
+        <field name="model">ksw.document.renew.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Renew a Document">
+                <field name="document_id" invisible="1"/>
+                <field name="has_class" invisible="1"/>
+                <field name="number_required" invisible="1"/>
+                <group>
+                    <group string="Now">
+                        <field name="type_id" readonly="1"/>
+                        <field name="old_number" invisible="not old_number"/>
+                        <field name="old_expiry"/>
+                    </group>
+                    <group string="Renewed">
+                        <field name="expiry_date" required="1"/>
+                        <field name="number" required="number_required"/>
+                        <field name="issue_date"/>
+                        <field name="license_class" invisible="not has_class"/>
+                        <field name="attachment_ids" widget="many2many_binary"/>
+                    </group>
+                </group>
+                <div class="text-muted small">
+                    Renewed in Absher, Muqeem or Naql? Type the new date from there: it replaces the current
+                    document at once. Next month's government export confirms it.
+                </div>
+                <footer>
+                    <button name="action_renew" type="object" string="Save Renewal" class="btn-primary"/>
+                    <button string="Discard" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

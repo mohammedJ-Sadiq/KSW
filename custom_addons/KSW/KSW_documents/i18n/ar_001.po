@@ -144,6 +144,7 @@ msgstr "اختر نوع المستند (أو اقرأه بالذكاء الاص�
 
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__license_class
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__license_class
 msgid "Class"
 msgstr "الفئة"
 
@@ -218,6 +219,7 @@ msgstr "الأيام المتبقية"
 
 #. module: KSW_documents
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_upload_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
 msgid "Discard"
 msgstr "تجاهل"
 
@@ -246,6 +248,7 @@ msgstr "اسم العرض"
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_request_search
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__type_id
 msgid "Document"
 msgstr "المستند"
 
@@ -474,6 +477,7 @@ msgstr "يحتوي على رسالة"
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__has_class
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__has_class
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__has_class
 msgid "Has a Class"
 msgstr "له فئة"
 
@@ -551,6 +555,7 @@ msgstr "متابع"
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_company_registration__issue_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__issue_date
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__issue_date
 msgid "Issue Date"
 msgstr "تاريخ الإصدار"
 
@@ -706,6 +711,7 @@ msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__number
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__number
 msgid "Number"
 msgstr "الرقم"
 
@@ -2728,3 +2734,179 @@ msgstr "نقل: البطاقة %s."
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_type__required_for__public_transport_custodians
 msgid "Employees who hold a public-transport vehicle (نقل عام)"
 msgstr "الموظفون الذين بعهدتهم مركبة نقل عام"
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_list
+msgid "Renew"
+msgstr "تجديد"
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
+msgid "Expired. Renewed already? Record it here: the new one replaces this."
+msgstr "منتهي. هل تم تجديده؟ سجّل التجديد هنا: المستند الجديد يحل محل هذا."
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
+msgid "Expires in"
+msgstr "ينتهي خلال"
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
+msgid "days."
+msgstr "يومًا."
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
+msgid "Replaced. The current one is"
+msgstr "مستبدل. المستند الحالي هو"
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_list
+msgid "Import Government Export"
+msgstr "استيراد ملف بوابة حكومية"
+
+#. module: KSW_documents
+#: model_terms:ir.actions.act_window,help:KSW_documents.action_ksw_document_expiring
+msgid ""
+"Nothing expiring. Renew a document from its row; many renewed at once\n"
+"            arrive with the monthly government export."
+msgstr ""
+"لا توجد مستندات قريبة الانتهاء. جدّد المستند من سطره؛ وما يُجدَّد دفعة واحدة"
+" يصل مع ملف البوابة الحكومية الشهري."
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+#: model:ir.model,name:KSW_documents.model_ksw_document_renew_wizard
+msgid "Renew a Document"
+msgstr "تجديد مستند"
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+msgid "Now"
+msgstr "الحالي"
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+msgid "Renewed"
+msgstr "بعد التجديد"
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+msgid ""
+"Renewed in Absher, Muqeem or Naql? Type the new date from there: it replaces the current\n"
+"                    document at once. Next month's government export confirms it."
+msgstr ""
+"تم التجديد في أبشر أو مقيم أو نقل؟ أدخل التاريخ الجديد من هناك: يحل محل "
+"المستند الحالي فورًا، ويؤكده ملف البوابة الحكومية في الشهر القادم."
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+msgid "Save Renewal"
+msgstr "حفظ التجديد"
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__old_number
+msgid "Current Number"
+msgstr "الرقم الحالي"
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__old_expiry
+msgid "Current Expiry"
+msgstr "تاريخ الانتهاء الحالي"
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__number_required
+msgid "Number Required"
+msgstr "الرقم مطلوب"
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__expiry_date
+msgid "New Expiry Date"
+msgstr "تاريخ الانتهاء الجديد"
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__attachment_ids
+msgid "Scan (optional)"
+msgstr "النسخة (اختيارية)"
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__current_document_id
+msgid "Replaced By"
+msgstr "استُبدل بـ"
+
+#. module: KSW_documents
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__source__manual
+msgid "Entered by HR"
+msgstr "أدخلته الموارد البشرية"
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "Renew %s"
+msgstr "تجديد %s"
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "Only HR renews a document."
+msgstr "الموارد البشرية وحدها تجدد المستندات."
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "%s is no longer the current document."
+msgstr "%s لم يعد المستند الحالي."
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "Fill in the new expiry date."
+msgstr "أدخل تاريخ الانتهاء الجديد."
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "%s has already passed: a renewal is valid after today."
+msgstr "التاريخ %s قد مضى: التجديد يكون ساريًا بعد اليوم."
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "The new expiry must be later than the current one (%s)."
+msgstr "يجب أن يكون تاريخ الانتهاء الجديد بعد الحالي (%s)."
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "Fill in the document number."
+msgstr "أدخل رقم المستند."
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "%s was not recorded as current: a newer one is already there."
+msgstr "لم يُسجَّل %s كمستند حالي: يوجد مستند أحدث منه."
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "Renewed by %(u)s: %(n)s, valid to %(e)s."
+msgstr "جدّده %(u)s: %(n)s، ساري حتى %(e)s."
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "(no expiry)"
+msgstr "(بلا تاريخ انتهاء)"
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "%(n)s renewed, valid to %(e)s."
+msgstr "تم تجديد %(n)s، ساري حتى %(e)s."
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__document_id
+msgid "Current Document"
+msgstr "المستند الحالي"

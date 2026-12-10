@@ -643,6 +643,24 @@ class TestVehicleCustody(TransactionCase):
         self._hand_over(self._receive(self.env['ksw.workshop.request'].browse(wizard.action_confirm()['res_id'])))
         self.assertEqual(self.truck.x_custodian_id, newcomer)
 
+    def test_new_driver_offered_only_with_a_licence_for_the_vehicle(self):
+        """The picker offers who may drive it: a trailer heavy, an Isuzu light
+        or heavy, a private car any class. No licence, not offered."""
+        Employee = self.env['hr.employee']
+        none, private, light, heavy = (Employee.create({'name': 'VC Lic %s' % n, 'department_id': self.dept_a.id})
+                                       for n in ('none', 'private', 'light', 'heavy'))
+        self._licence(private, licence_class='خاصة')
+        self._licence(light, licence_class='نقل خفيف')
+        self._licence(heavy, licence_class='نقل ثقيل')
+        Vehicle = self.env['ksw.fleet.vehicle']
+        car = Vehicle.create({'name': 'VC-CAR1', 'vehicle_type': 'other', 'x_registration_type': 'private',
+                              'x_department_id': self.dept_a.id})
+        for vehicle, offered in ((self._trailer(self.trailer_driver), {heavy}), (self.truck, {light, heavy}),
+                                 (car, {private, light, heavy})):
+            allowed = set(self.env['hr.employee'].browse(
+                self._wizard(self.khalid, vehicle).allowed_new_employee_ids.ids)) & {none, private, light, heavy}
+            self.assertEqual(allowed, offered, vehicle.name)
+
     def test_handover_form_prints_in_the_company_layout(self):
         form = self._receive(self._change(self.khalid))
         html = self.env['ir.actions.report']._render_qweb_html(

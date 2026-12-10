@@ -19,6 +19,8 @@
                             class="btn-secondary" invisible="not can_approve"/>
                     <button name="action_refuse_open" type="object" string="Refuse"
                             class="btn-danger" invisible="not can_approve"/>
+                    <button name="action_review_open" type="object" string="Review Decision"
+                            class="btn-secondary" invisible="not can_review"/>
                     <button name="action_cancel" type="object" string="Cancel Request"
                             invisible="not can_cancel"
                             confirm="Cancel this request?"/>
@@ -73,6 +75,7 @@
                     </group>
                     <field name="can_approve" invisible="1"/>
                     <field name="can_cancel" invisible="1"/>
+                    <field name="can_review" invisible="1"/>
                     <field name="gm_user_id" invisible="1"/>
                     <field name="company_id" invisible="1"/>
                 </sheet>

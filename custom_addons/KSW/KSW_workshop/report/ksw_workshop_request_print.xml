@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- The printed Work Order of one workshop request (user, 2026-12-10).
+         The shape every maintenance system prints (SAP PM job ticket and
+         confirmation slip, Oracle EAM work order, fleet repair orders): the
+         order and its status, the vehicle and its driver, what was reported,
+         when the vehicle came in and left with its odometer, the work done
+         and who did it, the parts fitted, the cost, and the signatures.
+         One document for the whole life of the request: while the job is
+         open it is the job card the technician writes on (blank ruled
+         rows); once completed it is the record, signed by the driver who
+         takes the vehicle back. Same company layout, bilingual labels and
+         verification QR as the vehicle forms in KSW_vehicle_custody. -->
+    <record id="paperformat_workshop_work_order" model="report.paperformat">
+        <field name="name">Workshop Work Order (A4)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">55</field>
+        <field name="margin_bottom">26</field>
+        <field name="margin_left">0</field>
+        <field name="margin_right">0</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">55</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_workshop_work_order" model="ir.actions.report">
+        <field name="name">Work Order</field>
+        <field name="model">ksw.workshop.request</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">KSW_workshop.report_workshop_work_order</field>
+        <field name="report_file">KSW_workshop.report_workshop_work_order</field>
+        <field name="print_report_name">'Work Order %s %s' % (object.name, object.sudo().vehicle_id.name or object.x_cash_vehicle_number or '')</field>
+        <field name="binding_model_id" ref="model_ksw_workshop_request"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_workshop_work_order"/>
+    </record>
+
+    <!-- The vehicle forms' look, kept under its own class: KSW_workshop sits
+         below KSW_vehicle_custody in the dependency chain, so it cannot call
+         that module's style template. -->
+    <template id="report_workshop_work_order_style">
+        <t t-set="accent" t-value="res_company.primary_color or '#0d8aaf'"/>
+        <style>
+            .o_ksw_wo { font-size: 10.5px; color: #222; }
+            .o_ksw_wo .ar { float: right; direction: rtl; color: #666; font-weight: normal; white-space: nowrap; padding-left: 6px; }
+            .o_ksw_wo .rtl { direction: rtl; text-align: right; }
+            .o_ksw_wo table.wo-grid { width: 100%; border-collapse: collapse; margin-bottom: 6px; table-layout: fixed; }
+            .o_ksw_wo table.wo-grid td { padding: 3px 7px; vertical-align: top; border: 1px solid #e3e6e8; background: #f7f9fa; }
+            .o_ksw_wo .wo-l { font-size: 9px; text-transform: uppercase; letter-spacing: .3px; color: #6c757d; margin-bottom: 2px; }
+            .o_ksw_wo .wo-l .ar { text-transform: none; letter-spacing: 0; font-size: 10px; }
+            .o_ksw_wo .wo-v { font-weight: bold; font-size: 11.5px; min-height: 14px; }
+            .o_ksw_wo .wo-sub { color: #555; font-size: 10px; }
+            .o_ksw_wo .wo-muted { color: #8a8f94; }
+            .o_ksw_wo h6.wo-sec { font-size: 11.5px; font-weight: bold; margin: 7px 0 3px; padding-bottom: 2px;
+                                  border-bottom: 2px solid <t t-out="accent"/>; color: <t t-out="accent"/>; }
+            .o_ksw_wo h6.wo-sec .ar { color: <t t-out="accent"/>; font-weight: bold; }
+            .o_ksw_wo .wo-head { margin-bottom: 4px; }
+            .o_ksw_wo .wo-title-ar { font-size: 17px; font-weight: bold; direction: rtl; }
+            .o_ksw_wo .wo-num { font-size: 19px; font-weight: bold; color: <t t-out="accent"/>; margin: 0 0 3px; }
+            .o_ksw_wo .wo-badge { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 10px; font-weight: bold; color: #fff; }
+            .o_ksw_wo .wo-ok { background: #28a745; }
+            .o_ksw_wo .wo-open { background: #e0a100; }
+            .o_ksw_wo .wo-stop { background: #dc3545; }
+            .o_ksw_wo .wo-box { border-left: 3px solid <t t-out="accent"/>; background: #f4f9fb; padding: 4px 8px; margin-bottom: 6px;
+                                white-space: pre-wrap; font-size: 11.5px; }
+            .o_ksw_wo .wo-alert { border-left: 3px solid #dc3545; background: #fdf3f4; padding: 4px 8px; margin-bottom: 6px; white-space: pre-wrap; }
+            .o_ksw_wo table.wo-list { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
+            .o_ksw_wo table.wo-list th { background: <t t-out="accent"/>; color: #fff; font-size: 9.5px; font-weight: bold;
+                                         padding: 4px 6px; text-align: left; }
+            .o_ksw_wo table.wo-list th .ar { color: #eaf6fa; }
+            .o_ksw_wo table.wo-list td { padding: 3px 6px; border-bottom: 1px solid #e3e6e8; vertical-align: top; }
+            .o_ksw_wo table.wo-list tr.even td { background: #f6f8f9; }
+            .o_ksw_wo table.wo-list tr.blank td { height: 18px; border-bottom: 1px solid #c9ced2; }
+            .o_ksw_wo table.wo-list tr.wo-total td { border-top: 2px solid #333; border-bottom: none; font-weight: bold; font-size: 12px; }
+            .o_ksw_wo table.wo-list tr.wo-subtotal td { border-bottom: none; font-size: 11px; }
+            .o_ksw_wo .num { text-align: right; white-space: nowrap; }
+            .o_ksw_wo .ctr { text-align: center; }
+            .o_ksw_wo table.wo-sign { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 8px; }
+            .o_ksw_wo table.wo-sign td { border: 1px solid #dee2e6; border-top: 3px solid <t t-out="accent"/>; padding: 5px 8px; vertical-align: top; }
+            .o_ksw_wo .wo-sign-line { height: 34px; border-bottom: 1px solid #555; margin: 4px 0 2px; }
+            .o_ksw_wo .avoid { page-break-inside: avoid; }
+        </style>
+    </template>
+
+    <template id="report_workshop_work_order_document">
+        <t t-set="layout_document_title">Work Order</t>
+        <t t-call="web.external_layout">
+            <t t-set="sel" t-value="lambda rec, f: dict(rec._fields[f]._description_selection(rec.env)).get(rec[f]) or ''"/>
+            <t t-set="ts" t-value="lambda dt: dt and context_timestamp(dt).strftime('%Y-%m-%d  %H:%M') or ''"/>
+            <t t-set="h" t-value="o._ksw_print_header()"/>
+            <t t-set="shows_report" t-value="o._ksw_print_shows_repair_report()"/>
+            <t t-set="r" t-value="o.sudo()"/>
+            <t t-set="is_open" t-value="o.state in ('new', 'returned', 'in_progress')"/>
+            <t t-set="tone" t-value="'wo-ok' if o.state == 'completed' else ('wo-stop' if o.state == 'rejected' else 'wo-open')"/>
+            <div class="page o_ksw_wo" dir="ltr" t-translation="off">
+                <t t-call="KSW_workshop.report_workshop_work_order_style"/>
+
+                <div class="wo-head">
+                    <div class="wo-title-ar">أمر عمل الورشة</div>
+                    <div class="wo-num"><t t-out="o.name"/>&#160; <span t-attf-class="wo-badge #{tone}" style="vertical-align: middle;" t-out="sel(o, 'state')"/></div>
+                    <div t-if="is_open" class="wo-sub" style="color: #c47f00;">
+                        Job card: the work is not complete yet. · بطاقة عمل: لم يكتمل العمل بعد.
+                    </div>
+                    <div style="clear: both;"/>
+                </div>
+
+                <table class="o_ignore_layout_styling wo-grid"><tr>
+                    <td><div class="wo-l">Requested On<span class="ar">تاريخ الطلب</span></div>
+                        <div class="wo-v" t-out="ts(o.create_date)"/></td>
+                    <td><div class="wo-l">Requested By<span class="ar">مقدم الطلب</span></div>
+                        <div class="wo-v" t-out="h['requester'] or '—'"/>
+                        <div class="wo-sub" t-if="h['on_behalf']">On behalf of · نيابة عن <t t-out="h['on_behalf']"/></div></td>
+                    <td><div class="wo-l">Department<span class="ar">القسم</span></div>
+                        <div class="wo-v" t-out="h['department'] or '—'"/></td>
+                    <td><div class="wo-l">Workshop<span class="ar">الورشة</span></div>
+                        <div class="wo-v" t-out="r.workshop_id.name or '—'"/></td>
+                </tr><tr>
+                    <td colspan="2"><div class="wo-l">Work Type<span class="ar">نوع العمل</span></div>
+                        <div class="wo-v" t-out="', '.join(r.request_type_ids.mapped('name')) or sel(o, 'request_type') or '—'"/></td>
+                    <td><div class="wo-l">Completed On<span class="ar">تاريخ الإنجاز</span></div>
+                        <div class="wo-v" t-out="ts(o.completion_date) or '—'"/></td>
+                    <td><div class="wo-l">Days to Complete<span class="ar">مدة الإنجاز (يوم)</span></div>
+                        <div class="wo-v" t-out="o.duration_days if o.state == 'completed' else '—'"/></td>
+                </tr></table>
+
+                <h6 class="wo-sec">Vehicle and Driver<span class="ar">المركبة والسائق</span></h6>
+                <table class="o_ignore_layout_styling wo-grid"><tr>
+                    <td><div class="wo-l">Vehicle Code<span class="ar">رقم الكود</span></div>
+                        <div class="wo-v" t-out="h['vehicle'] or '—'"/></td>
+                    <td><div class="wo-l">Vehicle Type<span class="ar">نوع المركبة</span></div>
+                        <div class="wo-v" t-out="h['vehicle_type'] or '—'"/></td>
+                    <td><div class="wo-l">Plate Number<span class="ar">رقم اللوحة</span></div>
+                        <div class="wo-v" t-out="h['plate'] or '—'"/>
+                        <div class="wo-sub" t-if="h['plate_en']" t-out="h['plate_en']"/></td>
+                    <td><div class="wo-l">Client<span class="ar">العميل</span></div>
+                        <div class="wo-v" t-out="h['client'] or '—'"/>
+                        <div class="wo-sub" t-if="o.is_cash_customer">Cash customer · عميل نقدي</div></td>
+                </tr><tr>
+                    <td><div class="wo-l">Make / Model / Year<span class="ar">الماركة / الموديل</span></div>
+                        <div class="wo-v" t-out="h['make'] or '—'"/></td>
+                    <td><div class="wo-l">Chassis No.<span class="ar">رقم الهيكل</span></div>
+                        <div class="wo-v" t-out="h['vin'] or '—'"/></td>
+                    <td><div class="wo-l">Tank No.<span class="ar">رقم الخزان</span></div>
+                        <div class="wo-v" t-out="h['tank'] or '—'"/></td>
+                    <td><div class="wo-l">Driver<span class="ar">السائق</span></div>
+                        <div class="wo-v" t-out="h['driver'] or '—'"/>
+                        <div class="wo-sub" t-if="h['driver_no']">Emp. No · رقم الموظف <t t-out="h['driver_no']"/></div></td>
+                </tr></table>
+
+                <h6 class="wo-sec">Reported Problem / Work Requested<span class="ar">وصف العطل / العمل المطلوب</span></h6>
+                <div class="wo-box" dir="auto" t-out="o.description or '—'"/>
+
+                <div class="wo-alert avoid" t-if="o.state == 'returned' and o.return_reason">
+                    <b>Returned to the requester · أعيد إلى مقدم الطلب:</b> <t t-out="o.return_reason"/>
+                </div>
+                <div class="wo-alert avoid" t-if="o.state == 'rejected' and o.rejection_reason">
+                    <b>Rejected · مرفوض:</b> <t t-out="o.rejection_reason"/>
+                </div>
+
+                <t t-if="shows_report">
+                    <h6 class="wo-sec">In the Workshop<span class="ar">بيانات الدخول والخروج</span></h6>
+                    <table class="o_ignore_layout_styling wo-grid"><tr>
+                        <td><div class="wo-l">Entry<span class="ar">الدخول</span></div>
+                            <div class="wo-v" t-out="ts(r.entry_datetime) or '&#160;'"/></td>
+                        <td><div class="wo-l">Exit<span class="ar">الخروج</span></div>
+                            <div class="wo-v" t-out="ts(r.exit_datetime) or '&#160;'"/></td>
+                        <td><div class="wo-l">Odometer (km)<span class="ar">عداد الكيلومترات</span></div>
+                            <div class="wo-v" t-out="'{:,}'.format(r.odometer_reading) if r.odometer_reading else '&#160;'"/></td>
+                        <td><div class="wo-l">Tire Pressure<span class="ar">ضغط الإطارات</span></div>
+                            <div class="wo-v" t-out="r.tire_pressure or '&#160;'"/></td>
+                        <td><div class="wo-l">Tire Bolts<span class="ar">صواميل الإطارات</span></div>
+                            <div class="wo-v" t-out="r.tire_bolts or '&#160;'"/></td>
+                    </tr></table>
+
+                    <!-- An open job prints the table with blank rows to write
+                         on; a closed one prints only what was recorded, and
+                         nothing at all where the legacy sheet's text below
+                         says it instead. -->
+                    <t t-set="legacy_text" t-value="r.work_statement or r.repairs_parts"/>
+                    <h6 class="wo-sec" t-if="r.labor_line_ids or is_open or not legacy_text">Work Performed<span class="ar">الأعمال المنفذة</span></h6>
+                    <table class="o_ignore_layout_styling wo-list" t-if="r.labor_line_ids or is_open">
+                        <thead><tr>
+                            <th style="width: 5%;">#</th>
+                            <th>Work Done<span class="ar">العمل المنفذ</span></th>
+                            <th style="width: 30%;">Technician<span class="ar">الفني</span></th>
+                        </tr></thead>
+                        <tbody>
+                            <tr t-foreach="r.labor_line_ids" t-as="line" t-att-class="'even' if line_odd else None">
+                                <td class="ctr" t-out="line.line_no"/>
+                                <td dir="auto" t-out="line.description"/>
+                                <td t-out="line.technician_id.name or ''"/>
+                            </tr>
+                            <t t-if="is_open">
+                                <tr t-foreach="range(max(0, 4 - len(r.labor_line_ids)))" t-as="i" class="blank"><td/><td/><td/></tr>
+                            </t>
+                        </tbody>
+                    </table>
+                    <div class="wo-sub wo-muted" t-elif="not legacy_text">None recorded · لا يوجد</div>
+
+                    <h6 class="wo-sec" t-if="r.part_line_ids or is_open or not legacy_text">Spare Parts Fitted<span class="ar">قطع الغيار المصروفة</span></h6>
+                    <table class="o_ignore_layout_styling wo-list" t-if="r.part_line_ids or is_open">
+                        <thead><tr>
+                            <th style="width: 5%;">#</th>
+                            <th style="width: 16%;">Item No.<span class="ar">رقم الصنف</span></th>
+                            <th>Description<span class="ar">الوصف</span></th>
+                            <th class="num" style="width: 9%;">Qty<span class="ar">الكمية</span></th>
+                            <th class="num" style="width: 13%;">Unit Cost<span class="ar">سعر الوحدة</span></th>
+                            <th class="num" style="width: 13%;">Amount<span class="ar">المبلغ</span></th>
+                        </tr></thead>
+                        <tbody>
+                            <tr t-foreach="r.part_line_ids.sorted('id')" t-as="line" t-att-class="'even' if line_odd else None">
+                                <td class="ctr" t-out="line_index + 1"/>
+                                <td t-out="line.part_id.display_name or ''"/>
+                                <td dir="auto" t-out="line.description or ''"/>
+                                <td class="num" t-out="'%g' % line.quantity"/>
+                                <td class="num" t-out="'{:,.2f}'.format(line.unit_cost)"/>
+                                <td class="num" t-out="'{:,.2f}'.format(line.subtotal)"/>
+                            </tr>
+                            <t t-if="is_open">
+                                <tr t-foreach="range(max(0, 4 - len(r.part_line_ids)))" t-as="i" class="blank"><td/><td/><td/><td/><td/><td/></tr>
+                            </t>
+                        </tbody>
+                    </table>
+                    <div class="wo-sub wo-muted" t-elif="not legacy_text">None fitted · لا يوجد</div>
+
+                    <!-- The cost of a closed job; nothing is printed for an
+                         open one, or for a past job that never carried one. -->
+                    <table class="o_ignore_layout_styling wo-list avoid" t-if="not is_open and r.total_cost"
+                           style="width: 50%; margin-left: 50%;">
+                        <tr class="wo-subtotal" t-if="r.part_lines_cost">
+                            <td>Spare Parts<span class="ar">قطع الغيار</span></td>
+                            <td class="num" style="width: 30%;" t-out="'{:,.2f}'.format(r.part_lines_cost)"/>
+                        </tr>
+                        <tr class="wo-subtotal" t-if="r.parts_cost">
+                            <td>Spare Parts (legacy sheet)<span class="ar">قطع الغيار (السجل القديم)</span></td>
+                            <td class="num" style="width: 30%;" t-out="'{:,.2f}'.format(r.parts_cost)"/>
+                        </tr>
+                        <tr class="wo-subtotal" t-if="r.labor_cost">
+                            <td>Labor / Service Fee<span class="ar">أجور العمل والخدمة</span></td>
+                            <td class="num" style="width: 30%;" t-out="'{:,.2f}'.format(r.labor_cost)"/>
+                        </tr>
+                        <tr class="wo-total">
+                            <td>Total Cost (<t t-out="res_company.currency_id.name"/>)<span class="ar">إجمالي التكلفة</span></td>
+                            <td class="num" style="width: 30%;" t-out="'{:,.2f}'.format(r.total_cost)"/>
+                        </tr>
+                    </table>
+
+                    <!-- Imported history: the Google Sheet held the work and
+                         parts as free text, and 17,000 of the requests are
+                         that history. -->
+                    <t t-if="legacy_text">
+                        <h6 class="wo-sec">Recorded on the Legacy Sheet<span class="ar">مسجل في السجل القديم</span></h6>
+                        <div class="wo-box" dir="auto" t-if="r.work_statement"><b>Work · العمل:</b> <t t-out="r.work_statement"/></div>
+                        <div class="wo-box" dir="auto" t-if="r.repairs_parts"><b>Repairs and parts · الإصلاحات والقطع:</b> <t t-out="r.repairs_parts"/></div>
+                    </t>
+                </t>
+
+                <div class="wo-box avoid" dir="auto" t-if="o.note_to_requester">
+                    <div class="wo-l">Note to the Requester<span class="ar">ملاحظة لمقدم الطلب</span></div>
+                    <t t-out="o.note_to_requester"/>
+                </div>
+
+                <table class="o_ignore_layout_styling wo-sign avoid"><tr>
+                    <td>
+                        <div class="wo-l">Technician<span class="ar">الفني</span></div>
+                        <div class="wo-v" t-out="o._ksw_print_technicians() or '&#160;'"/>
+                        <div class="wo-sign-line"/>
+                        <div class="wo-sub">Signature · التوقيع<span class="ar">Date · التاريخ: &#160;&#160;&#160;/&#160;&#160;&#160;/</span></div>
+                    </td>
+                    <td>
+                        <div class="wo-l">Workshop Manager<span class="ar">مدير الورشة</span></div>
+                        <div class="wo-v" t-out="r.workshop_id.name or '&#160;'"/>
+                        <div class="wo-sign-line"/>
+                        <div class="wo-sub">Signature · التوقيع<span class="ar">Date · التاريخ: &#160;&#160;&#160;/&#160;&#160;&#160;/</span></div>
+                    </td>
+                    <td>
+                        <t t-if="o.state == 'completed'">
+                            <div class="wo-l">Vehicle Received Back By<span class="ar">استلم المركبة</span></div>
+                        </t>
+                        <t t-else="">
+                            <div class="wo-l">Vehicle Handed In By<span class="ar">سلّم المركبة</span></div>
+                        </t>
+                        <div class="wo-v" t-out="h['driver'] or '&#160;'"/>
+                        <div class="wo-sign-line"/>
+                        <div class="wo-sub">Signature · التوقيع<span class="ar">Date · التاريخ: &#160;&#160;&#160;/&#160;&#160;&#160;/</span></div>
+                    </td>
+                </tr></table>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_workshop_work_order">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="KSW_workshop.report_workshop_work_order_document"/>
+            </t>
+        </t>
+    </template>
+</odoo>

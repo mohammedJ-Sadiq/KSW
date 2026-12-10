@@ -3225,3 +3225,9 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_form
 msgid "e.g. Tabuk"
 msgstr "مثال: تبوك"
+
+#. module: KSW_workshop
+#: model:ir.actions.report,name:KSW_workshop.action_report_workshop_work_order
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.report_workshop_work_order_document
+msgid "Work Order"
+msgstr "أمر عمل الورشة"

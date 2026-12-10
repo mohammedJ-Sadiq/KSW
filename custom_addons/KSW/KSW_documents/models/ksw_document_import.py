@@ -75,8 +75,20 @@ CARD_COLUMNS = {
     'تاريخ الانتهاء': 'card_expiry_text', 'تاريخ انتهاء البطاقة (ميلادي)': 'card_expiry_text',
 }
 CARD_ACTIVE = 'نشط'
-# The classes that may drive each kind of vehicle: a head pulls a tanker.
-LICENCE_FOR = {'trailer': ('نقل ثقيل',), 'isuzu': ('نقل ثقيل', 'نقل خفيف')}
+# The licence classes, lowest first: a class drives what every class below it does.
+LICENCE_CLASSES = ('خاصة', 'نقل خفيف', 'نقل ثقيل')
+
+
+def licence_classes_for(vehicle):
+    """The classes that may drive this vehicle (user, 2026-12-10): a trailer
+    head heavy transport, an Isuzu light, any other vehicle by its
+    registration (a personal car a private licence). () for a Tedder: its
+    head's driver answers for it."""
+    if vehicle.vehicle_type == 'tank':
+        return ()
+    minimum = {'trailer': 'نقل ثقيل', 'isuzu': 'نقل خفيف'}.get(vehicle.vehicle_type) or (
+        'نقل خفيف' if vehicle.x_registration_type in ('public', 'private_transport') else 'خاصة')
+    return LICENCE_CLASSES[LICENCE_CLASSES.index(minimum):]
 # The column that identifies each export's header row.
 HEADER_MARK = {'absher_vehicles': 'رقم الهيكل', 'muqeem_residents': 'رقم الاقامة', 'gosi_subscribers': 'رقم الهوية',
                'qiwa_contracts': 'رقم العقد', 'tank_inspection': 'رقم الهيكل',
@@ -732,7 +744,7 @@ class KswDocumentImportLine(models.Model):
                 notes.append(_('Naql: card %s.', line.card_status))
             if emp and line.driving_class:
                 for vehicle in self.env['ksw.fleet.vehicle'].sudo().search([('x_custodian_id', '=', emp.id)]):
-                    allowed = LICENCE_FOR.get(vehicle.vehicle_type)
+                    allowed = licence_classes_for(vehicle)
                     if allowed and line.driving_class not in allowed:
                         notes.append(_('Holds %(v)s with a %(c)s licence.', v=vehicle.name, c=line.driving_class))
             for label, text, value in ((_('Licence expiry'), line.driving_expiry_text, line.driving_expiry),

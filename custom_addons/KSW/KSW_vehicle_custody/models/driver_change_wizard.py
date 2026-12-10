@@ -20,7 +20,11 @@ class KswVehicleDriverChangeWizard(models.TransientModel):
     holder = fields.Char(string='Held By', compute='_compute_holder')
     route = fields.Char(string='What Happens', compute='_compute_holder')
     new_employee_id = fields.Many2one('hr.employee', string='New Driver', required=True,
-                                      domain="[('id', 'in', allowed_new_employee_ids)]")
+                                      domain="[('id', 'in', allowed_new_employee_ids)]",
+                                      help="Employees of the department whose driving licence in the documents "
+                                           "register drives this vehicle: a Trailer heavy transport, an Isuzu "
+                                           "light or heavy, a private car any licence. Someone missing: HR "
+                                           "registers his licence under Documents.")
     # The public model, same ids: a supervisor reads no hr.employee rows.
     allowed_new_employee_ids = fields.Many2many('hr.employee.public', compute='_compute_allowed_new_employee_ids')
     change_reason = fields.Selection([

@@ -1,6 +1,6 @@
 {
     'name': 'KSW Documents',
-    'version': '19.0.1.16.0',
+    'version': '19.0.1.17.0',
     'summary': 'Vehicle and employee documents with expiry: istimara, insurance, inspection, licences, iqama; read from an upload by AI',
     'description': """
 Documents Register
@@ -26,6 +26,7 @@ employee's iqama, passport and visa are written back to Odoo's own fields.
         'data/cron.xml',
         'data/sequence.xml',
         'wizard/upload_wizard_views.xml',
+        'wizard/renew_wizard_views.xml',
         'views/ksw_document_views.xml',
         'views/owner_views.xml',
         'views/batch_views.xml',

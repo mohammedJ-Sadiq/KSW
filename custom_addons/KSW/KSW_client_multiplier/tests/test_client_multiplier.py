@@ -268,3 +268,86 @@ class TestClientMultiplier(TransactionCase):
         req.with_user(self.supervisor).action_cancel()
         self.assertEqual(req.state, 'cancel')
         self.assertFalse(req.activity_ids)
+
+    # MR/2026/0022 (Dec 2026): the GM refused, then wanted to approve. Review
+    # Decision puts a refused request back on his desk; Approve stays the one
+    # way a value enters the history.
+    def _refused(self, **kw):
+        req = self._sent(**kw)
+        req.with_user(self.gm)._refuse('Site did not change')
+        return req
+
+    def test_gm_reviews_his_refusal_then_approves(self):
+        Request = self.env['ksw.client.multiplier.request']
+        mine = [('x_is_pending_my_action', '=', True)]
+        req = self._refused()
+        self.assertTrue(req.with_user(self.gm).can_review)
+        self.assertNotIn(req, Request.with_user(self.gm).search(mine))
+        action = req.with_user(self.gm).action_review_open()
+        self.assertEqual(action['context']['default_mode'], 'review')
+        before = set(req.message_ids.ids)
+        self.env['ksw.client.multiplier.refuse.wizard'].with_user(self.gm).create({
+            'request_id': req.id, 'mode': 'review',
+            'reason': 'Checked the site: permits add 5 hours'}).action_confirm()
+        self.assertEqual(req.state, 'pending')
+        self.assertFalse(req.refuse_reason or req.approved_by_id or req.approved_on)
+        self.assertIn(req, Request.with_user(self.gm).search(mine))
+        self.assertTrue(req.activity_ids.filtered(lambda a: a.user_id == self.gm))
+        logged = req.message_ids.filtered(lambda m: m.id not in before
+                                          and 'Decision reviewed' in (m.body or ''))
+        self.assertTrue(logged)
+        self.assertIn('Site did not change', logged.body)
+        self.assertIn('permits add 5 hours', logged.body)
+        self.assertIn(self.supervisor.partner_id, logged.partner_ids)
+        # Nothing entered the history until he approves.
+        self.assertFalse(self.client.rate_ids.filtered(lambda r: r.request_id == req))
+        req.with_user(self.gm).action_approve()
+        self.assertEqual(req.state, 'approved')
+        self.assertEqual(req.approved_by_id, self.gm)
+        self.assertEqual(self.client.next_multiplier, 2.5)
+        self.assertNotIn(req, Request.with_user(self.gm).search(mine))
+
+    def test_only_the_gm_reviews_and_only_a_refusal(self):
+        req = self._refused()
+        self.assertFalse(req.with_user(self.supervisor).can_review)
+        with self.assertRaises(UserError):
+            req.with_user(self.supervisor)._reopen('mine')
+        # Another GM does not even see it.
+        with self.assertRaises(AccessError):
+            req.with_user(self.other_gm)._reopen('mine')
+        self.assertEqual(req.state, 'refused')
+        approved = self._request(new=3.0, days=9)
+        approved.with_user(self.supervisor).action_submit()
+        approved.with_user(self.gm).action_approve()
+        self.assertFalse(approved.with_user(self.gm).can_review)
+        with self.assertRaises(UserError):
+            approved.with_user(self.gm)._reopen('undo')
+
+    def test_review_is_checked_like_a_submission(self):
+        req = self._refused(new=2.5, days=5)
+        other = self._sent(new=2.75, days=6)
+        with self.assertRaises(UserError):  # another request waits for the GM
+            req.with_user(self.gm)._reopen('again')
+        other.with_user(self.gm).action_approve()
+        self.client.rate_ids.filtered(lambda r: r.request_id == other).write({
+            'date_from': req.effective_date, 'multiplier': 2.5})
+        with self.assertRaises(UserError):  # the client is already at that value
+            req.with_user(self.gm)._reopen('again')
+        self.assertEqual(req.state, 'refused')
+
+    def test_super_admin_reopens_for_the_gm(self):
+        admin = new_test_user(self.env, 'mr_sysadmin', groups='base.group_user,base.group_system')
+        req = self._refused()
+        self.assertTrue(req.with_user(admin).can_review)
+        self.env['ksw.client.multiplier.refuse.wizard'].with_user(admin).create({
+            'request_id': req.id, 'mode': 'review',
+            'reason': 'GM asked by phone'}).action_confirm()
+        self.assertEqual(req.state, 'pending')
+        # It waits for the GM: the admin reopens, the GM decides.
+        self.assertTrue(req.activity_ids.filtered(lambda a: a.user_id == self.gm))
+        self.assertIn(req, self.env['ksw.client.multiplier.request'].with_user(self.gm).search(
+            [('x_is_pending_my_action', '=', True)]))
+        with self.assertRaises(UserError):
+            req.with_user(admin).action_approve()
+        req.with_user(self.gm).action_approve()
+        self.assertEqual(req.state, 'approved')

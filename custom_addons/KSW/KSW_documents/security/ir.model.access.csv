@@ -18,3 +18,5 @@ access_ksw_document_import_line_system,ksw.document.import.line.system,model_ksw
 access_ksw_document_request_user,ksw.document.request.user,model_ksw_document_request,base.group_user,1,0,1,0
 access_ksw_document_request_officer,ksw.document.request.officer,model_ksw_document_request,group_document_officer,1,1,1,0
 access_ksw_document_request_system,ksw.document.request.system,model_ksw_document_request,base.group_system,1,1,1,1
+access_ksw_document_renew_officer,ksw.document.renew.officer,model_ksw_document_renew_wizard,group_document_officer,1,1,1,1
+access_ksw_document_renew_system,ksw.document.renew.system,model_ksw_document_renew_wizard,base.group_system,1,1,1,1

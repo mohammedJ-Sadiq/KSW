@@ -467,6 +467,7 @@ msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__license_class
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__license_class
 msgid "Class"
 msgstr ""
 
@@ -646,6 +647,7 @@ msgstr ""
 
 #. module: KSW_documents
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_upload_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
 msgid "Discard"
 msgstr ""
 
@@ -674,6 +676,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_request_search
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__type_id
 msgid "Document"
 msgstr ""
 
@@ -1164,6 +1167,7 @@ msgstr ""
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__has_class
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__has_class
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__has_class
 msgid "Has a Class"
 msgstr ""
 
@@ -1350,6 +1354,7 @@ msgstr ""
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_company_registration__issue_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__issue_date
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__issue_date
 msgid "Issue Date"
 msgstr ""
 
@@ -1767,6 +1772,7 @@ msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__number
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__number
 msgid "Number"
 msgstr ""
 
@@ -2672,4 +2678,176 @@ msgstr ""
 #. module: KSW_documents
 #: model:ir.model.fields,help:KSW_documents.field_ksw_company_registration__cr_number
 msgid "رقم السجل التجاري"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_list
+msgid "Renew"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
+msgid "Expired. Renewed already? Record it here: the new one replaces this."
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
+msgid "Expires in"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
+msgid "days."
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
+msgid "Replaced. The current one is"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_list
+msgid "Import Government Export"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.actions.act_window,help:KSW_documents.action_ksw_document_expiring
+msgid ""
+"Nothing expiring. Renew a document from its row; many renewed at once\n"
+"            arrive with the monthly government export."
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+#: model:ir.model,name:KSW_documents.model_ksw_document_renew_wizard
+msgid "Renew a Document"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+msgid "Now"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+msgid "Renewed"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+msgid ""
+"Renewed in Absher, Muqeem or Naql? Type the new date from there: it replaces the current\n"
+"                    document at once. Next month's government export confirms it."
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+msgid "Save Renewal"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__old_number
+msgid "Current Number"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__old_expiry
+msgid "Current Expiry"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__number_required
+msgid "Number Required"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__expiry_date
+msgid "New Expiry Date"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__attachment_ids
+msgid "Scan (optional)"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__current_document_id
+msgid "Replaced By"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__source__manual
+msgid "Entered by HR"
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "Renew %s"
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "Only HR renews a document."
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "%s is no longer the current document."
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "Fill in the new expiry date."
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "%s has already passed: a renewal is valid after today."
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "The new expiry must be later than the current one (%s)."
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "Fill in the document number."
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "%s was not recorded as current: a newer one is already there."
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "Renewed by %(u)s: %(n)s, valid to %(e)s."
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "(no expiry)"
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "%(n)s renewed, valid to %(e)s."
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__document_id
+msgid "Current Document"
 msgstr ""

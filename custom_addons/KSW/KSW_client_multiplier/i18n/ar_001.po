@@ -1074,3 +1074,45 @@ msgstr ""
 #: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__current_multiplier
 msgid "«الرد المضاعف» in force today."
 msgstr "«الرد المضاعف» الساري اليوم."
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+#: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_refuse_wizard__mode__review
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
+msgid "Review Decision"
+msgstr "مراجعة القرار"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__can_review
+msgid "Can Review"
+msgstr "يمكن مراجعة القرار"
+
+#. module: KSW_client_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
+msgid "Reopen for the GM's Decision"
+msgstr "إعادة فتح الطلب لقرار المدير العام"
+
+#. module: KSW_client_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
+msgid "The refusal is withdrawn and the request waits for the GM's\n"
+"                    decision again: he approves it, changes the figures, or returns it."
+msgstr "يُسحب الرفض ويعود الطلب بانتظار قرار المدير العام: يعتمده، أو يعدّل الأرقام، أو يعيده لمقدم الطلب."
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid "Only a refused request can have its decision reviewed (%(ref)s)."
+msgstr "لا تمكن مراجعة القرار إلا لطلب مرفوض (%(ref)s)."
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid "Only %(gm)s, the General Manager of %(dept)s, or an administrator can review the decision on %(ref)s."
+msgstr "لا يراجع القرار في الطلب %(ref)s إلا %(gm)s، المدير العام لـ %(dept)s، أو مدير النظام."
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid "Decision reviewed by %(user)s: the refusal of %(day)s is withdrawn and the request is waiting for the decision of %(gm)s again.<br/>Refused for: %(old)s<br/>Reason for the review: %(reason)s"
+msgstr "راجع %(user)s القرار: سُحب رفض %(day)s وعاد الطلب بانتظار قرار %(gm)s.<br/>سبب الرفض: %(old)s<br/>سبب المراجعة: %(reason)s"

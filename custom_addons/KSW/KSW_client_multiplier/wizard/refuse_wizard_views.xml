@@ -10,11 +10,17 @@
                 <group>
                     <field name="reason" placeholder="The requester reads this reason."/>
                 </group>
+                <div class="text-muted" invisible="mode != 'review'">
+                    The refusal is withdrawn and the request waits for the GM's
+                    decision again: he approves it, changes the figures, or returns it.
+                </div>
                 <footer>
                     <button name="action_confirm" type="object" string="Refuse" class="btn-danger"
                             invisible="mode != 'refuse'"/>
                     <button name="action_confirm" type="object" string="Return to Requester"
                             class="btn-primary" invisible="mode != 'return'"/>
+                    <button name="action_confirm" type="object" string="Reopen for the GM's Decision"
+                            class="btn-primary" invisible="mode != 'review'"/>
                     <button string="Close" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>

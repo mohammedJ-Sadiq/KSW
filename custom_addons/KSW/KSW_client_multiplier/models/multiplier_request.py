@@ -26,6 +26,14 @@ corrects it and sends it again under the same reference.
   (MR/2026/0020). Only those two: the client and the reason stay the
   requester's. Each change is re-validated and tracked in the chatter.
 
+* **The GM may review a refusal** (Dec 2026, MR/2026/0022): Review Decision
+  puts a refused request back on his desk (Waiting for GM) with his reason
+  in the chatter; he then approves, edits, returns or refuses it as before.
+  A super admin (``base.group_system``) may reopen it too, on the GM's
+  behalf; it still lands on the GM's desk.
+  There is no second approve path: approval stays the one place that checks
+  the change, writes the history and re-weights delivered loads.
+
 After submission nothing else on the request is editable; every state change
 goes through an action that checks the caller first and then writes as sudo.
 """
@@ -95,6 +103,7 @@ class KswClientMultiplierRequest(models.Model):
 
     can_approve = fields.Boolean(compute='_compute_permissions')
     can_cancel = fields.Boolean(compute='_compute_permissions')
+    can_review = fields.Boolean(compute='_compute_permissions')
     x_is_pending_my_action = fields.Boolean(
         string='Waiting for Me', compute='_compute_is_pending_my_action',
         search='_search_is_pending_my_action')
@@ -122,6 +131,9 @@ class KswClientMultiplierRequest(models.Model):
             rec.can_approve = rec.state == 'pending' and rec.gm_user_id == user
             rec.can_cancel = rec.state in ('draft', 'pending', 'returned') and (
                 rec.requested_by_id == user or user.has_group('base.group_system'))
+            rec.can_review = rec.state == 'refused' and (
+                (rec.gm_user_id == user and rec.requested_by_id != user)
+                or user.has_group('base.group_system'))
 
     @api.model
     def _pending_domain(self):
@@ -224,6 +236,14 @@ class KswClientMultiplierRequest(models.Model):
             raise UserError(_('%(client)s is already at %(value)s on that date.',
                               client=self.client_id.name, value=self.new_multiplier))
 
+    def _check_no_other_pending(self):
+        self.ensure_one()
+        other = self.sudo().search([('client_id', '=', self.client_id.id),
+                                    ('state', '=', 'pending'), ('id', '!=', self.id)], limit=1)
+        if other:
+            raise UserError(_('%(client)s already has a request waiting for the GM (%(ref)s).',
+                              client=self.client_id.name, ref=other.name))
+
     def _value_before(self):
         before = self.client_id.sudo()._rate_on(self.effective_date)
         return before.multiplier if before else 0.0
@@ -240,11 +260,7 @@ class KswClientMultiplierRequest(models.Model):
                                   user=rec.requested_by_id.name, ref=rec.name))
             resent = rec.state == 'returned'
             rec._check_change()
-            other = self.sudo().search([('client_id', '=', rec.client_id.id),
-                                        ('state', '=', 'pending'), ('id', '!=', rec.id)], limit=1)
-            if other:
-                raise UserError(_('%(client)s already has a request waiting for the GM (%(ref)s).',
-                                  client=rec.client_id.name, ref=other.name))
+            rec._check_no_other_pending()
             employee = rec.requested_by_id.sudo().employee_id
             vals = {
                 'state': 'pending',
@@ -398,6 +414,57 @@ class KswClientMultiplierRequest(models.Model):
             rec.sudo().message_post(
                 body=Markup(_('Refused by %(gm)s.<br/>Reason: %(reason)s')) % {
                     'gm': self.env.user.name, 'reason': reason},
+                partner_ids=rec.requested_by_id.partner_id.ids,
+                subtype_xmlid='mail.mt_comment')
+
+    def action_review_open(self):
+        self._check_review()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Review Decision'),
+            'res_model': 'ksw.client.multiplier.refuse.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'default_request_id': self.id, 'default_mode': 'review'},
+        }
+
+    def _check_review(self):
+        if self.env.su:
+            return
+        for rec in self:
+            if rec.state != 'refused':
+                raise UserError(_('Only a refused request can have its decision reviewed '
+                                  '(%(ref)s).', ref=rec.name))
+            if not rec.can_review:
+                raise UserError(_('Only %(gm)s, the General Manager of %(dept)s, or an '
+                                  'administrator can review the decision on %(ref)s.',
+                                  gm=rec.gm_user_id.name or _('the GM'),
+                                  dept=rec.department_id.display_name or _('this department'),
+                                  ref=rec.name))
+
+    def _reopen(self, reason):
+        """The refusal is withdrawn (by the GM, or a super admin on his
+        behalf): the request waits for the GM's decision again, checked as if
+        it had just been sent."""
+        self._check_review()
+        for rec in self:
+            rec._check_change()
+            rec._check_no_other_pending()
+            refused_on, refused_for = rec.approved_on, rec.refuse_reason
+            rec.sudo().write({'state': 'pending', 'old_multiplier': rec._value_before(),
+                              'refuse_reason': False, 'approved_by_id': False,
+                              'approved_on': False})
+            rec.sudo().activity_schedule(
+                'mail.mail_activity_data_todo', user_id=rec.gm_user_id.id,
+                summary=_('Approve «الرد المضاعف» change for %(client)s', client=rec.client_id.name))
+            rec.sudo().message_post(
+                body=Markup(_('Decision reviewed by %(user)s: the refusal of %(day)s is '
+                              'withdrawn and the request is waiting for the decision of '
+                              '%(gm)s again.<br/>Refused for: %(old)s<br/>'
+                              'Reason for the review: %(reason)s')) % {
+                    'user': self.env.user.name, 'gm': rec.gm_user_id.name,
+                    'day': fields.Date.to_date(refused_on) if refused_on else '',
+                    'old': refused_for or '', 'reason': reason},
                 partner_ids=rec.requested_by_id.partner_id.ids,
                 subtype_xmlid='mail.mt_comment')
 

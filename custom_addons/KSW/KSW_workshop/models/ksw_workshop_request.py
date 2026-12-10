@@ -618,6 +618,80 @@ class KswWorkshopRequest(models.Model):
                 ))
 
     # ------------------------------------------------------------------
+    # Printed work order (report/ksw_workshop_request_print.xml)
+    # ------------------------------------------------------------------
+    # The groups of the form's Repair Report page: the paper shows what the
+    # screen shows, so a requester's print carries no costs or parts.
+    _PRINT_REPAIR_REPORT_GROUPS = (
+        'KSW_workshop.group_workshop_technician',
+        'KSW_workshop.group_workshop_reviewer',
+        'KSW_workshop.group_workshop_manager',
+    )
+
+    @api.model
+    def _ksw_print_shows_repair_report(self):
+        user = self.env.user
+        return any(user.has_group(xmlid) for xmlid in self._PRINT_REPAIR_REPORT_GROUPS)
+
+    def _ksw_print_header(self):
+        """Everything the paper names about who asked, the vehicle and the
+        driver, read with sudo: the user may open the request, but a requester
+        cannot read every employee or vehicle field it points at (an employee
+        number is HR-gated), and a report raises on the first one it touches."""
+        self.ensure_one()
+        request = self.sudo()
+        vehicle = request.vehicle_id
+        driver = request.driver_id
+        type_labels = dict(self._fields['vehicle_type']._description_selection(self.env))
+        info = {
+            'requester': (request.employee_id.name or request.x_legacy_requester_name or '').strip(),
+            'on_behalf': request.x_on_behalf_of_id.name or '',
+            'department': request.department_id.name or '',
+        }
+        if request.is_cash_customer:
+            info.update({
+                'client': request.x_cash_customer_name or '',
+                'vehicle': request.x_cash_vehicle_number or '',
+                'vehicle_type': type_labels.get(request.vehicle_type) or '',
+                'plate': request.x_cash_plate_number or '',
+                'plate_en': '', 'vin': '', 'colour': '',
+                'tank': request.x_cash_tank_number or '',
+                'make': ' '.join(filter(None, [
+                    request.x_cash_brand, request.x_cash_model,
+                    str(request.x_cash_year) if request.x_cash_year else ''])),
+                'driver': (request.x_cash_driver_name or '').strip(),
+                'driver_no': '',
+            })
+            return info
+        info.update({
+            'client': request.client_id.name or '',
+            'vehicle': vehicle.name or '',
+            'vehicle_type': type_labels.get(vehicle.vehicle_type or request.vehicle_type) or '',
+            'plate': vehicle.plate_number or '',
+            'plate_en': vehicle.x_plate_en or '',
+            'vin': vehicle.x_vin or '',
+            'colour': vehicle.x_color or '',
+            'tank': vehicle.tank_number or '',
+            'make': ' '.join(filter(None, [
+                vehicle.brand, vehicle.model, str(vehicle.year) if vehicle.year else ''])),
+            'driver': (driver.name or '').strip(),
+            # KSW_payroll's field, which this module does not depend on.
+            'driver_no': (driver['x_employee_no'] or '') if driver and 'x_employee_no' in driver._fields else '',
+        })
+        return info
+
+    def _ksw_print_technicians(self):
+        """Who did the work, for the technician's signature block: the people
+        on the labor lines, External Service Location last, else the name
+        carried over from the legacy sheet."""
+        self.ensure_one()
+        technicians = self.sudo().labor_line_ids.technician_id.sorted(lambda t: (t.is_external, t.name or ''))
+        names = technicians.mapped('name')
+        if not names and self.sudo().x_legacy_technician_name:
+            names = [self.sudo().x_legacy_technician_name]
+        return ', '.join(n for n in names if n)
+
+    # ------------------------------------------------------------------
     # Reviewer: read-only views
     # ------------------------------------------------------------------
     @api.model
