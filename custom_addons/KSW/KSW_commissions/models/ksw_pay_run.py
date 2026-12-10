@@ -163,6 +163,10 @@ class KswPayRun(models.Model):
         string='Paid on Vacation',
     )
 
+    # The one list of departments not confirmed, sent to the GM a few days
+    # after their supervisors' reminder (ksw.pay.submission cron).
+    x_unconfirmed_escalated_on = fields.Date(readonly=True, copy=False)
+
     # The submitted departments this user is the GM of — what his Approve
     # button will actually act on, and the list the form shows him.
     x_gm_submission_ids = fields.Many2many(
@@ -287,9 +291,18 @@ class KswPayRun(models.Model):
     # the runs to recompute (it warns about exactly that at load). The
     # field is non-stored and the form recomputes on open, which is when
     # the GM reads it.
+    @api.depends_context('uid')
     @api.depends('period', 'state', 'submission_ids.state',
                  'line_ids.employee_id')
     def _compute_vacation_held_warning(self):
+        # One run carries every department of its GM, but a supervisor may
+        # read only their own departments' rows. Build the banners from what
+        # the viewer could open, the way the register list already does
+        # (x_visible_line_ids) — a supervisor was reading another
+        # department's employees and amounts (KSWCO run 8, Nov 2026). The
+        # entry record rules are the scope; asked with su dropped because
+        # this is a compute_sudo field (Odoo 19 Pitfalls #42).
+        Entry = self.env['ksw.pay.entry'].with_env(self.env(su=False))
         for rec in self:
             rec.x_vacation_held_warning = False
             rec.x_vacation_settled_note = False
@@ -297,9 +310,10 @@ class KswPayRun(models.Model):
             # is history, and _build_register never touches it again.
             if not rec.period or rec.state in LOCKING_STATES:
                 continue
+            visible = Entry.search([('batch_id.run_id', '=', rec.id)]).sudo()
             rec.x_vacation_settled_note = (
-                rec._all_entries()._vacation_settled_summary())
-            held = rec._held_entries()
+                visible._vacation_settled_summary())
+            held = rec._held_entries(visible.filtered('employee_id'))
             if not held:
                 continue
             rec.x_vacation_held_warning = _(
@@ -494,6 +508,58 @@ class KswPayRun(models.Model):
         # He chooses what goes: every component, or only the ones he ticks.
         mine._check_can_hand_over()
         return self.env['ksw.pay.submit.wizard']._open_for(mine)
+
+    def action_confirm_my_month(self):
+        """The supervisor's Confirm My Month Complete: every department of
+        his in this month is finished — whatever is not sent yet goes to
+        Accounting, and the GM is told it is complete."""
+        self.ensure_one()
+        mine = self.x_my_submission_ids.filtered(lambda s: s.x_can_submit)
+        if not mine:
+            raise UserError(_(
+                "You have nothing to confirm for %(period)s. Record your "
+                "entries first — or your month is already confirmed.",
+                period=self.display_name))
+        mine.action_submit()
+        return True
+
+    def _ready_to_finalise(self):
+        """Finalise is the only step left: something was approved, and
+        every department with rows has been confirmed by its supervisor and
+        approved — nothing is still being prepared or waiting."""
+        self.ensure_one()
+        return self.state not in LOCKING_STATES \
+            and self._has_approved_work() \
+            and not self._unapproved_departments()
+
+    @api.model
+    def _ready_to_finalise_ids(self, user=None):
+        """The runs ``user`` (their own GM) has left only to finalise —
+        his Home item. Not the administrator's fallback authority: that is
+        a way out, not a desk."""
+        user = user or self.env.user
+        runs = self.sudo().search([
+            ('gm_id', '=', user.id), ('state', 'not in', LOCKING_STATES)])
+        return runs.filtered(lambda r: r._ready_to_finalise()).ids
+
+    def _notify_unconfirmed(self, waiting):
+        """Tell the GM, once, which departments have not confirmed."""
+        self.ensure_one()
+        body = Markup('<strong>%(title)s</strong><br/>%(text)s<ul>') % {
+            'title': _('⏰ Departments not confirmed yet'),
+            'text': _("These departments have not confirmed %(period)s "
+                      "complete, so the month cannot be finalised:",
+                      period=self.display_name),
+        }
+        for sub in waiting:
+            body += Markup('<li>%(name)s — %(who)s</li>') % {
+                'name': sub.display_name,
+                'who': ', '.join(sub._confirmer_users().mapped('name'))
+                or _('no supervisor set')}
+        body += Markup('</ul>')
+        self.sudo().message_post(
+            body=body, partner_ids=self.sudo().gm_id.partner_id.ids,
+            subtype_xmlid='mail.mt_comment')
 
     def action_submit(self):
         """open → submitted, by hand.

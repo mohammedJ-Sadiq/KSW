@@ -21,18 +21,30 @@
                 <field name="entries_import_only" invisible="1"/>
                 <field name="x_entries_readonly" invisible="1"/>
                 <field name="x_vacation_hold_warning" invisible="1"/>
+                <field name="x_vacation_return_note" invisible="1"/>
                 <field name="x_vacation_settled_note" invisible="1"/>
                 <field name="x_can_reopen" invisible="1"/>
                 <field name="x_can_hand_over" invisible="1"/>
+                <field name="x_can_send_on" invisible="1"/>
                 <field name="x_can_send_back" invisible="1"/>
                 <field name="x_waits_on_supervisor" invisible="1"/>
                 <field name="submission_state" invisible="1"/>
                 <field name="entry_count" invisible="1"/>
 
                 <header>
-                    <button name="action_submit" string="Submit"
+                    <!-- The supervisor's Submit sends the component to
+                         Accounting (action_submit ends in action_hand_over).
+                         It used to stop at "submitted" and reach nobody
+                         (PB000196, Dec 2026). The department stays open:
+                         Confirm Month Complete on it says he is finished. -->
+                    <button name="action_submit" string="Send to Accounting"
                             type="object" class="btn-primary"
-                            invisible="state != 'draft' or not x_can_hand_over"/>
+                            invisible="state != 'draft' or not x_can_hand_over"
+                            title="Send this component to Accounting, then the General Manager. Your department stays open for more."/>
+                    <button name="action_hand_over" string="Send to Accounting"
+                            type="object" class="btn-primary"
+                            invisible="not x_can_send_on"
+                            title="This component was submitted but never sent: send it to Accounting, then the General Manager."/>
                     <!-- A Manager Assistant prepares; his supervisor sends
                          it on. Same method, the label says where it goes. -->
                     <button name="action_submit" string="Submit for Review"
@@ -108,6 +120,15 @@
                          invisible="not x_vacation_hold_warning">
                         <strong>Already paid on a vacation request.</strong>
                         <field name="x_vacation_hold_warning" readonly="1"
+                               nolabel="1"/>
+                    </div>
+                    <!-- Not the red banner: these rows ARE paid. Telling the
+                         supervisor to remove them cost a returning
+                         employee his meals (KSWCO batch 161, Nov 2026). -->
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not x_vacation_return_note">
+                        <strong>Back from vacation this month: check the quantity.</strong>
+                        <field name="x_vacation_return_note" readonly="1"
                                nolabel="1"/>
                     </div>
 
@@ -199,7 +220,7 @@
                                    context="{'default_batch_id': id}">
                                 <list editable="bottom"
                                       decoration-warning="is_overridden or x_overlap_note"
-                                      decoration-danger="x_vacation_hold"
+                                      decoration-danger="x_vacation_blocked"
                                       decoration-muted="state == 'approved'">
                                     <!-- Carries the picker's domain: the
                                          batch's own scope plus whoever
@@ -209,10 +230,11 @@
                                     <field name="employee_id"
                                            readonly="state != 'draft'"
                                            options="{'no_create': True}"/>
-                                    <!-- Why this row is red. Read-only and
-                                         always shown when set: the row may
-                                         predate the guard, and the money it
-                                         carries will simply not be paid. -->
+                                    <!-- Why this row is flagged. Red when
+                                         the run holds it (the row predates
+                                         the guard); otherwise an undated
+                                         row in the return month, paid. -->
+                                    <field name="x_vacation_blocked" column_invisible="1"/>
                                     <field name="x_vacation_hold"
                                            string="On Vacation" readonly="1"
                                            optional="show"/>
@@ -348,8 +370,9 @@
                             <field name="entry_ids" readonly="1" nolabel="1">
                                 <list create="false" delete="false"
                                       default_group_by="employee_id"
-                                      decoration-danger="x_vacation_hold">
+                                      decoration-danger="x_vacation_blocked">
                                     <field name="employee_id"/>
+                                    <field name="x_vacation_blocked" column_invisible="1"/>
                                     <field name="x_vacation_hold"
                                            string="On Vacation"
                                            optional="show"/>
@@ -554,8 +577,9 @@
         <field name="model">ksw.pay.entry</field>
         <field name="arch" type="xml">
             <list string="Pay Entries" create="false"
-                  decoration-danger="x_vacation_hold">
+                  decoration-danger="x_vacation_blocked">
                 <field name="employee_id"/>
+                <field name="x_vacation_blocked" column_invisible="1"/>
                 <field name="x_vacation_hold" string="On Vacation"
                        optional="show"/>
                 <field name="x_vacation_settlement" optional="show"/>

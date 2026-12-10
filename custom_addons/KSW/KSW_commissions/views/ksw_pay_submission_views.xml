@@ -10,6 +10,7 @@
         <field name="arch" type="xml">
             <form string="Department Submission">
                 <field name="x_can_submit" invisible="1"/>
+                <field name="x_needs_confirmation" invisible="1"/>
                 <field name="x_can_return" invisible="1"/>
                 <field name="x_can_approve" invisible="1"/>
                 <field name="x_can_reopen_rows" invisible="1"/>
@@ -20,10 +21,18 @@
                 <field name="state" invisible="1"/>
 
                 <header>
-                    <!-- Asks what goes: every component, or only the ones he
-                         ticks (and any open sub-batch). -->
-                    <button name="action_submit_prompt" string="Submit"
+                    <!-- The supervisor's own word that his month is finished
+                         (Dec 2026, user's decision: explicit, never inferred
+                         from every component being sent). The GM finalises
+                         the month on it. -->
+                    <button name="action_submit" string="Confirm Month Complete"
                             type="object" class="btn-primary"
+                            invisible="not x_can_submit"
+                            confirm="Confirm that this month is complete for your department? Anything not sent yet goes to Accounting, and the General Manager is told your month is finished."/>
+                    <!-- Some employees now, the month staying open. -->
+                    <button name="action_submit_prompt" string="Send Early…"
+                            type="object" class="btn-secondary"
+                            icon="fa-paper-plane"
                             invisible="not x_can_submit"/>
                     <button name="action_reset_to_draft"
                             string="Take Back" type="object"
@@ -94,6 +103,17 @@
 
                     <div class="oe_title">
                         <h1><field name="display_name" readonly="1"/></h1>
+                    </div>
+
+                    <!-- The month is over and the supervisor has not said it
+                         is complete. Also on his Home until he does. -->
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not x_needs_confirmation">
+                        <strong>This month is not confirmed yet.</strong>
+                        Components you sent are with Accounting, but the
+                        General Manager cannot finalise the month until you
+                        press <b>Confirm Month Complete</b>. Press it once
+                        nothing else is coming for this month.
                     </div>
 
                     <!-- How much came back, never just "Returned": one

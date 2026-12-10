@@ -375,6 +375,12 @@ class TestVacationHoldOnEntries(VacationHoldCommon):
             batch, option_id=meals.option_ids[0].id, quantity=20.0)
         self.assertTrue(entry.exists())
         self.assertTrue(entry.x_vacation_hold)
+        # …and the batch says it is paid, not "remove it" (KSWCO batch
+        # 161, Nov 2026: a supervisor was told to delete a returning
+        # employee's meals).
+        self.assertFalse(entry.x_vacation_blocked)
+        self.assertFalse(batch.x_vacation_hold_warning)
+        self.assertIn(self.emp.name, batch.x_vacation_return_note or '')
 
     def test_a_held_row_that_already_exists_announces_itself(self):
         """The guard only stops new rows; the batch has to show the old."""
@@ -386,6 +392,8 @@ class TestVacationHoldOnEntries(VacationHoldCommon):
         batch.invalidate_recordset()
         self.assertTrue(entry.x_vacation_hold)
         self.assertIn(self.emp.name, batch.x_vacation_hold_warning)
+        self.assertTrue(entry.x_vacation_blocked)
+        self.assertFalse(batch.x_vacation_return_note)
 
     def test_submitting_a_batch_with_held_rows_goes_through_unpaid(self):
         """Held rows are handed over as the record of the month, never
@@ -457,6 +465,56 @@ class TestVacationHoldOnTheRegister(VacationHoldCommon):
         run = batch.submission_id.run_id
         run.invalidate_recordset()
         self.assertIn(self.emp.name, run.x_vacation_held_warning or '')
+
+
+class TestRunBannersFollowTheViewer(VacationHoldCommon):
+    """One run carries every department of its GM; a supervisor reads only
+    their own departments' rows, so the run's banners may not name anyone
+    else's (KSWCO run 8, Nov 2026: Maintenance's supervisor read a Supply
+    Chain driver's held trips)."""
+
+    @classmethod
+    def _supervisor(cls, login, department):
+        user = cls.env['res.users'].sudo().create({
+            'name': login, 'login': login,
+            'group_ids': [(6, 0, [
+                cls.env.ref('base.group_user').id,
+                cls.env.ref('KSW_commissions.group_commission_supervisor').id,
+            ])],
+        })
+        manager = cls.env['hr.employee'].sudo().create({
+            'name': login, 'user_id': user.id})
+        department.sudo().write({'manager_id': manager.id})
+        return user
+
+    def test_a_supervisor_sees_only_their_own_departments_banner(self):
+        other = self.env['hr.department'].create({
+            'name': 'Other Hold Dept', 'x_gm_id': self.gm_employee.id})
+        own_sup = self._supervisor('hold_own_sup', self.dept)
+        other_sup = self._supervisor('hold_other_sup', other)
+        other_emp = self.env['hr.employee'].sudo().create({
+            'name': 'Other Dept Driver', 'department_id': other.id})
+
+        batch = self._batch(AUG)
+        self._entry(batch, day=date(2026, 8, 4))
+        other_batch = self.env['ksw.pay.batch'].sudo().create({
+            'component_id': self.component.id,
+            'department_id': other.id, 'period': AUG,
+        })
+        self._entry(other_batch, day=date(2026, 8, 5), employee=other_emp)
+        self._leave(date(2026, 8, 11), date(2026, 9, 16),
+                    return_date=date(2026, 9, 17))
+        run = batch.submission_id.run_id
+        self.assertEqual(run, other_batch.submission_id.run_id)
+
+        run.invalidate_recordset()
+        self.assertIn(self.emp.name,
+                      run.with_user(own_sup).x_vacation_held_warning or '')
+        run.invalidate_recordset()
+        self.assertFalse(run.with_user(other_sup).x_vacation_held_warning)
+        run.invalidate_recordset()
+        self.assertIn(self.emp.name,
+                      run.with_user(self.officer).x_vacation_held_warning)
 
 
 class TestLeftOutBySettlement(VacationHoldCommon):

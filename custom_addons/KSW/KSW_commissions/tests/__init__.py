@@ -43,3 +43,4 @@ from . import test_commission_only
 from . import test_returned_transfers
 from . import test_wage_unit
 from . import test_manager_assistant
+from . import test_month_confirmation

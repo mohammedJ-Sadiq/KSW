@@ -396,7 +396,7 @@
                             type="object" class="btn-secondary"
                             invisible="mode != 'early'"/>
                     <button name="action_confirm"
-                            string="Submit &amp; Close the Month"
+                            string="Confirm Month Complete"
                             type="object" class="btn-danger"
                             invisible="mode != 'month'"/>
                     <button string="Cancel" special="cancel"

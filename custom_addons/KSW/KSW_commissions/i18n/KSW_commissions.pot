@@ -13866,3 +13866,137 @@ msgstr ""
 #: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
 msgid "📝 Prepared for your review"
 msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_batch__x_vacation_return_note
+msgid "Back from Vacation"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_entry__x_vacation_blocked
+msgid "Held by the Run"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_form
+msgid "<strong>Back from vacation this month: check the quantity.</strong>"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid ""
+"These people came back from vacation during %(period)s. Their rows have no date, so they will be paid in full — keep them, but make sure each one only counts what was earned from the return date on.\n"
+"\n"
+"%(list)s"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_submission.py:0
+msgid ""
+"%(name)s has not been confirmed complete yet. Anything not sent is not with "
+"Accounting, and the General Manager cannot finalise the month until you "
+"confirm. Press Confirm Month Complete on this department once nothing else "
+"is coming."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
+msgid ""
+"<strong>This month is not confirmed yet.</strong>\n"
+"                        Components you sent are with Accounting, but the\n"
+"                        General Manager cannot finalise the month until you\n"
+"                        press <b>Confirm Month Complete</b>. Press it once\n"
+"                        nothing else is coming for this month."
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.actions.server,name:KSW_commissions.cron_ksw_pay_month_confirm_reminders_ir_actions_server
+msgid "Commissions: remind supervisors to confirm their month"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submit_wizard_form
+msgid "Confirm Month Complete"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_form
+msgid "Confirm My Month Complete"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_form
+msgid ""
+"Confirm that this month is complete for your department(s)? Anything not "
+"sent yet goes to Accounting, and the General Manager is told your month is "
+"finished."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
+msgid ""
+"Confirm that this month is complete for your department? Anything not sent "
+"yet goes to Accounting, and the General Manager is told your month is "
+"finished."
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_submit_wizard__mode__month
+msgid "My month is complete: send everything"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_form
+msgid "Send to Accounting"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_form
+msgid ""
+"Send this component to Accounting, then the General Manager. Your department"
+" stays open for more."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_run.py:0
+msgid ""
+"These departments have not confirmed %(period)s complete, so the month "
+"cannot be finalised:"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_form
+msgid ""
+"This component was submitted but never sent: send it to Accounting, then the"
+" General Manager."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_run.py:0
+msgid ""
+"You have nothing to confirm for %(period)s. Record your entries first — or "
+"your month is already confirmed."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_run.py:0
+msgid "no supervisor set"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_submission.py:0
+msgid "⏰ Confirm your month"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_run.py:0
+msgid "⏰ Departments not confirmed yet"
+msgstr ""

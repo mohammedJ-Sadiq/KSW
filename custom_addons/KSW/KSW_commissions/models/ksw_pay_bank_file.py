@@ -296,11 +296,17 @@ class KswPayRun(models.Model):
         return head + body + foot
 
     # -- Home ▸ Waiting for you ------------------------------------------
+    # Two people's steps: the accountant's (an approved month to pay) and
+    # the GM's (every department confirmed and approved, only Finalise
+    # left — Dec 2026; it was on nobody's Home and months sat open).
     @api.model
     def _pending_domain(self):
-        if self.env.user.has_group(ACCOUNTANT):
-            return [('state', '=', 'approved')]
-        return [('id', '=', 0)]
+        domain = [('state', '=', 'approved')] \
+            if self.env.user.has_group(ACCOUNTANT) else [('id', '=', 0)]
+        ready = self._ready_to_finalise_ids()
+        if ready:
+            domain = ['|'] + domain + [('id', 'in', ready)]
+        return domain
 
     @api.depends_context('uid')
     @api.depends('state')

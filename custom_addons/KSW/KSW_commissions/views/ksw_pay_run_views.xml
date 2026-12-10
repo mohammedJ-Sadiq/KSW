@@ -23,9 +23,16 @@
                     <!-- The supervisor's button. It submits HIS departments
                          and nothing else — the month is shared, so closing
                          it wholesale was never his to do. -->
-                    <button name="action_submit_my_departments"
-                            string="Submit My Entries"
+                    <button name="action_confirm_my_month"
+                            string="Confirm My Month Complete"
                             type="object" class="btn-primary"
+                            groups="KSW_commissions.group_commission_supervisor"
+                            invisible="not x_can_submit_mine"
+                            confirm="Confirm that this month is complete for your department(s)? Anything not sent yet goes to Accounting, and the General Manager is told your month is finished."/>
+                    <button name="action_submit_my_departments"
+                            string="Send Early…"
+                            type="object" class="btn-secondary"
+                            icon="fa-paper-plane"
                             groups="KSW_commissions.group_commission_supervisor"
                             invisible="not x_can_submit_mine"/>
                     <button name="action_open_my_submission"

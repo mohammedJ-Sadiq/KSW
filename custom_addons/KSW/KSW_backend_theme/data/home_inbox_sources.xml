@@ -48,7 +48,7 @@
          Existing databases get these from KSW_commissions' 19.0.4.60.0
          end-migrate (same xml ids), since this file is noupdate. -->
     <record id="inbox_commission_submissions" model="ksw.home.inbox.source">
-        <field name="name">Commission submissions to check or approve</field>
+        <field name="name">Commission months to confirm, check or approve</field>
         <field name="sequence">40</field>
         <field name="model_name">ksw.pay.submission</field>
         <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
@@ -66,7 +66,7 @@
          ones included. Existing databases get it from KSW_commissions'
          19.0.4.74.0 end-migrate (same xml id). -->
     <record id="inbox_commission_runs_to_pay" model="ksw.home.inbox.source">
-        <field name="name">Commission months to pay</field>
+        <field name="name">Commission months to finalise or pay</field>
         <field name="sequence">42</field>
         <field name="model_name">ksw.pay.run</field>
         <field name="domain">[('x_is_pending_my_action', '=', True)]</field>

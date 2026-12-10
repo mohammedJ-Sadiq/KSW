@@ -190,6 +190,9 @@ class KswPayBatch(models.Model):
     # supervisor sends it on — that send is his approval. No model-level
     # groups= on these: the view's invisible= reads them (Pitfalls #31).
     x_can_hand_over = fields.Boolean(compute='_compute_hand_over')
+    # Submitted, never sent: a component from before Submit sent on its own
+    # (PB000196), or one an assistant prepared. Send to Accounting sends it.
+    x_can_send_on = fields.Boolean(compute='_compute_hand_over')
     x_hand_over_user_id = fields.Many2one(
         'res.users', compute='_compute_hand_over', string='Sent On By')
     x_can_send_back = fields.Boolean(compute='_compute_hand_over')
@@ -209,6 +212,12 @@ class KswPayBatch(models.Model):
     x_vacation_hold_warning = fields.Text(
         compute='_compute_vacation_hold_warning', compute_sudo=True,
         string='On Vacation',
+    )
+    # Its milder twin: undated rows in the month someone came back. They
+    # ARE paid — the note asks only that they count from the return on.
+    x_vacation_return_note = fields.Text(
+        compute='_compute_vacation_hold_warning', compute_sudo=True,
+        string='Back from Vacation',
     )
     # Rows already paid on a vacation payslip, said at the top of the form
     # rather than only in a list column (KSWCO batch PB000120, Oct 2026).
@@ -311,6 +320,10 @@ class KswPayBatch(models.Model):
             rec.x_hand_over_user_id = \
                 rec.department_id.sudo().manager_id.user_id
             waiting = rec._waiting_on_supervisor()
+            rec.x_can_send_on = bool(
+                rec.x_can_hand_over and rec.state == 'submitted'
+                and rec.sudo().submission_id.state in (False, 'draft')
+                and rec._has_something_to_send())
             rec.x_can_send_back = waiting and rec.x_can_hand_over
             rec.x_waits_on_supervisor = waiting and not rec.x_can_hand_over
 
@@ -460,30 +473,47 @@ class KswPayBatch(models.Model):
 
     @api.depends('period', 'entry_ids.employee_id', 'entry_ids.date')
     def _compute_vacation_hold_warning(self):
+        def listing(rows):
+            lines = []
+            for employee in rows.employee_id:
+                entry = rows.filtered(
+                    lambda e, emp=employee: e.employee_id == emp)[:1]
+                lines.append('\u2022 %s \u2014 %s' % (
+                    employee.sudo().display_name, entry.x_vacation_hold))
+            return '\n'.join(lines)
+
         for rec in self:
             rec.x_vacation_hold_warning = False
+            rec.x_vacation_return_note = False
             # Not on a month that has already been paid. The money left the
             # bank; telling the reader it "will not be paid" would be a
             # lie, and there is nothing left to act on either way.
             if period_is_locked(self.env, rec.period, gm=rec._lock_gm()):
                 continue
-            held = rec.entry_ids.filtered('x_vacation_hold')
-            if not held:
+            flagged = rec.entry_ids.filtered('x_vacation_hold')
+            if not flagged:
                 continue
-            lines = []
-            for employee in held.employee_id:
-                entry = held.filtered(
-                    lambda e, emp=employee: e.employee_id == emp)[:1]
-                lines.append('\u2022 %s \u2014 %s' % (
-                    employee.sudo().display_name, entry.x_vacation_hold))
-            rec.x_vacation_hold_warning = _(
-                "These people were on vacation in %(period)s. What they had "
-                "earned was settled on the leave request itself, so paying "
-                "it here pays it twice \u2014 remove the entries, or ask the "
-                "General Manager to release the month.\n\n%(list)s",
-                period=rec.period.strftime('%B %Y') if rec.period else '',
-                list='\n'.join(lines),
-            )
+            period = rec.period.strftime('%B %Y') if rec.period else ''
+            held = flagged.filtered('x_vacation_blocked')
+            if held:
+                rec.x_vacation_hold_warning = _(
+                    "These people were on vacation in %(period)s. What they "
+                    "had earned was settled on the leave request itself, so "
+                    "paying it here pays it twice \u2014 remove the entries, "
+                    "or ask the General Manager to release the month."
+                    "\n\n%(list)s",
+                    period=period, list=listing(held),
+                )
+            returning = flagged - held
+            if returning:
+                rec.x_vacation_return_note = _(
+                    "These people came back from vacation during "
+                    "%(period)s. Their rows have no date, so they will be "
+                    "paid in full \u2014 keep them, but make sure each one "
+                    "only counts what was earned from the return date on."
+                    "\n\n%(list)s",
+                    period=period, list=listing(returning),
+                )
 
     @api.depends('entry_ids.x_vacation_payslip_id')
     def _compute_vacation_settled_note(self):
@@ -884,6 +914,14 @@ class KswPayBatch(models.Model):
     # Workflow
     # ------------------------------------------------------------------
     def action_submit(self):
+        # Batches the supervisor submits himself while his department is
+        # still being prepared. They go on to Accounting at the end: a
+        # component "submitted" but never sent reached nobody, and
+        # supervisors took the word at its meaning (KSWCO PB000196,
+        # Equipment Rental Oct 2026: 4,478.00 sat a week unseen). The
+        # department's own Submit passes ksw_no_hand_over — it hands the
+        # whole month over itself.
+        send_on = self.browse()
         for rec in self:
             if rec.state != 'draft':
                 raise UserError(_(
@@ -949,7 +987,13 @@ class KswPayBatch(models.Model):
             # sent back already tells him (_post_corrected).
             if prepared_for_review and not corrected:
                 rec._notify_supervisor_prepared()
+            if not prepared_for_review \
+                    and rec.sudo().submission_id.state == 'draft':
+                send_on |= rec
         self.mapped('submission_id.run_id')._refresh_register()
+        send_on = send_on.filtered(lambda b: b._has_something_to_send())
+        if send_on and not self.env.context.get('ksw_no_hand_over'):
+            send_on.action_hand_over()
         return True
 
     def _notify_supervisor_prepared(self):
@@ -1242,19 +1286,21 @@ class KswPayBatch(models.Model):
         ))
 
     def action_hand_over(self):
-        """Send these components to the General Manager on their own.
+        """Send these components to Accounting (then the GM) on their own.
 
-        The supervisor's choice of *which* pay components go now; the rest
-        of his department stays open for him. It never hands the department
-        over by itself — not even the last component: saying "my month is
-        finished" is the explicit "Every component" choice, because the
-        department's approval is what can finalise and lock the month.
+        What the batch's Send to Accounting does, and where a supervisor's
+        own Submit ends up (action_submit). The rest of his department stays
+        open for him. It never hands the department over by itself — not
+        even the last component: "my month is finished" is the explicit
+        Confirm Month Complete on the department, because that is what tells
+        the GM the month can be finalised (Dec 2026, user's decision).
         """
         self.mapped('submission_id')._check_can_hand_over()
         batches = self.filtered(lambda b: b._has_something_to_send())
         if not batches:
             raise UserError(_("Pick at least one component to send."))
-        batches.filtered(lambda b: b.state == 'draft').action_submit()
+        batches.filtered(lambda b: b.state == 'draft').with_context(
+            ksw_no_hand_over=True).action_submit()
         now = fields.Datetime.now()
         for rec in batches:
             if rec.state == 'submitted':
@@ -1503,6 +1549,15 @@ class KswPayEntry(models.Model):
     x_vacation_hold = fields.Char(
         compute='_compute_vacation_hold', compute_sudo=True,
         string='On Vacation',
+    )
+    # Whether the run will actually hold this row. x_vacation_hold is also
+    # set on an undated row in the month he came back, which IS paid — and
+    # telling the supervisor "remove it, it pays twice" there cost an
+    # employee his meals for the days after his return (KSWCO batch 161,
+    # Nov 2026). The two need different words, so the screen has to know.
+    x_vacation_blocked = fields.Boolean(
+        compute='_compute_vacation_hold', compute_sudo=True,
+        string='Held by the Run',
     )
     # The vacation payslip that paid this entry. Set when that payslip is
     # confirmed, cleared if it is cancelled (hr.payslip.write in this
@@ -1829,6 +1884,7 @@ class KswPayEntry(models.Model):
         by_period = defaultdict(lambda: self.env['ksw.pay.entry'])
         for rec in self:
             rec.x_vacation_hold = False
+            rec.x_vacation_blocked = False
             if rec.employee_id and rec.period:
                 by_period[rec.period] |= rec
         for period, entries in by_period.items():
@@ -1849,7 +1905,9 @@ class KswPayEntry(models.Model):
                 # within that it has nothing left to warn about.
                 undated_unknown = not rec.date and (
                     rec.component_id.x_paid_day != 'friday')
-                if hold and (entry_blocked(hold, rec) or undated_unknown):
+                blocked = bool(hold) and entry_blocked(hold, rec)
+                rec.x_vacation_blocked = blocked
+                if hold and (blocked or undated_unknown):
                     rec.x_vacation_hold = hold_reason(self.env, hold)
 
     def _vacation_settled_summary(self):

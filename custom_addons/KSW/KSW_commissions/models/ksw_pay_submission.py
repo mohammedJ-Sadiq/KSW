@@ -26,6 +26,8 @@ The scope of a submission mirrors the scope of the batches it collects
 (department, work site, or company-wide), so every batch belongs to exactly
 one submission and there is never a question of who owns what.
 """
+from datetime import timedelta
+
 from markupsafe import Markup
 
 from odoo import _, api, fields, models
@@ -41,6 +43,13 @@ SUBMISSION_STATES = [
     ('returned', 'Returned for Correction'),
     ('approved', 'Approved'),
 ]
+
+#: The day of the following month a supervisor who has not confirmed his
+#: month is reminded, once (``ir.config_parameter``
+#: ``ksw_commissions.month_confirm_reminder_day``). The GM gets one list of
+#: whoever still has not, CONFIRM_ESCALATION_DAYS later.
+CONFIRM_REMINDER_DAY = 5
+CONFIRM_ESCALATION_DAYS = 3
 
 
 class KswPaySubmission(models.Model):
@@ -167,6 +176,14 @@ class KswPaySubmission(models.Model):
     # supervisor is the one who sends it on — a notice in place of Submit.
     x_waits_on_supervisor = fields.Boolean(compute='_compute_permissions')
     x_may_hand_over = fields.Boolean(compute='_compute_permissions')
+    # His month has ended and he has not pressed Confirm Month Complete.
+    # Components sent on their own are with Accounting, but only this tells
+    # the GM the department is finished (Dec 2026, user's decision: an
+    # explicit confirmation, never inferred from every component being sent,
+    # because a supervisor may still add one).
+    x_needs_confirmation = fields.Boolean(compute='_compute_permissions')
+    # The one reminder the cron sends (_cron_month_confirm_reminders).
+    x_confirm_reminded_on = fields.Date(readonly=True, copy=False)
 
     # ------------------------------------------------------------------
     # Computes
@@ -310,6 +327,7 @@ class KswPaySubmission(models.Model):
             rec.x_can_split = is_supervisor and rec.x_can_submit
             rec.x_can_acc_check = rec._is_accounting_pending_for(user)
             rec.x_is_pending_my_action = rec._is_pending_for(user)
+            rec.x_needs_confirmation = rec._is_confirm_pending_for(user)
 
     # ------------------------------------------------------------------
     # Accounting — who checks a department's commissions (Nov 2026)
@@ -384,18 +402,48 @@ class KswPaySubmission(models.Model):
         return rec.responsible_id == user \
             and bool(rec._assistant_batches())
 
+    def _month_over(self):
+        """Has this submission's month ended?"""
+        self.ensure_one()
+        today = fields.Date.context_today(self)
+        return bool(self.period) and self.period < today.replace(day=1)
+
+    def _needs_month_confirmation(self):
+        """Still being prepared, with rows in it, after its month ended:
+        nobody has said this department's month is complete."""
+        self.ensure_one()
+        rec = self.sudo()
+        return rec.state == 'draft' \
+            and rec.run_id.state not in LOCKING_STATES \
+            and rec._month_over() and bool(rec.batch_ids.entry_ids)
+
+    def _confirmer_users(self):
+        """Who confirms the month: the department's supervisor; a scope
+        with no department (a work site) has whoever prepared it."""
+        self.ensure_one()
+        rec = self.sudo()
+        if rec.department_id:
+            return rec.responsible_id
+        return rec.batch_ids.create_uid
+
+    def _is_confirm_pending_for(self, user):
+        self.ensure_one()
+        return user in self._confirmer_users() \
+            and self._needs_month_confirmation()
+
     def _is_pending_for(self, user):
         """A step here waits on ``user``: his check as one of the
         department's accountants, his decision as its General Manager, his
         correction of rows they sent back, or — as its supervisor — sending
-        on what his assistant prepared."""
+        on what his assistant prepared and confirming his month."""
         self.ensure_one()
         rec = self.sudo()
         gm_step = rec.run_id.state not in LOCKING_STATES \
             and bool(rec.pending_entry_count) and rec.gm_id == user
         return gm_step or rec._is_accounting_pending_for(user) \
             or rec._is_correction_pending_for(user) \
-            or rec._is_handover_pending_for(user)
+            or rec._is_handover_pending_for(user) \
+            or rec._is_confirm_pending_for(user)
 
     def _search_is_pending_my_action(self, operator, value):
         # Odoo 19 hands '=' / '!=' over as 'in' / 'not in' (gotcha #24).
@@ -412,6 +460,10 @@ class KswPaySubmission(models.Model):
             '|', ('state', '=', 'submitted'),
             '&', ('state', '=', 'draft'), ('x_return_reason', '!=', False),
         ]).batch_id.submission_id
+        # …and months over that nobody has confirmed yet.
+        month_start = fields.Date.context_today(self).replace(day=1)
+        candidates |= self.sudo().search([
+            ('state', '=', 'draft'), ('period', '<', month_start)])
         ids = candidates.filtered(lambda r: r._is_pending_for(user)).ids
         return [('id', 'in' if positive else 'not in', ids)]
 
@@ -653,7 +705,7 @@ class KswPaySubmission(models.Model):
                     'batches': [(b.name, b.return_reason or '') for b in drafts],
                 }
             if drafts:
-                drafts.action_submit()
+                drafts.with_context(ksw_no_hand_over=True).action_submit()
 
             rec.write({
                 'state': 'checking',
@@ -892,6 +944,61 @@ class KswPaySubmission(models.Model):
                                 submitted_date=fields.Datetime.now())
             rec.write(vals)
         return True
+
+    # ------------------------------------------------------------------
+    # The month confirmation reminder (Dec 2026)
+    # ------------------------------------------------------------------
+    @api.model
+    def _cron_month_confirm_reminders(self):
+        """Last month, not confirmed: one message to each supervisor on the
+        reminder day, one list to each GM a few days later. Never a daily
+        chase: each is stamped, and Home carries it from then on."""
+        try:
+            day = int(self.env['ir.config_parameter'].sudo().get_param(
+                'ksw_commissions.month_confirm_reminder_day',
+                CONFIRM_REMINDER_DAY))
+        except ValueError:
+            day = CONFIRM_REMINDER_DAY
+        today = fields.Date.context_today(self)
+        period = (today.replace(day=1) - timedelta(days=1)).replace(day=1)
+        if today.day >= day:
+            due = self.sudo().search([
+                ('period', '=', period), ('state', '=', 'draft'),
+                ('x_confirm_reminded_on', '=', False),
+            ]).filtered(lambda s: s._needs_month_confirmation())
+            for sub in due:
+                sub._notify_confirm_reminder()
+            due.write({'x_confirm_reminded_on': today})
+        if today.day >= day + CONFIRM_ESCALATION_DAYS:
+            runs = self.env['ksw.pay.run'].sudo().search([
+                ('period', '=', period),
+                ('state', 'not in', LOCKING_STATES),
+                ('x_unconfirmed_escalated_on', '=', False),
+            ])
+            for run in runs:
+                waiting = run.submission_ids.filtered(
+                    lambda s: s._needs_month_confirmation())
+                if waiting:
+                    run._notify_unconfirmed(waiting)
+                    run.write({'x_unconfirmed_escalated_on': today})
+        return True
+
+    def _notify_confirm_reminder(self):
+        self.ensure_one()
+        body = Markup(
+            '<strong>%(title)s</strong><br/>%(text)s'
+        ) % {
+            'title': _('⏰ Confirm your month'),
+            'text': _(
+                "%(name)s has not been confirmed complete yet. Anything not "
+                "sent is not with Accounting, and the General Manager cannot "
+                "finalise the month until you confirm. Press Confirm Month "
+                "Complete on this department once nothing else is coming.",
+                name=self.display_name),
+        }
+        self.sudo().message_post(
+            body=body, partner_ids=self._confirmer_users().partner_id.ids,
+            subtype_xmlid='mail.mt_comment')
 
     def action_submit_prompt(self):
         """Submit to GM — some employees early, or the whole month?"""

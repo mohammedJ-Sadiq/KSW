@@ -45,7 +45,7 @@ class KswPaySubmitWizard(models.TransientModel):
         'ksw.pay.submission', string='Departments', readonly=True)
     mode = fields.Selection([
         ('early', 'Send some employees now — the month stays open'),
-        ('month', 'Submit the whole month and close it'),
+        ('month', 'My month is complete: send everything'),
     ], default='early', required=True)
     # A sub-batch still being prepared, offered first: one handover per
     # days and reason, not one per pick.
