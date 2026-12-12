@@ -1,4 +1,5 @@
 import logging
+import math
 
 from datetime import date
 from dateutil.relativedelta import relativedelta
@@ -10,9 +11,51 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
 from odoo.osv import expression as odoo_expr
 from odoo.tools import float_compare
+from odoo.tools.misc import format_amount, format_date
+
 from odoo.tools.safe_eval import safe_eval
 
 _logger = logging.getLogger(__name__)
+
+
+# Saudi Labour Law Art. 92 position of a deduction (see x_art92_status).
+ART92_STATES = [
+    ('within', 'Within the legal limits'),
+    ('consent', "Employee's written consent needed"),
+    ('over_half', 'Over half the salary'),
+]
+
+# One status for lists, boards and grouping: the lifecycle, with a loan's
+# approval step in place of "Draft" while it is in the chain.
+DEDUCTION_STAGES = [
+    ('draft', 'Draft'),
+    ('pending_dm', 'With the Manager'),
+    ('pending_hr', 'With HR'),
+    ('pending_acc', 'With Accounting'),
+    ('pending_gm', 'With the GM'),
+    ('pending_disbursement', 'To Pay Out'),
+    ('active', 'Running'),
+    ('completed', 'Settled'),
+    ('refused', 'Refused'),
+    ('cancelled', 'Cancelled'),
+]
+
+
+def review_note(deduction, title, review):
+    """The chatter note of a reviewed step: every check, what was ticked, the attestation."""
+    marks = {'ok': '✓', 'warn': '⚠', 'missing': '✗', 'info': '•'}
+    env = deduction.env
+    body = Markup('<strong>%s</strong><br/>') % title
+    body += Markup('<b>%s</b> %s · %s<br/>') % (
+        env._('Reviewed by:'), env.user.name,
+        fields.Datetime.context_timestamp(deduction, fields.Datetime.now()).strftime('%Y-%m-%d %H:%M'))
+    for check in review['checks']:
+        seen = Markup(' <i>(%s)</i>') % env._('seen') if check.get('acknowledged') else Markup('')
+        body += Markup('%s %s: %s%s<br/>') % (marks.get(check['status'], '•'), check['label'], check['detail'], seen)
+    body += Markup('<b>%s</b> %s<br/>') % (env._('Confirmed:'), review['attestation'])
+    if review.get('note'):
+        body += Markup('<b>%s</b> %s') % (env._('Note:'), review['note'])
+    return body
 
 
 LOAN_APPROVAL_STATES = [
@@ -53,9 +96,66 @@ PRIVILEGED_DEDUCTION_GROUPS = (
 # filtered to NON-loan types (x_can_select_loan_type), so letting them
 # set it would turn their loan into a penalty.
 SELF_SERVICE_WRITABLE_FIELDS = frozenset({
-    'amount', 'installments', 'start_month',
+    'amount', 'installments', 'start_month', 'x_plan_by', 'x_monthly_amount',
     'reason', 'description', 'attachment_ids', 'currency_id',
 })
+
+# A loan in its approval chain (user, Dec 2026): its terms change only at the
+# first step (requester or direct manager, before anyone approved) or by the
+# GM at his step; every other approver returns it with a note. Who it is for
+# and what it is never change after submission, and an approver whose step is
+# done can no longer change anything.
+LOAN_TERMS = frozenset({'amount', 'installments', 'start_month', 'x_plan_by', 'x_monthly_amount'})
+LOAN_FIXED = frozenset({'employee_id', 'type_id'})
+LOAN_CHAIN = ('pending_dm', 'pending_hr', 'pending_acc', 'pending_gm', 'pending_disbursement')
+# Written only by the step buttons (context ksw_workflow) or as superuser:
+# a direct write would skip a step or forge another approver's stamp
+# (exploit probe, Dec 2026).
+WORKFLOW_FIELDS = frozenset({
+    'state', 'approval_state',
+    'dm_approved_by', 'dm_approved_date', 'hr_approved_by', 'hr_approved_date',
+    'acc_approved_by', 'acc_approved_date', 'gm_approved_by', 'gm_approved_date',
+    'disbursement_confirmed_by', 'disbursement_confirmed_date',
+    'x_refused_by', 'x_refused_date', 'x_refused_at_step', 'x_refusal_reason',
+    'gm_original_amount', 'gm_original_installments', 'acc_original_amount', 'acc_original_installments',
+    'x_concurrent_ack_hr', 'x_concurrent_ack_acc', 'x_concurrent_ack_gm',
+    'x_hr_no_penalties_confirmed', 'x_acc_budget_confirmed', 'x_charge_date', 'x_writeoff_date',
+    'x_bas_debt_balance', 'x_bas_debt_account', 'x_bas_loan_balance', 'x_bas_loan_account',
+    'x_bas_amanat_balance', 'x_bas_read_on', 'x_bas_read_error',
+})
+# A running (or closed) deduction keeps who, what and how much; it changes
+# through Reschedule Installments / Record Payment, or is cancelled with a reason.
+RUNNING_FROZEN = frozenset({'employee_id', 'type_id', 'amount', 'installments', 'start_month',
+                            'x_plan_by', 'x_monthly_amount'})
+
+# How a repayment plan is set: a number of equal installments, or a fixed
+# monthly amount with the remainder in the last month (the way SAP and
+# Oracle define a loan: 6,500 at 1,500 a month = 4 x 1,500 + 500).
+PLAN_BY = [
+    ('count', 'Number of installments'),
+    ('amount', 'Monthly amount'),
+]
+
+
+def plan_amounts(total, installments=0, monthly=0.0):
+    """The installments of `total`, oldest first.
+
+    `monthly`: that amount each month, the remainder in the last one.
+    Otherwise `installments` equal parts, the rounding residue in the last.
+    One rule for the first schedule and for Reschedule.
+    """
+    if not total or total <= 0:
+        return []
+    if monthly and monthly > 0:
+        n = max(int(math.ceil(round(total / monthly, 6))), 1)
+        amounts = [round(monthly, 2)] * (n - 1)
+    else:
+        if not installments or installments < 1:
+            return []
+        n = installments
+        amounts = [round(total / n, 2)] * (n - 1)
+    amounts.append(round(total - sum(amounts), 2))
+    return amounts
 
 # mail.thread / mail.activity.mixin bookkeeping. Following a thread or
 # posting in the chatter writes these; they are not business edits and
@@ -145,6 +245,16 @@ class KswDeduction(models.Model):
         default=1, required=True, tracking=True,
         help='Number of monthly installments. Defaults to the type suggestion.',
     )
+    x_plan_by = fields.Selection(
+        PLAN_BY, string='Plan By', default='count', required=True, tracking=True,
+        help='Number of installments: the amount in equal parts. Monthly amount: that amount '
+             'every month and the remainder in the last month; the installments follow from it.')
+    x_monthly_amount = fields.Monetary(
+        string='Monthly Amount', tracking=True,
+        help='Deducted every month; the last month takes what is left.')
+    x_plan_summary = fields.Char(
+        string='Plan', compute='_compute_plan_summary',
+        help='The installments this plan makes, e.g. 4 x 1,500.00 then 500.00.')
     installment_amount = fields.Monetary(
         compute='_compute_installment_amount', store=True,
         help='Base amount per installment (amount / installments). '
@@ -247,19 +357,19 @@ class KswDeduction(models.Model):
     acc_original_installments = fields.Integer(readonly=True, copy=False)
 
     # Approval confirmation checkboxes (shown in Decision Support tab)
+    # Set by the approval itself since Dec 2026 (the step's confirmation
+    # dialog is the attestation); kept for the history of older loans.
     x_hr_no_penalties_confirmed = fields.Boolean(
-        string='HR: No pending penalties on this employee',
+        string='HR: No penalty pending outside the system',
         tracking=True, copy=False,
-        help='HR must tick this before approving. If a penalty is '
-             'pending, create it first via "New Penalty" button so the '
-             'decision-support values reflect it.',
+        help='Stamped when HR approves: HR confirmed that no penalty is '
+             'pending outside the system.',
     )
     x_acc_budget_confirmed = fields.Boolean(
-        string='Accounting: Budget confirmed',
+        string='Accounting: Nothing owed outside the system',
         tracking=True, copy=False,
-        help='Accounting must tick this before approving — confirms '
-             'monthly budget impact and total outstanding are within '
-             'the approved envelope.',
+        help='Stamped when Accounting approves: Accounting confirmed that '
+             'nothing this employee owes is missing from the system.',
     )
 
     # ------------------------------------------------------------------
@@ -468,12 +578,11 @@ class KswDeduction(models.Model):
         string='Last Wage', compute='_compute_eos_fields',
         help='Wage of the current active version.',
     )
-    x_eos_force_majeure = fields.Boolean(
-        string='Force Majeure (Art. 87)',
-        help='If checked, resignation entitlement equals the full '
-             'termination amount (Art. 87 — force majeure waives the '
-             '2-year minimum and tier reductions).',
-    )
+    # Kept for history only: no longer on the form, no longer in any figure.
+    x_eos_force_majeure = fields.Boolean(string='Force Majeure (Art. 87)')
+    # "If He Leaves": what he would be paid on leaving against what he owes.
+    x_exit_picture_html = fields.Html(
+        string='If He Leaves', compute='_compute_exit_picture', sanitize=False)
     x_eos_termination_amount = fields.Monetary(
         string='EOS — Termination (Art. 84)',
         compute='_compute_eos_fields',
@@ -558,18 +667,118 @@ class KswDeduction(models.Model):
         compute='_compute_gross_salary',
         help='Current contract wage of the employee.',
     )
+    # Saudi Labour Law Art. 92: a loan may be recovered from the wage without
+    # the worker's written consent only up to 10% of it, and all deductions
+    # together may not exceed half of it (more only by a Labour Court
+    # decision). Shown from the first screen so the consent is collected with
+    # the request, not discovered at the GM's step (7 of 45 loans were sent
+    # back from the GM to the start for it, Jul-Dec 2026). Informational: it
+    # blocks nothing. No groups=: the status names a range, not a figure, and
+    # every audience of the form reads it (Odoo 19 Pitfalls #31).
+    x_installment_pct = fields.Float(
+        string='Installment % of Salary', compute='_compute_art92', digits=(16, 1),
+        help='This installment as a share of the gross salary (basic plus allowances).')
+    x_month_total_pct = fields.Float(
+        string="Month's Deductions % of Salary", compute='_compute_art92', digits=(16, 1),
+        help='Everything the next payroll deducts from this employee, this '
+             'installment included, as a share of the gross salary.')
+    x_art92_status = fields.Selection(
+        ART92_STATES, string='Labour Law Art. 92', compute='_compute_art92')
+    # The paper the GM used to ask for at the last step (Dec 2026): the
+    # employee's signed agreement to a monthly deduction above 10% of his
+    # wage. Required at Submit; its own field so HR and the GM see at once
+    # whether it is there, instead of searching the general attachments.
+    x_consent_attachment_ids = fields.Many2many(
+        'ir.attachment', 'ksw_deduction_consent_attachment_rel',
+        'deduction_id', 'attachment_id', copy=False,
+        string="Employee's Signed Consent",
+        help="The employee's signed agreement to this monthly deduction, "
+             "required when it is over 10% of the salary (Labour Law, Art. 92).")
+
+    # Worklist: one status, who it waits on, and for how long.
+    x_stage = fields.Selection(
+        DEDUCTION_STAGES, string='Status', compute='_compute_stage', store=True)
+    x_step_since = fields.Datetime(
+        string='At This Step Since', copy=False, readonly=True,
+        default=fields.Datetime.now,
+        help='When the request reached the status it is in now.')
+    x_step_days = fields.Integer(string='Days', compute='_compute_step_days')
+    # The form's editability, from the same rule the server enforces.
+    x_can_edit_terms = fields.Boolean(compute='_compute_can_edit_loan')
+    x_can_edit_request = fields.Boolean(compute='_compute_can_edit_loan')
+    x_at_first_step = fields.Boolean(compute='_compute_can_edit_loan')
+
+    # What each approver's step checks, run by the system and shown at the
+    # step (SAP My Inbox / Oracle approval-task style): the approver reads the
+    # results and decides; he attests only what the system cannot know. The
+    # HR and Accounting checkboxes these replace were blind declarations.
+    x_hr_checks_html = fields.Html(
+        string='HR Checks', compute='_compute_step_checks', sanitize=False)
+    x_acc_checks_html = fields.Html(
+        string='Accounting Checks', compute='_compute_step_checks', sanitize=False)
+    x_waiting_on = fields.Char(string='Waiting On', compute='_compute_waiting_on')
 
     # ==================================================================
     # Computed fields
     # ==================================================================
 
-    @api.depends('amount', 'installments')
+    @api.depends('amount', 'installments', 'x_plan_by', 'x_monthly_amount', 'type_id')
     def _compute_installment_amount(self):
         for rec in self:
-            if rec.installments and rec.amount:
+            if rec._ksw_monthly_plan():
+                rec.installment_amount = min(rec.x_monthly_amount, rec.amount)
+            elif rec.installments and rec.amount:
                 rec.installment_amount = rec.amount / rec.installments
             else:
                 rec.installment_amount = 0.0
+
+    def _ksw_monthly_plan(self):
+        """The monthly amount this record is planned by, or 0.0 (a count plan, or a single-installment type)."""
+        self.ensure_one()
+        if self.x_plan_by == 'amount' and not self.type_id.x_single_installment:
+            return self.x_monthly_amount or 0.0
+        return 0.0
+
+    def _ksw_plan_amounts(self):
+        self.ensure_one()
+        return plan_amounts(self.amount, self.installments, self._ksw_monthly_plan())
+
+    @api.depends('amount', 'installments', 'x_plan_by', 'x_monthly_amount', 'type_id', 'currency_id',
+                 'state', 'line_ids.amount', 'line_ids.state')
+    @api.depends_context('lang')
+    def _compute_plan_summary(self):
+        for rec in self:
+            # Once the schedule exists it is the plan (Reschedule may have changed it).
+            lines = rec.line_ids.filtered(lambda l: l.state != 'skipped').sorted(
+                lambda l: (l.period_date or date.max, l.sequence, l.id))
+            amounts = lines.mapped('amount') if rec.state != 'draft' and lines else rec._ksw_plan_amounts()
+            money = lambda v: format_amount(rec.env, v, rec.currency_id)
+            if not amounts:
+                rec.x_plan_summary = ''
+            elif len(amounts) == 1:
+                rec.x_plan_summary = rec.env._('1 x %(a)s', a=money(amounts[0]))
+            elif any(abs(a - amounts[0]) >= 0.005 for a in amounts[:-1]):
+                rec.x_plan_summary = rec.env._('%(n)s installments', n=len(amounts))
+            elif abs(amounts[-1] - amounts[0]) < 0.005:
+                rec.x_plan_summary = rec.env._('%(n)s x %(a)s', n=len(amounts), a=money(amounts[0]))
+            else:
+                rec.x_plan_summary = rec.env._('%(n)s x %(a)s, then %(last)s', n=len(amounts) - 1,
+                                              a=money(amounts[0]), last=money(amounts[-1]))
+
+    @api.onchange('x_plan_by', 'x_monthly_amount', 'amount')
+    def _onchange_monthly_plan(self):
+        n = self._ksw_plan_installments(self.amount, self.x_plan_by, self.x_monthly_amount, self.type_id)
+        if n:
+            self.installments = n
+
+    @api.model
+    def _ksw_plan_installments(self, amount, plan_by, monthly, ded_type):
+        """The installment count a monthly-amount plan makes, or None."""
+        if plan_by != 'amount' or not monthly or monthly <= 0 or not amount or amount <= 0:
+            return None
+        if ded_type and ded_type.sudo().x_single_installment:
+            return 1
+        return len(plan_amounts(amount, monthly=monthly))
 
     @api.depends(
         'employee_id',
@@ -584,17 +793,368 @@ class KswDeduction(models.Model):
         'employee_id.current_version_id.collection_commission_allowance',
     )
     def _compute_gross_salary(self):
-        _ALLOWANCE_FIELDS = (
+        for rec in self:
+            rec.x_gross_salary = self._ksw_gross_of(rec.employee_id)
+
+    @api.model
+    def _ksw_gross_of(self, employee):
+        """Basic plus allowances of the employee's current contract (sudo: wage is HR-gated)."""
+        if not employee:
+            return 0.0
+        ver = employee.sudo().current_version_id
+        return sum(getattr(ver, f, 0.0) or 0.0 for f in (
             'wage', 'hra', 'travel_allowance', 'da',
             'meal_allowance', 'medical_allowance', 'other_allowance',
-            'mobile_allowance', 'collection_commission_allowance',
-        )
+            'mobile_allowance', 'collection_commission_allowance'))
+
+    def _ksw_loan_edit_rights(self):
+        """(at the first step, may change the terms, may change anything) for the current user."""
+        self.ensure_one()
+        if self.env.su or self.env.user.has_group('base.group_system'):
+            return True, True, True
+        if not self.is_loan or not self.approval_state:
+            draft = self.state == 'draft'
+            return draft, draft, draft
+        if self.approval_state not in LOAN_CHAIN:
+            return False, False, False
+        first = self.approval_state == 'pending_dm' and (
+            self.x_can_dm_approve or self._is_own_request_before_approval())
+        gm_now = self.approval_state == 'pending_gm' and self._department_gm_user() == self.env.user
+        return first, first or gm_now, first or self.x_is_pending_my_action
+
+    @api.depends_context('uid')
+    @api.depends('state', 'approval_state', 'is_loan', 'employee_id')
+    def _compute_can_edit_loan(self):
         for rec in self:
-            if rec.employee_id:
-                ver = rec.employee_id.sudo().current_version_id
-                rec.x_gross_salary = sum(getattr(ver, f, 0.0) or 0.0 for f in _ALLOWANCE_FIELDS)
+            first, terms, anything = rec._ksw_loan_edit_rights() if rec.id else (True, True, True)
+            rec.x_at_first_step = first
+            rec.x_can_edit_terms = terms
+            rec.x_can_edit_request = anything
+
+    def _check_loan_chain_write(self, vals):
+        """Server side of the rule above, whatever the client sends."""
+        if self.env.su or self.env.user.has_group('base.group_system'):
+            return
+        business = set(vals) - MAIL_BOOKKEEPING_FIELDS - {'x_step_since'}
+        if not business:
+            return
+        for rec in self.filtered(lambda r: r.is_loan and r.approval_state in LOAN_CHAIN):
+            if business & WORKFLOW_FIELDS and not self.env.context.get('ksw_workflow'):
+                raise UserError(_(
+                    "The steps of %(name)s move only through their buttons (Approve, Refuse, Return "
+                    "to Approver): its status and approvals cannot be written directly.", name=rec.name))
+            first, terms, anything = rec._ksw_loan_edit_rights()
+            if business & LOAN_FIXED:
+                raise UserError(_(
+                    "%(name)s is submitted: its employee and loan type no longer change. "
+                    "Refuse it, and raise a new request.", name=rec.name))
+            if business & LOAN_TERMS and not terms:
+                raise UserError(_(
+                    "Only the General Manager, at his step, changes the amount, installments or start "
+                    "month of %(name)s. Use Return to Approver and write the change you want in the message.",
+                    name=rec.name))
+            if not anything:
+                raise UserError(_(
+                    "%(name)s is no longer waiting for you: once your step is done the request can only "
+                    "be read. Ask the approver it is with, or return it from your next step.",
+                    name=rec.name))
+
+    def _check_running_write(self, vals):
+        """A running or closed deduction keeps its employee, type, amount and plan."""
+        if self.env.su or self.env.user.has_group('base.group_system'):
+            return
+        keys = set(vals)
+        for rec in self.filtered(lambda r: r.state in ('active', 'completed', 'cancelled')):
+            if keys & RUNNING_FROZEN:
+                raise UserError(_(
+                    "%(name)s is running: its employee, type, amount, installments and start month stay "
+                    "as approved. Use Reschedule Installments or Record Payment, or cancel it with a reason.",
+                    name=rec.name))
+            if keys & WORKFLOW_FIELDS and not self.env.context.get('ksw_workflow'):
+                raise UserError(_(
+                    "The status of %(name)s changes only through its buttons.", name=rec.name))
+
+    def _check_not_own_request(self):
+        """Nobody approves or pays out his own loan."""
+        if self.env.su:
+            return
+        for rec in self:
+            if rec.employee_id.sudo().user_id == self.env.user:
+                raise UserError(_(
+                    "%(name)s is your own loan: another approver of this step must decide it.",
+                    name=rec.name))
+
+    @api.depends('state', 'approval_state', 'is_loan')
+    def _compute_stage(self):
+        for rec in self:
+            if rec.state == 'cancelled':
+                rec.x_stage = 'cancelled'
+            elif rec.approval_state == 'refused':
+                rec.x_stage = 'refused'
+            elif rec.state == 'draft' and rec.is_loan and rec.approval_state in (
+                    'pending_dm', 'pending_hr', 'pending_acc', 'pending_gm', 'pending_disbursement'):
+                rec.x_stage = rec.approval_state
             else:
-                rec.x_gross_salary = 0.0
+                rec.x_stage = rec.state
+
+    @api.depends('x_step_since')
+    def _compute_step_days(self):
+        now = fields.Datetime.now()
+        for rec in self:
+            rec.x_step_days = (now - rec.x_step_since).days if rec.x_step_since else 0
+
+    @api.depends('x_stage', 'employee_id')
+    def _compute_waiting_on(self):
+        """Who the request waits for, by name where one person decides."""
+        def names(xmlid):
+            users = self.env.ref(xmlid).sudo().all_user_ids.filtered(
+                lambda u: u.active and not u.share and u.id not in (1, 2))
+            return ', '.join(users.mapped('name')[:2])
+        team = {}
+        for rec in self:
+            stage = rec.x_stage
+            if stage == 'pending_dm':
+                rec.x_waiting_on = rec.employee_id.sudo().parent_id.name or self.env._('Manager')
+            elif stage == 'pending_hr':
+                rec.x_waiting_on = team.setdefault('hr', names('KSW_deduction.group_loan_hr')) or self.env._('HR')
+            elif stage == 'pending_acc':
+                rec.x_waiting_on = team.setdefault('acc', names('KSW_deduction.group_loan_acc')) or self.env._('Accounting')
+            elif stage == 'pending_gm':
+                rec.x_waiting_on = rec._department_gm_user().name or self.env._('General Manager')
+            elif stage == 'pending_disbursement':
+                rec.x_waiting_on = team.setdefault(
+                    'disb', names('KSW_deduction.group_loan_disbursement')) or self.env._('Pay-out')
+            elif stage == 'draft':
+                rec.x_waiting_on = rec.create_uid.name or False
+            else:
+                rec.x_waiting_on = False
+
+    # ------------------------------------------------------------------
+    # Step checks
+    # ------------------------------------------------------------------
+    # A check is {'label', 'status' (ok | warn | missing | info), 'detail'}.
+    # Extend _ksw_hr_checks / _ksw_acc_checks to add one (KSW_employee_ledger
+    # adds the BAS personal accounts to Accounting's).
+
+    def _ksw_money(self, amount):
+        return '{:,.2f} {}'.format(amount or 0.0, self.currency_id.symbol or '')
+
+    def _ksw_exit_figures(self):
+        """If he left now: what he would be paid against what he would owe."""
+        self.ensure_one()
+        resign = self.x_eos_resignation_amount
+        leave_value = self.x_vac_balance_value
+        owed = self.x_emp_outstanding_total + (0.0 if self.state == 'active' else self.amount)
+        return {'resign': resign, 'termination': self.x_eos_termination_amount, 'leave_value': leave_value,
+                'available': resign + leave_value, 'owed': owed}
+
+    def _ksw_tier_text(self):
+        years = self.x_eos_service_years
+        if years < 2:
+            return self.env._('nothing under two years of service')
+        if years < 5:
+            return self.env._('one third: 2 to 5 years of service')
+        if years < 10:
+            return self.env._('two thirds: 5 to 10 years of service')
+        return self.env._('in full: 10 years of service or more')
+
+    @api.depends_context('uid', 'lang')
+    @api.depends('employee_id', 'amount', 'state')
+    def _compute_exit_picture(self):
+        user = self.env.user
+        reader = self.env.su or any(user.has_group(g) for g in (
+            'KSW_deduction.group_loan_hr', 'KSW_deduction.group_loan_acc', 'KSW_deduction.group_loan_gm',
+            'KSW_deduction.group_deduction_officer', 'KSW_deduction.group_acc_data_entry'))
+        for rec in self:
+            if not (reader and rec.employee_id):
+                rec.x_exit_picture_html = False
+                continue
+            f = rec._ksw_exit_figures()
+            _ = self.env._
+            versions = rec.employee_id.sudo().version_ids.filtered('contract_date_start')
+            since = min(versions.mapped('contract_date_start')) if versions else False
+            rows = [
+                (_('Service'), _('%(years)s years%(since)s', years='%.1f' % rec.x_eos_service_years,
+                                 since=(_(', since %s', format_date(self.env, since)) if since else '')), ''),
+                (_('End-of-service award if he resigns (Art. 85)'), rec._ksw_money(f['resign']), rec._ksw_tier_text()),
+                (_('End-of-service award if the contract is ended for him, or he leaves for a reason beyond his control (Art. 84, 87)'),
+                 rec._ksw_money(f['termination']), _('half a month per year for the first 5 years, a month per year after')),
+                (_('Unused annual leave, paid on leaving'), rec._ksw_money(f['leave_value']),
+                 _('%s days', '%.1f' % rec.x_vac_balance_days)),
+            ]
+            body = Markup('<table class="table table-sm o_ksw_exit mb-2"><tbody>')
+            for label, value, note in rows:
+                body += Markup('<tr><td>%s<div class="text-muted small">%s</div></td><td class="text-end text-nowrap">%s</td></tr>') % (
+                    label, note, value)
+            body += Markup('<tr class="fw-bold"><td>%s</td><td class="text-end text-nowrap">%s</td></tr>') % (
+                _('Paid to him if he resigns'), rec._ksw_money(f['available']))
+            body += Markup('<tr class="fw-bold"><td>%s<div class="text-muted small fw-normal">%s</div></td>'
+                           '<td class="text-end text-nowrap">%s</td></tr>') % (
+                _('What he would owe'), _('every running deduction, this loan included'), rec._ksw_money(f['owed']))
+            body += Markup('</tbody></table>')
+            short = f['owed'] - f['available']
+            if short > 0:
+                body += Markup('<div class="o_ksw_exit_result is_short">%s</div>') % _(
+                    'Short by %s if he resigns: the rest could only be recovered from him directly.', rec._ksw_money(short))
+            else:
+                body += Markup('<div class="o_ksw_exit_result is_covered">%s</div>') % _(
+                    'Covered if he resigns, with %s to spare.', rec._ksw_money(-short))
+            body += Markup('<div class="text-muted small mt-2">%s</div>') % _(
+                'Estimate on the basic wage of %s, before unpaid-leave days are taken out of the service; '
+                'the end-of-service request computes the final figure.', rec._ksw_money(rec.x_eos_last_wage))
+            rec.x_exit_picture_html = body
+
+    def _ksw_hr_checks(self):
+        self.ensure_one()
+        checks = []
+        penalty_types = self.env.ref('KSW_deduction.type_gov_penalty', raise_if_not_found=False) \
+            | self.env.ref('KSW_deduction.type_internal_penalty', raise_if_not_found=False)
+        penalties = self.sudo().search([
+            ('employee_id', '=', self.employee_id.id), ('type_id', 'in', penalty_types.ids),
+            ('state', 'in', ('draft', 'active'))])
+        if penalties:
+            owed = sum(p.total_pending if p.state == 'active' else p.amount for p in penalties)
+            checks.append({'label': self.env._('Penalties on record'), 'status': 'warn',
+                           'detail': self.env._('%(n)s open, %(amount)s still to deduct',
+                                        n=len(penalties), amount=self._ksw_money(owed))})
+        else:
+            checks.append({'label': self.env._('Penalties on record'), 'status': 'ok', 'detail': self.env._('None open')})
+        if self.x_has_concurrent_loan:
+            accepted = self.x_concurrent_ack_hr
+            checks.append({'label': self.env._('Other personal loans'), 'status': 'ok' if accepted else 'warn',
+                           'detail': self.env._('%(n)s in progress, %(amount)s outstanding%(acc)s',
+                                        n=self.x_concurrent_loan_count,
+                                        amount=self._ksw_money(self.x_concurrent_loan_outstanding),
+                                        acc=self.env._(' · accepted at this step') if accepted else self.env._(' · accept it before approving'))})
+        else:
+            checks.append({'label': self.env._('Other personal loans'), 'status': 'ok', 'detail': self.env._('None')})
+        if self.x_art92_status == 'consent':
+            checks.append({'label': self.env._('Signed consent (Art. 92)'),
+                           'status': 'ok' if self.x_consent_attachment_ids else 'missing',
+                           'detail': self.env._('Attached') if self.x_consent_attachment_ids
+                           else self.env._('Missing: the installment is over 10% of the salary')})
+        elif self.x_art92_status == 'over_half':
+            checks.append({'label': self.env._('Labour Law Art. 92'), 'status': 'warn',
+                           'detail': self.env._('More than half the salary would be deducted in a month')})
+        elif self.x_art92_status == 'within':
+            checks.append({'label': self.env._('Labour Law Art. 92'), 'status': 'ok',
+                           'detail': self.env._('Installment within 10% of the salary')})
+        # If he leaves, what he is paid then is what settles his debts (the
+        # same figures as the "If He Leaves" tab).
+        f = self._ksw_exit_figures()
+        checks.append({'label': self.env._('Paid on leaving covers the debt'),
+                       'status': 'ok' if f['available'] >= f['owed'] else 'warn',
+                       'detail': self.env._('If he resigns: %(paid)s (end of service and unused leave) against %(owed)s owed%(short)s',
+                                            paid=self._ksw_money(f['available']), owed=self._ksw_money(f['owed']),
+                                            short='' if f['available'] >= f['owed'] else self.env._(
+                                                ' · short by %s', self._ksw_money(f['owed'] - f['available'])))})
+        end = self.employee_id.sudo().current_version_id.contract_date_end
+        last = self.start_month and (self.start_month + relativedelta(months=max(self.installments, 1) - 1))
+        if end and last:
+            checks.append({'label': self.env._('Contract outlasts the loan'), 'status': 'ok' if end >= last else 'warn',
+                           'detail': self.env._('Contract ends %(end)s · last installment %(last)s',
+                                        end=format_date(self.env, end), last=format_date(self.env, last, date_format='MMM y'))})
+        else:
+            checks.append({'label': self.env._('Contract outlasts the loan'), 'status': 'ok',
+                           'detail': self.env._('Open-ended contract')})
+        return checks
+
+    def _ksw_acc_checks(self):
+        self.ensure_one()
+        checks = []
+        if self.x_month_total_pct:
+            checks.append({'label': self.env._('Deducted in the month'),
+                           'status': 'ok' if self.x_month_total_pct <= 50 else 'warn',
+                           'detail': self.env._('%(pct)s%% of the gross salary, this loan included',
+                                        pct=round(self.x_month_total_pct))})
+        checks.append({'label': self.env._('Outstanding in Odoo'), 'status': 'info',
+                       'detail': self.env._('%s across all his running deductions', self._ksw_money(self.x_emp_outstanding_total))})
+        return checks
+
+    @api.model
+    def _ksw_checks_html(self, checks):
+        icons = {'ok': ('fa-check-circle', 'is_done'), 'warn': ('fa-exclamation-circle', 'is_warn'),
+                 'missing': ('fa-times-circle', 'is_refused'), 'info': ('fa-info-circle', 'is_info')}
+        rows = Markup('')
+        for check in checks:
+            icon, css = icons.get(check['status'], icons['info'])
+            rows += Markup(
+                '<div class="o_ksw_step %(css)s"><i class="fa %(icon)s o_ksw_step_icon" role="img" aria-label="%(status)s"/>'
+                '<div class="o_ksw_step_body"><div class="o_ksw_step_name">%(label)s</div>'
+                '<div class="o_ksw_step_meta">%(detail)s</div></div></div>') % {
+                'css': css, 'icon': icon, 'status': check['status'],
+                'label': check['label'], 'detail': check['detail']}
+        return rows
+
+    @api.depends_context('uid', 'lang')
+    @api.depends('approval_state', 'employee_id', 'amount', 'installments', 'start_month',
+                 'x_consent_attachment_ids', 'x_concurrent_ack_hr')
+    def _compute_step_checks(self):
+        # Only for the roles that decide or oversee these steps: the checks
+        # name penalties, end-of-service amounts and BAS balances.
+        user = self.env.user
+        reader = self.env.su or any(user.has_group(g) for g in (
+            'KSW_deduction.group_loan_hr', 'KSW_deduction.group_loan_acc', 'KSW_deduction.group_loan_gm',
+            'KSW_deduction.group_deduction_officer'))
+        for rec in self:
+            pending = reader and rec.approval_state in ('pending_hr', 'pending_acc') and rec.employee_id
+            rec.x_hr_checks_html = self._ksw_checks_html(rec._ksw_hr_checks()) if pending else False
+            rec.x_acc_checks_html = self._ksw_checks_html(rec._ksw_acc_checks()) if pending else False
+
+    def _ksw_checks_note(self, title, checks, attestation):
+        """The checks as they stood at approval, for the chatter."""
+        marks = {'ok': '✓', 'warn': '⚠', 'missing': '✗', 'info': '•'}
+        body = Markup('<strong>%s</strong><br/>') % title
+        body += Markup('<b>%s</b> %s<br/>') % (self.env._('By:'), self.env.user.name)
+        for check in checks:
+            body += Markup('%s %s: %s<br/>') % (marks.get(check['status'], '•'), check['label'], check['detail'])
+        body += Markup('<i>%s</i>') % attestation
+        return body
+
+    @api.model
+    def _ksw_art92(self, employee, installment, borrowed, in_month_total=False):
+        """(installment %, month total %, status) of a deduction against Art. 92.
+
+        `in_month_total`: the employee's month total already holds this
+        deduction's due line (a running deduction), so it is not added again.
+        One helper for the record and the request dialog.
+        """
+        if not employee or not installment:
+            return 0.0, 0.0, False
+        gross = self._ksw_gross_of(employee)
+        if not gross:
+            return 0.0, 0.0, False
+        month = employee.sudo().x_deduction_monthly_total + (0.0 if in_month_total else installment)
+        inst_pct = installment / gross * 100.0
+        # What a month can actually take: payroll caps at net pay and carries
+        # the rest, so a large arrear reads as "the whole salary", not 2,500%.
+        month_pct = min(month, gross) / gross * 100.0
+        if month_pct > 50.0:
+            status = 'over_half'
+        elif borrowed and inst_pct > 10.0:
+            status = 'consent'
+        else:
+            status = 'within'
+        return inst_pct, month_pct, status
+
+    @api.depends('employee_id', 'installment_amount', 'category', 'state',
+                 'line_ids.state')
+    def _compute_art92(self):
+        for rec in self:
+            # A running deduction's due line is already inside the employee's
+            # month total (same period rule as hr.employee); a request's is not.
+            in_total = False
+            if rec.state == 'active' and rec.employee_id:
+                period_end = rec.employee_id.sudo()._ksw_deduction_period_end().get(rec.employee_id.id)
+                in_total = bool(period_end) and any(
+                    l.state == 'pending' and l.period_date and l.period_date <= period_end
+                    for l in rec.line_ids)
+            inst, month, status = self._ksw_art92(
+                rec.employee_id, rec.installment_amount,
+                rec.category == 'borrowed', in_total)
+            rec.x_installment_pct = inst
+            rec.x_month_total_pct = month
+            rec.x_art92_status = status
 
     @api.depends('employee_id', 'employee_id.x_employee_no',
                  'employee_id.ssnid', 'employee_id.x_loan_acc_no')
@@ -669,9 +1229,10 @@ class KswDeduction(models.Model):
             term = 0.5 * wage * first + 1.0 * wage * extra
             rec.x_eos_termination_amount = term
             # Article 85 — resignation tiers (or force majeure → full)
-            if rec.x_eos_force_majeure:
-                resig = term
-            elif years < 2.0:
+            # Art. 87 (leaving for a reason beyond his control) is shown as its
+            # own scenario on "If He Leaves", never as a tick that changes this
+            # figure (it could turn the HR check green; 0 of 327 used it).
+            if years < 2.0:
                 resig = 0.0
             elif years < 5.0:
                 resig = term / 3.0
@@ -771,6 +1332,59 @@ class KswDeduction(models.Model):
     # ==================================================================
     # UI helpers (smart buttons)
     # ==================================================================
+
+    def _ksw_record_print_data(self):
+        """What the printed Loan / Deduction Record needs, in both languages.
+
+        The paper is the employee's acknowledgement (and, over 10% of the
+        salary, the Art. 92 consent the loan asks for): terms, approvals,
+        schedule, then the statement he signs.
+        """
+        self.ensure_one()
+        rec = self.sudo()
+        ar = rec.with_context(lang='ar_001')
+        en = rec.with_context(lang='en_US')
+        month = lambda r, d: format_date(r.env, d, date_format='MMM y') if d else ''
+        lines = rec.line_ids.sorted(lambda l: (l.period_date or date.max, l.sequence, l.id))
+        live = lines.filtered(lambda l: l.state != 'skipped')
+        steps = []
+        if rec.is_loan:
+            for label, by, when in (
+                    ('Direct Manager · المدير المباشر', rec.dm_approved_by, rec.dm_approved_date),
+                    ('Human Resources · الموارد البشرية', rec.hr_approved_by, rec.hr_approved_date),
+                    ('Accounting · المحاسبة', rec.acc_approved_by, rec.acc_approved_date),
+                    ('General Manager · المدير العام', rec.gm_approved_by, rec.gm_approved_date),
+                    ('Paid out · الصرف', rec.disbursement_confirmed_by, rec.disbursement_confirmed_date)):
+                steps.append({'label': label, 'by': by.name or '',
+                              'when': fields.Datetime.context_timestamp(rec, when).strftime('%Y-%m-%d %H:%M') if when else ''})
+        else:
+            steps.append({'label': 'Entered by · أدخله', 'by': rec.create_uid.name or '',
+                          'when': fields.Datetime.context_timestamp(rec, rec.create_date).strftime('%Y-%m-%d %H:%M')})
+        consent = rec.x_art92_status == 'consent' or (rec.x_installment_pct or 0.0) > 10.0
+        amount = '{:,.2f}'.format(rec.amount)
+        return {
+            'rec': rec,
+            'emp': rec.employee_id,
+            'type_en': en.type_id.name or '',
+            'type_ar': ar.type_id.name or '',
+            'stage_en': dict(en._fields['x_stage']._description_selection(en.env)).get(rec.x_stage, ''),
+            'stage_ar': dict(ar._fields['x_stage']._description_selection(ar.env)).get(rec.x_stage, ''),
+            'plan_en': en.x_plan_summary or '',
+            'plan_ar': ar.x_plan_summary or '',
+            'start_en': month(en, rec.start_month),
+            'start_ar': month(ar, rec.start_month),
+            'last_en': month(en, live[-1:].period_date),
+            'last_ar': month(ar, live[-1:].period_date),
+            'amount': amount,
+            'lines': lines,
+            'paid': sum(lines.filtered(lambda l: l.state == 'paid').mapped('amount')),
+            'due': sum(lines.filtered(lambda l: l.state == 'pending').mapped('amount')),
+            'steps': steps,
+            'consent': consent,
+            'consent_files': rec.x_consent_attachment_ids.mapped('name'),
+            'printed_by': self.env.user.name,
+            'printed_on': fields.Date.context_today(self),
+        }
 
     def action_record_payment(self):
         """Open the payment wizard (partial or full payment outside payroll).
@@ -920,6 +1534,11 @@ class KswDeduction(models.Model):
             if vals.get('employee_id'):
                 self._check_assistant_employee_scope(vals['employee_id'])
         for vals in vals_list:
+            n = self._ksw_plan_installments(
+                vals.get('amount'), vals.get('x_plan_by'), vals.get('x_monthly_amount'),
+                DeductionType.browse(vals['type_id']) if vals.get('type_id') else None)
+            if n:
+                vals['installments'] = n
             type_id = vals.get('type_id')
             if type_id and DeductionType.browse(type_id).sudo(
             ).x_single_installment:
@@ -1031,6 +1650,11 @@ class KswDeduction(models.Model):
         self_service = self.browse() if is_super else \
             self._check_employee_self_unlink()
         for rec in self:
+            if rec.state in ('active', 'completed') and not is_super \
+                    and not self.env.user.has_group('base.group_system'):
+                raise UserError(_(
+                    "%(name)s is running or settled: cancel it with a reason instead of deleting it, "
+                    "so its history stays.", name=rec.name))
             paid_lines = rec.line_ids.filtered(lambda l: l.state == 'paid')
             if paid_lines:
                 raise UserError(_(
@@ -1113,6 +1737,14 @@ class KswDeduction(models.Model):
             if rec.installments < 1:
                 raise ValidationError(
                     _("Installments must be at least 1."))
+            # Labour Law Art. 92. Not exempt for sudo: the loan request
+            # dialog submits as superuser, and this is the law, not a role.
+            if rec.is_loan and rec.x_art92_status == 'consent' and not rec.x_consent_attachment_ids:
+                raise UserError(_(
+                    "The installment is over 10%% of %(emp)s's salary, so his signed "
+                    "consent to this monthly deduction is needed (Labour Law, Art. 92). "
+                    "Attach it under Employee's Signed Consent, then submit.",
+                    emp=rec.employee_id.name))
             if rec.is_loan:
                 # More than one personal loan at a time is allowed, but
                 # never silently: the request carries a warning that each
@@ -1160,6 +1792,17 @@ class KswDeduction(models.Model):
                 )
                 rec._notify_dm_deduction_applied()
 
+    def action_open_cancel(self):
+        """Cancel: a running deduction asks for the reason first."""
+        self.ensure_one()
+        if self.state != 'active':
+            return self.action_cancel()
+        return {
+            'type': 'ir.actions.act_window', 'name': _('Cancel %s', self.name),
+            'res_model': 'ksw.deduction.cancel.wizard', 'view_mode': 'form', 'target': 'new',
+            'context': {'default_deduction_id': self.id},
+        }
+
     def action_cancel(self):
         """Cancel a deduction.
 
@@ -1172,11 +1815,21 @@ class KswDeduction(models.Model):
           - Non-loan records: Deduction Officer/Manager (via the
             standard model-level ACL).
         """
+        # Its writes are the step itself: allowed past the workflow-field guard.
+        self = self.with_context(ksw_workflow=True)  # noqa: PLW0642
         for rec in self:
             if rec.state == 'completed':
                 raise UserError(
                     _("Completed deductions cannot be cancelled."))
             is_employee_owner = (rec._employee_user_id() == self.env.uid)
+            if rec.is_loan and rec.state == 'active' and not self.env.su \
+                    and not self.env.user.has_group('base.group_system'):
+                raise UserError(_(
+                    "%(name)s has been paid out: it is repaid, rescheduled or settled, not cancelled. "
+                    "Only an administrator can cancel a paid-out loan.", name=rec.name))
+            if rec.state == 'active' and not self.env.su and not self.env.context.get('ksw_cancel_reason'):
+                raise UserError(_(
+                    "Give a reason to cancel %(name)s: press Cancel on the form.", name=rec.name))
             if rec.is_loan and not self.env.su and not is_employee_owner:
                 raise UserError(_(
                     "Only the employee who submitted the loan request "
@@ -1231,6 +1884,8 @@ class KswDeduction(models.Model):
         All refusal / approval snapshots are cleared so the record is
         returned to a clean draft state.
         """
+        # Its writes are the step itself: allowed past the workflow-field guard.
+        self = self.with_context(ksw_workflow=True)  # noqa: PLW0642
         for rec in self:
             if rec.line_ids.filtered(lambda l: l.state == 'paid'):
                 raise UserError(_(
@@ -1415,6 +2070,8 @@ class KswDeduction(models.Model):
         until this is stamped (`_check_concurrent_loan_ack`).
         """
         self._check_loan()
+        # Its writes are the step itself: allowed past the workflow-field guard.
+        self = self.with_context(ksw_workflow=True)  # noqa: PLW0642
         for rec in self:
             step = self._CONCURRENT_ACK_STEPS.get(rec.approval_state)
             if not step:
@@ -1485,6 +2142,9 @@ class KswDeduction(models.Model):
           - A Deduction Manager / superuser.
         """
         self._check_loan()
+        # Its writes are the step itself: allowed past the workflow-field guard.
+        self = self.with_context(ksw_workflow=True)  # noqa: PLW0642
+        self._check_not_own_request()
         for rec in self:
             if rec.approval_state != 'pending_dm':
                 raise UserError(_("Not pending DM approval."))
@@ -1510,54 +2170,85 @@ class KswDeduction(models.Model):
             )
             rec._notify_pending_approvers('pending_hr')
 
+    def _ksw_prepare_step_review(self, step):
+        """Hook run before the review dialog opens (KSW_employee_ledger reads BAS)."""
+        return True
+
+    def action_open_step_review(self):
+        """HR's and Accounting's Approve: through the step's checks, ticked as read."""
+        self.ensure_one()
+        step = self.approval_state
+        group = {'pending_hr': 'KSW_deduction.group_loan_hr', 'pending_acc': 'KSW_deduction.group_loan_acc'}.get(step)
+        if not group:
+            raise UserError(_('This loan is not at the HR or Accounting step.'))
+        if not self.env.su and not self.env.user.has_group(group):
+            raise UserError(_('Only the approvers of this step can review it.'))
+        self._ksw_prepare_step_review(step)
+        Review = self.env['ksw.loan.step.review']
+        review = Review.create({'deduction_id': self.id, 'step': step,
+                                'line_ids': Review._lines_for(self, step)})
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('HR Approval: %s', self.name) if step == 'pending_hr' else _('Accounting Approval: %s', self.name),
+            'res_model': 'ksw.loan.step.review',
+            'res_id': review.id,
+            'view_mode': 'form',
+            'target': 'new',
+        }
+
+    def _ksw_require_review(self):
+        """A person approves HR's and Accounting's steps only through the review dialog."""
+        if not self.env.su and not self.env.context.get('ksw_step_review'):
+            raise UserError(_('Approve from the step\'s review: press Approve on the loan, read the checks, '
+                              'tick the ones that need attention, then confirm.'))
+
     def action_hr_approve(self):
         self._check_loan()
+        self._ksw_require_review()
         if not self.env.su and not self.env.user.has_group(
             'KSW_deduction.group_loan_hr'
         ):
             raise UserError(_('Only HR Approvers can approve at the HR step.'))
+        # Its writes are the step itself: allowed past the workflow-field guard.
+        self = self.with_context(ksw_workflow=True)  # noqa: PLW0642
+        self._check_not_own_request()
         for rec in self:
             if rec.approval_state != 'pending_hr':
                 raise UserError(_("Not pending HR approval."))
-            if not rec.x_hr_no_penalties_confirmed:
-                raise ValidationError(_(
-                    "HR cannot approve until the checkbox "
-                    "'No pending penalties on this employee' is ticked "
-                    "in the Decision Support tab. If a penalty is "
-                    "pending, create it first via 'New Penalty'."
-                ))
             rec._check_concurrent_loan_ack('pending_hr')
+            # The checks as HR saw them, then the one thing HR attests: the
+            # Approve button's confirmation (no penalty pending outside Odoo).
+            review = self.env.context.get('ksw_step_review')
+            note = review_note(rec, _('✅ Step 2 — HR Approval'), review) if review else rec._ksw_checks_note(
+                _('✅ Step 2 — HR Approval'), rec._ksw_hr_checks(),
+                _('Confirmed: no penalty is pending outside the system.'))
             rec.write({
                 'approval_state': 'pending_acc',
                 'hr_approved_by': self.env.user.employee_id.id,
                 'hr_approved_date': fields.Datetime.now(),
+                'x_hr_no_penalties_confirmed': True,
             })
-            rec.message_post(
-                body=Markup(
-                    '<strong>✅ Step 2 — HR Approval</strong><br/>'
-                    '<b>By:</b> %s<br/>'
-                    '<b>No pending penalties:</b> confirmed'
-                ) % self.env.user.name,
-                subtype_xmlid='mail.mt_note',
-            )
+            rec.message_post(body=note, subtype_xmlid='mail.mt_note')
             rec._notify_pending_approvers('pending_acc')
 
     def action_acc_approve(self):
         self._check_loan()
+        self._ksw_require_review()
         if not self.env.su and not self.env.user.has_group(
             'KSW_deduction.group_loan_acc'
         ):
             raise UserError(_('Only Accounting Approvers can approve at the Accounting step.'))
+        # Its writes are the step itself: allowed past the workflow-field guard.
+        self = self.with_context(ksw_workflow=True)  # noqa: PLW0642
+        self._check_not_own_request()
         for rec in self:
             if rec.approval_state != 'pending_acc':
                 raise UserError(_("Not pending accounting approval."))
-            if not rec.x_acc_budget_confirmed:
-                raise ValidationError(_(
-                    "Accounting cannot approve until the checkbox "
-                    "'Budget confirmed' is ticked in the Decision "
-                    "Support tab."
-                ))
             rec._check_concurrent_loan_ack('pending_acc')
+            review = self.env.context.get('ksw_step_review')
+            acc_note = review_note(rec, _('Accounting checks'), review) if review else rec._ksw_checks_note(
+                _('Accounting checks'), rec._ksw_acc_checks(),
+                _('Confirmed: nothing this employee owes is missing from the system.'))
             # Log any modification done during pending_acc
             modified = []
             if (rec.acc_original_amount
@@ -1574,18 +2265,17 @@ class KswDeduction(models.Model):
                 'approval_state': 'pending_gm',
                 'acc_approved_by': self.env.user.employee_id.id,
                 'acc_approved_date': fields.Datetime.now(),
+                'x_acc_budget_confirmed': True,
             })
             body = Markup(
                 '<strong>✅ Step 3 — Accounting Approval</strong><br/>'
-                '<b>By:</b> %(user)s<br/>'
-                '<b>Budget confirmed:</b> yes<br/>'
                 '<b>Installments:</b> %(inst)d<br/>'
-                '<b>Installment Amount:</b> %(amt).2f'
+                '<b>Installment Amount:</b> %(amt).2f<br/>'
             ) % {
-                'user': self.env.user.name,
                 'inst': rec.installments,
                 'amt': rec.installment_amount,
             }
+            body += acc_note
             if modified:
                 body += Markup('<br/><b>Modifications by Accounting:</b><br/>')
                 for m in modified:
@@ -1608,6 +2298,9 @@ class KswDeduction(models.Model):
         """
         self._check_loan()
         self._check_department_gm()
+        # Its writes are the step itself: allowed past the workflow-field guard.
+        self = self.with_context(ksw_workflow=True)  # noqa: PLW0642
+        self._check_not_own_request()
         for rec in self:
             if rec.approval_state != 'pending_gm':
                 raise UserError(_("Not pending GM final approval."))
@@ -1772,6 +2465,9 @@ class KswDeduction(models.Model):
         Approver (group_loan_acc) that acts at step 3.
         """
         self._check_loan()
+        # Its writes are the step itself: allowed past the workflow-field guard.
+        self = self.with_context(ksw_workflow=True)  # noqa: PLW0642
+        self._check_not_own_request()
         for rec in self:
             if not self.env.su and not self.env.user.has_group(
                 'KSW_deduction.group_loan_disbursement'
@@ -1785,7 +2481,9 @@ class KswDeduction(models.Model):
                 'disbursement_confirmed_by': self.env.user.employee_id.id,
                 'disbursement_confirmed_date': fields.Datetime.now(),
             })
-            rec._activate_and_generate_lines()
+            # Authorised above; the schedule lines need rights the pay-out
+            # officer role alone does not carry (exploit probe, Dec 2026).
+            rec.sudo()._activate_and_generate_lines()
             body = Markup(
                 '<strong>✅ Step 5 — Disbursement Confirmed</strong><br/>'
                 '<b>By:</b> %(user)s<br/>'
@@ -2000,6 +2698,9 @@ class KswDeduction(models.Model):
     # ==================================================================
 
     def write(self, vals):
+        # The worklist's "Days": restart the clock whenever the status moves.
+        if ('state' in vals or 'approval_state' in vals) and 'x_step_since' not in vals:
+            vals = dict(vals, x_step_since=fields.Datetime.now())
         # Record rules only see the pre-write values, so re-pointing a
         # loan at somebody outside the delegation would otherwise slip
         # past the scope-gated manager-assistant rule. The view's
@@ -2011,12 +2712,14 @@ class KswDeduction(models.Model):
         # approver signs — and nothing else (see the guard's docstring).
         if not self.env.su:
             self._check_employee_self_write(vals)
+            self._check_loan_chain_write(vals)
+            self._check_running_write(vals)
 
         # Block edits to core loan terms once the GM has approved and sent
         # to disbursement. The loan is still state='draft' at that point,
         # so the normal "state != draft" guard doesn't protect these fields.
         if not self.env.su:
-            frozen = {'amount', 'installments', 'start_month'}
+            frozen = {'amount', 'installments', 'start_month', 'x_plan_by', 'x_monthly_amount'}
             if frozen & set(vals):
                 for rec in self:
                     if rec.approval_state == 'pending_disbursement':
@@ -2060,6 +2763,13 @@ class KswDeduction(models.Model):
             # Run on the originals (without the skip-flag) so any
             # validation errors are raised in the caller's context.
             self._validate_installments_total()
+        # A monthly-amount plan derives its installments, until the schedule
+        # exists (a running deduction is re-planned by Reschedule).
+        if {'amount', 'installments', 'x_plan_by', 'x_monthly_amount', 'type_id'} & set(vals):
+            for rec in self.filtered(lambda r: r.state == 'draft'):
+                n = rec._ksw_plan_installments(rec.amount, rec.x_plan_by, rec.x_monthly_amount, rec.type_id)
+                if n and n != rec.installments:
+                    super(KswDeduction, rec).write({'installments': n})
         if {'installments', 'type_id'} & set(vals):
             self._check_single_installment()
         return res
@@ -2424,6 +3134,9 @@ class KswDeduction(models.Model):
             s = rec.approval_state
             if not s or not rec.id:
                 rec.x_is_pending_my_action = False
+            elif rec.employee_id.sudo().user_id == user:
+                # Never your own loan (_check_not_own_request).
+                rec.x_is_pending_my_action = False
             elif s == 'pending_dm':
                 mgr_user_id = rec._manager_user_id()
                 rec.x_is_pending_my_action = bool(
@@ -2490,7 +3203,14 @@ class KswDeduction(models.Model):
             if user.has_group(group_xmlid):
                 parts.append([('approval_state', '=', state)])
 
-        positive = odoo_expr.OR(parts)
+        positive = odoo_expr.AND([odoo_expr.OR(parts), [('employee_id.user_id', '!=', uid)]])
+        # A GM's own loan is decided by the company's default GM (_department_gm_user).
+        rerouted = self.sudo().search([
+            ('approval_state', '=', 'pending_gm'),
+            ('employee_id.department_id.x_effective_gm_id.user_id', '!=', uid),
+        ]).filtered(lambda r: r._department_gm_user() == user)
+        if rerouted:
+            positive = odoo_expr.OR([positive, [('id', 'in', rerouted.ids)]])
         if positive_wanted:
             return positive
         matching_ids = self.with_context(active_test=False).search(positive).ids
@@ -2517,9 +3237,10 @@ class KswDeduction(models.Model):
                 rec.x_can_cancel = False
                 continue
             if rec.is_loan:
-                rec.x_can_cancel = (
-                    is_super or rec._employee_user_id() == uid
-                )
+                # A paid-out loan: only an administrator (action_cancel).
+                rec.x_can_cancel = is_super or (
+                    rec._employee_user_id() == uid and rec.state != 'active') or (
+                    rec.state == 'active' and self.env.user.has_group('base.group_system'))
             else:
                 rec.x_can_cancel = is_super or is_officer
 
@@ -2579,7 +3300,13 @@ class KswDeduction(models.Model):
             # ksw.deduction carries no company_id of its own — the employee's
             # is the only one available, and the env's is the fallback.
             gm = (employee.company_id or self.env.company).sudo().x_default_gm_id
-        return gm.sudo().user_id
+        gm_user = gm.sudo().user_id
+        if gm_user and gm_user == employee.user_id:
+            # His own loan: the company's default GM decides, never himself.
+            fallback = (employee.company_id or self.env.company).sudo().x_default_gm_id.user_id
+            if fallback and fallback != gm_user:
+                return fallback
+        return gm_user
 
     def _check_department_gm(self):
         """Raise unless the caller is this request's department GM."""
@@ -2851,25 +3578,17 @@ class KswDeduction(models.Model):
     def _generate_installment_lines(self):
         """Create one ksw.deduction.line per month starting from start_month.
 
-        The base per-line amount is `amount / installments` rounded to 2
-        decimals; the last line absorbs any residue so the sum equals the
-        total exactly.
+        `plan_amounts`: equal parts with the residue in the last line, or the
+        monthly amount with the remainder in the last line. The sum equals
+        the total exactly either way.
         """
         self.ensure_one()
         if not self.start_month or self.installments < 1:
             return
-        per = round(self.amount / self.installments, 2)
         lines = []
         start = self.start_month.replace(day=1)
-        running_total = 0.0
-        for i in range(self.installments):
+        for i, line_amount in enumerate(self._ksw_plan_amounts()):
             period = start + relativedelta(months=i)
-            if i < self.installments - 1:
-                line_amount = per
-                running_total += per
-            else:
-                # Last line: absorb rounding residue so the sum is exact
-                line_amount = round(self.amount - running_total, 2)
             lines.append((0, 0, {
                 'sequence': i + 1,
                 'year': period.year,

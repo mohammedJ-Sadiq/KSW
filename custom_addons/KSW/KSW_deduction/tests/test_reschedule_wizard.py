@@ -121,14 +121,15 @@ class TestRescheduleWizard(DeductionCommon):
         with self.assertRaises(UserError):
             line.with_user(self.user_acc).unlink()
 
-        added = self.env['ksw.deduction.line'].with_user(self.user_manager).create({
-            'deduction_id': ded.id,
-            'year': self.this_month.year,
-            'month': self.this_month.month,
-            'amount': 0.0,
-        })
-        self.assertTrue(added.is_manual)
-        self.assertEqual(added.state, 'paid')
+        # A row cannot be added by hand at all (Record Payment is the one
+        # place for a payment; Dec 2026).
+        with self.assertRaises(UserError):
+            self.env['ksw.deduction.line'].with_user(self.user_manager).create({
+                'deduction_id': ded.id,
+                'year': self.this_month.year,
+                'month': self.this_month.month,
+                'amount': 0.0,
+            })
 
     # ------------------------------------------------------------------ #
     # Lengthening a plan                                                  #

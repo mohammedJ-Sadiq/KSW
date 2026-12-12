@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Tests for managed_by, x_can_edit_installments, action_mark_line_paid,
+"""Tests for managed_by, x_can_edit_installments, payments outside payroll,
 and the department-based record rule added in the managed_by feature."""
 from odoo.exceptions import AccessError, UserError
 
@@ -72,6 +72,7 @@ class TestManagedBy(DeductionCommon):
                                    installments=installments)
         ded.action_submit()
         self.assertEqual(ded.state, 'active')
+        ded.line_ids.sudo().write({'manual_note': 'Receipt T-1'})  # Mark Paid needs a reference
         return ded
 
     def _active_loan(self, amount=6000.0, installments=4):
@@ -83,7 +84,15 @@ class TestManagedBy(DeductionCommon):
         ded.action_gm_approve()
         ded.action_disbursement_confirm()
         self.assertEqual(ded.state, 'active')
+        ded.line_ids.sudo().write({'manual_note': 'Receipt T-1'})  # Mark Paid needs a reference
         return ded
+
+    def _pay(self, lines, user):
+        """Record Payment for exactly these installments (the one place, Dec 2026)."""
+        ded = lines.deduction_id
+        self.env['ksw.loan.payment.wizard'].with_user(user).create({
+            'deduction_id': ded.id, 'payment_amount': sum(lines.mapped('amount')),
+            'note': 'Receipt T-1', 'payment_method': 'cash'}).action_confirm()
 
     def test_x_can_edit_installments_false_for_plain_user(self):
         ded = self._active_penalty()
@@ -160,42 +169,42 @@ class TestManagedBy(DeductionCommon):
             ded.with_user(self.user_data_entry).x_can_edit_installments)
 
     # ------------------------------------------------------------------ #
-    # action_mark_line_paid — success                                       #
+    # Record Payment (replaced the per-line Mark Paid, Dec 2026) — success #
     # ------------------------------------------------------------------ #
 
     def test_mark_paid_by_data_entry(self):
         ded = self._active_penalty(amount=300.0, installments=1)
         line = ded.line_ids
-        line.with_user(self.user_data_entry).action_mark_line_paid()
+        self._pay(line, self.user_data_entry)
         self.assertEqual(line.state, 'paid')
         self.assertTrue(line.is_manual)
         self.assertEqual(line.manual_by, self.user_data_entry)
 
     def test_mark_paid_by_acc_on_hr_type(self):
         ded = self._active_penalty(amount=200.0, installments=1)
-        ded.line_ids.with_user(self.user_acc).action_mark_line_paid()
+        self._pay(ded.line_ids, self.user_acc)
         self.assertEqual(ded.line_ids.state, 'paid')
 
     def test_mark_paid_by_acc_on_accounting_type(self):
         ded = self._active_loan(amount=1500.0, installments=1)
-        ded.line_ids.with_user(self.user_acc).action_mark_line_paid()
+        self._pay(ded.line_ids, self.user_acc)
         self.assertEqual(ded.line_ids.state, 'paid')
 
     def test_mark_paid_sets_manual_date_to_today(self):
         from odoo import fields
         ded = self._active_penalty(amount=100.0, installments=1)
         line = ded.line_ids
-        line.with_user(self.user_data_entry).action_mark_line_paid()
+        self._pay(line, self.user_data_entry)
         self.assertEqual(line.manual_date, fields.Date.context_today(line))
 
     def test_mark_paid_auto_completes_when_last_line(self):
         ded = self._active_penalty(amount=100.0, installments=1)
-        ded.line_ids.with_user(self.user_data_entry).action_mark_line_paid()
+        self._pay(ded.line_ids, self.user_data_entry)
         self.assertEqual(ded.state, 'completed')
 
     def test_mark_paid_does_not_autocomplete_with_pending_siblings(self):
         ded = self._active_penalty(amount=300.0, installments=3)
-        ded.line_ids[0].with_user(self.user_data_entry).action_mark_line_paid()
+        self._pay(ded.line_ids[0], self.user_data_entry)
         self.assertEqual(ded.state, 'active')
         self.assertEqual(ded.line_ids[0].state, 'paid')
         self.assertTrue(all(l.state == 'pending' for l in ded.line_ids[1:]))
@@ -203,75 +212,68 @@ class TestManagedBy(DeductionCommon):
     def test_mark_paid_posts_chatter(self):
         ded = self._active_penalty(amount=200.0, installments=1)
         before = len(ded.message_ids)
-        ded.line_ids.with_user(self.user_data_entry).action_mark_line_paid()
+        self._pay(ded.line_ids, self.user_data_entry)
         self.assertGreater(len(ded.message_ids), before)
         bodies = ' '.join(str(m.body or '') for m in ded.message_ids)
-        self.assertIn('Marked Paid', bodies)
+        self.assertIn('Payment Recorded', bodies)
 
     def test_mark_paid_note_appears_in_chatter(self):
         ded = self._active_penalty(amount=200.0, installments=1)
-        ded.line_ids.write({'manual_note': 'Cash — receipt 99'})
-        ded.line_ids.with_user(self.user_data_entry).action_mark_line_paid()
+        self._pay(ded.line_ids, self.user_data_entry)
         bodies = ' '.join(str(m.body or '') for m in ded.message_ids)
-        self.assertIn('Cash — receipt 99', bodies)
+        self.assertIn('Receipt T-1', bodies)
 
     # ------------------------------------------------------------------ #
-    # action_mark_line_paid — authorization failures                        #
+    # Record Payment — authorization failures                              #
     # ------------------------------------------------------------------ #
 
     def test_mark_paid_blocked_for_plain_user(self):
         ded = self._active_penalty()
         with self.assertRaises(UserError):
-            ded.line_ids[0].with_user(self.user_plain).action_mark_line_paid()
+            self._pay(ded.line_ids[0], self.user_plain)
 
     def test_mark_paid_blocked_for_hr_officer_on_accounting_type(self):
         ded = self._active_loan()
         with self.assertRaises(UserError):
-            ded.line_ids[0].with_user(self.user_hr_officer).action_mark_line_paid()
+            self._pay(ded.line_ids[0], self.user_hr_officer)
 
     def test_mark_paid_blocked_for_hr_approver_on_accounting_type(self):
         ded = self._active_loan()
         with self.assertRaises(UserError):
-            ded.line_ids[0].with_user(self.user_hr_approver).action_mark_line_paid()
+            self._pay(ded.line_ids[0], self.user_hr_approver)
 
     def test_mark_paid_blocked_for_hr_officer_on_non_loan(self):
         """Read-only for HR since non-loan moved to accounting (Aug 2026)."""
         ded = self._active_penalty()
         with self.assertRaises(UserError):
-            ded.line_ids[0].with_user(
-                self.user_hr_officer).action_mark_line_paid()
+            self._pay(ded.line_ids[0], self.user_hr_officer)
 
     def test_mark_paid_blocked_for_hr_approver_on_non_loan(self):
         ded = self._active_penalty()
         with self.assertRaises(UserError):
-            ded.line_ids[0].with_user(
-                self.user_hr_approver).action_mark_line_paid()
+            self._pay(ded.line_ids[0], self.user_hr_approver)
 
     def test_mark_paid_blocked_for_data_entry_on_loan(self):
         ded = self._active_loan()
         with self.assertRaises(UserError):
-            ded.line_ids[0].with_user(
-                self.user_data_entry).action_mark_line_paid()
+            self._pay(ded.line_ids[0], self.user_data_entry)
 
     # ------------------------------------------------------------------ #
-    # action_mark_line_paid — state guards                                  #
+    # Mark Paid retired; nothing left to pay                               #
     # ------------------------------------------------------------------ #
 
-    def test_mark_paid_blocked_when_already_paid(self):
+    def test_mark_paid_retired_for_people(self):
+        """Record Payment is the one place (method, reference, receipt)."""
         ded = self._active_penalty(amount=200.0, installments=1)
-        line = ded.line_ids
-        line.with_user(self.user_data_entry).action_mark_line_paid()
         with self.assertRaises(UserError):
-            line.with_user(self.user_data_entry).action_mark_line_paid()
+            ded.line_ids.with_user(self.user_data_entry).action_mark_line_paid()
+        self.assertEqual(ded.line_ids.state, 'pending')
 
-    def test_mark_paid_blocked_when_skipped(self):
-        ded = self._active_penalty(amount=300.0, installments=3)
-        # Skip one via sudo (so the total stays balanced via context flag)
-        ded.line_ids[0].with_context(
-            _skip_installment_total_check=True).write({'state': 'skipped'})
+    def test_nothing_left_to_pay_once_settled(self):
+        ded = self._active_penalty(amount=200.0, installments=1)
+        self._pay(ded.line_ids, self.user_data_entry)
         with self.assertRaises(UserError):
-            ded.line_ids[0].with_user(
-                self.user_data_entry).action_mark_line_paid()
+            self._pay(ded.line_ids, self.user_data_entry)
 
     # ------------------------------------------------------------------ #
     # write() privilege guard on installment schedule edits                 #
@@ -317,57 +319,13 @@ class TestManagedBy(DeductionCommon):
             _skip_installment_total_check=True).write({'state': 'skipped'})
         return ded
 
-    def test_data_entry_can_create_manual_line_on_non_loan(self):
+    def test_no_role_adds_a_payment_row_by_hand(self):
+        """A hand-added row was a payment with no method and no receipt."""
         ded = self._setup_for_manual_create(amount=100.0)
-        line = self.env['ksw.deduction.line'].with_user(
-            self.user_data_entry).create({
-                'deduction_id': ded.id,
-                'year': self.this_month.year,
-                'month': self.this_month.month,
-                'amount': 100.0,
-            })
-        self.assertTrue(line.is_manual)
-        self.assertEqual(line.state, 'paid')
-        self.assertEqual(line.manual_by, self.user_data_entry)
-
-    def test_hr_officer_cannot_create_manual_line_on_non_loan(self):
-        ded = self._setup_for_manual_create(amount=100.0)
-        with self.assertRaises(UserError):
-            self.env['ksw.deduction.line'].with_user(
-                self.user_hr_officer).create({
-                    'deduction_id': ded.id,
-                    'year': self.this_month.year,
-                    'month': self.this_month.month,
-                    'amount': 100.0,
-                })
-
-    def test_hr_approver_cannot_create_manual_line_on_non_loan(self):
-        ded = self._setup_for_manual_create(amount=100.0)
-        with self.assertRaises(UserError):
-            self.env['ksw.deduction.line'].with_user(
-                self.user_hr_approver).create({
-                    'deduction_id': ded.id,
-                    'year': self.this_month.year,
-                    'month': self.this_month.month,
-                    'amount': 100.0,
-                })
-
-    def test_plain_user_cannot_create_manual_line(self):
-        ded = self._active_penalty()
-        # Our Python privilege guard raises UserError before ORM ACL check
-        with self.assertRaises(UserError):
-            self.env['ksw.deduction.line'].with_user(self.user_plain).create({
-                'deduction_id': ded.id,
-                'year': self.this_month.year,
-                'month': self.this_month.month,
-                'amount': 100.0,
-            })
-
-    def test_data_entry_cannot_create_manual_line_on_accounting_type(self):
-        ded = self._active_loan()
-        with self.assertRaises(UserError):
-            self.env['ksw.deduction.line'].with_user(
-                self.user_data_entry).create({
+        for user in (self.user_data_entry, self.user_acc, self.user_hr_officer,
+                     self.user_hr_approver, self.user_plain):
+            with self.assertRaises(UserError):
+                self.env['ksw.deduction.line'].with_user(user).create({
                     'deduction_id': ded.id,
                     'year': self.this_month.year,
                     'month': self.this_month.month,

@@ -14000,3 +14000,12 @@ msgstr ""
 #: code:addons/KSW_commissions/models/ksw_pay_run.py:0
 msgid "⏰ Departments not confirmed yet"
 msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_line__what_for
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_gm_review_line_list
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_gm_review_line_list_check
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_gm_review_line_list_reopen
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_gm_review_reason_form
+msgid "What For"
+msgstr ""

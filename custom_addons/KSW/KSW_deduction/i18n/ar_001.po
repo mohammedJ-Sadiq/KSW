@@ -509,9 +509,12 @@ msgid "Accountant who recorded this manual payment."
 msgstr "المحاسب الذي سجل هذا الدفع اليدوي."
 
 #. module: KSW_deduction
+#. odoo-python
 #: model:ksw.loan.return.step,name:KSW_deduction.loan_return_step_pending_acc
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.report_deduction_statement
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_loan_step_review__step__pending_acc
 msgid "Accounting"
 msgstr "المحاسبة"
 
@@ -749,11 +752,6 @@ msgid "Annual Vacation Balance"
 msgstr "رصيد الإجازة السنوية"
 
 #. module: KSW_deduction
-#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_payment_wizard__application_mode
-msgid "Application Method"
-msgstr "طريقة التطبيق"
-
-#. module: KSW_deduction
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
 msgid "Approval Confirmations"
 msgstr "تأكيدات الاعتماد"
@@ -921,6 +919,7 @@ msgstr "إلغاء"
 #: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction__state__cancelled
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_search
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction__x_stage__cancelled
 msgid "Cancelled"
 msgstr "ملغي"
 
@@ -1136,6 +1135,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_request_wizard__create_uid
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_return_approver_wizard__create_uid
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_return_step__create_uid
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review__create_uid
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review_line__create_uid
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_cancel_wizard__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
@@ -1151,6 +1153,9 @@ msgstr "أنشئ بواسطة"
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_request_wizard__create_date
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_return_approver_wizard__create_date
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_return_step__create_date
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review__create_date
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review_line__create_date
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_cancel_wizard__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
@@ -1262,6 +1267,7 @@ msgid "Decision Support"
 msgstr "دعم القرار"
 
 #. module: KSW_deduction
+#. odoo-python
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_line__deduction_id
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_reschedule_wizard__deduction_id
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_statement_line__deduction_id
@@ -1270,6 +1276,9 @@ msgstr "دعم القرار"
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_line_view_search
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_payment_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.report_annual_vacation_deduction_picture
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review__deduction_id
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_cancel_wizard__deduction_id
+#: code:addons/KSW_deduction/wizard/ksw_deduction_reschedule_wizard.py:0
 msgid "Deduction"
 msgstr "الخصم"
 
@@ -1369,6 +1378,7 @@ msgstr "الخصومات المعروضة"
 
 #. module: KSW_deduction
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_kanban
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
 msgid "Deductions This Month"
 msgstr "خصومات هذا الشهر"
 
@@ -1460,11 +1470,13 @@ msgstr "الوصف"
 
 #. module: KSW_deduction
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_step_review_form
 msgid "Details"
 msgstr "التفاصيل"
 
 #. module: KSW_deduction
 #: model:ksw.loan.return.step,name:KSW_deduction.loan_return_step_pending_dm
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
 msgid "Direct Manager"
 msgstr "المدير المباشر"
 
@@ -1498,6 +1510,9 @@ msgstr "تاريخ تأكيد الصرف"
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_return_approver_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_return_step__display_name
 #: model:ir.model.fields,field_description:KSW_deduction.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review__display_name
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review_line__display_name
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_cancel_wizard__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -1514,6 +1529,7 @@ msgstr "تاريخ اعتماد المدير المباشر"
 #. module: KSW_deduction
 #: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction__state__draft
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_search
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction__x_stage__draft
 msgid "Draft"
 msgstr "مسودة"
 
@@ -1766,6 +1782,7 @@ msgstr "ملاحظة حرة للدفعة اليدوية (رقم المرجع، �
 
 #. module: KSW_deduction
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_statement_wizard__date_from
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_reschedule_wizard__start_label
 msgid "From"
 msgstr "من"
 
@@ -1844,7 +1861,10 @@ msgid "Group by Type"
 msgstr "تجميع حسب النوع"
 
 #. module: KSW_deduction
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_loan_step_review__step__pending_hr
 msgid "HR"
 msgstr "الموارد البشرية"
 
@@ -1906,21 +1926,6 @@ msgid "How many monthly installments the remaining balance is spread over."
 msgstr "عدد الأقساط الشهرية التي يوزع عليها الرصيد المتبقي."
 
 #. module: KSW_deduction
-#: model:ir.model.fields,help:KSW_deduction.field_ksw_loan_payment_wizard__application_mode
-msgid ""
-"How the payment is applied to the schedule.\n"
-"\n"
-"• Settle earliest installments first: closes the nearest due installments one by one. The installment the payment lands inside is split — the covered part is marked paid and the remainder stays pending in the same month. Later installments keep their original amounts and dates.\n"
-"\n"
-"• Redistribute across remaining installments: records the payment as one manual line and spreads the remaining balance evenly over every pending installment."
-msgstr ""
-"كيفية تطبيق الدفعة على الجدول.\n"
-"\n"
-"• تسوية الأقساط الأقدم أولا: تغلق الأقساط الأقرب استحقاقا واحدا تلو الآخر. ويقسم القسط الذي تقع الدفعة داخله — يحدد الجزء المغطى كمسدد ويبقى الباقي معلقا في الشهر نفسه. تحتفظ الأقساط اللاحقة بمبالغها وتواريخها الأصلية.\n"
-"\n"
-"• إعادة التوزيع على الأقساط المتبقية: تسجل الدفعة كبند يدوي واحد ويوزع الرصيد المتبقي بالتساوي على كل قسط معلق."
-
-#. module: KSW_deduction
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__hr_approved_by
 msgid "Hr Approved By"
 msgstr "اعتمدته الموارد البشرية"
@@ -1960,6 +1965,9 @@ msgstr "تفصيل النسب اليومية لكل إصدار بصيغة قاب
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_return_approver_wizard__id
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_return_step__id
 #: model:ir.model.fields,field_description:KSW_deduction.field_res_config_settings__id
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review__id
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review_line__id
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_cancel_wizard__id
 msgid "ID"
 msgstr "المعرف"
 
@@ -1994,8 +2002,10 @@ msgid "If checked, some messages have a delivery error."
 msgstr "إذا كان محددا، فقد حدث خطأ في تسليم بعض الرسائل."
 
 #. module: KSW_deduction
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_line_view_form
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.report_annual_vacation_deduction_picture
+#: code:addons/KSW_deduction/wizard/ksw_loan_payment_wizard.py:0
 msgid "Installment"
 msgstr "القسط"
 
@@ -2063,6 +2073,7 @@ msgstr "جدول الأقساط"
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_request_wizard__installments
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_return_approver_wizard__installments
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_payment_wizard_view_form
 msgid "Installments"
 msgstr "الأقساط"
 
@@ -2162,6 +2173,9 @@ msgstr "القسط الأخير"
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_request_wizard__write_uid
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_return_approver_wizard__write_uid
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_return_step__write_uid
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review__write_uid
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review_line__write_uid
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_cancel_wizard__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
@@ -2177,6 +2191,9 @@ msgstr "آخر تحديث بواسطة"
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_request_wizard__write_date
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_return_approver_wizard__write_date
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_return_step__write_date
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review__write_date
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review_line__write_date
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_cancel_wizard__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
@@ -2346,8 +2363,11 @@ msgid "Managed By"
 msgstr "تديره"
 
 #. module: KSW_deduction
+#. odoo-python
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__manager_id
 #: model:res.groups,name:KSW_deduction.group_deduction_manager
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
 msgid "Manager"
 msgstr "المدير"
 
@@ -2450,6 +2470,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_line_view_form
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_line_view_list
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_line_view_search
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
 msgid "Month"
 msgstr "الشهر"
 
@@ -2490,6 +2511,8 @@ msgstr ""
 
 #. module: KSW_deduction
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_reschedule_wizard__target_monthly
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_monthly_amount
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_request_wizard__monthly_amount
 msgid "Monthly Amount"
 msgstr "المبلغ الشهري"
 
@@ -2510,6 +2533,8 @@ msgstr "الإجمالي الشهري"
 
 #. module: KSW_deduction
 #: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction_reschedule_wizard__plan_by__monthly
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction__x_plan_by__amount
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_loan_request_wizard__plan_by__amount
 msgid "Monthly amount"
 msgstr "المبلغ الشهري"
 
@@ -3198,6 +3223,7 @@ msgstr "بانتظار اعتماد المدير المباشر"
 #. module: KSW_deduction
 #: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction__approval_state__pending_disbursement
 #: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction__x_refused_at_step__pending_disbursement
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_search
 msgid "Pending Disbursement"
 msgstr "بانتظار الصرف"
 
@@ -3306,6 +3332,7 @@ msgstr "المعروض في كشف راتب الإجازة / نهاية الخد
 
 #. module: KSW_deduction
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_statement_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
 msgid "Print"
 msgstr "طباعة"
 
@@ -3345,6 +3372,10 @@ msgstr "الاطلاع على خصوماته وعلى خصومات مرؤوسي�
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__reason
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_reschedule_wizard__reason
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_request_wizard__reason
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_request_wizard_form
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_cancel_wizard__reason
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_deduction_cancel_wizard_form
 msgid "Reason"
 msgstr "السبب"
 
@@ -3374,11 +3405,6 @@ msgid "Receipt #, bank reference…"
 msgstr "رقم الإيصال، المرجع البنكي…"
 
 #. module: KSW_deduction
-#: model:ir.model.fields,help:KSW_deduction.field_ksw_loan_payment_wizard__note
-msgid "Receipt number, bank reference, or any other identifier."
-msgstr "رقم الإيصال أو المرجع البنكي أو أي معرف آخر."
-
-#. module: KSW_deduction
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_statement_wizard__reconciliation_warning
 msgid "Reconciliation Warning"
 msgstr "تنبيه مطابقة"
@@ -3401,24 +3427,16 @@ msgid "Record Payment — %s"
 msgstr "تسجيل دفعة — %s"
 
 #. module: KSW_deduction
-#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_loan_payment_wizard__application_mode__redistribute
-msgid "Redistribute across remaining installments"
-msgstr "إعادة التوزيع على الأقساط المتبقية"
-
-#. module: KSW_deduction
 #. odoo-python
 #: code:addons/KSW_deduction/wizard/ksw_deduction_statement_wizard.py:0
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_statement_line__ref
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_statement_line_view_list
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.report_deduction_statement
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.report_annual_vacation_deduction_picture
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_list
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_payment_wizard__note
 msgid "Reference"
 msgstr "الرقم المرجعي"
-
-#. module: KSW_deduction
-#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_payment_wizard__note
-msgid "Reference / Note"
-msgstr "المرجع / ملاحظة"
 
 #. module: KSW_deduction
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_refusal_reason
@@ -3439,6 +3457,7 @@ msgstr "رفض طلب القرض"
 #: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction__x_refused_at_step__refused
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_search
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction__x_stage__refused
 msgid "Refused"
 msgstr "مرفوض"
 
@@ -3549,6 +3568,7 @@ msgstr "إعادة للمراجعة"
 #. odoo-python
 #: code:addons/KSW_deduction/models/ksw_deduction.py:0
 #: model:ir.actions.act_window,name:KSW_deduction.action_ksw_loan_return_approver_wizard
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
 msgid "Return to Approver"
 msgstr "إعادة إلى المعتمد"
 
@@ -3623,6 +3643,7 @@ msgstr "الخدمة الذاتية"
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_statement_line__sequence
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_type__sequence
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_return_step__sequence
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review_line__sequence
 msgid "Sequence"
 msgstr "تسلسل"
 
@@ -3630,11 +3651,6 @@ msgstr "تسلسل"
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_eos_service_years
 msgid "Service Years"
 msgstr "سنوات الخدمة"
-
-#. module: KSW_deduction
-#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_loan_payment_wizard__application_mode__sequential
-msgid "Settle earliest installments first"
-msgstr "تسوية الأقساط الأقدم أولا"
 
 #. module: KSW_deduction
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_line__x_settlement_date
@@ -4068,6 +4084,7 @@ msgstr "إلى"
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_line_view_list
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_list
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.report_annual_vacation_deduction_picture
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
 msgid "Total"
 msgstr "الإجمالي"
 
@@ -4083,6 +4100,7 @@ msgstr "إجمالي خصومات هذا الشهر"
 
 #. module: KSW_deduction
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_reschedule_wizard__total_outstanding
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_list
 msgid "Total Outstanding"
 msgstr "إجمالي المتبقي"
 
@@ -4720,11 +4738,13 @@ msgstr ""
 
 #. module: KSW_deduction
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.report_deduction_statement
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
 msgid "on"
 msgstr "في"
 
 #. module: KSW_deduction
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_request_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
 msgid "over"
 msgstr "على مدى"
 
@@ -4904,3 +4924,2401 @@ msgstr "إعادة طلب السلفة إلى معتمد سابق"
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_can_step_return
 msgid "X Can Step Return"
 msgstr "يمكنه الإعادة من مرحلته"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ", to approve."
+msgstr "، ليعتمد الطلب."
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "<b>Another personal loan is open</b>:"
+msgstr "<b>يوجد قرض شخصي آخر قائم</b>:"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "<b>Refused</b> at"
+msgstr "<b>مرفوض</b> في مرحلة"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "<br/>Reset to Draft to change the request and submit it again."
+msgstr "<br/>أعده إلى مسودة لتعديل الطلب وإرساله مجدداً."
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"<i class=\"fa fa-calendar-check-o\" title=\"Running\" role=\"img\" aria-"
+"label=\"Running\"/>"
+msgstr ""
+"<i class=\"fa fa-calendar-check-o\" title=\"&#x633;&#x627;&#x631;&#x64D;\" "
+"role=\"img\" aria-label=\"&#x633;&#x627;&#x631;&#x64D;\"/>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"<i class=\"fa fa-check-circle fa-lg\" title=\"Completed\" role=\"img\" aria-"
+"label=\"Completed\"/>"
+msgstr ""
+"<i class=\"fa fa-check-circle fa-lg\" "
+"title=\"&#x645;&#x643;&#x62A;&#x645;&#x644;\" role=\"img\" aria-"
+"label=\"&#x645;&#x643;&#x62A;&#x645;&#x644;\"/>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_payment_wizard_view_form
+msgid ""
+"<i class=\"fa fa-check-circle me-1\" title=\"Full payment\" role=\"img\" aria-label=\"Full payment\"/>\n"
+"                                <strong>Full payment</strong> — all"
+msgstr ""
+"<i class=\"fa fa-check-circle me-1\" title=\"&#x633;&#x62F;&#x627;&#x62F; &#x643;&#x627;&#x645;&#x644;\" role=\"img\" aria-label=\"&#x633;&#x62F;&#x627;&#x62F; &#x643;&#x627;&#x645;&#x644;\"/>\n"
+"                                <strong>سداد كامل</strong> — جميع"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"<i class=\"fa fa-check-circle o_ksw_step_icon text-success\" invisible=\"not acc_approved_by and approval_state not in ('pending_gm', 'pending_disbursement', 'approved')\" title=\"Done\" role=\"img\" aria-label=\"Done\"/>\n"
+"                            <i class=\"fa fa-times-circle o_ksw_step_icon text-danger\" invisible=\"acc_approved_by or approval_state in ('pending_gm', 'pending_disbursement', 'approved') or x_refused_at_step != 'pending_acc'\" title=\"Refused\" role=\"img\" aria-label=\"Refused\"/>\n"
+"                            <i class=\"fa fa-circle-o o_ksw_step_icon\" invisible=\"acc_approved_by or approval_state in ('pending_gm', 'pending_disbursement', 'approved') or x_refused_at_step == 'pending_acc'\" title=\"Not reached\" role=\"img\" aria-label=\"Not reached\"/>"
+msgstr ""
+"<i class=\"fa fa-check-circle o_ksw_step_icon text-success\" invisible=\"not acc_approved_by and approval_state not in ('pending_gm', 'pending_disbursement', 'approved')\" title=\"&#x62A;&#x645;\" role=\"img\" aria-label=\"&#x62A;&#x645;\"/>\n"
+"                            <i class=\"fa fa-times-circle o_ksw_step_icon text-danger\" invisible=\"acc_approved_by or approval_state in ('pending_gm', 'pending_disbursement', 'approved') or x_refused_at_step != 'pending_acc'\" title=\"&#x645;&#x631;&#x641;&#x648;&#x636;\" role=\"img\" aria-label=\"&#x645;&#x631;&#x641;&#x648;&#x636;\"/>\n"
+"                            <i class=\"fa fa-circle-o o_ksw_step_icon\" invisible=\"acc_approved_by or approval_state in ('pending_gm', 'pending_disbursement', 'approved') or x_refused_at_step == 'pending_acc'\" title=\"&#x644;&#x645; &#x62A;&#x635;&#x644; &#x628;&#x639;&#x62F;\" role=\"img\" aria-label=\"&#x644;&#x645; &#x62A;&#x635;&#x644; &#x628;&#x639;&#x62F;\"/>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"<i class=\"fa fa-check-circle o_ksw_step_icon text-success\" invisible=\"not disbursement_confirmed_by and approval_state != 'approved'\" title=\"Done\" role=\"img\" aria-label=\"Done\"/>\n"
+"                            <i class=\"fa fa-circle-o o_ksw_step_icon\" invisible=\"disbursement_confirmed_by or approval_state == 'approved'\" title=\"Not reached\" role=\"img\" aria-label=\"Not reached\"/>"
+msgstr ""
+"<i class=\"fa fa-check-circle o_ksw_step_icon text-success\" invisible=\"not disbursement_confirmed_by and approval_state != 'approved'\" title=\"&#x62A;&#x645;\" role=\"img\" aria-label=\"&#x62A;&#x645;\"/>\n"
+"                            <i class=\"fa fa-circle-o o_ksw_step_icon\" invisible=\"disbursement_confirmed_by or approval_state == 'approved'\" title=\"&#x644;&#x645; &#x62A;&#x635;&#x644; &#x628;&#x639;&#x62F;\" role=\"img\" aria-label=\"&#x644;&#x645; &#x62A;&#x635;&#x644; &#x628;&#x639;&#x62F;\"/>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"<i class=\"fa fa-check-circle o_ksw_step_icon text-success\" invisible=\"not dm_approved_by and approval_state not in ('pending_hr', 'pending_acc', 'pending_gm', 'pending_disbursement', 'approved')\" title=\"Done\" role=\"img\" aria-label=\"Done\"/>\n"
+"                            <i class=\"fa fa-times-circle o_ksw_step_icon text-danger\" invisible=\"dm_approved_by or approval_state in ('pending_hr', 'pending_acc', 'pending_gm', 'pending_disbursement', 'approved') or x_refused_at_step != 'pending_dm'\" title=\"Refused\" role=\"img\" aria-label=\"Refused\"/>\n"
+"                            <i class=\"fa fa-circle-o o_ksw_step_icon\" invisible=\"dm_approved_by or approval_state in ('pending_hr', 'pending_acc', 'pending_gm', 'pending_disbursement', 'approved') or x_refused_at_step == 'pending_dm'\" title=\"Not reached\" role=\"img\" aria-label=\"Not reached\"/>"
+msgstr ""
+"<i class=\"fa fa-check-circle o_ksw_step_icon text-success\" invisible=\"not dm_approved_by and approval_state not in ('pending_hr', 'pending_acc', 'pending_gm', 'pending_disbursement', 'approved')\" title=\"&#x62A;&#x645;\" role=\"img\" aria-label=\"&#x62A;&#x645;\"/>\n"
+"                            <i class=\"fa fa-times-circle o_ksw_step_icon text-danger\" invisible=\"dm_approved_by or approval_state in ('pending_hr', 'pending_acc', 'pending_gm', 'pending_disbursement', 'approved') or x_refused_at_step != 'pending_dm'\" title=\"&#x645;&#x631;&#x641;&#x648;&#x636;\" role=\"img\" aria-label=\"&#x645;&#x631;&#x641;&#x648;&#x636;\"/>\n"
+"                            <i class=\"fa fa-circle-o o_ksw_step_icon\" invisible=\"dm_approved_by or approval_state in ('pending_hr', 'pending_acc', 'pending_gm', 'pending_disbursement', 'approved') or x_refused_at_step == 'pending_dm'\" title=\"&#x644;&#x645; &#x62A;&#x635;&#x644; &#x628;&#x639;&#x62F;\" role=\"img\" aria-label=\"&#x644;&#x645; &#x62A;&#x635;&#x644; &#x628;&#x639;&#x62F;\"/>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"<i class=\"fa fa-check-circle o_ksw_step_icon text-success\" invisible=\"not gm_approved_by and approval_state not in ('pending_disbursement', 'approved')\" title=\"Done\" role=\"img\" aria-label=\"Done\"/>\n"
+"                            <i class=\"fa fa-times-circle o_ksw_step_icon text-danger\" invisible=\"gm_approved_by or approval_state in ('pending_disbursement', 'approved') or x_refused_at_step != 'pending_gm'\" title=\"Refused\" role=\"img\" aria-label=\"Refused\"/>\n"
+"                            <i class=\"fa fa-circle-o o_ksw_step_icon\" invisible=\"gm_approved_by or approval_state in ('pending_disbursement', 'approved') or x_refused_at_step == 'pending_gm'\" title=\"Not reached\" role=\"img\" aria-label=\"Not reached\"/>"
+msgstr ""
+"<i class=\"fa fa-check-circle o_ksw_step_icon text-success\" invisible=\"not gm_approved_by and approval_state not in ('pending_disbursement', 'approved')\" title=\"&#x62A;&#x645;\" role=\"img\" aria-label=\"&#x62A;&#x645;\"/>\n"
+"                            <i class=\"fa fa-times-circle o_ksw_step_icon text-danger\" invisible=\"gm_approved_by or approval_state in ('pending_disbursement', 'approved') or x_refused_at_step != 'pending_gm'\" title=\"&#x645;&#x631;&#x641;&#x648;&#x636;\" role=\"img\" aria-label=\"&#x645;&#x631;&#x641;&#x648;&#x636;\"/>\n"
+"                            <i class=\"fa fa-circle-o o_ksw_step_icon\" invisible=\"gm_approved_by or approval_state in ('pending_disbursement', 'approved') or x_refused_at_step == 'pending_gm'\" title=\"&#x644;&#x645; &#x62A;&#x635;&#x644; &#x628;&#x639;&#x62F;\" role=\"img\" aria-label=\"&#x644;&#x645; &#x62A;&#x635;&#x644; &#x628;&#x639;&#x62F;\"/>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"<i class=\"fa fa-check-circle o_ksw_step_icon text-success\" invisible=\"not hr_approved_by and approval_state not in ('pending_acc', 'pending_gm', 'pending_disbursement', 'approved')\" title=\"Done\" role=\"img\" aria-label=\"Done\"/>\n"
+"                            <i class=\"fa fa-times-circle o_ksw_step_icon text-danger\" invisible=\"hr_approved_by or approval_state in ('pending_acc', 'pending_gm', 'pending_disbursement', 'approved') or x_refused_at_step != 'pending_hr'\" title=\"Refused\" role=\"img\" aria-label=\"Refused\"/>\n"
+"                            <i class=\"fa fa-circle-o o_ksw_step_icon\" invisible=\"hr_approved_by or approval_state in ('pending_acc', 'pending_gm', 'pending_disbursement', 'approved') or x_refused_at_step == 'pending_hr'\" title=\"Not reached\" role=\"img\" aria-label=\"Not reached\"/>"
+msgstr ""
+"<i class=\"fa fa-check-circle o_ksw_step_icon text-success\" invisible=\"not hr_approved_by and approval_state not in ('pending_acc', 'pending_gm', 'pending_disbursement', 'approved')\" title=\"&#x62A;&#x645;\" role=\"img\" aria-label=\"&#x62A;&#x645;\"/>\n"
+"                            <i class=\"fa fa-times-circle o_ksw_step_icon text-danger\" invisible=\"hr_approved_by or approval_state in ('pending_acc', 'pending_gm', 'pending_disbursement', 'approved') or x_refused_at_step != 'pending_hr'\" title=\"&#x645;&#x631;&#x641;&#x648;&#x636;\" role=\"img\" aria-label=\"&#x645;&#x631;&#x641;&#x648;&#x636;\"/>\n"
+"                            <i class=\"fa fa-circle-o o_ksw_step_icon\" invisible=\"hr_approved_by or approval_state in ('pending_acc', 'pending_gm', 'pending_disbursement', 'approved') or x_refused_at_step == 'pending_hr'\" title=\"&#x644;&#x645; &#x62A;&#x635;&#x644; &#x628;&#x639;&#x62F;\" role=\"img\" aria-label=\"&#x644;&#x645; &#x62A;&#x635;&#x644; &#x628;&#x639;&#x62F;\"/>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"<i class=\"fa fa-dot-circle-o o_ksw_step_icon\" title=\"Now\" role=\"img\" "
+"aria-label=\"Now\"/>"
+msgstr ""
+"<i class=\"fa fa-dot-circle-o o_ksw_step_icon\" "
+"title=\"&#x627;&#x644;&#x622;&#x646;\" role=\"img\" aria-"
+"label=\"&#x627;&#x644;&#x622;&#x646;\"/>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"<i class=\"fa fa-exclamation-triangle\" title=\"Warning\" role=\"img\" aria-"
+"label=\"Warning\"/>"
+msgstr ""
+"<i class=\"fa fa-exclamation-triangle\" "
+"title=\"&#x62A;&#x646;&#x628;&#x64A;&#x647;\" role=\"img\" aria-"
+"label=\"&#x62A;&#x646;&#x628;&#x64A;&#x647;\"/>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"<i class=\"fa fa-hand-o-right\" title=\"Your step\" role=\"img\" aria-label=\"Your step\"/>\n"
+"                        <span class=\"o_ksw_next_text\">\n"
+"                            <b>Your step.</b>\n"
+"                            <span invisible=\"approval_state != 'pending_dm'\">Approve as the direct manager, or Refuse with a reason.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_hr'\">Confirm there is no open penalty (Decision Support tab), then Approve, or Refuse with a reason.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_acc'\">Confirm the budget (Decision Support tab), then Approve, or Refuse with a reason.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_gm'\">Final approval: Approve, or Refuse with a reason.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_disbursement'\">Pay the loan out, then press Confirm Disbursement. The installments start then.</span>\n"
+"                        </span>"
+msgstr ""
+"<i class=\"fa fa-hand-o-right\" title=\"&#x645;&#x631;&#x62D;&#x644;&#x62A;&#x643;\" role=\"img\" aria-label=\"&#x645;&#x631;&#x62D;&#x644;&#x62A;&#x643;\"/>\n"
+"                        <span class=\"o_ksw_next_text\">\n"
+"                            <b>مرحلتك.</b>\n"
+"                            <span invisible=\"approval_state != 'pending_dm'\">اعتمد بصفتك المدير المباشر، أو ارفض مع ذكر السبب.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_hr'\">أكّد عدم وجود جزاء قائم (تبويب دعم القرار)، ثم اعتمد، أو ارفض مع ذكر السبب.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_acc'\">أكّد توفر الميزانية (تبويب دعم القرار)، ثم اعتمد، أو ارفض مع ذكر السبب.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_gm'\">الاعتماد النهائي: اعتمد، أو ارفض مع ذكر السبب.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_disbursement'\">اصرف القرض، ثم اضغط تأكيد الصرف. تبدأ الأقساط حينها.</span>\n"
+"                        </span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"<i class=\"fa fa-hourglass-half\" title=\"Waiting\" role=\"img\" aria-"
+"label=\"Waiting\"/>"
+msgstr ""
+"<i class=\"fa fa-hourglass-half\" "
+"title=\"&#x628;&#x627;&#x644;&#x627;&#x646;&#x62A;&#x638;&#x627;&#x631;\" "
+"role=\"img\" aria-"
+"label=\"&#x628;&#x627;&#x644;&#x627;&#x646;&#x62A;&#x638;&#x627;&#x631;\"/>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_payment_wizard_view_form
+msgid ""
+"<i class=\"fa fa-info-circle me-1\" title=\"Info\" role=\"img\" aria-label=\"Info\"/>\n"
+"                                <strong>Redistribute</strong> — remaining"
+msgstr ""
+"<i class=\"fa fa-info-circle me-1\" title=\"&#x645;&#x639;&#x644;&#x648;&#x645;&#x629;\" role=\"img\" aria-label=\"&#x645;&#x639;&#x644;&#x648;&#x645;&#x629;\"/>\n"
+"                                <strong>إعادة التوزيع</strong> — المتبقي"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_payment_wizard_view_form
+msgid ""
+"<i class=\"fa fa-info-circle me-1\" title=\"Info\" role=\"img\" aria-label=\"Info\"/>\n"
+"                                <strong>Settle earliest first</strong> —"
+msgstr ""
+"<i class=\"fa fa-info-circle me-1\" title=\"&#x645;&#x639;&#x644;&#x648;&#x645;&#x629;\" role=\"img\" aria-label=\"&#x645;&#x639;&#x644;&#x648;&#x645;&#x629;\"/>\n"
+"                                <strong>سداد الأقدم أولاً</strong> —"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"<i class=\"fa fa-info-circle\" title=\"Info\" role=\"img\" aria-label=\"Info\"/>\n"
+"                                Type an optional note in the <i>Note</i> column, then press\n"
+"                                <b>Mark Paid</b> on the row to record a payment settled\n"
+"                                <b>outside payroll</b>. Use <i>Add a line</i> only for a\n"
+"                                partial or split payment that matches no installment."
+msgstr ""
+"<i class=\"fa fa-info-circle\" title=\"&#x645;&#x639;&#x644;&#x648;&#x645;&#x629;\" role=\"img\" aria-label=\"&#x645;&#x639;&#x644;&#x648;&#x645;&#x629;\"/>\n"
+"                                اكتب ملاحظة اختيارية في عمود <i>ملاحظة</i> ، ثم اضغط\n"
+"                                <b>تسجيل السداد</b> على السطر لتسجيل دفعة سُددت\n"
+"                                <b>خارج الراتب</b>. استخدم <i>إضافة سطر</i> فقط لدفعة جزئية أو مجزأة لا تطابق أي قسط."
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_request_wizard_form
+msgid ""
+"<i class=\"fa fa-info-circle\" title=\"Info\" role=\"img\" aria-label=\"Info\"/>\n"
+"                        <span class=\"o_ksw_next_text\">Your direct manager, HR, Accounting and the General\n"
+"                            Manager approve it in turn, then Accounting pays it out. Follow it under\n"
+"                            <b>My Loans</b>.</span>"
+msgstr ""
+"<i class=\"fa fa-info-circle\" title=\"&#x645;&#x639;&#x644;&#x648;&#x645;&#x629;\" role=\"img\" aria-label=\"&#x645;&#x639;&#x644;&#x648;&#x645;&#x629;\"/>\n"
+"                        <span class=\"o_ksw_next_text\">يعتمده المدير المباشر ثم الموارد البشرية ثم المحاسبة ثم المدير العام، ثم تصرفه المحاسبة. تابعه من\n"
+"                            <b>قروضي</b>.</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"<i class=\"fa fa-pencil\" title=\"To do\" role=\"img\" aria-label=\"To do\"/>\n"
+"                        <span class=\"o_ksw_next_text\" invisible=\"not is_loan\">Fill in the request, then press\n"
+"                            <b>Submit</b>. It goes to the direct manager first.</span>\n"
+"                        <span class=\"o_ksw_next_text\" invisible=\"is_loan\">Fill in the deduction, then press\n"
+"                            <b>Submit</b>. Payroll deducts it from the start month.</span>"
+msgstr ""
+"<i class=\"fa fa-pencil\" title=\"&#x645;&#x637;&#x644;&#x648;&#x628;\" role=\"img\" aria-label=\"&#x645;&#x637;&#x644;&#x648;&#x628;\"/>\n"
+"                        <span class=\"o_ksw_next_text\" invisible=\"not is_loan\">أدخل بيانات الطلب، ثم اضغط\n"
+"                            <b>إرسال</b>. يذهب أولاً إلى المدير المباشر.</span>\n"
+"                        <span class=\"o_ksw_next_text\" invisible=\"is_loan\">أدخل بيانات الخصم، ثم اضغط\n"
+"                            <b>إرسال</b>. يُخصم من الراتب ابتداءً من شهر البداية.</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"<i class=\"fa fa-times-circle\" title=\"Refused\" role=\"img\" aria-"
+"label=\"Refused\"/>"
+msgstr ""
+"<i class=\"fa fa-times-circle\" "
+"title=\"&#x645;&#x631;&#x641;&#x648;&#x636;\" role=\"img\" aria-"
+"label=\"&#x645;&#x631;&#x641;&#x648;&#x636;\"/>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_refuse_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_request_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_return_approver_wizard_form
+msgid "<span class=\"o_ksw_fact_label\">Amount</span>"
+msgstr "<span class=\"o_ksw_fact_label\">المبلغ</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_statement_wizard_view_form
+msgid "<span class=\"o_ksw_fact_label\">Charged</span>"
+msgstr "<span class=\"o_ksw_fact_label\">المحمّل</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_statement_wizard_view_form
+msgid "<span class=\"o_ksw_fact_label\">Closing Balance</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الرصيد الختامي</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_statement_wizard_view_form
+msgid "<span class=\"o_ksw_fact_label\">Collected</span>"
+msgstr "<span class=\"o_ksw_fact_label\">المحصّل</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_payment_wizard_view_form
+msgid "<span class=\"o_ksw_fact_label\">Deduction</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الخصم</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_payment_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_refuse_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_return_approver_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_reschedule_wizard_view_form
+msgid "<span class=\"o_ksw_fact_label\">Employee</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الموظف</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_reschedule_wizard_view_form
+msgid "<span class=\"o_ksw_fact_label\">Gross Salary</span>"
+msgstr "<span class=\"o_ksw_fact_label\">إجمالي الراتب</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_refuse_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_request_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_return_approver_wizard_form
+msgid "<span class=\"o_ksw_fact_label\">Installments</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الأقساط</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_statement_wizard_view_form
+msgid "<span class=\"o_ksw_fact_label\">Movements</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الحركات</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_return_approver_wizard_form
+msgid "<span class=\"o_ksw_fact_label\">Now At</span>"
+msgstr "<span class=\"o_ksw_fact_label\">المرحلة الحالية</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_statement_wizard_view_form
+msgid "<span class=\"o_ksw_fact_label\">Of Which Overdue</span>"
+msgstr "<span class=\"o_ksw_fact_label\">منها متأخر</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_statement_wizard_view_form
+msgid "<span class=\"o_ksw_fact_label\">Opening</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الرصيد الافتتاحي</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_payment_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_reschedule_wizard_view_form
+msgid "<span class=\"o_ksw_fact_label\">Outstanding</span>"
+msgstr "<span class=\"o_ksw_fact_label\">المتبقي</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "<span class=\"o_ksw_fact_label\">Paid</span>"
+msgstr "<span class=\"o_ksw_fact_label\">المسدد</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_payment_wizard_view_form
+msgid "<span class=\"o_ksw_fact_label\">Pending Installments</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الأقساط المعلقة</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_request_wizard_form
+msgid "<span class=\"o_ksw_fact_label\">Per Month</span>"
+msgstr "<span class=\"o_ksw_fact_label\">شهرياً</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "<span class=\"o_ksw_fact_label\">Repaid</span>"
+msgstr "<span class=\"o_ksw_fact_label\">نسبة السداد</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_refuse_wizard_form
+msgid "<span class=\"o_ksw_fact_label\">Request</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الطلب</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_request_wizard_form
+msgid "<span class=\"o_ksw_fact_label\">Starts</span>"
+msgstr "<span class=\"o_ksw_fact_label\">يبدأ</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_refuse_wizard_form
+msgid "<span class=\"o_ksw_fact_label\">Step</span>"
+msgstr "<span class=\"o_ksw_fact_label\">المرحلة</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_request_wizard_form
+msgid "<span class=\"o_ksw_fact_label\">Type</span>"
+msgstr "<span class=\"o_ksw_fact_label\">النوع</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_statement_wizard_view_form
+msgid "<span class=\"o_ksw_fact_label\">Written Off</span>"
+msgstr "<span class=\"o_ksw_fact_label\">المشطوب</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"<span class=\"o_stat_text\">Statement</span>\n"
+"                                <span class=\"o_stat_text\">of Account</span>"
+msgstr ""
+"<span class=\"o_stat_text\">كشف</span>\n"
+"                                <span class=\"o_stat_text\">الحساب</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"<span invisible=\"approval_state != 'pending_hr'\">Waiting for HR to approve.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_acc'\">Waiting for Accounting to approve.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_gm'\">Waiting for the General Manager's final approval.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_disbursement'\">Approved. Waiting for Accounting to pay the loan out.</span>\n"
+"                            <span invisible=\"not x_can_employee_edit\">You can still change or delete the request until the manager acts on it.</span>"
+msgstr ""
+"<span invisible=\"approval_state != 'pending_hr'\">بانتظار اعتماد الموارد البشرية.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_acc'\">بانتظار اعتماد المحاسبة.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_gm'\">بانتظار الاعتماد النهائي للمدير العام.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_disbursement'\">معتمد. بانتظار المحاسبة لصرف القرض.</span>\n"
+"                            <span invisible=\"not x_can_employee_edit\">يمكنك تعديل الطلب أو حذفه حتى يتخذ المدير إجراءً عليه.</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "<span invisible=\"not is_loan\">Loan</span>"
+msgstr "<span invisible=\"not is_loan\">قرض</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.actions.act_window,help:KSW_deduction.action_ksw_deduction_loans
+msgid ""
+"A loan request appears here when it reaches your step. Remove the\n"
+"               <b>Waiting for Me</b> filter to see every loan."
+msgstr ""
+"يظهر طلب القرض هنا عندما يصل إلى مرحلتك. أزل عامل التصفية\n"
+"               <b>بانتظاري</b> لعرض جميع القروض."
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "Accept Concurrent Loan"
+msgstr "قبول القرض المتزامن"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "Approval"
+msgstr "الاعتماد"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_list
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_search
+msgid "Approval Step"
+msgstr "مرحلة الاعتماد"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_step_review_form
+msgid "Approve"
+msgstr "اعتماد"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "BAS Loan Acc."
+msgstr "حساب القرض في BAS"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "Choose the employee..."
+msgstr "اختر الموظف..."
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "Confirm Disbursement"
+msgstr "تأكيد الصرف"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_type_view_form
+msgid "Deduction Type"
+msgstr "نوع الخصم"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_reschedule_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_statement_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_payment_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_refuse_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_request_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_return_approver_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_step_review_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_deduction_cancel_wizard_form
+msgid "Discard"
+msgstr "تجاهل"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "Emp. No"
+msgstr "الرقم الوظيفي"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_statement_wizard__employee_domain
+msgid "Employee Domain"
+msgstr "نطاق الموظفين"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_refuse_wizard_form
+msgid ""
+"Explain why. The employee sees this reason, and it stays on the request."
+msgstr "اذكر السبب. سيطّلع عليه الموظف، ويبقى مسجلاً على الطلب."
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "Fully settled:"
+msgstr "مسدد بالكامل:"
+
+#. module: KSW_deduction
+#. odoo-python
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "General Manager"
+msgstr "المدير العام"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_type_view_form
+msgid "How Payroll Collects It"
+msgstr "طريقة التحصيل من الراتب"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_search
+msgid "In Progress"
+msgstr "قيد التنفيذ"
+
+#. module: KSW_deduction
+#: model:ir.ui.menu,name:KSW_deduction.menu_ksw_deduction_operations
+msgid "Loans and Deductions"
+msgstr "القروض والخصومات"
+
+#. module: KSW_deduction
+#: model_terms:ir.actions.act_window,help:KSW_deduction.action_ksw_deduction_all
+msgid ""
+"Loans, salary advances and penalties appear here from their draft until the last\n"
+"               installment is collected. Remove the <b>In Progress</b> filter to see completed ones."
+msgstr ""
+"تظهر هنا القروض والسلف والجزاءات من مسودتها حتى تحصيل آخر قسط. أزل عامل "
+"التصفية <b>قيد التنفيذ</b> لعرض المكتملة."
+
+#. module: KSW_deduction
+#: model:ir.ui.menu,name:KSW_deduction.menu_ksw_deduction_self_service
+msgid "My Loans and Deductions"
+msgstr "قروضي وخصوماتي"
+
+#. module: KSW_deduction
+#: model_terms:ir.actions.act_window,help:KSW_deduction.action_ksw_deduction_acc_data_entry
+#: model_terms:ir.actions.act_window,help:KSW_deduction.action_ksw_deduction_all
+msgid "No deduction in progress"
+msgstr "لا يوجد خصم قيد التنفيذ"
+
+#. module: KSW_deduction
+#: model_terms:ir.actions.act_window,help:KSW_deduction.action_ksw_deduction_loans
+msgid "No loan waits for you"
+msgstr "لا يوجد قرض بانتظارك"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_request_wizard_form
+msgid "Notes"
+msgstr "ملاحظات"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "Notes and Documents"
+msgstr "الملاحظات والمستندات"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "Now with"
+msgstr "الآن لدى"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "Now with Accounting: confirms the budget"
+msgstr "الآن لدى المحاسبة: تأكيد الميزانية"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "Now with Accounting: pays the loan out; the installments start then"
+msgstr "الآن لدى المحاسبة: صرف القرض، وتبدأ الأقساط حينها"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "Now with HR: checks there is no open penalty"
+msgstr "الآن لدى الموارد البشرية: التحقق من عدم وجود جزاء قائم"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "Now with the General Manager: final approval"
+msgstr "الآن لدى المدير العام: الاعتماد النهائي"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "Other Active Deductions (Same Employee)"
+msgstr "الخصومات النشطة الأخرى (لنفس الموظف)"
+
+#. module: KSW_deduction
+#. odoo-python
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_list
+#: code:addons/KSW_deduction/wizard/ksw_deduction_reschedule_wizard.py:0
+msgid "Outstanding"
+msgstr "المتبقي"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "Outstanding, All Deductions"
+msgstr "المتبقي من جميع الخصومات"
+
+#. module: KSW_deduction
+#: model:ir.ui.menu,name:KSW_deduction.menu_ksw_deduction_dashboard
+msgid "Overview"
+msgstr "نظرة عامة"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "Paid Out"
+msgstr "الصرف"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "Payroll deducts"
+msgstr "يُخصم من الراتب"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_list
+msgid "Per Month"
+msgstr "شهرياً"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_type_view_form
+msgid "Policy"
+msgstr "السياسة"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "Record New Penalty"
+msgstr "تسجيل جزاء جديد"
+
+#. module: KSW_deduction
+#: model_terms:ir.actions.act_window,help:KSW_deduction.action_ksw_deduction_acc_data_entry
+msgid ""
+"Record a salary advance or a penalty with <b>New</b>; payroll deducts it from its\n"
+"               start month. Remove the <b>In Progress</b> filter to see completed ones."
+msgstr ""
+"سجّل سلفة راتب أو جزاءً عبر <b>جديد</b>، ويُخصم من الراتب ابتداءً من شهر "
+"بدايته. أزل عامل التصفية <b>قيد التنفيذ</b> لعرض المكتملة."
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_refuse_wizard_form
+msgid "Refuse"
+msgstr "رفض"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_list
+msgid "Repaid"
+msgstr "نسبة السداد"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_request_wizard_form
+msgid "Repayment preferences, anything the approvers should know..."
+msgstr "تفضيلات السداد، وأي معلومة يحتاجها المعتمدون..."
+
+#. module: KSW_deduction
+#: model:ir.ui.menu,name:KSW_deduction.menu_ksw_deduction_reports
+msgid "Reporting"
+msgstr "التقارير"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_statement_wizard_view_form
+msgid "Show"
+msgstr "عرض"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_list
+msgid "Starts"
+msgstr "يبدأ"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_list
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_search
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_stage
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review_line__status
+msgid "Status"
+msgstr "الحالة"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_search
+#: model:ir.actions.act_window,name:KSW_deduction.action_ksw_deduction_waiting
+#: model:ir.ui.menu,name:KSW_deduction.menu_ksw_deduction_waiting
+msgid "Waiting for Me"
+msgstr "بانتظاري"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "Waiting for the direct manager,"
+msgstr "بانتظار المدير المباشر،"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_type_view_form
+msgid "What It Is"
+msgstr "التعريف"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_type_view_form
+msgid "When this type is used, and the policy behind it..."
+msgstr "متى يُستخدم هذا النوع، والسياسة التي تحكمه..."
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_allowed_type_ids
+msgid "X Allowed Type"
+msgstr "الأنواع المسموح بها"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_employee_domain
+msgid "X Employee Domain"
+msgstr "نطاق الموظفين"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "a month;"
+msgstr "شهرياً، ويتبقى"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "by"
+msgstr "بواسطة"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "collected."
+msgstr "تم تحصيلها."
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_type_view_form
+msgid "e.g. Salary Advance"
+msgstr "مثال: سلفة راتب"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "in progress,"
+msgstr "قيد التنفيذ،"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"outstanding.\n"
+"                            HR, Accounting and the GM each accept it before their approval counts."
+msgstr ""
+"متبقية. تقبله الموارد البشرية والمحاسبة والمدير العام كلٌّ قبل احتساب "
+"اعتماده."
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "still to collect."
+msgstr "للتحصيل."
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "· changed the plan (was"
+msgstr "· عدّل الخطة (كانت"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "ID No."
+msgstr "رقم الهوية"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_list
+msgid "% of Salary"
+msgstr "% من الراتب"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "% of salary"
+msgstr "% من الراتب"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"<i class=\"fa fa-balance-scale\" title=\"Legal limit\" role=\"img\" aria-label=\"Legal limit\"/>\n"
+"                        <span class=\"o_ksw_next_text\">With his other deductions, <b>more than half the salary</b>\n"
+"                            would be deducted in a month. The law allows that only by a Labour Court decision\n"
+"                            (Art. 92): lower the installment or spread it over more months.</span>"
+msgstr ""
+"<i class=\"fa fa-balance-scale\" title=\"&#x627;&#x644;&#x62D;&#x62F; &#x627;&#x644;&#x646;&#x638;&#x627;&#x645;&#x64A;\" role=\"img\" aria-label=\"&#x627;&#x644;&#x62D;&#x62F; &#x627;&#x644;&#x646;&#x638;&#x627;&#x645;&#x64A;\"/>\n"
+"                        <span class=\"o_ksw_next_text\">مع خصوماته الأخرى، سيُخصم <b>أكثر من نصف الراتب</b>\n"
+"                            في الشهر. لا يجيز النظام ذلك إلا بقرار من المحكمة العمالية (المادة 92): خفّض القسط أو وزّعه على أشهر أكثر.</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_request_wizard_form
+msgid ""
+"<i class=\"fa fa-balance-scale\" title=\"Legal limit\" role=\"img\" aria-label=\"Legal limit\"/>\n"
+"                        <span class=\"o_ksw_next_text\">With your other deductions, <b>more than half your salary</b>\n"
+"                            would be deducted in a month, which the law does not allow (Art. 92).\n"
+"                            Ask for a smaller installment or more months.</span>"
+msgstr ""
+"<i class=\"fa fa-balance-scale\" title=\"&#x627;&#x644;&#x62D;&#x62F; &#x627;&#x644;&#x646;&#x638;&#x627;&#x645;&#x64A;\" role=\"img\" aria-label=\"&#x627;&#x644;&#x62D;&#x62F; &#x627;&#x644;&#x646;&#x638;&#x627;&#x645;&#x64A;\"/>\n"
+"                        <span class=\"o_ksw_next_text\">مع خصوماتك الأخرى، سيُخصم <b>أكثر من نصف راتبك</b>\n"
+"                            في الشهر، وهذا لا يجيزه النظام (المادة 92). اطلب قسطاً أقل أو أشهراً أكثر.</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"<i class=\"fa fa-file-text-o\" title=\"Consent\" role=\"img\" aria-label=\"Consent\"/>\n"
+"                        <span class=\"o_ksw_next_text\">The installment is over 10% of the salary: the employee's\n"
+"                            <b>signed consent</b> to this monthly deduction is needed (Labour Law, Art. 92).\n"
+"                            Attach it under Notes and Documents.</span>"
+msgstr ""
+"<i class=\"fa fa-file-text-o\" title=\"&#x627;&#x644;&#x645;&#x648;&#x627;&#x641;&#x642;&#x629;\" role=\"img\" aria-label=\"&#x627;&#x644;&#x645;&#x648;&#x627;&#x641;&#x642;&#x629;\"/>\n"
+"                        <span class=\"o_ksw_next_text\">القسط يتجاوز 10% من الراتب: يلزم\n"
+"                            <b>موافقة الموظف الموقعة</b> على هذا الخصم الشهري (نظام العمل، المادة 92). أرفقها في تبويب الملاحظات والمستندات.</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_request_wizard_form
+msgid ""
+"<i class=\"fa fa-file-text-o\" title=\"Consent\" role=\"img\" aria-label=\"Consent\"/>\n"
+"                        <span class=\"o_ksw_next_text\">The installment is over 10% of your salary: attach your\n"
+"                            <b>signed consent</b> to this monthly deduction below (Labour Law, Art. 92).</span>"
+msgstr ""
+"<i class=\"fa fa-file-text-o\" title=\"&#x627;&#x644;&#x645;&#x648;&#x627;&#x641;&#x642;&#x629;\" role=\"img\" aria-label=\"&#x627;&#x644;&#x645;&#x648;&#x627;&#x641;&#x642;&#x629;\"/>\n"
+"                        <span class=\"o_ksw_next_text\">القسط يتجاوز 10% من راتبك: أرفق\n"
+"                            <b>موافقة الموظف الموقعة</b> على هذا الخصم الشهري أدناه (نظام العمل، المادة 92).</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"<span class=\"o_ksw_fact_label\" invisible=\"not x_art92_status\">Labour Law"
+" Art. 92</span>"
+msgstr ""
+"<span class=\"o_ksw_fact_label\" invisible=\"not x_art92_status\">نظام "
+"العمل، المادة 92</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"<span class=\"o_ksw_fact_label\" invisible=\"not x_installment_pct\">This "
+"Installment</span>"
+msgstr ""
+"<span class=\"o_ksw_fact_label\" invisible=\"not x_installment_pct\">هذا "
+"القسط</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"<span class=\"o_ksw_fact_label\" invisible=\"not "
+"x_month_total_pct\">Deducted in the Month</span>"
+msgstr ""
+"<span class=\"o_ksw_fact_label\" invisible=\"not x_month_total_pct\">المخصوم"
+" في الشهر</span>"
+
+#. module: KSW_deduction
+#: model:ir.actions.act_window,name:KSW_deduction.action_ksw_deduction_analysis
+#: model:ir.ui.menu,name:KSW_deduction.menu_ksw_deduction_report_by_employee
+msgid "Deductions Analysis"
+msgstr "تحليل الخصومات"
+
+#. module: KSW_deduction
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction__x_art92_status__consent
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_loan_request_wizard__x_art92_status__consent
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction_reschedule_wizard__art92_status__consent
+msgid "Employee's written consent needed"
+msgstr "تلزم موافقة الموظف الخطية"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_deduction__x_month_total_pct
+msgid ""
+"Everything the next payroll deducts from this employee, this installment "
+"included, as a share of the gross salary."
+msgstr ""
+"كل ما يخصمه مسير الرواتب القادم من هذا الموظف، بما فيه هذا القسط، كنسبة من "
+"إجمالي الراتب."
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_installment_pct
+msgid "Installment % of Salary"
+msgstr "القسط كنسبة من الراتب"
+
+#. module: KSW_deduction
+#. odoo-python
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_art92_status
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_request_wizard__x_art92_status
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Labour Law Art. 92"
+msgstr "نظام العمل، المادة 92"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_month_total_pct
+msgid "Month's Deductions % of Salary"
+msgstr "خصومات الشهر كنسبة من الراتب"
+
+#. module: KSW_deduction
+#: model_terms:ir.actions.act_window,help:KSW_deduction.action_ksw_deduction_analysis
+msgid "Nothing to analyse yet"
+msgstr "لا توجد بيانات للتحليل بعد"
+
+#. module: KSW_deduction
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction__x_art92_status__over_half
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_loan_request_wizard__x_art92_status__over_half
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction_reschedule_wizard__art92_status__over_half
+msgid "Over half the salary"
+msgstr "أكثر من نصف الراتب"
+
+#. module: KSW_deduction
+#: model_terms:ir.actions.act_window,help:KSW_deduction.action_ksw_deduction_analysis
+msgid ""
+"Running and settled deductions appear here. Group them by employee, department, type\n"
+"               or status from the search options."
+msgstr ""
+"تظهر هنا الخصومات السارية والمسددة. جمّعها حسب الموظف أو القسم أو النوع أو "
+"الحالة من خيارات البحث."
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_deduction__x_installment_pct
+msgid ""
+"This installment as a share of the gross salary (basic plus allowances)."
+msgstr "هذا القسط كنسبة من إجمالي الراتب (الأساسي مع البدلات)."
+
+#. module: KSW_deduction
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction__x_art92_status__within
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_loan_request_wizard__x_art92_status__within
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction_reschedule_wizard__art92_status__within
+msgid "Within the legal limits"
+msgstr "ضمن الحدود النظامية"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"<i class=\"fa fa-file-text-o\" title=\"Consent\" role=\"img\" aria-label=\"Consent\"/>\n"
+"                        <span class=\"o_ksw_next_text\">The installment is over 10% of the salary: the employee's\n"
+"                            <b>signed consent</b> to this monthly deduction is needed (Labour Law, Art. 92).\n"
+"                            Attach it under Employee's Signed Consent.</span>"
+msgstr ""
+"<i class=\"fa fa-file-text-o\" title=\"&#x627;&#x644;&#x645;&#x648;&#x627;&#x641;&#x642;&#x629;\" role=\"img\" aria-label=\"&#x627;&#x644;&#x645;&#x648;&#x627;&#x641;&#x642;&#x629;\"/>\n"
+"                        <span class=\"o_ksw_next_text\">القسط يتجاوز 10% من الراتب: يلزم\n"
+"                            <b>موافقة الموظف الموقعة</b> على هذا الخصم الشهري (نظام العمل، المادة 92). أرفقها في حقل موافقة الموظف الموقعة.</span>"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_step_since
+msgid "At This Step Since"
+msgstr "في هذه المرحلة منذ"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_step_days
+msgid "Days"
+msgstr "الأيام"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_consent_attachment_ids
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_reschedule_wizard__consent_ids
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_reschedule_wizard_view_form
+msgid "Employee's Signed Consent"
+msgstr "موافقة الموظف الموقعة"
+
+#. module: KSW_deduction
+#: model_terms:ir.actions.act_window,help:KSW_deduction.action_ksw_deduction_installment_schedule
+msgid ""
+"Every installment of every running or settled deduction, by month: what was collected\n"
+"               and what is still to collect. Expand a type to see its employees."
+msgstr ""
+"كل أقساط الخصومات السارية والمسددة حسب الشهر: ما تم تحصيله وما بقي للتحصيل. "
+"افتح النوع لعرض موظفيه."
+
+#. module: KSW_deduction
+#: model_terms:ir.actions.act_window,help:KSW_deduction.action_ksw_deduction_installment_schedule
+msgid "No installments yet"
+msgstr "لا توجد أقساط بعد"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Pay-out"
+msgstr "الصرف"
+
+#. module: KSW_deduction
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction__x_stage__active
+msgid "Running"
+msgstr "سارٍ"
+
+#. module: KSW_deduction
+#. odoo-python
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction__x_stage__completed
+#: code:addons/KSW_deduction/wizard/ksw_loan_payment_wizard.py:0
+msgid "Settled"
+msgstr "مسدد"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "Settled By"
+msgstr "سُدد عبر"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_deduction__x_consent_attachment_ids
+msgid ""
+"The employee's signed agreement to this monthly deduction, required when it "
+"is over 10% of the salary (Labour Law, Art. 92)."
+msgstr ""
+"موافقة الموظف الموقعة على هذا الخصم الشهري، وتلزم عندما يتجاوز 10% من الراتب"
+" (نظام العمل، المادة 92)."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid ""
+"The installment is over 10%% of %(emp)s's salary, so his signed consent to "
+"this monthly deduction is needed (Labour Law, Art. 92). Attach it under "
+"Employee's Signed Consent, then submit."
+msgstr ""
+"القسط يتجاوز 10%% من راتب %(emp)s، لذا تلزم موافقته الموقعة على هذا الخصم "
+"الشهري (نظام العمل، المادة 92). أرفقها في حقل موافقة الموظف الموقعة ثم أرسل "
+"الطلب."
+
+#. module: KSW_deduction
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction__x_stage__pending_disbursement
+msgid "To Pay Out"
+msgstr "بانتظار الصرف"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_waiting_on
+msgid "Waiting On"
+msgstr "بانتظار"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_deduction__x_step_since
+msgid "When the request reached the status it is in now."
+msgstr "متى وصل الطلب إلى حالته الحالية."
+
+#. module: KSW_deduction
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction__x_stage__pending_acc
+msgid "With Accounting"
+msgstr "لدى المحاسبة"
+
+#. module: KSW_deduction
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction__x_stage__pending_hr
+msgid "With HR"
+msgstr "لدى الموارد البشرية"
+
+#. module: KSW_deduction
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction__x_stage__pending_gm
+msgid "With the GM"
+msgstr "لدى المدير العام"
+
+#. module: KSW_deduction
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction__x_stage__pending_dm
+msgid "With the Manager"
+msgstr "لدى المدير المباشر"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_request_wizard__consent_attachment_ids
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_request_wizard_form
+msgid "Your Signed Consent"
+msgstr "موافقتك الموقعة"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_loan_request_wizard__consent_attachment_ids
+msgid ""
+"Your signed agreement to this monthly deduction, needed when it is over 10% "
+"of your salary (Labour Law, Art. 92)."
+msgstr ""
+"موافقتك الموقعة على هذا الخصم الشهري، وتلزم عندما يتجاوز 10% من راتبك (نظام "
+"العمل، المادة 92)."
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_list
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_reschedule_wizard__art92_status
+msgid "Art. 92"
+msgstr "المادة 92"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid " · accept it before approving"
+msgstr " · اقبله قبل الاعتماد"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid " · accepted at this step"
+msgstr " · تم قبوله في هذه المرحلة"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid " · short by %s"
+msgstr " · بعجز %s"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "%(n)s in progress, %(amount)s outstanding%(acc)s"
+msgstr "%(n)s قيد التنفيذ، والمتبقي %(amount)s%(acc)s"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "%(n)s open, %(amount)s still to deduct"
+msgstr "%(n)s قائمة، يتبقى خصم %(amount)s"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "%(pct)s%% of the gross salary, this loan included"
+msgstr "%(pct)s%% من إجمالي الراتب، شاملاً هذا القرض"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "%s across all his running deductions"
+msgstr "%s في جميع خصوماته السارية"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"<i class=\"fa fa-hand-o-right\" title=\"Your step\" role=\"img\" aria-label=\"Your step\"/>\n"
+"                        <span class=\"o_ksw_next_text\">\n"
+"                            <b>Your step.</b>\n"
+"                            <span invisible=\"approval_state != 'pending_dm'\">Approve as the direct manager, or Refuse with a reason.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_hr'\">Read the HR checks below, then Approve, or Refuse with a reason.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_acc'\">Read the Accounting checks below (BAS accounts included), then Approve, or Refuse with a reason.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_gm'\">Final approval: Approve, or Refuse with a reason.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_disbursement'\">Pay the loan out, then press Confirm Disbursement. The installments start then.</span>\n"
+"                        </span>"
+msgstr ""
+"<i class=\"fa fa-hand-o-right\" title=\"&#x645;&#x631;&#x62D;&#x644;&#x62A;&#x643;\" role=\"img\" aria-label=\"&#x645;&#x631;&#x62D;&#x644;&#x62A;&#x643;\"/>\n"
+"                        <span class=\"o_ksw_next_text\">\n"
+"                            <b>مرحلتك.</b>\n"
+"                            <span invisible=\"approval_state != 'pending_dm'\">اعتمد بصفتك المدير المباشر، أو ارفض مع ذكر السبب.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_hr'\">راجع فحوصات الموارد البشرية أدناه، ثم اعتمد، أو ارفض مع ذكر السبب.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_acc'\">راجع فحوصات المحاسبة أدناه (ومنها حسابات BAS)، ثم اعتمد، أو ارفض مع ذكر السبب.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_gm'\">الاعتماد النهائي: اعتمد، أو ارفض مع ذكر السبب.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_disbursement'\">اصرف القرض، ثم اضغط تأكيد الصرف. تبدأ الأقساط حينها.</span>\n"
+"                        </span>"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_acc_checks_html
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "Accounting Checks"
+msgstr "فحوصات المحاسبة"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Accounting checks"
+msgstr "فحوصات المحاسبة"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_acc_budget_confirmed
+msgid "Accounting: Nothing owed outside the system"
+msgstr "المحاسبة: لا مديونية خارج النظام"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"Approve with the checks shown? You also confirm that no penalty is pending "
+"outside the system."
+msgstr ""
+"اعتماد بناءً على الفحوصات المعروضة؟ وتؤكد أيضاً عدم وجود جزاء معلق خارج "
+"النظام."
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"Approve with the checks shown? You also confirm that nothing this employee "
+"owes is missing from the system."
+msgstr ""
+"اعتماد بناءً على الفحوصات المعروضة؟ وتؤكد أيضاً أن لا مديونية على هذا الموظف"
+" غير مسجلة في النظام."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Attached"
+msgstr "مرفقة"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Award on resignation %(eos)s against %(debt)s owed%(short)s"
+msgstr "مكافأة الاستقالة %(eos)s مقابل مديونية %(debt)s%(short)s"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "By:"
+msgstr "بواسطة:"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Confirmed: no penalty is pending outside the system."
+msgstr "تم التأكيد: لا يوجد جزاء معلق خارج النظام."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Confirmed: nothing this employee owes is missing from the system."
+msgstr "تم التأكيد: لا مديونية على هذا الموظف غير مسجلة في النظام."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Contract ends %(end)s · last installment %(last)s"
+msgstr "ينتهي العقد %(end)s · آخر قسط %(last)s"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Contract outlasts the loan"
+msgstr "العقد يغطي مدة القرض"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Deducted in the month"
+msgstr "المخصوم في الشهر"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "End of service covers the debt"
+msgstr "مكافأة نهاية الخدمة تغطي المديونية"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_hr_checks_html
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "HR Checks"
+msgstr "فحوصات الموارد البشرية"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_hr_no_penalties_confirmed
+msgid "HR: No penalty pending outside the system"
+msgstr "الموارد البشرية: لا جزاء معلق خارج النظام"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Installment within 10% of the salary"
+msgstr "القسط ضمن 10% من الراتب"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Missing: the installment is over 10% of the salary"
+msgstr "غير مرفقة: القسط يتجاوز 10% من الراتب"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "More than half the salary would be deducted in a month"
+msgstr "سيُخصم أكثر من نصف الراتب في الشهر"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "No end-of-service award yet (under two years of service)"
+msgstr "لا مكافأة نهاية خدمة بعد (أقل من سنتين خدمة)"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "None"
+msgstr "لا يوجد"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "None open"
+msgstr "لا يوجد جزاء قائم"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "Now with Accounting: his accounts in BAS and what he already owes"
+msgstr "الآن لدى المحاسبة: حساباته في BAS وما عليه من مديونية"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "Now with HR: penalties, other loans, consent, end of service, contract"
+msgstr ""
+"الآن لدى الموارد البشرية: الجزاءات والقروض الأخرى والموافقة ونهاية الخدمة "
+"والعقد"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Open-ended contract"
+msgstr "عقد غير محدد المدة"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Other personal loans"
+msgstr "قروض شخصية أخرى"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Outstanding in Odoo"
+msgstr "المتبقي في أودو"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Penalties on record"
+msgstr "الجزاءات المسجلة"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "Record a Penalty"
+msgstr "تسجيل جزاء"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Signed consent (Art. 92)"
+msgstr "الموافقة الموقعة (المادة 92)"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_deduction__x_acc_budget_confirmed
+msgid ""
+"Stamped when Accounting approves: Accounting confirmed that nothing this "
+"employee owes is missing from the system."
+msgstr ""
+"يُسجل عند اعتماد المحاسبة: أكدت المحاسبة أن لا مديونية على هذا الموظف غير "
+"مسجلة في النظام."
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_deduction__x_hr_no_penalties_confirmed
+msgid ""
+"Stamped when HR approves: HR confirmed that no penalty is pending outside "
+"the system."
+msgstr ""
+"يُسجل عند اعتماد الموارد البشرية: أكدت الموارد البشرية عدم وجود جزاء معلق "
+"خارج النظام."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "✅ Step 2 — HR Approval"
+msgstr "✅ المرحلة 2 — اعتماد الموارد البشرية"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "%(years)s years%(since)s"
+msgstr "%(years)s سنة%(since)s"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "%s days"
+msgstr "%s يوم"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid ", since %s"
+msgstr "، منذ %s"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_step_review_form
+msgid "<i class=\"fa fa-hand-o-up\" title=\"To tick\" role=\"img\" aria-label=\"To tick\"/>"
+msgstr ""
+"<i class=\"fa fa-hand-o-up\" "
+"title=\"&#x644;&#x644;&#x62A;&#x639;&#x644;&#x64A;&#x645;\" role=\"img\" "
+"aria-label=\"&#x644;&#x644;&#x62A;&#x639;&#x644;&#x64A;&#x645;\"/>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_step_review_form
+msgid ""
+"<i class=\"fa fa-list-ul\" title=\"Checks\" role=\"img\" aria-label=\"Checks\"/>\n"
+"                        <span class=\"o_ksw_next_text\">Read every check. Tick <b>Seen</b> on each one that needs\n"
+"                            attention, confirm the last statement, then approve. What you saw and ticked is\n"
+"                            recorded on the loan under your name.</span>"
+msgstr ""
+"<i class=\"fa fa-list-ul\" title=\"&#x627;&#x644;&#x641;&#x62D;&#x648;&#x635;&#x627;&#x62A;\" role=\"img\" aria-label=\"&#x627;&#x644;&#x641;&#x62D;&#x648;&#x635;&#x627;&#x62A;\"/>\n"
+"                        <span class=\"o_ksw_next_text\">اقرأ كل فحص. علّم <b>تم الاطلاع</b> على كل فحص يحتاج انتباهاً، وأكّد العبارة الأخيرة، ثم اعتمد. يُسجل ما اطلعت عليه وعلّمته في القرض باسمك.</span>"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Accounting Approval: %s"
+msgstr "اعتماد المحاسبة: %s"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid ""
+"Approve from the step's review: press Approve on the loan, read the checks, "
+"tick the ones that need attention, then confirm."
+msgstr ""
+"يتم الاعتماد من مراجعة المرحلة: اضغط اعتماد في القرض، واقرأ الفحوصات، وعلّم "
+"ما يحتاج انتباهاً، ثم أكّد."
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review__attest_label
+msgid "Attest Label"
+msgstr "نص التأكيد"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_step_review_form
+msgid "Check"
+msgstr "الفحص"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review__line_ids
+msgid "Checks"
+msgstr "الفحوصات"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/loan_step_review_wizard.py:0
+msgid "Confirm the last statement before approving: %s"
+msgstr "أكّد العبارة الأخيرة قبل الاعتماد: %s"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Confirmed:"
+msgstr "تم التأكيد:"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Covered if he resigns, with %s to spare."
+msgstr "مغطاة إذا استقال، ويتبقى %s."
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review_line__detail
+msgid "Detail"
+msgstr "التفاصيل"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "End-of-service award if he resigns (Art. 85)"
+msgstr "مكافأة نهاية الخدمة إذا استقال (المادة 85)"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid ""
+"End-of-service award if the contract is ended for him, or he leaves for a "
+"reason beyond his control (Art. 84, 87)"
+msgstr ""
+"مكافأة نهاية الخدمة إذا أُنهي عقده، أو ترك العمل لسبب خارج عن إرادته "
+"(المادتان 84 و87)"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid ""
+"Estimate on the basic wage of %s, before unpaid-leave days are taken out of "
+"the service; the end-of-service request computes the final figure."
+msgstr ""
+"تقدير على الأجر الأساسي %s قبل خصم أيام الإجازات غير المدفوعة من مدة الخدمة؛"
+" ويحسب طلب نهاية الخدمة المبلغ النهائي."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "HR Approval: %s"
+msgstr "اعتماد الموارد البشرية: %s"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "His Other Running Deductions"
+msgstr "خصوماته السارية الأخرى"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review__attested
+msgid "I confirm"
+msgstr "أؤكد"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_exit_picture_html
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "If He Leaves"
+msgstr "إذا ترك العمل"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid ""
+"If he resigns: %(paid)s (end of service and unused leave) against %(owed)s "
+"owed%(short)s"
+msgstr ""
+"إذا استقال: %(paid)s (نهاية الخدمة والإجازات غير المستخدمة) مقابل مديونية "
+"%(owed)s%(short)s"
+
+#. module: KSW_deduction
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_loan_step_review_line__status__info
+msgid "Info"
+msgstr "معلومة"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review_line__label
+msgid "Label"
+msgstr "البند"
+
+#. module: KSW_deduction
+#: model:ir.model,name:KSW_deduction.model_ksw_loan_step_review
+msgid "Loan Step Review"
+msgstr "مراجعة مرحلة القرض"
+
+#. module: KSW_deduction
+#: model:ir.model,name:KSW_deduction.model_ksw_loan_step_review_line
+msgid "Loan Step Review Check"
+msgstr "فحص مراجعة مرحلة القرض"
+
+#. module: KSW_deduction
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_loan_step_review_line__status__missing
+msgid "Missing"
+msgstr "غير متوفر"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review_line__needs_ack
+msgid "Needs Ack"
+msgstr "يحتاج تأكيد الاطلاع"
+
+#. module: KSW_deduction
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_loan_step_review_line__status__warn
+msgid "Attention"
+msgstr "يحتاج انتباه"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/loan_step_review_wizard.py:0
+msgid "No penalty is pending outside the system for this employee."
+msgstr "لا يوجد جزاء معلق خارج النظام على هذا الموظف."
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review__note
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_step_review_form
+msgid "Note for the next approver"
+msgstr "ملاحظة للمعتمد التالي"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Note:"
+msgstr "ملاحظة:"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/loan_step_review_wizard.py:0
+msgid "Nothing this employee owes is missing from the system."
+msgstr "لا مديونية على هذا الموظف غير مسجلة في النظام."
+
+#. module: KSW_deduction
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_loan_step_review_line__status__ok
+msgid "OK"
+msgstr "سليم"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Only the approvers of this step can review it."
+msgstr "مراجعة هذه المرحلة لمعتمديها فقط."
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_step_review_form
+msgid "Optional: what you noticed, what you agreed with the employee..."
+msgstr "اختياري: ما لاحظته، أو ما اتفقت عليه مع الموظف..."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Paid on leaving covers the debt"
+msgstr "مستحقاته عند ترك العمل تغطي المديونية"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Paid to him if he resigns"
+msgstr "ما يُصرف له إذا استقال"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review_line__review_id
+msgid "Review"
+msgstr "المراجعة"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Reviewed by:"
+msgstr "راجعه:"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review_line__acknowledged
+msgid "Seen"
+msgstr "تم الاطلاع"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Service"
+msgstr "مدة الخدمة"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid ""
+"Short by %s if he resigns: the rest could only be recovered from him "
+"directly."
+msgstr "عجز %s إذا استقال: لا يمكن تحصيل الباقي إلا منه مباشرة."
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review__step
+msgid "Step"
+msgstr "المرحلة"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/loan_step_review_wizard.py:0
+msgid "This loan is no longer at this step."
+msgstr "لم يعد هذا القرض في هذه المرحلة."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "This loan is not at the HR or Accounting step."
+msgstr "هذا القرض ليس في مرحلة الموارد البشرية أو المحاسبة."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/loan_step_review_wizard.py:0
+msgid "Tick every check that needs attention to confirm you have read it: %s"
+msgstr "علّم كل فحص يحتاج انتباهاً لتأكيد اطلاعك عليه: %s"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review__unseen_count
+msgid "Unseen Count"
+msgstr "عدد غير المطّلع عليه"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Unused annual leave, paid on leaving"
+msgstr "الإجازة السنوية غير المستخدمة، تُصرف عند ترك العمل"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "What he would owe"
+msgstr "ما سيكون عليه من مديونية"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_step_review_form
+msgid "check(s) still to tick as seen."
+msgstr "فحص/فحوصات لم يُعلّم عليها بعد."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "every running deduction, this loan included"
+msgstr "جميع الخصومات السارية، شاملاً هذا القرض"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "half a month per year for the first 5 years, a month per year after"
+msgstr "نصف شهر عن كل سنة من السنوات الخمس الأولى، وشهر عن كل سنة بعدها"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "in full: 10 years of service or more"
+msgstr "كاملة: 10 سنوات خدمة فأكثر"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "nothing under two years of service"
+msgstr "لا شيء لأقل من سنتين خدمة"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "one third: 2 to 5 years of service"
+msgstr "الثلث: من سنتين إلى 5 سنوات خدمة"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "seen"
+msgstr "تم الاطلاع"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "two thirds: 5 to 10 years of service"
+msgstr "الثلثان: من 5 إلى 10 سنوات خدمة"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid ""
+"%(name)s is no longer waiting for you: once your step is done the request "
+"can only be read. Ask the approver it is with, or return it from your next "
+"step."
+msgstr ""
+"%(name)s لم يعد بانتظارك: بعد إتمام مرحلتك يصبح الطلب للاطلاع فقط. راجع "
+"المعتمد الذي لديه الطلب الآن."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid ""
+"%(name)s is submitted: its employee and loan type no longer change. Refuse "
+"it, and raise a new request."
+msgstr ""
+"%(name)s مُرسل: لا يتغير الموظف ولا نوع القرض بعد الإرسال. ارفضه وقدّم طلباً"
+" جديداً."
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"<i class=\"fa fa-hand-o-right\" title=\"Your step\" role=\"img\" aria-label=\"Your step\"/>\n"
+"                        <span class=\"o_ksw_next_text\">\n"
+"                            <b class=\"me-1\">Your step.</b>\n"
+"                            <span invisible=\"approval_state != 'pending_dm'\">Approve as the direct manager, or Refuse with a reason.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_hr'\">Read the HR checks below, then Approve, or Refuse with a reason.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_acc'\">Read the Accounting checks below (BAS accounts included), then Approve, or Refuse with a reason.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_gm'\">Final approval: change the amount, installments or start month if needed, then Approve, or Refuse with a reason.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_disbursement'\">Pay the loan out, then press Confirm Disbursement. The installments start then.</span>\n"
+"                        </span>"
+msgstr ""
+"<i class=\"fa fa-hand-o-right\" title=\"&#x645;&#x631;&#x62D;&#x644;&#x62A;&#x643;\" role=\"img\" aria-label=\"&#x645;&#x631;&#x62D;&#x644;&#x62A;&#x643;\"/>\n"
+"                        <span class=\"o_ksw_next_text\">\n"
+"                            <b class=\"me-1\">مرحلتك.</b>\n"
+"                            <span invisible=\"approval_state != 'pending_dm'\">اعتمد بصفتك المدير المباشر، أو ارفض مع ذكر السبب.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_hr'\">راجع فحوصات الموارد البشرية أدناه، ثم اعتمد، أو ارفض مع ذكر السبب.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_acc'\">راجع فحوصات المحاسبة أدناه (ومنها حسابات BAS)، ثم اعتمد، أو ارفض مع ذكر السبب.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_gm'\">الاعتماد النهائي: عدّل المبلغ أو عدد الأقساط أو شهر البداية إن لزم، ثم اعتمد، أو ارفض مع ذكر السبب.</span>\n"
+"                            <span invisible=\"approval_state != 'pending_disbursement'\">اصرف القرض، ثم اضغط تأكيد الصرف. تبدأ الأقساط حينها.</span>\n"
+"                        </span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.actions.act_window,help:KSW_deduction.action_ksw_deduction_waiting
+msgid ""
+"A loan or deduction appears here the moment it reaches your step. The Overview and\n"
+"               the full lists are in the menu."
+msgstr ""
+"يظهر القرض أو الخصم هنا فور وصوله إلى مرحلتك. النظرة العامة والقوائم الكاملة"
+" في القائمة."
+
+#. module: KSW_deduction
+#: model_terms:ir.actions.act_window,help:KSW_deduction.action_ksw_deduction_waiting
+msgid "Nothing waits for you"
+msgstr "لا يوجد ما ينتظرك"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid ""
+"Only the General Manager, at his step, changes the amount, installments or "
+"start month of %(name)s. Use Return to Approver and write the change you "
+"want in the message."
+msgstr ""
+"تعديل المبلغ أو عدد الأقساط أو شهر البداية في %(name)s للمدير العام في "
+"مرحلته فقط. استخدم إعادة إلى المعتمد واكتب التعديل المطلوب في الرسالة."
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_at_first_step
+msgid "X At First Step"
+msgstr "في المرحلة الأولى"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_can_edit_request
+msgid "X Can Edit Request"
+msgstr "يمكنه تعديل الطلب"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_can_edit_terms
+msgid "X Can Edit Terms"
+msgstr "يمكنه تعديل الشروط"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid ""
+"%(name)s has been paid out: it is repaid, rescheduled or settled, not "
+"cancelled. Only an administrator can cancel a paid-out loan."
+msgstr ""
+"تم صرف %(name)s: يُسدد أو يُعاد جدولته أو يُسوّى، ولا يُلغى. إلغاء قرض مصروف"
+" لمدير النظام فقط."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid ""
+"%(name)s is running or settled: cancel it with a reason instead of deleting "
+"it, so its history stays."
+msgstr "%(name)s سارٍ أو مسدد: ألغِه مع ذكر السبب بدلاً من حذفه، ليبقى سجله."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid ""
+"%(name)s is running: its employee, type, amount, installments and start "
+"month stay as approved. Use Reschedule Installments or Record Payment, or "
+"cancel it with a reason."
+msgstr ""
+"%(name)s سارٍ: يبقى الموظف والنوع والمبلغ والأقساط وشهر البداية كما اعتُمدت."
+" استخدم إعادة جدولة الأقساط أو تسجيل دفعة، أو ألغِه مع ذكر السبب."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid ""
+"%(name)s is your own loan: another approver of this step must decide it."
+msgstr "%(name)s قرضك أنت: يجب أن يقرره معتمد آخر في هذه المرحلة."
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_deduction_cancel_wizard_form
+msgid ""
+"<i class=\"fa fa-exclamation-triangle\" title=\"Warning\" role=\"img\" aria-label=\"Warning\"/>\n"
+"                        <span class=\"o_ksw_next_text\">Cancelling ends what is still to be deducted. The reason\n"
+"                            stays on the record under your name.</span>"
+msgstr ""
+"<i class=\"fa fa-exclamation-triangle\" title=\"&#x62A;&#x646;&#x628;&#x64A;&#x647;\" role=\"img\" aria-label=\"&#x62A;&#x646;&#x628;&#x64A;&#x647;\"/>\n"
+"                        <span class=\"o_ksw_next_text\">الإلغاء ينهي ما تبقى للخصم. ويبقى السبب مسجلاً باسمك.</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"<i class=\"fa fa-info-circle\" title=\"Info\" role=\"img\" aria-label=\"Info\"/>\n"
+"                                Type the receipt or transfer reference in the <i>Note</i> column (required), then press\n"
+"                                <b>Mark Paid</b> on the row to record a payment settled\n"
+"                                <b>outside payroll</b>. Use <i>Add a line</i> only for a\n"
+"                                partial or split payment that matches no installment."
+msgstr ""
+"<i class=\"fa fa-info-circle\" title=\"&#x645;&#x639;&#x644;&#x648;&#x645;&#x629;\" role=\"img\" aria-label=\"&#x645;&#x639;&#x644;&#x648;&#x645;&#x629;\"/>\n"
+"                                اكتب رقم الإيصال أو مرجع التحويل في عمود <i>ملاحظة</i> (إلزامي)، ثم اضغط\n"
+"                                <b>تسجيل السداد</b> على السطر لتسجيل دفعة سُددت\n"
+"                                <b>خارج الراتب</b>. استخدم <i>إضافة سطر</i> فقط لدفعة جزئية أو مجزأة لا تطابق أي قسط."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Cancel %s"
+msgstr "إلغاء %s"
+
+#. module: KSW_deduction
+#: model:ir.model,name:KSW_deduction.model_ksw_deduction_cancel_wizard
+msgid "Cancel a Running Deduction"
+msgstr "إلغاء خصم سارٍ"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_deduction_cancel_wizard_form
+msgid "Cancel the Deduction"
+msgstr "إلغاء الخصم"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/deduction_cancel_wizard.py:0
+msgid "Cancelled. Reason:"
+msgstr "تم الإلغاء. السبب:"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "Give a reason to cancel %(name)s: press Cancel on the form."
+msgstr "اذكر سبب إلغاء %(name)s: اضغط إلغاء في النموذج."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "The status of %(name)s changes only through its buttons."
+msgstr "لا تتغير حالة %(name)s إلا عبر أزرارها."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid ""
+"The steps of %(name)s move only through their buttons (Approve, Refuse, "
+"Return to Approver): its status and approvals cannot be written directly."
+msgstr ""
+"تنتقل مراحل %(name)s عبر أزرارها فقط (اعتماد، رفض، إعادة إلى المعتمد): لا "
+"يمكن كتابة حالته واعتماداته مباشرة."
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_deduction_cancel_wizard_form
+msgid "Why this deduction is cancelled..."
+msgstr "سبب إلغاء هذا الخصم..."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction_line.py:0
+msgid ""
+"Write the receipt or transfer reference in the Note column of %(label)s, "
+"then press Mark Paid."
+msgstr ""
+"اكتب رقم الإيصال أو مرجع التحويل في عمود الملاحظة للقسط %(label)s، ثم اضغط "
+"تسجيل السداد."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/ksw_loan_payment_wizard.py:0
+msgid ""
+"Write the receipt or transfer reference: it is the only trace of a payment "
+"made outside payroll."
+msgstr ""
+"اكتب رقم الإيصال أو مرجع التحويل: هو الأثر الوحيد لدفعة تمت خارج الراتب."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/deduction_cancel_wizard.py:0
+msgid "Write why this deduction is cancelled."
+msgstr "اكتب سبب إلغاء هذا الخصم."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/ksw_deduction_reschedule_wizard.py:0
+msgid " · %(pct)s%% of the salary"
+msgstr " · %(pct)s%% من الراتب"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/ksw_deduction_reschedule_wizard.py:0
+msgid "%(n)s months of %(amount)s from %(start)s to %(end)s"
+msgstr "%(n)s شهراً بمبلغ %(amount)s من %(start)s إلى %(end)s"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_reschedule_wizard_view_form
+msgid "<b class=\"me-1\">Over half the salary.</b>"
+msgstr "<b class=\"me-1\">تجاوز نصف الراتب.</b>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_payment_wizard_view_form
+msgid "<b class=\"me-1\">Still owed after this payment:</b>"
+msgstr "<b class=\"me-1\">المتبقي بعد هذه الدفعة:</b>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_reschedule_wizard_view_form
+msgid ""
+"<i class=\"fa fa-calendar-check-o\" role=\"img\" aria-label=\"New plan\" "
+"title=\"New plan\"/>"
+msgstr ""
+"<i class=\"fa fa-calendar-check-o\" role=\"img\" aria-"
+"label=\"&#x627;&#x644;&#x62C;&#x62F;&#x648;&#x644;&#x629; "
+"&#x627;&#x644;&#x62C;&#x62F;&#x64A;&#x62F;&#x629;\" "
+"title=\"&#x627;&#x644;&#x62C;&#x62F;&#x648;&#x644;&#x629; "
+"&#x627;&#x644;&#x62C;&#x62F;&#x64A;&#x62F;&#x629;\"/>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_payment_wizard_view_form
+msgid ""
+"<i class=\"fa fa-check-circle\" role=\"img\" aria-label=\"Result\" title=\"Result\"/>\n"
+"                        <span class=\"o_ksw_next_text\" invisible=\"not is_full_payment\">\n"
+"                            <b class=\"me-1\">Settles the deduction.</b>Every remaining installment is marked paid.</span>"
+msgstr ""
+"<i class=\"fa fa-check-circle\" role=\"img\" aria-label=\"&#x627;&#x644;&#x646;&#x62A;&#x64A;&#x62C;&#x629;\" title=\"&#x627;&#x644;&#x646;&#x62A;&#x64A;&#x62C;&#x629;\"/>\n"
+"                        <span class=\"o_ksw_next_text\" invisible=\"not is_full_payment\">\n"
+"                            <b class=\"me-1\">يسدد الخصم بالكامل.</b>تُسجَّل جميع الأقساط المتبقية كمسددة.</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_reschedule_wizard_view_form
+msgid ""
+"<i class=\"fa fa-exclamation-triangle\" role=\"img\" aria-label=\"Over "
+"half\" title=\"Over half\"/>"
+msgstr ""
+"<i class=\"fa fa-exclamation-triangle\" role=\"img\" aria-"
+"label=\"&#x62A;&#x62C;&#x627;&#x648;&#x632; "
+"&#x627;&#x644;&#x646;&#x635;&#x641;\" "
+"title=\"&#x62A;&#x62C;&#x627;&#x648;&#x632; "
+"&#x627;&#x644;&#x646;&#x635;&#x641;\"/>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_reschedule_wizard_view_form
+msgid ""
+"<i class=\"fa fa-file-text-o\" role=\"img\" aria-label=\"Consent\" title=\"Consent\"/>\n"
+"                        <span class=\"o_ksw_next_text\">\n"
+"                            <b class=\"me-1\">Needs the employee's signed consent.</b>The new plan raises a loan's\n"
+"                            monthly installment above 10% of the salary (Labour Law, Art. 92). Attach it below.\n"
+"                        </span>"
+msgstr ""
+"<i class=\"fa fa-file-text-o\" role=\"img\" aria-label=\"&#x627;&#x644;&#x645;&#x648;&#x627;&#x641;&#x642;&#x629;\" title=\"&#x627;&#x644;&#x645;&#x648;&#x627;&#x641;&#x642;&#x629;\"/>\n"
+"                        <span class=\"o_ksw_next_text\">\n"
+"                            <b class=\"me-1\">تتطلب موافقة الموظف الموقعة.</b>الجدولة الجديدة ترفع القسط الشهري لسلفة فوق 10% من الراتب (نظام العمل، المادة 92). أرفقها أدناه.\n"
+"                        </span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_payment_wizard_view_form
+msgid "<span class=\"o_ksw_fact_label\">Installments Left</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الأقساط المتبقية</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_reschedule_wizard_view_form
+msgid "<span class=\"o_ksw_fact_label\">Now Until</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الحالي حتى</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_reschedule_wizard_view_form
+msgid "<span class=\"o_ksw_fact_label\">Now a Month</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الشهري الحالي</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_payment_wizard_view_form
+msgid "A scan of the receipt or transfer slip, kept on the deduction."
+msgstr "صورة الإيصال أو إشعار التحويل، تُحفظ على الخصم."
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_loan_payment_wizard__receipt_ids
+msgid ""
+"A scan of the receipt or transfer slip. Kept on the deduction with the "
+"payment note."
+msgstr "صورة الإيصال أو إشعار التحويل، تُحفظ على الخصم مع ملاحظة السداد."
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_payment_wizard__application_mode
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_payment_wizard_view_form
+msgid "Apply To"
+msgstr "طريقة التسوية"
+
+#. module: KSW_deduction
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction_line__x_payment_method__bank
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_loan_payment_wizard__payment_method__bank
+msgid "Bank transfer"
+msgstr "تحويل بنكي"
+
+#. module: KSW_deduction
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction_line__x_payment_method__cash
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_loan_payment_wizard__payment_method__cash
+msgid "Cash"
+msgstr "نقداً"
+
+#. module: KSW_deduction
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction_line__x_payment_method__cheque
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_loan_payment_wizard__payment_method__cheque
+msgid "Cheque"
+msgstr "شيك"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/ksw_loan_payment_wizard.py:0
+msgid "Choose how the money was received: cash, bank transfer or cheque."
+msgstr "اختر طريقة استلام المبلغ: نقداً أو تحويل بنكي أو شيك."
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_reschedule_wizard_view_form
+msgid "Deductions in the New Plan"
+msgstr "الخصومات في الجدولة الجديدة"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/ksw_loan_payment_wizard.py:0
+msgid "Due"
+msgstr "المستحق"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_reschedule_wizard__effect_text
+msgid "Effect Text"
+msgstr "ملخص الجدولة"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/ksw_deduction_reschedule_wizard.py:0
+msgid "Employee's signed consent attached (over 10% of the salary)."
+msgstr "أُرفقت موافقة الموظف الموقعة (أكثر من 10% من الراتب)."
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_deduction_reschedule_wizard__month_pct
+msgid ""
+"Everything deducted from this employee in a month under the new plan, as a "
+"share of the gross salary."
+msgstr ""
+"إجمالي ما يُخصم من الموظف شهرياً وفق الجدولة الجديدة، كنسبة من إجمالي "
+"الراتب."
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_payment_wizard_view_form
+msgid "Evidence"
+msgstr "المستند"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_reschedule_wizard_view_form
+msgid "First Month"
+msgstr "أول شهر"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_deduction_line__x_payment_method
+msgid "How a payment made outside payroll was received."
+msgstr "طريقة استلام الدفعة المسددة خارج الراتب."
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_loan_payment_wizard__payment_method
+msgid ""
+"How the money was received. Shown on the installment and the Statement of "
+"Account."
+msgstr "طريقة استلام المبلغ. تظهر على القسط وفي كشف الحساب."
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_reschedule_wizard_view_form
+msgid ""
+"Installments already collected stay as they are, and each\n"
+"                            deduction's total does not change."
+msgstr "الأقساط المحصّلة تبقى كما هي، ولا يتغير إجمالي أي خصم."
+
+#. module: KSW_deduction
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_loan_payment_wizard__application_mode__redistribute
+msgid "Lower every remaining installment"
+msgstr "تخفيض جميع الأقساط المتبقية"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_reschedule_wizard__month_pct
+msgid "Month Total %"
+msgstr "نسبة الخصم الشهري %"
+
+#. module: KSW_deduction
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_loan_payment_wizard__application_mode__sequential
+msgid "Nearest installments first"
+msgstr "الأقساط الأقرب أولاً"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_reschedule_wizard__needs_consent
+msgid "Needs Consent"
+msgstr "تتطلب موافقة"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/ksw_deduction_reschedule_wizard.py:0
+msgid "New a month"
+msgstr "الشهري الجديد"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_reschedule_wizard__current_end_label
+msgid "Now Until"
+msgstr "الحالي حتى"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_reschedule_wizard__current_monthly
+msgid "Now a Month"
+msgstr "الشهري الحالي"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/ksw_deduction_reschedule_wizard.py:0
+msgid "Now a month"
+msgstr "الشهري الحالي"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_reschedule_wizard_view_form
+msgid "Now and New"
+msgstr "الحالي والجديد"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_reschedule_wizard_view_form
+msgid "Only this deduction"
+msgstr "هذا الخصم فقط"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction_line.py:0
+msgid "Outside payroll"
+msgstr "خارج الراتب"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_reschedule_wizard__over_half_text
+msgid "Over Half Text"
+msgstr "تنبيه تجاوز النصف"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_line__x_payment_method
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_payment_wizard__payment_method
+msgid "Paid By"
+msgstr "طريقة السداد"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/ksw_loan_payment_wizard.py:0
+msgid "Paid by:"
+msgstr "طريقة السداد:"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/ksw_loan_payment_wizard.py:0
+msgid "Paid now"
+msgstr "المسدد الآن"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/ksw_loan_payment_wizard.py:0
+msgid "Payment received"
+msgstr "الدفعة المستلمة"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/ksw_deduction_statement_wizard.py:0
+msgid "Payroll %(slip)s"
+msgstr "الراتب %(slip)s"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_payment_wizard__preview_html
+msgid "Preview Html"
+msgstr "معاينة الأقساط"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_deduction_reschedule_wizard__consent_ids
+msgid ""
+"Raising a loan's monthly installment above 10% of the salary needs the "
+"employee's written consent (Labour Law, Art. 92). It is kept on the loan."
+msgstr ""
+"رفع القسط الشهري للسلفة فوق 10% من الراتب يتطلب موافقة الموظف الخطية (نظام "
+"العمل، المادة 92). تُحفظ على السلفة."
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_payment_wizard__receipt_ids
+msgid "Receipt"
+msgstr "الإيصال"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_loan_payment_wizard__note
+msgid "Receipt number, bank transfer reference or cheque number."
+msgstr "رقم الإيصال أو مرجع التحويل البنكي أو رقم الشيك."
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_payment_wizard_view_form
+msgid "Receipt, transfer or cheque number"
+msgstr "رقم الإيصال أو التحويل أو الشيك"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_payment_wizard_view_form
+msgid "Received"
+msgstr "المستلم"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/ksw_loan_payment_wizard.py:0
+msgid "Still due"
+msgstr "المتبقي"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/ksw_deduction_reschedule_wizard.py:0
+msgid ""
+"The employee's other deductions already take %(others)s%% of the salary this"
+" month (arrears included); with this plan, %(total)s%%. Art. 92 allows half."
+msgstr ""
+"خصومات الموظف الأخرى تستقطع %(others)s%% من الراتب هذا الشهر (شاملة "
+"المتأخرات)؛ ومع هذه الجدولة %(total)s%%. تجيز المادة 92 النصف."
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_reschedule_wizard_view_form
+msgid ""
+"The employee's other running deductions are included, so the\n"
+"                            plan sets one monthly total. Remove one to leave it as it is."
+msgstr ""
+"تُضمَّن خصومات الموظف الجارية الأخرى ليكون للجدولة إجمالي شهري واحد. احذف "
+"أياً منها لإبقائه كما هو."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/ksw_deduction_reschedule_wizard.py:0
+msgid ""
+"The new plan raises the monthly installment of %(names)s above 10%% of the "
+"salary. Attach the employee's signed consent (Labour Law, Art. 92)."
+msgstr ""
+"الجدولة الجديدة ترفع القسط الشهري لـ %(names)s فوق 10%% من الراتب. أرفق "
+"موافقة الموظف الموقعة (نظام العمل، المادة 92)."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/ksw_deduction_reschedule_wizard.py:0
+#: code:addons/KSW_deduction/wizard/ksw_loan_payment_wizard.py:0
+msgid "Total (%s)"
+msgstr "الإجمالي (%s)"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/ksw_deduction_reschedule_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_reschedule_wizard__end_label
+msgid "Until"
+msgstr "حتى"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_reschedule_wizard_view_form
+msgid "Why"
+msgstr "السبب"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/ksw_deduction_reschedule_wizard.py:0
+msgid ""
+"With the other deductions, the employee would lose %(total)s%% of the salary"
+" a month. Art. 92 allows half: lengthen the plan."
+msgstr ""
+"مع الخصومات الأخرى سيُستقطع %(total)s%% من راتب الموظف شهرياً. تجيز المادة "
+"92 النصف: مدّد الجدولة."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/ksw_deduction_reschedule_wizard.py:0
+msgid "last"
+msgstr "الأخير"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "%(n)s installments"
+msgstr "%(n)s أقساط"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "%(n)s x %(a)s"
+msgstr "%(n)s × %(a)s"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "%(n)s x %(a)s, then %(last)s"
+msgstr "%(n)s × %(a)s، ثم %(last)s"
+
+#. module: KSW_deduction
+#: model:ir.actions.report,print_report_name:KSW_deduction.action_report_deduction_record
+msgid "'%s - %s' % (object.name or '', object.employee_id.name or '')"
+msgstr "'%s - %s' % (object.name or '', object.employee_id.name or '')"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "1 x %(a)s"
+msgstr "1 × %(a)s"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid ""
+"<i class=\"fa fa-info-circle\" title=\"Info\" role=\"img\" aria-label=\"Info\"/>\n"
+"                                A payment made <b>outside payroll</b>: <b>Record Payment</b>, at the top. To spread\n"
+"                                what is left over other months: <b>Reschedule Installments</b>."
+msgstr ""
+"<i class=\"fa fa-info-circle\" title=\"&#x645;&#x639;&#x644;&#x648;&#x645;&#x629;\" role=\"img\" aria-label=\"&#x645;&#x639;&#x644;&#x648;&#x645;&#x629;\"/>\n"
+"                                لدفعة مسددة <b>خارج الراتب</b>: <b>تسجيل دفعة</b>، في أعلى الصفحة. لتوزيع المتبقي على أشهر أخرى: <b>إعادة جدولة الأقساط</b>."
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_request_wizard_form
+msgid "<span class=\"o_ksw_fact_label\">Monthly Amount</span>"
+msgstr "<span class=\"o_ksw_fact_label\">المبلغ الشهري</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+msgid "<span class=\"o_ksw_fact_label\">Plan By</span>"
+msgstr "<span class=\"o_ksw_fact_label\">طريقة الجدولة</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_deduction_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_request_wizard_form
+msgid "<span class=\"o_ksw_fact_label\">Plan</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الخطة</span>"
+
+#. module: KSW_deduction
+#: model_terms:ir.ui.view,arch_db:KSW_deduction.view_ksw_loan_request_wizard_form
+msgid "<span class=\"o_ksw_fact_label\">Repay By</span>"
+msgstr "<span class=\"o_ksw_fact_label\">السداد حسب</span>"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_loan_request_wizard__plan_by
+msgid ""
+"A number of equal installments, or a fixed monthly amount with the remainder"
+" in the last month."
+msgstr "عدد من الأقساط المتساوية، أو مبلغ شهري ثابت والمتبقي في الشهر الأخير."
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_deduction__x_monthly_amount
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_loan_request_wizard__monthly_amount
+msgid "Deducted every month; the last month takes what is left."
+msgstr "يُخصم كل شهر، ويُخصم المتبقي في الشهر الأخير."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/wizard/loan_request_wizard.py:0
+msgid "Enter the monthly amount."
+msgstr "أدخل المبلغ الشهري."
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_loan_payment_wizard__application_mode
+msgid ""
+"How a part payment is applied.\n"
+"\n"
+"• Nearest installments first: closes the nearest due installments one by one; the one the payment lands inside is split, the rest staying due in the same month. Later installments keep their amounts and months.\n"
+"\n"
+"• Lower every remaining installment: records the payment as one line and spreads what is left evenly over every remaining installment."
+msgstr ""
+"طريقة تسوية الدفعة الجزئية. • الأقساط الأقرب أولاً: تُسدَّد الأقساط المستحقة"
+" الأقرب واحداً تلو الآخر، ويُجزأ القسط الذي تقع فيه الدفعة ويبقى باقيه "
+"مستحقاً في الشهر نفسه، وتبقى الأقساط اللاحقة بمبالغها وأشهرها. • تخفيض جميع "
+"الأقساط المتبقية: تُسجل الدفعة في سطر واحد ويُوزع المتبقي بالتساوي على جميع "
+"الأقساط المتبقية."
+
+#. module: KSW_deduction
+#: model:ir.actions.report,name:KSW_deduction.action_report_deduction_record
+msgid "Loan / Deduction Record"
+msgstr "سجل السلفة / الخصم"
+
+#. module: KSW_deduction
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_deduction__x_plan_by__count
+#: model:ir.model.fields.selection,name:KSW_deduction.selection__ksw_loan_request_wizard__plan_by__count
+msgid "Number of installments"
+msgstr "عدد الأقساط"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_deduction__x_plan_by
+msgid ""
+"Number of installments: the amount in equal parts. Monthly amount: that "
+"amount every month and the remainder in the last month; the installments "
+"follow from it."
+msgstr ""
+"عدد الأقساط: المبلغ على أقساط متساوية. المبلغ الشهري: هذا المبلغ كل شهر "
+"والمتبقي في الشهر الأخير، ويُحسب عدد الأقساط منه."
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_plan_summary
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_request_wizard__plan_summary
+msgid "Plan"
+msgstr "الخطة"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_plan_by
+msgid "Plan By"
+msgstr "طريقة الجدولة"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction_line.py:0
+msgid ""
+"Record payments made outside payroll with Record Payment, at the top of the "
+"deduction: it records how the money came in, the reference and the receipt."
+msgstr ""
+"سجّل الدفعات المسددة خارج الراتب من زر تسجيل دفعة أعلى الخصم: يسجل طريقة "
+"الاستلام والمرجع والإيصال."
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_request_wizard__plan_by
+msgid "Repay By"
+msgstr "السداد حسب"
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_deduction__x_plan_summary
+msgid "The installments this plan makes, e.g. 4 x 1,500.00 then 500.00."
+msgstr "الأقساط الناتجة عن هذه الخطة، مثلاً 4 × 1,500.00 ثم 500.00."

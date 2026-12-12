@@ -548,6 +548,43 @@ class TestGmReviewByComponent(SubBatchCommon):
         with self.assertRaises(UserError):
             self._send_back(lines[:1], '  ')
 
+    def test_64b_each_fixed_amount_is_its_own_decision(self):
+        """KSWCO PB000191: two "Other" rows for one man, «بدل بنشر» 300 and
+        «تغطية» 200. The GM returns the first and approves the second —
+        it was one 500 line he could only take or leave whole."""
+        other = self.env.ref('KSW_commissions.pay_component_other')
+        batch = self._batch(self.sup_a, self.dept_a, component=other)
+        puncture = self._entry(batch, self.emp_a, user=self.sup_a,
+                               amount=300.0, reason='بدل بنشر')
+        cover = self._entry(batch, self.emp_a, user=self.sup_a,
+                            amount=200.0, reason='تغطية')
+        self.submission.with_user(self.sup_a).action_submit()
+        self._acc_check(self.submission)
+        lines = self._pick(self._lines(self.submission), other, self.emp_a)
+        self.assertEqual(len(lines), 2)
+        by_what = {l.what_for: l for l in lines}
+        self.assertEqual(by_what['بدل بنشر'].entry_ids, puncture)
+        self.assertEqual(by_what['بدل بنشر'].amount, 300.0)
+        self.assertEqual(by_what['تغطية'].entry_ids, cover)
+        # Occurrence components stay one line per employee.
+        overtime = self._pick(self._lines(self.submission), self.component,
+                              self.emp_a)
+        self.assertEqual(len(overtime), 1)
+
+        self._send_back(by_what['بدل بنشر'], 'No puncture this month')
+        by_what['تغطية'].action_approve()
+        self.assertEqual(puncture.state, 'draft')
+        self.assertEqual(puncture.x_return_reason, 'No puncture this month')
+        self.assertEqual(cover.state, 'approved')
+        # The supervisor is told which payment came back.
+        note = batch.submission_id.message_ids.filtered(
+            lambda m: 'Returned' in (m.body or ''))[:1]
+        self.assertIn('بدل بنشر', note.body)
+        # He removes it; the approved one is untouched and paid as approved.
+        puncture.with_user(self.sup_a).unlink()
+        self.assertEqual(cover.state, 'approved')
+        self.assertEqual(cover.amount, 200.0)
+
     def test_65_only_the_departments_gm(self):
         self.submission.with_user(self.sup_a).action_submit()
         self._acc_check(self.submission)

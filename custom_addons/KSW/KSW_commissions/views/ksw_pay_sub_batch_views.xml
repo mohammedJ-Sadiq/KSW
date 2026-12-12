@@ -423,6 +423,7 @@
                 </header>
                 <field name="component_id"/>
                 <field name="employee_name"/>
+                <field name="what_for" optional="show"/>
                 <field name="entry_count"/>
                 <field name="amount" sum="Total"/>
                 <field name="sub_batch_name" optional="show"/>
@@ -449,6 +450,7 @@
                 </header>
                 <field name="component_id"/>
                 <field name="employee_name"/>
+                <field name="what_for" optional="show"/>
                 <field name="entry_count"/>
                 <field name="amount" sum="Total"/>
                 <field name="sub_batch_name" optional="show"/>
@@ -472,6 +474,7 @@
                 </header>
                 <field name="component_id"/>
                 <field name="employee_name"/>
+                <field name="what_for" optional="show"/>
                 <field name="entry_count"/>
                 <field name="amount" sum="Total"/>
                 <field name="sub_batch_name" optional="show"/>
@@ -507,6 +510,7 @@
                     <list>
                         <field name="component_id"/>
                         <field name="employee_name"/>
+                        <field name="what_for"/>
                         <field name="entry_count"/>
                         <field name="amount" sum="Total"/>
                     </list>

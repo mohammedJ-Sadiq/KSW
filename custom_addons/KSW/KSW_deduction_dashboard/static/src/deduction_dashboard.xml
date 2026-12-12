@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Name, bar, amount: money grouped by something; a row opens its installments. -->
+    <t t-name="KSW_deduction_dashboard.AmountRows">
+        <div t-if="!rows.length" class="o_ksw_empty" t-esc="empty"/>
+        <table class="o_ksw_rows">
+            <t t-foreach="rows" t-as="r" t-key="r_index">
+                <tr class="o_ksw_click" t-on-click="() => this.openLines(r.name, r.domain)">
+                    <td style="width: 55%" class="o_ksw_name" t-att-title="r.name" t-esc="r.name"/>
+                    <td class="o_ksw_name"><div class="o_ksw_bar_track"><div class="o_ksw_bar" t-att-style="'width:' + width(r.amount, rows)"/></div></td>
+                    <td class="o_ksw_num ps-2" t-esc="m(r.amount, false)"/>
+                </tr>
+            </t>
+        </table>
+    </t>
+
+    <t t-name="KSW_deduction_dashboard.Overview">
+        <div class="o_ksw_dashboard o_action">
+            <div class="o_ksw_dash_header d-flex flex-wrap align-items-center gap-2 mb-3">
+                <h3 class="mb-0 me-auto">Deductions Overview</h3>
+                <button type="button" class="btn btn-sm btn-outline-secondary" title="Refresh" t-on-click="() => this.load()">
+                    <i class="fa fa-refresh"/>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.openStandard()">All Deductions</button>
+            </div>
+            <div t-if="state.loading and !state.data" class="o_ksw_empty">Loading…</div>
+            <t t-if="state.data">
+                <t t-set="d" t-value="state.data"/>
+                <!-- The money first (owed, due, collected, overdue), then the work waiting. -->
+                <div class="o_ksw_grid">
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.openLines(labels.outstanding, d.outstanding.domain)">
+                        <div class="o_ksw_tile_label">Outstanding</div>
+                        <div class="o_ksw_tile_value" t-esc="m(d.outstanding.amount)"/>
+                        <div class="o_ksw_tile_sub">owed by <t t-esc="n(d.outstanding.people)"/> employees</div>
+                    </div>
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.openLines(labels.due, d.due.domain)">
+                        <div class="o_ksw_tile_label">Due in this payroll</div>
+                        <div class="o_ksw_tile_value" t-esc="m(d.due.amount)"/>
+                        <div class="o_ksw_tile_sub"><t t-esc="d.month_label"/> · <t t-esc="n(d.due.people)"/> employees</div>
+                    </div>
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.openLines(labels.collected, d.collected.domain)">
+                        <div class="o_ksw_tile_label">Collected last month</div>
+                        <div class="o_ksw_tile_value"><t t-esc="m(d.collected.amount)"/>&#160;<small class="fs-6" t-att-class="d.collected.rate &lt; 90 ? 'o_ksw_warn' : 'o_ksw_good'"><t t-esc="d.collected.rate"/>%</small></div>
+                        <div class="o_ksw_tile_sub" t-on-click.stop="() => this.openLines(labels.missed, d.collected.missed_domain)">
+                            of <t t-esc="m(d.collected.due)"/> due in <t t-esc="d.last_month_label"/></div>
+                    </div>
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.openLines(labels.overdue, d.overdue.domain)">
+                        <div class="o_ksw_tile_label">Overdue</div>
+                        <div class="o_ksw_tile_value" t-att-class="d.overdue.amount ? 'o_ksw_bad' : ''" t-esc="m(d.overdue.amount)"/>
+                        <div class="o_ksw_tile_sub">from earlier months · <t t-esc="n(d.overdue.people)"/> employees</div>
+                    </div>
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.openDeductions(labels.consent, d.consent_missing.domain)">
+                        <div class="o_ksw_tile_label">Loans in approval</div>
+                        <div class="o_ksw_tile_value" t-esc="n(d.chain_total)"/>
+                        <div class="o_ksw_tile_sub"><span t-att-class="d.consent_missing.count ? 'o_ksw_warn' : ''"><t t-esc="n(d.consent_missing.count)"/> without the signed consent</span></div>
+                    </div>
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.openDeductions(labels.added, d.new_total.domain)">
+                        <div class="o_ksw_tile_label">Added this month</div>
+                        <div class="o_ksw_tile_value" t-esc="m(d.new_total.amount)"/>
+                        <div class="o_ksw_tile_sub"><t t-esc="n(d.new_total.count)"/> new records</div>
+                    </div>
+                </div>
+
+                <div class="o_ksw_grid o_ksw_wide o_ksw_main">
+                    <div class="o_ksw_card o_ksw_span6">
+                        <h5>Collected and to collect, by month <small class="text-muted">six months back, six ahead</small></h5>
+                        <KswBarChart labels="trendLabels" series="trendSeries" height="320"/>
+                    </div>
+                    <div class="o_ksw_card o_ksw_span3">
+                        <h5>Loan approvals <small class="text-muted">now</small></h5>
+                        <table class="o_ksw_rows">
+                            <t t-foreach="d.chain" t-as="s" t-key="s.key">
+                                <tr class="o_ksw_click" t-on-click="() => this.openDeductions(s.label, s.domain)">
+                                    <td class="o_ksw_name" t-att-title="s.waiting_on">
+                                        <t t-esc="s.label"/>
+                                        <div t-if="s.waiting_on" class="o_ksw_tile_sub" t-esc="s.waiting_on"/>
+                                    </td>
+                                    <td class="o_ksw_num ps-2"><b t-esc="n(s.count)"/></td>
+                                    <td class="o_ksw_num ps-3" t-att-class="s.oldest &gt;= 3 ? 'o_ksw_bad' : (s.oldest == 2 ? 'o_ksw_warn' : 'text-muted')">
+                                        <t t-if="s.count"><t t-esc="s.oldest"/> days</t></td>
+                                </tr>
+                            </t>
+                        </table>
+                        <div class="o_ksw_tile_sub mt-2">Count, and days the oldest has waited at the step.</div>
+                    </div>
+                    <div class="o_ksw_card o_ksw_span3">
+                        <h5>Outstanding by type</h5>
+                        <t t-call="KSW_deduction_dashboard.AmountRows"><t t-set="rows" t-value="d.by_type"/><t t-set="empty">Nothing outstanding.</t></t>
+                    </div>
+                </div>
+
+                <div class="o_ksw_grid o_ksw_wide o_ksw_main">
+                    <div class="o_ksw_card o_ksw_span4">
+                        <h5>Who owes most</h5>
+                        <t t-call="KSW_deduction_dashboard.AmountRows"><t t-set="rows" t-value="d.top"/><t t-set="empty">Nothing outstanding.</t></t>
+                    </div>
+                    <div class="o_ksw_card o_ksw_span4">
+                        <h5>Overdue by department</h5>
+                        <t t-call="KSW_deduction_dashboard.AmountRows"><t t-set="rows" t-value="d.overdue_by_dept"/><t t-set="empty">Nothing overdue.</t></t>
+                    </div>
+                    <div class="o_ksw_card o_ksw_span4" t-if="d.show_salary">
+                        <h5>Over half the salary this payroll <small class="text-muted">Labour Law, Art. 92 · due, and the share of salary payroll can take</small></h5>
+                        <div t-if="!d.over_half.length" class="o_ksw_empty">No employee is above half his salary.</div>
+                        <table class="o_ksw_rows">
+                            <t t-foreach="d.over_half" t-as="r" t-key="r_index">
+                                <tr class="o_ksw_click" t-on-click="() => this.openLines(r.name, r.domain)">
+                                    <td class="o_ksw_name" t-att-title="r.name" t-esc="r.name"/>
+                                    <td class="o_ksw_num ps-2" t-esc="m(r.amount, false)"/>
+                                    <td class="o_ksw_num ps-3 o_ksw_bad"><t t-esc="r.pct"/>%</td>
+                                </tr>
+                            </t>
+                        </table>
+                    </div>
+                    <div class="o_ksw_card o_ksw_span4">
+                        <h5>Added this month, by type</h5>
+                        <div t-if="!d.new_by_type.length" class="o_ksw_empty">Nothing added this month.</div>
+                        <table class="o_ksw_rows">
+                            <t t-foreach="d.new_by_type" t-as="r" t-key="r_index">
+                                <tr class="o_ksw_click" t-on-click="() => this.openDeductions(r.name, r.domain)">
+                                    <td class="o_ksw_name" t-att-title="r.name" t-esc="r.name"/>
+                                    <td class="o_ksw_num ps-2 text-muted" t-esc="n(r.count)"/>
+                                    <td class="o_ksw_num ps-3" t-esc="m(r.amount, false)"/>
+                                </tr>
+                            </t>
+                        </table>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

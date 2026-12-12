@@ -1,6 +1,6 @@
 {
     'name': "KSW Employee Personal Accounts (مديونية and أمانات)",
-    'version': '19.0.1.0.1',
+    'version': '19.0.1.1.0',
     'summary': "Each employee's «مديونية» (1207…) and drivers' «أمانات» (2110…) balances, mirrored from BAS",
     'description': """
 Stage 1 of moving the employees' personal accounts into Odoo (user, 2026-12-06):
@@ -19,6 +19,7 @@ Stage 2 (one setting, when BAS stops): Odoo books these accounts itself.
         'security/ir.model.access.csv',
         'data/cron.xml',
         'views/views.xml',
+        'views/ksw_deduction_views.xml',
     ],
     'post_init_hook': '_post_init_hook',
     'installable': True,

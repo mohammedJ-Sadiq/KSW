@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_ksw_deduction_overview" model="ir.actions.client">
+        <field name="name">Deductions Overview</field>
+        <field name="tag">ksw_deduction_dashboard</field>
+    </record>
+
+    <!-- The app's Overview menu opens this page instead of the old kanban
+         (a record write, not a <menuitem> override: name, parent and groups
+         stay KSW_deduction's, KSW gotcha #1). The disbursement officer joins
+         the audience; get_deduction_data refuses anyone else server side. -->
+    <record id="KSW_deduction.menu_ksw_deduction_dashboard" model="ir.ui.menu">
+        <field name="action" ref="action_ksw_deduction_overview"/>
+        <field name="group_ids" eval="[(4, ref('KSW_deduction.group_loan_disbursement')), (4, ref('KSW_deduction.group_installment_edit'))]"/>
+    </record>
+</odoo>

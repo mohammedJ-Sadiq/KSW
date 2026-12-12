@@ -2,7 +2,15 @@
 <odoo>
 
     <!-- =============================================================== -->
-    <!-- FORM                                                              -->
+    <!-- FORM: an object page built from the KSW record kit               -->
+    <!-- (KSW_backend_theme/static/src/scss/record_kit.scss): who acts    -->
+    <!-- now in one line, the key facts, the employee and his payroll     -->
+    <!-- picture as cards, the loan's approval steps stamped as they are  -->
+    <!-- done, then tabs. Trial of the UI standard, 2026-12-11.           -->
+    <!-- Anchors other modules use, keep them: div[@name='button_box'],   -->
+    <!-- div.oe_title, header button action_reschedule_installments, the  -->
+    <!-- two line_ids lists, and the first div.text-muted (the tip under  -->
+    <!-- the installments; no other div above it may carry text-muted).   -->
     <!-- =============================================================== -->
     <record id="ksw_deduction_view_form" model="ir.ui.view">
         <field name="name">ksw.deduction.form</field>
@@ -10,572 +18,481 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <!--
-                        Draft: Submit (only for creator or officers).
-                        Extra guard: hide once the loan approval chain
-                        has started (`approval_state` is set). For loan
-                        records, `state` stays 'draft' throughout the
-                        DM → HR → Acc → GM chain; only `approval_state`
-                        advances. Without the `approval_state` check,
-                        the button would stay visible on pending_hr /
-                        pending_acc / pending_gm records and re-submit
-                        clicks cause AccessError for non-privileged
-                        users (the record is already past draft).
-                    -->
+                    <!-- Draft: Submit (only for creator or officers). For a
+                         loan `state` stays 'draft' through the whole DM → HR
+                         → Acc → GM chain while `approval_state` advances, so
+                         Submit also hides once the chain has started. -->
                     <button name="action_submit" type="object"
                             string="Submit"
                             class="oe_highlight"
                             invisible="state != 'draft' or not x_can_submit or approval_state"/>
 
-                    <!-- Loan workflow buttons -->
-                    <!-- DM step: no dedicated group; shown only to users
-                         who qualify as the employee's direct manager
-                         (or hold a Deduction Officer/Manager role). -->
+                    <!-- One Approve per step, shown only to whoever the step
+                         waits for; Refuse beside it as the secondary choice. -->
                     <button name="action_dm_approve" type="object"
-                            string="✅ Approve (DM)"
+                            string="Approve"
                             class="oe_highlight"
                             invisible="not is_loan or approval_state != 'pending_dm' or not x_can_dm_approve"/>
                     <button name="action_refuse_dm" type="object"
-                            string="⛔ Refuse"
-                            class="btn-danger"
+                            string="Refuse"
                             invisible="not is_loan or approval_state != 'pending_dm' or not x_can_dm_approve"/>
-                    <button name="action_hr_approve" type="object"
-                            string="✅ Approve (HR)"
+                    <!-- HR and Accounting approve through the step's review dialog. -->
+                    <button name="action_open_step_review" type="object"
+                            string="Approve"
                             class="oe_highlight"
                             groups="KSW_deduction.group_loan_hr"
                             invisible="not is_loan or approval_state != 'pending_hr'"/>
                     <button name="action_refuse_hr" type="object"
-                            string="⛔ Refuse"
-                            class="btn-danger"
+                            string="Refuse"
                             groups="KSW_deduction.group_loan_hr"
                             invisible="not is_loan or approval_state != 'pending_hr'"/>
-                    <button name="action_acc_approve" type="object"
-                            string="✅ Approve (Accounting)"
+                    <button name="action_open_step_review" type="object"
+                            string="Approve"
                             class="oe_highlight"
                             groups="KSW_deduction.group_loan_acc"
                             invisible="not is_loan or approval_state != 'pending_acc'"/>
                     <button name="action_refuse_acc" type="object"
-                            string="⛔ Refuse"
-                            class="btn-danger"
+                            string="Refuse"
                             groups="KSW_deduction.group_loan_acc"
                             invisible="not is_loan or approval_state != 'pending_acc'"/>
                     <button name="action_gm_approve" type="object"
-                            string="✅ Final Approve (GM)"
-                            class="btn-success"
+                            string="Approve"
+                            class="oe_highlight"
                             groups="KSW_deduction.group_loan_gm"
                             invisible="not is_loan or approval_state != 'pending_gm'"/>
                     <button name="action_refuse_gm" type="object"
-                            string="⛔ Refuse"
-                            class="btn-danger"
+                            string="Refuse"
                             groups="KSW_deduction.group_loan_gm"
                             invisible="not is_loan or approval_state != 'pending_gm'"/>
-                    <!-- Concurrent-loan override. Not a shortcut past the
-                         approval: it records that the role acting at this
-                         step accepted that the employee already carries
-                         another personal loan. x_concurrent_ack_pending
-                         carries the state test AND the role test, so the
-                         button needs no groups= of its own and the field
-                         stays fetchable for everyone who can see it
-                         (Odoo 19 Pitfalls #31). -->
-                    <button name="action_bypass_concurrent_loan" type="object"
-                            string="⚠ Accept Concurrent Loan"
-                            class="btn-warning"
-                            confirm="This employee already has another personal loan in progress. Accepting records that you approved the additional exposure at your step. Continue?"
-                            invisible="not x_concurrent_ack_pending"/>
-                    <!-- Return to Approver: two audiences, one button (no
-                         groups= — both gate fields are read by this
-                         invisible= and must stay fetchable for every user
-                         who can see the button, Odoo 19 Pitfalls #31).
-                         HR, accounting or the GM: from their own step,
-                         back to any step it already passed.
-                         Admin: from any step the loan has already reached,
-                         chosen by x_can_admin_return itself. -->
-                    <button name="action_open_loan_return_wizard" type="object"
-                            string="↩ Return to Approver"
-                            class="btn-warning"
-                            invisible="not x_can_step_return and not x_can_admin_return"/>
                     <button name="action_disbursement_confirm" type="object"
-                            string="✅ Confirm Disbursement"
-                            class="btn-success"
+                            string="Confirm Disbursement"
+                            class="oe_highlight"
                             groups="KSW_deduction.group_loan_disbursement"
                             invisible="not is_loan or approval_state != 'pending_disbursement'"/>
+                    <!-- Return to Approver: HR, accounting or the GM from their
+                         own step; admin from any step reached. Both gate fields
+                         stay fetchable for everyone (Odoo 19 Pitfalls #31). -->
+                    <button name="action_open_loan_return_wizard" type="object"
+                            string="Return to Approver"
+                            icon="fa-undo"
+                            invisible="not x_can_step_return and not x_can_admin_return"/>
 
-                    <!-- Record Payment: any active deduction (loan, salary
-                         advance, penalty) with at least one pending
-                         installment. Opens the payment wizard for partial or
-                         full payments made outside payroll.
-                         Who sees it is decided per-record by
-                         x_can_edit_installments (Loan Modification = Full
-                         closes any type, Accounting Data Entry closes the
-                         non-loan types) — the groups= list below is only the
-                         coarse pre-filter, so it must be a superset of the
-                         groups that compute can grant. -->
+                    <!-- Active deduction, paid outside payroll or re-planned.
+                         groups= is the coarse pre-filter and must stay a
+                         superset of what x_can_edit_installments can grant. -->
                     <button name="action_record_payment" type="object"
                             string="Record Payment"
-                            class="btn-warning"
                             groups="KSW_deduction.group_installment_edit,KSW_deduction.group_acc_data_entry,KSW_deduction.group_deduction_manager"
                             invisible="state != 'active' or total_pending == 0 or not x_can_edit_installments"/>
-
-                    <!-- Reschedule Installments: re-spread the OUTSTANDING
-                         balance over a new number of months. The tab below
-                         can re-value and postpone existing lines but can
-                         never lengthen a plan (a hand-added row there is a
-                         manual payment, and auto lines cannot be deleted),
-                         so this is the only route to "six months instead of
-                         four". Optionally covers the employee's other active
-                         deductions at once, because a monthly figure is a
-                         decision about the employee, not one contract.
-                         Same visibility rule as Record Payment above: the
-                         groups= list is a coarse pre-filter and must stay a
-                         superset of the groups x_can_edit_installments can
-                         grant (Odoo 19 Pitfalls #31). -->
                     <button name="action_reschedule_installments" type="object"
                             string="Reschedule Installments"
-                            class="btn-secondary"
                             groups="KSW_deduction.group_installment_edit,KSW_deduction.group_acc_data_entry,KSW_deduction.group_deduction_manager"
                             invisible="state != 'active' or total_pending == 0 or not x_can_edit_installments"/>
 
-                    <!-- The question this form prompts most often is "and
-                         what else does he owe?" — so the employee's full
-                         deduction ledger is one click from here, not a trip
-                         back out to the Reports menu. `type="action"` passes
-                         active_id, which the wizard's default_get reads to
-                         preselect the employee.
-                         No invisible= referencing a groups-gated field here
-                         (Odoo 19 Pitfalls #31): the button is filtered by
-                         groups= alone, and the wizard scopes itself. -->
-                    <button name="%(KSW_deduction.action_ksw_deduction_statement)d"
-                            type="action"
-                            string="Statement of Account"
-                            class="btn-secondary"
-                            icon="fa-list-alt"
-                            groups="KSW_deduction.group_deduction_officer,KSW_deduction.group_acc_data_entry,KSW_deduction.group_loan_hr,KSW_deduction.group_loan_acc,KSW_deduction.group_loan_gm,KSW_deduction.group_installment_edit"
-                            invisible="state == 'draft'"/>
-
-                    <!-- Cancel / Reset
-                         Cancel is gated by x_can_cancel:
-                           - Loans: only the requesting employee may cancel.
-                           - Non-loans: Deduction Officer/Manager only.
-                         Approvers must use "Refuse" (above) to reject a
-                         loan — Refuse records a mandatory reason shown
-                         to the employee; Cancel does not.
-                         Reset to Draft is also available after a refusal
-                         so the employee can modify and resubmit. -->
-                    <button name="action_cancel" type="object"
+                    <!-- The paper the employee signs (terms, approvals, schedule,
+                         acknowledgement / Art. 92 consent). -->
+                    <button name="%(KSW_deduction.action_report_deduction_record)d" type="action"
+                            string="Print" icon="fa-print"/>
+                    <!-- Cancel: loans by the requester, non-loans by officers;
+                         approvers Refuse instead (it records a reason). -->
+                    <!-- A running deduction asks for the reason (action_open_cancel). -->
+                    <button name="action_open_cancel" type="object"
                             string="Cancel"
-                            invisible="state in ('cancelled', 'completed') or not x_can_cancel"
-                            confirm="Are you sure you want to cancel this deduction?"/>
+                            invisible="state in ('cancelled', 'completed') or not x_can_cancel"/>
+                    <!-- Refused once anything is paid (action_reset_to_draft), so not offered then. -->
                     <button name="action_reset_to_draft" type="object"
                             string="Reset to Draft"
-                            invisible="state not in ('active', 'cancelled') and approval_state != 'refused'"/>
+                            invisible="(state not in ('active', 'cancelled') and approval_state != 'refused') or total_paid"/>
 
+                    <!-- A loan in its approval chain shows the chain; once it
+                         is decided (or for any other deduction) the lifecycle. -->
+                    <field name="approval_state" widget="statusbar"
+                           statusbar_visible="pending_dm,pending_hr,pending_acc,pending_gm,pending_disbursement,approved"
+                           invisible="not is_loan or state != 'draft' or not approval_state or approval_state == 'refused'"/>
                     <field name="state" widget="statusbar"
-                           statusbar_visible="draft,active,completed"/>
+                           statusbar_visible="draft,active,completed"
+                           invisible="is_loan and state == 'draft' and approval_state and approval_state != 'refused'"/>
                 </header>
 
                 <sheet>
-                    <!-- Ribbons -->
-                    <widget name="web_ribbon" title="Loan" bg_color="text-bg-info"
-                            invisible="not is_loan"/>
-                    <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-danger"
+                    <!-- Gate fields the expressions below read. -->
+                    <field name="is_loan" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="x_is_pending_my_action" invisible="1"/>
+                    <field name="x_can_submit" invisible="1"/>
+                    <field name="x_can_dm_approve" invisible="1"/>
+                    <field name="x_can_cancel" invisible="1"/>
+                    <field name="x_can_edit_installments" invisible="1"/>
+                    <field name="x_can_employee_edit" invisible="1"/>
+                    <field name="x_can_gm_return" invisible="1"/>
+                    <field name="x_can_step_return" invisible="1"/>
+                    <field name="x_can_admin_return" invisible="1"/>
+                    <field name="x_single_installment" invisible="1"/>
+                    <field name="x_employee_domain" invisible="1"/>
+                    <field name="x_allowed_type_ids" invisible="1"/>
+                    <field name="x_has_concurrent_loan" invisible="1"/>
+                    <field name="x_concurrent_ack_pending" invisible="1"/>
+                    <field name="x_refused_at_step" invisible="1"/>
+                    <field name="x_art92_status" invisible="1"/>
+                    <!-- Who may change what on a loan in approval: the same rule as
+                         _check_loan_chain_write on the server. -->
+                    <field name="x_can_edit_terms" invisible="1"/>
+                    <field name="x_can_edit_request" invisible="1"/>
+                    <field name="x_at_first_step" invisible="1"/>
+
+                    <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-secondary"
                             invisible="state != 'cancelled'"/>
                     <widget name="web_ribbon" title="Completed" bg_color="text-bg-success"
                             invisible="state != 'completed'"/>
                     <widget name="web_ribbon" title="Refused" bg_color="text-bg-danger"
                             invisible="approval_state != 'refused'"/>
 
-                    <!-- Smart stat buttons (info-only pills) -->
+                    <!-- Linked records only; actions live in the header. -->
                     <div class="oe_button_box" name="button_box">
-                        <button class="oe_stat_button" type="object"
-                                name="action_view_installments"
-                                icon="fa-money">
-                            <field name="total_paid" widget="statinfo"
-                                   string="Paid"/>
-                        </button>
-                        <button class="oe_stat_button" type="object"
-                                name="action_view_installments"
-                                icon="fa-hourglass-half">
-                            <field name="total_pending" widget="statinfo"
-                                   string="Pending"/>
-                        </button>
                         <button class="oe_stat_button" type="object"
                                 name="action_view_installments"
                                 icon="fa-list-ol">
                             <field name="installments" widget="statinfo"
                                    string="Installments"/>
                         </button>
-                        <button class="oe_stat_button" type="object"
-                                name="action_view_installments"
-                                icon="fa-line-chart">
-                            <field name="progress_percent" widget="statinfo"
-                                   string="Progress %"/>
+                        <button name="%(KSW_deduction.action_ksw_deduction_statement)d"
+                                type="action" class="oe_stat_button" icon="fa-list-alt"
+                                groups="KSW_deduction.group_deduction_officer,KSW_deduction.group_acc_data_entry,KSW_deduction.group_loan_hr,KSW_deduction.group_loan_acc,KSW_deduction.group_loan_gm,KSW_deduction.group_installment_edit"
+                                invisible="state == 'draft'">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Statement</span>
+                                <span class="o_stat_text">of Account</span>
+                            </div>
                         </button>
                     </div>
 
-                    <div class="oe_title">
+                    <!-- ============ Who acts now, in one line ============ -->
+                    <div class="o_ksw_next o_ksw_next_me" role="status"
+                         invisible="state != 'draft' or approval_state or not x_can_submit">
+                        <i class="fa fa-pencil" title="To do" role="img" aria-label="To do"/>
+                        <span class="o_ksw_next_text" invisible="not is_loan">Fill in the request, then press
+                            <b>Submit</b>. It goes to the direct manager first.</span>
+                        <span class="o_ksw_next_text" invisible="is_loan">Fill in the deduction, then press
+                            <b>Submit</b>. Payroll deducts it from the start month.</span>
+                    </div>
+                    <div class="o_ksw_next o_ksw_next_me" role="status"
+                         invisible="not is_loan or not x_is_pending_my_action">
+                        <i class="fa fa-hand-o-right" title="Your step" role="img" aria-label="Your step"/>
+                        <span class="o_ksw_next_text">
+                            <b class="me-1">Your step.</b>
+                            <span invisible="approval_state != 'pending_dm'">Approve as the direct manager, or Refuse with a reason.</span>
+                            <span invisible="approval_state != 'pending_hr'">Read the HR checks below, then Approve, or Refuse with a reason.</span>
+                            <span invisible="approval_state != 'pending_acc'">Read the Accounting checks below (BAS accounts included), then Approve, or Refuse with a reason.</span>
+                            <span invisible="approval_state != 'pending_gm'">Final approval: change the amount, installments or start month if needed, then Approve, or Refuse with a reason.</span>
+                            <span invisible="approval_state != 'pending_disbursement'">Pay the loan out, then press Confirm Disbursement. The installments start then.</span>
+                        </span>
+                    </div>
+                    <div class="o_ksw_next" role="status"
+                         invisible="not is_loan or x_is_pending_my_action or approval_state not in ('pending_dm', 'pending_hr', 'pending_acc', 'pending_gm', 'pending_disbursement')">
+                        <i class="fa fa-hourglass-half" title="Waiting" role="img" aria-label="Waiting"/>
+                        <span class="o_ksw_next_text">
+                            <span invisible="approval_state != 'pending_dm'">Waiting for the direct manager,
+                                <field name="manager_id" readonly="1" options="{'no_open': True}"/>, to approve.</span>
+                            <span invisible="approval_state != 'pending_hr'">Waiting for HR to approve.</span>
+                            <span invisible="approval_state != 'pending_acc'">Waiting for Accounting to approve.</span>
+                            <span invisible="approval_state != 'pending_gm'">Waiting for the General Manager's final approval.</span>
+                            <span invisible="approval_state != 'pending_disbursement'">Approved. Waiting for Accounting to pay the loan out.</span>
+                            <span invisible="not x_can_employee_edit">You can still change or delete the request until the manager acts on it.</span>
+                        </span>
+                    </div>
+                    <div class="o_ksw_next" role="status" invisible="state != 'active'">
+                        <i class="fa fa-calendar-check-o" title="Running" role="img" aria-label="Running"/>
+                        <span class="o_ksw_next_text">Payroll deducts
+                            <b><field name="installment_amount" readonly="1" widget="monetary"/></b> a month;
+                            <b><field name="total_pending" readonly="1" widget="monetary"/></b> still to collect.</span>
+                    </div>
+
+                    <!-- Refused: why, by whom, at which step. -->
+                    <div class="o_ksw_next o_ksw_next_alert" role="alert" invisible="approval_state != 'refused'">
+                        <i class="fa fa-times-circle" title="Refused" role="img" aria-label="Refused"/>
+                        <span class="o_ksw_next_text">
+                            <b>Refused</b> at <field name="x_refused_at_step" readonly="1"/>
+                            by <field name="x_refused_by" readonly="1"/>
+                            on <field name="x_refused_date" readonly="1"/>:
+                            <field name="x_refusal_reason" readonly="1"/>
+                            <br/>Reset to Draft to change the request and submit it again.
+                        </span>
+                    </div>
+
+                    <!-- Concurrent personal loan: a warning, not a block. The
+                         acceptance sits here, next to what it accepts. -->
+                    <div class="o_ksw_next o_ksw_next_warn" role="alert"
+                         invisible="not is_loan or not x_has_concurrent_loan or approval_state not in ('pending_dm', 'pending_hr', 'pending_acc', 'pending_gm', 'pending_disbursement')">
+                        <i class="fa fa-exclamation-triangle" title="Warning" role="img" aria-label="Warning"/>
+                        <span class="o_ksw_next_text">
+                            <b>Another personal loan is open</b>: <field name="x_concurrent_loan_count" readonly="1"/> in progress,
+                            <field name="x_concurrent_loan_outstanding" readonly="1"/> outstanding.
+                            HR, Accounting and the GM each accept it before their approval counts.
+                        </span>
+                        <button name="action_bypass_concurrent_loan" type="object"
+                                string="Accept Concurrent Loan" class="btn btn-sm btn-secondary"
+                                confirm="This employee already has another personal loan in progress. Accepting records that you approved the additional exposure at your step. Continue?"
+                                invisible="not x_concurrent_ack_pending"/>
+                    </div>
+
+                    <!-- Labour Law Art. 92, said while the request can still be fixed:
+                         status only, no figures (the requester may not see the wage). -->
+                    <div class="o_ksw_next o_ksw_next_warn" role="status"
+                         invisible="x_art92_status != 'consent' or x_consent_attachment_ids or state != 'draft' or approval_state == 'refused'">
+                        <i class="fa fa-file-text-o" title="Consent" role="img" aria-label="Consent"/>
+                        <span class="o_ksw_next_text">The installment is over 10% of the salary: the employee's
+                            <b>signed consent</b> to this monthly deduction is needed (Labour Law, Art. 92).
+                            Attach it under Employee's Signed Consent.</span>
+                    </div>
+                    <div class="o_ksw_next o_ksw_next_alert" role="alert"
+                         invisible="x_art92_status != 'over_half' or state != 'draft' or approval_state == 'refused'">
+                        <i class="fa fa-balance-scale" title="Legal limit" role="img" aria-label="Legal limit"/>
+                        <span class="o_ksw_next_text">With his other deductions, <b>more than half the salary</b>
+                            would be deducted in a month. The law allows that only by a Labour Court decision
+                            (Art. 92): lower the installment or spread it over more months.</span>
+                    </div>
+
+                    <!-- ============ Title ============ -->
+                    <div class="oe_title mb-2">
+                        <div class="o_ksw_eyebrow">
+                            <span invisible="not is_loan">Loan</span>
+                            <field name="category" readonly="1" invisible="is_loan"/>
+                        </div>
                         <h1><field name="name" readonly="1"/></h1>
                     </div>
 
-                    <!-- Loan approval status bar -->
-                    <div role="status" invisible="not is_loan or not approval_state or approval_state == 'refused'" class="alert alert-info">
-                        <strong>Loan Approval:</strong>
-                        <field name="approval_state" readonly="1" nolabel="1"/>
-                    </div>
-
-                    <!-- Concurrent personal loan: a warning, not a block.
-                         Shown to everyone who can open the record (the
-                         requester included) for the whole approval chain. -->
-                    <div role="alert" class="alert alert-warning"
-                         invisible="not is_loan or not x_has_concurrent_loan or approval_state not in ('pending_dm', 'pending_hr', 'pending_acc', 'pending_gm', 'pending_disbursement')">
-                        <strong>⚠️ This employee already has another personal loan</strong>
-                        <div class="mt-1">
-                            <field name="x_concurrent_loan_count" readonly="1" nolabel="1" class="oe_inline"/>
-                            <span class="mx-1">loan(s) still in progress, of which</span>
-                            <field name="x_concurrent_loan_outstanding" readonly="1" nolabel="1" class="oe_inline"/>
-                            <span class="mx-1">is still outstanding.</span>
-                        </div>
-                        <field name="x_concurrent_loan_summary" readonly="1" nolabel="1"/>
-                        <div class="mt-1">
-                            The request can still go through — but HR, Accounting and
-                            the GM must each click <b>⚠ Accept Concurrent Loan</b>
-                            before their own approval will be accepted.
-                        </div>
-                    </div>
-
-                    <!-- Refusal banner — visible to everyone (including
-                         the requesting employee) so they can see why
-                         the loan was refused and decide whether to
-                         reset to draft and resubmit. -->
-                    <div role="alert" invisible="approval_state != 'refused'" class="alert alert-danger">
-                        <strong>⛔ Loan Request Refused</strong>
-                        <div>
-                            <b>At step:</b>
-                            <field name="x_refused_at_step" readonly="1" nolabel="1" class="oe_inline"/>
-                            <span class="mx-2">—</span>
-                            <b>By:</b>
-                            <field name="x_refused_by" readonly="1" nolabel="1" class="oe_inline"/>
-                            <span class="mx-2">on</span>
-                            <field name="x_refused_date" readonly="1" nolabel="1" class="oe_inline"/>
-                        </div>
-                        <div class="mt-2">
-                            <b>Reason:</b>
-                            <field name="x_refusal_reason" readonly="1" nolabel="1"/>
-                        </div>
-                    </div>
-
-                    <!-- Self-service window: the requester's own loan,
-                         still waiting for its first approval. Tells the
-                         employee what they may still do themselves
-                         instead of leaving them to discover it. -->
-                    <div role="status" invisible="not x_can_employee_edit"
-                         class="alert alert-info">
-                        <strong>You can still change this request.</strong>
-                        The amount, installments, start month and
-                        justification stay editable, and you can delete the
-                        request entirely, until the first approver acts on
-                        it. After that, use <b>Cancel</b> — it keeps a trace
-                        of the request.
-                    </div>
-
-                    <group>
-                        <group string="Employee">
-                            <!-- The employee may edit their own request in
-                                 the pre-approval window, but never re-point
-                                 it at somebody else (the server-side
-                                 whitelist in _check_employee_self_write
-                                 refuses employee_id / type_id outright —
-                                 this keeps the form honest about it). -->
-                            <field name="x_employee_domain" invisible="1"/>
-                            <field name="employee_id"
-                                   domain="x_employee_domain"
-                                   readonly="state != 'draft' or x_can_employee_edit"/>
-                            <field name="department_id" readonly="1"/>
-                            <field name="manager_id" readonly="1"/>
-                            <!-- Identifiers are sudo-computed mirrors, so
-                                 accounting data entry and the loan approvers
-                                 (who are not HR users) can read them: they
-                                 identify the employee they are deducting
-                                 from by employee no. / SSN. -->
-                            <field name="x_emp_employee_no" readonly="1"
-                                   groups="hr.group_hr_user,KSW_deduction.group_acc_data_entry,KSW_deduction.group_deduction_officer,KSW_deduction.group_installment_edit,KSW_deduction.group_loan_hr,KSW_deduction.group_loan_acc,KSW_deduction.group_loan_gm,KSW_deduction.group_loan_disbursement"/>
-                            <field name="x_emp_ssnid" readonly="1"
-                                   groups="hr.group_hr_user,KSW_deduction.group_acc_data_entry,KSW_deduction.group_deduction_officer,KSW_deduction.group_installment_edit,KSW_deduction.group_loan_hr,KSW_deduction.group_loan_acc,KSW_deduction.group_loan_gm,KSW_deduction.group_loan_disbursement"/>
-                            <field name="x_emp_loan_acc_no" readonly="1"
-                                   groups="hr.group_hr_user,KSW_deduction.group_acc_data_entry,KSW_deduction.group_deduction_officer,KSW_deduction.group_installment_edit,KSW_deduction.group_loan_hr,KSW_deduction.group_loan_acc,KSW_deduction.group_loan_gm,KSW_deduction.group_loan_disbursement"/>
-                        </group>
-                        <group string="Type">
-                            <field name="x_allowed_type_ids" invisible="1"/>
+                    <!-- ============ Key facts (inputs while a draft) ============ -->
+                    <!-- Editability as before: amount by the GM at his step with
+                         Loan Modification; installments by Accounting/GM at
+                         theirs; everything else only in draft. -->
+                    <div class="o_ksw_facts">
+                        <div class="o_ksw_fact o_ksw_fact_wide">
+                            <span class="o_ksw_fact_label">Type</span>
                             <field name="type_id"
                                    domain="[('id', 'in', x_allowed_type_ids)]"
-                                   readonly="state != 'draft' or x_can_employee_edit"/>
-                            <field name="category" readonly="1"/>
-                            <field name="is_loan" invisible="1"/>
-                        </group>
-                    </group>
-
-                    <group>
-                        <group string="Financials">
-                            <!--
-                                Editability rules:
-                                  Amount       — non-loans: editable in draft.
-                                                 loans:     editable in draft, OR by GM during pending_gm
-                                                            AND the user holds Loan Modification = Edit
-                                                            only / Edit and Delete.
-                                  Installments — non-loans: editable in draft.
-                                                 loans:     editable in draft, OR by Accounting/GM during
-                                                            pending_acc / pending_gm
-                                                            AND the user holds Loan Modification = Edit
-                                                            only / Edit and Delete.
-                                Loan Modification is orthogonal to Deduction Management — a Manager
-                                without Loan Modification cannot edit loan amount/installments.
-                            -->
-                            <field name="amount"
-                                   readonly="(state != 'draft' or approval_state == 'pending_disbursement') and not (is_loan and approval_state == 'pending_gm' and x_allow_edit_amount)"/>
+                                   options="{'no_create': True, 'no_open': True}"
+                                   readonly="state != 'draft' or approval_state or x_can_employee_edit"/>
+                        </div>
+                        <div class="o_ksw_fact">
+                            <span class="o_ksw_fact_label">Amount</span>
+                            <field name="amount" readonly="not x_can_edit_terms"/>
+                        </div>
+                        <!-- Plan by a count or by a monthly amount (remainder last). -->
+                        <div class="o_ksw_fact o_ksw_fact_wide" invisible="x_single_installment">
+                            <span class="o_ksw_fact_label">Plan By</span>
+                            <field name="x_plan_by" widget="radio" options="{'horizontal': true}"
+                                   readonly="not x_can_edit_terms"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="x_plan_by != 'amount' or x_single_installment">
+                            <span class="o_ksw_fact_label">Monthly Amount</span>
+                            <field name="x_monthly_amount" readonly="not x_can_edit_terms"
+                                   required="x_plan_by == 'amount' and not x_single_installment"/>
+                        </div>
+                        <div class="o_ksw_fact">
+                            <span class="o_ksw_fact_label">Installments</span>
                             <field name="installments"
-                                   readonly="x_single_installment or ((state != 'draft' or approval_state == 'pending_disbursement') and not (is_loan and approval_state in ('pending_acc', 'pending_gm') and x_allow_edit_installments))"/>
-                            <field name="x_single_installment" invisible="1"/>
-                            <field name="installment_amount"/>
-                            <field name="currency_id" invisible="1"/>
-                            <field name="x_can_submit" invisible="1"/>
-                            <field name="x_can_dm_approve" invisible="1"/>
-                            <field name="x_can_cancel" invisible="1"/>
-                            <field name="x_can_edit_installments" invisible="1"/>
-                            <field name="x_can_employee_edit" invisible="1"/>
-                            <field name="x_can_gm_return" invisible="1"/>
-                            <field name="x_can_step_return" invisible="1"/>
-                            <field name="x_can_admin_return" invisible="1"/>
-                            <!-- Per-user permission mirrors (computed from
-                                 res.users). Loaded invisible because the
-                                 readonly expressions above reference them. -->
-                            <field name="x_allow_edit_amount" invisible="1"/>
-                            <field name="x_allow_edit_installments" invisible="1"/>
-                        </group>
-                        <group string="Schedule">
-                            <field name="start_month"
-                                   readonly="state != 'draft' or approval_state == 'pending_disbursement'"/>
+                                   readonly="x_single_installment or x_plan_by == 'amount' or not x_can_edit_terms"/>
+                        </div>
+                        <div class="o_ksw_fact o_ksw_fact_wide">
+                            <span class="o_ksw_fact_label">Plan</span>
+                            <field name="x_plan_summary"/>
+                        </div>
+                        <div class="o_ksw_fact">
+                            <span class="o_ksw_fact_label">Starts</span>
+                            <field name="start_month" readonly="not x_can_edit_terms"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="state == 'draft'">
+                            <span class="o_ksw_fact_label">Paid</span>
                             <field name="total_paid"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="state == 'draft'">
+                            <span class="o_ksw_fact_label">Outstanding</span>
                             <field name="total_pending"/>
+                        </div>
+                        <div class="o_ksw_fact o_ksw_fact_wide" invisible="state == 'draft'">
+                            <span class="o_ksw_fact_label">Repaid</span>
                             <field name="progress_percent" widget="progressbar"/>
-                        </group>
-                    </group>
+                        </div>
+                    </div>
 
-                    <group groups="hr.group_hr_user,KSW_deduction.group_loan_hr,KSW_deduction.group_loan_acc,KSW_deduction.group_loan_gm,KSW_deduction.group_loan_disbursement,KSW_deduction.group_acc_data_entry,KSW_deduction.group_deduction_officer,KSW_deduction.group_installment_edit">
-                        <group string="Payroll Impact">
-                            <field name="x_gross_salary" readonly="1"/>
-                            <!-- Both totals are clickable: the arrow opens the
-                                 installment lines that make up the figure,
-                                 grouped per deduction, each row linking back to
-                                 its source loan/deduction. -->
-                            <label for="x_emp_monthly_total"
-                                   string="Total Deductions This Month"/>
-                            <div class="o_row">
-                                <field name="x_emp_monthly_total" nolabel="1"
-                                       readonly="1" class="oe_inline"/>
-                                <button name="action_view_employee_month_installments"
-                                        type="object" class="btn btn-link p-0 ms-2"
-                                        icon="fa-external-link"
-                                        title="Show the installments behind this total"/>
+                    <!-- ============ The employee, and what he already carries ============ -->
+                    <div class="o_ksw_parties">
+                        <div class="o_ksw_party">
+                            <div class="o_ksw_party_title">Employee</div>
+                            <div class="o_ksw_party_name">
+                                <!-- The employee may edit his own request before the
+                                     first approval, never re-point it at somebody else
+                                     (_check_employee_self_write refuses it too). -->
+                                <field name="employee_id" widget="many2one_avatar_employee"
+                                       domain="x_employee_domain"
+                                       options="{'no_create': True}"
+                                       placeholder="Choose the employee..."
+                                       readonly="state != 'draft' or approval_state or x_can_employee_edit"/>
                             </div>
-                            <label for="x_emp_outstanding_total"
-                                   string="Total Outstanding Deductions"/>
-                            <div class="o_row">
-                                <field name="x_emp_outstanding_total" nolabel="1"
-                                       readonly="1" class="oe_inline"/>
-                                <button name="action_view_employee_outstanding_installments"
-                                        type="object" class="btn btn-link p-0 ms-2"
-                                        icon="fa-external-link"
-                                        title="Show every pending installment of this employee"/>
+                            <div class="o_ksw_party_meta" invisible="not employee_id">
+                                <span><field name="department_id" readonly="1" options="{'no_open': True}"/></span>
+                                <span invisible="not manager_id">Manager <field name="manager_id" readonly="1" options="{'no_open': True}"/></span>
+                                <!-- Sudo-computed mirrors: accounting data entry and
+                                     the loan approvers are not HR users. -->
+                                <span invisible="not x_emp_employee_no" groups="hr.group_hr_user,KSW_deduction.group_acc_data_entry,KSW_deduction.group_deduction_officer,KSW_deduction.group_installment_edit,KSW_deduction.group_loan_hr,KSW_deduction.group_loan_acc,KSW_deduction.group_loan_gm,KSW_deduction.group_loan_disbursement">
+                                    Emp. No <field name="x_emp_employee_no" readonly="1"/></span>
+                                <span invisible="not x_emp_ssnid" groups="hr.group_hr_user,KSW_deduction.group_acc_data_entry,KSW_deduction.group_deduction_officer,KSW_deduction.group_installment_edit,KSW_deduction.group_loan_hr,KSW_deduction.group_loan_acc,KSW_deduction.group_loan_gm,KSW_deduction.group_loan_disbursement">
+                                    ID No. <field name="x_emp_ssnid" readonly="1"/></span>
+                                <span invisible="not x_emp_loan_acc_no" groups="hr.group_hr_user,KSW_deduction.group_acc_data_entry,KSW_deduction.group_deduction_officer,KSW_deduction.group_installment_edit,KSW_deduction.group_loan_hr,KSW_deduction.group_loan_acc,KSW_deduction.group_loan_gm,KSW_deduction.group_loan_disbursement">
+                                    BAS Loan Acc. <field name="x_emp_loan_acc_no" readonly="1"/></span>
                             </div>
-                        </group>
-                    </group>
+                        </div>
+                        <div class="o_ksw_party" invisible="not employee_id"
+                             groups="hr.group_hr_user,KSW_deduction.group_loan_hr,KSW_deduction.group_loan_acc,KSW_deduction.group_loan_gm,KSW_deduction.group_loan_disbursement,KSW_deduction.group_acc_data_entry,KSW_deduction.group_deduction_officer,KSW_deduction.group_installment_edit">
+                            <div class="o_ksw_party_title">Payroll Impact</div>
+                            <div class="o_ksw_party_rows">
+                                <span class="o_ksw_fact_label">Gross Salary</span>
+                                <field name="x_gross_salary" readonly="1"/>
+                                <span class="o_ksw_fact_label">Deductions This Month
+                                    <button name="action_view_employee_month_installments"
+                                            type="object" class="btn btn-link p-0 ms-1"
+                                            icon="fa-external-link"
+                                            title="Show the installments behind this total"/></span>
+                                <field name="x_emp_monthly_total" readonly="1"/>
+                                <span class="o_ksw_fact_label">Outstanding, All Deductions
+                                    <button name="action_view_employee_outstanding_installments"
+                                            type="object" class="btn btn-link p-0 ms-1"
+                                            icon="fa-external-link"
+                                            title="Show every pending installment of this employee"/></span>
+                                <field name="x_emp_outstanding_total" readonly="1"/>
+                                <span class="o_ksw_fact_label" invisible="not x_installment_pct">This Installment</span>
+                                <div invisible="not x_installment_pct"><field name="x_installment_pct" readonly="1"/> % of salary</div>
+                                <span class="o_ksw_fact_label" invisible="not x_month_total_pct">Deducted in the Month</span>
+                                <div invisible="not x_month_total_pct"><field name="x_month_total_pct" readonly="1"/> % of salary</div>
+                                <span class="o_ksw_fact_label" invisible="not x_art92_status">Labour Law Art. 92</span>
+                                <field name="x_art92_status" widget="badge" readonly="1" invisible="not x_art92_status"
+                                       decoration-success="x_art92_status == 'within'"
+                                       decoration-warning="x_art92_status == 'consent'"
+                                       decoration-danger="x_art92_status == 'over_half'"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ============ The step's checks, run by the system ============ -->
+                    <div class="o_ksw_steps" name="hr_checks" invisible="approval_state != 'pending_hr' or not x_hr_checks_html"
+                         groups="KSW_deduction.group_loan_hr,KSW_deduction.group_loan_gm,KSW_deduction.group_deduction_officer">
+                        <div class="o_ksw_steps_title">HR Checks</div>
+                        <field name="x_hr_checks_html" nolabel="1" readonly="1" class="o_ksw_checks"/>
+                        <div class="o_ksw_steps_actions">
+                            <button name="action_create_new_penalty" type="object" string="Record a Penalty"
+                                    icon="fa-plus" class="btn btn-sm btn-secondary"
+                                    groups="KSW_deduction.group_loan_hr"/>
+                        </div>
+                    </div>
+                    <div class="o_ksw_steps" name="acc_checks" invisible="approval_state != 'pending_acc' or not x_acc_checks_html"
+                         groups="KSW_deduction.group_loan_acc,KSW_deduction.group_loan_gm,KSW_deduction.group_deduction_officer">
+                        <div class="o_ksw_steps_title">Accounting Checks</div>
+                        <field name="x_acc_checks_html" nolabel="1" readonly="1" class="o_ksw_checks"/>
+                        <div class="o_ksw_steps_actions" name="acc_check_actions"/>
+                    </div>
+
+                    <!-- ============ Why ============ -->
+                    <!-- Shown while it can still be typed in, or once it says something. -->
+                    <div class="o_ksw_section" invisible="not reason and (state != 'draft' or approval_state)">
+                        <div class="o_ksw_section_title">Reason</div>
+                        <field name="reason" placeholder="Reason for this deduction..." readonly="not x_at_first_step"/>
+                    </div>
+
+                    <!-- Labour Law Art. 92: the employee's signed agreement to a monthly
+                         deduction over 10% of his salary. Required at Submit; HR can still
+                         add it at its step. -->
+                    <field name="x_consent_attachment_ids" invisible="1"/>
+                    <div class="o_ksw_section" invisible="not is_loan or (x_art92_status != 'consent' and not x_consent_attachment_ids)">
+                        <div class="o_ksw_section_title">Employee's Signed Consent</div>
+                        <field name="x_consent_attachment_ids" widget="many2many_binary"
+                               readonly="not x_can_edit_request or approval_state not in (False, 'pending_dm', 'pending_hr')"/>
+                    </div>
+
+                    <!-- Done: the stamp, not a typed field. -->
+                    <div class="o_ksw_stamp" role="status" invisible="state != 'completed'">
+                        <i class="fa fa-check-circle fa-lg" title="Completed" role="img" aria-label="Completed"/>
+                        <span>Fully settled: <field name="total_paid" readonly="1" widget="monetary"/> collected.</span>
+                    </div>
 
                     <notebook>
-                        <page string="Details" name="details">
-                            <group>
-                                <field name="reason" placeholder="Reason for this deduction..."/>
-                                <field name="description" placeholder="Additional notes..."/>
-                            </group>
-                            <separator string="Attachments"/>
-                            <field name="attachment_ids" widget="many2many_binary"/>
-                        </page>
                         <page string="Installments" name="installments">
-                            <!-- Live progress banner -->
-                            <div class="alert alert-light d-flex align-items-center mb-3"
-                                 role="status">
-                                <div class="flex-grow-1 me-3">
-                                    <div class="text-muted small">Repayment progress</div>
-                                    <field name="progress_percent" widget="progressbar"
-                                           nolabel="1"/>
-                                </div>
-                                <div class="text-end">
-                                    <div class="text-muted small">Paid / Total</div>
-                                    <strong>
-                                        <field name="total_paid" widget="monetary"
-                                               class="oe_inline"/>
-                                        <span class="mx-1">/</span>
-                                        <field name="amount" widget="monetary"
-                                               class="oe_inline"/>
-                                    </strong>
-                                </div>
-                            </div>
-                            <!--
-                                Two versions of the same O2M, gated by
-                                the "Loan Installment Modification"
-                                privilege (group_installment_edit):
-
-                                - Users WITHOUT the privilege see a
-                                  plain readonly list.
-                                - Users WITH the privilege see an
-                                  editable inline list where they can
-                                  change `year`, `month` and `amount`
-                                  on pending installments of an active
-                                  loan. Paid/skipped lines stay
-                                  readonly. Postponing one line
-                                  cascades the shift to every
-                                  subsequent pending line (logic in
-                                  ksw.deduction.line.write()).
-
-                                  They can also ADD new lines —
-                                  those are treated as MANUAL payment
-                                  entries (collected outside payroll,
-                                  e.g. cash or direct bank transfer).
-                                  `ksw.deduction.line.create()` forces
-                                  `is_manual=True`, `state='paid'`,
-                                  and stamps `manual_by` / `manual_date`
-                                  automatically. Manual lines display
-                                  "Manual by <user> on <date>" in the
-                                  Settlement column instead of a
-                                  payslip reference.
-
-                                When the loan is not yet active
-                                (draft / approval chain), even
-                                privileged users see the readonly list
-                                — pre-confirmation edits are handled
-                                via the amount / installments fields
-                                on the main form, which are governed
-                                by the separate "Loan Request
-                                Modification" privilege.
-                            -->
-                            <!-- Read-only view: shown to users who cannot
-                                 edit installments (x_can_edit_installments
-                                 is False). -->
+                            <!-- Two versions of the same O2M, gated by
+                                 x_can_edit_installments: a plain read-only
+                                 list, or the editable one where pending lines
+                                 can be re-valued and postponed and a new line
+                                 is a payment made outside payroll
+                                 (ksw.deduction.line.create forces is_manual,
+                                 state='paid', manual_by/date). Server-side
+                                 guards in ksw.deduction.line enforce it. -->
                             <field name="line_ids" readonly="1"
                                    invisible="x_can_edit_installments">
-                                <list decoration-info="is_manual == True">
-                                    <field name="sequence"/>
-                                    <field name="year"/>
-                                    <field name="month"/>
-                                    <field name="period_date"/>
-                                    <field name="amount"/>
-                                    <field name="is_manual" string="Manual" widget="boolean"/>
-                                    <field name="state" widget="badge"
+                                <!-- # · Month · Amount · Status · Settled By: one month per row. -->
+                                <list>
+                                    <field name="sequence" string="#"/>
+                                    <field name="display_name" string="Month"/>
+                                    <field name="year" column_invisible="1"/>
+                                    <field name="month" column_invisible="1"/>
+                                    <field name="period_date" column_invisible="1"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="is_manual" column_invisible="1"/>
+                                    <field name="state" widget="badge" string="Status"
                                            decoration-success="state == 'paid'"
-                                           decoration-warning="state == 'pending'"
+                                           decoration-info="state == 'pending'"
                                            decoration-muted="state == 'skipped'"/>
-                                    <field name="settlement_label" string="Settlement"/>
+                                    <field name="settlement_label" string="Settled By"/>
                                     <field name="manual_note" string="Note" optional="hide"/>
                                     <field name="currency_id" column_invisible="1"/>
                                 </list>
                             </field>
-                            <!-- Editable view: shown to Accounting (group_installment_edit)
-                                 for any type, and to HR Officers/Approvers
-                                 for HR-managed types. The Python guard in
-                                 ksw.deduction.line enforces these rules server-side.
-                                 "Mark Paid" button stamps the existing line in-place
-                                 — no extra row needed. Type a note first if desired. -->
                             <field name="line_ids"
                                    invisible="not x_can_edit_installments">
-                                <list editable="bottom"
-                                      decoration-info="is_manual == True">
-                                    <field name="sequence" readonly="1"/>
-                                    <field name="year"
+                                <!-- Same columns; Year and Month (to move one installment)
+                                     come from the column picker when needed. -->
+                                <!-- No "Add a line" and no per-row Mark Paid: a payment
+                                     outside payroll has one home, Record Payment (user, Dec 2026). -->
+                                <list editable="bottom" create="0" delete="0">
+                                    <field name="sequence" string="#" readonly="1"/>
+                                    <field name="display_name" string="Month" readonly="1"/>
+                                    <field name="year" options="{'enable_formatting': false}" optional="hide"
                                            readonly="state != 'pending' and not is_manual"/>
-                                    <field name="month"
+                                    <field name="month" optional="hide"
                                            readonly="state != 'pending' and not is_manual"/>
-                                    <field name="period_date" readonly="1"/>
-                                    <field name="amount"
+                                    <field name="period_date" column_invisible="1"/>
+                                    <field name="amount" sum="Total"
                                            readonly="state != 'pending' and not is_manual"/>
-                                    <field name="is_manual" string="Manual"
-                                           widget="boolean" readonly="1"/>
-                                    <field name="state" widget="badge"
+                                    <field name="is_manual" column_invisible="1"/>
+                                    <field name="state" widget="badge" string="Status"
                                            readonly="1"
                                            decoration-success="state == 'paid'"
-                                           decoration-warning="state == 'pending'"
+                                           decoration-info="state == 'pending'"
                                            decoration-muted="state == 'skipped'"/>
                                     <field name="settlement_label"
-                                           string="Settlement" readonly="1"/>
-                                    <!-- Note is editable on pending lines too so
-                                         the user can add a reference before clicking
-                                         "Mark Paid". -->
-                                    <field name="manual_note" string="Note"
-                                           readonly="state == 'paid' and not is_manual"/>
-                                    <button name="action_mark_line_paid"
-                                            type="object"
-                                            string="Mark Paid"
-                                            class="btn-sm btn-success"
-                                            title="Mark this installment as settled outside payroll"
-                                            invisible="state != 'pending'"/>
+                                           string="Settled By" readonly="1"/>
+                                    <field name="manual_note" string="Note" optional="hide" readonly="1"/>
                                     <field name="currency_id" column_invisible="1"/>
                                 </list>
                             </field>
                             <div class="text-muted mt-2"
                                  invisible="not x_can_edit_installments">
                                 <i class="fa fa-info-circle" title="Info" role="img" aria-label="Info"/>
-                                <b class="ms-1">Tip</b> — type an optional
-                                note in the <i>Note</i> column, then click
-                                <b>Mark Paid</b> on the row to record a
-                                payment settled <b>outside payroll</b>.
-                                Use <i>Add a line</i> only for partial or
-                                split payments that don't match a scheduled
-                                installment.
+                                A payment made <b>outside payroll</b>: <b>Record Payment</b>, at the top. To spread
+                                what is left over other months: <b>Reschedule Installments</b>.
                             </div>
                         </page>
-                        <page string="Loan Approval History" name="approval_history"
-                              invisible="not is_loan">
-                            <group>
-                                <group string="DM">
-                                    <field name="dm_approved_by"/>
-                                    <field name="dm_approved_date"/>
-                                </group>
-                                <group string="HR">
-                                    <field name="hr_approved_by"/>
-                                    <field name="hr_approved_date"/>
-                                </group>
-                                <group string="Accounting">
-                                    <field name="acc_approved_by"/>
-                                    <field name="acc_approved_date"/>
-                                </group>
-                                <group string="GM">
-                                    <field name="gm_approved_by"/>
-                                    <field name="gm_approved_date"/>
-                                    <field name="gm_original_amount"
-                                           invisible="not gm_original_amount"/>
-                                    <field name="gm_original_installments"
-                                           invisible="not gm_original_installments"/>
-                                </group>
-                            </group>
-                        </page>
-                        <page string="Decision Support" name="hr_decisions"
+                        <!-- What he would be paid on leaving against what he owes: the
+                             question behind HR's and Accounting's decision (user, Dec 2026).
+                             Replaced "Decision Support", whose editable Force Majeure tick
+                             changed the resignation figure. -->
+                        <page string="If He Leaves" name="hr_decisions"
                               groups="KSW_deduction.group_loan_hr,KSW_deduction.group_loan_acc,KSW_deduction.group_loan_gm,KSW_deduction.group_deduction_officer,KSW_deduction.group_acc_data_entry">
-                            <!-- Approval confirmations (HR / Accounting) -->
-                            <group string="Approval Confirmations">
-                                <group>
-                                    <field name="x_hr_no_penalties_confirmed"
-                                           readonly="approval_state != 'pending_hr'"/>
-                                    <button name="action_create_new_penalty"
-                                            type="object" string="➕ Record New Penalty"
-                                            class="btn-link"
-                                            invisible="approval_state != 'pending_hr'"
-                                            groups="KSW_deduction.group_loan_hr"/>
-                                </group>
-                                <group>
-                                    <field name="x_acc_budget_confirmed"
-                                           readonly="approval_state != 'pending_acc'"/>
-                                </group>
-                            </group>
-                            <!-- Concurrent-loan acceptance trail. Read-only
-                                 here: it is only ever stamped by the header
-                                 button, which checks the step and the role. -->
+                            <field name="x_exit_picture_html" nolabel="1" readonly="1" class="o_ksw_checks"/>
+                            <div class="o_ksw_section mt-3" invisible="not x_active_deductions_count">
+                                <div class="o_ksw_section_title">His Other Running Deductions</div>
+                                <field name="x_active_deductions_count" invisible="1"/>
+                                <field name="x_active_deductions_summary" readonly="1" nolabel="1"/>
+                            </div>
+                            <!-- Concurrent-loan acceptance trail, stamped only
+                                 by the Accept button (it checks step and role). -->
                             <group string="Concurrent Personal Loan"
                                    invisible="not x_has_concurrent_loan">
                                 <group>
@@ -590,33 +507,86 @@
                                 <field name="x_concurrent_loan_summary"
                                        readonly="1" nolabel="1" colspan="2"/>
                             </group>
+                        </page>
+                        <page string="Notes and Documents" name="details">
                             <group>
-                                <group string="End-of-Service (Saudi Art. 84–88)">
-                                    <field name="x_eos_service_years" readonly="1"/>
-                                    <field name="x_eos_last_wage" readonly="1"/>
-                                    <field name="x_eos_force_majeure"/>
-                                    <field name="x_eos_termination_amount" readonly="1"/>
-                                    <field name="x_eos_resignation_amount" readonly="1"/>
-                                </group>
-                                <group string="Annual Vacation Balance">
-                                    <field name="x_vac_balance_days" readonly="1"/>
-                                    <field name="x_vac_balance_value" readonly="1"/>
-                                    <field name="x_vac_balance_breakdown" readonly="1"/>
-                                </group>
+                                <field name="description" placeholder="Additional notes..." readonly="not x_can_edit_request"/>
+                                <field name="attachment_ids" widget="many2many_binary" readonly="not x_can_edit_request"/>
                             </group>
-                            <separator string="Other Active Deductions (same employee)"/>
-                            <group>
-                                <group>
-                                    <field name="x_active_deductions_count" readonly="1"/>
-                                    <field name="x_active_deductions_total_outstanding" readonly="1"/>
-                                    <field name="x_active_deductions_monthly_impact" readonly="1"/>
-                                    <field name="x_emp_monthly_total" readonly="1"/>
-                                    <field name="x_emp_outstanding_total" readonly="1"/>
-                                </group>
-                            </group>
-                            <field name="x_active_deductions_summary" readonly="1" nolabel="1"/>
                         </page>
                     </notebook>
+
+                    <!-- ============ The loan's approval steps, under the schedule (user, Dec 2026) ============ -->
+                    <div class="o_ksw_steps" invisible="not is_loan or not approval_state">
+                        <div class="o_ksw_steps_title">Approval</div>
+                        <!-- Direct manager -->
+                        <div class="o_ksw_step is_current" invisible="approval_state != 'pending_dm'">
+                            <i class="fa fa-dot-circle-o o_ksw_step_icon" title="Now" role="img" aria-label="Now"/>
+                            <div class="o_ksw_step_body"><div class="o_ksw_step_name">Direct Manager</div>
+                                <div class="o_ksw_step_meta">Now with <field name="manager_id" readonly="1" options="{'no_open': True}"/></div></div>
+                        </div>
+                        <div class="o_ksw_step" invisible="approval_state == 'pending_dm'">
+                            <i class="fa fa-check-circle o_ksw_step_icon text-success" invisible="not dm_approved_by and approval_state not in ('pending_hr', 'pending_acc', 'pending_gm', 'pending_disbursement', 'approved')" title="Done" role="img" aria-label="Done"/>
+                            <i class="fa fa-times-circle o_ksw_step_icon text-danger" invisible="dm_approved_by or approval_state in ('pending_hr', 'pending_acc', 'pending_gm', 'pending_disbursement', 'approved') or x_refused_at_step != 'pending_dm'" title="Refused" role="img" aria-label="Refused"/>
+                            <i class="fa fa-circle-o o_ksw_step_icon" invisible="dm_approved_by or approval_state in ('pending_hr', 'pending_acc', 'pending_gm', 'pending_disbursement', 'approved') or x_refused_at_step == 'pending_dm'" title="Not reached" role="img" aria-label="Not reached"/>
+                            <div class="o_ksw_step_body"><div class="o_ksw_step_name">Direct Manager</div>
+                                <div class="o_ksw_step_meta" invisible="not dm_approved_by"><field name="dm_approved_by" readonly="1" options="{'no_open': True}"/> · <field name="dm_approved_date" readonly="1"/></div></div>
+                        </div>
+                        <!-- HR -->
+                        <div class="o_ksw_step is_current" invisible="approval_state != 'pending_hr'">
+                            <i class="fa fa-dot-circle-o o_ksw_step_icon" title="Now" role="img" aria-label="Now"/>
+                            <div class="o_ksw_step_body"><div class="o_ksw_step_name">HR</div>
+                                <div class="o_ksw_step_meta">Now with HR: penalties, other loans, consent, end of service, contract</div></div>
+                        </div>
+                        <div class="o_ksw_step" invisible="approval_state == 'pending_hr'">
+                            <i class="fa fa-check-circle o_ksw_step_icon text-success" invisible="not hr_approved_by and approval_state not in ('pending_acc', 'pending_gm', 'pending_disbursement', 'approved')" title="Done" role="img" aria-label="Done"/>
+                            <i class="fa fa-times-circle o_ksw_step_icon text-danger" invisible="hr_approved_by or approval_state in ('pending_acc', 'pending_gm', 'pending_disbursement', 'approved') or x_refused_at_step != 'pending_hr'" title="Refused" role="img" aria-label="Refused"/>
+                            <i class="fa fa-circle-o o_ksw_step_icon" invisible="hr_approved_by or approval_state in ('pending_acc', 'pending_gm', 'pending_disbursement', 'approved') or x_refused_at_step == 'pending_hr'" title="Not reached" role="img" aria-label="Not reached"/>
+                            <div class="o_ksw_step_body"><div class="o_ksw_step_name">HR</div>
+                                <div class="o_ksw_step_meta" invisible="not hr_approved_by"><field name="hr_approved_by" readonly="1" options="{'no_open': True}"/> · <field name="hr_approved_date" readonly="1"/></div></div>
+                        </div>
+                        <!-- Accounting -->
+                        <div class="o_ksw_step is_current" invisible="approval_state != 'pending_acc'">
+                            <i class="fa fa-dot-circle-o o_ksw_step_icon" title="Now" role="img" aria-label="Now"/>
+                            <div class="o_ksw_step_body"><div class="o_ksw_step_name">Accounting</div>
+                                <div class="o_ksw_step_meta">Now with Accounting: his accounts in BAS and what he already owes</div></div>
+                        </div>
+                        <div class="o_ksw_step" invisible="approval_state == 'pending_acc'">
+                            <i class="fa fa-check-circle o_ksw_step_icon text-success" invisible="not acc_approved_by and approval_state not in ('pending_gm', 'pending_disbursement', 'approved')" title="Done" role="img" aria-label="Done"/>
+                            <i class="fa fa-times-circle o_ksw_step_icon text-danger" invisible="acc_approved_by or approval_state in ('pending_gm', 'pending_disbursement', 'approved') or x_refused_at_step != 'pending_acc'" title="Refused" role="img" aria-label="Refused"/>
+                            <i class="fa fa-circle-o o_ksw_step_icon" invisible="acc_approved_by or approval_state in ('pending_gm', 'pending_disbursement', 'approved') or x_refused_at_step == 'pending_acc'" title="Not reached" role="img" aria-label="Not reached"/>
+                            <div class="o_ksw_step_body"><div class="o_ksw_step_name">Accounting</div>
+                                <div class="o_ksw_step_meta" invisible="not acc_approved_by"><field name="acc_approved_by" readonly="1" options="{'no_open': True}"/> · <field name="acc_approved_date" readonly="1"/>
+                                    <span invisible="not acc_original_amount and not acc_original_installments"> · changed the plan (was <field name="acc_original_amount" readonly="1"/> over <field name="acc_original_installments" readonly="1"/>)</span></div></div>
+                        </div>
+                        <!-- General Manager -->
+                        <div class="o_ksw_step is_current" invisible="approval_state != 'pending_gm'">
+                            <i class="fa fa-dot-circle-o o_ksw_step_icon" title="Now" role="img" aria-label="Now"/>
+                            <div class="o_ksw_step_body"><div class="o_ksw_step_name">General Manager</div>
+                                <div class="o_ksw_step_meta">Now with the General Manager: final approval</div></div>
+                        </div>
+                        <div class="o_ksw_step" invisible="approval_state == 'pending_gm'">
+                            <i class="fa fa-check-circle o_ksw_step_icon text-success" invisible="not gm_approved_by and approval_state not in ('pending_disbursement', 'approved')" title="Done" role="img" aria-label="Done"/>
+                            <i class="fa fa-times-circle o_ksw_step_icon text-danger" invisible="gm_approved_by or approval_state in ('pending_disbursement', 'approved') or x_refused_at_step != 'pending_gm'" title="Refused" role="img" aria-label="Refused"/>
+                            <i class="fa fa-circle-o o_ksw_step_icon" invisible="gm_approved_by or approval_state in ('pending_disbursement', 'approved') or x_refused_at_step == 'pending_gm'" title="Not reached" role="img" aria-label="Not reached"/>
+                            <div class="o_ksw_step_body"><div class="o_ksw_step_name">General Manager</div>
+                                <div class="o_ksw_step_meta" invisible="not gm_approved_by"><field name="gm_approved_by" readonly="1" options="{'no_open': True}"/> · <field name="gm_approved_date" readonly="1"/>
+                                    <span invisible="not gm_original_amount and not gm_original_installments"> · changed the plan (was <field name="gm_original_amount" readonly="1"/> over <field name="gm_original_installments" readonly="1"/>)</span></div></div>
+                        </div>
+                        <!-- Disbursement -->
+                        <div class="o_ksw_step is_current" invisible="approval_state != 'pending_disbursement'">
+                            <i class="fa fa-dot-circle-o o_ksw_step_icon" title="Now" role="img" aria-label="Now"/>
+                            <div class="o_ksw_step_body"><div class="o_ksw_step_name">Paid Out</div>
+                                <div class="o_ksw_step_meta">Now with Accounting: pays the loan out; the installments start then</div></div>
+                        </div>
+                        <div class="o_ksw_step" invisible="approval_state == 'pending_disbursement'">
+                            <i class="fa fa-check-circle o_ksw_step_icon text-success" invisible="not disbursement_confirmed_by and approval_state != 'approved'" title="Done" role="img" aria-label="Done"/>
+                            <i class="fa fa-circle-o o_ksw_step_icon" invisible="disbursement_confirmed_by or approval_state == 'approved'" title="Not reached" role="img" aria-label="Not reached"/>
+                            <div class="o_ksw_step_body"><div class="o_ksw_step_name">Paid Out</div>
+                                <div class="o_ksw_step_meta" invisible="not disbursement_confirmed_by"><field name="disbursement_confirmed_by" readonly="1" options="{'no_open': True}"/> · <field name="disbursement_confirmed_date" readonly="1"/></div></div>
+                        </div>
+                    </div>
+
                 </sheet>
 
                 <chatter/>
@@ -631,33 +601,46 @@
         <field name="name">ksw.deduction.list</field>
         <field name="model">ksw.deduction</field>
         <field name="arch" type="xml">
-            <list decoration-muted="state == 'cancelled'"
-                  decoration-success="state == 'completed'"
-                  decoration-info="state == 'active'">
-                <field name="name"/>
-                <field name="employee_id"/>
-                <field name="department_id" optional="show"/>
+            <!-- Worklist: who, what, how much is left, where it stands, who it
+                 waits on and for how long. One Status (the approval step while a
+                 loan is in its chain); Days turns amber at 2 and red at 3. -->
+            <list decoration-muted="x_stage in ('cancelled', 'completed')">
+                <field name="name" string="Reference"/>
+                <field name="employee_id" widget="many2one_avatar_employee"/>
+                <field name="department_id" optional="hide"/>
                 <field name="type_id"/>
-                <field name="category" optional="show"/>
-                <field name="is_loan" optional="show"/>
+                <field name="category" optional="hide"/>
+                <field name="is_loan" column_invisible="1"/>
                 <field name="amount" sum="Total"/>
-                <field name="installments"/>
-                <field name="installment_amount" optional="hide"/>
-                <field name="x_emp_monthly_total" optional="show"
+                <field name="installments" optional="hide"/>
+                <field name="installment_amount" optional="show" string="Per Month"/>
+                <field name="start_month" optional="hide" string="Starts"/>
+                <field name="x_emp_monthly_total" optional="hide"
                        string="Employee's Total This Month"/>
                 <field name="x_emp_outstanding_total" optional="hide"
                        string="Employee's Total Outstanding"/>
-                <field name="x_gross_salary" optional="show"
+                <field name="x_gross_salary" optional="hide"
                        groups="hr.group_hr_user,KSW_deduction.group_loan_hr,KSW_deduction.group_loan_acc,KSW_deduction.group_loan_gm,KSW_deduction.group_loan_disbursement,KSW_deduction.group_acc_data_entry,KSW_deduction.group_deduction_officer,KSW_deduction.group_installment_edit"/>
-                <field name="total_paid" sum="Total Paid" optional="show"/>
-                <field name="total_pending" sum="Total Pending" optional="show"/>
-                <field name="progress_percent" widget="progressbar"/>
-                <field name="start_month"/>
-                <field name="state" widget="badge"
-                       decoration-muted="state in ('draft','cancelled')"
-                       decoration-info="state == 'active'"
-                       decoration-success="state == 'completed'"/>
-                <field name="approval_state" widget="badge" optional="show"/>
+                <field name="x_installment_pct" string="% of Salary" optional="hide"
+                       groups="hr.group_hr_user,KSW_deduction.group_loan_hr,KSW_deduction.group_loan_acc,KSW_deduction.group_loan_gm,KSW_deduction.group_loan_disbursement,KSW_deduction.group_acc_data_entry,KSW_deduction.group_deduction_officer,KSW_deduction.group_installment_edit"/>
+                <field name="total_paid" sum="Total Paid" optional="hide"/>
+                <field name="total_pending" sum="Total Outstanding" string="Outstanding" optional="show"/>
+                <field name="progress_percent" widget="progressbar" optional="show" string="Repaid"/>
+                <field name="x_stage" widget="badge" width="140px"
+                       decoration-info="x_stage in ('pending_dm', 'pending_hr', 'pending_acc', 'pending_gm', 'pending_disbursement', 'active')"
+                       decoration-success="x_stage == 'completed'"
+                       decoration-danger="x_stage == 'refused'"/>
+                <field name="x_waiting_on" optional="show"/>
+                <field name="x_step_days" optional="show"
+                       invisible="x_stage not in ('draft', 'pending_dm', 'pending_hr', 'pending_acc', 'pending_gm', 'pending_disbursement')"
+                       decoration-danger="x_step_days &gt;= 3" decoration-warning="x_step_days == 2"/>
+                <!-- Exceptions only: a row shows the badge when it breaks a limit. -->
+                <field name="x_art92_status" widget="badge" optional="show" string="Art. 92" width="170px"
+                       invisible="x_art92_status == 'within'"
+                       decoration-warning="x_art92_status == 'consent'"
+                       decoration-danger="x_art92_status == 'over_half'"/>
+                <field name="state" column_invisible="1"/>
+                <field name="approval_state" column_invisible="1"/>
                 <field name="currency_id" column_invisible="1"/>
             </list>
         </field>
@@ -681,6 +664,11 @@
                 <field name="name"/>
                 <field name="department_id"/>
                 <field name="type_id"/>
+                <filter string="Waiting for Me" name="waiting_for_me"
+                    domain="[('x_is_pending_my_action', '=', True)]"/>
+                <filter string="In Progress" name="in_progress"
+                    domain="[('state', 'in', ['draft', 'active']), ('approval_state', '!=', 'refused')]"/>
+                <separator/>
                 <filter string="Active Portfolio" name="active_portfolio"
                     domain="[('state', 'in', ['active', 'completed'])]"/>
                 <separator/>
@@ -699,16 +687,14 @@
                 <filter string="Pending HR" name="phr" domain="[('approval_state','=','pending_hr')]"/>
                 <filter string="Pending Accounting" name="pacc" domain="[('approval_state','=','pending_acc')]"/>
                 <filter string="Pending GM" name="pgm" domain="[('approval_state','=','pending_gm')]"/>
+                <filter string="Pending Disbursement" name="pdisb" domain="[('approval_state','=','pending_disbursement')]"/>
                 <filter string="Refused" name="refused" domain="[('approval_state','=','refused')]"/>
-                <separator/>
-                <filter string="Waiting For Me" name="waiting_for_me"
-                    domain="[('x_is_pending_my_action', '=', True)]"/>
                 <group>
                     <filter string="Employee" name="group_emp" domain="[]" context="{'group_by': 'employee_id'}"/>
                     <filter string="Department" name="group_dept" domain="[]" context="{'group_by': 'department_id'}"/>
                     <filter string="Type" name="group_type" domain="[]" context="{'group_by': 'type_id'}"/>
                     <filter string="Category" name="group_cat" domain="[]" context="{'group_by': 'category'}"/>
-                    <filter string="State" name="group_state" domain="[]" context="{'group_by': 'state'}"/>
+                    <filter string="Status" name="group_state" domain="[]" context="{'group_by': 'x_stage'}"/>
                 </group>
             </search>
         </field>
@@ -726,7 +712,7 @@
         <field name="name">ksw.deduction.kanban</field>
         <field name="model">ksw.deduction</field>
         <field name="arch" type="xml">
-            <kanban default_group_by="state" class="o_kanban_small_column"
+            <kanban default_group_by="x_stage" class="o_kanban_small_column"
                     sample="1">
                 <field name="name"/>
                 <field name="employee_id"/>
@@ -744,11 +730,8 @@
                 <templates>
                     <t t-name="card">
                         <div class="d-flex align-items-center mb-2">
-                            <img t-att-src="'/web/image/hr.employee/' + record.employee_id.raw_value + '/avatar_128'"
-                                 alt="Employee" class="rounded me-2"
-                                 style="width:32px;height:32px;object-fit:cover;"/>
                             <div class="flex-grow-1">
-                                <strong><field name="employee_id"/></strong>
+                                <strong><field name="employee_id" widget="many2one_avatar_employee"/></strong>
                                 <div class="text-muted small"><field name="name"/></div>
                             </div>
                             <span t-if="record.is_loan.raw_value" class="badge text-bg-info ms-1">Loan</span>
@@ -777,7 +760,7 @@
                         </div>
                         <div class="d-flex justify-content-between mt-2">
                             <field name="state" widget="label_selection"
-                                   options="{'classes': {'draft': 'default', 'active': 'info', 'completed': 'success', 'cancelled': 'danger'}}"/>
+                                   options="{'classes': {'draft': 'default', 'active': 'info', 'completed': 'success', 'cancelled': 'default'}}"/>
                             <field name="approval_state" widget="badge"
                                    invisible="not is_loan or not approval_state"/>
                         </div>
@@ -829,6 +812,23 @@
         <field name="context">{'search_default_active': 1, 'search_default_group_type': 1}</field>
     </record>
 
+    <!-- The approvers' first page (user, Dec 2026): what waits for them, in
+         their face; the overview and the full lists are one click away. A
+         fixed domain, not a removable filter: this screen is the worklist. -->
+    <record id="action_ksw_deduction_waiting" model="ir.actions.act_window">
+        <field name="name">Waiting for Me</field>
+        <field name="res_model">ksw.deduction</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="ksw_deduction_view_search"/>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing waits for you</p>
+            <p>A loan or deduction appears here the moment it reaches your step. The Overview and
+               the full lists are in the menu.</p>
+        </field>
+    </record>
+
     <!-- Self-service: everything being deducted from MY salary.
          Wider than "My Loans" on purpose — an employee should be able to
          look up the penalty or salary advance behind a payslip line, not
@@ -841,6 +841,7 @@
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="ksw_deduction_view_search"/>
         <field name="domain">[('employee_id.user_id', '=', uid)]</field>
+        <field name="context">{'search_default_in_progress': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 Nothing is being deducted from your salary
@@ -852,12 +853,18 @@
         </field>
     </record>
 
-    <!-- Operations: all deductions (kanban-first for scanability) -->
+    <!-- All deductions: opens on the ones still running. -->
     <record id="action_ksw_deduction_all" model="ir.actions.act_window">
         <field name="name">All Deductions</field>
         <field name="res_model">ksw.deduction</field>
         <field name="view_mode">list,kanban,form</field>
         <field name="search_view_id" ref="ksw_deduction_view_search"/>
+        <field name="context">{'search_default_in_progress': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No deduction in progress</p>
+            <p>Loans, salary advances and penalties appear here from their draft until the last
+               installment is collected. Remove the <b>In Progress</b> filter to see completed ones.</p>
+        </field>
     </record>
 
     <record id="action_ksw_deduction_loans" model="ir.actions.act_window">
@@ -866,6 +873,11 @@
         <field name="view_mode">list,kanban,form</field>
         <field name="domain">[('is_loan', '=', True)]</field>
         <field name="context">{'default_is_loan': True, 'search_default_waiting_for_me': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No loan waits for you</p>
+            <p>A loan request appears here when it reaches your step. Remove the
+               <b>Waiting for Me</b> filter to see every loan.</p>
+        </field>
     </record>
 
     <record id="action_ksw_deduction_penalties" model="ir.actions.act_window">
@@ -889,6 +901,12 @@
         <field name="view_mode">list,kanban,form</field>
         <field name="domain">[('is_loan', '=', False), ('managed_by', '=', 'acc_data_entry')]</field>
         <field name="search_view_id" ref="ksw_deduction_view_search"/>
+        <field name="context">{'search_default_in_progress': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No deduction in progress</p>
+            <p>Record a salary advance or a penalty with <b>New</b>; payroll deducts it from its
+               start month. Remove the <b>In Progress</b> filter to see completed ones.</p>
+        </field>
     </record>
 
     <!-- Approvals: one action per approval step + consolidated view -->
@@ -932,6 +950,22 @@
         <field name="res_model">ksw.deduction</field>
         <field name="view_mode">list,kanban,form</field>
         <field name="domain">[('approval_state', '=', 'refused')]</field>
+    </record>
+
+    <!-- Reporting: one analysis over the running and settled portfolio,
+         grouped by type; the reader regroups by employee, department or
+         status from the search panel. -->
+    <record id="action_ksw_deduction_analysis" model="ir.actions.act_window">
+        <field name="name">Deductions Analysis</field>
+        <field name="res_model">ksw.deduction</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="search_view_id" ref="ksw_deduction_view_search"/>
+        <field name="context">{'search_default_group_type': 1, 'search_default_active_portfolio': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to analyse yet</p>
+            <p>Running and settled deductions appear here. Group them by employee, department, type
+               or status from the search options.</p>
+        </field>
     </record>
 
     <!-- Reports: pre-filtered to active portfolio (excludes draft/cancelled/refused) -->

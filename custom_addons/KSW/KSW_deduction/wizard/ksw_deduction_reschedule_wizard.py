@@ -3,6 +3,9 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools.misc import format_amount, format_date
+
+from ..models.ksw_deduction import ART92_STATES, plan_amounts
 
 
 class KswDeductionRescheduleWizard(models.TransientModel):
@@ -136,6 +139,25 @@ class KswDeductionRescheduleWizard(models.TransientModel):
     gross_salary = fields.Monetary(
         string='Gross Salary', compute='_compute_preview',
     )
+    # Where the plan stands today, so the change reads as a before / after.
+    current_monthly = fields.Monetary(string='Now a Month', compute='_compute_preview')
+    current_end_label = fields.Char(string='Now Until', compute='_compute_preview')
+    start_label = fields.Char(string='From', compute='_compute_preview')
+    end_label = fields.Char(string='Until', compute='_compute_preview')
+    # Labour Law Art. 92 on the new plan: the same three statuses as the loan.
+    month_pct = fields.Float(string='Month Total %', compute='_compute_preview',
+                             help="Everything deducted from this employee in a month under the new plan, "
+                                  "as a share of the gross salary.")
+    art92_status = fields.Selection(ART92_STATES, string='Art. 92', compute='_compute_preview')
+    needs_consent = fields.Boolean(compute='_compute_preview')
+    # The plan in one sentence, and the over-half warning in figures.
+    effect_text = fields.Char(compute='_compute_preview')
+    over_half_text = fields.Char(compute='_compute_preview')
+    consent_ids = fields.Many2many(
+        'ir.attachment', 'ksw_resched_wiz_consent_rel', 'wizard_id', 'attachment_id',
+        string="Employee's Signed Consent",
+        help="Raising a loan's monthly installment above 10% of the salary needs the employee's "
+             "written consent (Labour Law, Art. 92). It is kept on the loan.")
     # A 0..1 ratio: the `percentage` widget in the form multiplies by 100.
     pct_of_gross = fields.Float(
         string='% of Gross', compute='_compute_preview',
@@ -210,22 +232,22 @@ class KswDeductionRescheduleWizard(models.TransientModel):
     def _build_schedule(self, outstanding, n_months):
         """Split ``outstanding`` into ``n_months`` amounts.
 
-        Each is ``outstanding / n`` rounded to 2 dp; the last absorbs the
-        residue so the sum is exact — the same rule as
-        ``ksw.deduction._generate_installment_lines``, so a rescheduled
-        plan is indistinguishable from a freshly generated one.
+        By number of months: equal parts, the residue in the last one.
+        By monthly amount: that amount each month and the remainder in the
+        last (6,500 at 1,500 = 4 x 1,500 + 500), the rule a new loan uses
+        (``plan_amounts``). With several deductions each takes its share of
+        the monthly amount, so the month's total stays on it.
         """
         if n_months < 1 or outstanding <= 0:
             return []
-        per = round(outstanding / n_months, 2)
-        amounts, running = [], 0.0
-        for i in range(n_months):
-            if i < n_months - 1:
-                amounts.append(per)
-                running += per
-            else:
-                amounts.append(round(outstanding - running, 2))
-        return amounts
+        if self.plan_by == 'monthly' and self.target_monthly > 0:
+            total = sum(self._outstanding_by_deduction().values()) or outstanding
+            share = round(self.target_monthly * outstanding / total, 2)
+            amounts = [share] * (n_months - 1)
+            last = round(outstanding - sum(amounts), 2)
+            if last >= 0:
+                return amounts + [last]
+        return plan_amounts(outstanding, n_months)
 
     # ==================================================================
     # Computes
@@ -266,55 +288,136 @@ class KswDeductionRescheduleWizard(models.TransientModel):
                 start.replace(day=1) + relativedelta(months=n - 1)
                 if start and n else False
             )
-            # sudo(): `wage` is group-restricted (Odoo 19 Pitfalls #5) and
-            # this wizard is opened by accounting roles that do not hold
-            # the HR groups. No model-level groups= on the output field
-            # (pitfall #31) — the sudo IS the protection.
+            # The salary Art. 92 is measured against on the loan itself
+            # (basic + allowances; sudo inside: wage is HR-gated, pitfall #5).
             emp = wiz.employee_id
-            gross = emp.sudo().current_version_id.wage if emp else 0.0
+            Deduction = self.env['ksw.deduction']
+            gross = Deduction._ksw_gross_of(emp)
             wiz.gross_salary = gross
             wiz.pct_of_gross = (wiz.monthly_total / gross) if gross else 0.0
+            targets = wiz._target_deductions()
+            firsts = [wiz._pending_sorted(d)[:1] for d in targets]
+            wiz.current_monthly = sum(l.amount for l in firsts if l)
+            lasts = [wiz._pending_sorted(d)[-1:] for d in targets]
+            last = max((l for l in lasts if l), key=lambda l: l.period_date or start, default=False)
+            wiz.current_end_label = last.display_name if last else ''
+            wiz.start_label = format_date(self.env, start, date_format='MMM y') if start else ''
+            wiz.end_label = format_date(self.env, wiz.end_month, date_format='MMM y') if wiz.end_month else ''
+            wiz.month_pct, wiz.art92_status, wiz.needs_consent, others_pct = wiz._art92_after(by_ded, n, gross)
+            cur = wiz.deduction_id.currency_id
+            wiz.effect_text = self.env._(
+                "%(n)s months of %(amount)s from %(start)s to %(end)s",
+                n=n, amount=format_amount(self.env, wiz.monthly_total, cur),
+                start=wiz.start_label, end=wiz.end_label) + (
+                self.env._(" · %(pct)s%% of the salary", pct='{:.1f}'.format(wiz.pct_of_gross * 100))
+                if gross else '') if n else ''
+            if wiz.art92_status != 'over_half':
+                wiz.over_half_text = ''
+            elif others_pct > 50.0:
+                wiz.over_half_text = self.env._(
+                    "The employee's other deductions already take %(others)s%% of the salary this month "
+                    "(arrears included); with this plan, %(total)s%%. Art. 92 allows half.",
+                    others='{:.1f}'.format(others_pct), total='{:.1f}'.format(wiz.month_pct))
+            else:
+                wiz.over_half_text = self.env._(
+                    "With the other deductions, the employee would lose %(total)s%% of the salary a month. "
+                    "Art. 92 allows half: lengthen the plan.", total='{:.1f}'.format(wiz.month_pct))
             wiz.allocation_html = wiz._render_allocation(by_ded, n)
 
-    def _render_allocation(self, by_ded, n_months):
-        """Per-deduction breakdown of the proposed plan.
+    @staticmethod
+    def _pending_sorted(deduction):
+        return deduction.line_ids.filtered(lambda l: l.state == 'pending').sorted(
+            lambda l: (l.period_date or fields.Date.today(), l.sequence, l.id))
 
-        Shown because a monthly total is only trustworthy once you can see
-        which contract each riyal of it belongs to.
-        """
+    def _consent_loans(self, by_ded, n_months, gross):
+        """Borrowed deductions whose monthly installment the new plan raises above 10% of the salary."""
+        self.ensure_one()
+        loans = self.env['ksw.deduction']
+        if not gross or not n_months:
+            return loans
+        for ded, outstanding in by_ded.items():
+            amounts = self._build_schedule(outstanding, n_months)
+            if not amounts or ded.category != 'borrowed':
+                continue
+            now = self._pending_sorted(ded)[:1].amount
+            if amounts[0] / gross * 100.0 > 10.0 and amounts[0] > (now or 0.0) + 0.01:
+                loans |= ded
+        return loans
+
+    def _art92_after(self, by_ded, n_months, gross):
+        """(month total %, status, consent needed) of the employee under the new plan."""
+        self.ensure_one()
+        emp = self.employee_id
+        if not emp or not gross or not n_months:
+            return 0.0, False, False, 0.0
+        # The employee's month total, less what the selected deductions take
+        # this month, plus what they take a month under the new plan.
+        emp_sudo = emp.sudo()
+        period_end = emp_sudo._ksw_deduction_period_end().get(emp.id)
+        due_now = sum(
+            l.amount for d in by_ded for l in self._pending_sorted(d)
+            if period_end and l.period_date and l.period_date <= period_end)
+        new_monthly = sum((self._build_schedule(o, n_months) or [0.0])[0] for o in by_ded.values())
+        others = max(emp_sudo.x_deduction_monthly_total - due_now, 0.0)
+        month = others + new_monthly
+        month_pct = min(month, gross) / gross * 100.0
+        others_pct = min(others, gross) / gross * 100.0
+        consent = bool(self._consent_loans(by_ded, n_months, gross))
+        if month_pct > 50.0:
+            status = 'over_half'
+        elif consent:
+            status = 'consent'
+        else:
+            status = 'within'
+        return month_pct, status, consent, others_pct
+
+    def _render_allocation(self, by_ded, n_months):
+        """Each deduction: what it takes a month now and until when, and under the new plan."""
         self.ensure_one()
         if not n_months or not by_ded:
             return False
-        cur = self.deduction_id.currency_id.name or ''
+        money = lambda v: '{:,.2f}'.format(v or 0.0)
+        end = self.end_label or ''
         rows = Markup('')
+        tot_out = tot_now = tot_new = 0.0
         for ded, outstanding in by_ded.items():
             amounts = self._build_schedule(outstanding, n_months)
             if not amounts:
                 continue
-            first, last = amounts[0], amounts[-1]
-            tail = (
-                Markup(' <span class="text-muted">(last: %(l).2f)</span>')
-                % {'l': last}
-                if abs(last - first) >= 0.01 else Markup('')
-            )
+            pending = self._pending_sorted(ded)
+            now = pending[:1].amount
+            last = amounts[-1]
+            tail = (Markup(' <span class="o_ksw_plan_muted">(%(w)s %(l)s)</span>')
+                    % {'w': self.env._('last'), 'l': money(last)}
+                    if abs(last - amounts[0]) >= 0.01 else Markup(''))
             rows += Markup(
-                '<tr><td>%(name)s</td><td class="text-muted">%(type)s</td>'
-                '<td class="text-end">%(out).2f</td>'
-                '<td class="text-end"><b>%(per).2f</b>%(tail)s</td></tr>'
+                '<tr class="is_changed"><td>%(name)s <span class="o_ksw_plan_muted">%(type)s</span></td>'
+                '<td class="text-end">%(out)s</td>'
+                '<td class="text-end o_ksw_plan_muted">%(now)s</td><td class="o_ksw_plan_muted">%(now_end)s</td>'
+                '<td class="text-end">%(new)s%(tail)s</td><td>%(end)s</td></tr>'
             ) % {
-                'name': ded.name or '',
-                'type': ded.type_id.name or '',
-                'out': outstanding,
-                'per': first,
-                'tail': tail,
+                'name': ded.name or '', 'type': ded.type_id.name or '',
+                'out': money(outstanding), 'now': money(now),
+                'now_end': pending[-1:].display_name or '',
+                'new': money(amounts[0]), 'tail': tail, 'end': end,
             }
+            tot_out += outstanding
+            tot_now += now or 0.0
+            tot_new += amounts[0]
         return Markup(
-            '<table class="table table-sm mb-0">'
-            '<thead><tr><th>Deduction</th><th>Type</th>'
-            '<th class="text-end">Outstanding (%(cur)s)</th>'
-            '<th class="text-end">Per Month (%(cur)s)</th></tr></thead>'
-            '<tbody>%(rows)s</tbody></table>'
-        ) % {'cur': cur, 'rows': rows}
+            '<table class="o_ksw_plan"><thead><tr><th>%(h_ded)s</th><th class="text-end">%(h_out)s</th>'
+            '<th class="text-end">%(h_now)s</th><th>%(h_until)s</th>'
+            '<th class="text-end">%(h_new)s</th><th>%(h_until)s</th></tr></thead>'
+            '<tbody>%(rows)s</tbody><tfoot><tr><td>%(h_tot)s</td><td class="text-end">%(tot_out)s</td>'
+            '<td class="text-end">%(tot_now)s</td><td></td><td class="text-end">%(tot_new)s</td><td></td></tr>'
+            '</tfoot></table>'
+        ) % {
+            'h_ded': self.env._('Deduction'), 'h_out': self.env._('Outstanding'),
+            'h_now': self.env._('Now a month'), 'h_until': self.env._('Until'),
+            'h_new': self.env._('New a month'),
+            'h_tot': self.env._('Total (%s)', self.deduction_id.currency_id.name or ''),
+            'rows': rows, 'tot_out': money(tot_out), 'tot_now': money(tot_now), 'tot_new': money(tot_new),
+        }
 
     # ==================================================================
     # Confirm
@@ -375,6 +478,22 @@ class KswDeductionRescheduleWizard(models.TransientModel):
             raise ValidationError(_(
                 "A repayment plan cannot exceed 120 months — you entered "
                 "%(n)d. Check the monthly amount.", n=n_months))
+
+        # Art. 92: raising a loan above 10% of the salary needs the
+        # employee's written consent, as at the request (applies to sudo too,
+        # like Submit: it is the employee's agreement, not a permission).
+        consent_loans = self._consent_loans(
+            by_ded, n_months, self.env['ksw.deduction']._ksw_gross_of(self.employee_id))
+        if consent_loans and not self.consent_ids:
+            raise UserError(_(
+                "The new plan raises the monthly installment of %(names)s above 10%% of the salary. "
+                "Attach the employee's signed consent (Labour Law, Art. 92).",
+                names=', '.join(consent_loans.mapped('name'))))
+        if consent_loans:
+            consent = self.consent_ids.sudo()
+            consent.write({'res_model': 'ksw.deduction', 'res_id': consent_loans[:1].id})
+            for loan in consent_loans:
+                loan.sudo().write({'x_consent_attachment_ids': [(4, a.id) for a in consent]})
 
         start = self.start_month.replace(day=1)
         reason = (self.reason or '').strip()
@@ -452,7 +571,7 @@ class KswDeductionRescheduleWizard(models.TransientModel):
                 '%(om)s<br/>'
                 '<b>New plan:</b> %(n)d × %(per).2f %(cur)s from '
                 '%(start)s<br/>'
-                '%(shared)s'
+                '%(shared)s%(consent)s'
                 '<span class="text-muted">Paid installments were not '
                 'touched; the total amount of this deduction is '
                 'unchanged.</span>'
@@ -468,6 +587,8 @@ class KswDeductionRescheduleWizard(models.TransientModel):
                 'per': amounts[0],
                 'start': start.strftime('%B %Y'),
                 'shared': shared,
+                'consent': (Markup('<b>%s</b><br/>') % self.env._("Employee's signed consent attached (over 10% of the salary)."))
+                if ded in consent_loans else Markup(''),
             }
             ded.sudo().message_post(body=body, subtype_xmlid='mail.mt_note')
 

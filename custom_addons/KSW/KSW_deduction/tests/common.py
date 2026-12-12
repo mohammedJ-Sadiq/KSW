@@ -72,3 +72,14 @@ class DeductionCommon(TransactionCase):
             ded.action_submit()
         self.assertEqual(ded.state, 'active')
         return ded
+
+
+def approve_through_review(deduction, user):
+    """HR's or Accounting's approval as a person does it: open the step's
+    review, tick every check that needs attention, confirm, approve."""
+    action = deduction.with_user(user).action_open_step_review()
+    review = deduction.env['ksw.loan.step.review'].with_user(user).browse(action['res_id'])
+    review.line_ids.filtered('needs_ack').write({'acknowledged': True})
+    review.attested = True
+    review.action_approve()
+    return review

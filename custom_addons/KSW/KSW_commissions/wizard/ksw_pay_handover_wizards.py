@@ -364,6 +364,12 @@ class KswPayGmReviewWizard(models.TransientModel):
                 lambda e: (e.component_id.sequence, e.component_id.id,
                            e.employee_id.name or '', e.batch_id.id)):
             key = (entry.batch_id.id, entry.employee_id.id)
+            # A fixed amount is a payment of its own: two "Other" rows for
+            # one man («بدل بنشر» 300, «تغطية» 200) are two decisions, not
+            # one 500 line he can only take or leave whole (KSWCO PB000191).
+            # Occurrence components (overtime, meals, trips) stay one claim.
+            if entry.component_id.calculation == 'fixed':
+                key += (entry.id,)
             groups.setdefault(key, self.env['ksw.pay.entry'])
             groups[key] |= entry
         lines = []
@@ -377,6 +383,8 @@ class KswPayGmReviewWizard(models.TransientModel):
                     rows.x_sub_batch_id.filtered('submitted_date')
                     .mapped('name')),
                 'entry_ids': [(6, 0, rows.ids)],
+                'what_for': ', '.join(OrderedDict.fromkeys(
+                    r.reason.strip() for r in rows if (r.reason or '').strip())),
                 'amount': sum(rows.mapped('amount')),
             }))
         vals = {'mode': mode, 'line_ids': lines}
@@ -507,9 +515,13 @@ class KswPayGmReviewWizard(models.TransientModel):
                 'l_reason': _('Reason:'), 'reason': reason}
         body += Markup('<ul>')
         for line in lines:
-            body += Markup('<li>%(what)s — %(emp)s (%(n)s, %(amt).2f)</li>') % {
+            for_part = (Markup(' «%(f)s»') % {'f': line.what_for}
+                        if line.what_for and line.component_id.calculation
+                        == 'fixed' else Markup(''))
+            body += Markup(
+                '<li>%(what)s%(for)s — %(emp)s (%(n)s, %(amt).2f)</li>') % {
                 'emp': line.employee_name, 'what': line.component_id.name,
-                'n': line.entry_count, 'amt': line.amount}
+                'for': for_part, 'n': line.entry_count, 'amt': line.amount}
         body += Markup('</ul>')
         container.sudo().message_post(
             body=body,
@@ -533,6 +545,8 @@ class KswPayGmReviewLine(models.TransientModel):
     employee_name = fields.Char(string='Employee', readonly=True)
     batch_name = fields.Char(string='Batch', readonly=True)
     sub_batch_name = fields.Char(string='Sub-Batch', readonly=True)
+    # The entries' reasons: on a fixed amount it says what the payment is.
+    what_for = fields.Char(string='What For', readonly=True)
     entry_ids = fields.Many2many(
         'ksw.pay.entry', 'ksw_pay_gm_review_line_entry_rel',
         'line_id', 'entry_id', readonly=True)

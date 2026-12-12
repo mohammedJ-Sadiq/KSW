@@ -301,6 +301,8 @@ class KswDeductionStatementWizard(models.TransientModel):
         """How a settled installment describes itself on the statement."""
         position = _('Installment %(label)s', label=line.display_name)
         settlement = line.settlement_label
+        if settlement and line.payslip_id and not line.is_manual:
+            settlement = _('Payroll %(slip)s', slip=settlement)
         if settlement:
             return '%s — %s' % (position, settlement)
         return position
@@ -620,7 +622,52 @@ class KswDeductionStatementWizard(models.TransientModel):
             'overdue_amount': self.overdue_amount,
             'printed_by': self.env.user,
             'printed_on': fields.Date.context_today(self),
+            'contracts': self._report_contracts(),
+            'still_due': self._report_still_due(),
         }
+
+    def _report_contracts(self):
+        """Each deduction in scope that is running or moved in the period:
+        amount, collected, still due, a month, last month (the loan
+        overview a payroll statement carries in SAP / Oracle)."""
+        rows = []
+        for ded in self._deductions().sudo().sorted(lambda d: (d.x_charge_date or d.start_month or fields.Date.today(), d.id)):
+            paid = ded.line_ids.filtered(lambda l: l.state == 'paid')
+            pending = ded.line_ids.filtered(lambda l: l.state == 'pending').sorted(
+                lambda l: (l.period_date or fields.Date.today(), l.sequence, l.id))
+            if ded.state not in ('active', 'completed', 'cancelled'):
+                continue
+            # A closed deduction belongs here only if it moved in the period.
+            if ded.state != 'active' and self.date_from:
+                dates = [ded.x_charge_date, ded.x_writeoff_date] + [self._settlement_date(l) for l in paid]
+                if not any(d and d >= self.date_from for d in dates):
+                    continue
+            rows.append({
+                'ref': ded.name or '',
+                'type': ded.type_id.name or '',
+                'amount': ded.amount,
+                'collected': sum(paid.mapped('amount')),
+                'due': sum(pending.mapped('amount')),
+                'monthly': pending[:1].amount if pending else 0.0,
+                'last': pending[-1:].display_name if pending else '',
+                'state': ded.state,
+            })
+        return rows
+
+    def _report_still_due(self):
+        """Every installment not collected yet, by month, overdue ones marked."""
+        lines = self._deductions().sudo().filtered(lambda d: d.state == 'active').line_ids.filtered(
+            lambda l: l.state == 'pending')
+        # One row a month, every deduction together: what payroll will take.
+        months = {}
+        for l in lines.sorted(lambda l: (l.period_date or fields.Date.today(), l.sequence)):
+            row = months.setdefault(l.period_date, {
+                'month': l.display_name, 'amount': 0.0, 'overdue': False, 'refs': []})
+            row['amount'] += l.amount
+            row['overdue'] = row['overdue'] or l.x_is_overdue
+            if l.deduction_id.name not in row['refs']:
+                row['refs'].append(l.deduction_id.name)
+        return list(months.values())
 
     def _build_workbook(self):
         """The same rows as the screen and the PDF, as a spreadsheet."""

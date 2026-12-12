@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- KSW print kit: the look of every KSW printed form, in one place.
+         Merged from the Vehicle Inspection / Handover forms (.o_ksw_vf) and the
+         Work Order (.o_ksw_wo), which had carried the same rules twice under
+         two prefixes. wkhtmltopdf has no CSS variables, so the accent (the
+         company's report colour) is written into the rules here.
+
+         In a report, inside web.external_layout:
+             <div class="page o_ksw_doc" dir="ltr" t-translation="off">
+                 <t t-call="KSW_base_security.ksw_doc_style"/>
+                 <t t-call="KSW_base_security.ksw_doc_head">
+                     <t t-set="doc_title_ar">كشف حساب</t>
+                     <t t-set="doc_number" t-value="..."/>
+                     <t t-set="doc_status" t-value="..."/>  (optional)
+                     <t t-set="doc_tone" t-value="'open'"/>  (ok | open | stop)
+                 </t>
+                 <table class="o_ignore_layout_styling kd-grid">  label over value cells
+                 <h6 class="kd-sec">English<span class="ar">عربي</span></h6>
+                 <table class="o_ignore_layout_styling kd-list">  lines
+                 <table class="o_ignore_layout_styling kd-sign">  sign-off
+             </div>
+         Labels carry both languages (English, then <span class="ar">), so the
+         paper reads the same whoever prints it. -->
+    <template id="ksw_doc_style">
+        <t t-set="accent" t-value="res_company.primary_color or '#124081'"/>
+        <style>
+            .o_ksw_doc { font-size: 10.5px; color: #222; }
+            .o_ksw_doc .ar { float: right; direction: rtl; color: #666; font-weight: normal; white-space: nowrap; padding-left: 6px; }
+            .o_ksw_doc .rtl { direction: rtl; text-align: right; }
+            .o_ksw_doc .kd-head { margin-bottom: 4px; }
+            .o_ksw_doc .kd-title-ar { font-size: 17px; font-weight: bold; direction: rtl; }
+            .o_ksw_doc .kd-num { font-size: 19px; font-weight: bold; color: <t t-out="accent"/>; margin: 0 0 3px; }
+            .o_ksw_doc .kd-badge { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 10px; font-weight: bold; color: #fff; vertical-align: middle; }
+            .o_ksw_doc .kd-ok { background: #28a745; }
+            .o_ksw_doc .kd-open { background: #e0a100; }
+            .o_ksw_doc .kd-stop { background: #dc3545; }
+            .o_ksw_doc .kd-info { background: #6c757d; }
+            .o_ksw_doc table.kd-grid { width: 100%; border-collapse: collapse; margin-bottom: 6px; table-layout: fixed; }
+            .o_ksw_doc table.kd-grid td { padding: 3px 7px; vertical-align: top; border: 1px solid #e3e6e8; background: #f7f9fa; }
+            .o_ksw_doc .kd-l { font-size: 9px; text-transform: uppercase; letter-spacing: .3px; color: #6c757d; margin-bottom: 2px; }
+            .o_ksw_doc .kd-l .ar { text-transform: none; letter-spacing: 0; font-size: 10px; }
+            .o_ksw_doc .kd-v { font-weight: bold; font-size: 11.5px; min-height: 14px; }
+            .o_ksw_doc .kd-sub { color: #555; font-size: 10px; }
+            .o_ksw_doc .kd-muted { color: #8a8f94; }
+            .o_ksw_doc h6.kd-sec { font-size: 11.5px; font-weight: bold; margin: 7px 0 3px; padding-bottom: 2px;
+                                   border-bottom: 2px solid <t t-out="accent"/>; color: <t t-out="accent"/>; }
+            .o_ksw_doc h6.kd-sec .ar { color: <t t-out="accent"/>; font-weight: bold; }
+            .o_ksw_doc .kd-box { border-left: 3px solid <t t-out="accent"/>; background: #f4f9fb; padding: 4px 8px; margin-bottom: 6px; white-space: pre-wrap; font-size: 11px; }
+            .o_ksw_doc .kd-alert { border-left: 3px solid #dc3545; background: #fdf3f4; padding: 4px 8px; margin-bottom: 6px; }
+            .o_ksw_doc .kd-warn { border-left: 3px solid #e0a100; background: #fdf8ec; padding: 4px 8px; margin-bottom: 6px; }
+            .o_ksw_doc table.kd-list { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
+            .o_ksw_doc table.kd-list th { background: <t t-out="accent"/>; color: #fff; font-size: 9.5px; font-weight: bold;
+                                          padding: 4px 6px; text-align: left; }
+            .o_ksw_doc table.kd-list th .ar { color: #eaf6fa; }
+            .o_ksw_doc table.kd-list td { padding: 3px 6px; border-bottom: 1px solid #e3e6e8; vertical-align: top; }
+            .o_ksw_doc table.kd-list tr.even td { background: #f6f8f9; }
+            .o_ksw_doc table.kd-list tr.kd-strong td { font-weight: bold; background: #eef2f5; }
+            .o_ksw_doc table.kd-list tr.kd-total td { border-top: 2px solid #333; border-bottom: none; font-weight: bold; font-size: 12px; }
+            .o_ksw_doc table.kd-list tr.kd-subtotal td { border-bottom: none; font-size: 11px; }
+            .o_ksw_doc .num { text-align: right; white-space: nowrap; }
+            .o_ksw_doc th.num { text-align: right; }
+            .o_ksw_doc .ctr { text-align: center; }
+            .o_ksw_doc .pos { color: #1e7e34; }
+            .o_ksw_doc .neg { color: #b02a37; }
+            .o_ksw_doc table.kd-sign { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 8px; }
+            .o_ksw_doc table.kd-sign td { border: 1px solid #dee2e6; border-top: 3px solid <t t-out="accent"/>; padding: 5px 8px; vertical-align: top; }
+            .o_ksw_doc .kd-sign-line { height: 34px; border-bottom: 1px solid #555; margin: 4px 0 2px; }
+            .o_ksw_doc .avoid { page-break-inside: avoid; }
+        </style>
+    </template>
+
+    <!-- Title block: Arabic title, number and status badge. The English title
+         is the layout's own (set layout_document_title before external_layout). -->
+    <template id="ksw_doc_head">
+        <div class="kd-head">
+            <div class="kd-title-ar" t-if="doc_title_ar" t-out="doc_title_ar"/>
+            <div class="kd-num">
+                <t t-out="doc_number"/>&#160;
+                <span t-if="doc_status" t-attf-class="kd-badge kd-#{doc_tone or 'info'}" t-out="doc_status"/>
+            </div>
+            <div class="kd-sub" t-if="doc_sub" t-out="doc_sub"/>
+            <div style="clear: both;"/>
+        </div>
+    </template>
+
+</odoo>

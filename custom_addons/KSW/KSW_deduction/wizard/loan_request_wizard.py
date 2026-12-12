@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from ..models.ksw_deduction import ART92_STATES, PLAN_BY
 
 
 class KswLoanRequestWizard(models.TransientModel):
@@ -51,6 +52,12 @@ class KswLoanRequestWizard(models.TransientModel):
         required=True, default=1,
         help='Number of monthly installments.',
     )
+    plan_by = fields.Selection(
+        PLAN_BY, string='Repay By', default='count', required=True,
+        help='A number of equal installments, or a fixed monthly amount with the remainder in the last month.')
+    monthly_amount = fields.Monetary(
+        string='Monthly Amount', help='Deducted every month; the last month takes what is left.')
+    plan_summary = fields.Char(string='Plan', compute='_compute_installment_amount')
     start_month = fields.Date(
         required=True,
         default=lambda self: fields.Date.context_today(self).replace(day=1),
@@ -64,6 +71,11 @@ class KswLoanRequestWizard(models.TransientModel):
     description = fields.Text(
         help='Optional extra notes — repayment preferences, urgency, etc.',
     )
+    consent_attachment_ids = fields.Many2many(
+        'ir.attachment', 'ksw_loan_request_consent_rel', 'wizard_id', 'attachment_id',
+        string='Your Signed Consent',
+        help='Your signed agreement to this monthly deduction, needed when it is '
+             'over 10% of your salary (Labour Law, Art. 92).')
     attachment_ids = fields.Many2many(
         'ir.attachment', string='Supporting Documents',
         help='Optional supporting documents (ID, proof of expense, etc.).',
@@ -81,12 +93,32 @@ class KswLoanRequestWizard(models.TransientModel):
              '(loan amount / number of installments).',
     )
 
-    @api.depends('amount', 'installments')
-    def _compute_installment_amount(self):
+    # Art. 92 position of the request, as on the loan itself (status only:
+    # the requester sees whether consent is needed, never a percentage).
+    x_art92_status = fields.Selection(
+        ART92_STATES, string='Labour Law Art. 92', compute='_compute_art92')
+
+    @api.depends('employee_id', 'installment_amount')
+    def _compute_art92(self):
+        Deduction = self.env['ksw.deduction']
         for w in self:
-            w.installment_amount = (
-                w.amount / w.installments if w.installments else 0.0
-            )
+            w.x_art92_status = Deduction._ksw_art92(
+                w.employee_id, w.installment_amount, True)[2]
+
+    @api.depends('amount', 'installments', 'plan_by', 'monthly_amount', 'type_id')
+    @api.depends_context('lang')
+    def _compute_installment_amount(self):
+        Deduction = self.env['ksw.deduction']
+        for w in self:
+            # The same plan the loan will have: a draft record answers it.
+            draft = Deduction.new({
+                'type_id': w.type_id.id, 'amount': w.amount, 'installments': w.installments,
+                'x_plan_by': w.plan_by, 'x_monthly_amount': w.monthly_amount, 'currency_id': w.currency_id.id})
+            n = Deduction._ksw_plan_installments(w.amount, w.plan_by, w.monthly_amount, w.type_id)
+            if n:
+                draft.installments = n
+            w.installment_amount = draft.installment_amount
+            w.plan_summary = draft.x_plan_summary
 
     # ------------------------------------------------------------------
     # Default setup
@@ -157,7 +189,9 @@ class KswLoanRequestWizard(models.TransientModel):
             ))
         if self.amount <= 0:
             raise ValidationError(_("Amount must be greater than zero."))
-        if self.installments < 1:
+        if self.plan_by == 'amount' and (self.monthly_amount or 0.0) <= 0:
+            raise ValidationError(_("Enter the monthly amount."))
+        if self.plan_by != 'amount' and self.installments < 1:
             raise ValidationError(_("Installments must be at least 1."))
 
         # An employee carrying another personal loan is no longer blocked
@@ -172,10 +206,13 @@ class KswLoanRequestWizard(models.TransientModel):
             'type_id': self.type_id.id,
             'amount': self.amount,
             'installments': self.installments,
+            'x_plan_by': self.plan_by,
+            'x_monthly_amount': self.monthly_amount if self.plan_by == 'amount' else 0.0,
             'start_month': self.start_month,
             'reason': self.reason,
             'description': self.description or False,
             'attachment_ids': [(6, 0, self.attachment_ids.ids)],
+            'x_consent_attachment_ids': [(6, 0, self.consent_attachment_ids.ids)],
             'currency_id': self.currency_id.id,
         })
 

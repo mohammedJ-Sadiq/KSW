@@ -31,3 +31,8 @@ from . import test_dm_notify_non_loan
 from . import test_line_rules
 from . import test_non_loan_installments
 from . import test_supervisor_pickers
+from . import test_art92
+from . import test_loan_terms_guard
+from . import test_exploit_guards
+from . import test_wizard_uplift
+from . import test_monthly_plan

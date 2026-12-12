@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Loan / Deduction Record (user, Dec 2026): one deduction on paper, on the
+         KSW print kit. Terms, approvals, schedule, then the employee's
+         acknowledgement, which is also the Art. 92 consent when the monthly
+         deduction is over 10% of the salary. Bilingual labels, so the page is
+         t-translation="off" and reads the same whoever prints it. -->
+    <record id="action_report_deduction_record" model="ir.actions.report">
+        <field name="name">Loan / Deduction Record</field>
+        <field name="model">ksw.deduction</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">KSW_deduction.report_deduction_record</field>
+        <field name="report_file">KSW_deduction.report_deduction_record</field>
+        <field name="print_report_name">'%s - %s' % (object.name or '', object.employee_id.name or '')</field>
+        <field name="binding_model_id" ref="model_ksw_deduction"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_deduction_record">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="rd" t-value="o._ksw_record_print_data()"/>
+                <t t-set="r" t-value="rd['rec']"/>
+                <t t-set="emp" t-value="rd['emp']"/>
+                <t t-set="money" t-value="lambda v: '{:,.2f}'.format(v or 0.0)"/>
+                <t t-set="layout_document_title" t-value="'Loan Record' if r.is_loan else 'Deduction Record'"/>
+                <t t-call="web.external_layout">
+                    <div class="page o_ksw_doc" dir="ltr" t-translation="off">
+                        <t t-call="KSW_base_security.ksw_doc_style"/>
+                        <t t-call="KSW_base_security.ksw_doc_head">
+                            <t t-set="doc_title_ar" t-value="'سجل السلفة' if r.is_loan else 'سجل الخصم'"/>
+                            <t t-set="doc_number" t-value="r.name or ''"/>
+                            <t t-set="doc_status" t-value="'%s · %s' % (rd['stage_en'], rd['stage_ar'])"/>
+                            <t t-set="doc_tone" t-value="'ok' if r.state in ('active', 'completed') else ('stop' if r.x_stage in ('refused', 'cancelled') else 'open')"/>
+                            <t t-set="doc_sub" t-value="'%s · %s' % (rd['type_en'], rd['type_ar'])"/>
+                        </t>
+
+                        <table class="o_ignore_layout_styling kd-grid"><tr>
+                            <td colspan="2"><div class="kd-l">Employee<span class="ar">الموظف</span></div>
+                                <div class="kd-v" t-out="emp.name or '—'"/></td>
+                            <td><div class="kd-l">Employee No.<span class="ar">الرقم الوظيفي</span></div>
+                                <div class="kd-v" t-out="emp.x_employee_no or '—'"/></td>
+                            <td><div class="kd-l">Department<span class="ar">القسم</span></div>
+                                <div class="kd-v" t-out="emp.department_id.name or '—'"/></td>
+                        </tr><tr>
+                            <td><div class="kd-l">Amount (SAR)<span class="ar">المبلغ</span></div>
+                                <div class="kd-v" t-out="rd['amount']"/></td>
+                            <td><div class="kd-l">Plan<span class="ar">الخطة</span></div>
+                                <div class="kd-v" t-out="rd['plan_en']"/>
+                                <div class="kd-sub rtl" t-out="rd['plan_ar']"/></td>
+                            <td><div class="kd-l">First month<span class="ar">أول شهر</span></div>
+                                <div class="kd-v" t-out="rd['start_en']"/></td>
+                            <td><div class="kd-l">Last month<span class="ar">آخر شهر</span></div>
+                                <div class="kd-v" t-out="rd['last_en'] or '—'"/></td>
+                        </tr></table>
+
+                        <div t-if="r.reason" class="kd-box avoid"><b>Reason · السبب:</b> <span dir="auto" t-out="r.reason"/></div>
+                        <div t-if="r.x_stage == 'refused'" class="kd-alert avoid">
+                            Refused by <t t-out="r.x_refused_by.name or ''"/> · مرفوض:
+                            <span dir="auto" t-out="r.x_refusal_reason or ''"/>
+                        </div>
+
+                        <h6 class="kd-sec">Approvals<span class="ar">الاعتمادات</span></h6>
+                        <table class="o_ignore_layout_styling kd-list avoid">
+                            <thead><tr>
+                                <th style="width: 34%;">Step<span class="ar">المرحلة</span></th>
+                                <th>By<span class="ar">بواسطة</span></th>
+                                <th style="width: 22%;">Date<span class="ar">التاريخ</span></th>
+                            </tr></thead>
+                            <tbody>
+                                <tr t-foreach="rd['steps']" t-as="s" t-att-class="'even' if s_odd else None">
+                                    <td t-out="s['label']"/>
+                                    <td t-out="s['by'] or '—'"/>
+                                    <td t-out="s['when'] or ('Not recorded · غير مسجل' if r.state != 'draft' else 'Pending · قيد الانتظار')"/>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <t t-if="rd['lines']">
+                            <h6 class="kd-sec">Installments<span class="ar">الأقساط</span></h6>
+                            <table class="o_ignore_layout_styling kd-list">
+                                <thead><tr>
+                                    <th style="width: 6%;">#</th>
+                                    <th style="width: 16%;">Month<span class="ar">الشهر</span></th>
+                                    <th class="num" style="width: 16%;">Amount<span class="ar">المبلغ</span></th>
+                                    <th style="width: 18%;">Status<span class="ar">الحالة</span></th>
+                                    <th>Settled by<span class="ar">طريقة التسوية</span></th>
+                                </tr></thead>
+                                <tbody>
+                                    <tr t-foreach="rd['lines']" t-as="l" t-att-class="'even' if l_odd else None">
+                                        <td t-out="l_index + 1"/>
+                                        <td t-out="l.display_name"/>
+                                        <td class="num" t-out="money(l.amount)"/>
+                                        <td t-att-class="'pos' if l.state == 'paid' else ('neg' if l.x_is_overdue else 'kd-muted')"
+                                            t-out="'Paid · مسدد' if l.state == 'paid' else ('Cancelled · ملغى' if l.state == 'skipped' else ('Overdue · متأخر' if l.x_is_overdue else 'Due · مستحق'))"/>
+                                        <td t-out="l.settlement_label or ''"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <table class="o_ignore_layout_styling kd-list avoid" style="width: 50%; margin-left: 50%;">
+                                <tr class="kd-subtotal"><td>Collected<span class="ar">المحصل</span></td>
+                                    <td class="num pos" style="width: 40%;" t-out="money(rd['paid'])"/></tr>
+                                <tr class="kd-total"><td>Still due (SAR)<span class="ar">المتبقي</span></td>
+                                    <td class="num" t-out="money(rd['due'])"/></tr>
+                            </table>
+                        </t>
+
+                        <!-- What the employee signs: receipt / knowledge of the deduction and
+                             the monthly plan; over 10% of the salary, the Art. 92 consent. -->
+                        <h6 class="kd-sec">Acknowledgement<span class="ar">إقرار</span></h6>
+                        <div class="kd-sub avoid" style="font-size: 10.5px; color: #222;">
+                            <div t-if="r.is_loan">I, <b t-out="emp.name"/>, have received <b><t t-out="rd['amount']"/> SAR</b> as a
+                                <t t-out="rd['type_en']"/>, and agree that it be deducted from my salary: <b t-out="rd['plan_en']"/>, from
+                                <t t-out="rd['start_en']"/>.</div>
+                            <div t-else="">I, <b t-out="emp.name"/>, acknowledge this <t t-out="rd['type_en']"/> of
+                                <b><t t-out="rd['amount']"/> SAR</b>, to be deducted from my salary: <b t-out="rd['plan_en']"/>, from
+                                <t t-out="rd['start_en']"/>.</div>
+                            <div t-if="rd['consent']">I agree to this monthly deduction although it is over 10% of my salary
+                                (Labour Law, Art. 92).</div>
+                            <div class="rtl" style="margin-top: 3px;">
+                                <t t-if="r.is_loan">أقر أنا <b t-out="emp.name"/> باستلام مبلغ <b><span dir="ltr" t-out="rd['amount']"/> ر.س</b>
+                                    (<t t-out="rd['type_ar']"/>)، وأوافق على خصمه من راتبي: <b t-out="rd['plan_ar']"/>، ابتداءً من
+                                    <t t-out="rd['start_ar']"/>.</t>
+                                <t t-else="">أقر أنا <b t-out="emp.name"/> بعلمي بـ<t t-out="rd['type_ar']"/> بمبلغ
+                                    <b><span dir="ltr" t-out="rd['amount']"/> ر.س</b>، يُخصم من راتبي: <b t-out="rd['plan_ar']"/>،
+                                    ابتداءً من <t t-out="rd['start_ar']"/>.</t>
+                                <t t-if="rd['consent']">وأوافق على هذا الخصم الشهري رغم تجاوزه 10% من راتبي (نظام العمل، المادة 92).</t>
+                            </div>
+                        </div>
+
+                        <table class="o_ignore_layout_styling kd-sign avoid"><tr>
+                            <td><div class="kd-l">Employee<span class="ar">الموظف</span></div>
+                                <div class="kd-v" t-out="emp.name or '&#160;'"/>
+                                <div class="kd-sign-line"/>
+                                <div class="kd-sub">Signature · التوقيع<span class="ar">Date · التاريخ: &#160;&#160;&#160;/&#160;&#160;&#160;/</span></div></td>
+                            <td><div class="kd-l">Human Resources<span class="ar">الموارد البشرية</span></div>
+                                <div class="kd-v">&#160;</div>
+                                <div class="kd-sign-line"/>
+                                <div class="kd-sub">Signature · التوقيع<span class="ar">Date · التاريخ: &#160;&#160;&#160;/&#160;&#160;&#160;/</span></div></td>
+                            <td><div class="kd-l">Accounting<span class="ar">المحاسبة</span></div>
+                                <div class="kd-v">&#160;</div>
+                                <div class="kd-sign-line"/>
+                                <div class="kd-sub">Signature · التوقيع<span class="ar">Date · التاريخ: &#160;&#160;&#160;/&#160;&#160;&#160;/</span></div></td>
+                        </tr></table>
+
+                        <div t-if="rd['consent_files']" class="kd-sub kd-muted" style="margin-top: 6px;">
+                            Signed consent on file · الموافقة الموقعة محفوظة: <t t-out="', '.join(rd['consent_files'])"/>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

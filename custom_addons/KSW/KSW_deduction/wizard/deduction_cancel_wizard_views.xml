@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_ksw_deduction_cancel_wizard_form" model="ir.ui.view">
+        <field name="name">ksw.deduction.cancel.wizard.form</field>
+        <field name="model">ksw.deduction.cancel.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="deduction_id" invisible="1"/>
+                    <div class="o_ksw_next o_ksw_next_warn" role="status">
+                        <i class="fa fa-exclamation-triangle" title="Warning" role="img" aria-label="Warning"/>
+                        <span class="o_ksw_next_text">Cancelling ends what is still to be deducted. The reason
+                            stays on the record under your name.</span>
+                    </div>
+                    <div class="o_ksw_section">
+                        <div class="o_ksw_section_title">Reason</div>
+                        <field name="reason" required="1" placeholder="Why this deduction is cancelled..."/>
+                    </div>
+                </sheet>
+                <footer>
+                    <button name="action_confirm" type="object" string="Cancel the Deduction" class="btn-danger"/>
+                    <button string="Discard" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

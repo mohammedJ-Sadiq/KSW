@@ -20,13 +20,13 @@
                 <field name="x_awaiting_commission"
                        string="Awaiting Commission"
                        widget="boolean"
-                       optional="show"/>
+                       optional="hide"/>
             </xpath>
             <xpath expr="//field[@name='line_ids'][@readonly='1']/list/field[@name='settlement_label']"
                    position="after">
                 <field name="x_paid_via_pay_run_line_id"
                        string="Paid via Sheet"
-                       optional="show"/>
+                       optional="hide"/>
                 <field name="x_pending_pay_run_id"
                        string="Awaiting Sheet"
                        optional="hide"/>
@@ -37,44 +37,20 @@
                 <field name="x_awaiting_commission"
                        string="Awaiting Commission"
                        readonly="state != 'pending'"
-                       optional="show"/>
+                       optional="hide"/>
             </xpath>
             <xpath expr="//field[@name='line_ids'][not(@readonly='1')]/list/field[@name='settlement_label']"
                    position="after">
                 <field name="x_paid_via_pay_run_line_id"
                        string="Paid via Sheet"
-                       readonly="1" optional="show"/>
+                       readonly="1" optional="hide"/>
                 <field name="x_pending_pay_run_id"
                        string="Awaiting Sheet"
                        readonly="1" optional="hide"/>
             </xpath>
-            <!-- Help block: explain the new flow -->
-            <xpath expr="//div[hasclass('text-muted')]" position="after">
-                <div class="alert alert-info mt-2" role="status"
-                     groups="KSW_deduction.group_installment_edit">
-                    <i class="fa fa-info-circle" title="Info"
-                       role="img" aria-label="Info"/>
-                    <b class="ms-1">Recouping a slice via the Commission Sheet</b> —
-                    when an employee can't afford a full installment from
-                    salary alone, you can route part (or all) of it to
-                    their monthly commission sheet:
-                    <ol class="mb-0">
-                        <li>Reduce the original month's row to the amount
-                            payroll <em>can</em> afford (e.g. 200 → 50).</li>
-                        <li>Add a new row for the <em>same</em> year/month with
-                            the remainder (e.g. 150) and tick
-                            <b>Awaiting Commission</b>. Leave it as
-                            <i>Pending</i>.</li>
-                        <li>The matching commission sheet automatically
-                            picks the 150 up in its <i>Loans (auto)</i>
-                            field and settles it on Finalise.</li>
-                    </ol>
-                    The loan total stays balanced (50 + 150 = 200) so
-                    the schedule is unaffected; payroll skips the
-                    parked row, and the commission sheet flips it to
-                    <i>Paid</i> when finalised.
-                </div>
-            </xpath>
+            <!-- The "park a slice for the commission sheet" help (add a row, tick
+                 Awaiting Commission) went with "Add a line" (Dec 2026): never used
+                 on KSWCO (0 rows); commission settlement has its own flows. -->
         </field>
     </record>
 

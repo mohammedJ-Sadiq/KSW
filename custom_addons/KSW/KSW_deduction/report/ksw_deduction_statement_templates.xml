@@ -10,167 +10,170 @@
         <field name="print_report_name">'Statement of Account - %s - %s' % (object.employee_id.name or '', object.date_to)</field>
     </record>
 
-    <!--
-        Text is kept out of styled spans on purpose: QWeb literals are
-        extracted for translation as whole `model_terms` blocks, and wrapping
-        them in inline-styled markup produces .pot entries nobody can
-        translate (the reason KSW_attendance_report's Arabic is still 60
-        untranslated blobs). Colour comes from Bootstrap classes instead.
-    -->
+    <!-- Printed on the KSW print kit (KSW_base_security.ksw_doc_style), the
+         look of the Work Order and the vehicle forms: Arabic title, status
+         badge, facts grid, the movements as a list, summary, sign-off.
+         Labels carry both languages, as on every KSW form, so the page is
+         t-translation="off" and reads the same whoever prints it. -->
     <template id="report_deduction_statement">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="o">
                 <t t-set="rd" t-value="o.get_report_data()"/>
+                <t t-set="emp" t-value="rd['employee'].sudo()"/>
+                <t t-set="money" t-value="lambda v: '{:,.2f}'.format(v or 0.0)"/>
+                <t t-set="layout_document_title">Statement of Account</t>
                 <t t-call="web.external_layout">
-                    <div class="page">
+                    <div class="page o_ksw_doc" dir="ltr" t-translation="off">
+                        <t t-call="KSW_base_security.ksw_doc_style"/>
+                        <t t-call="KSW_base_security.ksw_doc_head">
+                            <t t-set="doc_title_ar">كشف حساب الخصومات</t>
+                            <t t-set="doc_number" t-value="emp.name or ''"/>
+                            <t t-set="doc_status" t-value="'Overdue · متأخر' if rd['overdue_amount'] else ('Settled · مسدد' if not rd['closing_balance'] else 'Open · قائم')"/>
+                            <t t-set="doc_tone" t-value="'stop' if rd['overdue_amount'] else ('ok' if not rd['closing_balance'] else 'open')"/>
+                            <t t-set="doc_sub">Loans, advances and penalties · السلف والسلفيات والجزاءات</t>
+                        </t>
 
-                        <h4 class="text-center mb-1">Statement of Account</h4>
-                        <p class="text-center text-muted mb-4">
-                            Employee deductions — loans, advances and penalties
-                        </p>
+                        <table class="o_ignore_layout_styling kd-grid"><tr>
+                            <td><div class="kd-l">Employee No.<span class="ar">الرقم الوظيفي</span></div>
+                                <div class="kd-v" t-out="emp.x_employee_no or '—'"/></td>
+                            <td><div class="kd-l">Department<span class="ar">القسم</span></div>
+                                <div class="kd-v" t-out="emp.department_id.name or '—'"/></td>
+                            <td><div class="kd-l">Job Position<span class="ar">المسمى الوظيفي</span></div>
+                                <div class="kd-v" t-out="emp.job_title or '—'"/></td>
+                        </tr><tr>
+                            <td><div class="kd-l">Period<span class="ar">الفترة</span></div>
+                                <div class="kd-v"><t t-out="rd['date_from'] or 'From the beginning'"/> → <t t-out="rd['date_to']"/></div></td>
+                            <td colspan="2"><div class="kd-l">Deduction Types<span class="ar">أنواع الخصم</span></div>
+                                <div class="kd-v" t-out="', '.join(rd['types'].mapped('name')) if rd['types'] else 'All types · جميع الأنواع'"/></td>
+                        </tr></table>
 
-                        <table class="table table-sm table-bordered mb-4">
-                            <tr>
-                                <td style="width:20%"><strong>Employee</strong></td>
-                                <td style="width:30%"><span t-out="rd['employee'].name or '—'"/></td>
-                                <td style="width:20%"><strong>Employee No.</strong></td>
-                                <td style="width:30%"><span t-out="rd['employee'].sudo().x_employee_no or '—'"/></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Department</strong></td>
-                                <td><span t-out="rd['employee'].sudo().department_id.name or '—'"/></td>
-                                <td><strong>Job Position</strong></td>
-                                <td><span t-out="rd['employee'].sudo().job_title or '—'"/></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Period</strong></td>
-                                <td>
-                                    <span t-if="rd['date_from']" t-out="rd['date_from']"/>
-                                    <span t-else="">From the beginning</span>
-                                    to
-                                    <span t-out="rd['date_to']"/>
-                                </td>
-                                <td><strong>Deduction Types</strong></td>
-                                <td>
-                                    <span t-if="rd['types']" t-out="', '.join(rd['types'].mapped('name'))"/>
-                                    <span t-else="">All types</span>
-                                </td>
-                            </tr>
-                        </table>
-
-                        <div t-if="o.reconciliation_warning"
-                             class="alert alert-danger" role="alert">
-                            <span t-out="o.reconciliation_warning"/>
+                        <div t-if="o.reconciliation_warning" class="kd-alert avoid" t-out="o.reconciliation_warning"/>
+                        <div t-if="o.out_of_scope_count" class="kd-warn avoid">
+                            Partial statement: some of this employee's deductions are outside your access
+                            rights and are left out of every figure below.
+                            <div class="rtl">كشف جزئي: بعض خصومات الموظف خارج صلاحياتك ولم تدخل في الأرقام أدناه.</div>
                         </div>
 
-                        <div t-if="o.out_of_scope_count" class="alert alert-warning" role="alert">
-                            This is a partial statement: some of this
-                            employee's deductions are outside your access
-                            rights and are excluded from every figure below.
-                        </div>
-
-                        <h5 class="border-bottom pb-1 mb-2">Movements</h5>
-                        <table class="table table-sm table-bordered mb-4">
-                            <thead>
-                                <tr>
-                                    <th style="width:11%">Date</th>
-                                    <th style="width:13%">Reference</th>
-                                    <th>Description</th>
-                                    <th class="text-end" style="width:14%">Charge</th>
-                                    <th class="text-end" style="width:14%">Collected</th>
-                                    <th class="text-end" style="width:16%">Balance</th>
-                                </tr>
-                            </thead>
+                        <h6 class="kd-sec">Movements<span class="ar">الحركات</span></h6>
+                        <table class="o_ignore_layout_styling kd-list">
+                            <thead><tr>
+                                <th style="width: 11%;">Date<span class="ar">التاريخ</span></th>
+                                <th style="width: 13%;">Reference<span class="ar">المرجع</span></th>
+                                <th>Description<span class="ar">البيان</span></th>
+                                <th class="num" style="width: 13%;">Charge<span class="ar">مدين</span></th>
+                                <th class="num" style="width: 13%;">Collected<span class="ar">محصل</span></th>
+                                <th class="num" style="width: 14%;">Balance<span class="ar">الرصيد</span></th>
+                            </tr></thead>
                             <tbody>
                                 <tr t-foreach="rd['lines']" t-as="line"
-                                    t-att-class="'fw-bold table-light' if line.is_balance_row else ''">
-                                    <td><span t-if="line.date" t-out="line.date"/></td>
-                                    <td><span t-out="line.ref or ''"/></td>
-                                    <td><span t-out="line.label or ''"/></td>
-                                    <td class="text-end">
-                                        <span t-if="line.debit" t-out="'%.2f' % line.debit"/>
-                                    </td>
-                                    <td class="text-end">
-                                        <span t-if="line.credit" t-out="'%.2f' % line.credit"/>
-                                    </td>
-                                    <td class="text-end">
-                                        <span t-out="'%.2f' % line.balance"/>
-                                    </td>
+                                    t-att-class="'kd-strong' if line.is_balance_row else ('even' if line_odd else None)">
+                                    <td><t t-if="line.date" t-out="line.date"/></td>
+                                    <td t-out="line.ref or ''"/>
+                                    <td dir="auto" t-out="line.label or ''"/>
+                                    <td class="num"><t t-if="line.debit" t-out="money(line.debit)"/></td>
+                                    <td class="num pos"><t t-if="line.credit" t-out="money(line.credit)"/></td>
+                                    <td class="num" t-out="money(line.balance)"/>
                                 </tr>
+                                <tr t-if="not rd['lines']"><td colspan="6" class="kd-muted">No movements in this period · لا توجد حركات في هذه الفترة</td></tr>
                             </tbody>
                         </table>
 
-                        <div style="page-break-inside: avoid">
-                            <h5 class="border-bottom pb-1 mb-2">Summary</h5>
-                            <table class="table table-sm table-bordered mb-4"
-                                   style="width:60%">
-                                <tr>
-                                    <td>Opening balance</td>
-                                    <td class="text-end">
-                                        <span t-out="'%.2f' % rd['opening_balance']"/>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>Charged during the period</td>
-                                    <td class="text-end">
-                                        <span t-out="'%.2f' % rd['total_charged']"/>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>Collected during the period</td>
-                                    <td class="text-end text-success">
-                                        <span t-out="'%.2f' % rd['total_settled']"/>
-                                    </td>
-                                </tr>
-                                <tr t-if="rd['total_written_off']">
-                                    <td>Written off</td>
-                                    <td class="text-end text-muted">
-                                        <span t-out="'%.2f' % rd['total_written_off']"/>
-                                    </td>
-                                </tr>
-                                <tr class="fw-bold">
-                                    <td>Closing balance
-                                        (<span t-out="rd['currency'].name or ''"/>)</td>
-                                    <td class="text-end">
-                                        <span t-out="'%.2f' % rd['closing_balance']"/>
-                                    </td>
-                                </tr>
-                                <tr t-if="rd['overdue_amount']">
-                                    <td>Of which overdue</td>
-                                    <td class="text-end text-danger">
-                                        <span t-out="'%.2f' % rd['overdue_amount']"/>
-                                    </td>
-                                </tr>
+                        <!-- What is still to be deducted, month by month, beside the totals. -->
+                        <table class="o_ignore_layout_styling avoid" style="width: 100%; border-collapse: collapse;"><tr>
+                            <td style="width: 44%; vertical-align: top; padding: 0 12px 0 0;">
+                                <t t-if="rd['still_due']">
+                                <table class="o_ignore_layout_styling kd-list">
+                                    <thead><tr>
+                                        <th>Still to be deducted<span class="ar">الأقساط المتبقية</span></th>
+                                        <th class="num" style="width: 32%;">Amount<span class="ar">المبلغ</span></th>
+                                        <th style="width: 30%;">Status<span class="ar">الحالة</span></th>
+                                    </tr></thead>
+                                    <tbody>
+                                        <tr t-foreach="rd['still_due']" t-as="d" t-att-class="'even' if d_odd else None">
+                                            <td><t t-out="d['month']"/> <span class="kd-muted" t-out="' · '.join(d['refs'])"/></td>
+                                            <td class="num" t-out="money(d['amount'])"/>
+                                            <td t-att-class="'neg' if d['overdue'] else 'kd-muted'"
+                                                t-out="'Overdue · متأخر' if d['overdue'] else 'Upcoming · قادم'"/>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                </t>
+                            </td>
+                            <td style="width: 56%; vertical-align: top; padding: 0;">
+                                <table class="o_ignore_layout_styling kd-list avoid" style="width: 100%;">
+                                    <tr class="kd-subtotal"><td>Opening balance<span class="ar">الرصيد الافتتاحي</span></td>
+                                        <td class="num" style="width: 32%;" t-out="money(rd['opening_balance'])"/></tr>
+                                    <tr class="kd-subtotal"><td>Charged in the period<span class="ar">المحمّل خلال الفترة</span></td>
+                                        <td class="num" t-out="money(rd['total_charged'])"/></tr>
+                                    <tr class="kd-subtotal"><td>Collected in the period<span class="ar">المحصّل خلال الفترة</span></td>
+                                        <td class="num pos" t-out="money(rd['total_settled'])"/></tr>
+                                    <tr class="kd-subtotal" t-if="rd['total_written_off']"><td>Written off<span class="ar">المشطوب</span></td>
+                                        <td class="num kd-muted" t-out="money(rd['total_written_off'])"/></tr>
+                                    <tr class="kd-total"><td>Closing balance (<t t-out="rd['currency'].name or ''"/>)<span class="ar">الرصيد الختامي</span></td>
+                                        <td class="num" t-out="money(rd['closing_balance'])"/></tr>
+                                    <tr class="kd-subtotal" t-if="rd['overdue_amount']"><td>Of which overdue<span class="ar">منها متأخر</span></td>
+                                        <td class="num neg" t-out="money(rd['overdue_amount'])"/></tr>
+                                </table>
+                            </td>
+                        </tr></table>
+
+                        <t t-if="rd['contracts']">
+                            <h6 class="kd-sec">Deductions<span class="ar">الخصومات</span></h6>
+                            <table class="o_ignore_layout_styling kd-list avoid">
+                                <thead><tr>
+                                    <th style="width: 13%;">Reference<span class="ar">المرجع</span></th>
+                                    <th>Type<span class="ar">النوع</span></th>
+                                    <th class="num" style="width: 12%;">Amount<span class="ar">المبلغ</span></th>
+                                    <th class="num" style="width: 12%;">Collected<span class="ar">المحصل</span></th>
+                                    <th class="num" style="width: 12%;">Still due<span class="ar">المتبقي</span></th>
+                                    <th class="num" style="width: 12%;">A month<span class="ar">شهرياً</span></th>
+                                    <th style="width: 13%;">Last month<span class="ar">آخر شهر</span></th>
+                                </tr></thead>
+                                <tbody>
+                                    <tr t-foreach="rd['contracts']" t-as="c" t-att-class="'even' if c_odd else None">
+                                        <td t-out="c['ref']"/>
+                                        <td dir="auto"><t t-out="c['type']"/>
+                                            <span t-if="c['state'] == 'completed'" class="kd-muted"> · Settled · مسدد</span>
+                                            <span t-if="c['state'] == 'cancelled'" class="kd-muted"> · Cancelled · ملغى</span></td>
+                                        <td class="num" t-out="money(c['amount'])"/>
+                                        <td class="num pos" t-out="money(c['collected'])"/>
+                                        <td class="num" t-out="money(c['due'])"/>
+                                        <td class="num"><t t-if="c['monthly']" t-out="money(c['monthly'])"/></td>
+                                        <td t-out="c['last'] or '—'"/>
+                                    </tr>
+                                </tbody>
                             </table>
+                        </t>
+
+
+                        <!-- Balance confirmation: what the employee signs for (the audit
+                             practice behind SAP's and Oracle's balance confirmations). -->
+                        <div class="kd-sub avoid" style="margin: 6px 0 2px; font-size: 10.5px; color: #222;">
+                            I confirm that the balance of my deductions account, <b><t t-out="money(rd['closing_balance'])"/> <t t-out="rd['currency'].name or ''"/></b>,
+                            as at <t t-out="rd['date_to']"/>, is correct.
+                            <div class="rtl">أقر بأن رصيد حساب الخصومات الخاص بي البالغ <b><span dir="ltr" t-out="money(rd['closing_balance'])"/> ر.س</b> كما في <span dir="ltr" t-out="rd['date_to']"/> صحيح.</div>
                         </div>
 
-                        <div style="page-break-inside: avoid">
-                            <div class="row mt-5 text-center">
-                                <div class="col-4">
-                                    <div style="border-top: 1px solid #000; padding-top: 4px;">
-                                        Employee
-                                    </div>
-                                </div>
-                                <div class="col-4">
-                                    <div style="border-top: 1px solid #000; padding-top: 4px;">
-                                        Accounting
-                                    </div>
-                                </div>
-                                <div class="col-4">
-                                    <div style="border-top: 1px solid #000; padding-top: 4px;">
-                                        Human Resources
-                                    </div>
-                                </div>
-                            </div>
+                        <table class="o_ignore_layout_styling kd-sign avoid"><tr>
+                            <td><div class="kd-l">Employee<span class="ar">الموظف</span></div>
+                                <div class="kd-v" t-out="emp.name or '&#160;'"/>
+                                <div class="kd-sign-line"/>
+                                <div class="kd-sub">Signature · التوقيع<span class="ar">Date · التاريخ: &#160;&#160;&#160;/&#160;&#160;&#160;/</span></div></td>
+                            <td><div class="kd-l">Accounting<span class="ar">المحاسبة</span></div>
+                                <div class="kd-v">&#160;</div>
+                                <div class="kd-sign-line"/>
+                                <div class="kd-sub">Signature · التوقيع<span class="ar">Date · التاريخ: &#160;&#160;&#160;/&#160;&#160;&#160;/</span></div></td>
+                            <td><div class="kd-l">Human Resources<span class="ar">الموارد البشرية</span></div>
+                                <div class="kd-v">&#160;</div>
+                                <div class="kd-sign-line"/>
+                                <div class="kd-sub">Signature · التوقيع<span class="ar">Date · التاريخ: &#160;&#160;&#160;/&#160;&#160;&#160;/</span></div></td>
+                        </tr></table>
+
+                        <div class="kd-sub kd-muted" style="margin-top: 6px;">
+                            Issued by <t t-out="rd['printed_by'].name or ''"/> on <t t-out="rd['printed_on']"/>.
+                            Balances as at <t t-out="rd['date_to']"/>.
+                            <span class="ar">الأرصدة كما في <t t-out="rd['date_to']"/></span>
                         </div>
-
-                        <p class="text-muted mt-4" style="font-size: 9px;">
-                            Issued by <span t-out="rd['printed_by'].name or ''"/>
-                            on <span t-out="rd['printed_on']"/>.
-                            Balances are stated as at
-                            <span t-out="rd['date_to']"/>.
-                        </p>
-
                     </div>
                 </t>
             </t>

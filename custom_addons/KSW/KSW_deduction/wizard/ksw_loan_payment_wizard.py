@@ -5,6 +5,8 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
+from ..models.ksw_deduction_line import PAYMENT_METHODS
+
 
 class KswLoanPaymentWizard(models.TransientModel):
     """Record a payment made outside payroll against a deduction.
@@ -70,26 +72,32 @@ class KswLoanPaymentWizard(models.TransientModel):
         required=True,
         default=lambda s: fields.Date.context_today(s),
     )
+    payment_method = fields.Selection(
+        PAYMENT_METHODS, string='Paid By',
+        help='How the money was received. Shown on the installment and the Statement of Account.',
+    )
     note = fields.Char(
-        string='Reference / Note',
-        help='Receipt number, bank reference, or any other identifier.',
+        string='Reference',
+        help='Receipt number, bank transfer reference or cheque number.',
+    )
+    receipt_ids = fields.Many2many(
+        'ir.attachment', 'ksw_loan_payment_wiz_receipt_rel', 'wizard_id', 'attachment_id',
+        string='Receipt',
+        help='A scan of the receipt or transfer slip. Kept on the deduction with the payment note.',
     )
     application_mode = fields.Selection(
         [
-            ('sequential', 'Settle earliest installments first'),
-            ('redistribute', 'Redistribute across remaining installments'),
+            ('sequential', 'Nearest installments first'),
+            ('redistribute', 'Lower every remaining installment'),
         ],
-        string='Application Method',
+        string='Apply To',
         default='sequential', required=True,
-        help="How the payment is applied to the schedule.\n\n"
-             "• Settle earliest installments first: closes the nearest due "
-             "installments one by one. The installment the payment lands "
-             "inside is split — the covered part is marked paid and the "
-             "remainder stays pending in the same month. Later installments "
-             "keep their original amounts and dates.\n\n"
-             "• Redistribute across remaining installments: records the "
-             "payment as one manual line and spreads the remaining balance "
-             "evenly over every pending installment.",
+        help="How a part payment is applied.\n\n"
+             "• Nearest installments first: closes the nearest due installments one by one; the one "
+             "the payment lands inside is split, the rest staying due in the same month. Later "
+             "installments keep their amounts and months.\n\n"
+             "• Lower every remaining installment: records the payment as one line and spreads what "
+             "is left evenly over every remaining installment.",
     )
 
     # ── Read-only summary (non-stored computes) ───────────────────────
@@ -133,6 +141,8 @@ class KswLoanPaymentWizard(models.TransientModel):
         string='Still Pending in That Month',
         compute='_compute_summary',
     )
+    # The schedule before and after, month by month: what the payment does.
+    preview_html = fields.Html(compute='_compute_summary', sanitize=False)
 
     # ── Shared helpers ───────────────────────────────────────────────
 
@@ -200,12 +210,73 @@ class KswLoanPaymentWizard(models.TransientModel):
             wiz.seq_partial_label = split_line.display_name or ''
             wiz.seq_partial_paid = paid_part
             wiz.seq_partial_remainder = remainder
+            wiz.preview_html = wiz._render_preview(
+                pending, payment, settled, split_line, paid_part, remainder)
+
+    def _render_preview(self, pending, payment, settled, split_line, paid_part, remainder):
+        """Each pending installment: due now, paid by this payment, still due after."""
+        self.ensure_one()
+        if not pending:
+            return False
+        cur = self.deduction_id.currency_id
+        money = lambda v: '{:,.2f}'.format(v or 0.0)
+        full = self.is_full_payment
+        n = len(pending)
+        remaining = max(sum(pending.mapped('amount')) - (payment or 0.0), 0.0)
+        per = round(remaining / n, 2) if n else 0.0
+        rows = Markup('')
+        for i, line in enumerate(pending):
+            if not payment:
+                paid, after = 0.0, line.amount
+            elif full or line in settled:
+                paid, after = line.amount, 0.0
+            elif line == split_line:
+                paid, after = paid_part, remainder
+            elif self.application_mode == 'redistribute':
+                paid = 0.0
+                after = per if i < n - 1 else cur.round(remaining - per * (n - 1))
+            else:
+                paid, after = 0.0, line.amount
+            changed = bool(payment) and cur.compare_amounts(after, line.amount) != 0
+            rows += Markup(
+                '<tr class="%(cls)s"><td>%(month)s</td><td class="text-end">%(due)s</td>'
+                '<td class="text-end">%(paid)s</td><td class="text-end">%(after)s</td></tr>'
+            ) % {
+                'cls': 'is_changed' if changed else '',
+                'month': line.display_name,
+                'due': money(line.amount),
+                'paid': money(paid) if paid else '',
+                'after': money(after) if after else self.env._('Settled'),
+            }
+        if self.application_mode == 'redistribute' and payment and not full:
+            rows += Markup(
+                '<tr class="is_changed"><td>%(label)s</td><td></td>'
+                '<td class="text-end">%(paid)s</td><td></td></tr>'
+            ) % {'label': self.env._('Payment received'), 'paid': money(payment)}
+        return Markup(
+            '<table class="o_ksw_plan"><thead><tr><th>%(m)s</th><th class="text-end">%(d)s</th>'
+            '<th class="text-end">%(p)s</th><th class="text-end">%(a)s</th></tr></thead>'
+            '<tbody>%(rows)s</tbody><tfoot><tr><td>%(t)s</td><td class="text-end">%(due)s</td>'
+            '<td class="text-end">%(paid)s</td><td class="text-end">%(left)s</td></tr></tfoot></table>'
+        ) % {
+            'm': self.env._('Installment'), 'd': self.env._('Due'),
+            'p': self.env._('Paid now'), 'a': self.env._('Still due'),
+            'rows': rows, 't': self.env._('Total (%s)', cur.name or ''),
+            'due': money(sum(pending.mapped('amount'))),
+            'paid': money(payment) if payment else '',
+            'left': money(remaining),
+        }
 
     # ── Confirm ──────────────────────────────────────────────────────
 
     def action_confirm(self):
         self.ensure_one()
         ded = self.deduction_id
+        if not self.env.su and not (self.note or '').strip():
+            raise UserError(_('Write the receipt or transfer reference: it is the only trace of a payment '
+                              'made outside payroll.'))
+        if not self.env.su and not self.payment_method:
+            raise UserError(_('Choose how the money was received: cash, bank transfer or cheque.'))
 
         # Same per-record matrix the Installments tab uses: accounting
         # with Loan Modification = Full closes any type, the accounting
@@ -252,6 +323,7 @@ class KswLoanPaymentWizard(models.TransientModel):
             'manual_by': user.id,
             'manual_date': today,
             'manual_note': note,
+            'x_payment_method': self.payment_method,
             'x_settlement_date': today,
         }
         commands = []
@@ -316,8 +388,10 @@ class KswLoanPaymentWizard(models.TransientModel):
 
         # Chatter
         cur_name = cur.name or ''
+        method = dict(self._fields['payment_method']._description_selection(self.env)).get(
+            self.payment_method, '')
         note_part = (
-            Markup('<br/><b>Note:</b> %(n)s') % {'n': note}
+            Markup('<br/><b>%(l)s</b> %(m)s · %(n)s') % {'l': self.env._('Paid by:'), 'm': method, 'n': note}
             if note else Markup('')
         )
         if is_full:
@@ -390,7 +464,12 @@ class KswLoanPaymentWizard(models.TransientModel):
                 'd': fields.Date.to_string(today),
                 'note': note_part,
             }
-        ded.sudo().message_post(body=body, subtype_xmlid='mail.mt_note')
+        # The receipt stays on the deduction, attached to this note.
+        receipts = self.receipt_ids.sudo()
+        if receipts:
+            receipts.write({'res_model': 'ksw.deduction', 'res_id': ded.id})
+        ded.sudo().message_post(body=body, subtype_xmlid='mail.mt_note',
+                                attachment_ids=receipts.ids)
 
         ded._complete_if_fully_paid()
 

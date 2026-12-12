@@ -3,8 +3,16 @@ from datetime import date
 from dateutil.relativedelta import relativedelta
 from markupsafe import Markup
 
+from odoo.tools.misc import format_date
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
+
+# How a payment made outside payroll was received (Record Payment).
+PAYMENT_METHODS = [
+    ('cash', 'Cash'),
+    ('bank', 'Bank transfer'),
+    ('cheque', 'Cheque'),
+]
 
 
 # Fields that constitute a post-confirmation "installment modification"
@@ -78,6 +86,11 @@ class KswDeductionLine(models.Model):
         string='Note', copy=False,
         help='Free-text note for the manual payment (reference '
              'number, collection channel, etc.).',
+    )
+    # How money paid outside payroll came in; the reference is manual_note.
+    x_payment_method = fields.Selection(
+        PAYMENT_METHODS, string='Paid By', readonly=True, copy=False,
+        help='How a payment made outside payroll was received.',
     )
     # When the money actually moved — as opposed to `period_date`, which
     # is the month the installment was *scheduled* for. The two diverge
@@ -160,8 +173,9 @@ class KswDeductionLine(models.Model):
             else:
                 line.period_date = False
 
-    @api.depends('is_manual', 'manual_by', 'manual_date',
+    @api.depends('is_manual', 'manual_by', 'manual_date', 'manual_note', 'x_payment_method',
                  'payslip_id', 'payslip_id.number', 'state')
+    @api.depends_context('lang')
     def _compute_settlement_label(self):
         """Human-readable settlement descriptor for the installment.
 
@@ -174,14 +188,18 @@ class KswDeductionLine(models.Model):
         """
         for line in self:
             if line.is_manual and line.state == 'paid':
+                # "Cash · Receipt 4471 · Admin, 28 Jul 2026": how, the
+                # reference, who recorded it and when.
+                how = dict(line._fields['x_payment_method']._description_selection(line.env)).get(
+                    line.x_payment_method) or _('Outside payroll')
+                parts = [how]
+                if line.manual_note:
+                    parts.append(line.manual_note)
                 who = line.manual_by.name or _('Unknown user')
-                when = line.manual_date and fields.Date.to_string(
-                    line.manual_date) or ''
-                line.settlement_label = _(
-                    "Manual by %(u)s%(d)s",
-                    u=who,
-                    d=(' on %s' % when) if when else '',
-                )
+                if line.manual_date:
+                    who = '%s, %s' % (who, format_date(line.env, line.manual_date))
+                parts.append(who)
+                line.settlement_label = ' · '.join(parts)
             elif line.payslip_id:
                 # sudo(): the whole point of this column is to name the
                 # settlement WITHOUT demanding payroll access — the same
@@ -220,14 +238,18 @@ class KswDeductionLine(models.Model):
             return [('state', '=', 'pending'), ('period_date', '<', current_month)]
         return ['|', ('state', '!=', 'pending'), ('period_date', '>=', current_month)]
 
+    @api.depends('year', 'month')
+    @api.depends_context('lang')
     def _compute_display_name(self):
-        month_names = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-                       'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+        # "Jun 2026" / "يونيو 2026": the installment's month in the reader's language.
         for line in self:
-            line.display_name = '%s %d' % (
-                month_names[line.month] if 1 <= line.month <= 12 else '?',
-                line.year or 0,
-            )
+            if line.year and 1 <= line.month <= 12:
+                line.display_name = format_date(
+                    self.env, fields.Date.to_date('%04d-%02d-01' % (line.year, line.month)),
+                    date_format='MMM y')
+            else:
+                line.display_name = '?'
+
 
     # ------------------------------------------------------------------
     # Post-confirmation installment modification
@@ -433,90 +455,12 @@ class KswDeductionLine(models.Model):
                 or self.env.su):
             return super().create(vals_list)
 
-        user = self.env.user
-        can_installment_edit = user.has_group(
-            'KSW_deduction.group_installment_edit')
-        can_data_entry = (
-            user.has_group('KSW_deduction.group_acc_data_entry')
-            or user.has_group('KSW_deduction.group_deduction_manager')
-        )
-        if not (can_installment_edit or can_data_entry):
-            raise UserError(_(
-                "Adding a manual installment requires either the "
-                "'Loan Installment Modification' privilege or the "
-                "Accounting Data Entry role. Ask an administrator "
-                "to grant the appropriate access on your user."
-            ))
-        today = fields.Date.context_today(self)
-        # Pre-compute max-sequence per parent so the batch stays linear.
-        seq_per_ded = {}
-        for vals in vals_list:
-            if vals.get('payslip_id'):
-                raise UserError(_(
-                    "Manual installment entries cannot be linked to a "
-                    "payslip — they represent payments collected "
-                    "outside the payroll system."
-                ))
-            # Enforce the type's managing department.
-            ded_id = vals.get('deduction_id')
-            if ded_id and not can_installment_edit:
-                ded = self.env['ksw.deduction'].browse(ded_id).sudo()
-                if ded.managed_by == 'accounting':
-                    raise UserError(_(
-                        "Deduction '%(name)s' is a loan managed by "
-                        "Accounting. Manually closing it requires the 'Loan "
-                        "Installment Modification' privilege, not the "
-                        "Accounting Data Entry role.",
-                        name=ded.display_name,
-                    ))
-            vals['is_manual'] = True
-            vals['state'] = 'paid'
-            vals.setdefault('manual_by', user.id)
-            vals.setdefault('manual_date', today)
-            # A manual line is born settled, so the ledger date follows
-            # the collection date the accountant recorded.
-            vals.setdefault('x_settlement_date', vals['manual_date'])
-            if 'sequence' not in vals:
-                ded_id = vals.get('deduction_id')
-                if ded_id:
-                    if ded_id not in seq_per_ded:
-                        ded = self.env['ksw.deduction'].browse(ded_id).sudo()
-                        seq_per_ded[ded_id] = max(
-                            ded.line_ids.mapped('sequence') or [0],
-                            default=0,
-                        )
-                    seq_per_ded[ded_id] += 1
-                    vals['sequence'] = seq_per_ded[ded_id]
-
-        lines = super().create(vals_list)
-
-        # Chatter trail on each parent deduction (one post per loan,
-        # even if the batch created several manual lines for it).
-        for ded in lines.mapped('deduction_id'):
-            mine = lines.filtered(lambda l: l.deduction_id == ded)
-            body = Markup(
-                '<strong>💵 Manual Payment(s) Recorded</strong><br/>'
-                '<b>By:</b> %(user)s<br/>'
-                '<b>Lines:</b><br/>'
-            ) % {'user': user.name or ''}
-            for ml in mine:
-                note_part = (
-                    Markup(' (%(n)s)') % {'n': ml.manual_note}
-                    if ml.manual_note else Markup('')
-                )
-                body += Markup(
-                    '&nbsp;&nbsp;• %(label)s — %(amt).2f %(cur)s%(note)s<br/>'
-                ) % {
-                    'label': ml.display_name,
-                    'amt': ml.amount,
-                    'cur': ded.currency_id.name or '',
-                    'note': note_part,
-                }
-            ded.message_post(
-                body=body,
-                subtype_xmlid='mail.mt_note',
-            )
-        return lines
+        # One place records a payment made outside payroll: Record Payment
+        # (ksw.loan.payment.wizard, which writes through sudo). A row added
+        # by hand carried no method and no receipt (user, Dec 2026).
+        raise UserError(self.env._(
+            'Record payments made outside payroll with Record Payment, at the top of the '
+            'deduction: it records how the money came in, the reference and the receipt.'))
 
     # ==================================================================
     # Shared installment-edit authorization
@@ -571,10 +515,21 @@ class KswDeductionLine(models.Model):
           - group_installment_edit (Accounting) → any type
           - group_deduction_officer or group_loan_hr (HR) → HR-managed types only
         """
+        # Retired for people (user, Dec 2026): Record Payment is the one
+        # place, with the method, reference and receipt. Kept for sudo
+        # callers and data repairs.
+        if not self.env.su:
+            raise UserError(self.env._('Record payments made outside payroll with Record Payment, at the top of the deduction: it records how the money came in, the reference and the receipt.'))
         self._check_can_edit_lines()
         user = self.env.user
         today = fields.Date.context_today(self)
         for line in self:
+            # A payment outside payroll leaves no payslip behind: the receipt
+            # or transfer reference is its only trace (exploit probe, Dec 2026).
+            if not self.env.su and not (line.manual_note or '').strip():
+                raise UserError(_(
+                    "Write the receipt or transfer reference in the Note column of %(label)s, "
+                    "then press Mark Paid.", label=line.display_name))
             if line.state != 'pending':
                 raise UserError(_(
                     "Only pending installments can be marked as paid. "

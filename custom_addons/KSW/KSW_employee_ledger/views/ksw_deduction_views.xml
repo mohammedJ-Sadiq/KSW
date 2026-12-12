@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Accounting's step on a loan: the BAS accounts read for its checks,
+         and the actions that resolve them (user, Dec 2026). -->
+    <record id="ksw_deduction_view_form_bas_accounts" model="ir.ui.view">
+        <field name="name">ksw.deduction.form.bas.accounts</field>
+        <field name="model">ksw.deduction</field>
+        <field name="inherit_id" ref="KSW_deduction.ksw_deduction_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='acc_check_actions']" position="inside">
+                <field name="x_bas_debt_balance" invisible="1"/>
+                <button name="action_refresh_bas_accounts" type="object" string="Refresh from BAS"
+                        icon="fa-refresh" class="btn btn-sm btn-secondary"
+                        groups="KSW_deduction.group_loan_acc,KSW_deduction.group_deduction_officer"/>
+                <button name="action_record_bas_debt" type="object" string="Record as Deduction"
+                        icon="fa-plus" class="btn btn-sm btn-secondary" invisible="x_bas_debt_balance &lt;= 1"
+                        groups="KSW_deduction.group_loan_acc,KSW_deduction.group_deduction_officer"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

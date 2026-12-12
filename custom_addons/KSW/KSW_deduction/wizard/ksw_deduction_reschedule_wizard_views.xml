@@ -1,87 +1,94 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
 
+    <!-- Action dialog standard (KSW kit): the account on top as one facts
+         line, the new plan, then what changes, deduction by deduction, now
+         against new. The paid installments and each deduction's total never
+         change: this changes the plan, not the debt. -->
     <record id="ksw_deduction_reschedule_wizard_view_form" model="ir.ui.view">
         <field name="name">ksw.deduction.reschedule.wizard.form</field>
         <field name="model">ksw.deduction.reschedule.wizard</field>
         <field name="arch" type="xml">
             <form string="Reschedule Installments">
                 <sheet>
-                    <!--
-                        Loaded for the invisible= expressions below.
-                        `deduction_id` in particular MUST be in the arch:
-                        the client builds its record from the fields the
-                        VIEW asks for, so a compute depending on it runs
-                        against an empty record if it is missing and the
-                        whole dialog renders blank (Odoo 19 Pitfalls #40).
-                    -->
+                    <!-- deduction_id MUST be in the arch: the client builds
+                         its record from the fields the view asks for, and
+                         every compute here depends on it (Odoo 19 Pitfalls #40). -->
                     <field name="deduction_id" invisible="1"/>
                     <field name="currency_id" invisible="1"/>
                     <field name="has_siblings" invisible="1"/>
                     <field name="available_sibling_ids" invisible="1"/>
+                    <field name="needs_consent" invisible="1"/>
+                    <field name="end_month" invisible="1"/>
+                    <field name="art92_status" invisible="1"/>
 
-                    <div class="alert alert-info" role="status">
-                        <i class="fa fa-info-circle me-1" title="Info" role="img" aria-label="Info"/>
-                        Only the <b>outstanding</b> balance is re-spread.
-                        Installments already collected stay exactly as they
-                        are, and the total amount of each deduction does not
-                        change &#8212; this changes the plan, not the debt.
+                    <div class="o_ksw_facts">
+                        <div class="o_ksw_fact o_ksw_fact_wide"><span class="o_ksw_fact_label">Employee</span>
+                            <field name="employee_id" readonly="1" options="{'no_open': True}"/></div>
+                        <div class="o_ksw_fact"><span class="o_ksw_fact_label">Gross Salary</span>
+                            <field name="gross_salary" readonly="1"/></div>
+                        <div class="o_ksw_fact"><span class="o_ksw_fact_label">Outstanding</span>
+                            <field name="total_outstanding" readonly="1"/></div>
+                        <div class="o_ksw_fact"><span class="o_ksw_fact_label">Now a Month</span>
+                            <field name="current_monthly" readonly="1"/></div>
+                        <div class="o_ksw_fact"><span class="o_ksw_fact_label">Now Until</span>
+                            <field name="current_end_label" readonly="1"/></div>
                     </div>
 
-                    <group string="Employee">
-                        <group>
-                            <field name="employee_id" readonly="1"/>
-                            <field name="gross_salary" readonly="1"/>
-                        </group>
-                        <group>
-                            <field name="total_outstanding" readonly="1"/>
-                        </group>
-                    </group>
-
-                    <group string="Deductions to Reschedule"
-                           invisible="not has_siblings">
-                        <field name="sibling_ids" nolabel="1" colspan="2"
-                               widget="many2many_tags"
+                    <div class="o_ksw_section" invisible="not has_siblings">
+                        <div class="o_ksw_section_title">Deductions in the New Plan</div>
+                        <field name="sibling_ids" widget="many2many_tags"
                                domain="[('id', 'in', available_sibling_ids)]"
-                               options="{'no_create': True}"/>
-                        <div colspan="2" class="text-muted">
-                            <i class="fa fa-lightbulb-o me-1" title="Tip" role="img" aria-label="Tip"/>
-                            A monthly figure is a decision about the
-                            <b>employee</b>, not about one contract. Leave
-                            these selected to bring the whole outstanding book
-                            down to a single monthly total; each deduction
-                            still keeps its own reference and ledger.
-                        </div>
-                    </group>
-
-                    <separator string="New Plan"/>
+                               options="{'no_create': True}"
+                               placeholder="Only this deduction"/>
+                        <div class="text-muted small">The employee's other running deductions are included, so the
+                            plan sets one monthly total. Remove one to leave it as it is.</div>
+                    </div>
 
                     <group>
-                        <group>
-                            <field name="plan_by" widget="radio"/>
+                        <group string="New Plan">
+                            <field name="plan_by" widget="radio" options="{'horizontal': true}"/>
                             <field name="installments"
                                    invisible="plan_by != 'months'"
                                    required="plan_by == 'months'"/>
                             <field name="target_monthly"
                                    invisible="plan_by != 'monthly'"
                                    required="plan_by == 'monthly'"/>
-                            <field name="start_month"/>
-                            <field name="reason"
-                                   placeholder="e.g. Agreed with the employee to clear both loans by March"/>
+                            <field name="start_month" string="First Month"
+                                   options="{'min_precision': 'months', 'max_precision': 'months'}"/>
                         </group>
-                        <group string="Result">
-                            <field name="effective_installments" readonly="1"/>
-                            <field name="monthly_total" readonly="1"/>
-                            <field name="end_month" readonly="1"/>
-                            <field name="pct_of_gross" readonly="1"
-                                   widget="percentage"
-                                   invisible="not gross_salary"/>
+                        <group string="Why">
+                            <field name="reason" nolabel="1" colspan="2"
+                                   placeholder="e.g. Agreed with the employee to clear both loans by March"/>
                         </group>
                     </group>
 
-                    <div invisible="not effective_installments">
-                        <separator string="Allocation"/>
-                        <field name="allocation_html" nolabel="1" readonly="1"/>
+                    <div class="o_ksw_next o_ksw_next_me" invisible="not effective_installments">
+                        <i class="fa fa-calendar-check-o" role="img" aria-label="New plan" title="New plan"/>
+                        <field name="effect_text" class="o_ksw_next_text fw-bold" readonly="1"/>
+                    </div>
+                    <div class="o_ksw_next o_ksw_next_warn" invisible="not effective_installments or not needs_consent">
+                        <i class="fa fa-file-text-o" role="img" aria-label="Consent" title="Consent"/>
+                        <span class="o_ksw_next_text">
+                            <b class="me-1">Needs the employee's signed consent.</b>The new plan raises a loan's
+                            monthly installment above 10% of the salary (Labour Law, Art. 92). Attach it below.
+                        </span>
+                    </div>
+                    <div class="o_ksw_next o_ksw_next_alert" invisible="not effective_installments or art92_status != 'over_half'">
+                        <i class="fa fa-exclamation-triangle" role="img" aria-label="Over half" title="Over half"/>
+                        <span class="o_ksw_next_text"><b class="me-1">Over half the salary.</b><field name="over_half_text" readonly="1"/></span>
+                    </div>
+
+                    <div class="o_ksw_section" invisible="not needs_consent">
+                        <div class="o_ksw_section_title">Employee's Signed Consent</div>
+                        <field name="consent_ids" widget="many2many_binary" required="needs_consent"/>
+                    </div>
+
+                    <div class="o_ksw_section" invisible="not effective_installments">
+                        <div class="o_ksw_section_title">Now and New</div>
+                        <field name="allocation_html" class="o_ksw_checks" nolabel="1" readonly="1"/>
+                        <div class="text-muted small mt-2">Installments already collected stay as they are, and each
+                            deduction's total does not change.</div>
                     </div>
                 </sheet>
                 <footer>
@@ -89,7 +96,7 @@
                             string="Reschedule"
                             class="btn-primary"
                             invisible="not effective_installments or not reason"/>
-                    <button string="Cancel" class="btn-secondary"
+                    <button string="Discard" class="btn-secondary"
                             special="cancel"/>
                 </footer>
             </form>

@@ -1,0 +1,397 @@
+// ============================================================================
+// KSW record kit: the parts every KSW record screen is built from.
+// Lifted from the Vehicle Handover Form (the first object page, 2026-12-07) so
+// every module draws them the same way. Colours only from the $ksw-* tokens
+// (primary_variables*.scss), never var(--bs-*) (Odoo 19 Pitfalls #254).
+//
+//   o_ksw_eyebrow   kind of record, above the title
+//   o_ksw_next      the one line saying who acts now (o_ksw_next_me: it's you,
+//                   o_ksw_next_warn: something to weigh, o_ksw_next_alert: stopped)
+//   o_ksw_facts     key facts, label over value (o_ksw_fact > o_ksw_fact_label)
+//   o_ksw_parties   people involved, as cards (o_ksw_party, o_ksw_party_arrow)
+//   o_ksw_steps     the steps of the record (o_ksw_step + is_done/is_current/is_todo),
+//                   or a step's checks (is_done / is_warn / is_refused / is_info)
+//   o_ksw_stamp     "Done on … by …": a stamp, never a typed field
+//   o_ksw_section   a titled block of the sheet without a group's two columns
+//   o_ksw_plan      a schedule the server renders (Html field): before / after,
+//                   rows the action changes marked is_changed, totals in tfoot
+//
+// Usage examples: KSW_deduction ksw_deduction_view_form.
+// ============================================================================
+
+.o_form_view {
+    .o_ksw_eyebrow {
+        font-size: .78rem;
+        font-weight: 600;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        color: $ksw-muted;
+        .o_field_widget {
+            display: inline;
+        }
+    }
+
+    // One line, one decision: who acts now and what happens when they do.
+    .o_ksw_next {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        padding: .6rem .9rem;
+        margin-bottom: 1rem;
+        border: 1px solid $ksw-line;
+        border-radius: 8px;
+        background-color: $ksw-surface;
+        color: $ksw-text;
+        > .fa {
+            color: $ksw-muted;
+        }
+        > .o_ksw_next_text {
+            flex: 1 1 auto;
+        }
+        .o_field_widget {
+            display: inline;
+        }
+        &.o_ksw_next_me {
+            border-color: rgba($ksw-teal, .45);
+            background-color: $ksw-accent-soft;
+            color: $ksw-accent-ink;
+            > .fa {
+                color: $ksw-teal;
+            }
+        }
+        // Something to weigh, not a stop (e.g. a second loan).
+        &.o_ksw_next_warn {
+            border-color: rgba($ksw-star, .4);
+            background-color: rgba($ksw-star, .08);
+            color: $ksw-text;
+            > .fa {
+                color: $ksw-star;
+            }
+        }
+        &.o_ksw_next_alert {
+            border-color: rgba($ksw-alert, .35);
+            background-color: $ksw-alert-soft;
+            color: $ksw-alert;
+            > .fa {
+                color: $ksw-alert;
+            }
+        }
+    }
+
+    // Key facts, label over value (Fiori header facets). Editable fields
+    // render as inputs here, so a draft is filled in the same place it is read.
+    .o_ksw_facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .9rem 2rem;
+        margin: .25rem 0 1.25rem;
+        > .o_ksw_fact {
+            display: flex;
+            flex-direction: column;
+            gap: .15rem;
+            min-width: 7.5rem;
+            max-width: 100%;
+            > .o_field_widget {
+                font-weight: 600;
+                font-variant-numeric: tabular-nums;
+                width: auto;
+            }
+            &.o_ksw_fact_wide {
+                min-width: 14rem;
+            }
+        }
+    }
+    .o_ksw_fact_label {
+        font-size: .8rem;
+        color: $ksw-muted;
+    }
+
+    // People involved, as cards; the arrow points the reading way.
+    .o_ksw_parties {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: stretch;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+        > .o_ksw_party {
+            flex: 1 1 18rem;
+            min-width: 0;
+        }
+        > .o_ksw_party_arrow {
+            flex: 0 0 auto;
+            align-self: center;
+            color: $ksw-muted;
+        }
+    }
+    .o_ksw_party {
+        border: 1px solid $ksw-line;
+        border-radius: 10px;
+        background-color: $ksw-card;
+        padding: .9rem 1rem;
+        &.o_ksw_party_primary {
+            border-color: rgba($ksw-teal, .45);
+        }
+        .o_ksw_party_title {
+            font-size: .78rem;
+            font-weight: 600;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            color: $ksw-muted;
+            margin-bottom: .5rem;
+        }
+        .o_ksw_party_name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            .o_field_many2one_avatar_employee,
+            .o_field_widget {
+                font-size: inherit;
+                width: 100%;
+            }
+        }
+        .o_ksw_party_meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .25rem 1.25rem;
+            margin-top: .5rem;
+            font-size: .85rem;
+            color: $ksw-muted;
+            // A value sits on the same line as its label.
+            .o_field_widget {
+                display: inline-flex;
+                width: auto;
+                color: $ksw-text;
+            }
+        }
+        // Figures inside a card: label left, value right.
+        .o_ksw_party_rows {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: .35rem 1rem;
+            font-size: .92rem;
+            > .o_ksw_fact_label {
+                font-size: .92rem;
+            }
+            .o_field_widget {
+                font-weight: 600;
+                font-variant-numeric: tabular-nums;
+                text-align: end;
+            }
+        }
+    }
+
+    // The steps of the record: done ones stamped, the current one marked,
+    // each remaining step with its own inline action where it has one.
+    .o_ksw_steps {
+        border: 1px solid $ksw-line;
+        border-radius: 10px;
+        background-color: $ksw-card;
+        margin-bottom: 1.25rem;
+        overflow: hidden;
+        > .o_ksw_steps_title {
+            padding: .6rem 1rem;
+            font-weight: 600;
+            border-bottom: 1px solid $ksw-line;
+        }
+    }
+    .o_ksw_step {
+        display: flex;
+        align-items: center;
+        gap: .85rem;
+        padding: .6rem 1rem;
+        & + .o_ksw_step {
+            border-top: 1px solid $ksw-line;
+        }
+        > .o_ksw_step_icon {
+            flex: 0 0 1.25rem;
+            text-align: center;
+            font-size: 1.05rem;
+            color: $ksw-border-hover;
+        }
+        > .o_ksw_step_body {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+        .o_ksw_step_name {
+            font-weight: 600;
+        }
+        .o_ksw_step_meta {
+            font-size: .85rem;
+            color: $ksw-muted;
+            .o_field_widget {
+                display: inline;
+            }
+        }
+        &.is_done > .o_ksw_step_icon {
+            color: $ksw-ok;
+        }
+        &.is_current {
+            background-color: $ksw-accent-soft;
+            > .o_ksw_step_icon {
+                color: $ksw-teal;
+            }
+            .o_ksw_step_name {
+                color: $ksw-accent-ink;
+            }
+        }
+        &.is_refused > .o_ksw_step_icon {
+            color: $ksw-alert;
+        }
+        // A check the approver should weigh, or one that only informs.
+        &.is_warn > .o_ksw_step_icon {
+            color: $ksw-star;
+        }
+        &.is_info > .o_ksw_step_icon {
+            color: $ksw-muted;
+        }
+        &.is_todo .o_ksw_step_name {
+            color: $ksw-muted;
+            font-weight: 500;
+        }
+    }
+
+    // A step's checks rendered by the server (an Html field): no editor chrome.
+    .o_ksw_checks.o_field_html {
+        margin: 0;
+        > div,
+        .note-editable,
+        .o_readonly {
+            padding: 0;
+            border: 0;
+            min-height: 0;
+        }
+    }
+    // "If He Leaves": figures, then one line saying covered or short.
+    .o_ksw_exit_result {
+        padding: .55rem .9rem;
+        border-radius: 8px;
+        font-weight: 600;
+        &.is_covered {
+            background-color: rgba($ksw-ok, .08);
+            color: $ksw-ok;
+        }
+        &.is_short {
+            background-color: $ksw-alert-soft;
+            color: $ksw-alert;
+        }
+    }
+
+    // The actions that resolve a check, under the list.
+    .o_ksw_steps_actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+        padding: .5rem 1rem;
+        border-top: 1px solid $ksw-line;
+        &:empty {
+            display: none;
+        }
+    }
+
+    // "Approved on … by …": what the system recorded when the step was done.
+    .o_ksw_stamp {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        padding: .55rem .9rem;
+        margin-bottom: 1.25rem;
+        border-radius: 8px;
+        background-color: rgba($ksw-ok, .08);
+        color: $ksw-ok;
+        .o_field_widget {
+            display: inline;
+            font-weight: 600;
+        }
+    }
+
+    // A titled block without a <group>'s label column (justification, notes).
+    .o_ksw_section {
+        margin-bottom: 1.25rem;
+        > .o_ksw_section_title {
+            font-size: .78rem;
+            font-weight: 600;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            color: $ksw-muted;
+            margin-bottom: .35rem;
+        }
+    }
+}
+
+// A schedule rendered by the server inside an Html field (o_ksw_checks resets
+// the editor chrome): what an action does, month by month.
+.o_form_view table.o_ksw_plan {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+    th {
+        font-size: .78rem;
+        font-weight: 600;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: $ksw-muted;
+        padding: .35rem .6rem;
+        border-bottom: 1px solid $ksw-line;
+    }
+    td {
+        padding: .4rem .6rem;
+        border-bottom: 1px solid $ksw-line;
+    }
+    tr.is_changed td {
+        background-color: $ksw-accent-soft;
+        color: $ksw-accent-ink;
+        font-weight: 600;
+    }
+    tr.is_warn td {
+        background-color: rgba($ksw-star, .08);
+    }
+    tfoot td {
+        font-weight: 600;
+        border-bottom: 0;
+        border-top: 2px solid $ksw-line;
+    }
+    .o_ksw_plan_muted {
+        color: $ksw-muted;
+        font-weight: 400;
+    }
+}
+
+// Arabic: the From → To arrow points the other way.
+.o_rtl .o_ksw_party_arrow,
+[dir="rtl"] .o_ksw_party_arrow {
+    transform: scaleX(-1);
+}
+
+// A step's review dialog: every word of every check readable, nothing cut off.
+.o_ksw_review_lines .o_list_table {
+    td.o_data_cell {
+        white-space: normal;
+        overflow: visible;
+    }
+    td.o_data_cell > span,
+    td.o_data_cell .o_field_widget {
+        white-space: normal;
+    }
+}
+
+// Dialogs: the record being acted on, as one compact facts line at the top.
+.modal .o_form_view .o_ksw_facts {
+    padding: .6rem .9rem;
+    border-radius: 8px;
+    background-color: $ksw-surface;
+    gap: .6rem 1.75rem;
+}
+
+// Phones: facts two by two, cards stacked, the arrow turned downwards.
+@media (max-width: 767.98px) {
+    .o_form_view {
+        .o_ksw_facts > .o_ksw_fact {
+            flex: 1 1 calc(50% - 1rem);
+            min-width: 0;
+        }
+        .o_ksw_parties > .o_ksw_party_arrow {
+            flex-basis: 100%;
+            text-align: center;
+            transform: rotate(90deg);
+        }
+    }
+}

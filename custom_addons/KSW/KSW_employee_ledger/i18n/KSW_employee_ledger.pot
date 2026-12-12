@@ -47,6 +47,7 @@ msgstr ""
 #. module: KSW_employee_ledger
 #. odoo-python
 #: code:addons/KSW_employee_ledger/models/personal_ledger.py:0
+#: code:addons/KSW_employee_ledger/models/ksw_deduction.py:0
 msgid "BAS could not be read: %s"
 msgstr ""
 
@@ -103,6 +104,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_employee_ledger.field_hr_payslip__display_name
 #: model:ir.model.fields,field_description:KSW_employee_ledger.field_ksw_bas_personal_line__display_name
 #: model:ir.model.fields,field_description:KSW_employee_ledger.field_ksw_personal_account_link__display_name
+#: model:ir.model.fields,field_description:KSW_employee_ledger.field_ksw_deduction__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -162,6 +164,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_employee_ledger.field_hr_payslip__id
 #: model:ir.model.fields,field_description:KSW_employee_ledger.field_ksw_bas_personal_line__id
 #: model:ir.model.fields,field_description:KSW_employee_ledger.field_ksw_personal_account_link__id
+#: model:ir.model.fields,field_description:KSW_employee_ledger.field_ksw_deduction__id
 msgid "ID"
 msgstr ""
 
@@ -345,6 +348,7 @@ msgstr ""
 
 #. module: KSW_employee_ledger
 #: model:ir.model.fields,field_description:KSW_employee_ledger.field_ksw_personal_account_link__debt_account_id
+#: model:ir.model.fields,field_description:KSW_employee_ledger.field_ksw_deduction__x_bas_debt_account
 msgid "«مديونية» Account"
 msgstr ""
 
@@ -362,4 +366,145 @@ msgstr ""
 #. module: KSW_employee_ledger
 #: model:ir.model.fields.selection,name:KSW_employee_ledger.selection__ksw_bas_personal_line__family__debt
 msgid "مديونية"
+msgstr ""
+
+#. module: KSW_employee_ledger
+#. odoo-python
+#: code:addons/KSW_employee_ledger/models/ksw_deduction.py:0
+msgid " · %s in BAS is not in the system"
+msgstr ""
+
+#. module: KSW_employee_ledger
+#. odoo-python
+#: code:addons/KSW_employee_ledger/models/ksw_deduction.py:0
+msgid " · Odoo holds %s that BAS does not show"
+msgstr ""
+
+#. module: KSW_employee_ledger
+#. odoo-python
+#: code:addons/KSW_employee_ledger/models/ksw_deduction.py:0
+msgid "%(acc)s: BAS %(bas)s, Odoo %(odoo)s%(gap)s"
+msgstr ""
+
+#. module: KSW_employee_ledger
+#. odoo-python
+#: code:addons/KSW_employee_ledger/models/ksw_deduction.py:0
+msgid "%(acc)s: he owes %(amount)s, not in Odoo's deductions"
+msgstr ""
+
+#. module: KSW_employee_ledger
+#. odoo-python
+#: code:addons/KSW_employee_ledger/models/ksw_deduction.py:0
+msgid "%s: nothing owed"
+msgstr ""
+
+#. module: KSW_employee_ledger
+#: model:ir.model.fields,field_description:KSW_employee_ledger.field_ksw_deduction__x_bas_loan_account
+msgid "BAS Loan Account"
+msgstr ""
+
+#. module: KSW_employee_ledger
+#: model:ir.model.fields,field_description:KSW_employee_ledger.field_ksw_deduction__x_bas_loan_balance
+msgid "BAS Loan Account Balance"
+msgstr ""
+
+#. module: KSW_employee_ledger
+#: model:ir.model.fields,field_description:KSW_employee_ledger.field_ksw_deduction__x_bas_read_error
+msgid "BAS Read Problem"
+msgstr ""
+
+#. module: KSW_employee_ledger
+#. odoo-python
+#: code:addons/KSW_employee_ledger/models/ksw_deduction.py:0
+msgid "BAS accounts"
+msgstr ""
+
+#. module: KSW_employee_ledger
+#. odoo-python
+#: code:addons/KSW_employee_ledger/models/ksw_deduction.py:0
+msgid "BAS loan account"
+msgstr ""
+
+#. module: KSW_employee_ledger
+#. odoo-python
+#: code:addons/KSW_employee_ledger/models/ksw_deduction.py:0
+msgid "Balance of the «مديونية» account %(acc)s in BAS on %(date)s"
+msgstr ""
+
+#. module: KSW_employee_ledger
+#. odoo-python
+#: code:addons/KSW_employee_ledger/models/ksw_deduction.py:0
+msgid "Debt account in BAS"
+msgstr ""
+
+#. module: KSW_employee_ledger
+#. odoo-python
+#: code:addons/KSW_employee_ledger/models/ksw_deduction.py:0
+msgid "Deduction for %s"
+msgstr ""
+
+#. module: KSW_employee_ledger
+#. odoo-python
+#: code:addons/KSW_employee_ledger/models/ksw_deduction.py:0
+msgid "Deposit held for him in BAS"
+msgstr ""
+
+#. module: KSW_employee_ledger
+#: model:ir.model,name:KSW_employee_ledger.model_ksw_deduction
+msgid "KSW Deduction"
+msgstr ""
+
+#. module: KSW_employee_ledger
+#. odoo-python
+#: code:addons/KSW_employee_ledger/models/ksw_deduction.py:0
+msgid "No مديونية account found for Emp. No %s: check BAS"
+msgstr ""
+
+#. module: KSW_employee_ledger
+#. odoo-python
+#: code:addons/KSW_employee_ledger/models/ksw_deduction.py:0
+msgid "None recorded on the employee"
+msgstr ""
+
+#. module: KSW_employee_ledger
+#. odoo-python
+#: code:addons/KSW_employee_ledger/models/ksw_deduction.py:0
+msgid "Not read yet: press Refresh from BAS"
+msgstr ""
+
+#. module: KSW_employee_ledger
+#. odoo-python
+#: code:addons/KSW_employee_ledger/models/ksw_deduction.py:0
+msgid "Only Accounting reads an employee's BAS accounts here."
+msgstr ""
+
+#. module: KSW_employee_ledger
+#: model:ir.model.fields,field_description:KSW_employee_ledger.field_ksw_deduction__x_bas_read_on
+msgid "Read From BAS On"
+msgstr ""
+
+#. module: KSW_employee_ledger
+#. odoo-python
+#: code:addons/KSW_employee_ledger/models/ksw_deduction.py:0
+msgid "Read from BAS"
+msgstr ""
+
+#. module: KSW_employee_ledger
+#: model_terms:ir.ui.view,arch_db:KSW_employee_ledger.ksw_deduction_view_form_bas_accounts
+msgid "Record as Deduction"
+msgstr ""
+
+#. module: KSW_employee_ledger
+#: model_terms:ir.ui.view,arch_db:KSW_employee_ledger.ksw_deduction_view_form_bas_accounts
+msgid "Refresh from BAS"
+msgstr ""
+
+#. module: KSW_employee_ledger
+#: model:ir.model.fields,field_description:KSW_employee_ledger.field_ksw_deduction__x_bas_amanat_balance
+msgid "«أمانات» in BAS"
+msgstr ""
+
+#. module: KSW_employee_ledger
+#: model:ir.model.fields,field_description:KSW_employee_ledger.field_ksw_deduction__x_bas_debt_balance
+msgid "«مديونية» in BAS"
 msgstr ""
