@@ -4957,3 +4957,33 @@ msgstr "%s من نماذج التسليم مكتملة ولم تُحدَّث ب�
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
 msgid "Update each vehicle on both, then press logisti.sa Updated and TAMM Updated on its form."
 msgstr "حدّث كل مركبة على المنصتين، ثم اضغط «تم تحديث logisti.sa» و«تم تحديث منصة تم» في نموذجها."
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
+msgid "No Misuse: Condition Good"
+msgstr "لا سوء استخدام: الحالة سليمة"
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
+msgid ""
+"Nothing was found? This form is cancelled and the vehicle is received in "
+"good condition."
+msgstr "لم يُعثر على شيء؟ يُلغى هذا النموذج وتُستلم المركبة بحالة سليمة."
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
+msgid "Only the workshop withdraws a misuse report it has not sent on (%s)."
+msgstr "الورشة وحدها تسحب بلاغ سوء الاستخدام قبل إرساله (%s)."
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
+msgid "<b>No misuse found</b> by %(u)s: condition good, form cancelled."
+msgstr "<b>لا يوجد سوء استخدام</b> بحسب %(u)s: الحالة سليمة، أُلغي النموذج."
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
+msgid "Condition good, no misuse (%(u)s); misuse report %(f)s withdrawn."
+msgstr "الحالة سليمة، لا سوء استخدام (%(u)s)؛ سُحب بلاغ سوء الاستخدام %(f)s."

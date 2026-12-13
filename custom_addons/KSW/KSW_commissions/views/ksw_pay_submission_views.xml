@@ -13,6 +13,7 @@
                 <field name="x_needs_confirmation" invisible="1"/>
                 <field name="x_can_return" invisible="1"/>
                 <field name="x_can_approve" invisible="1"/>
+                <field name="x_can_view_review" invisible="1"/>
                 <field name="x_can_reopen_rows" invisible="1"/>
                 <field name="x_can_split" invisible="1"/>
                 <field name="x_waits_on_supervisor" invisible="1"/>
@@ -68,6 +69,14 @@
                             string="Review by Component…"
                             type="object" class="btn-secondary"
                             invisible="not x_can_approve"/>
+                    <!-- The system administrator's look at the same
+                         screen, without its Approve and Return. -->
+                    <button name="action_open_review_readonly"
+                            string="Review by Component…"
+                            type="object" class="btn-secondary"
+                            icon="fa-eye"
+                            title="View only: approving stays with the General Manager"
+                            invisible="not x_can_view_review"/>
                     <button name="action_return" string="Return All"
                             type="object" class="btn-secondary"
                             invisible="not x_can_return"

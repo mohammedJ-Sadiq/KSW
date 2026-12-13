@@ -195,3 +195,81 @@ class TestOdooMultiplier(TransactionCase):
         self._approve_change(1.0, date(2028, 7, 1))
         # Applies 1–9 July only; the loads are on the 25th.
         self.assertAlmostEqual(entry.quantity, 20.0)
+
+    # -- a withdrawn approval (Review Decision, Dec 2026) -----------------------
+    def _withdraw(self, req):
+        self.env['ksw.client.multiplier.refuse.wizard'].with_user(self.gm).create({
+            'request_id': req.id, 'mode': 'review',
+            'reason': 'Approved too fast'}).action_confirm()
+        self.assertEqual(req.state, 'pending')
+
+    def _paid_month(self):
+        entry = self._imported_entry()
+        run = entry.batch_id.run_id
+        self.env['ksw.pay.run.line'].sudo().create({
+            'run_id': run.id, 'employee_id': self.driver.id, 'earnings': entry.amount})
+        run.sudo().write({'state': 'paid'})
+        return entry
+
+    def _carried(self):
+        return self.env['ksw.pay.entry'].search([
+            ('component_id', '=', self.c_remainder.id),
+            ('employee_id', '=', self.driver.id)])
+
+    @freeze_time('2028-08-20')
+    def test_a_withdrawn_approval_puts_a_draft_month_back(self):
+        self._bas([(CODE, date(2028, 7, 5), 10), (CODE, date(2028, 7, 25), 10)])
+        entry = self._imported_entry()
+        req = self._approve_change(1.5, date(2028, 7, 20))
+        self.assertAlmostEqual(entry.quantity, 35.0)
+        self._withdraw(req)
+        self.assertAlmostEqual(entry.quantity, 40.0)
+        self.assertIn('corrected in place', req.message_ids[0].body)
+
+    @freeze_time('2028-08-20')
+    def test_a_withdrawn_approval_takes_its_carried_difference_back(self):
+        self._bas([(CODE, date(2028, 7, 5), 30)])
+        entry = self._paid_month()
+        paid = (entry.quantity, entry.amount)
+        req = self._approve_change(1.5, date(2028, 7, 1))
+        carried = self._carried()
+        self.assertEqual(len(carried), 1)
+        self.assertEqual((carried.x_carried_from_id, carried.x_multiplier_request_id),
+                         (entry, req))
+        self._withdraw(req)
+        # The difference was still in an open month: it simply goes.
+        self.assertFalse(carried.exists())
+        self.assertFalse(self._carried())
+        self.assertEqual((entry.quantity, entry.amount), paid)
+        self.assertIn('carried difference removed', req.message_ids[0].body)
+
+    @freeze_time('2028-08-20')
+    def test_a_withdrawn_approval_whose_difference_left_is_answered_next_month(self):
+        self._bas([(CODE, date(2028, 7, 5), 30)])
+        entry = self._paid_month()
+        req = self._approve_change(1.5, date(2028, 7, 1))
+        carried = self._carried()
+        # August went to the GM with the difference in it.
+        carried.sudo().write({'state': 'approved'})
+        self._withdraw(req)
+        rows = self._carried()
+        self.assertEqual(len(rows), 2)
+        back = rows - carried
+        self.assertAlmostEqual(back.amount, -carried.amount)
+        self.assertEqual(back.x_carried_from_id, entry)
+        self.assertEqual(back.state, 'draft')
+        self.assertEqual(carried.state, 'approved')
+
+    @freeze_time('2028-08-20')
+    def test_a_second_change_carries_only_what_is_still_owed(self):
+        self._bas([(CODE, date(2028, 7, 5), 30)])
+        entry = self._paid_month()
+        self._approve_change(1.5, date(2028, 7, 1))
+        self._approve_change(1.0, date(2028, 7, 1))
+        _rate, owed = self.c_trips._resolve(
+            self.driver, quantity=30.0, threshold=entry.threshold_qty,
+            date=entry.period, band_scale=entry._band_scale())
+        carried = self._carried()
+        # One open row, adjusted: paid + carried = what 1.0 earns.
+        self.assertEqual(len(carried), 1)
+        self.assertAlmostEqual(entry.amount + carried.amount, round(owed, 2))

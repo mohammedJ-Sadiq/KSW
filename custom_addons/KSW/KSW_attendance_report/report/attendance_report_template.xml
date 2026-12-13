@@ -1,246 +1,211 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
 
-    <!-- Report Action -->
     <record id="action_report_monthly_attendance" model="ir.actions.report">
         <field name="name">Monthly Attendance Report</field>
         <field name="model">attendance.report.wizard</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">KSW_attendance_report.report_monthly_attendance</field>
         <field name="print_report_name">
-            'Attendance - %s - %s %s' % (object.employee_id.name, dict(object._fields['month'].selection).get(object.month), object.year)
+            'Attendance - %s - %s %s' % (object.employee_id.name if object.scope == 'employee' else object.department_id.name, dict(object._fields['month'].selection).get(object.month), object.year)
         </field>
-        <field name="paperformat_id" ref="base.paperformat_us"/>
+        <field name="paperformat_id" ref="base.paperformat_euro"/>
     </record>
 
-    <!-- QWeb PDF Template -->
+    <!-- Monthly Attendance Report (Dec 2026, KSW print kit): one employee's
+         month like a printed timecard (SAP time statement, Oracle timecard):
+         facts, the month in numbers, one row a day with one status, the
+         punches, minutes and deduction, then the statement the employee
+         signs. Or a department's month as one summary table. Bilingual
+         labels, so the page is t-translation="off". -->
     <template id="report_monthly_attendance">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="o">
                 <t t-set="rd" t-value="o.get_report_data()"/>
-                <t t-set="employee" t-value="rd['employee']"/>
-                <t t-set="company" t-value="rd['company']"/>
-                <t t-set="month_name" t-value="rd['month_name']"/>
-                <t t-set="year" t-value="rd['year']"/>
-                <t t-set="days" t-value="rd['days']"/>
-                <t t-set="totals" t-value="rd['totals']"/>
-
-                <t t-call="web.external_layout">
-                    <div class="page">
-
-                        <!-- ════════ HEADER ════════ -->
-                        <div style="text-align:center; margin-bottom:20px;">
-                            <h2 style="margin:0; color:#2c3e50;">
-                                Monthly Attendance Report
-                            </h2>
-                            <h3 style="margin:4px 0 0 0; color:#7f8c8d;">
-                                <t t-out="month_name"/> <t t-out="year"/>
-                            </h3>
-                        </div>
-
-                        <!-- Employee Info -->
-                        <table style="width:100%; margin-bottom:16px; font-size:13px;">
-                            <tr>
-                                <td style="width:50%;">
-                                    <strong>Employee:</strong>
-                                    <t t-out="employee.name"/>
-                                </td>
-                                <td style="width:50%;">
-                                    <strong>Department:</strong>
-                                    <t t-out="employee.department_id.name or '—'"/>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <strong>Job Title:</strong>
-                                    <t t-out="employee.job_title or employee.job_id.name or '—'"/>
-                                </td>
-                                <td>
-                                    <strong>Company:</strong>
-                                    <t t-out="company.name"/>
-                                </td>
-                            </tr>
-                        </table>
-
-                        <hr style="border-top:2px solid #2c3e50; margin:8px 0 12px 0;"/>
-
-                        <!-- ════════ DAILY TABLE ════════ -->
-                        <table class="table table-sm table-bordered"
-                               style="font-size:11px; width:100%; border-collapse:collapse;">
-                            <thead>
-                                <tr style="background:#d5e8f0; color:#1a3c4d; text-align:center;">
-                                    <th style="padding:6px; width:10%;">Date</th>
-                                    <th style="padding:6px; width:6%;">Day</th>
-                                    <th style="padding:6px; width:14%;">Status</th>
-                                    <th style="padding:6px; width:9%;">Check In</th>
-                                    <th style="padding:6px; width:9%;">Check Out</th>
-                                    <th style="padding:6px; width:10%;">Worked Hrs</th>
-                                    <th style="padding:6px; width:10%;">Late (min)</th>
-                                    <th style="padding:6px; width:12%;">Early Leave (min)</th>
-                                    <th style="padding:6px; width:20%;">Notes</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <t t-foreach="days" t-as="day">
-                                    <tr t-att-style="
-                                        'background:#fdecea;' if day['status_class'] == 'absent'
-                                        else 'background:#e8f5e9;' if day['status_class'] == 'present'
-                                        else 'background:#e3f2fd;' if day['status_class'] in ('weekend', 'weekend_worked')
-                                        else 'background:#ede7f6;' if day['status_class'] == 'public_holiday'
-                                        else 'background:#fff3e0;' if day['status_class'] == 'leave'
-                                        else 'background:#f0f0f0;' if day['status_class'] == 'covered'
-                                        else 'background:#fafafa;' if day['status_class'] == 'future'
-                                        else 'background:#fff8e1;'
-                                    " style="text-align:center;">
-                                        <td style="padding:4px;"><t t-out="day['date']"/></td>
-                                        <td style="padding:4px;"><t t-out="day['day']"/></td>
-                                        <td style="padding:4px; font-weight:bold;">
-                                            <t t-if="day['status_class'] == 'present'">
-                                                <span style="color:#2e7d32;">✓ Present</span>
-                                            </t>
-                                            <t t-elif="day['status_class'] == 'absent'">
-                                                <span style="color:#c62828;">✗ Absent</span>
-                                            </t>
-                                            <t t-elif="day['status_class'] == 'leave'">
-                                                <span style="color:#e65100;">🏖 Leave</span>
-                                            </t>
-                                            <t t-elif="day['status_class'] == 'covered'">
-                                                <span style="color:#6a1b9a;">☑ Covered</span>
-                                            </t>
-                                            <t t-elif="day['status_class'] == 'weekend_worked'">
-                                                <span style="color:#1565c0;">⬛ Weekend</span>
-                                            </t>
-                                            <t t-elif="day['status_class'] == 'public_holiday'">
-                                                <span style="color:#4527a0;">★ Public Holiday</span>
-                                            </t>
-                                            <t t-elif="day['status_class'] == 'weekend'">
-                                                <span style="color:#90a4ae;">⬜ Weekend</span>
-                                            </t>
-                                            <t t-elif="day['status_class'] == 'future'">
-                                                <span style="color:#bdbdbd;">—</span>
-                                            </t>
-                                            <t t-else="">
-                                                <span style="color:#f9a825;">⚠ No Record</span>
-                                            </t>
-                                        </td>
-                                        <td style="padding:4px;"><t t-out="day['check_in']"/></td>
-                                        <td style="padding:4px;"><t t-out="day['check_out']"/></td>
-                                        <td style="padding:4px;">
-                                            <t t-if="day['worked_hours']">
-                                                <t t-out="'%.2f' % day['worked_hours']"/>
-                                            </t>
-                                        </td>
-                                        <td style="padding:4px;">
-                                            <t t-if="day['late_min']">
-                                                <span style="color:#c62828; font-weight:bold;">
-                                                    <t t-out="'%.0f' % day['late_min']"/>
-                                                </span>
-                                            </t>
-                                        </td>
-                                        <td style="padding:4px;">
-                                            <t t-if="day['early_leave_min']">
-                                                <span style="color:#e65100; font-weight:bold;">
-                                                    <t t-out="'%.0f' % day['early_leave_min']"/>
-                                                </span>
-                                            </t>
-                                        </td>
-                                        <td style="padding:4px; text-align:left; font-size:10px;">
-                                            <t t-out="day['notes']"/>
-                                        </td>
-                                    </tr>
-                                </t>
-                            </tbody>
-                        </table>
-
-                        <!-- ════════ SUMMARY ════════ -->
-                        <div style="margin-top:16px; page-break-inside:avoid;">
-                            <h4 style="color:#2c3e50; margin-bottom:8px;">Summary</h4>
-                            <table style="width:100%; font-size:12px; border-collapse:collapse;">
-                                <tr>
-                                    <td style="padding:6px 10px; border:1px solid #ddd; background:#e8f5e9; width:25%;">
-                                        <strong>✓ Present Days</strong>
-                                    </td>
-                                    <td style="padding:6px 10px; border:1px solid #ddd; width:25%; text-align:center;">
-                                        <t t-out="totals['present']"/>
-                                    </td>
-                                    <td style="padding:6px 10px; border:1px solid #ddd; background:#fdecea; width:25%;">
-                                        <strong>✗ Absent Days</strong>
-                                    </td>
-                                    <td style="padding:6px 10px; border:1px solid #ddd; width:25%; text-align:center;">
-                                        <t t-out="totals['absent']"/>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td style="padding:6px 10px; border:1px solid #ddd; background:#fff3e0;">
-                                        <strong>🏖 Leave Days</strong>
-                                    </td>
-                                    <td style="padding:6px 10px; border:1px solid #ddd; text-align:center;">
-                                        <t t-out="totals['leave']"/>
-                                    </td>
-                                    <td style="padding:6px 10px; border:1px solid #ddd; background:#e3f2fd;">
-                                        <strong>⬜ Weekend Days</strong>
-                                    </td>
-                                    <td style="padding:6px 10px; border:1px solid #ddd; text-align:center;">
-                                        <t t-out="totals['weekend']"/>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td style="padding:6px 10px; border:1px solid #ddd; background:#e3f2fd;">
-                                        <strong>⬛ Weekend (Worked)</strong>
-                                    </td>
-                                    <td style="padding:6px 10px; border:1px solid #ddd; text-align:center;">
-                                        <t t-out="totals['weekend_worked']"/>
-                                    </td>
-                                    <td style="padding:6px 10px; border:1px solid #ddd; background:#fff8e1;">
-                                        <strong>⚠ No Record</strong>
-                                    </td>
-                                    <td style="padding:6px 10px; border:1px solid #ddd; text-align:center;">
-                                        <t t-out="totals['no_record']"/>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td style="padding:6px 10px; border:1px solid #ddd; background:#ede7f6;">
-                                        <strong>★ Public Holidays</strong>
-                                    </td>
-                                    <td style="padding:6px 10px; border:1px solid #ddd; text-align:center;">
-                                        <t t-out="totals['public_holiday']"/>
-                                    </td>
-                                    <td style="padding:6px 10px; border:1px solid #ddd;"/>
-                                    <td style="padding:6px 10px; border:1px solid #ddd;"/>
-                                </tr>
-                            </table>
-
-                            <table style="width:100%; font-size:12px; border-collapse:collapse; margin-top:8px;">
-                                <tr style="background:#d5e8f0; color:#1a3c4d;">
-                                    <th style="padding:8px 10px; width:33%;">Total Worked Hours</th>
-                                    <th style="padding:8px 10px; width:33%;">Total Late Minutes</th>
-                                    <th style="padding:8px 10px; width:34%;">Total Early Leave Minutes</th>
-                                </tr>
-                                <tr style="text-align:center; font-size:16px; font-weight:bold;">
-                                    <td style="padding:8px; border:1px solid #ddd;">
-                                        <t t-out="'%.2f' % totals['worked_hours']"/>
-                                    </td>
-                                    <td style="padding:8px; border:1px solid #ddd;">
-                                        <span t-att-style="'color:#c62828;' if totals['late_minutes'] else ''">
-                                            <t t-out="'%.0f' % totals['late_minutes']"/>
-                                        </span>
-                                    </td>
-                                    <td style="padding:8px; border:1px solid #ddd;">
-                                        <span t-att-style="'color:#e65100;' if totals['early_leave_minutes'] else ''">
-                                            <t t-out="'%.0f' % totals['early_leave_minutes']"/>
-                                        </span>
-                                    </td>
-                                </tr>
-                            </table>
-                        </div>
-
-                    </div>
+                <t t-set="money" t-value="lambda v: '{:,.2f}'.format(v or 0.0)"/>
+                <t t-set="hours" t-value="lambda h: '%d:%02d' % (int(h or 0), round(((h or 0) % 1) * 60))"/>
+                <t t-if="rd['scope'] == 'employee'">
+                    <t t-foreach="rd['sheets']" t-as="m">
+                        <t t-call="KSW_attendance_report.report_monthly_attendance_employee"/>
+                    </t>
+                </t>
+                <t t-else="">
+                    <t t-call="KSW_attendance_report.report_monthly_attendance_department"/>
                 </t>
             </t>
         </t>
     </template>
 
+    <template id="report_monthly_attendance_employee">
+        <t t-set="emp" t-value="m['employee']"/>
+        <t t-set="tt" t-value="m['totals']"/>
+        <t t-set="layout_document_title">Monthly Attendance Report</t>
+        <t t-call="web.external_layout">
+            <div class="page o_ksw_doc" dir="ltr" t-translation="off">
+                <t t-call="KSW_base_security.ksw_doc_style"/>
+                <!-- A month is 31 rows: compact rows keep it and the signatures on one page. -->
+                <style>.o_ksw_doc table.kd-list td { padding: 1.5px 5px; font-size: 9.5px; }
+                       .o_ksw_doc table.kd-grid td { padding-top: 2px; padding-bottom: 2px; }
+                       .o_ksw_doc table.kd-sign td { padding: 3px 6px; }
+                       .o_ksw_doc .kd-sign-line { height: 24px; }
+                       .o_ksw_doc h6.kd-sec { margin: 4px 0 2px; }</style>
+                <t t-call="KSW_base_security.ksw_doc_head">
+                    <t t-set="doc_title_ar">تقرير الحضور الشهري</t>
+                    <t t-set="doc_number" t-value="emp.name or ''"/>
+                    <t t-set="doc_status" t-value="('Sheet confirmed · الكشف معتمد' if m['sheet'].state == 'confirmed' else 'Sheet not confirmed · الكشف غير معتمد') if m['sheet'] else 'Fingerprint · البصمة'"/>
+                    <t t-set="doc_tone" t-value="'open' if (m['sheet'] and m['sheet'].state != 'confirmed') else ('stop' if tt['absent'] or tt['missing'] else 'ok')"/>
+                    <t t-set="doc_sub" t-value="'%s · %s' % (rd['month_en'], rd['month_ar'])"/>
+                </t>
+
+                <table class="o_ignore_layout_styling kd-grid"><tr>
+                    <td><div class="kd-l">Employee No.<span class="ar">الرقم الوظيفي</span></div>
+                        <div class="kd-v" t-out="emp.x_employee_no if 'x_employee_no' in emp._fields and emp.x_employee_no else '—'"/></td>
+                    <td><div class="kd-l">Department<span class="ar">القسم</span></div>
+                        <div class="kd-v" t-out="emp.department_id.name or '—'"/></td>
+                    <td><div class="kd-l">Job Position<span class="ar">المسمى الوظيفي</span></div>
+                        <div class="kd-v" t-out="emp.job_title or '—'"/></td>
+                    <td><div class="kd-l">Schedule<span class="ar">جدول العمل</span></div>
+                        <div class="kd-v" t-out="m['schedule'] or '—'"/></td>
+                </tr></table>
+
+                <!-- The month in numbers. -->
+                <table class="o_ignore_layout_styling kd-grid"><tr>
+                    <td><div class="kd-l">Present<span class="ar">حضور</span></div><div class="kd-v pos" t-out="tt['present']"/></td>
+                    <td><div class="kd-l">Absent<span class="ar">غياب</span></div><div t-attf-class="kd-v #{'neg' if tt['absent'] else ''}" t-out="tt['absent']"/></td>
+                    <td><div class="kd-l">Time off<span class="ar">إجازات</span></div><div class="kd-v" t-out="tt['leave']"/></td>
+                    <td><div class="kd-l">Rest days<span class="ar">راحة</span></div><div class="kd-v" t-out="tt['rest'] + tt['holiday']"/></td>
+                    <td t-if="m['source'] == 'device'"><div class="kd-l">Missing punch<span class="ar">بصمة ناقصة</span></div><div t-attf-class="kd-v #{'neg' if tt['missing'] else ''}" t-out="tt['missing']"/></td>
+                    <td t-if="m['source'] == 'device'"><div class="kd-l">Late / early (min)<span class="ar">تأخير / مبكر</span></div><div class="kd-v"><t t-out="tt['late']"/> / <t t-out="tt['early']"/></div></td>
+                    <td t-if="m['has_money']"><div class="kd-l">Deduction (SAR)<span class="ar">الخصم</span></div><div t-attf-class="kd-v #{'neg' if tt['deduction'] else ''}" t-out="money(tt['deduction'])"/></td>
+                </tr></table>
+
+                <h6 class="kd-sec">Days<span class="ar">الأيام</span></h6>
+                <table class="o_ignore_layout_styling kd-list">
+                    <thead><tr>
+                        <th style="width: 8%;">Date<span class="ar">التاريخ</span></th>
+                        <th style="width: 6%;">Day<span class="ar">اليوم</span></th>
+                        <th style="width: 22%;">Status<span class="ar">الحالة</span></th>
+                        <t t-if="m['source'] == 'device'">
+                            <th style="width: 7%;">In<span class="ar">دخول</span></th>
+                            <th style="width: 7%;">Out<span class="ar">خروج</span></th>
+                            <th class="num" style="width: 7%;">Worked<span class="ar">عمل</span></th>
+                            <th class="num" style="width: 6%;">Late<span class="ar">تأخير</span></th>
+                            <th class="num" style="width: 6%;">Early<span class="ar">مبكر</span></th>
+                            <th t-if="m['has_money']" class="num" style="width: 9%;">Deduction<span class="ar">خصم</span></th>
+                        </t>
+                        <th>Note<span class="ar">ملاحظة</span></th>
+                    </tr></thead>
+                    <tbody>
+                        <tr t-foreach="m['days']" t-as="d" t-att-class="'even' if d_odd else None">
+                            <td t-out="d['date']"/>
+                            <td t-out="d['day']"/>
+                            <td t-att-class="d['tone']" t-out="d['status']"/>
+                            <t t-if="m['source'] == 'device'">
+                                <td t-out="d['in']"/>
+                                <td t-out="d['out']"/>
+                                <td class="num"><t t-if="d['worked']" t-out="hours(d['worked'])"/></td>
+                                <td class="num"><t t-if="d['late']" t-out="d['late']"/></td>
+                                <td class="num"><t t-if="d['early']" t-out="d['early']"/></td>
+                                <td t-if="m['has_money']" class="num neg"><t t-if="d['deduction']" t-out="money(d['deduction'])"/></td>
+                            </t>
+                            <td dir="auto" class="kd-muted" t-out="d['note']"/>
+                        </tr>
+                    </tbody>
+                    <tfoot t-if="m['source'] == 'device'">
+                        <tr class="kd-total">
+                            <td colspan="5">Total<span class="ar">المجموع</span></td>
+                            <td class="num" t-out="hours(tt['worked'])"/>
+                            <td class="num" t-out="tt['late']"/>
+                            <td class="num" t-out="tt['early']"/>
+                            <td t-if="m['has_money']" class="num" t-out="money(tt['deduction'])"/>
+                            <td/>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <div class="kd-sub avoid" style="margin: 8px 0 2px; font-size: 10.5px; color: #222;">
+                    I have reviewed my attendance for <t t-out="rd['month_en']"/> and confirm the record above.
+                    <div class="rtl">اطلعت على سجل حضوري لشهر <t t-out="rd['month_ar']"/> وأقر بصحته.</div>
+                </div>
+                <table class="o_ignore_layout_styling kd-sign avoid"><tr>
+                    <td><div class="kd-l">Employee<span class="ar">الموظف</span></div>
+                        <div class="kd-v" t-out="emp.name or '&#160;'"/>
+                        <div class="kd-sign-line"/>
+                        <div class="kd-sub">Signature · التوقيع<span class="ar">Date · التاريخ: &#160;&#160;&#160;/&#160;&#160;&#160;/</span></div></td>
+                    <td><div class="kd-l">Direct Manager<span class="ar">المدير المباشر</span></div>
+                        <div class="kd-v" t-out="emp.parent_id.name if emp.parent_id and emp.parent_id != emp else '&#160;'"/>
+                        <div class="kd-sign-line"/>
+                        <div class="kd-sub">Signature · التوقيع<span class="ar">Date · التاريخ: &#160;&#160;&#160;/&#160;&#160;&#160;/</span></div></td>
+                    <td><div class="kd-l">Human Resources<span class="ar">الموارد البشرية</span></div>
+                        <div class="kd-v">&#160;</div>
+                        <div class="kd-sign-line"/>
+                        <div class="kd-sub">Signature · التوقيع<span class="ar">Date · التاريخ: &#160;&#160;&#160;/&#160;&#160;&#160;/</span></div></td>
+                </tr></table>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_monthly_attendance_department">
+        <t t-set="layout_document_title">Monthly Attendance Summary</t>
+        <t t-call="web.external_layout">
+            <div class="page o_ksw_doc" dir="ltr" t-translation="off">
+                <t t-call="KSW_base_security.ksw_doc_style"/>
+                <t t-call="KSW_base_security.ksw_doc_head">
+                    <t t-set="doc_title_ar">ملخص الحضور الشهري</t>
+                    <t t-set="doc_number" t-value="rd['department'].name or ''"/>
+                    <t t-set="doc_sub" t-value="'%s · %s employees' % (rd['month_en'], len(rd['sheets']))"/>
+                </t>
+                <table class="o_ignore_layout_styling kd-list">
+                    <thead><tr>
+                        <th>Employee<span class="ar">الموظف</span></th>
+                        <th style="width: 10%;">Source<span class="ar">المصدر</span></th>
+                        <th class="num" style="width: 7%;">Present<span class="ar">حضور</span></th>
+                        <th class="num" style="width: 7%;">Absent<span class="ar">غياب</span></th>
+                        <th class="num" style="width: 7%;">Time off<span class="ar">إجازة</span></th>
+                        <th class="num" style="width: 8%;">Missing<span class="ar">ناقصة</span></th>
+                        <th class="num" style="width: 8%;">Late<span class="ar">تأخير</span></th>
+                        <th class="num" style="width: 8%;">Early<span class="ar">مبكر</span></th>
+                        <th t-if="rd['show_money']" class="num" style="width: 10%;">Deduction<span class="ar">خصم</span></th>
+                    </tr></thead>
+                    <tbody>
+                        <tr t-foreach="rd['sheets']" t-as="m" t-att-class="'even' if m_odd else None">
+                            <t t-set="tt" t-value="m['totals']"/>
+                            <td t-out="m['employee'].name"/>
+                            <td class="kd-muted" t-out="'Sheet · كشف' if m['source'] == 'sheet' else 'Device · بصمة'"/>
+                            <td class="num pos" t-out="tt['present']"/>
+                            <td t-attf-class="num #{'neg' if tt['absent'] else ''}" t-out="tt['absent']"/>
+                            <td class="num" t-out="tt['leave']"/>
+                            <td t-attf-class="num #{'neg' if tt['missing'] else ''}" t-out="tt['missing'] or ''"/>
+                            <td class="num" t-out="tt['late'] or ''"/>
+                            <td class="num" t-out="tt['early'] or ''"/>
+                            <td t-if="rd['show_money']" class="num" t-out="money(tt['deduction']) if tt['deduction'] else ''"/>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr class="kd-total">
+                            <td colspan="2">Total<span class="ar">المجموع</span></td>
+                            <td class="num" t-out="sum(x['totals']['present'] for x in rd['sheets'])"/>
+                            <td class="num" t-out="sum(x['totals']['absent'] for x in rd['sheets'])"/>
+                            <td class="num" t-out="sum(x['totals']['leave'] for x in rd['sheets'])"/>
+                            <td class="num" t-out="sum(x['totals']['missing'] for x in rd['sheets'])"/>
+                            <td class="num" t-out="sum(x['totals']['late'] for x in rd['sheets'])"/>
+                            <td class="num" t-out="sum(x['totals']['early'] for x in rd['sheets'])"/>
+                            <td t-if="rd['show_money']" class="num" t-out="money(sum(x['totals']['deduction'] for x in rd['sheets']))"/>
+                        </tr>
+                    </tfoot>
+                </table>
+                <table class="o_ignore_layout_styling kd-sign avoid"><tr>
+                    <td><div class="kd-l">Department Manager<span class="ar">مدير القسم</span></div>
+                        <div class="kd-v" t-out="rd['department'].manager_id.name or '&#160;'"/>
+                        <div class="kd-sign-line"/>
+                        <div class="kd-sub">Signature · التوقيع<span class="ar">Date · التاريخ: &#160;&#160;&#160;/&#160;&#160;&#160;/</span></div></td>
+                    <td><div class="kd-l">Human Resources<span class="ar">الموارد البشرية</span></div>
+                        <div class="kd-v">&#160;</div>
+                        <div class="kd-sign-line"/>
+                        <div class="kd-sub">Signature · التوقيع<span class="ar">Date · التاريخ: &#160;&#160;&#160;/&#160;&#160;&#160;/</span></div></td>
+                </tr></table>
+            </div>
+        </t>
+    </template>
+
 </odoo>
-
-
-

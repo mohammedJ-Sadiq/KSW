@@ -170,6 +170,10 @@ class KswPaySubmission(models.Model):
     x_can_submit = fields.Boolean(compute='_compute_permissions')
     x_can_return = fields.Boolean(compute='_compute_permissions')
     x_can_approve = fields.Boolean(compute='_compute_permissions')
+    # The system administrator sees what is in front of the GM, read-only
+    # (Dec 2026). Approving stays the GM's: the screen has no buttons for
+    # him and _act refuses its 'view' mode.
+    x_can_view_review = fields.Boolean(compute='_compute_permissions')
     x_can_reopen_rows = fields.Boolean(compute='_compute_permissions')
     x_can_split = fields.Boolean(compute='_compute_permissions')
     # The viewer prepares this department (a Manager Assistant) but its
@@ -305,6 +309,7 @@ class KswPaySubmission(models.Model):
         user = self.env.user
         is_supervisor = user.has_group(
             'KSW_commissions.group_commission_supervisor')
+        is_admin = user.has_group('base.group_system')
         for rec in self:
             locked = rec.run_id.state in LOCKING_STATES
             # Per record, not per user: being a GM somewhere says nothing
@@ -322,6 +327,8 @@ class KswPaySubmission(models.Model):
             waiting = bool(rec.pending_entry_count)
             rec.x_can_return = is_my_gm and not locked and waiting
             rec.x_can_approve = is_my_gm and not locked and waiting
+            rec.x_can_view_review = is_admin and not is_my_gm \
+                and not locked and waiting
             rec.x_can_reopen_rows = is_my_gm and not locked \
                 and bool(rec.approved_entry_count)
             rec.x_can_split = is_supervisor and rec.x_can_submit
@@ -1059,6 +1066,13 @@ class KswPaySubmission(models.Model):
         self._check_is_my_department()
         return self.env['ksw.pay.gm.review.wizard']._open_for(
             self, mode='review')
+
+    def action_open_review_readonly(self):
+        """System administrator: the GM's review screen, view only."""
+        self.ensure_one()
+        self.env['ksw.pay.gm.review.wizard']._check_is_system_admin()
+        return self.env['ksw.pay.gm.review.wizard']._open_for(
+            self, mode='view')
 
     def action_open_reopen(self):
         """GM: reopen approved rows for correction, while they are unpaid."""

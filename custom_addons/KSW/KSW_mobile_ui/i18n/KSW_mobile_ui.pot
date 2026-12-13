@@ -276,3 +276,18 @@ msgstr ""
 #: code:addons/KSW_mobile_ui/static/src/xml/list_renderer_mobile.xml:0
 msgid "Show as cards"
 msgstr ""
+
+#. module: KSW_mobile_ui
+#: model:ir.model,name:KSW_mobile_ui.model_ir_actions_act_window
+msgid "Action Window"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#: model:ir.model.fields,field_description:KSW_mobile_ui.field_ir_actions_act_window__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#: model:ir.model.fields,field_description:KSW_mobile_ui.field_ir_actions_act_window__id
+msgid "ID"
+msgstr ""

@@ -6880,6 +6880,7 @@ msgstr ""
 #: model:ksw.pay.component,qty_label:KSW_commissions.pay_component_project_management
 #: model:ksw.pay.component,qty_label:KSW_commissions.pay_component_gm_extra
 #: code:addons/KSW_commissions/models/ksw_pay_component.py:0
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_line__quantity_display
 msgid "Quantity"
 msgstr "الكمية"
 

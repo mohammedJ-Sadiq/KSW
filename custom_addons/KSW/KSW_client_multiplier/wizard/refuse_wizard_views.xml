@@ -10,9 +10,23 @@
                 <group>
                     <field name="reason" placeholder="The requester reads this reason."/>
                 </group>
-                <div class="text-muted" invisible="mode != 'review'">
+                <field name="request_state" invisible="1"/>
+                <div class="text-muted" invisible="mode != 'review' or request_state != 'refused'">
                     The refusal is withdrawn and the request waits for the GM's
                     decision again: he approves it, changes the figures, or returns it.
+                </div>
+                <group invisible="mode != 'review' or request_state != 'approved'">
+                    <field name="effective_date" string="Effective From" readonly="1"/>
+                    <field name="new_multiplier" string="Value Withdrawn" readonly="1"/>
+                    <field name="old_multiplier" string="Back To" readonly="1"/>
+                </group>
+                <div class="alert alert-warning" role="alert"
+                     invisible="mode != 'review' or request_state != 'approved'">
+                    The approval is withdrawn: from the effective date the client goes back to
+                    the value before it, and the driver trips already re-weighed for it are
+                    re-weighed back (a paid month gets the difference in the driver's next
+                    open month). The request then waits for the GM's decision again: he
+                    approves it, changes the figures, returns it or refuses it.
                 </div>
                 <footer>
                     <button name="action_confirm" type="object" string="Refuse" class="btn-danger"

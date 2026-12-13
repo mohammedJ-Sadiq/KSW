@@ -1,29 +1,38 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
 
-    <!-- Wizard Form View -->
+    <!-- Monthly Attendance Report dialog: one employee's month, or a
+         department's month as one summary table. -->
     <record id="view_attendance_report_wizard_form" model="ir.ui.view">
         <field name="name">attendance.report.wizard.form</field>
         <field name="model">attendance.report.wizard</field>
         <field name="arch" type="xml">
             <form string="Monthly Attendance Report">
-                <group>
-                    <group string="Selection">
-                        <field name="employee_id"/>
-                        <field name="month"/>
-                        <field name="year"/>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="scope" widget="radio" options="{'horizontal': true}"/>
+                            <field name="employee_id" invisible="scope != 'employee'" required="scope == 'employee'"
+                                   options="{'no_create': True}"/>
+                            <field name="department_id" invisible="scope != 'department'" required="scope == 'department'"
+                                   options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="month"/>
+                            <field name="year" options="{'enable_formatting': false}"/>
+                        </group>
                     </group>
-                </group>
+                    <div class="text-muted small">One row a day with the status, the punches, the minutes, the deduction
+                        and what covers the day, then a line for the employee to sign.</div>
+                </sheet>
                 <footer>
-                    <button name="action_print" string="🖨 Print Report"
-                            type="object" class="btn-primary"/>
-                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    <button name="action_print" string="Print" icon="fa-print" type="object" class="btn-primary"/>
+                    <button string="Discard" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
         </field>
     </record>
 
-    <!-- Action to open the wizard -->
     <record id="action_attendance_report_wizard" model="ir.actions.act_window">
         <field name="name">Monthly Attendance Report</field>
         <field name="res_model">attendance.report.wizard</field>
@@ -31,13 +40,22 @@
         <field name="target">new</field>
     </record>
 
-    <!-- Menu item under Attendances -->
     <menuitem id="menu_attendance_report"
               name="Monthly Report"
               parent="hr_attendance.menu_hr_attendance_reporting"
               action="action_attendance_report_wizard"
-              sequence="100"/>
+              sequence="1"/>
+
+    <!-- The sheet prints its own month (supervisor or HR). -->
+    <record id="ksw_attendance_sheet_view_form_print" model="ir.ui.view">
+        <field name="name">ksw.attendance.sheet.form.print</field>
+        <field name="model">ksw.attendance.sheet</field>
+        <field name="inherit_id" ref="KSW_attendance_sheet.ksw_attendance_sheet_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_reset_to_draft']" position="after">
+                <button name="action_print_month" type="object" string="Print Month" icon="fa-print"/>
+            </xpath>
+        </field>
+    </record>
 
 </odoo>
-
-

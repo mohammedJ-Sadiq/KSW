@@ -31,6 +31,13 @@ corrects it and sends it again under the same reference.
   in the chatter; he then approves, edits, returns or refuses it as before.
   A super admin (``base.group_system``) may reopen it too, on the GM's
   behalf; it still lands on the GM's desk.
+* **…and of an approval** (Dec 2026, MR/2026/0022 again): the same button on
+  an approved request first **withdraws** what the approval did: the
+  client's history goes back to the value before it, and the loads it
+  re-weighed are re-weighed back (``_after_withdraw``). Only then does it
+  wait for the GM, so a request Waiting for GM is never in force. A request
+  whose history line a later one replaced (same client and day) cannot be
+  reviewed: that later request is the one in force.
   There is no second approve path: approval stays the one place that checks
   the change, writes the history and re-weights delivered loads.
 
@@ -131,7 +138,12 @@ class KswClientMultiplierRequest(models.Model):
             rec.can_approve = rec.state == 'pending' and rec.gm_user_id == user
             rec.can_cancel = rec.state in ('draft', 'pending', 'returned') and (
                 rec.requested_by_id == user or user.has_group('base.group_system'))
-            rec.can_review = rec.state == 'refused' and (
+        in_force = self.env['ksw.client.multiplier.rate'].sudo().search(
+            [('request_id', 'in', self._origin.ids)]).request_id
+        for rec in self:
+            reviewable = rec.state == 'refused' or (
+                rec.state == 'approved' and rec._origin in in_force)
+            rec.can_review = reviewable and (
                 (rec.gm_user_id == user and rec.requested_by_id != user)
                 or user.has_group('base.group_system'))
 
@@ -429,12 +441,21 @@ class KswClientMultiplierRequest(models.Model):
         }
 
     def _check_review(self):
-        if self.env.su:
-            return
         for rec in self:
-            if rec.state != 'refused':
-                raise UserError(_('Only a refused request can have its decision reviewed '
-                                  '(%(ref)s).', ref=rec.name))
+            if rec.state not in ('refused', 'approved'):
+                raise UserError(_('Only a refused or approved request can have its decision '
+                                  'reviewed (%(ref)s).', ref=rec.name))
+            if rec.state == 'approved' and not rec._own_rate():
+                holder = self.env['ksw.client.multiplier.rate'].sudo().search([
+                    ('client_id', '=', rec.client_id.id),
+                    ('date_from', '=', rec.effective_date)], limit=1).request_id
+                raise UserError(_(
+                    '%(ref)s is no longer in force: %(other)s replaced its value from '
+                    '%(day)s. Review %(other)s instead.',
+                    ref=rec.name, other=holder.name or _('a later change'),
+                    day=rec.effective_date))
+            if self.env.su:
+                continue
             if not rec.can_review:
                 raise UserError(_('Only %(gm)s, the General Manager of %(dept)s, or an '
                                   'administrator can review the decision on %(ref)s.',
@@ -443,11 +464,14 @@ class KswClientMultiplierRequest(models.Model):
                                   ref=rec.name))
 
     def _reopen(self, reason):
-        """The refusal is withdrawn (by the GM, or a super admin on his
+        """The decision is withdrawn (by the GM, or a super admin on his
         behalf): the request waits for the GM's decision again, checked as if
-        it had just been sent."""
+        it had just been sent. An approval is undone first."""
         self._check_review()
         for rec in self:
+            if rec.state == 'approved':
+                rec._reopen_approval(reason)
+                continue
             rec._check_change()
             rec._check_no_other_pending()
             refused_on, refused_for = rec.approved_on, rec.refuse_reason
@@ -467,6 +491,69 @@ class KswClientMultiplierRequest(models.Model):
                     'old': refused_for or '', 'reason': reason},
                 partner_ids=rec.requested_by_id.partner_id.ids,
                 subtype_xmlid='mail.mt_comment')
+
+    def _own_rate(self):
+        """The history line this request wrote, while it is still its own."""
+        self.ensure_one()
+        return self.env['ksw.client.multiplier.rate'].sudo().search(
+            [('request_id', '=', self.id)], limit=1)
+
+    def _withdraw(self):
+        """Put the client's history back as it was before this approval.
+
+        ``old_multiplier`` is what was in force on the effective date when the
+        GM approved. If an earlier approval wrote that same day, its line is
+        handed back to it; if the value only carried on from before the day,
+        the line goes."""
+        self.ensure_one()
+        line = self._own_rate()
+        earlier = self.sudo().search([
+            ('client_id', '=', self.client_id.id), ('state', '=', 'approved'),
+            ('effective_date', '=', self.effective_date), ('id', '!=', self.id),
+            ('approved_on', '<=', self.approved_on)], order='approved_on desc, id desc', limit=1)
+        before = self.client_id.sudo()._rate_on(self.effective_date - relativedelta(days=1))
+        if earlier:
+            line.write({'multiplier': self.old_multiplier, 'request_id': earlier.id})
+        elif not self.old_multiplier or (
+                before and abs(before.multiplier - self.old_multiplier) < 0.0001):
+            line.unlink()
+        else:
+            # A value of that very day that no request wrote: keep it.
+            line.write({'multiplier': self.old_multiplier, 'request_id': False})
+
+    def _reopen_approval(self, reason):
+        approved_on, value = self.approved_on, self.new_multiplier
+        self.sudo()._withdraw()
+        self._check_change()
+        self._check_no_other_pending()
+        self.sudo().write({'state': 'pending', 'old_multiplier': self._value_before(),
+                           'approved_by_id': False, 'approved_on': False})
+        self.sudo().activity_schedule(
+            'mail.mail_activity_data_todo', user_id=self.gm_user_id.id,
+            summary=_('Approve «الرد المضاعف» change for %(client)s', client=self.client_id.name))
+        self.sudo().message_post(
+            body=Markup(_('Decision reviewed by %(user)s: the approval of %(day)s is '
+                          'withdrawn. %(client)s is back at <b>%(old)s</b> from %(from)s '
+                          '(was %(new)s), and the request is waiting for the decision of '
+                          '%(gm)s again.<br/>Reason for the review: %(reason)s')) % {
+                'user': self.env.user.name, 'gm': self.gm_user_id.name,
+                'day': fields.Date.to_date(approved_on) if approved_on else '',
+                'client': self.client_id.name, 'old': self.old_multiplier,
+                'from': self.effective_date, 'new': value, 'reason': reason},
+            partner_ids=self.requested_by_id.partner_id.ids,
+            subtype_xmlid='mail.mt_comment')
+        self.client_id.sudo().message_post(
+            body=Markup(_('«الرد المضاعف» back to <b>%(old)s</b> from %(day)s: the approval '
+                          'of %(ref)s (%(new)s) was withdrawn by %(user)s.')) % {
+                'old': self.old_multiplier, 'day': self.effective_date, 'ref': self.name,
+                'new': value, 'user': self.env.user.name},
+            subtype_xmlid='mail.mt_note')
+        self.sudo()._after_withdraw(value)
+
+    def _after_withdraw(self, withdrawn_value):
+        """Hook: the approved value ``withdrawn_value`` is out of the history.
+        Consumers that re-weighed for it re-weigh back here."""
+        return True
 
     def action_cancel(self):
         for rec in self:

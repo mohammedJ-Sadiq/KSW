@@ -156,17 +156,53 @@ class TestOnVacationAtGmFinal(TransactionCase):
         self.assertFalse(leave.x_is_on_vacation)
 
     def test_on_vacation_at_gm_final(self):
-        """GM final approval opens the return — Step 6 has not run yet."""
+        """GM final approval approves the request and opens the return; HR
+        still files the signed form (Dec 2026: validation moved here from
+        Step 6, which had held it for 17 days at p90)."""
         leave = self._advance_to(
             self._make_leave(offset=1), 'pending_employee_signature')
-        self.assertEqual(leave.state, 'confirm')
+        self.assertEqual(leave.state, 'validate')
         self.assertEqual(
             leave.x_annual_approval_state, 'pending_employee_signature')
+        self.assertEqual(leave.x_stage, 'file')
         self.assertEqual(leave.x_return_state, 'on_vacation')
-        self.assertTrue(
-            leave.x_is_on_vacation,
-            'x_is_on_vacation must hold at "confirm" — the KSW chain lives '
-            'there right through pending_employee_signature.')
+        self.assertTrue(leave.x_is_on_vacation)
+        self.assertTrue(leave.with_user(self.user_hr).x_is_pending_my_action,
+                        'Filing the signed form stays HR\'s step.')
+
+    def test_return_confirmed_before_the_form_is_filed(self):
+        """The manager closes the return without waiting for HR's filing."""
+        leave = self._advance_to(
+            self._make_leave(offset=12), 'pending_employee_signature')
+        leave.sudo().write({'x_return_date': date(2029, 7, 6)})
+        leave.with_user(self.user_dm).sudo().action_confirm_return_manager()
+        self.assertEqual(leave.x_return_state, 'hr_confirmed')
+        self.assertEqual(leave.x_annual_approval_state, 'pending_employee_signature')
+        self._hr_confirm(leave)
+        self.assertEqual(leave.x_annual_approval_state, 'approved')
+        self.assertEqual(leave.x_stage, 'approved')
+
+    def test_return_due_is_the_managers_step(self):
+        """Once the leave has ended, its manager has the return on Waiting
+        for Me (and Home); nobody else does, and confirming it clears it."""
+        leave = self._advance_to(self.env['hr.leave'].sudo().create({
+            'employee_id': self.employee.id, 'holiday_status_id': self.leave_type.id,
+            'request_date_from': date.today() - timedelta(days=20),
+            'request_date_to': date.today() - timedelta(days=14)}), 'pending_employee_signature')
+        self._hr_confirm(leave)
+        Leave = self.env['hr.leave']
+        # A manager reads the team's time off as a Leave Supervisor (rule on parent_id).
+        self.user_dm.sudo().group_ids = [(4, self.env.ref('KSW_annual_leave.group_leave_supervisor').id)]
+        self.employee.sudo().parent_id = self.env['hr.employee'].sudo().search(
+            [('user_id', '=', self.user_dm.id)], limit=1)
+        self.assertIn(leave, Leave.with_user(self.user_dm).search([('x_is_pending_my_action', '=', True)]))
+        self.assertNotIn(leave, Leave.with_user(self.user_hr).search([('x_is_pending_my_action', '=', True)]))
+        dm_view = leave.with_user(self.user_dm)
+        self.assertEqual(dm_view.x_todo, 'Confirm the return')
+        self.assertIn('confirm the return', dm_view.x_next_html)
+        leave.sudo().write({'x_return_date': date.today() - timedelta(days=13)})
+        leave.with_user(self.user_dm).sudo().action_confirm_return_manager()
+        self.assertNotIn(leave, Leave.with_user(self.user_dm).search([('x_is_pending_my_action', '=', True)]))
 
     def test_still_on_vacation_after_hr_confirms(self):
         """HR's confirmation validates the leave and leaves the return open."""
@@ -196,8 +232,10 @@ class TestOnVacationAtGmFinal(TransactionCase):
         self.assertFalse(leave.x_is_on_vacation)
 
     def test_draft_clears_on_vacation(self):
+        # Approved at GM final, so a reset goes through refuse first.
         leave = self._advance_to(
             self._make_leave(offset=5), 'pending_employee_signature')
+        leave.sudo().action_refuse()
         leave.sudo().action_draft()
         self.assertEqual(leave.x_return_state, 'not_applicable')
 

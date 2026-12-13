@@ -361,6 +361,27 @@ class KswVehicleInspection(models.Model):
         self._sync_activities()
         return True
 
+    def action_condition_good(self):
+        """Workshop: Report Misuse was pressed, but there is nothing to find
+        (VIF/2026/0007, user 2026-12-13). The form is cancelled and the
+        receipt finishes as Condition Good would have; one click, no trip back
+        to the check. An Isuzu's checklist is never skipped."""
+        for inspection in self:
+            if not inspection.x_can_workshop or inspection.kind != 'misuse' \
+                    or inspection.workshop_request_id.sudo().x_receipt_step != 'inspection':
+                raise UserError(_('Only the workshop withdraws a misuse report it has not sent on (%s).',
+                                  inspection.name))
+        for inspection in self.sudo():
+            receipt = inspection.workshop_request_id
+            inspection.write({'state': 'cancelled'})
+            inspection.message_post(body=Markup(_('<b>No misuse found</b> by %(u)s: condition good, form cancelled.'))
+                                    % {'u': self.env.user.name}, subtype_xmlid='mail.mt_note')
+            receipt.write({'x_inspection_id': False})
+            receipt._ksw_receipt_finished(_('Condition good, no misuse (%(u)s); misuse report %(f)s withdrawn.',
+                                            u=self.env.user.name, f=inspection.name))
+        self._sync_activities()
+        return self[:1].action_open_receipt()
+
     def action_confirm_values(self):
         for inspection in self:
             if not inspection.x_can_accounting:

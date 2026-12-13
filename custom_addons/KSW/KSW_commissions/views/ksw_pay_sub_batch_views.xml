@@ -13,6 +13,7 @@
                 <field name="x_can_edit_dates" invisible="1"/>
                 <field name="x_can_submit" invisible="1"/>
                 <field name="x_can_review" invisible="1"/>
+                <field name="x_can_view_review" invisible="1"/>
                 <field name="x_can_reopen" invisible="1"/>
                 <field name="pending_count" invisible="1"/>
                 <field name="acc_pending_count" invisible="1"/>
@@ -57,6 +58,11 @@
                             string="Review by Component…" type="object"
                             class="btn-secondary"
                             invisible="not x_can_review"/>
+                    <button name="action_open_review_readonly"
+                            string="Review by Component…" type="object"
+                            class="btn-secondary" icon="fa-eye"
+                            title="View only: approving stays with the General Manager"
+                            invisible="not x_can_view_review"/>
                     <button name="action_open_reopen"
                             string="Reopen Approved…" type="object"
                             class="btn-secondary"
@@ -424,7 +430,8 @@
                 <field name="component_id"/>
                 <field name="employee_name"/>
                 <field name="what_for" optional="show"/>
-                <field name="entry_count"/>
+                <field name="quantity_display"/>
+                <field name="entry_count" optional="hide"/>
                 <field name="amount" sum="Total"/>
                 <field name="sub_batch_name" optional="show"/>
                 <field name="batch_name" optional="hide"/>
@@ -451,7 +458,8 @@
                 <field name="component_id"/>
                 <field name="employee_name"/>
                 <field name="what_for" optional="show"/>
-                <field name="entry_count"/>
+                <field name="quantity_display"/>
+                <field name="entry_count" optional="hide"/>
                 <field name="amount" sum="Total"/>
                 <field name="sub_batch_name" optional="show"/>
                 <field name="batch_name" optional="hide"/>
@@ -475,7 +483,31 @@
                 <field name="component_id"/>
                 <field name="employee_name"/>
                 <field name="what_for" optional="show"/>
-                <field name="entry_count"/>
+                <field name="quantity_display"/>
+                <field name="entry_count" optional="hide"/>
+                <field name="amount" sum="Total"/>
+                <field name="sub_batch_name" optional="show"/>
+                <field name="batch_name" optional="hide"/>
+                <button name="action_open_entries" type="object"
+                        icon="fa-list" title="See the entries"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- The system administrator's view-only copy (Dec 2026): what the
+         GM has in front of him, with no header buttons. -->
+    <record id="view_ksw_pay_gm_review_line_list_view" model="ir.ui.view">
+        <field name="name">ksw.pay.gm.review.line.list.view</field>
+        <field name="model">ksw.pay.gm.review.line</field>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <list create="false" delete="false" edit="false"
+                  string="Review (view only)">
+                <field name="component_id"/>
+                <field name="employee_name"/>
+                <field name="what_for" optional="show"/>
+                <field name="quantity_display"/>
+                <field name="entry_count" optional="hide"/>
                 <field name="amount" sum="Total"/>
                 <field name="sub_batch_name" optional="show"/>
                 <field name="batch_name" optional="hide"/>
@@ -511,7 +543,8 @@
                         <field name="component_id"/>
                         <field name="employee_name"/>
                         <field name="what_for"/>
-                        <field name="entry_count"/>
+                        <field name="quantity_display"/>
+                        <field name="entry_count" optional="hide"/>
                         <field name="amount" sum="Total"/>
                     </list>
                 </field>

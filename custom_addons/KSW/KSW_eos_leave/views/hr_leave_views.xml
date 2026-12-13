@@ -215,4 +215,27 @@
         </xpath>
     </template>
 
+
+    <!-- The Time Off Request (the one print since Dec 2026): the end-of-service
+         figures, on an EOS request only. -->
+    <template id="report_leave_request_eos" inherit_id="KSW_annual_leave.report_leave_request">
+        <xpath expr="//div[@name='ksw_eos']" position="inside">
+            <t t-if="r.x_is_eos_leave" t-translation="off">
+                <h6 class="kd-sec">End of Service (Labour Law Art. 84 to 88)<span class="ar">مكافأة نهاية الخدمة (المواد 84 إلى 88)</span></h6>
+                <table class="o_ignore_layout_styling kd-grid avoid"><tr>
+                    <td><div class="kd-l">Service (years)<span class="ar">مدة الخدمة (سنوات)</span></div>
+                        <div class="kd-v" t-out="'{:,.2f}'.format(r.x_eos_adjusted_service_years or r.x_eos_service_years or 0.0)"/></td>
+                    <td><div class="kd-l">Last wage<span class="ar">آخر أجر</span></div>
+                        <div class="kd-v" t-out="'{:,.2f}'.format(r.x_eos_last_wage or 0.0)"/></td>
+                    <td><div class="kd-l">If terminated (Art. 84)<span class="ar">عند إنهاء الخدمة (م 84)</span></div>
+                        <div class="kd-v" t-out="'{:,.2f}'.format(r.x_eos_adjusted_termination_amount or r.x_eos_termination_amount or 0.0)"/></td>
+                    <td><div class="kd-l">If he resigns (Art. 85)<span class="ar">عند الاستقالة (م 85)</span></div>
+                        <div class="kd-v" t-out="'{:,.2f}'.format(r.x_eos_adjusted_resignation_amount or r.x_eos_resignation_amount or 0.0)"/></td>
+                    <td><div class="kd-l">Payout<span class="ar">المستحق</span></div>
+                        <div class="kd-v" t-out="'{:,.2f}'.format(r.x_eos_payout_amount or 0.0)"/></td>
+                </tr></table>
+            </t>
+        </xpath>
+    </template>
+
 </odoo>

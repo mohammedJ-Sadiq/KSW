@@ -147,6 +147,8 @@ class KswPaySubBatch(models.Model):
     x_can_edit_dates = fields.Boolean(compute='_compute_permissions')
     x_can_submit = fields.Boolean(compute='_compute_permissions')
     x_can_review = fields.Boolean(compute='_compute_permissions')
+    # The system administrator's read-only look at the GM's review.
+    x_can_view_review = fields.Boolean(compute='_compute_permissions')
     x_can_reopen = fields.Boolean(compute='_compute_permissions')
     # Accounting's check, before the GM (Nov 2026).
     acc_pending_count = fields.Integer(
@@ -216,6 +218,8 @@ class KswPaySubBatch(models.Model):
                 is_admin or rec.sudo().create_uid == user)
             rec.x_can_review = is_my_gm and month_open and bool(
                 rec.pending_count)
+            rec.x_can_view_review = is_admin and not is_my_gm \
+                and month_open and bool(rec.pending_count)
             rec.x_can_reopen = is_my_gm and month_open and bool(
                 rec.approved_count)
             rec.x_can_reimport = rec.x_can_edit and rec.state == 'returned' \
@@ -808,6 +812,13 @@ class KswPaySubBatch(models.Model):
         self._check_gm()
         return self.env['ksw.pay.gm.review.wizard']._open_for(
             self, mode='review')
+
+    def action_open_review_readonly(self):
+        """System administrator: the GM's review screen, view only."""
+        self.ensure_one()
+        self.env['ksw.pay.gm.review.wizard']._check_is_system_admin()
+        return self.env['ksw.pay.gm.review.wizard']._open_for(
+            self, mode='view')
 
     def action_open_reopen(self):
         """Send approved rows back to the supervisor, while unpaid."""

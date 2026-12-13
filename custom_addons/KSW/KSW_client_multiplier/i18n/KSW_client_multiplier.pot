@@ -1085,3 +1085,62 @@ msgstr ""
 #: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
 msgid "Decision reviewed by %(user)s: the refusal of %(day)s is withdrawn and the request is waiting for the decision of %(gm)s again.<br/>Refused for: %(old)s<br/>Reason for the review: %(reason)s"
 msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid ""
+"%(ref)s is no longer in force: %(other)s replaced its value from %(day)s. "
+"Review %(other)s instead."
+msgstr ""
+
+#. module: KSW_client_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
+msgid "Back To"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid ""
+"Decision reviewed by %(user)s: the approval of %(day)s is withdrawn. "
+"%(client)s is back at <b>%(old)s</b> from %(from)s (was %(new)s), and the "
+"request is waiting for the decision of %(gm)s again.<br/>Reason for the "
+"review: %(reason)s"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid ""
+"Only a refused or approved request can have its decision reviewed (%(ref)s)."
+msgstr ""
+
+#. module: KSW_client_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
+msgid ""
+"The approval is withdrawn: from the effective date the client goes back to\n"
+"                    the value before it, and the driver trips already re-weighed for it are\n"
+"                    re-weighed back (a paid month gets the difference in the driver's next\n"
+"                    open month). The request then waits for the GM's decision again: he\n"
+"                    approves it, changes the figures, returns it or refuses it."
+msgstr ""
+
+#. module: KSW_client_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
+msgid "Value Withdrawn"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid "a later change"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid ""
+"«الرد المضاعف» back to <b>%(old)s</b> from %(day)s: the approval of %(ref)s "
+"(%(new)s) was withdrawn by %(user)s."
+msgstr ""

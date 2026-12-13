@@ -1,6 +1,6 @@
 {
     'name': 'KSW Annual Leave',
-    'version': '19.0.1.17.1',
+    'version': '19.0.1.18.0',
     'author': 'Mohammed Albadr',
     'category': 'Human Resources',
     'summary': 'Auto-computed annual leave allocation dashboard',
@@ -30,6 +30,8 @@
         'security/ir.model.access.csv',
         'views/hr_leave_type_views.xml',
         'views/hr_leave_views.xml',
+        'report/leave_request_templates.xml',
+        'views/hr_leave_ui_views.xml',
         'views/annual_leave_views.xml',
         'wizard/absent_days_wizard_views.xml',
         'wizard/opening_balance_wizard_views.xml',

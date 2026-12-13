@@ -267,7 +267,8 @@ class GmReturnApproverWizard(models.TransientModel):
             write_vals = dict(_CLEAR_STAMPS.get(target, {}))
             write_vals['x_annual_approval_state'] = target
         if write_vals:
-            leave.write(write_vals)
+            # A return is a step move: the chain guard lets it through.
+            leave.with_context(ksw_leave_step=True).write(write_vals)
 
         # The target step decides whether GM final approval still stands, so
         # the side effects that hang off it are re-derived rather than listed

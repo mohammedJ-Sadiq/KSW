@@ -173,4 +173,71 @@
         </xpath>
     </template>
 
+
+    <!-- The Time Off Request (the one print since Dec 2026): the whole
+         obligation, what the settlement presented and collected, and every
+         installment behind it, as the Annual Vacation Report did. -->
+    <template id="report_leave_request_deductions" inherit_id="KSW_annual_leave.report_leave_request">
+        <xpath expr="//div[@name='ksw_deductions']" position="inside">
+            <t t-if="r.x_ksw_ded_outstanding or r.x_ksw_ded_presented" t-translation="off">
+                <h6 class="kd-sec">Loans and Deductions<span class="ar">القروض والخصومات</span></h6>
+                <table class="o_ignore_layout_styling kd-grid avoid"><tr>
+                    <td><div class="kd-l">Outstanding, all months<span class="ar">المتبقي لكل الأشهر</span></div>
+                        <div class="kd-v" t-out="'{:,.2f}'.format(r.x_ksw_ded_outstanding or 0.0)"/></td>
+                    <td><div class="kd-l">Due at this payroll run<span class="ar">المستحق في هذا المسير</span></div>
+                        <div class="kd-v" t-out="'{:,.2f}'.format(r.x_ksw_ded_month_total or 0.0)"/></td>
+                    <t t-if="r.x_ksw_ded_has_calc">
+                        <td><div class="kd-l">Presented on the payslip<span class="ar">المعروض على الكشف</span></div>
+                            <div class="kd-v" t-out="'{:,.2f}'.format(r.x_ksw_ded_presented or 0.0)"/></td>
+                        <td><div class="kd-l">Collected<span class="ar">المحصّل</span></div>
+                            <div class="kd-v" t-out="'{:,.2f}'.format(r.x_ksw_ded_collected or 0.0)"/></td>
+                        <td><div class="kd-l">Not collected, still pending<span class="ar">غير محصّل، معلّق</span></div>
+                            <div class="kd-v" t-out="'{:,.2f}'.format(r.x_ksw_ded_carried or 0.0)"/></td>
+                    </t>
+                </tr></table>
+                <div t-if="r.x_ksw_ded_shortfall" class="kd-warn avoid" style="font-size: 10px;">
+                    The payslip could not cover every deduction: only the collected part is settled, the rest stays
+                    pending for a later payroll run. · لم يغطِّ الكشف كل الخصومات: يُسدَّد المحصّل فقط ويبقى الباقي معلّقًا لمسير لاحق.
+                </div>
+                <t t-set="_ded_detail" t-value="r._ksw_report_deduction_rows()"/>
+                <t t-set="_ded_rows" t-value="_ded_detail[0]"/>
+                <t t-set="_ded_on_slip" t-value="_ded_detail[1]"/>
+                <table t-if="_ded_rows" class="o_ignore_layout_styling kd-list avoid">
+                    <thead><tr>
+                        <th>Deduction<span class="ar">الخصم</span></th>
+                        <th>Reference<span class="ar">المرجع</span></th>
+                        <th style="text-align: center;">Installment<span class="ar">القسط</span></th>
+                        <th style="text-align: center;">Due month<span class="ar">شهر الاستحقاق</span></th>
+                        <th style="text-align: right;">Amount<span class="ar">المبلغ</span></th>
+                        <t t-if="_ded_on_slip">
+                            <th style="text-align: right;">Collected<span class="ar">المحصّل</span></th>
+                            <th style="text-align: right;">Not collected<span class="ar">غير محصّل</span></th>
+                        </t>
+                    </tr></thead>
+                    <tbody>
+                        <tr t-foreach="_ded_rows" t-as="dr" t-att-class="'even' if dr_odd else None">
+                            <td t-out="dr['type']"/>
+                            <td t-out="dr['ref']"/>
+                            <td style="text-align: center;" t-out="dr['installment']"/>
+                            <td style="text-align: center;" t-out="dr['period'].strftime('%m/%Y') if dr['period'] else ''"/>
+                            <td style="text-align: right;" t-out="'{:,.2f}'.format(dr['amount'])"/>
+                            <t t-if="_ded_on_slip">
+                                <td style="text-align: right;" t-out="'{:,.2f}'.format(dr['collected'])"/>
+                                <td style="text-align: right;" t-out="'{:,.2f}'.format(dr['uncollected'])"/>
+                            </t>
+                        </tr>
+                        <tr class="kd-total">
+                            <td colspan="4">Total · الإجمالي</td>
+                            <td style="text-align: right;" t-out="'{:,.2f}'.format(sum(dr['amount'] for dr in _ded_rows))"/>
+                            <t t-if="_ded_on_slip">
+                                <td style="text-align: right;" t-out="'{:,.2f}'.format(sum(dr['collected'] for dr in _ded_rows))"/>
+                                <td style="text-align: right;" t-out="'{:,.2f}'.format(sum(dr['uncollected'] for dr in _ded_rows))"/>
+                            </t>
+                        </tr>
+                    </tbody>
+                </table>
+            </t>
+        </xpath>
+    </template>
+
 </odoo>

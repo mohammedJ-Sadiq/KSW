@@ -1,6 +1,6 @@
 {
     'name': 'KSW Commissions: Client Multiplier',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'author': 'Mohammed Albadr',
     'category': 'Human Resources',
     'summary': 'Driver trips weighted on the Odoo «الرد المضاعف», back-dated changes re-weighed',

@@ -1581,6 +1581,7 @@ msgstr "الوعاء الاستقطاعي / 30."
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_attendance__x_deduction_amount
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_attendance_view_list_inherit_deduction
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_hr_payslip_form_inherit_worked_days
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_attendance_view_list_daily_deduction
 msgid "Deduction"
 msgstr "الخصم"
 
@@ -1731,6 +1732,7 @@ msgstr "متجاهل"
 #: model:ir.model.fields,field_description:KSW_payroll.field_res_partner_bank__display_name
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_bank_release_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file_leave_line__display_name
+#: model:ir.model.fields,field_description:KSW_payroll.field_ir_ui_menu__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -1974,6 +1976,7 @@ msgstr "استرداد كامل المبلغ"
 
 #. module: KSW_payroll
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_payslip_revision_request_form
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_revision_request_reason_wizard__return_target__pending_gm
 msgid "GM Approval"
 msgstr "اعتماد المدير العام"
 
@@ -2041,6 +2044,7 @@ msgstr "نتائج الموارد البشرية"
 
 #. module: KSW_payroll
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_payslip_revision_request_form
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_revision_request_reason_wizard__return_target__pending_hr
 msgid "HR Review"
 msgstr "مراجعة الموارد البشرية"
 
@@ -2127,6 +2131,7 @@ msgstr "كيف سوت المحاسبة الفرق."
 #: model:ir.model.fields,field_description:KSW_payroll.field_res_partner_bank__id
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_bank_release_wizard__id
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file_leave_line__id
+#: model:ir.model.fields,field_description:KSW_payroll.field_ir_ui_menu__id
 msgid "ID"
 msgstr "المعرف"
 
@@ -5763,6 +5768,7 @@ msgstr ""
 
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file_leave_line__kind
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_leave_view_form_inherit_payroll_vacation
 msgid "Settlement"
 msgstr "التسوية"
 
@@ -5971,3 +5977,93 @@ msgstr "إعادة إلى المعتمد"
 #: code:addons/KSW_payroll/models/ksw_payslip_revision_request.py:0
 msgid "Return to an Earlier Step"
 msgstr "إعادة إلى مرحلة سابقة"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_attendance.py:0
+msgid ""
+"%(day)s is on payslip %(slip)s, which is paid: correct it with a Payslip "
+"Revision."
+msgstr "يوم %(day)s ضمن كشف الراتب %(slip)s وقد صُرف: صححه بتعديل كشف الراتب."
+
+#. module: KSW_payroll
+#: model:hr.salary.rule,name:KSW_payroll.hr_rule_departure_days
+msgid "Days Worked Before Departure"
+msgstr "أيام العمل قبل المغادرة"
+
+#. module: KSW_payroll
+#: model:ir.model,name:KSW_payroll.model_ir_ui_menu
+msgid "Menu"
+msgstr "القائمة"
+
+#. module: KSW_payroll
+#: model:ir.model,name:KSW_payroll.model_ksw_revision_bank_file
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_revision_bank_file_form
+msgid "Off-Cycle Bank File"
+msgstr "ملف بنكي خارج الدورة"
+
+#. module: KSW_payroll
+#: model:ir.actions.act_window,name:KSW_payroll.action_ksw_revision_bank_files
+#: model:ir.ui.menu,name:KSW_payroll.menu_ksw_revision_bank_files
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_revision_bank_file_list
+msgid "Off-Cycle Bank Files"
+msgstr "ملفات بنكية خارج الدورة"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_attendance_view_form_daily_deduction
+msgid "<span class=\"o_ksw_fact_label\">Deduction</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الخصم</span>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_leave_view_form_inherit_payroll_vacation
+msgid ""
+"<i class=\"fa fa-exclamation-circle\" role=\"img\" aria-label=\"Provisional\" title=\"Provisional\"/>\n"
+"                        <span class=\"o_ksw_next_text\"><b>Provisional.</b> Calculated before the last approval:\n"
+"                            the penalty, commissions, loans or ticket may still change. The GM's final\n"
+"                            approval replaces it with the definitive payslip.</span>"
+msgstr ""
+"<i class=\"fa fa-exclamation-circle\" role=\"img\" aria-label=\"&#x645;&#x628;&#x62F;&#x626;&#x64A;\" title=\"&#x645;&#x628;&#x62F;&#x626;&#x64A;\"/>\n"
+"                        <span class=\"o_ksw_next_text\"><b>مبدئي.</b> احتُسب قبل الاعتماد الأخير: قد تتغير الجزاءات أو العمولات أو القروض أو التذكرة. يستبدله الاعتماد النهائي للمدير العام بكشف الراتب النهائي.</span>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_leave_view_form_inherit_payroll_vacation
+msgid "<span class=\"o_ksw_fact_label\">Balance Settled</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الرصيد المصروف</span>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_leave_view_form_inherit_payroll_vacation
+msgid "<span class=\"o_ksw_fact_label\">Deductions</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الخصومات</span>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_leave_view_form_inherit_payroll_vacation
+msgid "<span class=\"o_ksw_fact_label\">Gross</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الإجمالي</span>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_leave_view_form_inherit_payroll_vacation
+msgid "<span class=\"o_ksw_fact_label\">Net Payable</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الصافي المستحق</span>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_leave_view_form_inherit_payroll_vacation
+msgid "<span class=\"o_ksw_fact_label\">Period</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الفترة</span>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_leave_view_form_inherit_payroll_vacation
+msgid "Draft Calculation"
+msgstr "احتساب مبدئي"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_leave_view_form_inherit_payroll_vacation
+msgid ""
+"Not calculated yet. A draft calculation shows the balance and salary figures as\n"
+"                        they stand today."
+msgstr ""
+"لم يُحتسب بعد. يعرض الاحتساب المبدئي أرقام الرصيد والراتب كما هي اليوم."
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_leave_view_form_inherit_payroll_vacation
+msgid "Recompute Payslip"
+msgstr "إعادة احتساب كشف الراتب"

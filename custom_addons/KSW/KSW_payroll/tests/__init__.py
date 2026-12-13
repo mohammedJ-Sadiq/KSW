@@ -49,3 +49,5 @@ from . import test_payslip_bank_freeze
 from . import test_days_outside_contract
 from . import test_menu_labels
 from . import test_departure_days
+from . import test_attendance_paid_month_lock
+from . import test_missing_punch_hold

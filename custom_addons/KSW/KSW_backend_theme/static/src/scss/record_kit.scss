@@ -13,8 +13,13 @@
 //                   or a step's checks (is_done / is_warn / is_refused / is_info)
 //   o_ksw_stamp     "Done on … by …": a stamp, never a typed field
 //   o_ksw_section   a titled block of the sheet without a group's two columns
+//   o_ksw_cal       a month as a calendar (Html field): cells is_present / is_absent /
+//                   is_leave / is_rest / is_future, weeks from Sunday
 //   o_ksw_plan      a schedule the server renders (Html field): before / after,
 //                   rows the action changes marked is_changed, totals in tfoot
+//   o_ksw_track     the steps as one track across the page (Html field)
+//   o_ksw_card      a titled card: a figure panel (o_ksw_card_row, is_total) or a
+//                   step's section on a long record (o_ksw_leave_sections)
 //
 // Usage examples: KSW_deduction ksw_deduction_view_form.
 // ============================================================================
@@ -317,6 +322,231 @@
     }
 }
 
+// A record's steps as one track across the page (Fiori process flow): the
+// server renders it in an Html field (o_ksw_checks). Time Off, Dec 2026.
+.o_form_view .o_ksw_track {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1rem;
+    > .o_ksw_track_step {
+        flex: 1 1 9rem;
+        min-width: 0;
+        display: flex;
+        align-items: flex-start;
+        gap: .45rem;
+        padding: .45rem .6rem;
+        border-top: 3px solid $ksw-line;
+        > .fa {
+            margin-top: .15rem;
+            color: $ksw-border-hover;
+        }
+        > div {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.25;
+        }
+        b {
+            font-size: .86rem;
+            font-weight: 600;
+        }
+        span {
+            font-size: .78rem;
+            color: $ksw-muted;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        &.is_done {
+            border-top-color: $ksw-ok;
+            > .fa { color: $ksw-ok; }
+        }
+        &.is_current {
+            border-top-color: $ksw-teal;
+            background-color: $ksw-accent-soft;
+            border-radius: 0 0 6px 6px;
+            > .fa { color: $ksw-teal; }
+            b { color: $ksw-accent-ink; }
+        }
+        &.is_todo b {
+            color: $ksw-muted;
+            font-weight: 500;
+        }
+    }
+}
+
+// A titled card: a figure panel beside the record, or one step's section on
+// the page (the tabs of a long record, stacked; Time Off, Dec 2026).
+.o_form_view .o_ksw_card {
+    border: 1px solid $ksw-line;
+    border-radius: 10px;
+    background-color: $ksw-card;
+    padding: .85rem 1rem;
+    margin-bottom: 1rem;
+    > .o_ksw_card_title {
+        font-size: .78rem;
+        font-weight: 600;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        color: $ksw-muted;
+        margin-bottom: .6rem;
+    }
+    .o_ksw_card_row {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: .2rem 0;
+        font-variant-numeric: tabular-nums;
+        > b { font-weight: 600; }
+        &.is_muted { color: $ksw-muted; }
+        &.is_warn > b { color: $ksw-star; }
+        &.is_total {
+            margin-top: .25rem;
+            padding-top: .4rem;
+            border-top: 1px solid $ksw-line;
+            font-size: 1.05rem;
+            > b { color: $ksw-accent-ink; }
+        }
+    }
+    .o_ksw_card_meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .2rem 1.25rem;
+        margin-top: .6rem;
+        font-size: .85rem;
+        color: $ksw-muted;
+        b { color: $ksw-text; font-weight: 600; }
+    }
+    .o_ksw_card_note {
+        margin-top: .35rem;
+        font-size: .78rem;
+        color: $ksw-muted;
+    }
+}
+.o_form_view .o_ksw_card_actions {
+    display: flex;
+    gap: .25rem;
+    margin: -.6rem 0 1rem;
+}
+.o_form_view .o_ksw_leave_sections {
+    > .o_ksw_leave_section {
+        padding: 1rem 1.15rem .5rem;
+        // A group's own title inside a section reads as a sub-heading.
+        .o_horizontal_separator,
+        .o_inner_group > .o_horizontal_separator {
+            font-size: .95rem;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+    }
+}
+.o_form_view .o_ksw_leave_title {
+    margin-bottom: .75rem;
+    .o_field_many2one_avatar_employee {
+        font-size: 1.5rem;
+        font-weight: 600;
+        .o_m2o_avatar,
+        .o_m2o_avatar img,
+        .o_m2o_avatar .o_avatar,
+        .o_m2o_avatar_empty {
+            width: 2.1rem;
+            height: 2.1rem;
+            font-size: 1rem;
+            line-height: 2.1rem;
+        }
+    }
+}
+// A long record's head (Time Off, Dec 2026): the person, a muted line about
+// them, then the key figures in one row with room to breathe.
+.o_form_view .o_ksw_leave_head {
+    padding-bottom: 1.1rem;
+    margin-bottom: 1.1rem;
+    border-bottom: 1px solid $ksw-line;
+    .o_hr_leave_title {
+        margin-bottom: .15rem;
+    }
+    .o_ksw_head_sub {
+        color: $ksw-muted;
+        margin-bottom: 1rem;
+    }
+    padding-top: .35rem;
+    .o_ksw_head_facts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+        > div:first-child {
+            grid-column: span 2;
+        }
+        gap: .9rem 1.5rem;
+        > div {
+            display: flex;
+            flex-direction: column;
+            gap: .2rem;
+            min-width: 0;
+        }
+        span {
+            font-size: .75rem;
+            font-weight: 600;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            color: $ksw-muted;
+        }
+        b {
+            font-size: 1.05rem;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+    .o_ksw_head_note {
+        margin-top: .9rem;
+        > span {
+            color: $ksw-muted;
+        }
+    }
+}
+// Main and side columns of the request: a gutter, and cards that breathe.
+.o_form_view .o_hr_leave_content {
+    row-gap: 1rem;
+    > .col_right .o_ksw_card {
+        margin-bottom: .5rem;
+    }
+    > .col_right > div > .o_group,
+    > .col_right > .o_group {
+        margin-top: 1rem;
+    }
+}
+.o_form_view .o_ksw_leave_section {
+    // A group title inside a section is a quiet sub-heading, not a second
+    // shouting title under the section's own.
+    .o_horizontal_separator {
+        text-transform: none !important;
+        font-size: .95rem !important;
+        font-weight: 600 !important;
+        letter-spacing: 0;
+        color: $ksw-text;
+        border-bottom: 0;
+        margin: 1.1rem 0 .4rem !important;
+    }
+}
+.o_form_view .o_ksw_leave_sections {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: .25rem;
+    > .o_ksw_leave_section {
+        margin-bottom: 0;
+        padding: 1.1rem 1.25rem .75rem;
+    }
+}
+.o_form_view .o_ksw_track {
+    margin-bottom: 1.25rem;
+}
+
+.o_form_view .o_ksw_facts .o_ksw_fact_strong {
+    font-size: 1.15rem;
+    color: $ksw-accent-ink;
+}
+
 // A schedule rendered by the server inside an Html field (o_ksw_checks resets
 // the editor chrome): what an action does, month by month.
 .o_form_view table.o_ksw_plan {
@@ -352,6 +582,63 @@
     .o_ksw_plan_muted {
         color: $ksw-muted;
         font-weight: 400;
+    }
+}
+
+// A month as a calendar (attendance sheet): one cell a day, the status in colour.
+.o_form_view table.o_ksw_cal {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 4px;
+    th {
+        font-size: .75rem;
+        font-weight: 600;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: $ksw-muted;
+        text-align: center;
+    }
+    td {
+        height: 3.2rem;
+        border-radius: 6px;
+        padding: .3rem .4rem;
+        vertical-align: top;
+        border: 1px solid $ksw-line;
+        background-color: $ksw-card;
+        > b {
+            display: block;
+            font-size: .85rem;
+        }
+        > span {
+            font-size: .72rem;
+            color: $ksw-muted;
+        }
+        &.o_ksw_cal_pad {
+            border: 0;
+            background: transparent;
+        }
+        &.is_present {
+            background-color: rgba($ksw-ok, .1);
+            border-color: rgba($ksw-ok, .35);
+            > span { color: $ksw-ok; }
+        }
+        &.is_absent {
+            background-color: $ksw-alert-soft;
+            border-color: rgba($ksw-alert, .35);
+            > span { color: $ksw-alert; font-weight: 600; }
+        }
+        &.is_leave {
+            background-color: $ksw-accent-soft;
+            border-color: rgba($ksw-teal, .35);
+            > span { color: $ksw-accent-ink; }
+        }
+        &.is_rest {
+            background-color: $ksw-surface;
+        }
+        &.is_future {
+            opacity: .55;
+        }
     }
 }
 

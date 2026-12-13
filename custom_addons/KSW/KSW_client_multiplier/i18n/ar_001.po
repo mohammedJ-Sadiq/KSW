@@ -1116,3 +1116,73 @@ msgstr "لا يراجع القرار في الطلب %(ref)s إلا %(gm)s، ا�
 #: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
 msgid "Decision reviewed by %(user)s: the refusal of %(day)s is withdrawn and the request is waiting for the decision of %(gm)s again.<br/>Refused for: %(old)s<br/>Reason for the review: %(reason)s"
 msgstr "راجع %(user)s القرار: سُحب رفض %(day)s وعاد الطلب بانتظار قرار %(gm)s.<br/>سبب الرفض: %(old)s<br/>سبب المراجعة: %(reason)s"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid ""
+"%(ref)s is no longer in force: %(other)s replaced its value from %(day)s. "
+"Review %(other)s instead."
+msgstr ""
+"%(ref)s لم يعد سارياً: حلّ %(other)s محل قيمته اعتباراً من %(day)s. راجع "
+"قرار %(other)s بدلاً منه."
+
+#. module: KSW_client_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
+msgid "Back To"
+msgstr "العودة إلى"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid ""
+"Decision reviewed by %(user)s: the approval of %(day)s is withdrawn. "
+"%(client)s is back at <b>%(old)s</b> from %(from)s (was %(new)s), and the "
+"request is waiting for the decision of %(gm)s again.<br/>Reason for the "
+"review: %(reason)s"
+msgstr ""
+"راجع %(user)s القرار: سُحب اعتماد %(day)s، وعاد %(client)s إلى "
+"<b>%(old)s</b> اعتباراً من %(from)s (كان %(new)s)، وعاد الطلب بانتظار قرار "
+"%(gm)s.<br/>سبب المراجعة: %(reason)s"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid ""
+"Only a refused or approved request can have its decision reviewed (%(ref)s)."
+msgstr "لا يُراجع إلا قرار طلب مرفوض أو معتمد (%(ref)s)."
+
+#. module: KSW_client_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
+msgid ""
+"The approval is withdrawn: from the effective date the client goes back to\n"
+"                    the value before it, and the driver trips already re-weighed for it are\n"
+"                    re-weighed back (a paid month gets the difference in the driver's next\n"
+"                    open month). The request then waits for the GM's decision again: he\n"
+"                    approves it, changes the figures, returns it or refuses it."
+msgstr ""
+"يُسحب الاعتماد: يعود العميل اعتباراً من تاريخ السريان إلى القيمة السابقة، "
+"وتُعاد موازنة ردود السائقين التي احتُسبت عليه (الشهر المصروف يُضاف فرقه إلى "
+"أول شهر مفتوح للسائق). ثم يعود الطلب بانتظار قرار المدير العام: يعتمده، أو "
+"يعدّل الأرقام، أو يعيده لمقدم الطلب، أو يرفضه."
+
+#. module: KSW_client_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
+msgid "Value Withdrawn"
+msgstr "القيمة المسحوبة"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid "a later change"
+msgstr "تعديل لاحق"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid ""
+"«الرد المضاعف» back to <b>%(old)s</b> from %(day)s: the approval of %(ref)s "
+"(%(new)s) was withdrawn by %(user)s."
+msgstr ""
+"عاد «الرد المضاعف» إلى <b>%(old)s</b> اعتباراً من %(day)s: سحب %(user)s "
+"اعتماد %(ref)s (%(new)s)."

@@ -1,0 +1,218 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-13 03:14+0000\n"
+"PO-Revision-Date: 2026-12-13 03:14+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar_001\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.js:0
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "Approved after they started"
+msgstr "اعتُمدت بعد بدايتها"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "Approved time off by week it starts"
+msgstr "الإجازات المعتمدة حسب أسبوع البدء"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.js:0
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "Away today"
+msgstr "غائبون اليوم"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "Away today, by department"
+msgstr "الغائبون اليوم حسب القسم"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.js:0
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "Back within a week"
+msgstr "عائدون خلال أسبوع"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "By type"
+msgstr "حسب النوع"
+
+#. module: KSW_leave_dashboard
+#: model:ir.model.fields,field_description:KSW_leave_dashboard.field_ksw_leave_dashboard__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: KSW_leave_dashboard
+#: model:ir.model.fields,field_description:KSW_leave_dashboard.field_ksw_leave_dashboard__id
+msgid "ID"
+msgstr "المعرف"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "Loading…"
+msgstr "جارٍ التحميل…"
+
+#. module: KSW_leave_dashboard
+#. odoo-python
+#: code:addons/KSW_leave_dashboard/models/leave_dashboard.py:0
+msgid "No department"
+msgstr "بدون قسم"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "Nobody is away today."
+msgstr "لا يوجد غائبون اليوم."
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.js:0
+msgid "Other time off"
+msgstr "إجازات أخرى"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "Refresh"
+msgstr "تحديث"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.js:0
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "Returns not confirmed"
+msgstr "عودة لم تُؤكد"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.js:0
+msgid "Sick leave"
+msgstr "إجازة مرضية"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "Starts soon, not approved"
+msgstr "تبدأ قريباً ولم تُعتمد"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.js:0
+msgid "Starts within 3 days, not approved"
+msgstr "تبدأ خلال 3 أيام ولم تُعتمد"
+
+#. module: KSW_leave_dashboard
+#. odoo-python
+#: code:addons/KSW_leave_dashboard/models/leave_dashboard.py:0
+msgid "The time off overview is for managers, HR, Accounting and the GM."
+msgstr ""
+"نظرة الإجازات العامة للمديرين والموارد البشرية والمحاسبة والمدير العام."
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+#: model:ir.actions.client,name:KSW_leave_dashboard.action_ksw_leave_overview
+#: model:ir.model,name:KSW_leave_dashboard.model_ksw_leave_dashboard
+msgid "Time Off Overview"
+msgstr "نظرة عامة على الإجازات"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.js:0
+msgid "Vacations"
+msgstr "الإجازات السنوية"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "Waiting for Me"
+msgstr "بانتظاري"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.js:0
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "Waiting for approval"
+msgstr "بانتظار الاعتماد"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.js:0
+msgid "Waiting for me"
+msgstr "بانتظاري"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "Waiting, by step"
+msgstr "الانتظار حسب المرحلة"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "count · oldest"
+msgstr "العدد · الأقدم"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "days"
+msgstr "يوم"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "first day within 3 days (or past)"
+msgstr "أول يوم خلال 3 أيام (أو مضى)"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "last 8 weeks"
+msgstr "آخر 8 أسابيع"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "last day in the next 7 days"
+msgstr "آخر يوم خلال 7 أيام قادمة"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "on approved time off or on vacation"
+msgstr "في إجازة معتمدة أو في إجازة سنوية"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "this month"
+msgstr "هذا الشهر"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "vacation ended over 2 days ago"
+msgstr "انتهت الإجازة قبل أكثر من يومين"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "waiting for you"
+msgstr "بانتظارك"

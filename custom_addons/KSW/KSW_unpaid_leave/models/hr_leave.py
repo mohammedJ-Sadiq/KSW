@@ -316,6 +316,7 @@ class HrLeaveUnpaid(models.Model):
     def action_acc_approve(self):
         """Override: for unpaid leaves, log the unpaid accounting fields.
         For combined annual+unpaid leaves, also log unpaid fields."""
+        self = self.with_context(ksw_leave_step=True)
         unpaid = self.filtered(self._is_unpaid_leave)
         remaining = self - unpaid
 
@@ -425,6 +426,7 @@ class HrLeaveUnpaid(models.Model):
         It is created before _action_validate for the same reason as on
         annual leave: x_return_state is the payslip guard.
         """
+        self = self.with_context(ksw_leave_step=True)
         unpaid = self.filtered(self._is_unpaid_leave)
         remaining = self - unpaid
 
@@ -664,8 +666,20 @@ class HrLeaveUnpaid(models.Model):
                 sheet._sync_line_attendance(
                     lines.filtered(lambda l: l.sheet_id == sheet))
 
-
-
-
-
+    def _ksw_request_print_data(self):
+        """The excess-days figures Accounting enters on an unpaid / combined
+        leave, on the Time Off Request print (deducted on the payslip)."""
+        data = super()._ksw_request_print_data()
+        rec = self.sudo()
+        if rec.x_financial_consideration_excess:
+            data['items'].append({
+                'label': 'Excess days consideration · مقابل الأيام الزائدة',
+                'note': rec.x_financial_consideration_excess_description,
+                'amount': -rec.x_financial_consideration_excess})
+        if rec.x_visa_cost_recovery:
+            data['items'].append({
+                'label': 'Visa cost recovery · استرداد تكلفة التأشيرة',
+                'note': rec.x_visa_cost_recovery_description,
+                'amount': -rec.x_visa_cost_recovery})
+        return data
 

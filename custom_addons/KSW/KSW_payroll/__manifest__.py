@@ -1,7 +1,7 @@
 {
     'name': 'KSW - Odoo 19 HR Payroll',
     'category': 'Human Resources/Payroll',
-    'version': '19.0.1.34.0',
+    'version': '19.0.1.35.0',
     'sequence': 1,
     'author': 'Mohammed Albadr',
     'summary': 'HR Payroll Management for Odoo 19 Community Edition',
@@ -67,6 +67,7 @@ Extends om_hr_payroll with:
         # Reports
         'report/report_payslip_deduction_templates.xml',
         'report/report_annual_vacation_templates.xml',
+        'report/report_leave_request_settlement.xml',
     ],
     'assets': {
         'web.assets_backend': [

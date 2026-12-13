@@ -82,6 +82,8 @@
                 <field name="x_requested_days_display" readonly="1"
                        class="w-auto"
                        invisible="not x_is_annual_leave_type"/>
+                <!-- The replaced field took the core's closing bracket with it. -->
+                <span>)</span>
             </xpath>
 
             <!-- Return confirmation button in header -->
@@ -90,7 +92,7 @@
                         name="action_confirm_return_manager"
                         type="object"
                         class="oe_highlight"
-                        invisible="not x_can_confirm_return_manager or x_annual_approval_state == 'pending_employee_signature'"/>
+                        invisible="not x_can_confirm_return_manager"/>
             </xpath>
 
             <!-- ===== Multi-step approval buttons ===== -->
@@ -240,7 +242,7 @@
                     </group>
 
                     <group name="ksw_annual_return_status" string="Return Status"
-                           invisible="x_return_state == 'not_applicable' or x_annual_approval_state == 'pending_employee_signature'">
+                           invisible="x_return_state == 'not_applicable'">
                         <field name="x_return_date"
                                readonly="x_return_state == 'hr_confirmed' and not x_can_edit_return_date"
                                required="x_return_state == 'on_vacation' and x_can_confirm_return_manager"/>
@@ -389,12 +391,26 @@
                     <page string="📊 Decision Support" name="decision_support"
                           invisible="x_annual_approval_state == 'pending_dm'"
                           groups="KSW_annual_leave.group_annual_leave_hr,KSW_annual_leave.group_annual_leave_acc,KSW_annual_leave.group_annual_leave_gm">
-                        <group string="End-of-Service (Saudi Art. 84–88)">
-                            <field name="x_eos_service_years" readonly="1"/>
-                            <field name="x_eos_last_wage" readonly="1"/>
-                            <field name="x_eos_termination_amount" readonly="1"/>
-                            <field name="x_eos_resignation_amount" readonly="1"/>
-                        </group>
+                        <!-- What the employee would be owed if he left now (Saudi Labour
+                             Law Art. 84 to 88), as one line of figures (Dec 2026). -->
+                        <div class="o_ksw_facts mb-2">
+                            <div class="o_ksw_fact">
+                                <span class="o_ksw_fact_label">Service (Years)</span>
+                                <field name="x_eos_service_years" readonly="1"/>
+                            </div>
+                            <div class="o_ksw_fact">
+                                <span class="o_ksw_fact_label">Last Wage</span>
+                                <field name="x_eos_last_wage" readonly="1"/>
+                            </div>
+                            <div class="o_ksw_fact">
+                                <span class="o_ksw_fact_label">If Terminated (Art. 84)</span>
+                                <field name="x_eos_termination_amount" readonly="1"/>
+                            </div>
+                            <div class="o_ksw_fact">
+                                <span class="o_ksw_fact_label">If He Resigns (Art. 85)</span>
+                                <field name="x_eos_resignation_amount" readonly="1"/>
+                            </div>
+                        </div>
                     </page>
 
                     <!-- Tab 5 · Approval Trail -->

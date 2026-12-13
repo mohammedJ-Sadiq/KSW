@@ -125,6 +125,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_attendance_sheet/models/attendance_sheet_line.py:0
 #: model:ir.model.fields,field_description:KSW_attendance_sheet.field_ksw_attendance_sheet__total_absent
+#: code:addons/KSW_attendance_sheet/models/attendance_sheet.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_list
 msgid "Absent"
 msgstr ""
 
@@ -143,6 +145,7 @@ msgstr ""
 
 #. module: KSW_attendance_sheet
 #: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_list
 msgid "Apply Approved Time Off"
 msgstr ""
 
@@ -524,6 +527,7 @@ msgstr ""
 #. module: KSW_attendance_sheet
 #: model:ir.model.fields,field_description:KSW_attendance_sheet.field_ksw_attendance_sheet__month
 #: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_search
+#: model:ir.model.fields,field_description:KSW_attendance_sheet.field_ksw_attendance_sheet__x_calendar_html
 msgid "Month"
 msgstr ""
 
@@ -632,6 +636,9 @@ msgstr ""
 #. module: KSW_attendance_sheet
 #. odoo-python
 #: code:addons/KSW_attendance_sheet/models/attendance_sheet_line.py:0
+#: code:addons/KSW_attendance_sheet/models/attendance_sheet.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_list
 msgid "Present"
 msgstr ""
 
@@ -692,6 +699,7 @@ msgstr ""
 #. module: KSW_attendance_sheet
 #: model:ir.model.fields,field_description:KSW_attendance_sheet.field_ksw_attendance_sheet__state
 #: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_search
+#: model:ir.model.fields,field_description:KSW_attendance_sheet.field_ksw_attendance_sheet__x_stage
 msgid "Status"
 msgstr ""
 
@@ -991,4 +999,402 @@ msgstr ""
 #. module: KSW_attendance_sheet
 #: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_list
 msgid "⟳ Generate All Sheets"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#. odoo-python
+#: code:addons/KSW_attendance_sheet/models/attendance_sheet.py:0
+msgid ""
+"%(name)s has no manager above them: the Sheet Manager confirms this sheet."
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#. odoo-python
+#: code:addons/KSW_attendance_sheet/models/attendance_sheet.py:0
+msgid ""
+"A sheet is confirmed or reopened with its buttons, never by writing its "
+"status."
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:hr.leave.type,name:KSW_attendance_sheet.leave_type_fingerprint_correction
+msgid "Fingerprint Correction (تصحيح البصمة)"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,field_description:KSW_attendance_sheet.field_ksw_attendance_sheet__x_is_current_month
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_search
+msgid "This Month"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#. odoo-python
+#: code:addons/KSW_attendance_sheet/models/attendance_sheet.py:0
+msgid ""
+"This is your own attendance sheet: your manager confirms it, or the Sheet "
+"Manager when no one is above you."
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#. odoo-python
+#: code:addons/KSW_attendance_sheet/models/attendance_sheet_line.py:0
+msgid "This is your own attendance sheet: your manager marks it."
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#. odoo-python
+#: code:addons/KSW_attendance_sheet/models/attendance_sheet.py:0
+msgid "%(n)s days left"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_form
+msgid "<b class=\"me-1\">Cannot go to payroll yet.</b>"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_form
+msgid ""
+"<b class=\"me-1\">Your step.</b>Mark anyone absent below, then\n"
+"                            Confirm and Send to Payroll."
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_form
+msgid "<i class=\"fa fa-check-circle\" role=\"img\" aria-label=\"Sent\" title=\"Sent\"/>"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_form
+msgid "<i class=\"fa fa-clock-o\" role=\"img\" aria-label=\"Waiting\" title=\"Waiting\"/>"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_form
+msgid ""
+"<i class=\"fa fa-exclamation-triangle\" role=\"img\" aria-label=\"Blocked\" "
+"title=\"Blocked\"/>"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_form
+msgid ""
+"<i class=\"fa fa-hand-o-right\" role=\"img\" aria-label=\"Your step\" "
+"title=\"Your step\"/>"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_form
+msgid "<span class=\"o_ksw_fact_label\">Absent</span>"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_form
+msgid "<span class=\"o_ksw_fact_label\">Days</span>"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_form
+msgid "<span class=\"o_ksw_fact_label\">Department</span>"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_form
+msgid "<span class=\"o_ksw_fact_label\">Manager</span>"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_form
+msgid "<span class=\"o_ksw_fact_label\">On Time Off</span>"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_form
+msgid "<span class=\"o_ksw_fact_label\">Present</span>"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_form
+msgid "<span class=\"o_ksw_fact_label\">Rest Days</span>"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,field_description:KSW_attendance_sheet.field_ksw_attendance_sheet__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,field_description:KSW_attendance_sheet.field_ksw_attendance_sheet__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,field_description:KSW_attendance_sheet.field_ksw_attendance_sheet__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,field_description:KSW_attendance_sheet.field_ksw_attendance_sheet__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_form
+msgid "All Absent"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_form
+msgid "All Present"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_form
+msgid "Attendance Sheet ·"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#. odoo-python
+#: code:addons/KSW_attendance_sheet/models/attendance_sheet.py:0
+msgid "Closed %(n)s days ago"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_list
+msgid "Confirm and Send to Payroll"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_form
+msgid "Days"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,field_description:KSW_attendance_sheet.field_ksw_attendance_sheet__x_deadline_label
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_list
+msgid "Deadline"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,help:KSW_attendance_sheet.field_ksw_attendance_sheet__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#. odoo-python
+#: code:addons/KSW_attendance_sheet/models/attendance_sheet.py:0
+msgid "Fri"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_list
+msgid "Generate All Sheets"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,field_description:KSW_attendance_sheet.field_ksw_attendance_sheet__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,help:KSW_attendance_sheet.field_ksw_attendance_sheet__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#. odoo-python
+#: code:addons/KSW_attendance_sheet/models/attendance_sheet.py:0
+msgid "Last day"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#. odoo-python
+#: code:addons/KSW_attendance_sheet/models/attendance_sheet.py:0
+msgid "Mon"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,field_description:KSW_attendance_sheet.field_ksw_attendance_sheet__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields.selection,name:KSW_attendance_sheet.selection__ksw_attendance_sheet__x_stage__blocked
+msgid "Needs attention"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,field_description:KSW_attendance_sheet.field_ksw_attendance_sheet__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,field_description:KSW_attendance_sheet.field_ksw_attendance_sheet__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,field_description:KSW_attendance_sheet.field_ksw_attendance_sheet__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,field_description:KSW_attendance_sheet.field_ksw_attendance_sheet__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.actions.act_window,help:KSW_attendance_sheet.action_ksw_attendance_sheet_waiting
+msgid "Nothing waits for you"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,field_description:KSW_attendance_sheet.field_ksw_attendance_sheet__x_leave_days
+msgid "On Time Off"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,field_description:KSW_attendance_sheet.field_ksw_attendance_sheet__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#. odoo-python
+#: code:addons/KSW_attendance_sheet/models/attendance_sheet.py:0
+msgid "Rest"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,field_description:KSW_attendance_sheet.field_ksw_attendance_sheet__x_rest_days
+msgid "Rest Days"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#. odoo-python
+#: code:addons/KSW_attendance_sheet/models/attendance_sheet.py:0
+msgid "Sat"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields.selection,name:KSW_attendance_sheet.selection__ksw_attendance_sheet__x_stage__confirmed
+msgid "Sent to payroll"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_form
+msgid "Sent to payroll by"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,help:KSW_attendance_sheet.field_ksw_attendance_sheet__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#. odoo-python
+#: code:addons/KSW_attendance_sheet/models/attendance_sheet.py:0
+msgid "Sun"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_form
+msgid "The Month"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,help:KSW_attendance_sheet.field_ksw_attendance_sheet__x_manager_is_self
+msgid ""
+"The employee is recorded as their own manager: the Sheet Manager confirms."
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,help:KSW_attendance_sheet.field_ksw_attendance_sheet__x_block_summary
+msgid "The first line of the blocked reason; the sheet shows all of it."
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#. odoo-python
+#: code:addons/KSW_attendance_sheet/models/attendance_sheet.py:0
+msgid "Thu"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#. odoo-python
+#: code:addons/KSW_attendance_sheet/models/attendance_sheet.py:0
+msgid "Time off"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields.selection,name:KSW_attendance_sheet.selection__ksw_attendance_sheet__x_stage__to_confirm
+msgid "To confirm"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#. odoo-python
+#: code:addons/KSW_attendance_sheet/models/attendance_sheet.py:0
+msgid "Tue"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,help:KSW_attendance_sheet.field_ksw_attendance_sheet__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_form
+msgid "Waiting for"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.actions.act_window,name:KSW_attendance_sheet.action_ksw_attendance_sheet_waiting
+#: model:ir.model.fields,field_description:KSW_attendance_sheet.field_ksw_attendance_sheet__x_is_pending_my_action
+#: model:ir.ui.menu,name:KSW_attendance_sheet.menu_ksw_attendance_sheet_waiting
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_search
+msgid "Waiting for Me"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#. odoo-python
+#: code:addons/KSW_attendance_sheet/models/attendance_sheet.py:0
+msgid "Wed"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,field_description:KSW_attendance_sheet.field_ksw_attendance_sheet__x_block_summary
+msgid "What Blocks It"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_list
+msgid "Withdraw from Payroll"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,field_description:KSW_attendance_sheet.field_ksw_attendance_sheet__x_manager_is_self
+msgid "X Manager Is Self"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.actions.act_window,help:KSW_attendance_sheet.action_ksw_attendance_sheet_waiting
+msgid ""
+"Your team's monthly attendance sheets appear here until you send them to "
+"payroll."
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_form
+msgid "on"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_sheet.ksw_attendance_sheet_view_form
+msgid ""
+"to\n"
+"                            confirm the month. Until then payroll reads it as zero attendance."
 msgstr ""

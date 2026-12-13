@@ -29,6 +29,7 @@
                        groups="hr.group_hr_user,om_hr_payroll.group_hr_payroll_user,KSW_annual_leave.group_annual_leave_hr,KSW_annual_leave.group_annual_leave_acc,KSW_annual_leave.group_annual_leave_gm,KSW_deduction.group_loan_hr,KSW_deduction.group_loan_acc,KSW_deduction.group_loan_gm,KSW_deduction.group_acc_data_entry,KSW_deduction.group_deduction_officer,KSW_deduction.group_deduction_manager,KSW_deduction.group_installment_edit">
 
                     <group string="Still Owed">
+                        <label for="x_ksw_ded_outstanding"/>
                         <div class="o_row">
                             <field name="x_ksw_ded_outstanding" readonly="1"/>
                             <button name="action_view_leave_outstanding_installments"
@@ -37,6 +38,7 @@
                                     title="Show the installments behind this total"
                                     invisible="x_ksw_ded_outstanding == 0"/>
                         </div>
+                        <label for="x_ksw_ded_month_total"/>
                         <div class="o_row">
                             <field name="x_ksw_ded_month_total" readonly="1"/>
                             <button name="action_view_leave_month_installments"

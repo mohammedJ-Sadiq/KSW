@@ -41,27 +41,6 @@
                             <span class="o_stat_text">Vacation Payslip(s)</span>
                         </div>
                     </button>
-                    <button class="oe_stat_button"
-                            name="action_print_vacation_report"
-                            type="object"
-                            icon="fa-print">
-                        <div class="o_field_widget o_stat_info">
-                            <span class="o_stat_text">Print Vacation</span>
-                            <span class="o_stat_text">Report</span>
-                        </div>
-                    </button>
-                    <button class="oe_stat_button"
-                            name="action_recompute_vacation_payslip"
-                            type="object"
-                            icon="fa-refresh"
-                            invisible="not x_vacation_payslip_id"
-                            groups="om_hr_payroll.group_hr_payroll_user,KSW_annual_leave.group_annual_leave_hr"
-                            confirm="This will cancel the existing payslip and recreate it from the current leave inputs. Continue?">
-                        <div class="o_field_widget o_stat_info">
-                            <span class="o_stat_text">Recompute</span>
-                            <span class="o_stat_text">Payslip</span>
-                        </div>
-                    </button>
                 </div>
             </xpath>
 
@@ -71,61 +50,67 @@
             <!-- and salary figures before the chain completes.     -->
             <!-- ================================================== -->
             <xpath expr="//page[@name='decision_support']" position="after">
-                <page string="🧮 Vacation Calculation" name="vacation_calculation"
+                <!-- The settlement, as figures (Dec 2026 UI revision: a section
+                     of the request page, see hr.leave._get_view). One print
+                     only: the Time Off Request carries the settlement. -->
+                <page string="Settlement" name="vacation_calculation"
                       invisible="not x_annual_approval_state"
                       groups="om_hr_payroll.group_hr_payroll_user,KSW_annual_leave.group_annual_leave_hr,KSW_annual_leave.group_annual_leave_acc,KSW_annual_leave.group_annual_leave_gm">
 
                     <field name="x_settlement_transfer_status" invisible="1"/>
-                    <div class="alert alert-info" role="alert"
+                    <div class="o_ksw_next" role="status"
                          invisible="not x_settlement_transfer_status">
                         <strong>Bank transfer:</strong>
-                        <field name="x_settlement_transfer_status"
-                               class="d-block" nolabel="1"/>
+                        <field name="x_settlement_transfer_status" nolabel="1"/>
                     </div>
 
-                    <div class="alert alert-warning" role="alert"
+                    <div class="o_ksw_next o_ksw_next_warn" role="status"
                          invisible="not x_vacation_calc_is_preview">
-                        <strong>Provisional figures.</strong>
-                        This calculation was generated before the request
-                        finished its approval chain, so some inputs
-                        (penalty, commissions, loans, flight ticket) may
-                        still be missing or change. A definitive payslip
-                        replaces it at GM final approval.
+                        <i class="fa fa-exclamation-circle" role="img" aria-label="Provisional" title="Provisional"/>
+                        <span class="o_ksw_next_text"><b>Provisional.</b> Calculated before the last approval:
+                            the penalty, commissions, loans or ticket may still change. The GM's final
+                            approval replaces it with the definitive payslip.</span>
                     </div>
 
-                    <div class="alert alert-info" role="alert"
-                         invisible="x_has_vacation_calc or not x_can_preview_vacation_payslip">
-                        No calculation has been generated yet. Use
-                        <strong>Generate Draft Calculation</strong> below to
-                        see the vacation balance and salary figures as they
-                        stand right now.
+                    <div class="o_ksw_facts" invisible="not x_has_vacation_calc">
+                        <div class="o_ksw_fact o_ksw_fact_wide">
+                            <span class="o_ksw_fact_label">Period</span>
+                            <field name="x_vacation_calc_period" readonly="1"/>
+                        </div>
+                        <div class="o_ksw_fact">
+                            <span class="o_ksw_fact_label">Balance Settled</span>
+                            <field name="x_vacation_calc_balance" readonly="1"/>
+                        </div>
+                        <div class="o_ksw_fact">
+                            <span class="o_ksw_fact_label">Gross</span>
+                            <field name="x_vacation_calc_gross" readonly="1"/>
+                        </div>
+                        <div class="o_ksw_fact">
+                            <span class="o_ksw_fact_label">Deductions</span>
+                            <field name="x_vacation_calc_deductions" readonly="1"/>
+                        </div>
+                        <div class="o_ksw_fact">
+                            <span class="o_ksw_fact_label">Net Payable</span>
+                            <field name="x_vacation_calc_net" readonly="1" class="o_ksw_fact_strong"/>
+                        </div>
                     </div>
 
-                    <button string="🧮 Generate Draft Calculation"
-                            name="action_preview_vacation_payslip"
-                            type="object" class="btn-secondary"
-                            invisible="not x_can_preview_vacation_payslip"
-                            confirm="This produces a DRAFT vacation payslip from the data entered so far. Any earlier draft calculation for this request is cancelled. Continue?"/>
-
-                    <group invisible="not x_has_vacation_calc">
-                        <group string="Calculation">
-                            <field name="x_vacation_calc_period"
-                                   string="Payslip Period" readonly="1"/>
-                            <field name="x_vacation_calc_balance"
-                                   string="Vacation Balance Settlement"
-                                   readonly="1"/>
-                        </group>
-                        <group string="Salary">
-                            <field name="x_vacation_calc_gross"
-                                   string="Gross" readonly="1"/>
-                            <field name="x_vacation_calc_deductions"
-                                   string="Total Deductions" readonly="1"/>
-                            <field name="x_vacation_calc_net"
-                                   string="Net Payable" readonly="1"
-                                   class="fw-bold"/>
-                        </group>
-                    </group>
-
+                    <p class="text-muted mb-2"
+                       invisible="x_has_vacation_calc or not x_can_preview_vacation_payslip">
+                        Not calculated yet. A draft calculation shows the balance and salary figures as
+                        they stand today.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button string="Draft Calculation" name="action_preview_vacation_payslip"
+                                type="object" class="btn-secondary" icon="fa-calculator"
+                                invisible="not x_can_preview_vacation_payslip"
+                                confirm="This produces a DRAFT vacation payslip from the data entered so far. Any earlier draft calculation for this request is cancelled. Continue?"/>
+                        <button string="Recompute Payslip" name="action_recompute_vacation_payslip"
+                                type="object" class="btn-link" icon="fa-refresh"
+                                invisible="not x_vacation_payslip_id"
+                                groups="om_hr_payroll.group_hr_payroll_user,KSW_annual_leave.group_annual_leave_hr"
+                                confirm="This will cancel the existing payslip and recreate it from the current leave inputs. Continue?"/>
+                    </div>
                 </page>
             </xpath>
 

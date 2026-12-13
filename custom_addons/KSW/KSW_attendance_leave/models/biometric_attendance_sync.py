@@ -110,6 +110,15 @@ class BiometricAttendanceSyncKSW(models.AbstractModel):
              day.strftime("%Y-%m-%d"),
              (day + timedelta(days=1)).strftime("%Y-%m-%d")))
 
+        # The SQL above bypasses the ORM: refresh the day's stored status
+        # (x_day_status) from what is now in the table.
+        if new_cr is env.cr:
+            day_rows = env['hr.attendance'].sudo().search([
+                ('employee_id', '=', emp_id),
+                ('check_in', '>=', day.strftime("%Y-%m-%d")),
+                ('check_in', '<', (day + timedelta(days=1)).strftime("%Y-%m-%d"))])
+            day_rows.invalidate_recordset()
+            day_rows._compute_day_status()
         return created, updated
 
     # -- Targeted download: one period, chosen employees ----------------------

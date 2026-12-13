@@ -12,6 +12,11 @@ class KswClientMultiplierRefuseWizard(models.TransientModel):
                              ('review', 'Review Decision')],
                             default='refuse', required=True)
     reason = fields.Text(string='Reason', required=True)
+    # What a review withdraws: a refusal, or an approval already in force.
+    request_state = fields.Selection(related='request_id.state')
+    old_multiplier = fields.Float(related='request_id.old_multiplier')
+    new_multiplier = fields.Float(related='request_id.new_multiplier')
+    effective_date = fields.Date(related='request_id.effective_date')
 
     def action_confirm(self):
         if self.mode == 'return':

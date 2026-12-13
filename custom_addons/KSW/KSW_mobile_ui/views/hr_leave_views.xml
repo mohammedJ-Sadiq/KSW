@@ -58,7 +58,7 @@
                             <field name="x_return_state" widget="badge"/>
                             <button name="action_confirm_return_manager" type="object"
                                     class="btn btn-sm btn-primary"
-                                    invisible="not x_can_confirm_return_manager or x_annual_approval_state == 'pending_employee_signature'">
+                                    invisible="not x_can_confirm_return_manager">
                                 Confirm Return
                             </button>
                         </div>

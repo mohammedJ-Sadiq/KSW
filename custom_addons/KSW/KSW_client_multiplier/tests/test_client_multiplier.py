@@ -307,7 +307,7 @@ class TestClientMultiplier(TransactionCase):
         self.assertEqual(self.client.next_multiplier, 2.5)
         self.assertNotIn(req, Request.with_user(self.gm).search(mine))
 
-    def test_only_the_gm_reviews_and_only_a_refusal(self):
+    def test_only_the_gm_reviews(self):
         req = self._refused()
         self.assertFalse(req.with_user(self.supervisor).can_review)
         with self.assertRaises(UserError):
@@ -316,12 +316,10 @@ class TestClientMultiplier(TransactionCase):
         with self.assertRaises(AccessError):
             req.with_user(self.other_gm)._reopen('mine')
         self.assertEqual(req.state, 'refused')
-        approved = self._request(new=3.0, days=9)
-        approved.with_user(self.supervisor).action_submit()
-        approved.with_user(self.gm).action_approve()
-        self.assertFalse(approved.with_user(self.gm).can_review)
+        pending = self._sent(new=3.0, days=9)
+        self.assertFalse(pending.with_user(self.gm).can_review)
         with self.assertRaises(UserError):
-            approved.with_user(self.gm)._reopen('undo')
+            pending.with_user(self.gm)._reopen('undo')
 
     def test_review_is_checked_like_a_submission(self):
         req = self._refused(new=2.5, days=5)
@@ -351,3 +349,84 @@ class TestClientMultiplier(TransactionCase):
             req.with_user(admin).action_approve()
         req.with_user(self.gm).action_approve()
         self.assertEqual(req.state, 'approved')
+
+    # MR/2026/0022 again (13 Dec 2026): approved after the review, and the GM
+    # may need to take that back too. Review Decision on an approval first
+    # takes its value out of the history, then waits for him as any request.
+    def _approved(self, **kw):
+        req = self._sent(**kw)
+        req.with_user(self.gm).action_approve()
+        return req
+
+    def _review(self, req, user=None, reason='Checked the time again'):
+        self.env['ksw.client.multiplier.refuse.wizard'].with_user(user or self.gm).create({
+            'request_id': req.id, 'mode': 'review', 'reason': reason}).action_confirm()
+
+    def test_gm_withdraws_his_approval_then_decides_again(self):
+        Request = self.env['ksw.client.multiplier.request']
+        resolve = self.env['ksw.client.multiplier']._multiplier_on
+        req = self._approved(new=2.5, days=0)
+        day = req.effective_date
+        self.assertEqual(self.client.current_multiplier, 2.5)
+        self.assertTrue(req.with_user(self.gm).can_review)
+        self.assertFalse(req.with_user(self.supervisor).can_review)
+        with self.assertRaises(UserError):
+            req.with_user(self.supervisor)._reopen('mine')
+        before = set(req.message_ids.ids) | set(self.client.message_ids.ids)
+        with patch.object(type(req), '_after_withdraw', autospec=True) as hook:
+            self._review(req)
+        hook.assert_called_once_with(req, 2.5)
+        # Out of the history: the client is back at 2.0 from that day.
+        self.assertFalse(self.client.rate_ids.filtered(lambda r: r.date_from == day))
+        self.assertEqual(resolve(['1203ZZ001'], day), {'1203ZZ001': 2.0})
+        self.assertEqual(self.client.current_multiplier, 2.0)
+        self.assertEqual(req.state, 'pending')
+        self.assertEqual((req.old_multiplier, req.new_multiplier), (2.0, 2.5))
+        self.assertFalse(req.approved_by_id or req.approved_on)
+        self.assertIn(req, Request.with_user(self.gm).search(
+            [('x_is_pending_my_action', '=', True)]))
+        logged = req.message_ids.filtered(lambda m: m.id not in before
+                                          and 'approval of' in (m.body or ''))
+        self.assertTrue(logged)
+        self.assertIn('Checked the time again', logged.body)
+        self.assertIn(self.supervisor.partner_id, logged.partner_ids)
+        self.assertTrue(self.client.message_ids.filtered(
+            lambda m: m.id not in before and 'was withdrawn' in (m.body or '')))
+        # He corrects the figure and approves: one line, his new value.
+        req.with_user(self.gm).write({'new_multiplier': 2.25})
+        req.with_user(self.gm).action_approve()
+        self.assertEqual(self.client.rate_ids.filtered(lambda r: r.date_from == day).mapped(
+            'multiplier'), [2.25])
+        self.assertEqual(self.client.current_multiplier, 2.25)
+
+    def test_withdrawn_approval_refused_stays_out(self):
+        req = self._approved(new=2.5, days=0)
+        self._review(req)
+        req.with_user(self.gm)._refuse('Site did not change after all')
+        self.assertEqual(req.state, 'refused')
+        self.assertEqual(self.client.current_multiplier, 2.0)
+        self.assertFalse(self.client.rate_ids.filtered(lambda r: r.request_id == req))
+
+    def test_a_replaced_approval_hands_the_day_back_to_the_earlier_one(self):
+        first = self._approved(new=2.5, days=3)
+        second = self._approved(new=3.0, days=3)
+        day = first.effective_date
+        line = self.client.rate_ids.filtered(lambda r: r.date_from == day)
+        self.assertEqual((line.multiplier, line.request_id), (3.0, second))
+        # The earlier one is no longer in force: the later one is reviewed.
+        self.assertFalse(first.with_user(self.gm).can_review)
+        with self.assertRaises(UserError):
+            first.with_user(self.gm)._reopen('undo')
+        self._review(second)
+        self.assertEqual((line.multiplier, line.request_id), (2.5, first))
+        self.assertTrue(first.with_user(self.gm).can_review)
+
+    def test_super_admin_withdraws_an_approval_for_the_gm(self):
+        admin = new_test_user(self.env, 'mr_sysadmin2', groups='base.group_user,base.group_system')
+        req = self._approved(new=2.5, days=0)
+        self.assertTrue(req.with_user(admin).can_review)
+        self._review(req, user=admin, reason='GM asked by phone')
+        self.assertEqual(req.state, 'pending')
+        self.assertEqual(self.client.current_multiplier, 2.0)
+        with self.assertRaises(UserError):
+            req.with_user(admin).action_approve()

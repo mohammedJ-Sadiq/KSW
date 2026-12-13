@@ -18,6 +18,10 @@
                             class="oe_highlight" invisible="not x_can_accounting"
                             confirm="The values are complete? The previous user is charged with the total."/>
                     <field name="workshop_request_id" invisible="1"/>
+                    <!-- Report Misuse pressed by mistake: the receipt finishes as Condition Good. -->
+                    <button name="action_condition_good" type="object" string="No Misuse: Condition Good"
+                            invisible="not x_can_workshop or kind != 'misuse' or not workshop_request_id"
+                            confirm="Nothing was found? This form is cancelled and the vehicle is received in good condition."/>
                     <button name="action_open_receipt" type="object" string="Open Vehicle Receipt"
                             invisible="not workshop_request_id"/>
                     <!-- Where the workshop goes next: blue while the handover waits. -->

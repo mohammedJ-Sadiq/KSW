@@ -11,6 +11,10 @@ from odoo.fields import Domain
 _logger = logging.getLogger(__name__)
 
 
+# Written only by the confirm / reopen buttons and the system.
+SHEET_WORKFLOW_FIELDS = frozenset({'state', 'is_locked', 'x_confirmed_by', 'x_confirmed_on'})
+
+
 class KswAttendanceSheet(models.Model):
     _name = 'ksw.attendance.sheet'
     _description = 'Monthly Attendance Sheet'
@@ -130,6 +134,25 @@ class KswAttendanceSheet(models.Model):
         search='_search_is_current_month',
     )
 
+    # ── Supervisor worklist and the object page (Dec 2026 UI revision) ──
+    x_manager_is_self = fields.Boolean(
+        compute='_compute_manager_is_self', store=True,
+        help='The employee is recorded as their own manager: the Sheet Manager confirms.')
+    x_is_pending_my_action = fields.Boolean(
+        string='Waiting for Me', compute='_compute_is_pending_my_action',
+        search='_search_is_pending_my_action')
+    x_stage = fields.Selection([
+        ('to_confirm', 'To confirm'),
+        ('blocked', 'Needs attention'),
+        ('confirmed', 'Sent to payroll'),
+    ], string='Status', compute='_compute_stage')
+    x_deadline_label = fields.Char(string='Deadline', compute='_compute_stage')
+    x_block_summary = fields.Char(string='What Blocks It', compute='_compute_stage',
+                                  help='The first line of the blocked reason; the sheet shows all of it.')
+    x_leave_days = fields.Integer(string='On Time Off', compute='_compute_day_counts')
+    x_rest_days = fields.Integer(string='Rest Days', compute='_compute_day_counts')
+    x_calendar_html = fields.Html(string='Month', compute='_compute_calendar_html', sanitize=False)
+
     _unique_employee_month_year = models.Constraint(
         'UNIQUE(employee_id, month, year)',
         'Only one attendance sheet per employee per month is allowed.',
@@ -139,6 +162,122 @@ class KswAttendanceSheet(models.Model):
         today = fields.Date.context_today(self)
         return Domain([('month', '=', str(today.month)),
                        ('year', '=', today.year)])
+
+    @api.depends('manager_id', 'employee_id')
+    def _compute_manager_is_self(self):
+        for sheet in self:
+            sheet.x_manager_is_self = bool(sheet.manager_id) and sheet.manager_id == sheet.employee_id
+
+    def _pending_domain(self):
+        """What waits for the current user (Home ▸ Waiting for you, Waiting for Me).
+
+        A supervisor: their team's sheets of the current month. The Sheet
+        Manager: months that closed unconfirmed and employees with no manager
+        above them. Anyone a blocked sheet waits on. Never your own sheet.
+        """
+        uid = self.env.uid
+        draft = [('state', '=', 'draft'), ('employee_id.user_id', '!=', uid)]
+        mine = Domain.OR([
+            Domain([('x_is_current_month', '=', True), ('manager_id.user_id', '=', uid),
+                    ('x_manager_is_self', '=', False)]),
+            Domain([('x_action_owner_id', '=', uid)]),
+        ])
+        if self._is_sheet_administrator(self.env.user):
+            mine = Domain.OR([mine, Domain(['|', '|', ('manager_id', '=', False), ('x_manager_is_self', '=', True),
+                                            ('x_is_current_month', '=', False)])])
+        return Domain.AND([Domain(draft), mine])
+
+    @api.depends_context('uid')
+    @api.depends('state', 'manager_id', 'employee_id', 'x_action_owner_id', 'month', 'year')
+    def _compute_is_pending_my_action(self):
+        pending = self.filtered('id').filtered_domain(self._pending_domain()) if self.ids else self.browse()
+        for sheet in self:
+            sheet.x_is_pending_my_action = sheet in pending
+
+    def _search_is_pending_my_action(self, operator, value):
+        if operator in ('in', 'not in'):
+            positive = (operator == 'in') == any(value)
+        elif operator in ('=', '!='):
+            positive = (operator == '=') == bool(value)
+        else:
+            return NotImplemented
+        domain = self._pending_domain()
+        return domain if positive else ~domain
+
+    @api.depends('state', 'x_is_blocked', 'month', 'year')
+    @api.depends_context('lang')
+    def _compute_stage(self):
+        today = fields.Date.context_today(self)
+        for sheet in self:
+            sheet.x_stage = ('confirmed' if sheet.state == 'confirmed'
+                             else 'blocked' if sheet.x_is_blocked else 'to_confirm')
+            label = ''
+            if sheet.state != 'confirmed' and sheet.month and sheet.year:
+                end = date(sheet.year, int(sheet.month), monthrange(sheet.year, int(sheet.month))[1])
+                days = (end - today).days
+                if days > 0:
+                    label = self.env._('%(n)s days left', n=days)
+                elif days == 0:
+                    label = self.env._('Last day')
+                else:
+                    label = self.env._('Closed %(n)s days ago', n=-days)
+            sheet.x_deadline_label = label
+            first = (sheet.x_blocked_reason or '').strip().splitlines()[0] if sheet.x_blocked_reason else ''
+            first = first.split(' — ')[0] if ' — ' in first else first
+            sheet.x_block_summary = (first[:70] + '…') if len(first) > 70 else first
+
+    @staticmethod
+    def _line_on_leave(line):
+        # x_leave_id is added by KSW_unpaid_leave, which loads after this module.
+        return bool(line['x_leave_id']) if 'x_leave_id' in line._fields else False
+
+    @api.depends('line_ids.is_workday', 'line_ids.is_attended')
+    def _compute_day_counts(self):
+        for sheet in self:
+            sheet.x_leave_days = len(sheet.line_ids.filtered(self._line_on_leave))
+            sheet.x_rest_days = len(sheet.line_ids.filtered(lambda l: not l.is_workday))
+
+    @api.depends('line_ids.is_attended', 'line_ids.is_workday', 'month', 'year')
+    @api.depends_context('lang')
+    def _compute_calendar_html(self):
+        """The month as a calendar (weeks start on Sunday): one cell a day,
+        coloured present / absent / time off / rest day, the way a timecard
+        or a Workday time calendar shows it."""
+        today = fields.Date.context_today(self)
+        heads = [self.env._('Sun'), self.env._('Mon'), self.env._('Tue'), self.env._('Wed'),
+                 self.env._('Thu'), self.env._('Fri'), self.env._('Sat')]
+        for sheet in self:
+            if not (sheet.month and sheet.year):
+                sheet.x_calendar_html = False
+                continue
+            year, month = sheet.year, int(sheet.month)
+            by_day = {l.date: l for l in sheet.line_ids if l.date}
+            first = date(year, month, 1)
+            cells = [Markup('<td class="o_ksw_cal_pad"></td>')] * ((first.weekday() + 1) % 7)
+            for day in range(1, monthrange(year, month)[1] + 1):
+                d = date(year, month, day)
+                line = by_day.get(d)
+                if not line:
+                    cls, word = 'is_none', ''
+                elif self._line_on_leave(line):
+                    cls, word = 'is_leave', self.env._('Time off')
+                elif not line.is_workday:
+                    cls, word = 'is_rest', self.env._('Rest')
+                elif d > today:
+                    cls, word = 'is_future', ''
+                elif line.is_attended:
+                    cls, word = 'is_present', self.env._('Present')
+                else:
+                    cls, word = 'is_absent', self.env._('Absent')
+                cells.append(Markup('<td class="%(c)s"><b>%(d)s</b><span>%(w)s</span></td>') % {
+                    'c': cls, 'd': day, 'w': word})
+            while len(cells) % 7:
+                cells.append(Markup('<td class="o_ksw_cal_pad"></td>'))
+            rows = Markup('').join(
+                Markup('<tr>%s</tr>') % Markup('').join(cells[i:i + 7]) for i in range(0, len(cells), 7))
+            sheet.x_calendar_html = Markup(
+                '<table class="o_ksw_cal"><thead><tr>%(h)s</tr></thead><tbody>%(r)s</tbody></table>') % {
+                'h': Markup('').join(Markup('<th>%s</th>') % h for h in heads), 'r': rows}
 
     def _compute_is_current_month(self):
         today = fields.Date.context_today(self)
@@ -189,6 +328,13 @@ class KswAttendanceSheet(models.Model):
                 'The period of an attendance sheet cannot be changed. '
                 'Delete this sheet and create a new one for the correct '
                 'month instead.')
+        # Confirmation and its stamps move only through the buttons
+        # (exploit probe, Dec 2026: "confirmed" and "confirmed by" were
+        # writable by any supervisor).
+        if (SHEET_WORKFLOW_FIELDS & set(vals) and not self.env.su
+                and not self.env.context.get('ksw_sheet_workflow')):
+            raise UserError(self.env._(
+                'A sheet is confirmed or reopened with its buttons, never by writing its status.'))
         return super().write(vals)
 
     def unlink(self):
@@ -294,6 +440,18 @@ class KswAttendanceSheet(models.Model):
         # link must not depend on HR rights.
         manager_user = self.sudo().manager_id.user_id
         is_admin = self._is_sheet_administrator(user)
+        # Nobody confirms their own month, administrators included; an
+        # employee who is their own manager (or has none) is confirmed by
+        # the Sheet Manager (Dec 2026: five months self-confirmed that way).
+        employee = self.sudo().employee_id
+        if employee.user_id and employee.user_id == user:
+            return _('This is your own attendance sheet: your manager confirms it, '
+                     'or the Sheet Manager when no one is above you.')
+        if not self.sudo().manager_id or self.sudo().manager_id == employee:
+            if not is_admin:
+                return _('%(name)s has no manager above them: the Sheet Manager confirms this sheet.',
+                         name=employee.name)
+            return ''
         if not is_admin and manager_user != user:
             return _(
                 'Only %(manager)s (the direct manager) can act on this '
@@ -1131,6 +1289,7 @@ class KswAttendanceSheet(models.Model):
         attendance — the sheet is a supervisor's assertion, and nothing
         should be paid on an assertion nobody made.
         """
+        self = self.with_context(ksw_sheet_workflow=True)
         user = self.env.user
         if not self.env.su:
             for sheet in self:
@@ -1409,6 +1568,7 @@ class KswAttendanceSheet(models.Model):
         that one real side effect; now that supervisors press this button
         routinely, it has to go.
         """
+        self = self.with_context(ksw_sheet_workflow=True)
         user = self.env.user
         for sheet in self:
             reason = sheet._reset_denial_reason(user)

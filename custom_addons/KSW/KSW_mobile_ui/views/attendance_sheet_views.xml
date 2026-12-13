@@ -64,6 +64,9 @@
             <field name="x_blocked_reason" position="attributes">
                 <attribute name="class" add="ksw_m_hide" separator=" "/>
             </field>
+            <field name="x_block_summary" position="attributes">
+                <attribute name="class" add="ksw_m_hide" separator=" "/>
+            </field>
             <field name="manager_id" position="attributes">
                 <attribute name="class" add="ksw_m_hide" separator=" "/>
             </field>

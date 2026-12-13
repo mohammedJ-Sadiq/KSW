@@ -1,6 +1,6 @@
 {
     'name': 'KSW Vehicle Custody (Vehicle Handover Form)',
-    'version': '19.0.2.3.1',
+    'version': '19.0.2.3.2',
     'summary': 'Vehicle handover form and vehicle inspection form: who answers for each vehicle, handed over at the workshop',
     'description': """
 Vehicle Custody

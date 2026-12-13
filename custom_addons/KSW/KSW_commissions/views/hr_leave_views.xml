@@ -178,4 +178,40 @@
         </xpath>
     </template>
 
+
+    <!-- The Time Off Request (the one print since Dec 2026) carries the
+         commission entries the settlement pays, as the Annual Vacation Report
+         did: the same rows as the Accounting section of the form. -->
+    <template id="report_leave_request_commission_detail" inherit_id="KSW_annual_leave.report_leave_request">
+        <xpath expr="//div[@name='ksw_commissions']" position="inside">
+            <t t-if="r.x_commission_entries_applies" t-translation="off">
+                <t t-set="_com_rows" t-value="r._commission_rows_for_display()[0]"/>
+                <t t-if="_com_rows">
+                    <h6 class="kd-sec">Commissions and Allowances Paid<span class="ar">العمولات والبدلات المصروفة</span></h6>
+                    <table class="o_ignore_layout_styling kd-list avoid">
+                        <thead><tr>
+                            <th style="width: 14%;">Month<span class="ar">الشهر</span></th>
+                            <th>Pay type<span class="ar">نوع الصرف</span></th>
+                            <th style="width: 30%;">Batch<span class="ar">الدفعة</span></th>
+                            <th style="width: 18%; text-align: right;">Amount (SAR)<span class="ar">المبلغ (ريال)</span></th>
+                        </tr></thead>
+                        <tbody>
+                            <tr t-foreach="_com_rows" t-as="cr" t-att-class="'even' if cr_odd else None">
+                                <td t-out="cr['period'].strftime('%m/%Y') if cr['period'] else ''"/>
+                                <td t-out="cr['what']"/>
+                                <td><t t-out="cr['batch_name'] or ''"/>
+                                    <span t-if="cr['state']" class="kd-muted"> (<t t-out="cr['state']"/>)</span></td>
+                                <td style="text-align: right;" t-out="'{:,.2f}'.format(cr['amount'])"/>
+                            </tr>
+                            <tr class="kd-total">
+                                <td colspan="3">Total · الإجمالي</td>
+                                <td style="text-align: right;" t-out="'{:,.2f}'.format(sum(cr['amount'] for cr in _com_rows))"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </t>
+            </t>
+        </xpath>
+    </template>
+
 </odoo>

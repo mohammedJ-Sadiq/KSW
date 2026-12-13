@@ -1,12 +1,15 @@
 import calendar as _cal
+import re
 from datetime import timedelta
 
-from markupsafe import Markup
+from lxml import etree
+from markupsafe import Markup, escape
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
 from odoo.tools import float_round
+from odoo.tools.misc import format_date
 from odoo.osv import expression as odoo_expr
 
 # Reversing a finalised request (refuse / back to approval / reset to draft /
@@ -14,13 +17,29 @@ from odoo.osv import expression as odoo_expr
 # HrLeave._check_final_reversal_rights.
 SETTINGS_ADMIN_GROUP = 'base.group_system'
 
+# Each step's stamp, written by that step's button and cleared by a return
+# (exploit probe, Dec 2026: HR at its step forged the GM's stamp and jumped
+# the request to GM final).
+LEAVE_STEP_STAMPS = frozenset({
+    'x_dm_approved_by', 'x_dm_approved_date', 'x_hr_approved_by', 'x_hr_approved_date',
+    'x_gm_initial_approved_by', 'x_gm_initial_approved_date', 'x_acc_approved_by', 'x_acc_approved_date',
+    'x_gm_final_approved_by', 'x_gm_final_approved_date', 'x_employee_signed_by', 'x_employee_signed_date',
+})
+# What the request asks for. Past the manager's step only the decider (the
+# department GM, at his step) changes it; HR and Accounting return it with a
+# note (same rule as loans, Design Principles 7).
+LEAVE_REQUEST_TERMS = frozenset({
+    'employee_id', 'holiday_status_id', 'request_date_from', 'request_date_to', 'date_from', 'date_to',
+    'request_unit_half', 'request_unit_hours', 'request_date_from_period', 'request_hour_from', 'request_hour_to',
+})
+
 ANNUAL_MULTI_STATES = [
     ('pending_dm', 'Pending DM Approval'),
     ('pending_hr', 'Pending HR Approval'),
     ('pending_gm_initial', 'Pending GM Initial'),
     ('pending_acc', 'Pending Accounting'),
     ('pending_gm_final', 'Pending GM Final'),
-    ('pending_employee_signature', 'Pending HR Confirmation'),
+    ('pending_employee_signature', 'Approved, Form to File'),
     ('approved', 'Approved'),
 ]
 
@@ -665,6 +684,29 @@ class HrLeave(models.Model):
         help='Tracks the multi-step annual leave approval chain.',
     )
 
+    # --- Worklist and object page (Dec 2026 UI revision) ---
+    x_stage = fields.Selection([
+        ('draft', 'Draft'),
+        ('manager', 'With the manager'),
+        ('hr', 'With HR'),
+        ('gm', 'With the GM'),
+        ('acc', 'With Accounting'),
+        ('gm_final', 'With the GM (final)'),
+        ('file', 'Signed form to file'),
+        ('approved', 'Approved'),
+        ('refused', 'Refused'),
+        ('cancelled', 'Cancelled'),
+    ], string='Approval Step', compute='_compute_stage', store=True, index=True)
+    x_step_since = fields.Datetime(string='At This Step Since', copy=False, readonly=True,
+                                   help='When the request reached its current step.')
+    x_step_days = fields.Integer(string='Days at Step', compute='_compute_waiting_on')
+    x_waiting_on = fields.Char(string='Waiting On', compute='_compute_waiting_on')
+    x_todo = fields.Char(string='To Do', compute='_compute_waiting_on')
+    x_steps_html = fields.Html(string='Approvals', compute='_compute_steps_html', sanitize=False)
+    x_next_html = fields.Html(string='Next', compute='_compute_next_html', sanitize=False)
+    x_summary_html = fields.Html(string='Summary', compute='_compute_summary_html', sanitize=False)
+    x_balance_html = fields.Html(string='Balance', compute='_compute_balance_html', sanitize=False)
+
     # --- HR-filled fields (penalty & iqama renewal) ---
     x_penalty_amount = fields.Float(
         string='Penalty Amount', digits=(16, 2), copy=False, tracking=True,
@@ -866,7 +908,7 @@ class HrLeave(models.Model):
     )
 
     @api.depends_context('uid')
-    @api.depends('x_annual_approval_state', 'employee_id',
+    @api.depends('x_annual_approval_state', 'employee_id', 'state', 'x_return_state', 'request_date_to',
                  'employee_id.leave_manager_id',
                  'employee_id.department_id.x_effective_gm_id',
                  'employee_id.department_id.x_effective_accountant_ids')
@@ -876,26 +918,47 @@ class HrLeave(models.Model):
         is_hr = user.has_group('KSW_annual_leave.group_annual_leave_hr')
         for leave in self:
             s = leave.x_annual_approval_state
-            if not s or not leave.id:
+            if not leave.id or leave.employee_id.sudo().user_id == user:
                 leave.x_is_pending_my_action = False
                 continue
-            if s == 'pending_dm':
-                dm = leave.employee_id.leave_manager_id
-                leave.x_is_pending_my_action = (
-                    (dm and dm.id == uid) or (not dm and is_hr)
-                )
-            elif s == 'pending_hr':
-                leave.x_is_pending_my_action = is_hr
-            elif s in ('pending_gm_initial', 'pending_gm_final'):
-                leave.x_is_pending_my_action = (
-                    self._department_gm_user(leave) == user)
-            elif s == 'pending_acc':
-                leave.x_is_pending_my_action = (
-                    user in self._department_accountant_users(leave))
-            elif s == 'pending_employee_signature':
-                leave.x_is_pending_my_action = is_hr
-            else:
-                leave.x_is_pending_my_action = False
+            # The manager's step after the leave: confirm the return
+            # (Dec 2026: 16 KSWCO vacations ended with no return confirmed,
+            # each one a salary on hold, and nothing on the manager's Home).
+            if leave._ksw_return_due() and leave.employee_id.leave_manager_id.id == uid:
+                leave.x_is_pending_my_action = True
+                continue
+            leave.x_is_pending_my_action = leave._ksw_chain_pending(user, is_hr)
+
+    def _ksw_chain_pending(self, user, is_hr):
+        """Is `user` the approver of this request's current chain step?"""
+        self.ensure_one()
+        s = self.x_annual_approval_state
+        if not s or self.employee_id.sudo().user_id == user:
+            return False
+        if s == 'pending_dm':
+            dm = self.employee_id.leave_manager_id
+            return bool(dm == user if dm else is_hr)
+        if s == 'pending_hr':
+            return is_hr and not self._ksw_signed_manager_step()
+        if s in ('pending_gm_initial', 'pending_gm_final'):
+            return self._department_gm_user(self) == user
+        if s == 'pending_acc':
+            return user in self._department_accountant_users(self)
+        if s == 'pending_employee_signature':
+            return is_hr
+        return False
+
+    @api.model
+    def _ksw_return_due_domain(self):
+        """Approved leave whose last day has passed and whose return nobody
+        has confirmed: the manager's step."""
+        return [('state', '=', 'validate'), ('x_return_state', '=', 'on_vacation'),
+                ('request_date_to', '<', fields.Date.context_today(self))]
+
+    def _ksw_return_due(self):
+        self.ensure_one()
+        return (self.state == 'validate' and self.x_return_state == 'on_vacation'
+                and bool(self.request_date_to) and self.request_date_to < fields.Date.context_today(self))
 
     def _search_is_pending_my_action(self, operator, value):
         """Build the ORM domain for the "Waiting For Me" filter.
@@ -941,17 +1004,20 @@ class HrLeave(models.Model):
             [('x_annual_approval_state', '=', 'pending_acc'),
              ('employee_id.department_id', '=', False),
              ('company_id.x_default_accountant_ids.user_id', '=', uid)],
+            # The manager confirms the return once the leave has ended.
+            self._ksw_return_due_domain() + [('employee_id.leave_manager_id', '=', uid)],
         ]
         if is_hr:
             parts.extend([
                 # HR as DM fallback when no manager is configured
                 [('x_annual_approval_state', '=', 'pending_dm'),
                  ('employee_id.leave_manager_id', '=', False)],
-                [('x_annual_approval_state', '=', 'pending_hr')],
+                [('x_annual_approval_state', '=', 'pending_hr'),
+                 ('x_dm_approved_by.user_id', '!=', uid)],
                 [('x_annual_approval_state', '=', 'pending_employee_signature')],
             ])
 
-        positive = odoo_expr.OR(parts)
+        positive = odoo_expr.AND([odoo_expr.OR(parts), [('employee_id.user_id', '!=', uid)]])
         if positive_wanted:
             return positive
         matching_ids = self.with_context(active_test=False).search(positive).ids
@@ -985,7 +1051,8 @@ class HrLeave(models.Model):
             # the readonly= on the accounting fields, so it has to narrow
             # with the button or a stranger can still type in the figures.
             is_acc = has_id and user in self._department_accountant_users(leave)
-            leave.x_can_hr_approve = is_hr and s == 'pending_hr' and has_id
+            leave.x_can_hr_approve = (is_hr and s == 'pending_hr' and has_id
+                                      and not leave._ksw_signed_manager_step())
             leave.x_can_gm_initial_approve = is_gm and s == 'pending_gm_initial' and has_id
             leave.x_can_acc_approve = is_acc and s == 'pending_acc' and has_id
             leave.x_can_gm_final_approve = is_gm and s == 'pending_gm_final' and has_id
@@ -2192,6 +2259,11 @@ class HrLeave(models.Model):
         NOT trigger validity checks (the compute is still in progress).
         """
         self._check_owner_edit(vals)
+        self._check_not_own_approval(vals)
+        self._check_chain_write(vals)
+        # Days at step: the clock restarts whenever the request moves.
+        if ('state' in vals or 'x_annual_approval_state' in vals) and 'x_step_since' not in vals:
+            vals = dict(vals, x_step_since=fields.Datetime.now())
 
         # Walking a finalised request backwards is Settings-Administrator
         # only. Guarding write() and not just the action_* methods closes the
@@ -2512,6 +2584,7 @@ class HrLeave(models.Model):
 
     def action_dm_approve(self):
         """Step 1: Direct Manager approves the initial request."""
+        self = self.with_context(ksw_leave_step=True)
         self._check_annual_approval_can_advance()
         for leave in self:
             if leave.x_annual_approval_state != 'pending_dm':
@@ -2566,6 +2639,7 @@ class HrLeave(models.Model):
 
     def action_hr_approve(self):
         """Step 2: HR approves and fills penalty + iqama renewal."""
+        self = self.with_context(ksw_leave_step=True)
         self._check_group(
             'KSW_annual_leave.group_annual_leave_hr',
             'Only HR Approvers can approve this step.',
@@ -2575,6 +2649,10 @@ class HrLeave(models.Model):
             if leave.x_annual_approval_state != 'pending_hr':
                 raise UserError(
                     'This leave is not pending HR approval.')
+            if not self.env.su and leave._ksw_signed_manager_step():
+                # 19 KSWCO requests had both steps signed by one person (Dec 2026).
+                raise UserError(self.env._(
+                    'You approved this request as its manager: another HR approver checks it.'))
             leave.write({
                 'x_annual_approval_state': 'pending_gm_initial',
                 'x_hr_approved_by': self.env.user.employee_id.id,
@@ -2616,6 +2694,7 @@ class HrLeave(models.Model):
 
     def action_gm_initial_approve(self):
         """Step 3: GM gives initial approval (read-only review)."""
+        self = self.with_context(ksw_leave_step=True)
         self._check_annual_approval_can_advance()
         for leave in self:
             self._check_department_gm(leave)
@@ -2639,6 +2718,7 @@ class HrLeave(models.Model):
 
     def action_acc_approve(self):
         """Step 4: Accounting approves and fills flight ticket."""
+        self = self.with_context(ksw_leave_step=True)
         self._check_annual_approval_can_advance()
         for leave in self:
             self._check_department_accountant(leave)
@@ -2687,13 +2767,16 @@ class HrLeave(models.Model):
             self._notify_pending_approvers(leave, 'pending_gm_final')
 
     def action_gm_final_approve(self):
-        """Step 5: GM gives final approval.
+        """Step 5: GM gives final approval, which approves the request.
 
-        Creates the vacation payslip (all financial data is now ready)
-        then moves to 'pending_employee_signature' and notifies HR.
-        The final Odoo validation (state → validate) happens only after
-        HR confirms the document upload in Step 6.
+        Creates the vacation payslip (all financial data is now ready),
+        validates the leave, and leaves one HR task: filing the signed form
+        (Step 6). The decision is the GM's; the form is evidence, so it no
+        longer holds the request in "not approved" (Dec 2026: HR filed it
+        17 days after the GM at p90, and until then Attendance counted the
+        vacation as absences and the manager could not confirm the return).
         """
+        self = self.with_context(ksw_leave_step=True)
         self._check_annual_approval_can_advance()
         for leave in self:
             self._check_department_gm(leave)
@@ -2714,14 +2797,18 @@ class HrLeave(models.Model):
             leave._create_vacation_payslip()
 
             # The employee leaves on the GM's signature, not on HR's filing
-            # of the signed form days later, so 'On Vacation' opens here.
+            # of the signed form days later: the request is approved here and
+            # 'On Vacation' opens here (_action_validate re-syncs it).
+            if leave.state != 'validate':
+                leave._action_validate(check_state=False)
+                leave._mark_attendance_sheet_leave_absent()
             leave._sync_gm_final_state()
 
             leave.message_post(
                 body=Markup(
                     '<strong>✅ Step 5 — GM Final Approval</strong>'
                     '<br/><b>Approved by:</b> %(approver)s<br/>'
-                    '<b>Next:</b> Awaiting HR document confirmation to finalise.'
+                    '<b>Next:</b> HR files the signed form.'
                 ) % {'approver': self.env.user.name},
                 subtype_xmlid='mail.mt_note',
             )
@@ -2768,13 +2855,14 @@ class HrLeave(models.Model):
         }
 
     def action_employee_confirm_signature(self):
-        """Step 6: HR confirms document upload and finalises the leave.
+        """Step 6: HR files the signed form.
 
-        Requires at least one attachment to be present on the leave
-        (the signed vacation form). After confirmation the leave is
-        fully validated by Odoo (state → 'validate', allocation deducted,
-        x_return_state set to 'on_vacation').
+        Requires at least one attachment (the signed vacation form). The
+        request was already approved at GM final approval; the validation
+        below only catches up requests that reached this step before that
+        change (Dec 2026).
         """
+        self = self.with_context(ksw_leave_step=True)
         user = self.env.user
         for leave in self:
             if leave.x_annual_approval_state != 'pending_employee_signature':
@@ -2800,7 +2888,7 @@ class HrLeave(models.Model):
                     '<strong>✅ Step 6 — HR Document Confirmation</strong><br/>'
                     '<b>Confirmed by:</b> %(user)s<br/>'
                     '<b>Employee:</b> %(employee)s<br/>'
-                    '<b>Status:</b> Fully approved.'
+                    '<b>Status:</b> Signed form filed.'
                 ) % {
                     'user': user.name,
                     'employee': leave.employee_id.name,
@@ -2833,6 +2921,595 @@ class HrLeave(models.Model):
     # ==================================================================
     # Helpers
     # ==================================================================
+
+    # Approval steps a person may never take on their own request.
+    _OWN_BLOCKED_STEPS = ('pending_hr', 'pending_gm_initial', 'pending_acc', 'pending_gm_final',
+                          'pending_employee_signature', 'approved')
+
+    @api.depends('state', 'x_annual_approval_state', 'holiday_status_id.leave_validation_type')
+    def _compute_stage(self):
+        chain = {'pending_dm': 'manager', 'pending_hr': 'hr', 'pending_gm_initial': 'gm', 'pending_acc': 'acc',
+                 'pending_gm_final': 'gm_final', 'pending_employee_signature': 'file', 'approved': 'approved'}
+        for leave in self:
+            if leave.state == 'refuse':
+                stage = 'refused'
+            elif leave.state == 'cancel':
+                stage = 'cancelled'
+            elif leave.x_annual_approval_state == 'pending_employee_signature':
+                # Approved at GM final; HR still files the signed form.
+                stage = 'file'
+            elif leave.state == 'validate':
+                stage = 'approved'
+            elif leave.x_annual_approval_state in chain:
+                stage = chain[leave.x_annual_approval_state]
+            elif leave.state == 'validate1':
+                stage = 'hr'
+            elif leave.state == 'confirm':
+                stage = 'manager'
+            else:
+                stage = 'draft'
+            leave.x_stage = stage
+
+    def _ksw_waiting_users(self):
+        """Who acts now on this request (users)."""
+        self.ensure_one()
+        Users = self.env['res.users']
+        stage = self.x_stage
+        emp = self.employee_id.sudo()
+        if stage == 'manager':
+            return emp.leave_manager_id or emp.parent_id.user_id or Users
+        if stage in ('hr', 'file'):
+            if not self._uses_multi_step_chain(self) and hasattr(self, '_ksw_second_step_users'):
+                return self._ksw_second_step_users()
+            hr = self.env.ref('KSW_annual_leave.group_annual_leave_hr').sudo().user_ids.filtered('active')
+            if stage == 'hr' and self.x_dm_approved_by.user_id and len(hr) > 1:
+                hr -= self.x_dm_approved_by.user_id
+            return hr
+        if stage in ('gm', 'gm_final'):
+            return self._department_gm_user(self) or Users
+        if stage == 'acc':
+            return self._department_accountant_users(self)
+        return Users
+
+    @api.depends('x_stage', 'x_step_since', 'employee_id', 'state', 'x_return_state', 'request_date_to')
+    @api.depends_context('uid', 'lang')
+    def _compute_waiting_on(self):
+        """Who acts now, for how long, and what they do. The chain step comes
+        first; once the leave has ended, its manager's return is a task too."""
+        now = fields.Datetime.now()
+        today = fields.Date.context_today(self)
+        actions = self._ksw_step_actions()
+        cap = lambda s: s[:1].upper() + s[1:]
+        for leave in self:
+            leave.x_todo = leave.x_waiting_on = ''
+            leave.x_step_days = 0
+            if not leave.id:
+                continue
+            manager = leave.employee_id.sudo().leave_manager_id
+            return_due = leave._ksw_return_due()
+            if leave.x_stage in actions:
+                users = leave.sudo()._ksw_waiting_users()
+                if self.env.user in users:
+                    label = self.env._('You')
+                elif leave.x_stage in ('hr', 'file') and len(users) > 1:
+                    label = self.env._('HR (%(n)s approvers)', n=len(users))
+                else:
+                    label = ', '.join(users.mapped('name')[:2]) or self.env._('No one set')
+                leave.x_waiting_on = label
+                since = leave.x_step_since or leave.write_date or leave.create_date
+                leave.x_step_days = (now - since).days if since else 0
+                if return_due and manager == self.env.user and self.env.user not in users:
+                    # The manager's own task on this request is the return.
+                    leave.x_todo = self.env._('Confirm the return')
+                    leave.x_waiting_on = self.env._('You')
+                    leave.x_step_days = (today - leave.request_date_to).days
+                else:
+                    leave.x_todo = cap(actions[leave.x_stage])
+            elif return_due:
+                leave.x_waiting_on = self.env._('You') if manager == self.env.user else (manager.name or '')
+                leave.x_step_days = (today - leave.request_date_to).days
+                leave.x_todo = self.env._('Confirm the return')
+
+    @api.depends('x_stage', 'x_dm_approved_by', 'x_hr_approved_by', 'x_gm_initial_approved_by',
+                 'x_acc_approved_by', 'x_gm_final_approved_by', 'x_employee_signed_by',
+                 'first_approver_id', 'second_approver_id')
+    @api.depends_context('lang', 'uid')
+    def _compute_steps_html(self):
+        """The request's steps as one track across the page (Fiori process
+        flow): done ones with who and when, the current one with who it waits
+        on and for how long, the rest greyed."""
+        fmt = lambda d: fields.Datetime.context_timestamp(self, d).strftime('%d/%m') if d else ''
+        for leave in self:
+            if not leave.id:
+                leave.x_steps_html = False
+                continue
+            rec = leave.sudo()
+            if self._uses_multi_step_chain(rec):
+                steps = [
+                    ('manager', self.env._('Manager'), rec.x_dm_approved_by, rec.x_dm_approved_date),
+                    ('hr', self.env._('HR'), rec.x_hr_approved_by, rec.x_hr_approved_date),
+                    ('gm', self.env._('GM'), rec.x_gm_initial_approved_by, rec.x_gm_initial_approved_date),
+                    ('acc', self.env._('Accounting'), rec.x_acc_approved_by, rec.x_acc_approved_date),
+                    ('gm_final', self.env._('GM, final'), rec.x_gm_final_approved_by, rec.x_gm_final_approved_date),
+                    ('file', self.env._('Form filed'), rec.x_employee_signed_by, rec.x_employee_signed_date),
+                ]
+            else:
+                steps = [
+                    ('manager', self.env._('Manager'), rec.first_approver_id, False),
+                    ('hr', self.env._('HR'), rec.second_approver_id, False),
+                ]
+            order = [s[0] for s in steps]
+            current = order.index(rec.x_stage) if rec.x_stage in order else (
+                len(order) if rec.x_stage == 'approved' else -1)
+            rows = Markup('')
+            for i, (key, label, who, when) in enumerate(steps):
+                if rec.x_stage in ('refused', 'cancelled'):
+                    cls, icon = ('is_done', 'fa-check-circle') if who else ('is_todo', 'fa-circle-o')
+                elif i < current or rec.x_stage == 'approved':
+                    cls, icon = 'is_done', 'fa-check-circle'
+                elif i == current:
+                    cls, icon = 'is_current', 'fa-hand-o-right'
+                else:
+                    cls, icon = 'is_todo', 'fa-circle-o'
+                if who:
+                    short = ' '.join((who.name or '').split()[:2])
+                    meta = '%s · %s' % (short, fmt(when)) if when else short
+                elif i == current:
+                    meta = self.env._('%(who)s · %(n)s d', who=leave.x_waiting_on or '—', n=leave.x_step_days)
+                else:
+                    meta = ''
+                rows += Markup('<div class="o_ksw_track_step %(c)s"><i class="fa %(i)s"/>'
+                               '<div><b>%(l)s</b><span>%(m)s</span></div></div>') % {
+                    'c': cls, 'i': icon, 'l': label, 'm': meta}
+            leave.x_steps_html = Markup('<div class="o_ksw_track">%s</div>') % rows
+
+    # Where each step's person acts, in words (the next line).
+    def _ksw_step_actions(self):
+        return {
+            'manager': self.env._('approve as the manager'),
+            'hr': self.env._('review the request and approve for HR'),
+            'gm': self.env._("give the GM's first approval"),
+            'acc': self.env._("enter the vacation's figures and approve for Accounting"),
+            'gm_final': self.env._('give the final approval'),
+            'file': self.env._('file the signed form'),
+        }
+
+    @api.depends('x_stage', 'x_step_days', 'x_waiting_on', 'x_return_state', 'x_return_date',
+                 'request_date_to', 'x_is_full_clearance', 'x_is_custom_consumption',
+                 'x_excess_days_accepted', 'x_gm_final_approved_date')
+    @api.depends_context('lang', 'uid')
+    def _compute_next_html(self):
+        """One line on what happens now and who does it, plus a line for each
+        option an approver must weigh (replaces the ribbons and statusbar)."""
+        today = fields.Date.context_today(self)
+        stages = dict(self._fields['x_stage']._description_selection(self.env))
+        line = lambda cls, icon, text: Markup(
+            '<div class="o_ksw_next %(c)s"><i class="fa %(i)s"/><span class="o_ksw_next_text">%(t)s</span></div>'
+        ) % {'c': cls, 'i': icon, 't': text}
+        day = lambda d: format_date(self.env, d, date_format='d MMM y') if d else ''
+        actions = self._ksw_step_actions()
+        is_hr = self.env.user.has_group('KSW_annual_leave.group_annual_leave_hr')
+        for leave in self:
+            if not leave.id or leave.x_stage == 'draft':
+                leave.x_next_html = False
+                continue
+            stage, n = leave.x_stage, leave.x_step_days
+            me = leave.x_is_pending_my_action
+            if me and leave.x_annual_approval_state:
+                # Pending may be the return alone; the step line asks the chain.
+                me = leave._ksw_chain_pending(self.env.user, is_hr)
+            back = leave.request_date_to + timedelta(days=1) if leave.request_date_to else False
+            out = Markup('')
+            if stage == 'refused':
+                out += line('o_ksw_next_alert', 'fa-ban', self.env._('Refused.'))
+            elif stage == 'cancelled':
+                out += line('o_ksw_next_alert', 'fa-ban', self.env._('Cancelled.'))
+            elif stage in actions:
+                if me:
+                    text = Markup('<b>%s</b> %s') % (
+                        self.env._('Your step:'),
+                        self.env._('%(action)s. %(n)s day(s) at this step.', action=actions[stage], n=n))
+                    out += line('o_ksw_next_me', 'fa-hand-o-right', text)
+                elif stage == 'file':
+                    out += line('', 'fa-check', self.env._(
+                        'Approved by the GM on %(date)s. HR files the signed form (%(n)s day(s)).',
+                        date=day(leave.x_gm_final_approved_date), n=n))
+                else:
+                    out += line('', 'fa-clock-o', self.env._(
+                        '%(stage)s: waiting on %(who)s · %(n)s day(s).',
+                        stage=stages.get(stage, ''), who=leave.x_waiting_on or '—', n=n))
+            # The vacation itself, once approved. The return, when due, shows
+            # even while HR still files the form: the two are independent.
+            if leave.state == 'validate':
+                ret = leave.x_return_state
+                mine_return = leave.employee_id.sudo().leave_manager_id == self.env.user
+                if leave._ksw_return_due():
+                    if mine_return:
+                        out += line('o_ksw_next_me', 'fa-sign-in', Markup('<b>%s</b> %s') % (
+                            self.env._('Your step:'),
+                            self.env._('confirm the return. The vacation ended on %(date)s: set the day '
+                                       'the employee came back, then press Confirm Return.',
+                                       date=day(leave.request_date_to))))
+                    else:
+                        manager = leave.employee_id.sudo().leave_manager_id.name or self.env._('the manager')
+                        out += line('o_ksw_next_warn', 'fa-exclamation-triangle', self.env._(
+                            'Return not confirmed: the vacation ended on %(date)s, waiting on %(who)s. '
+                            'Payroll skips the employee until then.',
+                            date=day(leave.request_date_to), who=manager))
+                elif me and stage in actions:
+                    pass
+                elif ret == 'on_vacation':
+                    out += line('', 'fa-plane', self.env._(
+                        'On vacation until %(to)s; back at work on %(back)s.',
+                        to=day(leave.request_date_to), back=day(back)))
+                elif ret == 'hr_confirmed':
+                    out += line('', 'fa-check', self.env._(
+                        'Back at work on %(date)s, confirmed by %(who)s.', date=day(leave.x_return_date),
+                        who=leave.sudo().x_manager_return_confirmed_by.name or '—'))
+                elif stage == 'approved':
+                    out += line('', 'fa-check', self.env._('Approved.'))
+            # Options an approver must weigh.
+            if leave.x_is_full_clearance:
+                out += line('o_ksw_next_warn', 'fa-exclamation-circle', self.env._(
+                    'Full balance clearance: %(c)s days charged to the balance for %(a)s days away.',
+                    c=float_round(leave.x_clearance_balance or leave.number_of_days, 2),
+                    a=float_round(leave.x_actual_vacation_days or leave.x_requested_days, 2)))
+            if leave.x_is_custom_consumption:
+                out += line('o_ksw_next_warn', 'fa-exclamation-circle', self.env._(
+                    'Custom consumption: %(c)s days charged to the balance.',
+                    c=float_round(leave.x_custom_consumption_days, 2)))
+            if leave.x_excess_days_accepted and leave.x_unpaid_portion_days:
+                out += line('o_ksw_next_warn', 'fa-exclamation-circle', self.env._(
+                    'More than the balance: %(a)s days annual, %(u)s days unpaid.',
+                    a=float_round(leave.x_annual_portion_days, 2), u=float_round(leave.x_unpaid_portion_days, 2)))
+            leave.x_next_html = out or False
+
+    @api.depends('employee_id', 'holiday_status_id', 'request_date_from', 'request_date_to', 'number_of_days',
+                 'x_requested_days', 'x_balance_at_request', 'x_unpaid_portion_days', 'x_return_state',
+                 'x_return_date', 'name')
+    @api.depends_context('lang')
+    def _compute_summary_html(self):
+        """The head of the page (Fiori object page header): who, then the
+        request's key figures in one row, read-only. The editable fields show
+        only while the request can still change (see the view)."""
+        day = lambda d: format_date(self.env, d, date_format='EEE d MMM y') if d else '—'
+        num = lambda v: ('%.2f' % v).rstrip('0').rstrip('.') if v else '0'
+        for leave in self:
+            if not leave.id or not leave.employee_id:
+                leave.x_summary_html = False
+                continue
+            rec, emp = leave.sudo(), leave.employee_id.sudo()
+            dept = (emp.department_id.name or '').split(' / ')[-1]
+            no = emp.x_employee_no if 'x_employee_no' in emp._fields else ''
+            sub = [s for s in (dept, emp.job_title, no and self.env._('No. %(no)s', no=no)) if s]
+            facts = [(self.env._('Type'), rec.holiday_status_id.name or '—')]
+            if getattr(rec, 'x_is_eos_leave', False):
+                facts.append((self.env._('Termination Date'), day(rec.request_date_from)))
+            else:
+                days = rec.x_requested_days if self._is_annual_leave(rec) and rec.x_requested_days else rec.number_of_days
+                facts += [(self.env._('First Day'), day(rec.request_date_from)),
+                          (self.env._('Last Day'), day(rec.request_date_to)),
+                          (self.env._('Days'), num(days))]
+                if rec.x_return_state == 'hr_confirmed' and rec.x_return_date:
+                    facts.append((self.env._('Returned On'), day(rec.x_return_date)))
+                elif rec.request_date_to:
+                    facts.append((self.env._('Back at Work'), day(rec.request_date_to + timedelta(days=1))))
+                if self._is_annual_leave(rec):
+                    facts.append((self.env._('Balance After'),
+                                  num(max(rec.x_balance_at_request - rec.number_of_days, 0.0))))
+                if rec.x_unpaid_portion_days:
+                    facts.append((self.env._('Unpaid Days'), num(rec.x_unpaid_portion_days)))
+            html = Markup('')
+            if sub:
+                html += Markup('<div class="o_ksw_head_sub">%s</div>') % ' · '.join(sub)
+            html += Markup('<div class="o_ksw_head_facts">%s</div>') % Markup('').join(
+                Markup('<div><span>%s</span><b>%s</b></div>') % (label, value) for label, value in facts)
+            if rec.name:
+                html += Markup('<div class="o_ksw_head_note"><span>%s</span> %s</div>') % (
+                    self.env._('Reason:'), rec.name)
+            leave.x_summary_html = html
+
+    @api.depends('x_balance_at_request', 'number_of_days', 'x_requested_days', 'x_unpaid_portion_days',
+                 'x_joining_date', 'x_last_return_date', 'x_bal_daily_rate', 'x_bal_effective_start_date',
+                 'x_bal_leaves_taken', 'x_bal_total_accrued')
+    @api.depends_context('lang')
+    def _compute_balance_html(self):
+        """The balance card: before, this request, after; service and the
+        last return; how the balance accrues, in one muted line."""
+        today = fields.Date.context_today(self)
+        num = lambda v: ('%.2f' % v).rstrip('0').rstrip('.') if v else '0'
+        day = lambda d: format_date(self.env, d, date_format='d MMM y') if d else '—'
+        for leave in self:
+            if not leave.employee_id or not self._shows_annual_balance(leave):
+                leave.x_balance_html = False
+                continue
+            annual = self._is_annual_leave(leave)
+            rows = [(self.env._('Balance when requested'), num(leave.x_balance_at_request), '')]
+            if annual:
+                rows.append((self.env._('This request takes'), '− %s' % num(leave.number_of_days), ''))
+                if leave.x_requested_days and abs(leave.x_requested_days - leave.number_of_days) > 0.001:
+                    rows.append((self.env._('Days away'), num(leave.x_requested_days), 'is_muted'))
+                if leave.x_unpaid_portion_days:
+                    rows.append((self.env._('Unpaid days'), num(leave.x_unpaid_portion_days), 'is_warn'))
+                rows.append((self.env._('Balance after'),
+                             num(max(leave.x_balance_at_request - leave.number_of_days, 0.0)), 'is_total'))
+            body = Markup('').join(
+                Markup('<div class="o_ksw_card_row %(c)s"><span>%(l)s</span><b>%(v)s</b></div>') % {
+                    'c': c, 'l': l, 'v': v} for l, v, c in rows)
+            service = ''
+            if leave.x_joining_date:
+                years = (today - leave.x_joining_date).days / 365.25
+                service = self.env._('%(y)s years', y=('%.1f' % years))
+            facts = Markup(
+                '<div class="o_ksw_card_meta"><span>%(jl)s <b>%(j)s</b>%(s)s</span>'
+                '<span>%(rl)s <b>%(r)s</b></span></div>') % {
+                'jl': self.env._('Joined'), 'j': day(leave.x_joining_date),
+                's': Markup(' · %s') % service if service else '',
+                'rl': self.env._('Last return'), 'r': day(leave.x_last_return_date)}
+            how = ''
+            if leave.x_bal_daily_rate:
+                how = Markup('<div class="o_ksw_card_note">%s</div>') % self.env._(
+                    'Accrues %(rate)s a day since %(start)s: %(acc)s accrued, %(taken)s taken.',
+                    rate=('%.4f' % leave.x_bal_daily_rate).rstrip('0'), start=day(leave.x_bal_effective_start_date),
+                    acc=num(leave.x_bal_total_accrued), taken=num(leave.x_bal_leaves_taken))
+            leave.x_balance_html = Markup(
+                '<div class="o_ksw_card"><div class="o_ksw_card_title">%(t)s</div>%(b)s%(f)s%(h)s</div>') % {
+                't': self.env._('Annual leave balance (days)'), 'b': body, 'f': facts, 'h': how}
+
+    # ------------------------------------------------------------------
+    # The form's tabs become sections on one page (Dec 2026 UI revision).
+    # Eight tabs from six modules did not fit the width: the reader scrolled
+    # the tab strip sideways and opened each tab to find what the step was
+    # about. Done here, after every module's view has been applied, so their
+    # xpaths into the pages (by name) keep working unchanged.
+    # ------------------------------------------------------------------
+    _KSW_SECTION_ORDER = ('eos_review', 'hr_review', 'accounting_page', 'vacation_calculation',
+                          'decision_support', 'attachments_page')
+    _KSW_SECTION_HIDDEN = ('balance_calculation', 'approval_trail')  # shown by the card and the track
+
+    @api.model
+    def _get_view(self, view_id=None, view_type='form', **options):
+        arch, view = super()._get_view(view_id, view_type, **options)
+        if view_type == 'form':
+            for notebook in arch.xpath("//notebook[page[@name='hr_review']]"):
+                self._ksw_notebook_to_sections(notebook)
+            for button in arch.xpath('//header//button[@string]'):
+                button.set('string', self._ksw_strip_symbol(button.get('string')))
+            for opts in arch.xpath("//group[@name='ksw_annual_options']"):
+                # Set while the request is filled in and checked; afterwards
+                # shown only when one is on (its effect is in the next line).
+                cond = ("x_stage not in ('draft', 'manager', 'hr') and not x_is_full_clearance "
+                        "and not x_is_custom_consumption and not x_excess_days_accepted")
+                old_cond = opts.get('invisible')
+                opts.set('invisible', '(%s) or (%s)' % (old_cond, cond) if old_cond else cond)
+            if arch.xpath("//h1[hasclass('o_ksw_leave_title')]"):
+                # The employee is the title of a saved request (the manager
+                # form also lists the field in its first group).
+                # Department and company too: the head shows them.
+                for emp in arch.xpath("//group[@name='col_left']/field[@name='employee_id' or "
+                                      "@name='department_id' or @name='company_id']"):
+                    cond = emp.get('invisible')
+                    emp.set('invisible', '(%s) or id' % cond if cond else 'id')
+            if arch.xpath("//field[@name='x_steps_html']"):
+                # Saved requests show their steps as the track; the four
+                # statusbars (core one-step, two-step, annual, unpaid chains)
+                # overflowed the header and said the same thing.
+                for bar in arch.xpath("//header/field[@widget='statusbar']"):
+                    cond = bar.get('invisible')
+                    bar.set('invisible', '(%s) or id' % cond if cond else 'id')
+                # The ribbons (up to six, stacked on one corner) are said by
+                # the next line; only Cancelled stays.
+                for ribbon in arch.xpath("//widget[@name='web_ribbon']"):
+                    if (ribbon.get('invisible') or '').replace(' ', '') != "state!='cancel'":
+                        ribbon.set('invisible', '1')
+        return arch, view
+
+    @staticmethod
+    def _ksw_strip_symbol(text):
+        # "🧮 Balance Calculation" → "Balance Calculation" (any language).
+        return re.sub(r'^[^\w(]+', '', text or '').strip() or text
+
+    @api.model
+    def _ksw_notebook_to_sections(self, notebook):
+        pages = list(notebook.iterchildren('page'))
+        rank = {name: i for i, name in enumerate(self._KSW_SECTION_ORDER)}
+        pages.sort(key=lambda p: rank.get(p.get('name'), len(rank)))
+        box = etree.Element('div', {'class': 'o_ksw_leave_sections'})
+        if notebook.get('invisible'):
+            box.set('invisible', notebook.get('invisible'))
+        for page in pages:
+            name = page.get('name') or ''
+            section = etree.SubElement(box, 'div', {'class': 'o_ksw_card o_ksw_leave_section', 'name': name})
+            invisible = '1' if name in self._KSW_SECTION_HIDDEN else page.get('invisible')
+            if invisible:
+                section.set('invisible', invisible)
+            if page.get('groups'):
+                section.set('groups', page.get('groups'))
+            title = etree.SubElement(section, 'div', {'class': 'o_ksw_card_title'})
+            title.text = self._ksw_strip_symbol(page.get('string'))
+            for child in list(page):
+                section.append(child)
+            if name in self._KSW_SECTION_OWNER_STEPS:
+                self._ksw_hide_empty(section, self._KSW_SECTION_OWNER_STEPS[name])
+        notebook.getparent().replace(notebook, box)
+
+    # A section's figures are entered at its own step (the steps _check_chain_write
+    # allows). Elsewhere a figure shows only when it has a value (Fiori display
+    # mode): at the GM's step the Accounting part was twenty rows of 0.00 and
+    # empty tables.
+    _KSW_SECTION_OWNER_STEPS = {
+        'hr_review': ('pending_dm', 'pending_hr'),
+        'accounting_page': ('pending_dm', 'pending_acc'),
+    }
+
+    @api.model
+    def _ksw_hide_empty(self, section, steps):
+        not_at_step = 'x_annual_approval_state not in %r' % (tuple(steps),)
+
+        def own_fields(node):
+            out = []
+            for f in node.iter('field'):
+                if f.get('invisible') in ('1', 'True') or not f.get('name'):
+                    continue
+                anc, sub = f.getparent(), False
+                while anc is not None and anc is not node:
+                    if anc.tag in ('list', 'tree', 'kanban', 'form'):
+                        sub = True
+                        break
+                    anc = anc.getparent()
+                if not sub:
+                    out.append(f)
+            return out
+
+        def add(node, cond):
+            old = node.get('invisible')
+            node.set('invisible', '(%s) or (%s)' % (old, cond) if old else cond)
+
+        groups = list(section.iter('group'))
+        labels = {lab.get('for'): lab for lab in section.iter('label') if lab.get('for')}
+        for f in own_fields(section):
+            cond = 'not %s and %s' % (f.get('name'), not_at_step)
+            add(f, cond)
+            if f.get('name') in labels:
+                add(labels[f.get('name')], cond)
+            prev = f.getprevious()
+            if prev is not None and prev.tag == 'separator':
+                add(prev, cond)
+        for g in groups:
+            names = sorted({f.get('name') for f in own_fields(g)})
+            if names:
+                add(g, ' and '.join('not %s' % n for n in names) + ' and ' + not_at_step)
+        # Nothing entered and not its step: the whole section goes, rather
+        # than an empty card with only its title.
+        names = sorted({f.get('name') for f in own_fields(section)})
+        if names:
+            add(section, ' and '.join('not %s' % n for n in names) + ' and ' + not_at_step)
+
+    def _ksw_request_print_data(self):
+        """What the printed Time Off Request needs (the form the employee
+        signs and HR files at the last step), in both languages."""
+        self.ensure_one()
+        rec = self.sudo()
+        en, ar = rec.with_context(lang='en_US'), rec.with_context(lang='ar_001')
+        day = lambda r, d: format_date(r.env, d, date_format='EEEE d MMMM y') if d else ''
+        steps = []
+        if self._uses_multi_step_chain(rec):
+            raw = [('Direct Manager · المدير المباشر', rec.x_dm_approved_by, rec.x_dm_approved_date),
+                   ('Human Resources · الموارد البشرية', rec.x_hr_approved_by, rec.x_hr_approved_date),
+                   ('General Manager · المدير العام', rec.x_gm_initial_approved_by, rec.x_gm_initial_approved_date),
+                   ('Accounting · المحاسبة', rec.x_acc_approved_by, rec.x_acc_approved_date),
+                   ('General Manager, final · المدير العام (نهائي)', rec.x_gm_final_approved_by, rec.x_gm_final_approved_date)]
+        else:
+            raw = [('Direct Manager · المدير المباشر', rec.first_approver_id, False),
+                   ('Human Resources · الموارد البشرية', rec.second_approver_id, False)]
+        for label, who, when in raw:
+            steps.append({'label': label, 'by': who.name or '',
+                          'when': fields.Datetime.context_timestamp(rec, when).strftime('%Y-%m-%d %H:%M') if when else ''})
+        back = rec.request_date_to + timedelta(days=1) if rec.request_date_to else False
+        # Every figure the approvers entered, signed as it reaches the pay:
+        # paid to the employee positive, deducted negative.
+        items = []
+        if rec.x_penalty_amount:
+            items.append({'label': 'Penalty · جزاء', 'note': rec.x_penalty_description,
+                          'amount': -rec.x_penalty_amount})
+        if rec.x_iqama_renewal_amount:
+            items.append({'label': 'Iqama renewal · تجديد الإقامة', 'note': rec.x_iqama_renewal_description,
+                          'amount': -rec.x_iqama_renewal_amount, 'off_slip': True})
+        if rec.x_flight_ticket_amount:
+            items.append({'label': 'Flight ticket · تذكرة السفر', 'note': rec.x_flight_ticket_description,
+                          'amount': rec.x_flight_ticket_amount})
+        for line in rec.x_commission_line_ids:
+            items.append({'label': 'Additional commission · عمولة إضافية', 'note': line.name,
+                          'amount': line.amount})
+        if rec.x_remaining_loans:
+            items.append({'label': 'Remaining loans · قروض متبقية', 'note': rec.x_remaining_loans_description,
+                          'amount': -rec.x_remaining_loans})
+        for line in rec.x_deduction_line_ids:
+            items.append({'label': 'Additional deduction · خصم إضافي', 'note': line.name,
+                          'amount': -line.amount})
+        return {
+            'rec': rec, 'emp': rec.employee_id,
+            'type_en': en.holiday_status_id.name or '', 'type_ar': ar.holiday_status_id.name or '',
+            'stage_en': dict(en._fields['x_stage']._description_selection(en.env)).get(rec.x_stage, ''),
+            'stage_ar': dict(ar._fields['x_stage']._description_selection(ar.env)).get(rec.x_stage, ''),
+            'from_en': day(en, rec.request_date_from), 'to_en': day(en, rec.request_date_to),
+            'from_ar': day(ar, rec.request_date_from), 'to_ar': day(ar, rec.request_date_to),
+            'back_en': day(en, back), 'back_ar': day(ar, back),
+            'days': rec.x_requested_days if 'x_requested_days' in rec._fields and rec.x_requested_days else rec.number_of_days,
+            'balance': rec.x_balance_at_request if self._is_annual_leave(rec) else None,
+            'unpaid': rec.x_unpaid_portion_days if rec.x_excess_days_accepted else 0,
+            'steps': steps,
+            'items': items,
+        }
+
+    def _check_chain_write(self, vals):
+        """The chain moves only through its buttons; a step's figures change
+        only at that step; the request itself only before the manager
+        approves, or by the GM at his step (exploit probe, Dec 2026: 9 of 18
+        attacks, e.g. HR changing the dates and Accounting the flight ticket
+        after their steps)."""
+        if self.env.su or self.env.context.get('ksw_leave_step'):
+            return
+        msg_step = self.env._("A request moves to its next step only through that step's button.")
+        if 'x_annual_approval_state' in vals and vals['x_annual_approval_state'] not in (False, 'pending_dm'):
+            raise UserError(msg_step)
+        if any(vals.get(f) for f in LEAVE_STEP_STAMPS & set(vals)):
+            raise UserError(msg_step)
+        terms = LEAVE_REQUEST_TERMS & set(vals)
+        # Clearing counts too: zeroing a penalty after the HR step removes a deduction.
+        hr_set = self._HR_ONLY_FIELDS & set(vals)
+        acc_set = self._ACC_ONLY_FIELDS & set(vals)
+        if not (terms or hr_set or acc_set) or self.env.user.has_group(SETTINGS_ADMIN_GROUP):
+            return
+        def changed(leave, fnames):
+            # A form re-sending the current value is not a change.
+            for fname in fnames:
+                field = leave._fields[fname]
+                new = field.convert_to_record(field.convert_to_cache(vals[fname], leave), leave)
+                if new != leave[fname] and (new or leave[fname]):
+                    return True
+            return False
+        for leave in self:
+            step = leave.x_annual_approval_state
+            if not step or not self._uses_multi_step_chain(leave):
+                continue
+            if terms and step != 'pending_dm' and changed(leave, terms) and not (
+                    step in ('pending_gm_initial', 'pending_gm_final')
+                    and self._department_gm_user(leave) == self.env.user):
+                raise UserError(self.env._(
+                    '%(name)s is past the manager\'s step: only the General Manager changes the dates or the '
+                    'type, at his step. Return the request with a note instead.', name=leave.display_name))
+            if hr_set and step not in ('pending_dm', 'pending_hr') and changed(leave, hr_set):
+                raise UserError(self.env._('HR\'s figures change only at the HR step.'))
+            if acc_set and step not in ('pending_dm', 'pending_acc') and changed(leave, acc_set):
+                raise UserError(self.env._('Accounting\'s figures change only at the Accounting step.'))
+
+    def _check_not_own_approval(self, vals):
+        """Nobody approves a step of their own leave (Dec 2026, KSWCO: leave 5383,
+        an HR officer did Step 6 of their own vacation; leave 5391, an employee
+        holding the GM role signed both GM steps of their own). Guarded on the
+        write every step makes, so annual, unpaid and two-step leaves alike."""
+        if self.env.su:
+            return
+        if (vals.get('x_annual_approval_state') not in self._OWN_BLOCKED_STEPS
+                and vals.get('state') not in ('validate1', 'validate')):
+            return
+        user = self.env.user
+        for leave in self:
+            if leave.employee_id.sudo().user_id == user:
+                raise UserError(self.env._(
+                    'This is your own leave request: another approver of this step acts on it.'))
+
+    def _ksw_signed_manager_step(self):
+        """True when the current user signed this request's manager step, and
+        another HR approver exists to take the HR step instead."""
+        self.ensure_one()
+        me = self.env.user.employee_id
+        if not me or self.x_dm_approved_by != me:
+            return False
+        others = self.env.ref('KSW_annual_leave.group_annual_leave_hr').sudo().user_ids.filtered(
+            lambda u: u.active and u != self.env.user)
+        return bool(others)
 
     def _check_group(self, group_xmlid, message):
         """Raise UserError if current user doesn't belong to the group."""
@@ -3092,6 +3769,9 @@ class HrLeave(models.Model):
 
     def _reset_annual_multi_fields(self):
         """Reset all multi-step approval fields to their defaults."""
+        # A reset of the whole chain (refuse, draft, back to approval, type
+        # change): the chain guard lets it clear every step's figures.
+        self = self.with_context(ksw_leave_step=True)
         # Delete commission / other-deduction lines (cascaded by ORM, but
         # explicit is clearer)
         self.mapped('x_commission_line_ids').unlink()

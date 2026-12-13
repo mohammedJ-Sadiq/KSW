@@ -1,5 +1,6 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
+from odoo.fields import Domain
 
 class HrLeave(models.Model):
     _inherit = 'hr.leave'
@@ -106,7 +107,8 @@ class HrLeave(models.Model):
                     hr_manager = leave.company_id.x_hr_leave_manager_id
                     if not hr_manager:
                         raise UserError(_("HR Leave Manager is not configured in settings."))
-                    if self.env.user != hr_manager:
+                    approvers = leave._ksw_second_step_users()
+                    if self.env.user not in approvers:
                         raise UserError(_("Only the configured HR Manager (%s) can give the final approval.") % hr_manager.name)
 
         attendance_leaves = self.filtered('x_attendance_ids')
@@ -138,14 +140,69 @@ class HrLeave(models.Model):
             else:
                 super(HrLeave, leave)._action_validate(check_state=check_state)
 
+    def _ksw_second_step_users(self):
+        """Who gives the HR step of a two-step leave: the configured HR
+        Manager, unless they signed the manager step of this same request;
+        then any other HR approver (16 KSWCO requests had both steps by one
+        person, Dec 2026). Never the employee themselves."""
+        self.ensure_one()
+        hr_manager = self.company_id.x_hr_leave_manager_id
+        users = hr_manager
+        if hr_manager and self.first_approver_id and self.first_approver_id.user_id == hr_manager:
+            users = self.env.ref('KSW_annual_leave.group_annual_leave_hr').sudo().user_ids.filtered(
+                lambda u: u.active and u != hr_manager) or hr_manager
+        return users - self.employee_id.sudo().user_id
+
     def _get_responsible_for_approval(self):
         """Direct activities to the configured HR Manager for the second step."""
         if not self._is_annual_leave_logic():
             if self.validation_type == 'both' and self.state == 'validate1':
-                hr_manager = self.company_id.x_hr_leave_manager_id
-                if hr_manager:
-                    return hr_manager
+                users = self._ksw_second_step_users()
+                if users:
+                    return users[:1]
         return super()._get_responsible_for_approval()
+
+    # ==================================================================
+    # Waiting for you (Dec 2026): the two-step leaves (sick, business trip,
+    # excuses) were never on Home; the KSW chain's filter only knew the
+    # multi-step states.
+    # ==================================================================
+    @api.depends_context('uid')
+    @api.depends('x_annual_approval_state', 'state', 'employee_id', 'employee_id.leave_manager_id',
+                 'employee_id.department_id.x_effective_gm_id',
+                 'employee_id.department_id.x_effective_accountant_ids', 'first_approver_id')
+    def _compute_is_pending_my_action(self):
+        super()._compute_is_pending_my_action()
+        user = self.env.user
+        for leave in self:
+            if leave._is_annual_leave_logic() or leave.validation_type != 'both' or not leave.id \
+                    or leave.employee_id.sudo().user_id == user:
+                continue
+            emp = leave.employee_id.sudo()
+            manager = emp.leave_manager_id or emp.parent_id.user_id
+            if leave.state == 'confirm':
+                leave.x_is_pending_my_action = manager == user
+            elif leave.state == 'validate1':
+                leave.x_is_pending_my_action = user in leave._ksw_second_step_users()
+
+    def _search_is_pending_my_action(self, operator, value):
+        domain = super()._search_is_pending_my_action(operator, value)
+        if operator in ('in', 'not in'):
+            positive_wanted = (operator == 'in') == any(value)
+        elif operator in ('=', '!='):
+            positive_wanted = (operator == '=') == bool(value)
+        else:
+            return domain
+        uid = self.env.uid
+        two_step = [('holiday_status_id.leave_validation_type', '=', 'both'), ('employee_id.user_id', '!=', uid)]
+        mine = [('state', '=', 'confirm'), '|', ('employee_id.leave_manager_id', '=', uid),
+                '&', ('employee_id.leave_manager_id', '=', False), ('employee_id.parent_id.user_id', '=', uid)]
+        candidates = self.sudo().search(two_step + [('state', '=', 'validate1')])
+        second = candidates.filtered(lambda l: self.env.user in l._ksw_second_step_users()).ids
+        extra = Domain.OR([Domain(two_step + mine), Domain([('id', 'in', second)])])
+        if positive_wanted:
+            return Domain.OR([Domain(domain), extra])
+        return Domain.AND([Domain(domain), ~extra])
 
     # ==================================================================
     # Deletion — the request may be withdrawn as long as the next

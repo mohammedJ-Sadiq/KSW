@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Name, bar, count: days that need a look grouped by something; a row opens them. -->
+    <t t-name="KSW_attendance_dashboard.CountRows">
+        <div t-if="!rows.length" class="o_ksw_empty" t-esc="empty"/>
+        <table class="o_ksw_rows">
+            <t t-foreach="rows" t-as="r" t-key="r_index">
+                <tr class="o_ksw_click" t-on-click="() => this[opener](r.name, r.domain)">
+                    <td style="width: 55%" class="o_ksw_name" t-att-title="r.name" t-esc="r.name"/>
+                    <td class="o_ksw_name"><div class="o_ksw_bar_track"><div class="o_ksw_bar" t-att-style="'width:' + width(r.count, rows)"/></div></td>
+                    <td class="o_ksw_num ps-2" t-esc="n(r.count)"/>
+                </tr>
+            </t>
+        </table>
+    </t>
+
+    <t t-name="KSW_attendance_dashboard.Overview">
+        <div class="o_ksw_dashboard o_action">
+            <div class="o_ksw_dash_header d-flex flex-wrap align-items-center gap-2 mb-3">
+                <h3 class="mb-0 me-auto">Attendance Overview
+                    <small t-if="state.data" class="text-muted fs-6 ms-2" t-esc="state.data.month_label"/></h3>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" title="Previous month" t-on-click="() => this.shift(-1)">
+                        <i class="fa fa-chevron-left"/></button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" title="Next month"
+                            t-att-disabled="state.offset === 0" t-on-click="() => this.shift(1)">
+                        <i class="fa fa-chevron-right"/></button>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-secondary" title="Refresh" t-on-click="() => this.load()">
+                    <i class="fa fa-refresh"/></button>
+                <button type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.openDaily()">Daily Attendance</button>
+            </div>
+            <div t-if="state.loading and !state.data" class="o_ksw_empty">Loading…</div>
+            <t t-if="state.data">
+                <t t-set="d" t-value="state.data"/>
+                <!-- What needs a look first, then what it costs, then the sheets. -->
+                <div class="o_ksw_grid">
+                    <div t-if="d.today" class="o_ksw_card o_ksw_tile" t-on-click="() => this.openDays(labels.today, d.today.domain)">
+                        <div class="o_ksw_tile_label">Punched today</div>
+                        <div class="o_ksw_tile_value" t-esc="n(d.today.punched)"/>
+                        <div class="o_ksw_tile_sub">of <t t-esc="n(d.today.of)"/> fingerprint employees</div>
+                    </div>
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.openDays(labels.absent, d.tiles.absent.domain)">
+                        <div class="o_ksw_tile_label">Absent, no time off</div>
+                        <div class="o_ksw_tile_value" t-att-class="d.tiles.absent.count ? 'o_ksw_bad' : ''" t-esc="n(d.tiles.absent.count)"/>
+                        <div class="o_ksw_tile_sub">days this month</div>
+                    </div>
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.openDays(labels.missing, d.tiles.missing.domain)">
+                        <div class="o_ksw_tile_label">Missing punch</div>
+                        <div class="o_ksw_tile_value" t-att-class="d.tiles.missing.count ? 'o_ksw_warn' : ''" t-esc="n(d.tiles.missing.count)"/>
+                        <div class="o_ksw_tile_sub">one punch only: to correct or confirm</div>
+                    </div>
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.openDays(labels.lateEarly, d.tiles.minutes.domain)">
+                        <div class="o_ksw_tile_label">Late or left early</div>
+                        <div class="o_ksw_tile_value" t-esc="n(d.tiles.late_early.count)"/>
+                        <div class="o_ksw_tile_sub"><t t-esc="n(d.tiles.minutes.late)"/> min late · <t t-esc="n(d.tiles.minutes.early)"/> min early</div>
+                    </div>
+                    <div t-if="d.show_money" class="o_ksw_card o_ksw_tile" t-on-click="() => this.openDays(labels.deduction, d.tiles.deduction.domain)">
+                        <div class="o_ksw_tile_label">Attendance deduction</div>
+                        <div class="o_ksw_tile_value" t-att-class="d.tiles.deduction.amount ? 'o_ksw_bad' : ''" t-esc="m(d.tiles.deduction.amount)"/>
+                        <div class="o_ksw_tile_sub">this month so far</div>
+                    </div>
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.openSheets(labels.todo, d.sheets.todo_domain)">
+                        <div class="o_ksw_tile_label">Sheets sent to payroll</div>
+                        <div class="o_ksw_tile_value"><t t-esc="n(d.sheets.done)"/> <small class="fs-6 text-muted">of <t t-esc="n(d.sheets.total)"/></small></div>
+                        <div class="o_ksw_tile_sub">
+                            <span t-if="d.sheets.mine" class="o_ksw_warn" t-on-click.stop="() => this.openWaiting()"><t t-esc="n(d.sheets.mine)"/> waiting for you · </span>
+                            <span t-att-class="d.sheets.overdue ? 'o_ksw_bad' : ''" t-on-click.stop="() => this.openSheets(labels.overdue, d.sheets.overdue_domain)"><t t-esc="n(d.sheets.overdue)"/> from closed months</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="o_ksw_grid o_ksw_wide o_ksw_main">
+                    <div class="o_ksw_card o_ksw_span6">
+                        <h5>Days that need a look, day by day</h5>
+                        <KswBarChart labels="trendLabels" series="trendSeries" height="300"/>
+                    </div>
+                    <div class="o_ksw_card o_ksw_span3">
+                        <h5>By department</h5>
+                        <t t-call="KSW_attendance_dashboard.CountRows"><t t-set="rows" t-value="d.by_department"/><t t-set="opener" t-value="'openDays'"/><t t-set="empty">Nothing to look at.</t></t>
+                    </div>
+                    <div class="o_ksw_card o_ksw_span3">
+                        <h5>By employee</h5>
+                        <t t-call="KSW_attendance_dashboard.CountRows"><t t-set="rows" t-value="d.by_employee"/><t t-set="opener" t-value="'openDays'"/><t t-set="empty">Nothing to look at.</t></t>
+                    </div>
+                </div>
+
+                <div class="o_ksw_grid o_ksw_wide o_ksw_main">
+                    <div class="o_ksw_card o_ksw_span6">
+                        <h5>Sheets still to send, by manager</h5>
+                        <t t-call="KSW_attendance_dashboard.CountRows"><t t-set="rows" t-value="d.by_manager"/><t t-set="opener" t-value="'openSheets'"/><t t-set="empty">Every sheet of the month is sent.</t></t>
+                    </div>
+                    <div t-if="d.devices.length" class="o_ksw_card o_ksw_span6">
+                        <h5>Devices <small class="text-muted">last download</small></h5>
+                        <table class="o_ksw_rows">
+                            <t t-foreach="d.devices" t-as="v" t-key="v_index">
+                                <tr>
+                                    <td class="o_ksw_name" t-esc="v.name"/>
+                                    <td class="o_ksw_num ps-2 text-muted" t-esc="v.last"/>
+                                    <td class="o_ksw_num ps-3" t-att-class="v.hours === null or v.hours &gt; 24 ? 'o_ksw_bad' : (v.hours &gt; 2 ? 'o_ksw_warn' : 'o_ksw_good')">
+                                        <t t-if="v.hours === null">never</t><t t-elif="v.hours &gt;= 48"><t t-esc="Math.round(v.hours / 24)"/> days ago</t><t t-else=""><t t-esc="v.hours"/> h ago</t></td>
+                                </tr>
+                            </t>
+                        </table>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

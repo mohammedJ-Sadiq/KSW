@@ -18,3 +18,6 @@ from . import test_return_punch_notification
 from . import test_on_vacation_at_gm_final
 from . import test_owner_edit_lock
 from . import test_custom_consumption
+from . import test_own_leave_approval
+from . import test_leave_chain_guard
+from . import test_leave_object_page

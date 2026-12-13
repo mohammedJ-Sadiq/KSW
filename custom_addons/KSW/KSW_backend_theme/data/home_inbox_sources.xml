@@ -212,4 +212,24 @@
         <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
         <field name="icon">fa-cloud-download</field>
     </record>
+    <!-- Dec 2026: the monthly attendance sheets a supervisor (or the Sheet
+         Manager) sends to payroll. Existing databases get it from
+         KSW_attendance_sheet's 19.0.1.14.0 end-migrate (same xml id). -->
+    <record id="inbox_attendance_sheets" model="ksw.home.inbox.source">
+        <field name="name">Attendance sheets to send to payroll</field>
+        <field name="sequence">30</field>
+        <field name="model_name">ksw.attendance.sheet</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-calendar-check-o</field>
+    </record>
+    <!-- Dec 2026: single-punch days an Attendance Administrator corrects or
+         deducts as recorded (held until then). Existing databases get it
+         from KSW_attendance_leave's 19.0.1.8.0 end-migrate (same xml id). -->
+    <record id="inbox_missing_punches" model="ksw.home.inbox.source">
+        <field name="name">Missing punches to decide</field>
+        <field name="sequence">31</field>
+        <field name="model_name">hr.attendance</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-hand-paper-o</field>
+    </record>
 </odoo>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_ksw_leave_overview" model="ir.actions.client">
+        <field name="name">Time Off Overview</field>
+        <field name="tag">ksw_leave_dashboard</field>
+    </record>
+
+    <!-- The app's Overview menu (core: the calendar report) opens this page;
+         the calendar stays one click away under Reporting. A record write,
+         repeating name and parent (KSW gotcha #1). -->
+    <record id="hr_holidays.menu_hr_holidays_dashboard" model="ir.ui.menu">
+        <field name="name">Overview</field>
+        <field name="parent_id" ref="hr_holidays.menu_hr_holidays_root"/>
+        <field name="action" ref="action_ksw_leave_overview"/>
+        <field name="sequence">1</field>
+        <field name="group_ids" eval="[(6, 0, [ref('hr.group_hr_user'), ref('hr_holidays.group_hr_holidays_user'),
+            ref('hr_holidays.group_hr_holidays_responsible'), ref('KSW_annual_leave.group_leave_supervisor'),
+            ref('KSW_annual_leave.group_leave_supervisor_cascading'), ref('KSW_annual_leave.group_annual_leave_hr'),
+            ref('KSW_annual_leave.group_annual_leave_acc'), ref('KSW_annual_leave.group_annual_leave_gm')])]"/>
+    </record>
+</odoo>

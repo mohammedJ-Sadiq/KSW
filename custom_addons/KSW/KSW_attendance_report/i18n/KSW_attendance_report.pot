@@ -175,6 +175,7 @@ msgstr ""
 
 #. module: KSW_attendance_report
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__display_name
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_ksw_attendance_sheet__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -195,6 +196,7 @@ msgstr ""
 
 #. module: KSW_attendance_report
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__id
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_ksw_attendance_sheet__id
 msgid "ID"
 msgstr ""
 
@@ -248,6 +250,7 @@ msgstr ""
 #: model:ir.actions.report,name:KSW_attendance_report.action_report_monthly_attendance
 #: model_terms:ir.ui.view,arch_db:KSW_attendance_report.report_monthly_attendance
 #: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.report_monthly_attendance_employee
 msgid "Monthly Attendance Report"
 msgstr ""
 
@@ -324,4 +327,90 @@ msgstr ""
 #. module: KSW_attendance_report
 #: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_wizard_form
 msgid "🖨 Print Report"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.actions.report,print_report_name:KSW_attendance_report.action_report_monthly_attendance
+msgid ""
+"\n"
+"            'Attendance - %s - %s %s' % (object.employee_id.name if object.scope == 'employee' else object.department_id.name, dict(object._fields['month'].selection).get(object.month), object.year)\n"
+"        "
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__scope__department
+msgid "A department (summary)"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+msgid "Choose the department."
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+msgid "Choose the employee."
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__department_id
+msgid "Department"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_wizard_form
+msgid "Discard"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model,name:KSW_attendance_report.model_ksw_attendance_sheet
+msgid "Monthly Attendance Sheet"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.report_monthly_attendance_department
+msgid "Monthly Attendance Summary"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__scope__employee
+msgid "One employee"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+msgid "One punch only"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_wizard_form
+msgid ""
+"One row a day with the status, the punches, the minutes, the deduction\n"
+"                        and what covers the day, then a line for the employee to sign."
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__scope
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_wizard_form
+msgid "Print"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.ksw_attendance_sheet_view_form_print
+msgid "Print Month"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+msgid "Time off"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+msgid "You can print the attendance of your own team only."
 msgstr ""

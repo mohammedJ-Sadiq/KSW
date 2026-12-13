@@ -1,0 +1,276 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-12 20:42+0000\n"
+"PO-Revision-Date: 2026-12-12 20:42+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar_001\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.js:0
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "Absent, no time off"
+msgstr "غياب بدون إجازة"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+#: model:ir.actions.client,name:KSW_attendance_dashboard.action_ksw_attendance_overview
+#: model:ir.model,name:KSW_attendance_dashboard.model_ksw_attendance_dashboard
+msgid "Attendance Overview"
+msgstr "نظرة عامة على الحضور"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "Attendance deduction"
+msgstr "خصم الحضور"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "By department"
+msgstr "حسب القسم"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "By employee"
+msgstr "حسب الموظف"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.js:0
+msgid "Closed months not sent"
+msgstr "أشهر مغلقة لم تُرسل"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "Daily Attendance"
+msgstr "الحضور اليومي"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "Days that need a look, day by day"
+msgstr "أيام تحتاج مراجعة، يوماً بيوم"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.js:0
+msgid "Days with a deduction"
+msgstr "أيام عليها خصم"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "Devices"
+msgstr "الأجهزة"
+
+#. module: KSW_attendance_dashboard
+#: model:ir.model.fields,field_description:KSW_attendance_dashboard.field_ksw_attendance_dashboard__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "Every sheet of the month is sent."
+msgstr "أُرسلت جميع كشوف الشهر."
+
+#. module: KSW_attendance_dashboard
+#: model:ir.model.fields,field_description:KSW_attendance_dashboard.field_ksw_attendance_dashboard__id
+msgid "ID"
+msgstr "المعرف"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.js:0
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "Late or left early"
+msgstr "متأخر أو خرج مبكراً"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "Loading…"
+msgstr "جارٍ التحميل…"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.js:0
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "Missing punch"
+msgstr "بصمة ناقصة"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "Next month"
+msgstr "الشهر التالي"
+
+#. module: KSW_attendance_dashboard
+#. odoo-python
+#: code:addons/KSW_attendance_dashboard/models/attendance_dashboard.py:0
+msgid "No manager"
+msgstr "بدون مدير"
+
+#. module: KSW_attendance_dashboard
+#. odoo-python
+#: code:addons/KSW_attendance_dashboard/models/attendance_dashboard.py:0
+msgid "None"
+msgstr "لا يوجد"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "Nothing to look at."
+msgstr "لا شيء يحتاج مراجعة."
+
+#. module: KSW_attendance_dashboard
+#: model:ir.ui.menu,name:KSW_attendance_dashboard.menu_ksw_attendance_overview
+msgid "Overview"
+msgstr "نظرة عامة"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "Previous month"
+msgstr "الشهر السابق"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.js:0
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "Punched today"
+msgstr "بصموا اليوم"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "Refresh"
+msgstr "تحديث"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.js:0
+msgid "Sheets of the month"
+msgstr "كشوف الشهر"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "Sheets sent to payroll"
+msgstr "كشوف أُرسلت للرواتب"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.js:0
+msgid "Sheets still to send"
+msgstr "كشوف لم تُرسل بعد"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "Sheets still to send, by manager"
+msgstr "كشوف لم تُرسل بعد، حسب المدير"
+
+#. module: KSW_attendance_dashboard
+#. odoo-python
+#: code:addons/KSW_attendance_dashboard/models/attendance_dashboard.py:0
+msgid ""
+"The attendance overview is for supervisors, HR and the attendance roles."
+msgstr "نظرة الحضور العامة للمشرفين والموارد البشرية وأدوار الحضور."
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.js:0
+msgid "Waiting for me"
+msgstr "بانتظاري"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "days ago"
+msgstr "يوماً مضت"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "days this month"
+msgstr "يوماً هذا الشهر"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "fingerprint employees"
+msgstr "موظفي البصمة"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "from closed months"
+msgstr "من أشهر مغلقة"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "h ago"
+msgstr "ساعة مضت"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "last download"
+msgstr "آخر تنزيل"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "min early"
+msgstr "د خروج مبكر"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "min late ·"
+msgstr "د تأخير ·"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "never"
+msgstr "أبداً"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "of"
+msgstr "من أصل"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "one punch only: to correct or confirm"
+msgstr "بصمة واحدة: للتصحيح أو التأكيد"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "this month so far"
+msgstr "هذا الشهر حتى الآن"
+
+#. module: KSW_attendance_dashboard
+#. odoo-javascript
+#: code:addons/KSW_attendance_dashboard/static/src/attendance_dashboard.xml:0
+msgid "waiting for you ·"
+msgstr "بانتظارك ·"

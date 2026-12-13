@@ -326,6 +326,36 @@ class TestVehicleCustody(TransactionCase):
             self.assertIn(signer, html)
         self.assertIn('o_ksw_record_qr', html)
 
+    def test_misuse_reported_by_mistake_is_received_as_condition_good(self):
+        """VIF/2026/0007 (2026-12-13): Report Misuse pressed instead of
+        Condition Good. One click on the form undoes it."""
+        Inspection = self.env['ksw.vehicle.inspection']
+        trailer = self._trailer(self.trailer_driver)
+        receipt = self._change(self.khalid, trailer)
+        receipt.with_user(self.workshop).action_start()
+        receipt.with_user(self.workshop).action_receipt_misuse()
+        inspection = receipt.x_inspection_id
+        self.assertIn(inspection, Inspection.with_user(self.workshop).search(self.PENDING))
+        with self.assertRaises(UserError):  # the workshop's button
+            inspection.with_user(self.user_a).action_condition_good()
+        inspection.with_user(self.workshop).action_condition_good()
+        self.assertEqual(inspection.state, 'cancelled')
+        self.assertFalse(receipt.x_inspection_id)
+        self.assertNotIn(inspection, Inspection.with_user(self.workshop).search(self.PENDING))
+        # Received exactly as Condition Good: the handover is issued, no one charged.
+        form = receipt.x_custody_request_ids
+        self.assertEqual((receipt.x_receipt_step, form.state, form.inspection_id),
+                         ('handover', 'workshop', Inspection))
+        with self.assertRaises(UserError):  # once only
+            inspection.with_user(self.workshop).action_condition_good()
+
+    def test_isuzu_checklist_cannot_be_withdrawn_as_condition_good(self):
+        receipt = self._change(self.khalid)
+        receipt.with_user(self.workshop).action_start()
+        with self.assertRaises(UserError):
+            receipt.x_inspection_id.with_user(self.workshop).action_condition_good()
+        self.assertEqual(receipt.x_inspection_id.state, 'workshop')
+
     def test_isuzu_handover_needs_the_new_users_signed_copy(self):
         receipt = self._change(self.khalid)
         receipt.with_user(self.workshop).action_start()

@@ -338,6 +338,7 @@ class KswPayGmReviewWizard(models.TransientModel):
         ('check', 'Check before the General Manager'),
         ('review', 'Approve or return'),
         ('reopen', 'Reopen approved entries'),
+        ('view', 'View only (system administrator)'),
     ], required=True, readonly=True)
     submission_id = fields.Many2one('ksw.pay.submission', readonly=True)
     sub_batch_id = fields.Many2one('ksw.pay.sub.batch', readonly=True)
@@ -351,12 +352,16 @@ class KswPayGmReviewWizard(models.TransientModel):
             raise UserError(_(
                 "%(month)s has already been finalised. Reopen the month "
                 "first.", month=container.run_id.display_name))
-        entries = container._review_entries(mode)
+        # 'view' lists exactly what the GM's 'review' lists.
+        entries = container._review_entries(
+            'review' if mode == 'view' else mode)
         if not entries:
             raise UserError({
                 'reopen': _("There are no approved entries here to reopen."),
                 'check': _("There is nothing waiting for Accounting's check "
                            "here."),
+                'view': _("There is nothing waiting for the General Manager "
+                          "here."),
             }.get(mode) or _("There is nothing waiting for your approval "
                              "here."))
         groups = OrderedDict()
@@ -386,6 +391,8 @@ class KswPayGmReviewWizard(models.TransientModel):
                 'what_for': ', '.join(OrderedDict.fromkeys(
                     r.reason.strip() for r in rows if (r.reason or '').strip())),
                 'amount': sum(rows.mapped('amount')),
+                'quantity_display': self._quantity_display(
+                    first.component_id, rows),
             }))
         vals = {'mode': mode, 'line_ids': lines}
         if container._name == 'ksw.pay.sub.batch':
@@ -397,12 +404,15 @@ class KswPayGmReviewWizard(models.TransientModel):
             'check': 'view_ksw_pay_gm_review_line_list_check',
             'review': 'view_ksw_pay_gm_review_line_list',
             'reopen': 'view_ksw_pay_gm_review_line_list_reopen',
+            'view': 'view_ksw_pay_gm_review_line_list_view',
         }[mode]
         title = {
             'check': _('Accounting Check — %(name)s',
                        name=container.display_name),
             'review': _('Review — %(name)s', name=container.display_name),
             'reopen': _('Reopen — %(name)s', name=container.display_name),
+            'view': _('Review (view only) — %(name)s',
+                      name=container.display_name),
         }[mode]
         return {
             'type': 'ir.actions.act_window',
@@ -416,17 +426,42 @@ class KswPayGmReviewWizard(models.TransientModel):
             'target': 'current',
         }
 
+    @api.model
+    def _quantity_display(self, component, rows):
+        """«4 Hours», «27.82 Weighted Trips»: the quantity in the
+        component's own unit, so nobody reads the entry count as hours
+        (Dec 2026). Empty for a fixed amount, whose quantity counts
+        nothing."""
+        if component.calculation == 'fixed':
+            return False
+        number = ('%.2f' % sum(rows.mapped('quantity'))).rstrip('0') \
+            .rstrip('.')
+        return ' '.join(filter(None, [number, component.qty_label]))
+
     _MODE_ACTIONS = {
         'check': ('check', 'return'),
         'review': ('approve', 'return'),
         'reopen': ('reopen',),
+        'view': (),
     }
+
+    @api.model
+    def _check_is_system_admin(self):
+        if not self.env.su and not self.env.user.has_group(
+                'base.group_system'):
+            raise UserError(_(
+                "Only a system administrator can open the General Manager's "
+                "review to look at it."))
 
     def _container(self):
         return self.sub_batch_id or self.submission_id
 
     def _check_actor(self):
         """Accounting checks; the General Manager approves and reopens."""
+        if self.mode == 'view':
+            raise UserError(_(
+                "This review is view only. Approving and returning stay "
+                "with the General Manager."))
         if self.mode == 'check':
             # A sub-batch's accountants are its department's.
             (self.sub_batch_id.submission_id
@@ -553,6 +588,7 @@ class KswPayGmReviewLine(models.TransientModel):
     entry_count = fields.Integer(
         compute='_compute_entry_count', string='Entries')
     amount = fields.Float(readonly=True, digits=(16, 2))
+    quantity_display = fields.Char(string='Quantity', readonly=True)
 
     @api.depends('entry_ids')
     def _compute_entry_count(self):
@@ -583,7 +619,9 @@ class KswPayGmReviewLine(models.TransientModel):
         return self._open_reason('reopen')
 
     def _open_reason(self, action):
-        self._wizard()
+        wizard = self._wizard()
+        if wizard.mode == 'view':
+            wizard._check_actor()
         dialog = self.env['ksw.pay.gm.review.reason'].create({
             'action': action, 'line_ids': [(6, 0, self.ids)]})
         return {

@@ -1564,8 +1564,12 @@ class HrPayslip(models.Model):
 
         non_absent = attendances.filtered(lambda a: not a.x_net_is_absent)
         absent = attendances.filtered('x_net_is_absent')
-        late = attendances.filtered(lambda a: a.x_net_late_minutes > 0)
-        early = attendances.filtered(
+        # A held missing punch costs nothing (its deduction is 0 until
+        # decided), so its minutes are not counted on these lines either.
+        held = attendances.filtered(
+            lambda a: a.x_day_status == 'missing' and a.x_missing_decision != 'deduct')
+        late = (attendances - held).filtered(lambda a: a.x_net_late_minutes > 0)
+        early = (attendances - held).filtered(
             lambda a: a.x_net_early_leave_minutes > 0)
 
         # --- Unpresented days (calendar days with no attendance record) ---
@@ -2462,6 +2466,7 @@ class HrPayslip(models.Model):
         # history is frozen — and after the guards above, which can refuse.
         if entering_done:
             entering_done._stamp_paid_bank_account()
+            entering_done._ksw_lapse_held_missing_punches()
             entering_done.filtered(
                 lambda s: s.x_leave_id and not s.x_is_vacation_preview
             )._ksw_drop_superseded_batch_slips()
@@ -2470,6 +2475,22 @@ class HrPayslip(models.Model):
             if runs:
                 runs._refresh_bank_totals()
         return res
+
+    def _ksw_lapse_held_missing_punches(self):
+        """The month is paid: a missing punch nobody decided is closed as paid
+        without deduction, so it leaves the administrators' Waiting list and
+        nobody charges it in a later month (Dec 2026)."""
+        Att = self.env['hr.attendance'].sudo()
+        if 'x_is_missing_held' not in Att._fields:
+            return
+        for slip in self.filtered(lambda s: not s.x_is_vacation_preview and s.date_from and s.date_to):
+            held = Att.search([
+                ('employee_id', '=', slip.employee_id.id), ('x_is_missing_held', '=', True),
+                ('check_in', '>=', fields.Datetime.to_datetime(slip.date_from)),
+                ('check_in', '<', fields.Datetime.to_datetime(slip.date_to + timedelta(days=1))),
+            ])
+            if held:
+                held.with_context(ksw_attendance_system=True).write({'x_missing_decision': 'lapsed'})
 
     def _ksw_drop_superseded_batch_slips(self):
         """``self``: vacation / EOS payslips that were just confirmed.

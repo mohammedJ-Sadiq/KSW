@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- The Time Off Request carries the vacation settlement (Dec 2026: one
+         print per request; the Annual Vacation Report left the Print menu).
+         The definitive payslip, else the draft calculation, marked as such. -->
+    <template id="report_leave_request_settlement" inherit_id="KSW_annual_leave.report_leave_request">
+        <xpath expr="//div[@name='ksw_settlement']" position="inside">
+            <t t-set="slips" t-value="r.x_vacation_payslip_ids.filtered(lambda p: p.state != 'cancel')"/>
+            <t t-set="slip" t-value="(slips.filtered(lambda p: not p.x_is_vacation_preview) or slips)[:1]"/>
+            <t t-if="slip" t-translation="off">
+                <h6 class="kd-sec">Settlement<span class="ar">المستحقات</span></h6>
+                <div t-if="slip.x_is_vacation_preview" class="kd-warn avoid" style="font-size: 10px;">
+                    Provisional: calculated before the final approval. · مبدئي: احتُسب قبل الاعتماد النهائي.
+                </div>
+                <table class="o_ignore_layout_styling kd-list avoid">
+                    <thead><tr>
+                        <th>Item<span class="ar">البند</span></th>
+                        <th style="width: 26%; text-align: right;">Amount (SAR)<span class="ar">المبلغ (ريال)</span></th>
+                    </tr></thead>
+                    <tbody>
+                        <t t-foreach="slip.line_ids.filtered(lambda l: l.appears_on_payslip and (l.total or l.code == 'NET')).sorted('sequence')" t-as="line">
+                            <tr t-att-class="'kd-total' if line.code == 'NET' else ('kd-strong' if line.code == 'GROSS' else ('even' if line_odd else None))">
+                                <td t-out="line.name"/>
+                                <td style="text-align: right;" t-out="'{:,.2f}'.format(line.total)"/>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+                <div class="kd-sub kd-muted">Payslip · كشف الراتب: <t t-out="slip.number or slip.name"/> ·
+                    <t t-out="slip.date_from"/> – <t t-out="slip.date_to"/></div>
+            </t>
+        </xpath>
+    </template>
+
+</odoo>

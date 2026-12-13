@@ -15,7 +15,7 @@ from odoo.tests import TransactionCase, tagged
 
 _logger = logging.getLogger(__name__)
 
-STANDARD_MODULES = {'KSW_deduction'}
+STANDARD_MODULES = {'KSW_deduction', 'KSW_attendance_sheet', 'KSW_attendance_report', 'KSW_attendance_dashboard'}
 
 ARABIC = re.compile('[؀-ۿ]')
 # Status symbols typed into labels: the standard uses icons, not emoji.

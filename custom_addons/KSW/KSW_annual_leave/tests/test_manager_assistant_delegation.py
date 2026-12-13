@@ -216,7 +216,9 @@ class TestManagerAssistantDelegation(TransactionCase):
         # record-rule scope (Pitfalls #16).
         leave.with_user(self.user_mgr).sudo().action_dm_approve()
         self.assertEqual(leave.sudo().x_annual_approval_state, 'pending_hr')
-        with self.assertRaises(AccessError):
+        # Refused by the chain guard (dates fixed past the manager's step,
+        # Dec 2026) before the record rule is reached.
+        with self.assertRaises(UserError):
             leave.with_user(self.user_asst).write(
                 {'request_date_to': leave.sudo().request_date_to
                  + timedelta(days=1)})

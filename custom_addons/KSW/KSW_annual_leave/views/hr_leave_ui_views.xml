@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ================================================================
+         The request as one object page (Dec 2026 UI revision, round 2,
+         after the user: "many pages you need to scroll left and right").
+         Top to bottom: the one line saying what happens now (and the
+         options an approver must weigh), the steps as one track, the request
+         with its balance card, then each step's part as a section on the
+         same page. The tabs become sections in hr.leave._get_view, after
+         every module's view is applied, so their xpaths by page name still
+         work. The statusbars and ribbons are replaced by the line and the
+         track (also in _get_view, as they come from several modules).
+         ================================================================ -->
+    <record id="hr_leave_view_form_ksw_standard" model="ir.ui.view">
+        <field name="name">hr.leave.form.ksw.standard</field>
+        <field name="model">hr.leave</field>
+        <field name="inherit_id" ref="hr_holidays.hr_leave_view_form"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <!-- Head (Fiori object page header): the employee, then the
+                 request's key figures in one row. -->
+            <xpath expr="//div[hasclass('o_hr_leave_content')]" position="before">
+                <div class="o_ksw_leave_head" invisible="not id"/>
+            </xpath>
+            <xpath expr="//div[hasclass('o_ksw_leave_head')]" position="inside">
+                <xpath expr="//div[@name='title']" position="move"/>
+            </xpath>
+            <xpath expr="//div[hasclass('o_ksw_leave_head')]" position="inside">
+                <field name="x_summary_html" class="o_ksw_checks" nolabel="1" readonly="1"/>
+            </xpath>
+            <xpath expr="//div[hasclass('o_hr_leave_content')]" position="before">
+                <field name="x_stage" invisible="1"/>
+                <field name="x_is_pending_my_action" invisible="1"/>
+                <field name="x_next_html" class="o_ksw_checks" nolabel="1" readonly="1"
+                       invisible="not x_next_html"/>
+                <field name="x_steps_html" class="o_ksw_checks" nolabel="1" readonly="1"
+                       invisible="x_stage == 'draft' or not id"/>
+            </xpath>
+
+            <!-- The employee is the title; the long generated name goes. -->
+            <xpath expr="//div[@name='title']" position="inside">
+                <h1 class="o_ksw_leave_title" invisible="not id">
+                    <field name="employee_id" readonly="1" widget="many2one_avatar_employee"
+                           options="{'no_open': True}"/>
+                </h1>
+            </xpath>
+            <xpath expr="//div[@name='title']/field[@name='display_name']" position="attributes">
+                <attribute name="invisible">id or not holiday_status_id</attribute>
+            </xpath>
+
+            <!-- The balance as one card; its calculation tab is folded in. -->
+            <xpath expr="//group[@name='ksw_annual_balance']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//group[@name='ksw_annual_balance']" position="before">
+                <field name="x_balance_html" class="o_ksw_checks" nolabel="1" readonly="1"
+                       invisible="not x_balance_html"/>
+                <div class="o_ksw_card_actions" invisible="not x_balance_html"/>
+            </xpath>
+            <xpath expr="//div[hasclass('o_ksw_card_actions')]" position="inside">
+                <xpath expr="//button[@name='action_open_balance_record']" position="move"/>
+                <xpath expr="//button[@name='action_refresh_annual_balance']" position="move"/>
+            </xpath>
+            <xpath expr="//button[@name='action_open_balance_record']" position="attributes">
+                <attribute name="string">Balance Record</attribute>
+                <attribute name="icon">fa-external-link</attribute>
+                <attribute name="class">btn btn-link btn-sm px-0</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_refresh_annual_balance']" position="attributes">
+                <attribute name="string">Refresh</attribute>
+                <attribute name="icon">fa-refresh</attribute>
+                <attribute name="class">btn btn-link btn-sm</attribute>
+            </xpath>
+            <!-- The options say their effect in the next line and the card. -->
+            <xpath expr="//group[@name='ksw_annual_options']/field[@name='x_actual_vacation_days']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//group[@name='ksw_annual_options']/field[@name='x_clearance_balance']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//group[@name='ksw_annual_options']/field[@name='x_annual_portion_days']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//group[@name='ksw_annual_options']/field[@name='x_unpaid_portion_days']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <!-- One heading per section: the groups inside lose theirs. -->
+            <xpath expr="//page[@name='hr_review']/group[1]" position="attributes">
+                <attribute name="string"></attribute>
+            </xpath>
+            <xpath expr="//group[@name='ksw_annual_return_status']" position="attributes">
+                <attribute name="string">Return</attribute>
+            </xpath>
+
+            <!-- Main column (2/3): the request while it can change, then each
+                 step's section. Side column (1/3): balance, options, return. -->
+            <xpath expr="//div[hasclass('col_left')]" position="attributes">
+                <attribute name="class">o_hr_leave_column col_left col-lg-8 col-12</attribute>
+            </xpath>
+            <xpath expr="//div[hasclass('col_right')]" position="attributes">
+                <attribute name="class">o_hr_leave_column col_right col-lg-4 col-12</attribute>
+            </xpath>
+            <!-- The editable request: while it can still change (draft, the
+                 manager's step), and always for late / early excuses, whose
+                 lines live there. Afterwards the head says it all. -->
+            <xpath expr="//group[@name='col_left']" position="attributes">
+                <attribute name="invisible">id and x_stage not in ('draft', 'manager') and not holiday_status_is_attendance_issue</attribute>
+            </xpath>
+            <xpath expr="//page[@name='hr_review']" position="attributes">
+                <attribute name="string">HR Review</attribute>
+            </xpath>
+            <xpath expr="//page[@name='accounting_page']" position="attributes">
+                <attribute name="string">Accounting</attribute>
+            </xpath>
+            <xpath expr="//page[@name='decision_support']" position="attributes">
+                <attribute name="string">End of Service, for Reference</attribute>
+            </xpath>
+            <xpath expr="//page[@name='attachments_page']" position="attributes">
+                <attribute name="string">Documents</attribute>
+            </xpath>
+
+            <!-- Plain labels, icons instead of symbols. -->
+            <xpath expr="//button[@name='action_dm_approve']" position="attributes">
+                <attribute name="string">Approve as Manager</attribute>
+                <attribute name="icon">fa-check</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_hr_approve']" position="attributes">
+                <attribute name="string">Approve for HR</attribute>
+                <attribute name="icon">fa-check</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_gm_initial_approve']" position="attributes">
+                <attribute name="string">Approve (GM, first)</attribute>
+                <attribute name="icon">fa-check</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_acc_approve']" position="attributes">
+                <attribute name="string">Approve for Accounting</attribute>
+                <attribute name="icon">fa-check</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_gm_final_approve']" position="attributes">
+                <attribute name="string">Final Approval (GM)</attribute>
+                <attribute name="icon">fa-check-circle</attribute>
+                <attribute name="class">oe_highlight</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_open_gm_return_wizard']" position="attributes">
+                <attribute name="string">Return to Approver</attribute>
+                <attribute name="icon">fa-undo</attribute>
+                <attribute name="class">btn-secondary</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_open_hr_confirm_wizard']" position="attributes">
+                <attribute name="string">File the Signed Form</attribute>
+                <attribute name="icon">fa-file-text-o</attribute>
+                <attribute name="class">oe_highlight</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_confirm_return_manager']" position="attributes">
+                <attribute name="string">Confirm Return</attribute>
+                <attribute name="icon">fa-sign-in</attribute>
+            </xpath>
+            <!-- The form to print, sign and file (any type). -->
+            <xpath expr="//header" position="inside">
+                <button name="%(KSW_annual_leave.action_report_leave_request)d" type="action" string="Print"
+                        icon="fa-print" invisible="state == 'draft' or not id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ================================================================
+         The approvers' worklist: one Status, who it waits on, days at the
+         step (SAP / Oracle approval inbox).
+         ================================================================ -->
+    <record id="hr_leave_view_list_worklist" model="ir.ui.view">
+        <field name="name">hr.leave.list.worklist</field>
+        <field name="model">hr.leave</field>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <list string="Time Off" create="0" default_order="x_step_since asc"
+                  decoration-muted="x_stage in ('refused', 'cancelled')">
+                <field name="employee_id" widget="many2one_avatar_employee"/>
+                <field name="department_id" optional="hide"/>
+                <field name="holiday_status_id" string="Type"/>
+                <field name="request_date_from" string="From" options="{'numeric': true}"/>
+                <field name="request_date_to" string="To" options="{'numeric': true}"/>
+                <field name="duration_display" string="Days"/>
+                <field name="x_stage" string="Status" widget="badge" width="160px"
+                       decoration-info="x_stage in ('manager', 'hr', 'gm', 'acc', 'gm_final')"
+                       decoration-warning="x_stage == 'file'"
+                       decoration-success="x_stage == 'approved'"
+                       decoration-danger="x_stage == 'refused'"/>
+                <field name="x_todo" optional="show" width="190px"/>
+                <field name="x_waiting_on"/>
+                <field name="x_step_days" string="Days at Step"
+                       decoration-danger="x_step_days &gt;= 3" decoration-warning="x_step_days == 2"/>
+                <field name="x_step_since" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_ksw_leave_waiting" model="ir.actions.act_window">
+        <field name="name">Waiting for Me</field>
+        <field name="res_model">hr.leave</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('hr_leave_view_list_worklist')}),
+            (0, 0, {'view_mode': 'form'})]"/>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing waits for you</p>
+            <p>Time off requests appear here when it is your step: as the manager, HR, the GM or Accounting.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_ksw_leave_waiting" name="Waiting for Me" parent="hr_holidays.menu_hr_holidays_root"
+              action="action_ksw_leave_waiting" sequence="0"
+              groups="KSW_annual_leave.group_leave_supervisor,KSW_annual_leave.group_leave_supervisor_cascading,KSW_annual_leave.group_annual_leave_hr,KSW_annual_leave.group_annual_leave_acc,KSW_annual_leave.group_annual_leave_gm,hr_holidays.group_hr_holidays_user"/>
+
+    <!-- Management ▸ Time Off opens on the worklist columns too: its list
+         view record is core's, so it is re-pointed with write() (survives an
+         hr_holidays upgrade only until then; KSW gotcha #2 pattern). -->
+    <function model="ir.actions.act_window.view" name="write">
+        <value eval="[ref('hr_holidays.action_view_tree_manager_approve')]"/>
+        <value eval="{'view_id': ref('hr_leave_view_list_worklist')}"/>
+    </function>
+
+</odoo>

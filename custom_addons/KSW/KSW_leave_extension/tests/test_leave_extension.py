@@ -201,14 +201,14 @@ class TestLeaveExtension(TransactionCase):
         self.assertEqual(ext.x_annual_approval_state, 'approved')
         self.assertEqual(ext.state, 'validate')
 
-    def test_gm_final_does_not_finalise_the_extension(self):
-        """GM final leaves it at HR Confirmation — the papers are still due."""
+    def test_gm_final_approves_the_extension(self):
+        """GM final approves it (Dec 2026); HR still files the papers."""
         parent = self._finalise(self._make_vacation())
         ext = self._make_extension(parent)
         self._advance_to(ext, 'pending_employee_signature')
         self.assertEqual(
             ext.x_annual_approval_state, 'pending_employee_signature')
-        self.assertNotEqual(ext.state, 'validate')
+        self.assertEqual(ext.state, 'validate')
 
     # ==================================================================
     # The link and the start date
@@ -435,12 +435,13 @@ class TestLeaveExtension(TransactionCase):
         """One HR tab per request: the fees sit inside HR Review and annual's
         Penalty panel is hidden for an extension."""
         arch = self._form_arch()
+        # The tabs are sections of one page since Dec 2026 (hr.leave._get_view).
         fees = arch.xpath(
-            "//page[@name='hr_review']//group[@name='extension_fees']")
-        self.assertTrue(fees, 'the fee group is not inside the HR Review page')
-        self.assertEqual(fees[0].get('invisible'), 'not x_is_leave_extension')
-        penalty = arch.xpath("//field[@name='x_penalty_amount']/..")
-        self.assertEqual(penalty[0].get('invisible'), 'x_is_leave_extension')
+            "//div[@name='hr_review']//group[@name='extension_fees']")
+        self.assertTrue(fees, 'the fee group is not inside the HR Review section')
+        self.assertTrue(fees[0].get('invisible').startswith('(not x_is_leave_extension)'))
+        penalty = arch.xpath("//div[@name='hr_review']//field[@name='x_penalty_amount']/..")
+        self.assertTrue(penalty[0].get('invisible').startswith('(x_is_leave_extension)'))
 
     def test_this_module_does_not_clobber_the_eos_page_rule(self):
         """KSW_eos_leave owns hr_review's invisible= and is applied after this
@@ -449,7 +450,7 @@ class TestLeaveExtension(TransactionCase):
         """
         if 'x_is_eos_leave' not in self.env['hr.leave']._fields:
             self.skipTest('KSW_eos_leave is not installed')
-        page = self._form_arch().xpath("//page[@name='hr_review']")[0]
+        page = self._form_arch().xpath("//div[@name='hr_review']")[0]
         self.assertIn('x_is_eos_leave', page.get('invisible') or '')
 
     def test_accounting_gets_a_comment_and_somewhere_to_attach(self):
@@ -624,12 +625,15 @@ class TestLeaveExtension(TransactionCase):
         self.assertEqual(ext.x_return_state, 'on_vacation')
         self.assertEqual(parent.x_return_state, 'extended')
 
-    def test_the_gate_is_handed_over_only_once_the_extension_validates(self):
-        """Between GM final and HR confirmation the vacation still blocks."""
+    def test_the_gate_is_handed_over_once_the_extension_validates(self):
+        """The GM's final approval validates the extension (Dec 2026), so the
+        return passes to it then, not when HR files the papers."""
         parent = self._finalise(self._make_vacation(offset=21))
         ext = self._make_extension(parent)
-        self._advance_to(ext, 'pending_employee_signature')
+        self._advance_to(ext, 'pending_hr')
         self.assertEqual(parent.x_return_state, 'on_vacation')
+        self._advance_to(ext, 'pending_employee_signature')
+        self.assertEqual(parent.x_return_state, 'extended')
 
     def test_refusing_the_extension_gives_the_gate_back(self):
         parent = self._finalise(self._make_vacation(offset=22))

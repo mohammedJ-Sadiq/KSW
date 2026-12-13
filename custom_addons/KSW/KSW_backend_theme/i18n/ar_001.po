@@ -726,3 +726,13 @@ msgstr "سائقون مسؤولون عن مركبات أكثر من المسمو
 #: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_commission_runs_to_pay
 msgid "Commission months to finalise or pay"
 msgstr "أشهر عمولات بانتظار الإقفال أو الصرف"
+
+#. module: KSW_backend_theme
+#: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_attendance_sheets
+msgid "Attendance sheets to send to payroll"
+msgstr "كشوف حضور بانتظار الإرسال للرواتب"
+
+#. module: KSW_backend_theme
+#: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_missing_punches
+msgid "Missing punches to decide"
+msgstr "بصمات ناقصة بانتظار القرار"

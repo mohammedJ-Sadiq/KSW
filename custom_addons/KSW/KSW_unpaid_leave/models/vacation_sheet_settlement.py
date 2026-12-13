@@ -128,8 +128,13 @@ class HrLeave(models.Model):
             ('x_settled_leave_id', '=', False),
         ])
         in_dates = candidates.filtered(lambda l: start <= l.date <= end)
+        # A sheet this vacation already settled is never widened on a later
+        # pass: writing its own days reopens a released (confirmed) month, and
+        # the next call (GM final runs the sync from _action_validate too,
+        # Dec 2026) would otherwise see a draft and settle the whole month.
+        owned_sheets = Line.search([('x_leave_id', '=', self.id)]).sheet_id
         rest = (candidates - in_dates).filtered(
-            lambda l: l.sheet_id.state == 'draft')
+            lambda l: l.sheet_id.state == 'draft' and l.sheet_id not in owned_sheets)
         if draft_only:
             in_dates = in_dates.filtered(lambda l: l.sheet_id.state == 'draft')
         # The vacation's own days are locked even when they were already
