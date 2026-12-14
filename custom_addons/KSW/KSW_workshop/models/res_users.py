@@ -125,6 +125,9 @@ class ResUsers(models.Model):
         user = self.sudo()
         candidates = (user.employee_ids.parent_id.user_id - user.x_workshop_excluded_manager_ids) \
             | user.x_workshop_assisted_manager_ids
+        # A Manager Assistant (KSW_base_security) raises them for the managers
+        # he assists too (Dec 2026); the role implies Requester Assistant.
+        candidates |= user.browse(user._ksw_assisted_manager_ids()) - user.x_workshop_excluded_manager_ids
         return [
             manager.id for manager in candidates
             if manager != user and manager.active

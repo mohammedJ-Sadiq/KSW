@@ -12,6 +12,7 @@ department handover and on a sub-batch alike.
 """
 import calendar
 from collections import OrderedDict
+from datetime import date
 
 from markupsafe import Markup
 
@@ -377,23 +378,11 @@ class KswPayGmReviewWizard(models.TransientModel):
                 key += (entry.id,)
             groups.setdefault(key, self.env['ksw.pay.entry'])
             groups[key] |= entry
-        lines = []
-        for rows in groups.values():
-            first = rows[0]
-            lines.append((0, 0, {
-                'component_id': first.component_id.id,
-                'employee_name': first.employee_id.sudo().name,
-                'batch_name': first.batch_id.name,
-                'sub_batch_name': ', '.join(
-                    rows.x_sub_batch_id.filtered('submitted_date')
-                    .mapped('name')),
-                'entry_ids': [(6, 0, rows.ids)],
-                'what_for': ', '.join(OrderedDict.fromkeys(
-                    r.reason.strip() for r in rows if (r.reason or '').strip())),
-                'amount': sum(rows.mapped('amount')),
-                'quantity_display': self._quantity_display(
-                    first.component_id, rows),
-            }))
+        lines = [(0, 0, dict(self._line_vals(rows),
+                             component_id=rows[0].component_id.id,
+                             employee_name=rows[0].employee_id.sudo().name,
+                             batch_name=rows[0].batch_id.name))
+                 for rows in groups.values()]
         vals = {'mode': mode, 'line_ids': lines}
         if container._name == 'ksw.pay.sub.batch':
             vals['sub_batch_id'] = container.id
@@ -424,6 +413,21 @@ class KswPayGmReviewWizard(models.TransientModel):
                 'KSW_commissions.view_ksw_pay_gm_review_line_search').id,
             'domain': [('wizard_id', '=', wizard.id)],
             'target': 'current',
+        }
+
+    @api.model
+    def _line_vals(self, rows):
+        """What a line shows of ``rows``: on opening, and again when part
+        of it was sent back and the rest is still waiting."""
+        return {
+            'sub_batch_name': ', '.join(
+                rows.x_sub_batch_id.filtered('submitted_date').mapped('name')),
+            'entry_ids': [(6, 0, rows.ids)],
+            'what_for': ', '.join(OrderedDict.fromkeys(
+                r.reason.strip() for r in rows if (r.reason or '').strip())),
+            'amount': sum(rows.mapped('amount')),
+            'quantity_display': self._quantity_display(
+                rows[:1].component_id, rows),
         }
 
     @api.model
@@ -471,11 +475,14 @@ class KswPayGmReviewWizard(models.TransientModel):
         else:
             self.submission_id._check_is_my_department()
 
-    def _act(self, lines, action, reason=None):
-        """Approve, return or reopen the rows behind ``lines``.
+    def _act(self, lines, action, reason=None, rows=None):
+        """Approve, return or reopen the rows behind ``lines`` — or only
+        ``rows`` of them: one 3-hour overtime of a man's 9.5 (KSWCO
+        PB000194, ABU SUFIAN, Dec 2026), the rest staying on his line.
 
-        The one place the review screen changes anything; its lines are
-        removed afterwards so the screen shows only what is still undecided.
+        The one place the review screen changes anything; decided rows
+        leave their lines, and a line with nothing left goes, so the screen
+        shows only what is still undecided.
         """
         self.ensure_one()
         self._check_actor()
@@ -494,7 +501,10 @@ class KswPayGmReviewWizard(models.TransientModel):
             if not reason:
                 raise UserError(_(
                     "Say why — the supervisor needs to know what to fix."))
-        rows = lines.entry_ids.sudo()
+        rows = (lines.entry_ids & rows if rows is not None
+                else lines.entry_ids).sudo()
+        if not rows:
+            raise UserError(_("Tick the entries to send back."))
         if action == 'check':
             moved = rows._wf_acc_check()
         elif action == 'approve':
@@ -524,8 +534,13 @@ class KswPayGmReviewWizard(models.TransientModel):
         if action == 'check':
             container._notify_checked(moved)
         else:
-            self._announce(container, lines, action, reason)
-        lines.unlink()
+            self._announce(container, lines, action, reason, rows)
+        for line in lines:
+            rest = line.entry_ids - rows
+            if rest:
+                line.write(self._line_vals(rest))
+            else:
+                line.unlink()
         runs = moved.batch_id.submission_id.run_id
         runs._sync_state()
         runs._refresh_register()
@@ -535,7 +550,7 @@ class KswPayGmReviewWizard(models.TransientModel):
             runs._notify_ready_to_close()
         return True
 
-    def _announce(self, container, lines, action, reason):
+    def _announce(self, container, lines, action, reason, rows):
         title = {
             'approve': _('✅ Approved'),
             'return': _('↩ Returned for correction'),
@@ -550,13 +565,30 @@ class KswPayGmReviewWizard(models.TransientModel):
                 'l_reason': _('Reason:'), 'reason': reason}
         body += Markup('<ul>')
         for line in lines:
+            part = line.entry_ids & rows
+            if not part:
+                continue
             for_part = (Markup(' «%(f)s»') % {'f': line.what_for}
                         if line.what_for and line.component_id.calculation
                         == 'fixed' else Markup(''))
             body += Markup(
-                '<li>%(what)s%(for)s — %(emp)s (%(n)s, %(amt).2f)</li>') % {
+                '<li>%(what)s%(for)s — %(emp)s (%(n)s, %(amt).2f)') % {
                 'emp': line.employee_name, 'what': line.component_id.name,
-                'for': for_part, 'n': line.entry_count, 'amt': line.amount}
+                'for': for_part, 'n': len(part),
+                'amt': sum(part.mapped('amount'))}
+            # Part of a claim: name the occurrences, so the supervisor
+            # knows which of the man's rows to correct.
+            if part != line.entry_ids:
+                body += Markup('<ul>')
+                for row in part.sorted(lambda r: (r.date or date.min, r.id)):
+                    body += Markup(
+                        '<li>%(date)s · %(qty)s · %(amt).2f %(why)s</li>') % {
+                        'date': row.date or '', 'amt': row.amount,
+                        'qty': self._quantity_display(
+                            row.component_id, row) or '',
+                        'why': row.reason or ''}
+                body += Markup('</ul>')
+            body += Markup('</li>')
         body += Markup('</ul>')
         container.sudo().message_post(
             body=body,
@@ -589,6 +621,16 @@ class KswPayGmReviewLine(models.TransientModel):
         compute='_compute_entry_count', string='Entries')
     amount = fields.Float(readonly=True, digits=(16, 2))
     quantity_display = fields.Char(string='Quantity', readonly=True)
+    # A second look the reviewer sees before deciding (Dec 2026): above the
+    # fingerprint, above the monthly limit, hours worked back from an amount.
+    x_claim_check = fields.Char(string='Check', compute='_compute_claim_check')
+
+    @api.depends('entry_ids')
+    @api.depends_context('lang')
+    def _compute_claim_check(self):
+        for line in self:
+            notes = line.entry_ids.sudo().mapped('x_claim_check')
+            line.x_claim_check = '; '.join(dict.fromkeys(n for n in notes if n)) or False
 
     @api.depends('entry_ids')
     def _compute_entry_count(self):
@@ -622,8 +664,25 @@ class KswPayGmReviewLine(models.TransientModel):
         wizard = self._wizard()
         if wizard.mode == 'view':
             wizard._check_actor()
+        wizard = self.wizard_id
+        # One pick per entry: a line is a man's whole claim, but what is
+        # wrong may be one occurrence of it — the dialog lets the GM keep
+        # the rest (all ticked, as before, until he unticks).
+        picks = [(0, 0, {
+            'entry_id': row.id,
+            'component_id': row.component_id.id,
+            'employee_name': line.employee_name,
+            'date': row.date,
+            'quantity_display': wizard._quantity_display(
+                row.component_id, row),
+            'amount': row.amount,
+            'what_for': row.reason,
+        }) for line in self for row in line.entry_ids.sudo().sorted(
+            lambda r: (r.date or date.min, r.id))]
         dialog = self.env['ksw.pay.gm.review.reason'].create({
-            'action': action, 'line_ids': [(6, 0, self.ids)]})
+            'action': action, 'line_ids': [(6, 0, self.ids)],
+            'pick_ids': picks,
+            'show_picks': any(len(l.entry_ids) > 1 for l in self)})
         return {
             'type': 'ir.actions.act_window',
             'name': _('Return for Correction') if action == 'return'
@@ -661,11 +720,59 @@ class KswPayGmReviewReason(models.TransientModel):
     # before the GM has typed anything.
     reason = fields.Text(
         help='The supervisor sees this on every row you send back.')
+    pick_ids = fields.One2many('ksw.pay.gm.review.pick', 'reason_id')
+    # Only a line with more than one occurrence has anything to choose.
+    show_picks = fields.Boolean(readonly=True)
 
     def action_confirm(self):
         self.ensure_one()
-        self.line_ids._wizard()._act(self.line_ids, self.action, self.reason)
+        rows = self.pick_ids.filtered('selected').entry_id
+        if self.pick_ids and not rows:
+            raise UserError(_("Tick the entries to send back."))
+        self.line_ids._wizard()._act(
+            self.line_ids, self.action, self.reason,
+            rows=rows if self.pick_ids else None)
         return {'type': 'ir.actions.act_window_close'}
+
+    def action_tick_none(self):
+        """Untick everything, to tick the one occurrence that is wrong."""
+        self.pick_ids.selected = False
+        return self._reopen()
+
+    def action_tick_all(self):
+        self.pick_ids.selected = True
+        return self._reopen()
+
+    def _reopen(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Return for Correction') if self.action == 'return'
+            else _('Reopen Approved Entries'),
+            'res_model': self._name, 'res_id': self.id,
+            'view_mode': 'form', 'target': 'new',
+        }
+
+
+class KswPayGmReviewPick(models.TransientModel):
+    """One occurrence behind a review line, ticked to be sent back."""
+    _name = 'ksw.pay.gm.review.pick'
+    _description = 'An entry the GM may send back on its own'
+    _order = 'id'
+
+    reason_id = fields.Many2one(
+        'ksw.pay.gm.review.reason', required=True, ondelete='cascade')
+    # Not shown: the values below are copied, so the dialog reads no
+    # entry or employee the reviewer's rules might not reach.
+    entry_id = fields.Many2one('ksw.pay.entry', required=True, readonly=True)
+    selected = fields.Boolean(string='Send Back', default=True)
+    component_id = fields.Many2one(
+        'ksw.pay.component', string='Component', readonly=True)
+    employee_name = fields.Char(string='Employee', readonly=True)
+    date = fields.Date(readonly=True)
+    quantity_display = fields.Char(string='Quantity', readonly=True)
+    amount = fields.Float(readonly=True, digits=(16, 2))
+    what_for = fields.Char(string='What For', readonly=True)
+    x_claim_check = fields.Char(related='entry_id.x_claim_check', string='Check')
 
 
 class KswPayBatchSendBack(models.TransientModel):

@@ -73,6 +73,14 @@ class KswFleetVehicle(models.Model):
         string='Held for Another Entity', index=True, copy=False,
         help='Registered under the company for its papers only; another entity runs it. '
              'It appears only in Documents.')
+    # Serviced outside our workshop (user, 2026-12-14: 20 VO Isuzus): no
+    # workshop request is raised for it, and the custody flows skip every
+    # workshop step (receipt, condition check, inspection, workshop handover):
+    # a driver change passes at once, a vacation leaves it with its driver.
+    x_no_workshop = fields.Boolean(
+        string='Not Serviced by the Workshop', index=True, copy=False,
+        help='No workshop requests for this vehicle. A driver change passes custody at once, '
+             'without a receipt, inspection or workshop handover; a vacation leaves it with its driver.')
 
     _name_uniq = models.Constraint(
         'unique(client_id, name)',
@@ -112,7 +120,17 @@ class KswFleetVehicle(models.Model):
         self._sync_plate(vals)
         if 'x_documents_only' in vals:
             self._ksw_check_documents_only(vals['x_documents_only'])
+        if 'x_no_workshop' in vals:
+            if not self.env.su and not self.env.user.has_group('base.group_system'):
+                raise UserError(_('Only the system administrator takes a vehicle out of the workshop.'))
+            if vals['x_no_workshop']:
+                self._ksw_check_no_workshop()
         return super().write(vals)
+
+    def _ksw_check_no_workshop(self):
+        """Hook: refuse while the vehicle still has a workshop step open
+        (KSW_workshop, KSW_vehicle_custody name theirs)."""
+        return True
 
     def _ksw_check_documents_only(self, value):
         if not self.env.su and not self.env.user.has_group('base.group_system'):

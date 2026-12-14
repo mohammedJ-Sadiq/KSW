@@ -212,6 +212,18 @@ class KswPayComponent(models.Model):
     # account off the wage type the same way. A new component therefore
     # carries its own accounts in, instead of needing a mapping table
     # somewhere else to be remembered.
+    # Second look at a claim (Dec 2026, KSWCO: bonuses typed as overtime
+    # hours, claims above what the fingerprint recorded). Warnings only: the
+    # reviewer decides with the figure in front of him.
+    x_check_attendance = fields.Boolean(
+        string='Compare with Attendance',
+        help="For employees on fingerprint attendance, warn when the quantity claimed in a month is "
+             "more than the overtime their attendance recorded. Attendance-sheet employees are not "
+             "compared.")
+    x_monthly_warn_qty = fields.Float(
+        string='Warn Above per Month',
+        help="Warn when one employee's quantity of this component in a month goes above this "
+             "(0: no warning). Overtime: 60 hours a month is 720 a year.")
     x_bas_expense_code = fields.Char(
         string='BAS Expense Account',
         help='The account this pay is expensed to in BAS — 3203020007. '

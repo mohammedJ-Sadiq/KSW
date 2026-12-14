@@ -78,7 +78,9 @@ class KswVehicleReplacementWizard(models.TransientModel):
         vehicles = vehicles.sudo()
         if 'x_is_stopped' in vehicles._fields:
             vehicles = vehicles.filtered(lambda v: not v.x_is_stopped)
-        return vehicles.filtered(lambda v: not v.x_is_released and v._ksw_is_driven() and not self._is_busy(v))
+        # Both vehicles go through the workshop: none it does not service.
+        return vehicles.filtered(lambda v: not v.x_is_released and not v.x_no_workshop and v._ksw_is_driven()
+                                 and not self._is_busy(v))
 
     @api.depends_context('uid')
     def _compute_can_request(self):

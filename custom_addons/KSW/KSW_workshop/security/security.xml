@@ -346,4 +346,12 @@
         <field name="groups" eval="[(4, ref('base.group_system'))]"/>
     </record>
 
+    <!-- Manager Assistant (KSW_base_security, Dec 2026) raises workshop
+         requests for the managers he assists, straight to the workshop as a
+         Requester Assistant does (user's decision: no supervisor step here).
+         One direction only: a Requester Assistant gets nothing else. -->
+    <function model="res.groups" name="write">
+        <value eval="[ref('KSW_base_security.group_manager_assistant')]"/>
+        <value eval="{'implied_ids': [(4, ref('group_workshop_requester_assistant'))]}"/>
+    </function>
 </odoo>

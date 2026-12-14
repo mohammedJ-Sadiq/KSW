@@ -132,8 +132,10 @@
     <!-- Vehicle receipts (Dec 2026): a vehicle coming in to change hands,
          for the workshop manager to receive and check. Existing databases get
          it from KSW_vehicle_custody's 19.0.2.0.0 migration (same xml id). -->
+    <!-- Also counts workshop requests returned to their requester (Dec 2026;
+         renamed on existing databases by KSW_vehicle_custody 19.0.2.4.0). -->
     <record id="inbox_vehicle_receipts" model="ksw.home.inbox.source">
-        <field name="name">Vehicle receipts awaiting me</field>
+        <field name="name">Workshop requests awaiting me</field>
         <field name="sequence">71</field>
         <field name="model_name">ksw.workshop.request</field>
         <field name="domain">[('x_is_pending_my_action', '=', True)]</field>

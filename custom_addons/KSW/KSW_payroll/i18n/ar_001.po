@@ -924,6 +924,8 @@ msgstr "عدد المرفقات"
 
 #. module: KSW_payroll
 #: model:ir.model,name:KSW_payroll.model_hr_attendance
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_business_unit.py:0
 msgid "Attendance"
 msgstr "الحضور والانصراف"
 
@@ -5449,6 +5451,8 @@ msgstr "🧮 احتساب الإجازة"
 # so these entries win on every language load / Settings > Update.
 # ---------------------------------------------------------------------------
 #: model:ir.ui.menu,name:om_hr_payroll.menu_hr_payroll_root
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_business_unit.py:0
 msgid "Payroll"
 msgstr "الرواتب"
 
@@ -6067,3 +6071,86 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_leave_view_form_inherit_payroll_vacation
 msgid "Recompute Payslip"
 msgstr "إعادة احتساب كشف الراتب"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_business_unit.py:0
+msgid "Accounting pays"
+msgstr "تصرف المحاسبة المبلغ"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_business_unit.py:0
+msgid "Attendance administrator decides missing punches"
+msgstr "يقرر مسؤول الحضور في البصمات الناقصة"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_business_unit.py:0
+msgid "Attendance month"
+msgstr "شهر الحضور"
+
+#. module: KSW_payroll
+#: model:ir.model,name:KSW_payroll.model_ksw_business_unit
+msgid "Business Unit"
+msgstr "وحدة الأعمال"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_business_unit.py:0
+msgid "Direct manager approves"
+msgstr "يعتمد المدير المباشر"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_business_unit.py:0
+msgid "GM approves the payment"
+msgstr "يعتمد المدير العام الصرف"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_business_unit.py:0
+msgid "HR reviews and issues the revision"
+msgstr "تراجع الموارد البشرية الطلب وتصدر كشف المراجعة"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_business_unit.py:0
+msgid "Payslip revision"
+msgstr "مراجعة كشف الراتب"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,help:KSW_payroll.field_ksw_payslip_revision_request__x_skipped_steps
+msgid "Status values of the steps the employee's business unit switched off."
+msgstr "حالات الخطوات التي أوقفتها وحدة أعمال الموظف."
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__x_skipped_steps
+msgid "Steps Switched Off"
+msgstr "الخطوات الموقوفة"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_business_unit.py:0
+msgid "Supervisor confirms the month (sent to payroll)"
+msgstr "يعتمد المشرف الشهر (ويُرسل إلى الرواتب)"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_payslip_revision_request.py:0
+msgid "This unit's revisions skip the direct manager. Sent to HR for review."
+msgstr ""
+"طلبات المراجعة في هذه الوحدة لا تمر بالمدير المباشر. أُرسل الطلب إلى الموارد"
+" البشرية للمراجعة."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_business_unit.py:0
+msgid "manager"
+msgstr "manager"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_business_unit.py:0
+msgid "supervisor"
+msgstr "supervisor"

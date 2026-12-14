@@ -133,6 +133,15 @@ class KswEmployeeReleaseVehicle(models.Model):
         Receipt = self.env['ksw.workshop.request'].sudo()
         for row in self.sudo().filtered(lambda r: r.disposition == 'spare' and not r.receipt_id):
             vehicle = row.vehicle_id
+            if vehicle.x_no_workshop:
+                # Not serviced by the workshop: no receipt; it stays with the
+                # department, nobody's, from now.
+                vehicle._ksw_set_custodian(self.env['hr.employee'], source=row.request_id.name,
+                                           note=_('Department spare: %s leaves the department.', row.employee_id.name))
+                row.request_id.message_post(body=_('%s is kept as a department spare, nobody\'s (not serviced by '
+                                                   'the workshop: no receipt).', vehicle.name),
+                                            subtype_xmlid='mail.mt_note')
+                continue
             open_receipt = Receipt._ksw_open_receipt_for(vehicle)
             if open_receipt:
                 row.request_id.message_post(body=_('%(v)s already has a vehicle receipt open (%(r)s): it is not '

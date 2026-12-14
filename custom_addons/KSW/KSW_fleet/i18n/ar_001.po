@@ -690,3 +690,25 @@ msgstr "مدير النظام فقط يحدد أن المركبة لجهة أخ�
 #: code:addons/KSW_fleet/models/ksw_fleet_vehicle.py:0
 msgid "%s is in someone's custody: end the custody first."
 msgstr "%s في عهدة أحد الموظفين: أنهِ العهدة أولاً."
+
+#. module: KSW_fleet
+#: model:ir.model.fields,field_description:KSW_fleet.field_ksw_fleet_vehicle__x_no_workshop
+#: model_terms:ir.ui.view,arch_db:KSW_fleet.view_ksw_fleet_vehicle_search
+msgid "Not Serviced by the Workshop"
+msgstr "خارج صيانة الورشة"
+
+#. module: KSW_fleet
+#: model:ir.model.fields,help:KSW_fleet.field_ksw_fleet_vehicle__x_no_workshop
+msgid "No workshop requests for this vehicle. A driver change passes custody at once, without a receipt, inspection or workshop handover; a vacation leaves it with its driver."
+msgstr "لا تُفتح لهذه المركبة طلبات ورشة. تغيير السائق ينقل العهدة فورًا دون استلام أو فحص أو تسليم في الورشة، وفي الإجازة تبقى في عهدة سائقها."
+
+#. module: KSW_fleet
+#: model_terms:ir.ui.view,arch_db:KSW_fleet.view_ksw_fleet_vehicle_form
+msgid "No Workshop"
+msgstr "خارج الورشة"
+
+#. module: KSW_fleet
+#. odoo-python
+#: code:addons/KSW_fleet/models/ksw_fleet_vehicle.py:0
+msgid "Only the system administrator takes a vehicle out of the workshop."
+msgstr "مدير النظام فقط يُخرج المركبة من صيانة الورشة."

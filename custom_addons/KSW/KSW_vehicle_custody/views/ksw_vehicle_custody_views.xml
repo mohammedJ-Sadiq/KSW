@@ -12,6 +12,9 @@
             <form string="Vehicle Handover Form">
                 <header>
                     <field name="x_can_supervisor" invisible="1"/>
+                    <field name="x_can_prepare" invisible="1"/>
+                    <field name="x_can_review" invisible="1"/>
+                    <field name="x_waits_on_supervisor" invisible="1"/>
                     <field name="x_can_workshop" invisible="1"/>
                     <field name="x_can_gov" invisible="1"/>
                     <field name="x_is_admin" invisible="1"/>
@@ -25,6 +28,12 @@
                             confirm="The vehicle goes back to the driver it was taken from for the repair. If he still holds his replacement, it comes back to the workshop first. Confirm?"/>
                     <button name="action_submit" type="object" string="Send to the Workshop"
                             class="oe_highlight" invisible="not x_can_supervisor or x_back_to_driver_id"/>
+                    <!-- A Manager Assistant's Submit waits for his supervisor,
+                         whose Send to the Workshop is the confirmation. -->
+                    <button name="action_submit" type="object" string="Submit for Review"
+                            class="oe_highlight" invisible="not x_can_prepare"/>
+                    <button name="action_ksw_open_send_back" type="object" string="Send Back…"
+                            invisible="state != 'draft' or not x_can_review"/>
                     <button name="action_submit" type="object" string="Send to the Workshop (Another Driver)"
                             invisible="not x_can_supervisor or not x_back_to_driver_id"/>
                     <button name="action_park" type="object" string="Keep at the Workshop"
@@ -46,6 +55,18 @@
                     <field name="state" widget="statusbar" statusbar_visible="draft,workshop,done"/>
                 </header>
                 <sheet>
+                    <div class="alert alert-info" role="status" invisible="state != 'draft' or not x_waits_on_supervisor">
+                        <strong>Waiting for <field name="x_review_supervisor_id" readonly="1" class="oe_inline"/>
+                        to confirm it.</strong> Your supervisor sends it to the workshop, or sends it back to you.
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="state != 'draft' or not x_can_review">
+                        <strong>Prepared by <field name="x_prepared_by_id" readonly="1" class="oe_inline"/>
+                        for your confirmation.</strong> Send it to the workshop, or Send Back with a reason.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="state != 'draft' or not x_sent_back_reason">
+                        <strong>Sent back by <field name="x_sent_back_by_id" readonly="1" class="oe_inline"/>:</strong>
+                        <field name="x_sent_back_reason" readonly="1" nolabel="1"/>
+                    </div>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_open_workshop_request" type="object" class="oe_stat_button"
                                 icon="fa-wrench" invisible="not workshop_request_id">
@@ -152,7 +173,7 @@
                                     <div class="text-muted small text-uppercase fw-semibold mb-2">To · المستخدم الجديد</div>
                                     <field name="allowed_new_employee_ids" invisible="1"/>
                                     <field name="new_employee_id" widget="many2one_avatar_employee" class="fs-5 fw-semibold w-100"
-                                           readonly="not x_can_supervisor" options="{'no_create': True, 'no_open': True}"
+                                           readonly="not x_can_supervisor and not x_can_prepare" options="{'no_create': True, 'no_open': True}"
                                            placeholder="Name the new user..."/>
                                     <div class="text-muted small mt-2" invisible="not new_employee_id">
                                         <span invisible="not new_emp_no">Emp. No <field name="new_emp_no" readonly="1" class="d-inline"/></span>

@@ -493,6 +493,8 @@ msgstr "اليوم الذي عاد فيه الموظف فعليا. الأيام 
 
 #. module: KSW_unpaid_leave
 #: model:ir.model,name:KSW_unpaid_leave.model_hr_leave
+#. odoo-python
+#: code:addons/KSW_unpaid_leave/models/ksw_business_unit.py:0
 msgid "Time Off"
 msgstr "الإجازات"
 
@@ -615,3 +617,14 @@ msgstr "✅ معتمد"
 #: model_terms:ir.ui.view,arch_db:KSW_unpaid_leave.report_leave_approval
 msgid "<strong>Custom Consumption</strong>"
 msgstr "<strong>استهلاك مخصص</strong>"
+
+#. module: KSW_unpaid_leave
+#: model:ir.model,name:KSW_unpaid_leave.model_ksw_business_unit
+msgid "Business Unit"
+msgstr "وحدة الأعمال"
+
+#. module: KSW_unpaid_leave
+#. odoo-python
+#: code:addons/KSW_unpaid_leave/models/ksw_business_unit.py:0
+msgid "Unpaid leave"
+msgstr "الإجازة غير المدفوعة"

@@ -381,3 +381,15 @@ msgstr "استُغني عنها للمدير العام"
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
 msgid "%(v)s: released to the GM, waiting for his decision in Vehicle Allocation (%(f)s)"
 msgstr "%(v)s: استُغني عنها للمدير العام، بانتظار قراره في تخصيص المركبات (%(f)s)"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "Department spare: %s leaves the department."
+msgstr "احتياط القسم: %s يغادر القسم."
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "%s is kept as a department spare, nobody's (not serviced by the workshop: no receipt)."
+msgstr "تبقى %s احتياطًا للقسم دون عهدة أحد (خارج صيانة الورشة: دون استلام)."

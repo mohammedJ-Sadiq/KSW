@@ -34,7 +34,8 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from .ksw_commission_lock import (
-    HANDED_STATES, LOCKING_STATES, check_period_unlocked, gm_for_department)
+    HANDED_STATES, LOCKING_STATES, check_period_unlocked, gm_for_department, check_workflow_fields,
+    pay_step_methods)
 
 SUBMISSION_STATES = [
     ('draft', 'Being Prepared'),
@@ -54,6 +55,7 @@ CONFIRM_ESCALATION_DAYS = 3
 
 class KswPaySubmission(models.Model):
     _name = 'ksw.pay.submission'
+    _WORKFLOW_FIELDS = frozenset({'state', 'submitted_by', 'submitted_date', 'returned_by'})
     _description = 'KSW Department Commission Submission'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'period desc, department_id, site_id, id'
@@ -551,6 +553,7 @@ class KswPaySubmission(models.Model):
     # CRUD
     # ------------------------------------------------------------------
     def write(self, vals):
+        check_workflow_fields(self, [vals], self._WORKFLOW_FIELDS)
         if not self.env.su:
             protected = set(vals) - {
                 'state', 'return_reason', 'returned_by', 'submitted_by',
@@ -1250,3 +1253,5 @@ class KswPaySubmission(models.Model):
             'view_mode': 'list,form',
             'domain': [('submission_id', '=', self.id)],
         }
+
+pay_step_methods(KswPaySubmission)

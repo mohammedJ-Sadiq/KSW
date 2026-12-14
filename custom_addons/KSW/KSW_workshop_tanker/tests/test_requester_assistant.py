@@ -161,12 +161,28 @@ class TestRequesterAssistant(TransactionCase):
         self.assertEqual(group.all_implied_ids - group, self.env.ref('base.group_user').all_implied_ids
                          | self.env.ref('base.group_user'))
 
-    def test_hr_manager_assistant_is_not_a_workshop_assistant(self):
+    def test_manager_assistant_raises_for_his_manager(self):
+        """Inverted Dec 2026 (user): the Manager Assistant role covers the
+        workshop too, straight to the workshop like a Requester Assistant,
+        on his manager's trucks only. A Requester Assistant still gets
+        nothing of the Manager Assistant role (one direction only)."""
         hr_assistant = self.env['res.users'].with_context(no_reset_password=True).create({
             'name': 'wra_hr', 'login': 'wra_hr',
             'group_ids': [(6, 0, [self.env.ref('base.group_user').id,
                                   self.env.ref('KSW_base_security.group_manager_assistant').id])]})
         self.env['hr.employee'].create({'name': 'WRA HR', 'user_id': hr_assistant.id,
                                         'parent_id': self.supervisor.id})
-        with self.assertRaises(AccessError):
-            self._raise(hr_assistant, self.group_truck)
+        request = self._raise(hr_assistant, self.group_truck)
+        self.assertEqual(request.state, 'new')
+        with self.assertRaises(UserError):
+            self._raise(hr_assistant, self.other_truck)
+        self.assertFalse(self.asst_user.has_group('KSW_base_security.group_manager_assistant'))
+
+    def test_request_returned_waits_on_whoever_raised_it(self):
+        request = self._raise(self.asst_user, self.group_truck)
+        request.sudo().write({'state': 'returned', 'return_reason': 'Which tyre?'})
+        mine = [('x_is_pending_my_action', '=', True)]
+        Request = self.env['ksw.workshop.request']
+        self.assertIn(request, Request.with_user(self.asst_user).search(mine))
+        request.with_user(self.asst_user).action_resubmit()
+        self.assertNotIn(request, Request.with_user(self.asst_user).search(mine))

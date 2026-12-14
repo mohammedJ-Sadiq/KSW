@@ -3738,6 +3738,8 @@ msgstr "مركبة للاستغناء"
 
 #. module: KSW_vehicle_custody
 #: model:ir.ui.menu,name:KSW_vehicle_custody.menu_vehicle_custody_vehicles
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_business_unit.py:0
 msgid "Vehicles"
 msgstr "المركبات"
 
@@ -4987,3 +4989,150 @@ msgstr "<b>لا يوجد سوء استخدام</b> بحسب %(u)s: الحالة 
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
 msgid "Condition good, no misuse (%(u)s); misuse report %(f)s withdrawn."
 msgstr "الحالة سليمة، لا سوء استخدام (%(u)s)؛ سُحب بلاغ سوء الاستخدام %(f)s."
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_prepared_by_id
+msgid "Prepared By"
+msgstr "أعدّه"
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Prepared by"
+msgstr "أعدّه"
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Send Back…"
+msgstr "إعادة…"
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_sent_back_reason
+msgid "Sent Back Because"
+msgstr "سبب الإعادة"
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_sent_back_by_id
+msgid "Sent Back By"
+msgstr "أعاده"
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Sent back by"
+msgstr "أعاده"
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,help:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_prepared_by_id
+msgid "The assistant who prepared it for his supervisor."
+msgstr "المساعد الذي أعدّه لمشرفه."
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,help:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_review_supervisor_id
+msgid "The supervisor who confirms what his assistant prepared."
+msgstr "المشرف الذي يعتمد ما أعدّه مساعده."
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Waiting for"
+msgstr "بانتظار"
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "to confirm it."
+msgstr "لاعتماده."
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "for your confirmation."
+msgstr "لاعتمادك."
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Submit for Review"
+msgstr "إرسال للاعتماد"
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Send it to the workshop, or Send Back with a reason."
+msgstr "أرسله إلى الورشة، أو أعِده مع ذكر السبب."
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Your supervisor sends it to the workshop, or sends it back to you."
+msgstr "يرسله مشرفك إلى الورشة، أو يعيده إليك."
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_business_unit.py:0
+msgid "Accounting values the damage"
+msgstr "تقدّر المحاسبة قيمة الأضرار"
+
+#. module: KSW_vehicle_custody
+#: model:ir.model,name:KSW_vehicle_custody.model_ksw_business_unit
+msgid "Business Unit"
+msgstr "وحدة الأعمال"
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_business_unit.py:0
+msgid "HR updates logisti.sa and TAMM"
+msgstr "تحدّث الموارد البشرية لوجستي وتمّ"
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_business_unit.py:0
+msgid "Supervisor names the new driver"
+msgstr "يحدد المشرف السائق الجديد"
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_business_unit.py:0
+msgid "Vehicle custody (handover)"
+msgstr "عهدة المركبات (التسليم)"
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_business_unit.py:0
+msgid "Vehicle inspection"
+msgstr "فحص المركبات"
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_business_unit.py:0
+msgid "Workshop hands the vehicle over (signed inspection form)"
+msgstr "تسلّم الورشة المركبة (مع نموذج الفحص الموقّع)"
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_business_unit.py:0
+msgid "Workshop inspects the vehicle"
+msgstr "تفحص الورشة المركبة"
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_business_unit.py:0
+msgid "supervisor"
+msgstr "supervisor"
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_business_unit.py:0
+msgid "workshop"
+msgstr "workshop"
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/driver_change_wizard.py:0
+msgid "Not serviced by the workshop: the vehicle passes to the new driver as soon as you confirm; HR then updates logisti.sa and TAMM."
+msgstr "خارج صيانة الورشة: تنتقل المركبة إلى السائق الجديد فور تأكيدك، ثم تحدّث الموارد البشرية logisti.sa ومنصة تم."
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_inspection.py:0
+msgid "%s is not serviced by the workshop: it is not inspected there."
+msgstr "%s خارج صيانة الورشة: لا تُفحص فيها."
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/fleet_integration.py:0
+msgid "Finish or cancel what is open at the workshop first: %s."
+msgstr "أنجز ما هو مفتوح في الورشة أو ألغه أولًا: %s."

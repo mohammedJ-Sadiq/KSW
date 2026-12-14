@@ -66,3 +66,15 @@ class ResUsers(models.Model):
             return []
         return self.env['hr.department'].sudo().with_context(active_test=False).search(
             [('id', 'child_of', named.ids)]).ids
+
+    def _ksw_fleet_assisted_department_ids(self):
+        """The vehicle departments of the managers he assists (Manager
+        Assistant, KSW_base_security): he prepares their vehicle requests,
+        each manager confirms them. Read only by the assistant's own rules
+        and request pickers, never mixed into _ksw_fleet_department_ids,
+        which also decides who confirms a vehicle's arrival."""
+        self.ensure_one()
+        ids = set()
+        for manager in self.sudo().browse(self._ksw_assisted_manager_ids()):
+            ids |= set(manager._ksw_fleet_department_ids())
+        return sorted(ids)

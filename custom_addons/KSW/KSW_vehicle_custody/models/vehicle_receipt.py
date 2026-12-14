@@ -233,11 +233,16 @@ class KswWorkshopRequest(models.Model):
         """Receipts waiting for the workshop manager: the vehicle to come in
         (Start), and its condition. The inspection is on its own form."""
         user = self.env.user
+        # A request the workshop sent back waits on whoever raised it (the
+        # requester, or the assistant who raised it for him) to fix and
+        # resubmit it (Dec 2026: it reached nobody's Home before).
+        returned = Domain([('state', '=', 'returned'), ('employee_id.user_id', '=', user.id)])
         if not user.has_group(MANAGER_GROUP):
-            return Domain.FALSE
-        return Domain([('x_receipt_reason', '!=', False), ('workshop_id', 'in', user._ksw_workshop_scope_ids())]) \
+            return returned
+        return returned | (
+            Domain([('x_receipt_reason', '!=', False), ('workshop_id', 'in', user._ksw_workshop_scope_ids())])
             & Domain.OR([[('state', '=', 'new')],
-                         [('state', '=', 'in_progress'), ('x_receipt_step', '=', 'check')]])
+                         [('state', '=', 'in_progress'), ('x_receipt_step', '=', 'check')]]))
 
     @api.depends_context('uid')
     def _compute_is_pending_my_action(self):

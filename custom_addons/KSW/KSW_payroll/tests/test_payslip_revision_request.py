@@ -352,6 +352,21 @@ class TestPayslipRevisionRequest(TransactionCase):
         self.assertFalse(self._notified(req, existing, self.user_hr),
                          'HR was notified before the DM approved')
 
+    def test_unit_without_the_manager_step_sends_it_to_hr(self):
+        """Business units (Dec 2026): a unit that switched the manager step
+        off sends the request straight to HR, and the status bar leaves it out."""
+        unit = self.env['ksw.business.unit'].create({'name': 'PRR Unit'})
+        self.department.x_business_unit_id = unit
+        unit.step_ids.filtered(lambda s: s.process == 'payslip_revision' and s.step == 'manager').is_active = False
+        self.env.invalidate_all()
+        req = self._file()
+        self.assertEqual(req.x_skipped_steps, 'pending_dm')
+        existing = req.sudo().message_ids.ids
+        req.with_user(self.user_employee).action_submit()
+        self.assertEqual(req.state, 'pending_hr')
+        self.assertFalse(self._notified(req, existing, self.user_manager))
+        self.assertTrue(self._notified(req, existing, self.user_hr))
+
     def test_dm_approval_moves_to_hr_and_notifies_both_hr_roles(self):
         req = self._at_dm()
         existing = req.sudo().message_ids.ids

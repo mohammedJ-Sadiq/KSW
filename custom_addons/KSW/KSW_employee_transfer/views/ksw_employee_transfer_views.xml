@@ -8,15 +8,29 @@
                 <header>
                     <field name="x_can_hr" invisible="1"/>
                     <field name="x_can_gm" invisible="1"/>
+                    <field name="x_can_unit_gm" invisible="1"/>
+                    <button name="action_unit_gm_accept" type="object" string="Accept the Move" class="oe_highlight"
+                            icon="fa-check" invisible="not x_can_unit_gm"/>
                     <button name="action_hr_approve" type="object" string="Confirm" class="oe_highlight"
                             invisible="not x_can_hr"/>
                     <button name="action_open_refuse" type="object" string="Return to the GM"
-                            invisible="not x_can_hr"/>
+                            invisible="not x_can_hr and not x_can_unit_gm"/>
                     <button name="action_cancel" type="object" string="Cancel Decision"
                             invisible="not x_can_gm" confirm="Take the transfer decision back? The employee returns to your list."/>
                     <field name="state" widget="statusbar" statusbar_visible="hr,approved,applied"/>
                 </header>
                 <sheet>
+                    <div class="o_ksw_next o_ksw_next_me" role="status" invisible="not x_can_unit_gm">
+                        <i class="fa fa-hand-o-right" role="img" aria-label="Your step" title="Your step"/>
+                        <span class="o_ksw_next_text"><b>Your step:</b> this employee moves between two units.
+                            Accept the move for <field name="x_waiting_unit_id" readonly="1" class="d-inline"/>, or return
+                            it to the GM with a reason.</span>
+                    </div>
+                    <div class="o_ksw_next" role="status" invisible="state != 'unit_gm' or x_can_unit_gm">
+                        <i class="fa fa-clock-o" role="img" aria-label="Waiting" title="Waiting"/>
+                        <span class="o_ksw_next_text">Waiting for the GM of
+                            <field name="x_waiting_unit_id" readonly="1" class="d-inline"/> to accept the move.</span>
+                    </div>
                     <div class="alert alert-warning" role="alert" invisible="not warning_text or state in ('applied', 'refused', 'cancelled')">
                         <field name="warning_text" nolabel="1" class="text-pre-wrap"/>
                     </div>
@@ -36,6 +50,7 @@
                             <field name="release_line_id" invisible="not release_line_id"/>
                             <field name="addition_line_id" invisible="not addition_line_id"/>
                             <field name="origin" invisible="not origin"/>
+                            <field name="x_unit_gm_user_id" invisible="not x_unit_gm_user_id"/>
                             <field name="version_id" invisible="not version_id" groups="hr.group_hr_user"/>
                         </group>
                     </group>

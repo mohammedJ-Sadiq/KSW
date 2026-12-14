@@ -736,3 +736,8 @@ msgstr "كشوف حضور بانتظار الإرسال للرواتب"
 #: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_missing_punches
 msgid "Missing punches to decide"
 msgstr "بصمات ناقصة بانتظار القرار"
+
+#. module: KSW_backend_theme
+#: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_vehicle_receipts
+msgid "Workshop requests awaiting me"
+msgstr "طلبات الورشة بانتظاري"

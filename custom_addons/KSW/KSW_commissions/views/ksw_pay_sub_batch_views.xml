@@ -431,6 +431,7 @@
                 <field name="employee_name"/>
                 <field name="what_for" optional="show"/>
                 <field name="quantity_display"/>
+                <field name="x_claim_check" optional="show" decoration-warning="x_claim_check"/>
                 <field name="entry_count" optional="hide"/>
                 <field name="amount" sum="Total"/>
                 <field name="sub_batch_name" optional="show"/>
@@ -459,6 +460,7 @@
                 <field name="employee_name"/>
                 <field name="what_for" optional="show"/>
                 <field name="quantity_display"/>
+                <field name="x_claim_check" optional="show" decoration-warning="x_claim_check"/>
                 <field name="entry_count" optional="hide"/>
                 <field name="amount" sum="Total"/>
                 <field name="sub_batch_name" optional="show"/>
@@ -484,6 +486,7 @@
                 <field name="employee_name"/>
                 <field name="what_for" optional="show"/>
                 <field name="quantity_display"/>
+                <field name="x_claim_check" optional="show" decoration-warning="x_claim_check"/>
                 <field name="entry_count" optional="hide"/>
                 <field name="amount" sum="Total"/>
                 <field name="sub_batch_name" optional="show"/>
@@ -507,6 +510,7 @@
                 <field name="employee_name"/>
                 <field name="what_for" optional="show"/>
                 <field name="quantity_display"/>
+                <field name="x_claim_check" optional="show" decoration-warning="x_claim_check"/>
                 <field name="entry_count" optional="hide"/>
                 <field name="amount" sum="Total"/>
                 <field name="sub_batch_name" optional="show"/>
@@ -538,7 +542,9 @@
         <field name="arch" type="xml">
             <form string="Why">
                 <field name="action" invisible="1"/>
-                <field name="line_ids" nolabel="1" readonly="1">
+                <field name="show_picks" invisible="1"/>
+                <field name="line_ids" nolabel="1" readonly="1"
+                       invisible="show_picks">
                     <list>
                         <field name="component_id"/>
                         <field name="employee_name"/>
@@ -546,6 +552,29 @@
                         <field name="quantity_display"/>
                         <field name="entry_count" optional="hide"/>
                         <field name="amount" sum="Total"/>
+                    </list>
+                </field>
+                <!-- A line is a man's whole claim; what is wrong may be one
+                     occurrence of it (KSWCO PB000194: 3 of 9.5 overtime
+                     hours). Untick what stays waiting. -->
+                <p invisible="not show_picks" class="text-muted mb-1">Untick the entries that are right: they stay waiting for approval.</p>
+                <div invisible="not show_picks">
+                    <button name="action_tick_none" type="object"
+                            string="Untick All" class="btn-link ps-0"/>
+                    <button name="action_tick_all" type="object"
+                            string="Tick All" class="btn-link"/>
+                </div>
+                <field name="pick_ids" nolabel="1" invisible="not show_picks">
+                    <list editable="bottom" create="0" delete="0">
+                        <field name="selected" widget="boolean_toggle"/>
+                        <field name="employee_name" readonly="1"/>
+                        <field name="component_id" readonly="1"
+                               options="{'no_open': True}"/>
+                        <field name="date" readonly="1"/>
+                        <field name="quantity_display" readonly="1"/>
+                        <field name="x_claim_check" readonly="1" optional="show"/>
+                        <field name="amount" readonly="1" sum="Total"/>
+                        <field name="what_for" readonly="1"/>
                     </list>
                 </field>
                 <group>

@@ -58,7 +58,10 @@ class KswVehicleDriverChangeWizard(models.TransientModel):
                 continue
             holder = Form._ksw_previous_holder(vehicle)
             wizard.holder = holder['previous_holder']
-            if holder['previous_employee_id'] and not vehicle.x_received_request_id:
+            if vehicle.x_no_workshop:
+                wizard.route = _('Not serviced by the workshop: the vehicle passes to the new driver as soon as '
+                                 'you confirm; HR then updates logisti.sa and TAMM.')
+            elif holder['previous_employee_id'] and not vehicle.x_received_request_id:
                 wizard.route = _('The vehicle comes in to the workshop first (a receipt); once received, the '
                                  'workshop hands it over to the new driver.')
             else:

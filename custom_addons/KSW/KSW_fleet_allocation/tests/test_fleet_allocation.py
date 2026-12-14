@@ -1,4 +1,5 @@
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.addons.KSW_base_security.tests.common import ksw_make_default_gm
 from odoo.tests import TransactionCase, tagged
 
 
@@ -25,6 +26,7 @@ class TestFleetAllocation(TransactionCase):
         cls.user_a = _user('fa_user_a', 'KSW_fleet_allocation.group_fleet_allocation_user', [cls.dept_a])
         cls.user_b = _user('fa_user_b', 'KSW_fleet_allocation.group_fleet_allocation_user', [cls.dept_b])
         cls.gm = _user('fa_gm', 'KSW_fleet_allocation.group_fleet_allocation_gm')
+        ksw_make_default_gm(cls.env, cls.gm)  # the GM of the (default) unit, not just the group
         # With Vehicle Custody installed (always, in KSW) a release goes
         # through HR and a vehicle in use through a workshop checkup.
         cls.hr = _user('fa_hr', 'KSW_vehicle_custody.group_custody_hr')

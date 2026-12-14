@@ -231,11 +231,13 @@ class KswFleetVehicle(models.Model):
 
     def _ksw_fleet_check_can_stop(self):
         """Its own department, the GM or the administrator."""
-        if self.env.su or self.env.user.has_group('base.group_system') \
-                or self.env.user.has_group('KSW_fleet_allocation.group_fleet_allocation_gm'):
+        if self.env.su or self.env.user.has_group('base.group_system'):
             return
+        Request = self.env['ksw.fleet.request']
         mine = set(self.env.user._ksw_fleet_department_ids())
-        others = self.filtered(lambda v: v.x_department_id.id not in mine)
+        # Its own department, or the GM of its unit (Dec 2026, business units).
+        others = self.filtered(lambda v: v.x_department_id.id not in mine
+                               and not Request._ksw_fleet_is_gm(v.x_department_id))
         if others:
             raise UserError(_('%s is not in one of your departments.', ', '.join(others.mapped('name'))))
 
@@ -316,7 +318,9 @@ class KswFleetVehicle(models.Model):
             raise UserError(_('A vehicle goes only to a department that asked for one: choose its request.'))
         if self.x_department_id == target:
             raise UserError(_('%(v)s already belongs to %(d)s.', v=self.name, d=target.name))
-        if self.x_allocation_state == 'assigned' and not self.env.context.get('ksw_fleet_direct'):
+        # A vehicle the workshop does not service moves at once: no checkup.
+        if self.x_allocation_state == 'assigned' and not self.env.context.get('ksw_fleet_direct') \
+                and not self.x_no_workshop:
             return self._ksw_fleet_send_to_holding(
                 _('Checkup before transfer to %s', target.name), note,
                 reserve=target, reserve_addition_line=addition_line, reserve_source=source)
@@ -377,15 +381,23 @@ class KswFleetVehicle(models.Model):
         # The workshop needs a driver: who answers for the truck, else the
         # GM's employee record, who hands it over.
         driver = self._ksw_fleet_current_driver() or employee
-        workshop_request = self.env['ksw.workshop.request'].sudo().create({
-            'employee_id': employee.id,
-            'client_id': self.client_id.id,
-            'vehicle_type': self.vehicle_type,
-            'vehicle_id': self.id,
-            'driver_id': driver.id,
-            'workshop_id': self.env['ksw.workshop']._for_department(department).id,
-            'description': description or _('Checkup before reallocation'),
-        })
+        workshop_request = self.env['ksw.workshop.request']
+        if self.x_no_workshop:
+            # Not serviced by the workshop: no checkup; it is in the pool now,
+            # out of its driver's custody.
+            if self.x_custodian_id:
+                self._ksw_set_custodian(self.env['hr.employee'], source=_('Holding'),
+                                        note=_('Sent to the Holding pool by the GM.'))
+        else:
+            workshop_request = workshop_request.sudo().create({
+                'employee_id': employee.id,
+                'client_id': self.client_id.id,
+                'vehicle_type': self.vehicle_type,
+                'vehicle_id': self.id,
+                'driver_id': driver.id,
+                'workshop_id': self.env['ksw.workshop']._for_department(department).id,
+                'description': description or _('Checkup before reallocation'),
+            })
         move = self.env['ksw.fleet.move'].sudo().create({
             'vehicle_id': self.id, 'kind': 'holding', 'state': 'done',
             'from_department_id': department.id, 'from_state': self.x_allocation_state,
@@ -405,9 +417,14 @@ class KswFleetVehicle(models.Model):
                 'decided_by_id': self.env.user.id, 'decided_date': fields.Datetime.now(),
             })
         if release_line and not self.env.context.get('ksw_fleet_batch'):
-            release_line.request_id._ksw_fleet_post(Markup(
-                _('<b>%(v)s</b> was sent to the workshop for a checkup (%(w)s) and is now in '
-                'the Holding pool.%(n)s')) % {'v': self.name, 'w': workshop_request.name, 'n': _note(note)})
+            if workshop_request:
+                release_line.request_id._ksw_fleet_post(Markup(
+                    _('<b>%(v)s</b> was sent to the workshop for a checkup (%(w)s) and is now in '
+                    'the Holding pool.%(n)s')) % {'v': self.name, 'w': workshop_request.name, 'n': _note(note)})
+            else:
+                release_line.request_id._ksw_fleet_post(Markup(
+                    _('<b>%(v)s</b> is now in the Holding pool (not serviced by the workshop: no checkup).%(n)s'))
+                    % {'v': self.name, 'n': _note(note)})
         self._ksw_fleet_after_holding(move, workshop_request, release_line)
         self.sudo().with_context(ksw_fleet_allocation=True).write({
             'x_reserved_department_id': reserve.id if reserve else False,

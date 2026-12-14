@@ -25,3 +25,23 @@ class ResUsers(models.Model):
         if not employee:
             return []
         return self.env['hr.department'].sudo().search([('manager_id', '=', employee.id)]).ids
+
+    def _ksw_transfer_assisted_department_ids(self):
+        """Departments of the managers he assists (Manager Assistant,
+        KSW_base_security): he prepares their Release / Request Employees,
+        each manager confirms it. Read by the assistant's own record rules,
+        never mixed into _ksw_transfer_department_ids, which also scopes the
+        transfers themselves."""
+        self.ensure_one()
+        ids = set()
+        for manager in self.sudo().browse(self._ksw_assisted_manager_ids()):
+            ids |= set(manager._ksw_transfer_department_ids())
+        return sorted(ids)
+
+    def _ksw_transfer_assisted_home_department_ids(self):
+        """What he may raise a request for on his managers' behalf."""
+        self.ensure_one()
+        ids = set()
+        for manager in self.sudo().browse(self._ksw_assisted_manager_ids()):
+            ids |= set(manager._ksw_transfer_home_department_ids())
+        return sorted(ids)

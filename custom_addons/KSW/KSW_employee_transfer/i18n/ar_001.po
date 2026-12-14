@@ -532,6 +532,8 @@ msgstr "نقل الموظفين"
 
 #. module: KSW_employee_transfer
 #: model:ir.model.fields,field_description:KSW_employee_transfer.field_ksw_employee_release_decision_wizard__release_line_ids
+#. odoo-python
+#: code:addons/KSW_employee_transfer/models/ksw_business_unit.py:0
 msgid "Employees"
 msgstr "الموظفون"
 
@@ -1618,3 +1620,237 @@ msgstr "X Is Hr"
 #: code:addons/KSW_employee_transfer/models/ksw_employee_request.py:0
 msgid "You do not answer for the employees of %s."
 msgstr "لست مسؤولاً عن موظفي %s."
+
+#. module: KSW_employee_transfer
+#: model_terms:ir.ui.view,arch_db:KSW_employee_transfer.view_ksw_employee_transfer_form
+msgid ""
+", or return\n"
+"                            it to the GM with a reason."
+msgstr "، أو أعده إلى المدير العام مع ذكر السبب."
+
+#. module: KSW_employee_transfer
+#: model_terms:ir.ui.view,arch_db:KSW_employee_transfer.view_ksw_employee_transfer_form
+msgid ""
+"<b>Your step:</b> this employee moves between two units.\n"
+"                            Accept the move for"
+msgstr "<b>خطوتك:</b> ينتقل هذا الموظف بين وحدتين. اقبل النقل عن"
+
+#. module: KSW_employee_transfer
+#: model_terms:ir.ui.view,arch_db:KSW_employee_transfer.view_ksw_employee_transfer_form
+msgid "<i class=\"fa fa-clock-o\" role=\"img\" aria-label=\"Waiting\" title=\"Waiting\"/>"
+msgstr ""
+"<i class=\"fa fa-clock-o\" role=\"img\" aria-"
+"label=\"&#x628;&#x627;&#x646;&#x62A;&#x638;&#x627;&#x631;\" "
+"title=\"&#x628;&#x627;&#x646;&#x62A;&#x638;&#x627;&#x631;\"/>"
+
+#. module: KSW_employee_transfer
+#: model_terms:ir.ui.view,arch_db:KSW_employee_transfer.view_ksw_employee_transfer_form
+msgid ""
+"<i class=\"fa fa-hand-o-right\" role=\"img\" aria-label=\"Your step\" "
+"title=\"Your step\"/>"
+msgstr ""
+"<i class=\"fa fa-hand-o-right\" role=\"img\" aria-"
+"label=\"&#x62E;&#x637;&#x648;&#x62A;&#x643;\" "
+"title=\"&#x62E;&#x637;&#x648;&#x62A;&#x643;\"/>"
+
+#. module: KSW_employee_transfer
+#. odoo-python
+#: code:addons/KSW_employee_transfer/models/ksw_business_unit.py:0
+msgid "A move to or from another unit needs this unit's GM"
+msgstr "النقل من وحدة أخرى أو إليها يحتاج موافقة المدير العام لهذه الوحدة"
+
+#. module: KSW_employee_transfer
+#. odoo-python
+#: code:addons/KSW_employee_transfer/models/ksw_employee_transfer.py:0
+msgid "Accept %(e)s from %(f)s to %(d)s"
+msgstr "قبول نقل %(e)s من %(f)s إلى %(d)s"
+
+#. module: KSW_employee_transfer
+#: model_terms:ir.ui.view,arch_db:KSW_employee_transfer.view_ksw_employee_transfer_form
+msgid "Accept the Move"
+msgstr "قبول النقل"
+
+#. module: KSW_employee_transfer
+#. odoo-python
+#: code:addons/KSW_employee_transfer/models/ksw_employee_transfer.py:0
+msgid "Accepted by %(u)s for %(unit)s."
+msgstr "قبله %(u)s عن %(unit)s."
+
+#. module: KSW_employee_transfer
+#. odoo-python
+#: code:addons/KSW_employee_transfer/models/ksw_business_unit.py:0
+msgid "Employees Between Departments"
+msgstr "نقل الموظفين بين الأقسام"
+
+#. module: KSW_employee_transfer
+#. odoo-python
+#: code:addons/KSW_employee_transfer/models/ksw_business_unit.py:0
+msgid "HR carries out the move"
+msgstr "الموارد البشرية تنفّذ النقل"
+
+#. module: KSW_employee_transfer
+#. odoo-python
+#: code:addons/KSW_employee_transfer/models/ksw_employee_transfer.py:0
+msgid "Only the GM of %(u)s accepts %(t)s."
+msgstr "لا يقبل %(t)s إلا المدير العام لـ %(u)s."
+
+#. module: KSW_employee_transfer
+#. odoo-python
+#: code:addons/KSW_employee_transfer/models/ksw_employee_request.py:0
+msgid "Only the GM of the releasing unit decides these employees."
+msgstr "لا يقرر بشأن هؤلاء الموظفين إلا المدير العام للوحدة المتنازِلة."
+
+#. module: KSW_employee_transfer
+#. odoo-python
+#: code:addons/KSW_employee_transfer/models/ksw_employee_request.py:0
+msgid ""
+"Only the GM of the releasing unit, or of the requesting one for a move, "
+"decides these employees."
+msgstr ""
+"لا يقرر بشأن هؤلاء الموظفين إلا المدير العام للوحدة المتنازِلة، أو للوحدة "
+"الطالبة في حالة النقل."
+
+#. module: KSW_employee_transfer
+#. odoo-python
+#: code:addons/KSW_employee_transfer/models/ksw_employee_request.py:0
+msgid "Only the GM of the requesting unit decides this request."
+msgstr "لا يقرر في هذا الطلب إلا المدير العام للوحدة الطالبة."
+
+#. module: KSW_employee_transfer
+#: model:ir.model.fields,field_description:KSW_employee_transfer.field_ksw_employee_transfer__x_unit_gm_user_id
+msgid "Other Unit GM Accepted"
+msgstr "قبول المدير العام للوحدة الأخرى"
+
+#. module: KSW_employee_transfer
+#: model:ir.model.fields,field_description:KSW_employee_transfer.field_ksw_employee_transfer__x_unit_gm_date
+msgid "Other Unit GM Accepted On"
+msgstr "تاريخ قبول المدير العام للوحدة الأخرى"
+
+#. module: KSW_employee_transfer
+#: model:ir.model.fields,help:KSW_employee_transfer.field_ksw_employee_transfer__x_waiting_department_id
+msgid "The department whose unit GM must accept this move between units."
+msgstr "القسم الذي يجب أن يقبل المدير العام لوحدته هذا النقل بين الوحدات."
+
+#. module: KSW_employee_transfer
+#. odoo-python
+#: code:addons/KSW_employee_transfer/models/ksw_business_unit.py:0
+msgid "The unit's GM decides its releases and requests"
+msgstr "المدير العام للوحدة يقرر في طلباتها وفي التنازل عن موظفيها"
+
+#. module: KSW_employee_transfer
+#: model:ir.model.fields,field_description:KSW_employee_transfer.field_ksw_employee_transfer__x_waiting_unit_id
+msgid "Waiting for Unit"
+msgstr "بانتظار الوحدة"
+
+#. module: KSW_employee_transfer
+#: model:ir.model.fields,field_description:KSW_employee_transfer.field_ksw_employee_transfer__x_waiting_department_id
+#: model_terms:ir.ui.view,arch_db:KSW_employee_transfer.view_ksw_employee_transfer_form
+msgid "Waiting for the GM of"
+msgstr "بانتظار المدير العام لـ"
+
+#. module: KSW_employee_transfer
+#: model:ir.model.fields.selection,name:KSW_employee_transfer.selection__ksw_employee_transfer__state__unit_gm
+msgid "Waiting for the Other Unit's GM"
+msgstr "بانتظار المدير العام للوحدة الأخرى"
+
+#. module: KSW_employee_transfer
+#: model:ir.model.fields,field_description:KSW_employee_transfer.field_ksw_employee_transfer__x_can_unit_gm
+msgid "Can Accept for the Unit"
+msgstr "يمكنه القبول عن الوحدة"
+
+#. module: KSW_employee_transfer
+#. odoo-python
+#: code:addons/KSW_employee_transfer/models/ksw_business_unit.py:0
+msgid "gm"
+msgstr "gm"
+
+#. module: KSW_employee_transfer
+#: model_terms:ir.ui.view,arch_db:KSW_employee_transfer.view_ksw_employee_transfer_form
+msgid "to accept the move."
+msgstr "لقبول النقل."
+
+#. module: KSW_employee_transfer
+#. odoo-python
+#: code:addons/KSW_employee_transfer/models/ksw_employee_request.py:0
+msgid "%(name)s is waiting for %(who)s to confirm it."
+msgstr "%(name)s بانتظار اعتماد %(who)s."
+
+#. module: KSW_employee_transfer
+#: model:ir.model.fields,field_description:KSW_employee_transfer.field_ksw_employee_request__x_prepared_by_id
+msgid "Prepared By"
+msgstr "أعدّه"
+
+#. module: KSW_employee_transfer
+#: model_terms:ir.ui.view,arch_db:KSW_employee_transfer.view_ksw_employee_request_form
+msgid "Prepared by"
+msgstr "أعدّه"
+
+#. module: KSW_employee_transfer
+#: model_terms:ir.ui.view,arch_db:KSW_employee_transfer.view_ksw_employee_request_form
+msgid "Send Back…"
+msgstr "إعادة…"
+
+#. module: KSW_employee_transfer
+#: model:ir.model.fields,field_description:KSW_employee_transfer.field_ksw_employee_request__x_sent_back_reason
+msgid "Sent Back Because"
+msgstr "سبب الإعادة"
+
+#. module: KSW_employee_transfer
+#: model:ir.model.fields,field_description:KSW_employee_transfer.field_ksw_employee_request__x_sent_back_by_id
+msgid "Sent Back By"
+msgstr "أعاده"
+
+#. module: KSW_employee_transfer
+#: model_terms:ir.ui.view,arch_db:KSW_employee_transfer.view_ksw_employee_request_form
+msgid "Sent back by"
+msgstr "أعاده"
+
+#. module: KSW_employee_transfer
+#: model:ir.model.fields,help:KSW_employee_transfer.field_ksw_employee_request__x_prepared_by_id
+msgid "The assistant who prepared it for his supervisor."
+msgstr "المساعد الذي أعدّه لمشرفه."
+
+#. module: KSW_employee_transfer
+#: model:ir.model.fields,help:KSW_employee_transfer.field_ksw_employee_request__x_review_supervisor_id
+msgid "The supervisor who confirms what his assistant prepared."
+msgstr "المشرف الذي يعتمد ما أعدّه مساعده."
+
+#. module: KSW_employee_transfer
+#: model:ir.model.fields,field_description:KSW_employee_transfer.field_ksw_employee_request__x_review_supervisor_id
+msgid "Waiting for Supervisor"
+msgstr "بانتظار المشرف"
+
+#. module: KSW_employee_transfer
+#: model_terms:ir.ui.view,arch_db:KSW_employee_transfer.view_ksw_employee_request_form
+msgid "Waiting for"
+msgstr "بانتظار"
+
+#. module: KSW_employee_transfer
+#: model_terms:ir.ui.view,arch_db:KSW_employee_transfer.view_ksw_employee_request_form
+msgid "to confirm it."
+msgstr "لاعتماده."
+
+#. module: KSW_employee_transfer
+#: model_terms:ir.ui.view,arch_db:KSW_employee_transfer.view_ksw_employee_request_form
+msgid "for your confirmation."
+msgstr "لاعتمادك."
+
+#. module: KSW_employee_transfer
+#: model_terms:ir.ui.view,arch_db:KSW_employee_transfer.view_ksw_employee_request_form
+msgid "Submit for Review"
+msgstr "إرسال للاعتماد"
+
+#. module: KSW_employee_transfer
+#: model_terms:ir.ui.view,arch_db:KSW_employee_transfer.view_ksw_employee_request_form
+msgid "Submit it to send it to the GM, or Send Back with a reason."
+msgstr "ارفعه إلى المدير العام، أو أعِده مع ذكر السبب."
+
+#. module: KSW_employee_transfer
+#: model_terms:ir.ui.view,arch_db:KSW_employee_transfer.view_ksw_employee_request_form
+msgid "Your supervisor submits it to the GM, or sends it back to you."
+msgstr "يرفعه مشرفك إلى المدير العام، أو يعيده إليك."
+
+#. module: KSW_employee_transfer
+#: model:ir.model,name:KSW_employee_transfer.model_ksw_business_unit
+msgid "Business Unit"
+msgstr "وحدة الأعمال"

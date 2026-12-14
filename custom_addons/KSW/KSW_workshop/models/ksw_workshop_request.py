@@ -193,6 +193,7 @@ class KswWorkshopRequest(models.Model):
         'ksw.fleet.vehicle', string='Vehicle', tracking=True,
         compute='_compute_vehicle_id', store=True, readonly=False,
         domain="[('client_id', '=', client_id), ('vehicle_type', '=', vehicle_type), "
+               "('x_no_workshop', '=', False), "
                "'|', ('state', '=', 'confirmed'), ('id', '=', vehicle_id)]",
     )
     driver_id = fields.Many2one('hr.employee', string='Driver', tracking=True)
@@ -745,6 +746,8 @@ class KswWorkshopRequest(models.Model):
                 # (KSWCO WS19901-19903, 2026-12-01).
                 vals['employee_id'] = self.env.context.get('default_employee_id') \
                     or self.env.user.employee_id.id
+            if not vals.get('x_imported'):
+                self._check_vehicle_serviced(vals.get('vehicle_id'))
             if not vals.get('x_imported') and not vals.get('is_cash_customer'):
                 custodian = self._custody_driver(
                     self.env['ksw.fleet.vehicle'].browse(vals.get('vehicle_id')))
@@ -778,6 +781,17 @@ class KswWorkshopRequest(models.Model):
         for request in requests:
             request._notify_workshop_managers()
         return requests
+
+    @api.model
+    def _check_vehicle_serviced(self, vehicle_id):
+        """A vehicle the administrator took out of the workshop gets no
+        request, from any route (a person, a receipt, a GM checkup): those
+        routes skip the workshop for it, this only stops what slipped past.
+        History brought in by the importer is still recorded."""
+        vehicle = self.env['ksw.fleet.vehicle'].sudo().browse(vehicle_id or [])
+        if vehicle.x_no_workshop:
+            raise UserError(_('%s is not serviced by the workshop: no workshop request is raised for it.',
+                              vehicle.name))
 
     @api.model
     def _workshop_for_requester(self, on_behalf_of, employee):
@@ -896,6 +910,7 @@ class KswWorkshopRequest(models.Model):
         if not self.env.su:
             vals = {k: v for k, v in vals.items() if k != 'x_on_behalf_of_id'}
         if 'vehicle_id' in vals:
+            self._check_vehicle_serviced(vals['vehicle_id'])
             assistant_managers = self._assistant_managers_or_raise()
             if assistant_managers:
                 vals['x_on_behalf_of_id'] = self._pick_on_behalf(

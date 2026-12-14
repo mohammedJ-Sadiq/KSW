@@ -602,6 +602,80 @@ class TestGmReviewByComponent(SubBatchCommon):
         self.assertEqual(overtime.quantity_display, '6.5 Hours')
         self.assertFalse(self._pick(lines, other, self.emp_a).quantity_display)
 
+    def test_64d_one_occurrence_of_a_claim_goes_back(self):
+        """KSWCO PB000194: ABU SUFIAN's overtime was one 9.5-hour line;
+        only the 3 hours of 7 Nov were in question, yet Return sent all
+        four rows back. The dialog now lists the occurrences: untick the
+        ones that are right and they stay waiting on the line."""
+        period = self.ot.period
+        spares = self._entry(self.ot, self.emp_a, user=self.sup_a,
+                             quantity=3.0, reason='spare parts',
+                             date=period.replace(day=7))
+        repair = self._entry(self.ot, self.emp_a, user=self.sup_a,
+                             quantity=1.5, reason='car repair',
+                             date=period.replace(day=11))
+        self.submission.with_user(self.sup_a).action_submit()
+        self._acc_check(self.submission)
+        line = self._pick(self._lines(self.submission), self.component,
+                          self.emp_a)
+        self.assertEqual(line.entry_ids, self.ot_a | spares | repair)
+
+        action = line.action_return()
+        dialog = self.env['ksw.pay.gm.review.reason'].with_user(
+            self.gm).browse(action['res_id'])
+        self.assertTrue(dialog.show_picks)
+        self.assertEqual(dialog.pick_ids.entry_id, line.entry_ids)
+        self.assertTrue(all(dialog.pick_ids.mapped('selected')))
+        dialog.action_tick_none()
+        dialog.pick_ids.filtered(
+            lambda p: p.entry_id == spares).selected = True
+        dialog.reason = 'Not overtime: buying parts is in the shift'
+        dialog.action_confirm()
+
+        self.assertEqual(spares.state, 'draft')
+        self.assertEqual(spares.x_return_reason,
+                         'Not overtime: buying parts is in the shift')
+        self.assertEqual((self.ot_a | repair).mapped('state'),
+                         ['submitted'] * 2)
+        # The rest is still on his line, re-totalled, and the GM approves it.
+        self.assertTrue(line.exists())
+        self.assertEqual(line.entry_ids, self.ot_a | repair)
+        self.assertEqual(line.quantity_display, '5.5 Hours')
+        self.assertEqual(line.amount, sum((self.ot_a | repair).mapped(
+            'amount')))
+        line.action_approve()
+        self.assertEqual((self.ot_a | repair).mapped('state'),
+                         ['approved'] * 2)
+        self.assertEqual(spares.state, 'draft')
+        # The supervisor is told which occurrence came back.
+        note = self.submission.message_ids.filtered(
+            lambda m: 'Returned' in (m.body or ''))[:1]
+        self.assertIn('spare parts', note.body)
+        self.assertNotIn('car repair', note.body)
+
+        # Nothing ticked is not a return of everything.
+        dialog2 = self.env['ksw.pay.gm.review.reason'].with_user(
+            self.gm).browse(self._pick(
+                self._lines(self.submission, 'reopen'), self.component,
+                self.emp_a).action_reopen()['res_id'])
+        dialog2.action_tick_none()
+        dialog2.reason = 'x'
+        with self.assertRaises(UserError):
+            dialog2.action_confirm()
+
+    def test_64e_single_row_lines_need_no_choice(self):
+        self.submission.with_user(self.sup_a).action_submit()
+        self._acc_check(self.submission)
+        line = self._pick(self._lines(self.submission), self.component,
+                          self.emp_a)
+        dialog = self.env['ksw.pay.gm.review.reason'].with_user(
+            self.gm).browse(line.action_return()['res_id'])
+        self.assertFalse(dialog.show_picks)
+        dialog.reason = 'Wrong hours'
+        dialog.action_confirm()
+        self.assertEqual(self.ot_a.state, 'draft')
+        self.assertFalse(line.exists())
+
     def test_65_only_the_departments_gm(self):
         self.submission.with_user(self.sup_a).action_submit()
         self._acc_check(self.submission)

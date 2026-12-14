@@ -53,6 +53,11 @@ class TestLeaveChainGuard(TransactionCase):
             self._leave('pending_hr').with_user(self.hr).write({'x_annual_approval_state': 'pending_gm_final'})
         with self.assertRaises(UserError):
             self._leave('pending_hr').with_user(self.hr).write({'x_gm_initial_approved_by': self.employee.id})
+        # The flag the chain's methods set cannot be sent by a client: over RPC
+        # the context arrives as sent (Dec 2026, commissions probe).
+        with self.assertRaises(UserError):
+            self._leave('pending_hr').with_user(self.hr).with_context(ksw_leave_step=True).write(
+                {'x_annual_approval_state': 'pending_gm_final'})
         leave = self._leave('pending_hr')
         leave.with_user(self.hr).action_hr_approve()
         self.assertEqual(leave.x_annual_approval_state, 'pending_gm_initial')

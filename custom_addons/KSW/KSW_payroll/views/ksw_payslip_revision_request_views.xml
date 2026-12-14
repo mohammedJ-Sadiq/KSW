@@ -69,7 +69,8 @@
                     <button name="action_reset_to_draft" type="object"
                             string="Reopen"
                             invisible="state not in ('refused', 'cancelled')"/>
-                    <field name="state" widget="statusbar"
+                    <field name="x_skipped_steps" invisible="1"/>
+                    <field name="state" widget="statusbar" options="{'skip_field': 'x_skipped_steps'}"
                            statusbar_visible="draft,pending_dm,pending_hr,pending_gm,pending_acc,paid"/>
                 </header>
                 <sheet>

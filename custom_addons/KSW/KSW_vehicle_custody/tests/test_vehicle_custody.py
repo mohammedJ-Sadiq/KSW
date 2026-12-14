@@ -7,6 +7,7 @@ from PIL import Image
 from odoo import fields
 from odoo.exceptions import RedirectWarning, UserError, ValidationError
 from odoo.tools.safe_eval import safe_eval
+from odoo.addons.KSW_base_security.tests.common import ksw_make_default_gm
 from odoo.tests import TransactionCase, tagged
 
 def _register_papers(env, vehicle):
@@ -56,6 +57,7 @@ class TestVehicleCustody(TransactionCase):
         cls.user_a = _user('vc_user_a', 'KSW_fleet_allocation.group_fleet_allocation_user', [cls.dept_a])
         cls.user_b = _user('vc_user_b', 'KSW_fleet_allocation.group_fleet_allocation_user', [cls.dept_b])
         cls.gm = _user('vc_gm', 'KSW_fleet_allocation.group_fleet_allocation_gm')
+        ksw_make_default_gm(cls.env, cls.gm)  # the GM of the (default) unit, not just the group
         cls.hr = _user('vc_hr', 'KSW_vehicle_custody.group_custody_hr')
         cls.accounting = _user('vc_acc', 'KSW_vehicle_custody.group_custody_accounting')
         cls.workshop = _user('vc_ws', 'KSW_workshop.group_workshop_manager')
@@ -1604,3 +1606,85 @@ class TestVehicleCustody(TransactionCase):
         with self.assertRaises(UserError):
             self._ask_gm(self.truck, user=self.hr)
         self.assertFalse(self.env['ksw.fleet.request'].search([('department_id', '=', self.dept_a.id)]))
+
+    # ---- not serviced by the workshop (user, 2026-12-14) -------------------
+    def _no_workshop(self, vehicle=None):
+        (vehicle or self.truck).x_no_workshop = True  # as the administrator
+
+    def test_no_workshop_driver_change_passes_at_once(self):
+        """No receipt, no inspection, no workshop handover: the supervisor's
+        decision is the handover; HR still updates logisti.sa and TAMM."""
+        self._no_workshop()
+        wizard = self._wizard(self.khalid)
+        self.assertIn('Not serviced by the workshop', wizard.route)
+        form = self._change(self.khalid)
+        self.assertEqual(form._name, 'ksw.vehicle.custody.request')
+        self.assertEqual((form.kind, form.state, form.gov_update_required, form.handover_by_id),
+                         ('driver_change', 'done', True, self.user_a))
+        self.assertEqual(self.truck.x_custodian_id, self.khalid)
+        self.assertFalse(self.env['ksw.workshop.request'].search([('vehicle_id', '=', self.truck.id)]))
+        self.assertFalse(self.env['ksw.vehicle.inspection'].search([('vehicle_id', '=', self.truck.id)]))
+        self.assertFalse(form.with_user(self.workshop).x_can_workshop)
+
+    def test_no_workshop_vacation_leaves_the_vehicle_with_its_driver(self):
+        self._no_workshop()
+        leave = self._vacation(self.ahmed)
+        leave.sudo().write({'x_return_state': 'on_vacation'})
+        self.assertFalse(self.env['ksw.workshop.request'].search([('vehicle_id', '=', self.truck.id)]))
+        self.assertFalse(self.env['ksw.vehicle.custody.request'].search([('vehicle_id', '=', self.truck.id)]))
+        self.assertEqual(self.truck.x_custodian_id, self.ahmed)
+        leave.sudo().write({'x_return_state': 'hr_confirmed'})
+        self.assertFalse(self.env['ksw.workshop.request'].search([('vehicle_id', '=', self.truck.id)]))
+        self.assertEqual(self.truck.x_custodian_id, self.ahmed)
+
+    def test_no_workshop_refuses_every_workshop_request(self):
+        self._no_workshop()
+        Request = self.env['ksw.workshop.request']
+        vals = {'employee_id': self.ahmed.id, 'client_id': self.truck.client_id.id, 'vehicle_type': 'isuzu',
+                'vehicle_id': self.truck.id, 'driver_id': self.ahmed.id, 'description': 'Brakes'}
+        with self.assertRaisesRegex(UserError, 'not serviced by the workshop'):
+            Request.with_user(self.workshop).create(dict(vals))
+        with self.assertRaisesRegex(UserError, 'not serviced by the workshop'):
+            Request.sudo().create(dict(vals))  # a receipt or a GM checkup, too
+        picker = Request._fields['vehicle_id'].domain
+        self.assertIn("('x_no_workshop', '=', False)", picker)
+        # Imported history is still recorded.
+        self.assertTrue(Request.sudo().create(dict(vals, x_imported=True)))
+        # Neither the repair nor the replacement of a replacement vehicle.
+        self.assertFalse(self.env['ksw.vehicle.replacement.wizard']._usable(self.truck))
+
+    def test_no_workshop_is_the_administrators_and_waits_for_open_steps(self):
+        for user in (self.user_a, self.hr, self.workshop):
+            with self.assertRaises(UserError):  # Water Delivery's own guard may refuse first
+                self.truck.with_user(user).x_no_workshop = True
+        self.assertFalse(self.truck.x_no_workshop)
+        receipt = self._change(self.khalid)  # in to the workshop first
+        self.assertEqual(receipt._name, 'ksw.workshop.request')
+        with self.assertRaisesRegex(UserError, receipt.name):
+            self._no_workshop()
+        receipt.with_user(self.user_a).action_cancel_receipt()
+        self._no_workshop()
+        self.assertTrue(self.truck.x_no_workshop)
+
+    def test_no_workshop_release_to_holding_without_a_checkup(self):
+        self._no_workshop()
+        request, receipt = self._release('holding')
+        self.assertFalse(receipt)
+        move = self.truck.x_move_ids.filtered(lambda m: m.kind == 'holding')
+        self.assertFalse(move.workshop_request_id)
+        self.assertEqual((self.truck.x_allocation_state, self.truck.x_custodian_id), ('holding', self.ahmed.browse()))
+        self.assertIn('no checkup', ' '.join(request.message_ids.mapped('body')))
+
+    def test_no_workshop_transfer_moves_at_once_and_arrives_on_submit(self):
+        self._no_workshop()
+        request, receipt = self._release('transfer')
+        self.assertFalse(receipt)
+        move = self.truck.x_pending_move_id
+        self.assertEqual(move.kind, 'transfer')
+        form = move.sudo().x_custody_request_ids
+        self.assertEqual((form.kind, form.state, form.workshop_request_id), ('receive', 'draft', receipt))
+        form.with_user(self.user_b).write({'new_employee_id': self.bravo_driver.id})
+        form.with_user(self.user_b).action_submit()
+        self.assertEqual(form.state, 'done')
+        self.assertEqual(move.state, 'done')
+        self.assertEqual((self.truck.x_department_id, self.truck.x_custodian_id), (self.dept_b, self.bravo_driver))

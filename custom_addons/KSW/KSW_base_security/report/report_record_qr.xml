@@ -11,7 +11,10 @@
          wizard's summary, which has no lasting record. -->
     <template id="report_record_qr">
         <t t-set="ksw_qr" t-value="ksw_record_qr and o and ksw_record_qr(o)"/>
-        <div t-if="ksw_qr" class="o_ksw_record_qr" dir="ltr" t-translation="off"
+        <!-- ksw_qr_inline: a document that draws this close itself, inside its
+             signature block (the Time Off Request), so it never falls onto a
+             page of its own. -->
+        <div t-if="ksw_qr and not ksw_qr_inline" class="o_ksw_record_qr" dir="ltr" t-translation="off"
              style="page-break-inside: avoid; margin-top: 6px; padding-top: 4px; border-top: 1px solid #dee2e6; font-size: 8.5px; color: #6c757d; clear: both;">
             <img t-att-src="ksw_qr" style="float: right; width: 54px; height: 54px; margin-left: 10px;"/>
             <div style="direction: rtl; text-align: right; margin-right: 64px;">

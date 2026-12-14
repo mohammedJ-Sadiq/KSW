@@ -77,7 +77,9 @@ class KswVehicleCustodyRequest(models.Model):
     """
     _name = 'ksw.vehicle.custody.request'
     _description = 'Vehicle Handover Form'
-    _inherit = ['mail.thread', 'mail.activity.mixin']
+    # The Manager Assistant prepares the supervisor's step, the supervisor
+    # confirms it (Dec 2026).
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'ksw.assistant.review.mixin']
     _order = 'id desc'
 
     name = fields.Char(default='New', copy=False, readonly=True)
@@ -255,6 +257,10 @@ class KswVehicleCustodyRequest(models.Model):
     x_is_pending_my_action = fields.Boolean(compute='_compute_is_pending_my_action',
                                             search='_search_is_pending_my_action', string='Waiting for Me')
     x_can_supervisor = fields.Boolean(compute='_compute_permissions')
+    # A Manager Assistant fills the supervisor's step and submits it for his
+    # supervisor's confirmation; the steps that act at once (back to the
+    # driver, keep at the workshop) stay the supervisor's (Dec 2026).
+    x_can_prepare = fields.Boolean(compute='_compute_permissions')
     # Who the form waits for now, in one word, for the list.
     x_waiting_on = fields.Selection([
         ('supervisor', 'Waiting for Supervisor'),
@@ -497,7 +503,7 @@ class KswVehicleCustodyRequest(models.Model):
 
     def action_request_documents(self):
         self.ensure_one()
-        if not self.x_can_supervisor:
+        if not (self.x_can_supervisor or self.x_can_prepare):
             raise UserError(_('%s is not waiting for the supervisor.', self.name))
         requests = self._ksw_request_documents(
             self.new_employee_id.sudo(), self.vehicle_id.sudo(),
@@ -511,7 +517,8 @@ class KswVehicleCustodyRequest(models.Model):
         Department = self.env['hr.department']
         domain = [('x_fleet_holder', '=', True)]
         if not self._is_hr() and not self.env['ksw.fleet.request']._ksw_fleet_is_gm():
-            domain.append(('id', 'in', self.env.user._ksw_fleet_department_ids()))
+            domain.append(('id', 'in', self.env.user._ksw_fleet_department_ids()
+                           + self.env.user._ksw_fleet_assisted_department_ids()))
         allowed = Department.search(domain)
         for form in self:
             form.allowed_department_ids = allowed
@@ -551,11 +558,17 @@ class KswVehicleCustodyRequest(models.Model):
         is_workshop = is_admin or self.env.user.has_group(WORKSHOP_GROUP)
         workshops = set(self.env.user._ksw_workshop_scope_ids()) if not is_admin else None
         scope = set(self.env.user._ksw_fleet_department_ids())
+        # The assistant prepares the supervisor's step; his Submit then
+        # waits for the supervisor (action_submit).
+        assisted = set(self.env.user._ksw_fleet_assisted_department_ids())
         for form in self:
             form.x_is_admin = is_admin
             form.x_can_supervisor = form.state == 'draft' and not form.x_waiting_receipt_id \
                 and not form.x_waits_for_vehicle_id \
                 and (form.department_id.id in scope or is_hr)
+            form.x_can_prepare = not form.x_can_supervisor and form.state == 'draft' \
+                and not form.x_waiting_receipt_id and not form.x_waits_for_vehicle_id \
+                and not form.x_review_supervisor_id and form.department_id.id in assisted
             form.x_can_workshop = is_workshop and form.state == 'workshop' \
                 and (workshops is None or form.workshop_id.id in workshops)
             form.x_can_gov = is_hr and form._gov_update_open()
@@ -570,7 +583,16 @@ class KswVehicleCustodyRequest(models.Model):
         # A form waits for the supervisor only to name its new user (a
         # receipt, a relief) or after the workshop returned it to him.
         mine = [['&', '&', '&', ('state', '=', 'draft'), ('department_id', 'in', scope),
-                 ('x_waiting_receipt_id', '=', False), ('x_waits_for_vehicle_id', '=', False)]]
+                 ('x_waiting_receipt_id', '=', False), ('x_waits_for_vehicle_id', '=', False)],
+                # His assistant prepared it, or he sent it back to him.
+                list(self._ksw_review_pending_domain())]
+        assisted = user._ksw_fleet_assisted_department_ids()
+        if assisted:
+            # The assistant prepares the supervisor's step; once he submits,
+            # it waits for the supervisor, not for him.
+            mine.append(['&', '&', '&', '&', '&', ('state', '=', 'draft'), ('department_id', 'in', assisted),
+                         ('x_waiting_receipt_id', '=', False), ('x_waits_for_vehicle_id', '=', False),
+                         ('x_review_supervisor_id', '=', False), ('x_sent_back_reason', '=', False)])
         if self._is_hr():
             mine.append(['&', '&', ('state', '=', 'done'), ('gov_update_required', '=', True),
                          '|', ('logisti_done', '=', False), ('tamm_done', '=', False)])
@@ -757,6 +779,16 @@ class KswVehicleCustodyRequest(models.Model):
             raise UserError(_('A handover form is cancelled, never deleted.'))
         return super().unlink()
 
+    # ------------------------------------------------------------------
+    # Prepared by an assistant (ksw.assistant.review.mixin)
+    # ------------------------------------------------------------------
+    def _ksw_review_covers(self, user, department):
+        """He does the supervisor's step himself: HR, or named on the
+        department in Vehicle Allocation."""
+        if user.has_group('KSW_vehicle_custody.group_custody_hr') or user.has_group('base.group_system'):
+            return True
+        return department.id in user._ksw_fleet_department_ids()
+
     def _check_driver_change_scope(self):
         if self._is_hr() or self._is_admin():
             return
@@ -898,7 +930,7 @@ class KswVehicleCustodyRequest(models.Model):
             raise UserError(_('%(v)s is under repair (%(r)s) and its driver asked the GM for a replacement (%(q)s): '
                               'cancel that request first.', v=vehicle.name, r=asked.name,
                               q=asked.x_replacement_line_id.request_id.name))
-        if holder['previous_employee_id'] and not vehicle.x_received_request_id:
+        if holder['previous_employee_id'] and not vehicle.x_received_request_id and not vehicle.x_no_workshop:
             return Receipt._ksw_open_receipt(vehicle, 'driver_change', {
                 'x_new_employee_id': employee.id, 'x_change_reason': reason, 'x_change_reason_note': note,
             }, description=_('Driver change: %(v)s from %(a)s to %(b)s', v=vehicle.name, a=holder['previous_holder'],
@@ -945,7 +977,7 @@ class KswVehicleCustodyRequest(models.Model):
                 form._ksw_try_submit()
         elif form.new_employee_id:
             form._fill_licence_from_register()
-            form._advance('workshop')
+            form._ksw_send_on()
         else:
             form._sync_activities()
         return form
@@ -975,7 +1007,7 @@ class KswVehicleCustodyRequest(models.Model):
         over. Every check on the new user runs here, so the workshop never
         gets a form that cannot be completed."""
         for form in self:
-            if not form.x_can_supervisor:
+            if not (form.x_can_supervisor or form.x_can_prepare):
                 raise UserError(_('%s is not waiting for the supervisor.', form.name))
             if not form.new_employee_id:
                 raise UserError(_('Choose the new user of the vehicle.'))
@@ -983,10 +1015,24 @@ class KswVehicleCustodyRequest(models.Model):
                 raise UserError(_('The new user is the current custodian.'))
         self._check_one_open_form()
         self._check_new_driver()
-        for form in self:
+        # Prepared by an assistant: it waits for his supervisor, who
+        # confirms it by pressing Submit himself.
+        for form in self - self._ksw_review_hold():
             form._fill_licence_from_register()
-            form._advance('workshop', refuse_reason=False)
+            form._ksw_send_on()
         return True
+
+    def _ksw_send_on(self):
+        """Submitted: the workshop hands the vehicle over. A vehicle the
+        workshop does not service (x_no_workshop) has no workshop step: the
+        supervisor's decision is the handover, custody passes at once."""
+        for form in self.sudo():
+            if form.vehicle_id.x_no_workshop:
+                form.write({'refuse_reason': False, 'handover_by_id': self.env.user.id,
+                            'handover_datetime': form.handover_datetime or fields.Datetime.now()})
+                form._finish()
+            else:
+                form._advance('workshop', refuse_reason=False)
 
     def _fill_licence_from_register(self):
         """The new user's licence as the register holds it, copied onto the
@@ -1279,7 +1325,9 @@ class KswVehicleCustodyRequest(models.Model):
         Receipt = self.env['ksw.workshop.request'].sudo()
         created = Receipt
         for leave in leaves.sudo():
-            for vehicle in Vehicle.search([('x_custodian_id', '=', leave.employee_id.id), ('vehicle_type', '!=', 'tank')]):
+            # A vehicle the workshop does not service stays with its driver.
+            for vehicle in Vehicle.search([('x_custodian_id', '=', leave.employee_id.id), ('vehicle_type', '!=', 'tank'),
+                                           ('x_no_workshop', '=', False)]):
                 if Receipt.search_count([('x_leave_id', '=', leave.id), ('vehicle_id', '=', vehicle.id),
                                          ('state', '!=', 'rejected')], limit=1):
                     continue

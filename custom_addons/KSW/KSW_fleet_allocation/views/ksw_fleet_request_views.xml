@@ -58,8 +58,18 @@
         <field name="arch" type="xml">
             <form string="Vehicle Request">
                 <header>
+                    <field name="x_submit_for_review" invisible="1"/>
+                    <field name="x_can_review" invisible="1"/>
+                    <field name="x_waits_on_supervisor" invisible="1"/>
                     <button name="action_submit" type="object" string="Submit"
-                            class="oe_highlight" invisible="state != 'draft'"/>
+                            class="oe_highlight"
+                            invisible="state != 'draft' or x_submit_for_review or x_waits_on_supervisor"/>
+                    <!-- A Manager Assistant's Submit stops at his supervisor,
+                         whose own Submit is the confirmation. -->
+                    <button name="action_submit" type="object" string="Submit for Review"
+                            class="oe_highlight" invisible="state != 'draft' or not x_submit_for_review"/>
+                    <button name="action_ksw_open_send_back" type="object" string="Send Back…"
+                            invisible="state != 'draft' or not x_can_review"/>
                     <field name="open_line_count" invisible="1"/>
                     <button name="action_decide_release_lines" type="object" string="Decide Vehicles"
                             class="oe_highlight" icon="fa-gavel"
@@ -73,6 +83,18 @@
                     <field name="state" widget="statusbar" statusbar_visible="draft,submitted,done"/>
                 </header>
                 <sheet>
+                    <div class="alert alert-info" role="status" invisible="state != 'draft' or not x_waits_on_supervisor">
+                        <strong>Waiting for <field name="x_review_supervisor_id" readonly="1" class="oe_inline"/>
+                        to confirm it.</strong> Your supervisor submits it to the GM, or sends it back to you.
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="state != 'draft' or not x_can_review">
+                        <strong>Prepared by <field name="x_prepared_by_id" readonly="1" class="oe_inline"/>
+                        for your confirmation.</strong> Submit it to send it to the GM, or Send Back with a reason.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="state != 'draft' or not x_sent_back_reason">
+                        <strong>Sent back by <field name="x_sent_back_by_id" readonly="1" class="oe_inline"/>:</strong>
+                        <field name="x_sent_back_reason" readonly="1" nolabel="1"/>
+                    </div>
                     <div class="oe_title">
                         <h1><field name="name" readonly="1"/></h1>
                     </div>

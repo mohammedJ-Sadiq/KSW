@@ -108,6 +108,9 @@ SELF_SERVICE_WRITABLE_FIELDS = frozenset({
 LOAN_TERMS = frozenset({'amount', 'installments', 'start_month', 'x_plan_by', 'x_monthly_amount'})
 LOAN_FIXED = frozenset({'employee_id', 'type_id'})
 LOAN_CHAIN = ('pending_dm', 'pending_hr', 'pending_acc', 'pending_gm', 'pending_disbursement')
+# Set only by the step buttons; an object, so no RPC caller can send it in the
+# context (call_kw applies the client's context as sent).
+WORKFLOW_STEP = object()
 # Written only by the step buttons (context ksw_workflow) or as superuser:
 # a direct write would skip a step or forge another approver's stamp
 # (exploit probe, Dec 2026).
@@ -169,7 +172,7 @@ MAIL_BOOKKEEPING_FIELDS = frozenset({
 class KswDeduction(models.Model):
     _name = 'ksw.deduction'
     _description = 'KSW Deduction'
-    _inherit = ['mail.thread', 'mail.activity.mixin']
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'ksw.unit.steps.mixin']
     _order = 'create_date desc, id desc'
 
     # ------------------------------------------------------------------
@@ -819,7 +822,7 @@ class KswDeduction(models.Model):
             return False, False, False
         first = self.approval_state == 'pending_dm' and (
             self.x_can_dm_approve or self._is_own_request_before_approval())
-        gm_now = self.approval_state == 'pending_gm' and self._department_gm_user() == self.env.user
+        gm_now = self.approval_state == 'pending_gm' and self._ksw_is_gm_signer(self.env.user)
         return first, first or gm_now, first or self.x_is_pending_my_action
 
     @api.depends_context('uid')
@@ -839,7 +842,7 @@ class KswDeduction(models.Model):
         if not business:
             return
         for rec in self.filtered(lambda r: r.is_loan and r.approval_state in LOAN_CHAIN):
-            if business & WORKFLOW_FIELDS and not self.env.context.get('ksw_workflow'):
+            if business & WORKFLOW_FIELDS and self.env.context.get('ksw_workflow') is not WORKFLOW_STEP:
                 raise UserError(_(
                     "The steps of %(name)s move only through their buttons (Approve, Refuse, Return "
                     "to Approver): its status and approvals cannot be written directly.", name=rec.name))
@@ -870,7 +873,7 @@ class KswDeduction(models.Model):
                     "%(name)s is running: its employee, type, amount, installments and start month stay "
                     "as approved. Use Reschedule Installments or Record Payment, or cancel it with a reason.",
                     name=rec.name))
-            if keys & WORKFLOW_FIELDS and not self.env.context.get('ksw_workflow'):
+            if keys & WORKFLOW_FIELDS and self.env.context.get('ksw_workflow') is not WORKFLOW_STEP:
                 raise UserError(_(
                     "The status of %(name)s changes only through its buttons.", name=rec.name))
 
@@ -920,7 +923,8 @@ class KswDeduction(models.Model):
             elif stage == 'pending_acc':
                 rec.x_waiting_on = team.setdefault('acc', names('KSW_deduction.group_loan_acc')) or self.env._('Accounting')
             elif stage == 'pending_gm':
-                rec.x_waiting_on = rec._department_gm_user().name or self.env._('General Manager')
+                rec.x_waiting_on = (', '.join(rec._department_gm_signer_users().mapped('name'))
+                                    or self.env._('General Manager'))
             elif stage == 'pending_disbursement':
                 rec.x_waiting_on = team.setdefault(
                     'disb', names('KSW_deduction.group_loan_disbursement')) or self.env._('Pay-out')
@@ -1750,7 +1754,8 @@ class KswDeduction(models.Model):
                 # never silently: the request carries a warning that each
                 # approver from HR to GM Final has to accept explicitly
                 # (`_check_concurrent_loan_ack`).
-                rec.write({'approval_state': 'pending_dm'})
+                first_step = rec._ksw_next_loan_state()
+                rec.write({'approval_state': first_step})
                 rec.message_post(
                     body=Markup(
                         '<strong>📤 Loan Request Submitted</strong><br/>'
@@ -1781,7 +1786,7 @@ class KswDeduction(models.Model):
                         },
                         subtype_xmlid='mail.mt_note',
                     )
-                rec._notify_pending_approvers('pending_dm')
+                rec._notify_pending_approvers(first_step)
             else:
                 rec._activate_and_generate_lines()
                 rec.message_post(
@@ -1816,7 +1821,7 @@ class KswDeduction(models.Model):
             standard model-level ACL).
         """
         # Its writes are the step itself: allowed past the workflow-field guard.
-        self = self.with_context(ksw_workflow=True)  # noqa: PLW0642
+        self = self.with_context(ksw_workflow=WORKFLOW_STEP)  # noqa: PLW0642
         for rec in self:
             if rec.state == 'completed':
                 raise UserError(
@@ -1885,7 +1890,7 @@ class KswDeduction(models.Model):
         returned to a clean draft state.
         """
         # Its writes are the step itself: allowed past the workflow-field guard.
-        self = self.with_context(ksw_workflow=True)  # noqa: PLW0642
+        self = self.with_context(ksw_workflow=WORKFLOW_STEP)  # noqa: PLW0642
         for rec in self:
             if rec.line_ids.filtered(lambda l: l.state == 'paid'):
                 raise UserError(_(
@@ -2071,7 +2076,7 @@ class KswDeduction(models.Model):
         """
         self._check_loan()
         # Its writes are the step itself: allowed past the workflow-field guard.
-        self = self.with_context(ksw_workflow=True)  # noqa: PLW0642
+        self = self.with_context(ksw_workflow=WORKFLOW_STEP)  # noqa: PLW0642
         for rec in self:
             step = self._CONCURRENT_ACK_STEPS.get(rec.approval_state)
             if not step:
@@ -2143,7 +2148,7 @@ class KswDeduction(models.Model):
         """
         self._check_loan()
         # Its writes are the step itself: allowed past the workflow-field guard.
-        self = self.with_context(ksw_workflow=True)  # noqa: PLW0642
+        self = self.with_context(ksw_workflow=WORKFLOW_STEP)  # noqa: PLW0642
         self._check_not_own_request()
         for rec in self:
             if rec.approval_state != 'pending_dm':
@@ -2156,8 +2161,9 @@ class KswDeduction(models.Model):
             # Plain internal users (the normal case for a line manager)
             # only have read access to ksw.deduction. Since DM authority
             # is derived, we elevate for this specific transition.
+            next_step = rec._ksw_next_loan_state('pending_dm')
             rec.sudo().write({
-                'approval_state': 'pending_hr',
+                'approval_state': next_step,
                 'dm_approved_by': self.env.user.employee_id.id,
                 'dm_approved_date': fields.Datetime.now(),
             })
@@ -2168,7 +2174,7 @@ class KswDeduction(models.Model):
                 ) % self.env.user.name,
                 subtype_xmlid='mail.mt_note',
             )
-            rec._notify_pending_approvers('pending_hr')
+            rec._notify_pending_approvers(next_step)
 
     def _ksw_prepare_step_review(self, step):
         """Hook run before the review dialog opens (KSW_employee_ledger reads BAS)."""
@@ -2210,7 +2216,7 @@ class KswDeduction(models.Model):
         ):
             raise UserError(_('Only HR Approvers can approve at the HR step.'))
         # Its writes are the step itself: allowed past the workflow-field guard.
-        self = self.with_context(ksw_workflow=True)  # noqa: PLW0642
+        self = self.with_context(ksw_workflow=WORKFLOW_STEP)  # noqa: PLW0642
         self._check_not_own_request()
         for rec in self:
             if rec.approval_state != 'pending_hr':
@@ -2222,14 +2228,15 @@ class KswDeduction(models.Model):
             note = review_note(rec, _('✅ Step 2 — HR Approval'), review) if review else rec._ksw_checks_note(
                 _('✅ Step 2 — HR Approval'), rec._ksw_hr_checks(),
                 _('Confirmed: no penalty is pending outside the system.'))
+            next_step = rec._ksw_next_loan_state('pending_hr')
             rec.write({
-                'approval_state': 'pending_acc',
+                'approval_state': next_step,
                 'hr_approved_by': self.env.user.employee_id.id,
                 'hr_approved_date': fields.Datetime.now(),
                 'x_hr_no_penalties_confirmed': True,
             })
             rec.message_post(body=note, subtype_xmlid='mail.mt_note')
-            rec._notify_pending_approvers('pending_acc')
+            rec._notify_pending_approvers(next_step)
 
     def action_acc_approve(self):
         self._check_loan()
@@ -2239,7 +2246,7 @@ class KswDeduction(models.Model):
         ):
             raise UserError(_('Only Accounting Approvers can approve at the Accounting step.'))
         # Its writes are the step itself: allowed past the workflow-field guard.
-        self = self.with_context(ksw_workflow=True)  # noqa: PLW0642
+        self = self.with_context(ksw_workflow=WORKFLOW_STEP)  # noqa: PLW0642
         self._check_not_own_request()
         for rec in self:
             if rec.approval_state != 'pending_acc':
@@ -2261,8 +2268,9 @@ class KswDeduction(models.Model):
                 modified.append(
                     'Installments: %d → %d' % (
                         rec.acc_original_installments, rec.installments))
+            next_step = rec._ksw_next_loan_state('pending_acc')
             rec.write({
-                'approval_state': 'pending_gm',
+                'approval_state': next_step,
                 'acc_approved_by': self.env.user.employee_id.id,
                 'acc_approved_date': fields.Datetime.now(),
                 'x_acc_budget_confirmed': True,
@@ -2284,7 +2292,7 @@ class KswDeduction(models.Model):
                 body=body,
                 subtype_xmlid='mail.mt_note',
             )
-            rec._notify_pending_approvers('pending_gm')
+            rec._notify_pending_approvers(next_step)
 
 
     def action_gm_approve(self):
@@ -2299,7 +2307,7 @@ class KswDeduction(models.Model):
         self._check_loan()
         self._check_department_gm()
         # Its writes are the step itself: allowed past the workflow-field guard.
-        self = self.with_context(ksw_workflow=True)  # noqa: PLW0642
+        self = self.with_context(ksw_workflow=WORKFLOW_STEP)  # noqa: PLW0642
         self._check_not_own_request()
         for rec in self:
             if rec.approval_state != 'pending_gm':
@@ -2325,7 +2333,7 @@ class KswDeduction(models.Model):
             body = Markup(
                 '<strong>✅ Step 4 — GM Final Approval</strong><br/>'
                 '<b>By:</b> %(user)s<br/>'
-            ) % {'user': self.env.user.name}
+            ) % {'user': rec._ksw_gm_signature_label()}
             if modified:
                 body += Markup('<b>Modifications:</b><br/>')
                 for m in modified:
@@ -2466,7 +2474,7 @@ class KswDeduction(models.Model):
         """
         self._check_loan()
         # Its writes are the step itself: allowed past the workflow-field guard.
-        self = self.with_context(ksw_workflow=True)  # noqa: PLW0642
+        self = self.with_context(ksw_workflow=WORKFLOW_STEP)  # noqa: PLW0642
         self._check_not_own_request()
         for rec in self:
             if not self.env.su and not self.env.user.has_group(
@@ -2664,11 +2672,11 @@ class KswDeduction(models.Model):
                     raise_if_not_found=False)
                 partner_ids = group.user_ids.partner_id.ids if group else []
         elif config.get('department_gm'):
-            gm_user = self._department_gm_user()
-            partner_ids = (
-                [gm_user.partner_id.id]
-                if gm_user and gm_user.partner_id else []
-            )
+            # The GM and whoever signs for him; HR when it is decided on paper.
+            signers = self._department_gm_signer_users()
+            if not signers and self.employee_id.sudo()._ksw_gm_step_on_paper():
+                signers = self.env.ref('KSW_deduction.group_loan_hr').sudo().user_ids
+            partner_ids = signers.partner_id.ids
         else:
             group = self.env.ref(config['group'], raise_if_not_found=False)
             partner_ids = group.user_ids.partner_id.ids if group else []
@@ -3059,7 +3067,8 @@ class KswDeduction(models.Model):
 
     @api.depends_context('uid')
     @api.depends('is_loan', 'approval_state', 'employee_id',
-                 'employee_id.department_id.x_effective_gm_id')
+                 'employee_id.department_id.x_effective_gm_id',
+                 'employee_id.department_id.x_effective_gm_signer_ids')
     def _compute_return_role_gates(self):
         user = self.env.user
         is_admin = self.env.su or user.has_group(
@@ -3070,7 +3079,7 @@ class KswDeduction(models.Model):
             rec.x_can_gm_return = (
                 has_id
                 and rec.approval_state == 'pending_gm'
-                and rec._department_gm_user() == user)
+                and rec._ksw_is_gm_signer(user))
             # The Deduction Manager may return a request from any state it
             # has reached — but only where there is somewhere earlier to
             # send it back to. A request still at the first step has no
@@ -3116,7 +3125,8 @@ class KswDeduction(models.Model):
     @api.depends_context('uid')
     @api.depends('approval_state', 'employee_id',
                  'employee_id.parent_id.user_id',
-                 'employee_id.department_id.x_effective_gm_id')
+                 'employee_id.department_id.x_effective_gm_id',
+                 'employee_id.department_id.x_effective_gm_signer_ids')
     def _compute_is_pending_my_action(self):
         """True when the current loan approval step requires the current
         user's action. Backs the "Waiting For Me" search filter.
@@ -3148,8 +3158,7 @@ class KswDeduction(models.Model):
             elif s == 'pending_acc':
                 rec.x_is_pending_my_action = is_acc
             elif s == 'pending_gm':
-                rec.x_is_pending_my_action = (
-                    rec._department_gm_user() == user)
+                rec.x_is_pending_my_action = rec._ksw_is_gm_signer(user)
             elif s == 'pending_disbursement':
                 rec.x_is_pending_my_action = is_disb
             else:
@@ -3174,15 +3183,12 @@ class KswDeduction(models.Model):
         uid = user.id
 
         parts = [
-            # DM step: current user is the employee's direct manager
-            [('approval_state', '=', 'pending_dm'),
-             ('employee_id.parent_id.user_id', '=', uid)],
-            # GM step: not "am I a GM" but "am I THIS department's GM".
-            # No group gate — being named on the department is the whole
-            # qualification, and x_effective_gm_id is stored so this stays
-            # one join rather than a Python-built id list.
-            [('approval_state', '=', 'pending_gm'),
-             ('employee_id.department_id.x_effective_gm_id.user_id', '=', uid)],
+            # Manager and GM steps (Dec 2026, business units): the manager
+            # step moves to the GM when the manager signs for him, a signer's
+            # own loan goes to the others and a GM's own to the Group Head,
+            # HR records the Group Head's paper approval. Narrowed in SQL,
+            # decided by the predicates the buttons use.
+            [('id', 'in', self._ksw_pending_chain_ids(user))],
         ]
         if user.has_group('KSW_deduction.group_deduction_officer'):
             # Officer fallback when no manager user is configured —
@@ -3204,13 +3210,6 @@ class KswDeduction(models.Model):
                 parts.append([('approval_state', '=', state)])
 
         positive = odoo_expr.AND([odoo_expr.OR(parts), [('employee_id.user_id', '!=', uid)]])
-        # A GM's own loan is decided by the company's default GM (_department_gm_user).
-        rerouted = self.sudo().search([
-            ('approval_state', '=', 'pending_gm'),
-            ('employee_id.department_id.x_effective_gm_id.user_id', '!=', uid),
-        ]).filtered(lambda r: r._department_gm_user() == user)
-        if rerouted:
-            positive = odoo_expr.OR([positive, [('id', 'in', rerouted.ids)]])
         if positive_wanted:
             return positive
         matching_ids = self.with_context(active_test=False).search(positive).ids
@@ -3272,11 +3271,59 @@ class KswDeduction(models.Model):
                 "Only that manager can approve or refuse it.", manager.name))
         raise UserError(fallback_message)
 
+    # The loan steps each business unit may switch off (Business Units ▸
+    # Approval Steps). Accounting stays on: it records the budget check the
+    # pay-out relies on.
+    _KSW_LOAN_UNIT_STEPS = {'pending_dm': 'manager', 'pending_hr': 'hr', 'pending_acc': 'acc', 'pending_gm': 'gm'}
+
+    def _ksw_unit_chain(self):
+        """The loan's approval_state values and their unit steps (the status
+        bar hides a switched-off one)."""
+        if not self.is_loan:
+            return False, []
+        return 'loan', [(state, self._KSW_LOAN_UNIT_STEPS.get(state, False)) for state in LOAN_CHAIN]
+
+    def _ksw_next_loan_state(self, after=None):
+        """The next loan step that runs for this employee's unit after
+        `after` (from the start when None); pay-out always runs."""
+        self.ensure_one()
+        employee = self.employee_id.sudo()
+        start = LOAN_CHAIN.index(after) + 1 if after else 0
+        for state in LOAN_CHAIN[start:]:
+            step = self._KSW_LOAN_UNIT_STEPS.get(state)
+            if not step or employee._ksw_step_enabled('loan', step):
+                return state
+        return LOAN_CHAIN[-1]
+
     def _manager_user_id(self):
         """Id of the user behind the employee's direct manager (0 when
-        there is no manager, or the manager has no user account)."""
+        there is no manager, or the manager has no user account). The unit GM
+        instead when the manager is the one who signs the GM step for him
+        (Dec 2026: Compound, Nazmi manages and signs for Ali)."""
         self.ensure_one()
-        return self.employee_id.sudo().parent_id.user_id.id or 0
+        employee = self.employee_id.sudo()
+        return employee._ksw_manager_step_user(employee.parent_id.user_id).id or 0
+
+    @api.model
+    def _ksw_pending_chain_ids(self, user):
+        """Ids of loans whose manager or GM step is `user`'s."""
+        uid = user.id
+        signer = ('employee_id.department_id.x_effective_gm_signer_ids.user_id', '=', uid)
+        gm_reach = Domain.OR([
+            Domain([signer]),
+            Domain([('employee_id', 'in', user._ksw_gm_escalation_employee_ids())]),
+            Domain([('employee_id.department_id', '=', False)]),
+        ])
+        if user.has_group('KSW_deduction.group_loan_hr'):
+            gm_reach |= Domain([('employee_id', 'in', self.env['hr.employee']._ksw_on_paper_employee_ids())])
+        candidates = self.sudo().search(Domain.OR([
+            Domain([('approval_state', '=', 'pending_dm')])
+            & Domain.OR([Domain([('employee_id.parent_id.user_id', '=', uid)]), Domain([signer])]),
+            Domain([('approval_state', '=', 'pending_gm')]) & gm_reach,
+        ]))
+        return candidates.filtered(lambda r: (
+            r._manager_user_id() == uid if r.approval_state == 'pending_dm'
+            else r._ksw_is_gm_signer(user))).ids
 
     # ------------------------------------------------------------------
     # Department GM (loan chain)
@@ -3292,40 +3339,73 @@ class KswDeduction(models.Model):
     # own.
 
     def _department_gm_user(self):
-        """The user who must clear the GM step for this request."""
+        """The General Manager the GM step is signed for (the unit's GM; the
+        Group Head for a GM's own loan). Who may sign is
+        `_department_gm_signer_users`."""
+        self.ensure_one()
+        return self.employee_id.sudo()._ksw_gm_step()[1].sudo().user_id
+
+    def _department_gm_signer_users(self):
+        """Users who may sign the GM step: the GM and whoever signs for him,
+        never who signed the manager step while another remains."""
         self.ensure_one()
         employee = self.employee_id.sudo()
-        gm = employee.department_id.x_effective_gm_id
-        if not gm:
-            # ksw.deduction carries no company_id of its own — the employee's
-            # is the only one available, and the env's is the fallback.
-            gm = (employee.company_id or self.env.company).sudo().x_default_gm_id
-        gm_user = gm.sudo().user_id
-        if gm_user and gm_user == employee.user_id:
-            # His own loan: the company's default GM decides, never himself.
-            fallback = (employee.company_id or self.env.company).sudo().x_default_gm_id.user_id
-            if fallback and fallback != gm_user:
-                return fallback
-        return gm_user
+        if not employee:
+            return self.env['res.users']
+        return employee._ksw_gm_signer_users(exclude=self.sudo().dm_approved_by.user_id)
+
+    def _ksw_is_gm_signer(self, user):
+        """May `user` act at the GM step? A signer, or loan HR when the step
+        is decided on paper (the Group Head has no login)."""
+        self.ensure_one()
+        signers = self._department_gm_signer_users()
+        if signers:
+            return user in signers
+        return (self.employee_id.sudo()._ksw_gm_step_on_paper()
+                and user.has_group('KSW_deduction.group_loan_hr'))
+
+    def _ksw_gm_signature_label(self):
+        """'Ahmed Nazmi for Ali H. Shakhs' when signing for the GM; HR's name
+        'for Hussain Al-Shakhs, signed on paper' when recording it."""
+        self.ensure_one()
+        user = self.env.user
+        principal = self.employee_id.sudo()._ksw_gm_step()[1]
+        if principal and principal.sudo().user_id != user:
+            if not self._department_gm_signer_users():
+                return self.env._('%(user)s for %(head)s, signed on paper', user=user.name, head=principal.name)
+            return self.env._('%(user)s for %(gm)s', user=user.name, gm=principal.name)
+        return user.name
 
     def _check_department_gm(self):
-        """Raise unless the caller is this request's department GM."""
+        """Raise unless the caller may sign this request's GM step."""
         if self.env.su:
             return
         for rec in self:
-            gm_user = rec._department_gm_user()
-            dept = (rec.employee_id.sudo().department_id.display_name
-                    or _('this department'))
-            if not gm_user:
+            employee = rec.employee_id.sudo()
+            signers = rec._department_gm_signer_users()
+            dept = employee.department_id.display_name or _('this department')
+            if not signers:
+                head = employee._ksw_gm_step()[1]
+                if head and employee._ksw_gm_step_on_paper():
+                    if not self.env.user.has_group('KSW_deduction.group_loan_hr'):
+                        raise UserError(_(
+                            "%(head)s decides this step on paper: HR records his signed approval.",
+                            head=head.name))
+                    if not self.env['ir.attachment'].sudo().search_count(
+                            [('res_model', '=', rec._name), ('res_id', '=', rec.id)]):
+                        raise UserError(_(
+                            "Attach %(head)s's signed approval to the loan first: HR records it for him.",
+                            head=head.name))
+                    continue
                 raise UserError(_(
                     "No General Manager is set for %(dept)s, so this step "
                     "cannot be approved. Ask HR to set the department's "
                     "General Manager.", dept=dept))
-            if self.env.user != gm_user:
+            if self.env.user not in signers:
                 raise UserError(_(
-                    "Only %(gm)s, the General Manager of %(dept)s, can act "
-                    "at the GM step of this request.",
-                    gm=gm_user.name, dept=dept))
+                    "Only %(who)s can act at the GM step of this request for the "
+                    "General Manager of %(dept)s.",
+                    who=', '.join(signers.mapped('name')), dept=dept))
 
     # ==================================================================
     # Employee self-service (own request, before the first approval)

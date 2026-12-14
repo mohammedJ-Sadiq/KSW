@@ -29,8 +29,15 @@ class HrLeave(models.Model):
         can_validate.  Everything else (validate1 -> validate, single-step
         types, annual leaves) keeps core's own routing untouched.
         """
-        first_step = self.browse()
+        # The business unit may switch one of the two steps off (Dec 2026):
+        # without the manager, HR approves from the start; without HR, the
+        # manager's approval is the final one.
+        hr_direct = self.browse()
         for leave in self:
+            if leave._ksw_two_step() and leave.state == 'confirm' and not leave._ksw_step_runs('confirm'):
+                hr_direct |= leave
+        first_step = self.browse()
+        for leave in self - hr_direct:
             if not leave._is_annual_leave_logic() and leave.state == 'confirm':
                 # Direct manager is leave_manager_id or parent_id.user_id
                 manager_user = leave.employee_id.leave_manager_id or leave.employee_id.parent_id.user_id
@@ -45,7 +52,7 @@ class HrLeave(models.Model):
                 if leave.validation_type == 'both':
                     first_step |= leave
 
-        remaining = self - first_step
+        remaining = self - first_step - hr_direct
         res = True
         if remaining:
             res = super(HrLeave, remaining).action_approve(check_state=check_state)
@@ -54,7 +61,60 @@ class HrLeave(models.Model):
             # it is stricter than core's own can_approve (which would let
             # any officer through), so nothing is loosened by skipping it.
             super(HrLeave, first_step).action_approve(check_state=False)
+            final = first_step.filtered(lambda l: l.state == 'validate1' and not l._ksw_step_runs('validate1'))
+            if final:
+                # No HR step in this unit: the manager's approval validates.
+                # The DM identity check above authorised it; core's
+                # double-validation rule only knows the HR groups.
+                final.sudo()._action_validate(check_state=False)
+                final.sudo().write({'second_approver_id': False})   # no HR step was given
+        if hr_direct:
+            # _action_validate's own guard: only the HR approver.
+            hr_direct._action_validate(check_state=False)
         return res
+
+    def _check_double_validation_rules(self, employees, state):
+        """Core lets only its time off officers validate a two-step request.
+        Where the unit switched the HR step off, the request's own manager
+        gives the final approval (read from the record, never the context)."""
+        user = self.env.user
+        if state == 'validate' and self and all(
+                l._ksw_two_step() and not l._ksw_step_runs('validate1')
+                and (l.employee_id.sudo().leave_manager_id or l.employee_id.sudo().parent_id.user_id) == user
+                for l in self):
+            return
+        return super()._check_double_validation_rules(employees, state)
+
+    def _ksw_two_step(self):
+        """A two-step (manager, then HR) request outside the KSW chains."""
+        return (not self._is_annual_leave_logic() and not self._uses_multi_step_chain(self)
+                and self.validation_type == 'both')
+
+    def _ksw_unit_chain(self):
+        if self._ksw_two_step():
+            return 'time_off', [('confirm', 'manager'), ('validate1', 'hr'), ('validate', False)]
+        return super()._ksw_unit_chain()
+
+    @api.depends('employee_id', 'holiday_status_id')
+    def _compute_ksw_skipped_steps(self):
+        """With one of its two steps off, a two-step request has no second
+        approval to show."""
+        super()._compute_ksw_skipped_steps()
+        for leave in self.filtered(lambda l: l.x_skipped_steps and l._ksw_two_step()):
+            leave.x_skipped_steps = 'validate1'
+
+    def _ksw_two_step_pending(self, user):
+        """Is this two-step request waiting on `user`? (one predicate for the
+        flag, the filter and the buttons' routing)"""
+        self.ensure_one()
+        emp = self.employee_id.sudo()
+        if emp.user_id == user:
+            return False
+        if self.state == 'confirm' and self._ksw_step_runs('confirm'):
+            return (emp.leave_manager_id or emp.parent_id.user_id) == user
+        if self.state in ('confirm', 'validate1'):
+            return user in self._ksw_second_step_users()
+        return False
 
     def _action_approve_attendance_based(self, check_state=True):
         """Override KSW_attendance_leave to remove second-step bypass."""
@@ -156,7 +216,8 @@ class HrLeave(models.Model):
     def _get_responsible_for_approval(self):
         """Direct activities to the configured HR Manager for the second step."""
         if not self._is_annual_leave_logic():
-            if self.validation_type == 'both' and self.state == 'validate1':
+            if self.validation_type == 'both' and (
+                    self.state == 'validate1' or (self.state == 'confirm' and not self._ksw_step_runs('confirm'))):
                 users = self._ksw_second_step_users()
                 if users:
                     return users[:1]
@@ -178,12 +239,8 @@ class HrLeave(models.Model):
             if leave._is_annual_leave_logic() or leave.validation_type != 'both' or not leave.id \
                     or leave.employee_id.sudo().user_id == user:
                 continue
-            emp = leave.employee_id.sudo()
-            manager = emp.leave_manager_id or emp.parent_id.user_id
-            if leave.state == 'confirm':
-                leave.x_is_pending_my_action = manager == user
-            elif leave.state == 'validate1':
-                leave.x_is_pending_my_action = user in leave._ksw_second_step_users()
+            if leave.state in ('confirm', 'validate1'):
+                leave.x_is_pending_my_action = leave._ksw_two_step_pending(user)
 
     def _search_is_pending_my_action(self, operator, value):
         domain = super()._search_is_pending_my_action(operator, value)
@@ -194,12 +251,13 @@ class HrLeave(models.Model):
         else:
             return domain
         uid = self.env.uid
-        two_step = [('holiday_status_id.leave_validation_type', '=', 'both'), ('employee_id.user_id', '!=', uid)]
-        mine = [('state', '=', 'confirm'), '|', ('employee_id.leave_manager_id', '=', uid),
-                '&', ('employee_id.leave_manager_id', '=', False), ('employee_id.parent_id.user_id', '=', uid)]
-        candidates = self.sudo().search(two_step + [('state', '=', 'validate1')])
-        second = candidates.filtered(lambda l: self.env.user in l._ksw_second_step_users()).ids
-        extra = Domain.OR([Domain(two_step + mine), Domain([('id', 'in', second)])])
+        two_step = [('holiday_status_id.leave_validation_type', '=', 'both'), ('employee_id.user_id', '!=', uid),
+                    ('state', 'in', ('confirm', 'validate1'))]
+        # SQL narrows, the predicate decides (a unit may have switched a step off).
+        candidates = self.sudo().search(two_step)
+        user = self.env.user
+        extra = Domain([('id', 'in', candidates.filtered(
+            lambda l: l._ksw_two_step() and l._ksw_two_step_pending(user)).ids)])
         if positive_wanted:
             return Domain.OR([Domain(domain), extra])
         return Domain.AND([Domain(domain), ~extra])

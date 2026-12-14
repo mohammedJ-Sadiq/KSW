@@ -10,6 +10,7 @@ and KSW_unpaid_leave's _action_validate overrides load after this module
 import logging
 
 from odoo import SUPERUSER_ID, api
+from odoo.addons.KSW_annual_leave.models.hr_leave import LEAVE_STEP
 
 _logger = logging.getLogger(__name__)
 
@@ -56,7 +57,7 @@ def _validate_gm_approved(env):
     # request has been waiting for its form since the GM signed.
     since = {leave.id: leave.x_step_since for leave in leaves}
     for leave in leaves:
-        leave.with_context(ksw_leave_step=True)._action_validate(check_state=False)
+        leave.with_context(ksw_leave_step=LEAVE_STEP)._action_validate(check_state=False)
         leave._mark_attendance_sheet_leave_absent()
     env.flush_all()
     for leave_id, when in since.items():

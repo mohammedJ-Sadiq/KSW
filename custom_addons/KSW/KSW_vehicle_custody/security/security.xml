@@ -280,4 +280,30 @@
                                             ref('KSW_fleet_allocation.group_fleet_allocation_gm')])]"/>
         <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
     </record>
+    <!-- Manager Assistant (KSW_base_security, Dec 2026): prepares the
+         supervisor's step on the handover forms of the managers he assists
+         (x_can_prepare); his Submit waits for the supervisor
+         (ksw.assistant.review.mixin). Department User (implied in Vehicle
+         Allocation) gives him the screens; these give him those departments. -->
+    <record id="rule_custody_request_assistant" model="ir.rule">
+        <field name="name">Handover form: the departments of the managers he assists</field>
+        <field name="model_id" ref="model_ksw_vehicle_custody_request"/>
+        <field name="domain_force">[('department_id', 'in', user._ksw_fleet_assisted_department_ids())]</field>
+        <field name="groups" eval="[(4, ref('KSW_base_security.group_manager_assistant'))]"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_custody_document_assistant" model="ir.rule">
+        <field name="name">Handover document: the departments of the managers he assists</field>
+        <field name="model_id" ref="model_ksw_vehicle_custody_document"/>
+        <field name="domain_force">[('request_id.department_id', 'in', user._ksw_fleet_assisted_department_ids())]</field>
+        <field name="groups" eval="[(4, ref('KSW_base_security.group_manager_assistant'))]"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_custody_inspection_assistant" model="ir.rule">
+        <field name="name">Handover inspection: the departments of the managers he assists</field>
+        <field name="model_id" ref="model_ksw_vehicle_custody_inspection"/>
+        <field name="domain_force">[('request_id.department_id', 'in', user._ksw_fleet_assisted_department_ids())]</field>
+        <field name="groups" eval="[(4, ref('KSW_base_security.group_manager_assistant'))]"/>
+        <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
+    </record>
 </odoo>

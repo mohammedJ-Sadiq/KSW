@@ -13,6 +13,7 @@
                 <div t-if="slip.x_is_vacation_preview" class="kd-warn avoid" style="font-size: 10px;">
                     Provisional: calculated before the final approval. · مبدئي: احتُسب قبل الاعتماد النهائي.
                 </div>
+                <t t-set="att_days" t-value="sum(slip.worked_days_line_ids.filtered(lambda w: w.code == 'ATT_DED').mapped('number_of_days'))"/>
                 <table class="o_ignore_layout_styling kd-list avoid">
                     <thead><tr>
                         <th>Item<span class="ar">البند</span></th>
@@ -21,14 +22,24 @@
                     <tbody>
                         <t t-foreach="slip.line_ids.filtered(lambda l: l.appears_on_payslip and (l.total or l.code == 'NET')).sorted('sequence')" t-as="line">
                             <tr t-att-class="'kd-total' if line.code == 'NET' else ('kd-strong' if line.code == 'GROSS' else ('even' if line_odd else None))">
-                                <td t-out="line.name"/>
+                                <td><t t-out="line.name"/>
+                                    <span t-if="line.code == 'ATTDED' and att_days" class="kd-muted"> (<t t-out="'%g' % att_days"/> days · يوم)</span></td>
                                 <td style="text-align: right;" t-out="'{:,.2f}'.format(line.total)"/>
                             </tr>
                         </t>
                     </tbody>
                 </table>
                 <div class="kd-sub kd-muted">Payslip · كشف الراتب: <t t-out="slip.number or slip.name"/> ·
-                    <t t-out="slip.date_from"/> – <t t-out="slip.date_to"/></div>
+                    <t t-out="slip.date_from"/> – <t t-out="slip.date_to"/> ·
+                    <t t-out="{'draft': 'Draft · مسودة', 'verify': 'Waiting · بالانتظار', 'done': 'Done · مُعتمد', 'paid': 'Paid · مدفوع'}.get(slip.state, slip.state)"/></div>
+            </t>
+            <!-- An annual chain request with no payslip yet: say so above the signatures. -->
+            <t t-if="not slip and r.x_annual_approval_state and r._is_annual_leave(r)" t-translation="off">
+                <h6 class="kd-sec">Settlement<span class="ar">المستحقات</span></h6>
+                <div class="kd-warn avoid" style="font-size: 10px;">
+                    The vacation payslip is not generated yet: it is created at the GM's final approval.
+                    · لم يُنشأ كشف راتب الإجازة بعد: يُنشأ عند الاعتماد النهائي للمدير العام.
+                </div>
             </t>
         </xpath>
     </template>

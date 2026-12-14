@@ -33,6 +33,10 @@ LEAVE_REQUEST_TERMS = frozenset({
     'request_unit_half', 'request_unit_hours', 'request_date_from_period', 'request_hour_from', 'request_hour_to',
 })
 
+# Set only by the chain's own methods. An object, not True: a client can put any
+# JSON value in the context over RPC (call_kw applies it as sent), never this.
+LEAVE_STEP = object()
+
 ANNUAL_MULTI_STATES = [
     ('pending_dm', 'Pending DM Approval'),
     ('pending_hr', 'Pending HR Approval'),
@@ -45,7 +49,7 @@ ANNUAL_MULTI_STATES = [
 
 
 class HrLeave(models.Model):
-    _inherit = 'hr.leave'
+    _inherit = ['hr.leave', 'ksw.unit.steps.mixin']
 
     # ------------------------------------------------------------------
     # Employee picker domain
@@ -220,6 +224,23 @@ class HrLeave(models.Model):
             and leave.holiday_status_id.leave_validation_type
             in self._multi_step_validation_types()
         )
+
+    # The chain's status values and the business unit step behind each (Dec
+    # 2026): a unit may switch off the manager's and the GM's first approval.
+    _KSW_UNIT_CHAIN = [
+        ('pending_dm', 'manager'), ('pending_hr', 'hr'), ('pending_gm_initial', 'gm'),
+        ('pending_acc', 'acc'), ('pending_gm_final', 'gm_final'),
+        ('pending_employee_signature', 'file'), ('approved', False),
+    ]
+
+    def _ksw_chain_process(self):
+        """The business unit process of this request's chain."""
+        return 'annual_leave'
+
+    def _ksw_unit_chain(self):
+        if self._uses_multi_step_chain(self):
+            return self._ksw_chain_process(), self._KSW_UNIT_CHAIN
+        return super()._ksw_unit_chain()
 
     def _annual_cal_days(self, leave):
         """Return (days, hours) using calendar-day counting for annual leave."""
@@ -911,6 +932,7 @@ class HrLeave(models.Model):
     @api.depends('x_annual_approval_state', 'employee_id', 'state', 'x_return_state', 'request_date_to',
                  'employee_id.leave_manager_id',
                  'employee_id.department_id.x_effective_gm_id',
+                 'employee_id.department_id.x_effective_gm_signer_ids',
                  'employee_id.department_id.x_effective_accountant_ids')
     def _compute_is_pending_my_action(self):
         user = self.env.user
@@ -936,17 +958,38 @@ class HrLeave(models.Model):
         if not s or self.employee_id.sudo().user_id == user:
             return False
         if s == 'pending_dm':
-            dm = self.employee_id.leave_manager_id
+            dm = self._ksw_dm_user()
             return bool(dm == user if dm else is_hr)
         if s == 'pending_hr':
             return is_hr and not self._ksw_signed_manager_step()
         if s in ('pending_gm_initial', 'pending_gm_final'):
-            return self._department_gm_user(self) == user
+            return self._ksw_is_gm_signer(self, user)
         if s == 'pending_acc':
             return user in self._department_accountant_users(self)
         if s == 'pending_employee_signature':
             return is_hr
         return False
+
+    @api.model
+    def _ksw_pending_chain_ids(self, user, is_hr):
+        """Ids of requests whose manager or GM step is `user`'s."""
+        uid = user.id
+        Leave = self.sudo().with_context(active_test=False)
+        gm_states = ['pending_gm_initial', 'pending_gm_final']
+        signer = ('employee_id.department_id.x_effective_gm_signer_ids.user_id', '=', uid)
+        gm_reach = Domain.OR([
+            Domain([signer]),
+            Domain([('employee_id', 'in', user._ksw_gm_escalation_employee_ids())]),
+            Domain([('employee_id.department_id', '=', False)]),
+        ])
+        if is_hr:
+            gm_reach |= Domain([('employee_id', 'in', self.env['hr.employee']._ksw_on_paper_employee_ids())])
+        candidates = Leave.search(Domain.OR([
+            Domain([('x_annual_approval_state', '=', 'pending_dm')])
+            & Domain.OR([Domain([('employee_id.leave_manager_id', '=', uid)]), Domain([signer])]),
+            Domain([('x_annual_approval_state', 'in', gm_states)]) & gm_reach,
+        ]))
+        return candidates.filtered(lambda l: l._ksw_chain_pending(user, is_hr)).ids
 
     @api.model
     def _ksw_return_due_domain(self):
@@ -983,16 +1026,15 @@ class HrLeave(models.Model):
         is_hr = user.has_group('KSW_annual_leave.group_annual_leave_hr')
 
         parts = [
-            # DM step: current user is the configured leave manager
-            [('x_annual_approval_state', '=', 'pending_dm'),
-             ('employee_id.leave_manager_id', '=', uid)],
-            # GM steps: not "am I a GM" but "am I THIS department's GM".
-            # No group gate — being named on the department is the whole
-            # qualification, and x_effective_gm_id is stored so this is a
-            # plain join rather than a Python-built id list.
-            [('x_annual_approval_state', 'in',
-              ['pending_gm_initial', 'pending_gm_final']),
-             ('employee_id.department_id.x_effective_gm_id.user_id', '=', uid)],
+            # Manager and GM steps (Dec 2026, business units): the manager
+            # step moves to the GM when the manager is the one signing for
+            # him, a signer's own request goes to the others and a GM's own
+            # to the Group Head, and HR records the Group Head's paper
+            # approval. Rules a join cannot express, so the candidates are
+            # narrowed in SQL and decided by the same predicate the buttons
+            # use (_ksw_chain_pending): the list and the buttons cannot
+            # disagree.
+            [('id', 'in', self._ksw_pending_chain_ids(user, is_hr))],
             # Accounting step: same shape, same reasoning.
             [('x_annual_approval_state', '=', 'pending_acc'),
              ('employee_id.department_id.x_effective_accountant_ids.user_id',
@@ -1027,6 +1069,7 @@ class HrLeave(models.Model):
     @api.depends('x_annual_approval_state', 'state', 'holiday_status_id',
                  'employee_id',
                  'employee_id.department_id.x_effective_gm_id',
+                 'employee_id.department_id.x_effective_gm_signer_ids',
                  'employee_id.department_id.x_effective_accountant_ids')
     def _compute_approval_role_gates(self):
         user = self.env.user
@@ -1045,7 +1088,7 @@ class HrLeave(models.Model):
             # Per record, not per user: whether this caller is a GM at all is
             # the wrong question — the only one that matters is whether he is
             # the GM of THIS employee's department.
-            is_gm = has_id and self._department_gm_user(leave) == user
+            is_gm = has_id and self._ksw_is_gm_signer(leave, user)
             # Same question for accounting: not "is he an accountant" but
             # "is he THIS department's accountant". x_is_acc_approver gates
             # the readonly= on the accounting fields, so it has to narrow
@@ -1077,7 +1120,7 @@ class HrLeave(models.Model):
             if leave.x_annual_approval_state != 'pending_dm' or not leave.id:
                 leave.x_can_dm_approve = False
                 continue
-            dm = leave.employee_id.leave_manager_id
+            dm = leave._ksw_dm_user()
             if not dm:
                 # No DM configured: HR approvers act as fallback
                 leave.x_can_dm_approve = is_hr
@@ -2258,6 +2301,9 @@ class HrLeave(models.Model):
         when auto-clearing stale toggles — those internal clears should
         NOT trigger validity checks (the compute is still in progress).
         """
+        # A step the unit switched off is passed on to the next one that runs.
+        if self._ksw_unit_redirect_write(vals, 'x_annual_approval_state'):
+            return True
         self._check_owner_edit(vals)
         self._check_not_own_approval(vals)
         self._check_chain_write(vals)
@@ -2584,14 +2630,14 @@ class HrLeave(models.Model):
 
     def action_dm_approve(self):
         """Step 1: Direct Manager approves the initial request."""
-        self = self.with_context(ksw_leave_step=True)
+        self = self.with_context(ksw_leave_step=LEAVE_STEP)
         self._check_annual_approval_can_advance()
         for leave in self:
             if leave.x_annual_approval_state != 'pending_dm':
                 raise UserError(
                     'This leave is not pending DM approval.')
             if not self.env.su:
-                dm = leave.employee_id.leave_manager_id
+                dm = leave._ksw_dm_user()
                 if dm:
                     # DM is configured: only that specific user may approve
                     if dm != self.env.user:
@@ -2639,7 +2685,7 @@ class HrLeave(models.Model):
 
     def action_hr_approve(self):
         """Step 2: HR approves and fills penalty + iqama renewal."""
-        self = self.with_context(ksw_leave_step=True)
+        self = self.with_context(ksw_leave_step=LEAVE_STEP)
         self._check_group(
             'KSW_annual_leave.group_annual_leave_hr',
             'Only HR Approvers can approve this step.',
@@ -2694,7 +2740,7 @@ class HrLeave(models.Model):
 
     def action_gm_initial_approve(self):
         """Step 3: GM gives initial approval (read-only review)."""
-        self = self.with_context(ksw_leave_step=True)
+        self = self.with_context(ksw_leave_step=LEAVE_STEP)
         self._check_annual_approval_can_advance()
         for leave in self:
             self._check_department_gm(leave)
@@ -2711,14 +2757,14 @@ class HrLeave(models.Model):
                 body=Markup(
                     '<strong>✅ Step 3 — GM Initial Approval</strong>'
                     '<br/><b>Approved by:</b> %(approver)s'
-                ) % {'approver': self.env.user.name},
+                ) % {'approver': self._ksw_gm_signature_label(leave)},
                 subtype_xmlid='mail.mt_note',
             )
             self._notify_pending_approvers(leave, 'pending_acc')
 
     def action_acc_approve(self):
         """Step 4: Accounting approves and fills flight ticket."""
-        self = self.with_context(ksw_leave_step=True)
+        self = self.with_context(ksw_leave_step=LEAVE_STEP)
         self._check_annual_approval_can_advance()
         for leave in self:
             self._check_department_accountant(leave)
@@ -2776,7 +2822,7 @@ class HrLeave(models.Model):
         17 days after the GM at p90, and until then Attendance counted the
         vacation as absences and the manager could not confirm the return).
         """
-        self = self.with_context(ksw_leave_step=True)
+        self = self.with_context(ksw_leave_step=LEAVE_STEP)
         self._check_annual_approval_can_advance()
         for leave in self:
             self._check_department_gm(leave)
@@ -2809,7 +2855,7 @@ class HrLeave(models.Model):
                     '<strong>✅ Step 5 — GM Final Approval</strong>'
                     '<br/><b>Approved by:</b> %(approver)s<br/>'
                     '<b>Next:</b> HR files the signed form.'
-                ) % {'approver': self.env.user.name},
+                ) % {'approver': self._ksw_gm_signature_label(leave)},
                 subtype_xmlid='mail.mt_note',
             )
             self._notify_pending_approvers(leave, 'pending_employee_signature')
@@ -2862,7 +2908,7 @@ class HrLeave(models.Model):
         below only catches up requests that reached this step before that
         change (Dec 2026).
         """
-        self = self.with_context(ksw_leave_step=True)
+        self = self.with_context(ksw_leave_step=LEAVE_STEP)
         user = self.env.user
         for leave in self:
             if leave.x_annual_approval_state != 'pending_employee_signature':
@@ -2945,7 +2991,8 @@ class HrLeave(models.Model):
             elif leave.state == 'validate1':
                 stage = 'hr'
             elif leave.state == 'confirm':
-                stage = 'manager'
+                # Straight to HR when the unit switched the manager step off.
+                stage = 'manager' if leave._ksw_step_runs('confirm') else 'hr'
             else:
                 stage = 'draft'
             leave.x_stage = stage
@@ -2957,7 +3004,7 @@ class HrLeave(models.Model):
         stage = self.x_stage
         emp = self.employee_id.sudo()
         if stage == 'manager':
-            return emp.leave_manager_id or emp.parent_id.user_id or Users
+            return self._ksw_dm_user() or emp.parent_id.user_id or Users
         if stage in ('hr', 'file'):
             if not self._uses_multi_step_chain(self) and hasattr(self, '_ksw_second_step_users'):
                 return self._ksw_second_step_users()
@@ -2966,7 +3013,9 @@ class HrLeave(models.Model):
                 hr -= self.x_dm_approved_by.user_id
             return hr
         if stage in ('gm', 'gm_final'):
-            return self._department_gm_user(self) or Users
+            return (self._department_gm_signer_users(self)
+                    or (self.env.ref('KSW_annual_leave.group_annual_leave_hr').sudo().user_ids.filtered('active')
+                        if emp._ksw_gm_step_on_paper() else Users))
         if stage == 'acc':
             return self._department_accountant_users(self)
         return Users
@@ -3038,6 +3087,11 @@ class HrLeave(models.Model):
                     ('manager', self.env._('Manager'), rec.first_approver_id, False),
                     ('hr', self.env._('HR'), rec.second_approver_id, False),
                 ]
+            # A step the employee's unit switched off is not on the track
+            # (unless it was signed before it was switched off).
+            off = {key for key, __, who, __ in steps if not who and key in leave._ksw_track_steps_off()}
+            steps = [s for s in steps if s[0] not in off]
+            principal = rec.employee_id._ksw_gm_step()[1] if rec.employee_id else False
             order = [s[0] for s in steps]
             current = order.index(rec.x_stage) if rec.x_stage in order else (
                 len(order) if rec.x_stage == 'approved' else -1)
@@ -3053,6 +3107,9 @@ class HrLeave(models.Model):
                     cls, icon = 'is_todo', 'fa-circle-o'
                 if who:
                     short = ' '.join((who.name or '').split()[:2])
+                    if key in ('gm', 'gm_final') and principal and who != principal:
+                        short = self.env._('%(who)s for %(gm)s', who=short,
+                                           gm=' '.join((principal.name or '').split()[:2]))
                     meta = '%s · %s' % (short, fmt(when)) if when else short
                 elif i == current:
                     meta = self.env._('%(who)s · %(n)s d', who=leave.x_waiting_on or '—', n=leave.x_step_days)
@@ -3062,6 +3119,16 @@ class HrLeave(models.Model):
                                '<div><b>%(l)s</b><span>%(m)s</span></div></div>') % {
                     'c': cls, 'i': icon, 'l': label, 'm': meta}
             leave.x_steps_html = Markup('<div class="o_ksw_track">%s</div>') % rows
+
+    def _ksw_track_steps_off(self):
+        """Track keys (manager, hr, gm…) of the steps switched off for this
+        request's unit; the chain's step codes are the track's keys."""
+        self.ensure_one()
+        process, chain = self._ksw_unit_chain()
+        if not process:
+            return set()
+        employee = self.sudo().employee_id
+        return {step for __, step in chain if step and not employee._ksw_step_enabled(process, step)}
 
     # Where each step's person acts, in words (the next line).
     def _ksw_step_actions(self):
@@ -3392,19 +3459,6 @@ class HrLeave(models.Model):
         rec = self.sudo()
         en, ar = rec.with_context(lang='en_US'), rec.with_context(lang='ar_001')
         day = lambda r, d: format_date(r.env, d, date_format='EEEE d MMMM y') if d else ''
-        steps = []
-        if self._uses_multi_step_chain(rec):
-            raw = [('Direct Manager · المدير المباشر', rec.x_dm_approved_by, rec.x_dm_approved_date),
-                   ('Human Resources · الموارد البشرية', rec.x_hr_approved_by, rec.x_hr_approved_date),
-                   ('General Manager · المدير العام', rec.x_gm_initial_approved_by, rec.x_gm_initial_approved_date),
-                   ('Accounting · المحاسبة', rec.x_acc_approved_by, rec.x_acc_approved_date),
-                   ('General Manager, final · المدير العام (نهائي)', rec.x_gm_final_approved_by, rec.x_gm_final_approved_date)]
-        else:
-            raw = [('Direct Manager · المدير المباشر', rec.first_approver_id, False),
-                   ('Human Resources · الموارد البشرية', rec.second_approver_id, False)]
-        for label, who, when in raw:
-            steps.append({'label': label, 'by': who.name or '',
-                          'when': fields.Datetime.context_timestamp(rec, when).strftime('%Y-%m-%d %H:%M') if when else ''})
         back = rec.request_date_to + timedelta(days=1) if rec.request_date_to else False
         # Every figure the approvers entered, signed as it reaches the pay:
         # paid to the employee positive, deducted negative.
@@ -3427,7 +3481,50 @@ class HrLeave(models.Model):
         for line in rec.x_deduction_line_ids:
             items.append({'label': 'Additional deduction · خصم إضافي', 'note': line.name,
                           'amount': -line.amount})
+        emp = rec.employee_id.sudo()
+        annual = self._is_annual_leave(rec)
+        nature = None
+        if rec.x_is_full_clearance:
+            n = round(rec.x_clearance_balance or rec.number_of_days, 2)
+            nature = {'en': 'Full balance clearance: %g days consumed' % n,
+                      'ar': 'تصفية كامل الرصيد: %g يوم مستهلك' % n}
+        elif rec.x_is_custom_consumption:
+            n = round(rec.x_custom_consumption_days, 2)
+            nature = {'en': 'Custom balance consumption: %g days' % n,
+                      'ar': 'استهلاك مخصص للرصيد: %g يوم' % n}
+        elif rec.x_excess_days_accepted and rec.x_unpaid_portion_days:
+            a, u = round(rec.x_annual_portion_days, 2), round(rec.x_unpaid_portion_days, 2)
+            nature = {'en': 'Combined leave: %g days annual, %g days unpaid' % (a, u),
+                      'ar': 'إجازة مدمجة: %g يوم سنوية و%g يوم بدون أجر' % (a, u)}
+        ret = None
+        if rec.x_return_state and rec.x_return_state != 'not_applicable':
+            ret = {'date_en': day(en, rec.x_return_date), 'date_ar': day(ar, rec.x_return_date),
+                   'confirmed': rec.x_return_state == 'hr_confirmed',
+                   'by': rec.x_manager_return_confirmed_by.name or ''}
+        # Who signs (the old Annual Vacation Report's five, the document upload
+        # line dropped: filing is recorded in the system). The applicant is
+        # whoever raised the request: the employee, or the manager for them.
+        requester = (emp.name if (rec.create_uid == emp.user_id or not emp.leave_manager_id)
+                     else rec.create_uid.name)
+        signatures = [
+            {'en': 'Applicant', 'ar': 'مقدم الطلب', 'name': requester or ''},
+            {'en': 'HR Manager', 'ar': 'مدير الموارد البشرية', 'name': rec.x_hr_approved_by.name or ''},
+            {'en': 'Accountant', 'ar': 'المحاسب', 'name': rec.x_acc_approved_by.name or ''},
+            {'en': 'Accounting Manager', 'ar': 'مدير الحسابات', 'name': ''},
+            {'en': 'General Manager', 'ar': 'المدير العام', 'name': rec.x_gm_final_approved_by.name or ''},
+        ]
         return {
+            'id_no': emp.ssnid or emp.identification_id or '',
+            'job': emp.job_id.name or emp.job_title or '',
+            'company': emp.company_id.name or '',
+            'manager': emp.leave_manager_id.name or '',
+            'joining_en': day(en, rec.x_joining_date), 'joining_ar': day(ar, rec.x_joining_date),
+            'last_return_en': day(en, rec.x_last_return_date), 'last_return_ar': day(ar, rec.x_last_return_date),
+            'consumed': rec.number_of_days if annual else None,
+            'balance_after': max(rec.x_balance_at_request - rec.number_of_days, 0.0) if annual else None,
+            'nature': nature,
+            'ret': ret,
+            'signatures': signatures,
             'rec': rec, 'emp': rec.employee_id,
             'type_en': en.holiday_status_id.name or '', 'type_ar': ar.holiday_status_id.name or '',
             'stage_en': dict(en._fields['x_stage']._description_selection(en.env)).get(rec.x_stage, ''),
@@ -3438,7 +3535,6 @@ class HrLeave(models.Model):
             'days': rec.x_requested_days if 'x_requested_days' in rec._fields and rec.x_requested_days else rec.number_of_days,
             'balance': rec.x_balance_at_request if self._is_annual_leave(rec) else None,
             'unpaid': rec.x_unpaid_portion_days if rec.x_excess_days_accepted else 0,
-            'steps': steps,
             'items': items,
         }
 
@@ -3448,7 +3544,7 @@ class HrLeave(models.Model):
         approves, or by the GM at his step (exploit probe, Dec 2026: 9 of 18
         attacks, e.g. HR changing the dates and Accounting the flight ticket
         after their steps)."""
-        if self.env.su or self.env.context.get('ksw_leave_step'):
+        if self.env.su or self.env.context.get('ksw_leave_step') is LEAVE_STEP:
             return
         msg_step = self.env._("A request moves to its next step only through that step's button.")
         if 'x_annual_approval_state' in vals and vals['x_annual_approval_state'] not in (False, 'pending_dm'):
@@ -3475,7 +3571,7 @@ class HrLeave(models.Model):
                 continue
             if terms and step != 'pending_dm' and changed(leave, terms) and not (
                     step in ('pending_gm_initial', 'pending_gm_final')
-                    and self._department_gm_user(leave) == self.env.user):
+                    and self._ksw_is_gm_signer(leave, self.env.user)):
                 raise UserError(self.env._(
                     '%(name)s is past the manager\'s step: only the General Manager changes the dates or the '
                     'type, at his step. Return the request with a note instead.', name=leave.display_name))
@@ -3532,42 +3628,79 @@ class HrLeave(models.Model):
 
     @api.model
     def _department_gm_user(self, leave):
-        """The user who must clear the GM steps for this request.
-
-        sudo() throughout: the acting user has no `hr.employee` model
-        access, so reading the requester's department is impossible in
-        their own right. This is an identity read, not a scope one --
-        the same reason `_manager_user_id` in KSW_deduction is sudo'd.
-        """
+        """The General Manager the GM steps are signed for (Dec 2026: the
+        unit's GM; the Group Head for a GM's own request). Who may sign is
+        `_department_gm_signer_users`: the GM and whoever signs for him."""
         employee = leave.employee_id.sudo()
-        gm = employee.department_id.x_effective_gm_id
-        if not gm:
-            # No department at all -- 103 active employees are in that
-            # position -- so the company default is the only answer left.
-            gm = (leave.company_id or self.env.company).sudo().x_default_gm_id
-        return gm.sudo().user_id
+        if not employee:
+            return self.env['res.users']
+        return employee._ksw_gm_step()[1].sudo().user_id
+
+    @api.model
+    def _department_gm_signer_users(self, leave):
+        """Users who may sign this request's GM steps, never the one who
+        signed its manager step while another remains (one request, one
+        signature per person)."""
+        employee = leave.employee_id.sudo()
+        if not employee:
+            return self.env['res.users']
+        return employee._ksw_gm_signer_users(exclude=leave.sudo().x_dm_approved_by.user_id)
+
+    @api.model
+    def _ksw_is_gm_signer(self, leave, user):
+        """May `user` act at this request's GM step? A signer, or HR when the
+        step is decided on paper (the Group Head has no login)."""
+        signers = self._department_gm_signer_users(leave)
+        if signers:
+            return user in signers
+        return (leave.employee_id.sudo()._ksw_gm_step_on_paper()
+                and user.has_group('KSW_annual_leave.group_annual_leave_hr'))
+
+    def _ksw_dm_user(self):
+        """The manager step's approver: the leave manager, or the unit GM when
+        the leave manager is the one who signs the GM steps for him."""
+        self.ensure_one()
+        employee = self.employee_id.sudo()
+        return employee._ksw_manager_step_user(employee.leave_manager_id)
+
+    @api.model
+    def _ksw_gm_signature_label(self, leave):
+        """'Ahmed Nazmi for Ali H. Shakhs' when signing for the GM; 'Kadem
+        (HR) for Hussain Al-Shakhs, signed on paper' when HR records it."""
+        user = self.env.user
+        principal = leave.employee_id.sudo()._ksw_gm_step()[1]
+        if principal and principal.sudo().user_id != user:
+            if not self._department_gm_signer_users(leave):
+                return self.env._('%(user)s for %(head)s, signed on paper', user=user.name, head=principal.name)
+            return self.env._('%(user)s for %(gm)s', user=user.name, gm=principal.name)
+        return user.name
 
     def _check_department_gm(self, leave):
-        """Raise unless the caller is this request's department GM."""
+        """Raise unless the caller may sign this request's GM step."""
         if self.env.su:
             return
-        gm_user = self._department_gm_user(leave)
-        if not gm_user:
+        employee = leave.employee_id.sudo()
+        signers = self._department_gm_signer_users(leave)
+        dept = employee.department_id.display_name or _('this employee')
+        if not signers:
+            if employee._ksw_gm_step()[1] and employee._ksw_gm_step_on_paper():
+                if not self.env.user.has_group('KSW_annual_leave.group_annual_leave_hr'):
+                    raise UserError(_(
+                        "%(head)s decides this step on paper: HR records his signed approval.",
+                        head=employee._ksw_gm_step()[1].name))
+                if not leave.x_attachment_ids:
+                    raise UserError(_(
+                        "Attach %(head)s's signed approval to the request first: HR records it for him.",
+                        head=employee._ksw_gm_step()[1].name))
+                return
             raise UserError(_(
                 "No General Manager is set for %(dept)s, so this step "
                 "cannot be approved. Ask HR to set the department's "
-                "General Manager.",
-                dept=(leave.employee_id.sudo().department_id.display_name
-                      or _('this employee')),
-            ))
-        if self.env.user != gm_user:
+                "General Manager.", dept=dept))
+        if self.env.user not in signers:
             raise UserError(_(
-                "Only %(gm)s, the General Manager of %(dept)s, can approve "
-                "this step.",
-                gm=gm_user.name,
-                dept=(leave.employee_id.sudo().department_id.display_name
-                      or _('this department')),
-            ))
+                "Only %(who)s can approve this step for the General Manager of %(dept)s.",
+                who=', '.join(signers.mapped('name')), dept=dept))
 
     # ------------------------------------------------------------------
     # Department accountants (accounting step)
@@ -3700,19 +3833,23 @@ class HrLeave(models.Model):
 
     def _notify_pending_approvers(self, leave, pending_state):
         """Send an inbox + email notification to whoever must act on this step."""
+        if pending_state != leave.x_annual_approval_state and not leave._ksw_step_runs(pending_state):
+            # The unit switched that step off: the request went on to the next.
+            pending_state = leave.x_annual_approval_state
         config = self._ANNUAL_MULTI_STEP_CONFIG.get(pending_state)
         if not config:
             return
 
         if pending_state == 'pending_dm':
-            dm_user = leave.employee_id.leave_manager_id  # res.users
+            dm_user = leave._ksw_dm_user()  # res.users
             partner_ids = [dm_user.partner_id.id] if dm_user and dm_user.partner_id else []
         elif config.get('department_gm'):
-            gm_user = self._department_gm_user(leave)
-            partner_ids = (
-                [gm_user.partner_id.id]
-                if gm_user and gm_user.partner_id else []
-            )
+            # The GM and whoever signs for him; HR when the step is decided
+            # on paper (the Group Head's own approval, recorded by HR).
+            signers = self._department_gm_signer_users(leave)
+            if not signers and leave.employee_id.sudo()._ksw_gm_step_on_paper():
+                signers = self.env.ref('KSW_annual_leave.group_annual_leave_hr').sudo().user_ids
+            partner_ids = signers.mapped('partner_id').ids
         elif config.get('department_accountant'):
             # The whole team of that department, and only that department:
             # the notification is the other half of the narrowing, not just
@@ -3771,7 +3908,7 @@ class HrLeave(models.Model):
         """Reset all multi-step approval fields to their defaults."""
         # A reset of the whole chain (refuse, draft, back to approval, type
         # change): the chain guard lets it clear every step's figures.
-        self = self.with_context(ksw_leave_step=True)
+        self = self.with_context(ksw_leave_step=LEAVE_STEP)
         # Delete commission / other-deduction lines (cascaded by ORM, but
         # explicit is clearer)
         self.mapped('x_commission_line_ids').unlink()

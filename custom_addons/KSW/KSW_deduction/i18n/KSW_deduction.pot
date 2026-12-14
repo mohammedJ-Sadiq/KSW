@@ -4972,6 +4972,8 @@ msgstr ""
 
 #. module: KSW_deduction
 #: model:ir.ui.menu,name:KSW_deduction.menu_ksw_deduction_operations
+#. odoo-python
+#: code:addons/KSW_deduction/models/hr_department.py:0
 msgid "Loans and Deductions"
 msgstr ""
 
@@ -6743,4 +6745,245 @@ msgstr ""
 #. module: KSW_deduction
 #: model:ir.model.fields,help:KSW_deduction.field_ksw_deduction__x_plan_summary
 msgid "The installments this plan makes, e.g. 4 x 1,500.00 then 500.00."
+msgstr ""
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "%(head)s decides this step on paper: HR records his signed approval."
+msgstr ""
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "%(user)s for %(gm)s"
+msgstr ""
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "%(user)s for %(head)s, signed on paper"
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_deduction__x_commission_only
+msgid ""
+"Approved by the General Manager: ordinary payslips never deduct this. Each "
+"approved commission month takes the due and overdue installments; a vacation"
+" or end-of-service settlement still collects it."
+msgstr ""
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid ""
+"Attach %(head)s's signed approval to the loan first: HR records it for him."
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_deduction_line__x_original_amount
+msgid ""
+"Audit-only: amount this installment was created with (auto-generated or "
+"manually entered). The \"Awaiting Commission\" flag is now the authoritative"
+" signal that a slice of this month is being routed to the commission sheet —"
+" this field is kept purely for traceability."
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_line__x_awaiting_commission
+msgid "Awaiting Commission"
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_bas_loan_account
+msgid "BAS Loan Account"
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_bas_loan_balance
+msgid "BAS Loan Account Balance"
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_bas_read_error
+msgid "BAS Read Problem"
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_can_request_commission_only
+msgid "Can Ask for Commission Only"
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_can_end_commission_only
+msgid "Can Switch Back to Payroll"
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_commission_only_request_id
+msgid "Commission-Only Decision"
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_commission_only_log_count
+msgid "Commission-Only Log Count"
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_commission_only_request_ids
+msgid "Commission-Only Requests"
+msgstr ""
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid ""
+"Only %(who)s can act at the GM step of this request for the General Manager "
+"of %(dept)s."
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_line__x_original_amount
+msgid "Originally Scheduled Amount"
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_line__x_paid_via_pay_run_line_id
+msgid "Paid via Pay Run"
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_line__x_pending_pay_run_id
+msgid "Pending Pay Run"
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_bas_read_on
+msgid "Read From BAS On"
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_line__x_recover_from_run_id
+msgid "Recover from Commission"
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_line__x_recovery_by
+msgid "Recovery Decided By"
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_line__x_recovery_date
+msgid "Recovery Decided On"
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_deduction_line__x_paid_via_pay_run_line_id
+msgid ""
+"Set when an approved monthly pay run settled this installment out of the "
+"commission payment. Lets the reopen path unwind the offset."
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_commission_only
+msgid "Settle from Commission Only"
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_deduction_line__x_pending_pay_run_id
+msgid ""
+"The (existing) monthly pay run that will settle this parked installment when"
+" approved. Empty if no run exists yet for that month."
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_deduction_line__x_recover_from_run_id
+msgid ""
+"The approved, unpaid commission month this installment was taken from. The "
+"installment keeps its own due month."
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_deduction__x_commission_only_request_id
+msgid "The request whose decision set the current status."
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_deduction_line__x_awaiting_commission
+msgid ""
+"Tick on a PENDING installment line to mean: do not deduct this slice from "
+"payroll — recoup it from the employee's monthly commission sheet instead. "
+"The matching commission sheet automatically picks it up in its \"Loans "
+"(auto)\" total. Cleared automatically when the line is paid via a commission"
+" sheet."
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_commission_only_pending_id
+msgid "Waiting Request"
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_commission_only_pending_gm
+msgid "Waiting for General Manager"
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_bas_amanat_balance
+msgid "«أمانات» in BAS"
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_bas_debt_account
+msgid "«مديونية» Account"
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_bas_debt_balance
+msgid "«مديونية» in BAS"
+msgstr ""
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/hr_department.py:0
+msgid "manager"
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model,name:KSW_deduction.model_ksw_business_unit
+msgid "Business Unit"
+msgstr ""
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/hr_department.py:0
+msgid "Direct manager approves"
+msgstr ""
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/hr_department.py:0
+msgid "HR approves"
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_ksw_deduction__x_skipped_steps
+msgid "Status values of the steps the employee's business unit switched off."
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_skipped_steps
+msgid "Steps Switched Off"
+msgstr ""
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/hr_department.py:0
+msgid "Accounting checks the budget"
+msgstr ""
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/hr_department.py:0
+msgid "GM approves"
 msgstr ""

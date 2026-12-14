@@ -371,3 +371,15 @@ msgstr ""
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
 msgid "%(v)s: released to the GM, waiting for his decision in Vehicle Allocation (%(f)s)"
 msgstr ""
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "Department spare: %s leaves the department."
+msgstr ""
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/release_vehicle.py:0
+msgid "%s is kept as a department spare, nobody's (not serviced by the workshop: no receipt)."
+msgstr ""

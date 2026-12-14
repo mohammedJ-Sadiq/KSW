@@ -64,6 +64,10 @@
                                     <field name="needs_location"/>
                                     <field name="needs_reason"/>
                                 </group>
+                                <group string="Second look">
+                                    <field name="x_check_attendance"/>
+                                    <field name="x_monthly_warn_qty"/>
+                                </group>
                                 <group string="Extras">
                                     <field name="importer"/>
                                     <field name="entries_import_only"

@@ -25,16 +25,18 @@ from collections import defaultdict
 from datetime import datetime, time, timedelta
 
 import pytz
+from dateutil.relativedelta import relativedelta
 
 from markupsafe import Markup, escape
 
 from odoo import _, SUPERUSER_ID, api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from odoo.tools.misc import format_date
+from odoo.tools.misc import format_date, formatLang
 
 from .ksw_commission_lock import (
     HANDED_STATES, check_period_unlocked, gm_for_department,
-    period_is_locked)
+    period_is_locked, check_workflow_fields,
+    pay_step_methods)
 from .ksw_pay_component import HOLIDAY_OCCASIONS
 from .ksw_vacation_hold import (
     check_not_held, entry_blocked, hold_reason, month_bounds,
@@ -50,6 +52,7 @@ BATCH_STATES = [
 
 class KswPayBatch(models.Model):
     _name = 'ksw.pay.batch'
+    _WORKFLOW_FIELDS = frozenset({'state', 'submitted_by', 'submitted_date'})
     _description = 'KSW Pay Entry Batch'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'period desc, component_id, id desc'
@@ -690,6 +693,7 @@ class KswPayBatch(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        check_workflow_fields(self, vals_list, self._WORKFLOW_FIELDS)
         Seq = self.env['ir.sequence']
         for vals in vals_list:
             if not vals.get('name') or vals['name'] == 'New':
@@ -727,6 +731,7 @@ class KswPayBatch(models.Model):
                     scope=rec.submission_id.display_name, what=what))
 
     def write(self, vals):
+        check_workflow_fields(self, [vals], self._WORKFLOW_FIELDS)
         if vals.get('period'):
             vals['period'] = fields.Date.to_date(vals['period']).replace(day=1)
         if vals.get('component_id'):
@@ -1412,6 +1417,8 @@ class KswPayBatch(models.Model):
 class KswPayEntry(models.Model):
     """One thing an employee is being paid extra for."""
     _name = 'ksw.pay.entry'
+    _WORKFLOW_FIELDS = frozenset({'state', 'x_acc_checked_by', 'x_acc_checked_date',
+                                  'x_returned_by', 'x_returned_date'})
     _description = 'KSW Pay Entry'
     _order = 'batch_id, employee_id, date, id'
 
@@ -2346,6 +2353,7 @@ class KswPayEntry(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        check_workflow_fields(self, vals_list, self._WORKFLOW_FIELDS)
         # A row can only reach a submitted or approved batch through
         # sudo() (a data fix, a script) — _check_editable refuses everyone
         # else. It joins the batch as the batch stands, which is what the
@@ -2367,6 +2375,7 @@ class KswPayEntry(models.Model):
         return entries
 
     def write(self, vals):
+        check_workflow_fields(self, [vals], self._WORKFLOW_FIELDS)
         if set(vals) - {'x_vacation_payslip_id'}:
             self._check_not_settled(_("Editing it"))
         if vals.get('x_vacation_payslip_id'):
@@ -2613,6 +2622,59 @@ class KswPayEntry(models.Model):
     _NOT_RETURNED = {'x_return_reason': False, 'x_returned_by': False,
                      'x_returned_date': False}
 
+    x_claim_check = fields.Char(
+        string='Check', compute='_compute_claim_check',
+        help="Why this row deserves a second look: more claimed this month than the fingerprint "
+             "recorded, more than the component's monthly limit, or hours that look worked back "
+             "from a round amount.")
+
+    @api.depends('quantity', 'amount', 'employee_id', 'period', 'component_id')
+    @api.depends_context('lang')
+    def _compute_claim_check(self):
+        rows = self.filtered(lambda e: e.employee_id and e.period and (
+            e.component_id.x_check_attendance or e.component_id.x_monthly_warn_qty))
+        (self - rows).x_claim_check = False
+        if not rows:
+            return
+        Entry = self.env['ksw.pay.entry'].sudo()
+        claimed = {}
+        for row in Entry._read_group(
+                [('employee_id', 'in', rows.employee_id.ids), ('period', 'in', list(set(rows.mapped('period')))),
+                 ('component_id', 'in', rows.component_id.ids)],
+                ['employee_id', 'period:day', 'component_id'], ['quantity:sum']):
+            claimed[(row[0].id, row[1].date() if isinstance(row[1], datetime) else row[1], row[2].id)] = row[3]
+        recorded = {}
+        biometric = rows.employee_id.sudo().filtered(lambda e: not e.x_is_attendance_sheet)
+        to_check = rows.filtered(lambda e: e.component_id.x_check_attendance and e.employee_id in biometric)
+        if to_check:
+            first = min(to_check.mapped('period'))
+            last = max(to_check.mapped('period')) + relativedelta(months=1)
+            for row in self.env['hr.attendance'].sudo()._read_group(
+                    [('employee_id', 'in', to_check.employee_id.ids),
+                     ('check_in', '>=', first), ('check_in', '<', last)],
+                    ['employee_id', 'check_in:month'], ['validated_overtime_hours:sum']):
+                recorded[(row[0].id, (row[1].date() if isinstance(row[1], datetime) else row[1]).replace(day=1))] = row[2] or 0.0
+        for rec in rows:
+            component = rec.component_id
+            total = claimed.get((rec.employee_id.id, rec.period, component.id), rec.quantity)
+            unit = component.qty_label or ''
+            notes = []
+            if component.x_check_attendance and rec.employee_id in biometric:
+                att = recorded.get((rec.employee_id.id, rec.period), 0.0)
+                if round(total * 2) / 2 > round(att * 2) / 2:
+                    notes.append(self.env._('%(claimed)s claimed this month, the fingerprint recorded %(att)s',
+                                            claimed=formatLang(self.env, total, digits=1),
+                                            att=formatLang(self.env, att, digits=1)))
+            if component.x_monthly_warn_qty and total > component.x_monthly_warn_qty:
+                notes.append(self.env._('above %(limit)s %(unit)s a month',
+                                        limit=formatLang(self.env, component.x_monthly_warn_qty, digits=0),
+                                        unit=unit))
+            if component.x_check_attendance and rec.amount >= 100 \
+                    and abs(rec.amount - round(rec.amount / 50) * 50) < 0.5 \
+                    and abs(rec.quantity * 4 - round(rec.quantity * 4)) > 0.01:
+                notes.append(self.env._('hours look worked back from a round amount'))
+            rec.x_claim_check = '; '.join(notes) or False
+
     def _returned_vals(self, reason):
         """A refusal with a reason is stamped with who and when; the
         supervisor taking his own row back (no reason) is not a return."""
@@ -2684,3 +2746,6 @@ class KswPayEntry(models.Model):
         entries.x_sub_batch_id._sync_state_from_entries()
         entries.batch_id.submission_id._sync_state_from_entries()
         return True
+
+
+pay_step_methods(KswPayBatch)

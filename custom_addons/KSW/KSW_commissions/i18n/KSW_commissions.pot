@@ -1582,6 +1582,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.employee_review_sections
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_settlement_item__amount
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file_line__amount
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_pick__amount
 msgid "Amount"
 msgstr ""
 
@@ -2670,6 +2671,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_employee_rate_search
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_entry_search
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_recurring_search
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_pick__component_id
 msgid "Component"
 msgstr ""
 
@@ -2971,6 +2973,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.employee_review_sections
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.report_annual_vacation_commission_detail
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_settlement_item__event_date
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_pick__date
 msgid "Date"
 msgstr ""
 
@@ -3485,6 +3488,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_deduction_commission_only__employee_id
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file_line__employee_id
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_bank_file_search
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_pick__employee_name
 msgid "Employee"
 msgstr ""
 
@@ -3699,6 +3703,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_leave_commission_entry__entry_id
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_line__entry_ids
 #: model:res.groups,name:KSW_commissions.group_entry_sales
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_pick__entry_id
 msgid "Entry"
 msgstr ""
 
@@ -6380,6 +6385,7 @@ msgstr ""
 #: model:ksw.pay.component,qty_label:KSW_commissions.pay_component_gm_extra
 #: code:addons/KSW_commissions/models/ksw_pay_component.py:0
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_line__quantity_display
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_pick__quantity_display
 msgid "Quantity"
 msgstr ""
 
@@ -6469,6 +6475,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_deduction_commission_only_wizard__reason
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_deduction_commission_only_form
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_return_wizard__reason
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_pick__reason_id
 msgid "Reason"
 msgstr ""
 
@@ -7203,6 +7210,7 @@ msgstr ""
 
 #. module: KSW_commissions
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_gm_review_reason_form
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_pick__selected
 msgid "Send Back"
 msgstr ""
 
@@ -14008,5 +14016,65 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_gm_review_line_list_check
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_gm_review_line_list_reopen
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_gm_review_reason_form
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_pick__what_for
 msgid "What For"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model,name:KSW_commissions.model_ksw_pay_gm_review_pick
+msgid "An entry the GM may send back on its own"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/ksw_pay_handover_wizards.py:0
+msgid ""
+"Only a system administrator can open the General Manager's review to look at"
+" it."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/ksw_pay_handover_wizards.py:0
+msgid "Review (view only) — %(name)s"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/ksw_pay_handover_wizards.py:0
+msgid "There is nothing waiting for the General Manager here."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/ksw_pay_handover_wizards.py:0
+msgid ""
+"This review is view only. Approving and returning stay with the General "
+"Manager."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_gm_review_reason_form
+msgid "Tick All"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/ksw_pay_handover_wizards.py:0
+msgid "Tick the entries to send back."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_gm_review_reason_form
+msgid "Untick All"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_gm_review_reason_form
+msgid "Untick the entries that are right: they stay waiting for approval."
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_gm_review_wizard__mode__view
+msgid "View only (system administrator)"
 msgstr ""

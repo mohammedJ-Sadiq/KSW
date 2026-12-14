@@ -219,7 +219,7 @@
                                    readonly="is_locked or x_entries_readonly"
                                    context="{'default_batch_id': id}">
                                 <list editable="bottom"
-                                      decoration-warning="is_overridden or x_overlap_note"
+                                      decoration-warning="is_overridden or x_overlap_note or x_claim_check"
                                       decoration-danger="x_vacation_blocked"
                                       decoration-muted="state == 'approved'">
                                     <!-- Carries the picker's domain: the
@@ -238,6 +238,11 @@
                                     <field name="x_vacation_hold"
                                            string="On Vacation" readonly="1"
                                            optional="show"/>
+                                    <!-- A second look: above the fingerprint,
+                                         above the monthly limit, or hours
+                                         worked back from an amount. -->
+                                    <field name="x_claim_check" readonly="1" optional="show"
+                                           decoration-warning="x_claim_check"/>
                                     <!-- Paid with a vacation settlement:
                                          kept as the record, never paid by
                                          the run, and locked server-side. -->

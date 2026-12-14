@@ -10,6 +10,7 @@ class KswWorkshopRequest(models.Model):
     # its driver moves to another supervisor's team.
     vehicle_id = fields.Many2one(
         domain="[('client_id', '=', client_id), ('vehicle_type', '=', vehicle_type), "
+               "('x_no_workshop', '=', False), "
                "'|', ('state', '=', 'confirmed'), ('id', '=', vehicle_id), "
                "'|', ('x_workshop_in_scope', '=', True), ('id', '=', vehicle_id)]",
     )

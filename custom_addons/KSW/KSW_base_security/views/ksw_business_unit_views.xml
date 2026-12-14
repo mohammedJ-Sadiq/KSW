@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Business Units (Dec 2026): the companies of the group inside the one
+         CR. One screen per unit: its GM and who signs for him, its departments,
+         and which approval steps each process runs there. -->
+    <record id="ksw_business_unit_view_list" model="ir.ui.view">
+        <field name="name">ksw.business.unit.list</field>
+        <field name="model">ksw.business.unit</field>
+        <field name="arch" type="xml">
+            <list string="Business Units">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="gm_id" widget="many2one_avatar_employee"/>
+                <field name="gm_acting_ids" widget="many2many_tags"/>
+                <field name="employee_count"/>
+                <field name="is_default" widget="boolean_toggle" readonly="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ksw_business_unit_view_form" model="ir.ui.view">
+        <field name="name">ksw.business.unit.form</field>
+        <field name="model">ksw.business.unit</field>
+        <field name="arch" type="xml">
+            <form string="Business Unit">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_steps" type="object" class="oe_stat_button" icon="fa-list-ol"
+                                invisible="not id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="skipped_step_count"/> off</span>
+                                <span class="o_stat_text">Approval Steps</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <div class="o_ksw_eyebrow">Business Unit</div>
+                        <h1><field name="name" placeholder="e.g. Compound"/></h1>
+                    </div>
+                    <group>
+                        <group string="Who Decides">
+                            <field name="gm_id" widget="many2one_avatar_employee"/>
+                            <field name="gm_acting_ids" widget="many2many_tags"
+                                   placeholder="e.g. the person who runs the operation for the GM"/>
+                        </group>
+                        <group string="Scope">
+                            <field name="is_default"/>
+                            <field name="employee_count"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Departments" name="departments">
+                            <p class="text-muted mb-2">The unit's top departments: their sub-departments belong to it too.</p>
+                            <field name="department_ids" nolabel="1">
+                                <list>
+                                    <field name="complete_name" string="Department"/>
+                                    <field name="manager_id"/>
+                                    <field name="x_effective_gm_id" string="General Manager"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+
+    <!-- Approval steps by category, then process (Dec 2026, after the user:
+         "organise it under categories like Loans; pressed, it expands").
+         A group opens on click; a step's switch saves at once; a step the
+         process depends on cannot be switched off. -->
+    <record id="ksw_business_unit_step_view_list" model="ir.ui.view">
+        <field name="name">ksw.business.unit.step.list</field>
+        <field name="model">ksw.business.unit.step</field>
+        <field name="arch" type="xml">
+            <list string="Approval Steps" create="0" delete="0" default_order="sequence, unit_id">
+                <field name="unit_id" column_invisible="context.get('ksw_hide_unit')"/>
+                <field name="name"/>
+                <field name="is_active" widget="boolean_toggle" readonly="not can_skip"/>
+                <field name="can_skip" string="Can Be Switched Off" widget="boolean" readonly="1" optional="show"/>
+                <field name="process_label" column_invisible="1"/>
+                <field name="category" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ksw_business_unit_step_view_search" model="ir.ui.view">
+        <field name="name">ksw.business.unit.step.search</field>
+        <field name="model">ksw.business.unit.step</field>
+        <field name="arch" type="xml">
+            <search string="Approval Steps">
+                <field name="name"/>
+                <field name="process_label"/>
+                <field name="unit_id"/>
+                <filter name="off" string="Switched Off" domain="[('is_active', '=', False)]"/>
+                <filter name="can_skip" string="Can Be Switched Off" domain="[('can_skip', '=', True)]"/>
+                <group>
+                    <filter name="by_category" string="Category" context="{'group_by': 'category'}"/>
+                    <filter name="by_process" string="Process" context="{'group_by': 'process_label'}"/>
+                    <filter name="by_unit" string="Unit" context="{'group_by': 'unit_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="ksw_business_unit_step_action" model="ir.actions.act_window">
+        <field name="name">Approval Steps</field>
+        <field name="res_model">ksw.business.unit.step</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="ksw_business_unit_step_view_search"/>
+        <field name="context">{'group_by': ['category', 'process_label']}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No approval steps yet</p>
+            <p>Each app lists its approval steps here, for every business unit.</p>
+        </field>
+    </record>
+
+    <record id="ksw_business_unit_action" model="ir.actions.act_window">
+        <field name="name">Business Units</field>
+        <field name="res_model">ksw.business.unit</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add the companies of the group</p>
+            <p>Each unit has its own GM, who signs for him, its departments, and the approval steps its requests run.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_ksw_business_unit" name="Business Units" action="ksw_business_unit_action"
+              parent="hr.menu_config_employee" sequence="1" groups="hr.group_hr_manager"/>
+
+    <menuitem id="menu_ksw_business_unit_step" name="Approval Steps" action="ksw_business_unit_step_action"
+              parent="hr.menu_config_employee" sequence="2" groups="hr.group_hr_manager"/>
+
+</odoo>

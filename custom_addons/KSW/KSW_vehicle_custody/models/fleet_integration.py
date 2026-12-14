@@ -105,12 +105,23 @@ class KswFleetReleaseLine(models.Model):
 class KswFleetVehicle(models.Model):
     _inherit = 'ksw.fleet.vehicle'
 
+    def _ksw_check_no_workshop(self):
+        super()._ksw_check_no_workshop()
+        busy = self.env['ksw.vehicle.custody.request'].sudo().search(
+            [('vehicle_id', 'in', self.ids), ('state', '=', 'workshop')]).mapped('name') \
+            + self.env['ksw.vehicle.inspection'].sudo().search(
+                [('vehicle_id', 'in', self.ids), ('state', 'in', ('workshop', 'accounting'))]).mapped('name')
+        if busy:
+            raise UserError(_('Finish or cancel what is open at the workshop first: %s.', ', '.join(busy)))
+
     def _ksw_fleet_after_holding(self, move, workshop_request, release_line):
         """The GM sent the vehicle to the workshop (to hold it, or on its way
         to a department that asked): the workshop request is its receipt.
         Kept at the workshop, nothing follows it; for a transfer, the move
         starts once it is received (user, 2026-12-07)."""
         res = super()._ksw_fleet_after_holding(move, workshop_request, release_line)
+        if not workshop_request:
+            return res  # not serviced by the workshop: no checkup, no receipt
         Form = self.env['ksw.vehicle.custody.request'].sudo()
         for vehicle in self:
             holder = Form._ksw_previous_holder(vehicle)

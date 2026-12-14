@@ -1761,6 +1761,8 @@ msgstr ""
 #. module: KSW_annual_leave
 #: model:ir.model,name:KSW_annual_leave.model_hr_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_list_worklist
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/ksw_business_unit.py:0
 msgid "Time Off"
 msgstr "الإجازات"
 
@@ -3231,3 +3233,102 @@ msgstr "تاريخ انتهاء الخدمة"
 #: code:addons/KSW_annual_leave/models/hr_leave.py:0
 msgid "Unpaid Days"
 msgstr "أيام بدون أجر"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "%(head)s decides this step on paper: HR records his signed approval."
+msgstr ""
+"يبتّ %(head)s في هذه المرحلة ورقيًا: تسجّل الموارد البشرية موافقته الموقّعة."
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "%(user)s for %(gm)s"
+msgstr "%(user)s نيابةً عن %(gm)s"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "%(user)s for %(head)s, signed on paper"
+msgstr "%(user)s نيابةً عن %(head)s، موقّعة ورقيًا"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "%(who)s for %(gm)s"
+msgstr "%(who)s نيابةً عن %(gm)s"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid ""
+"Attach %(head)s's signed approval to the request first: HR records it for "
+"him."
+msgstr ""
+"أرفق موافقة %(head)s الموقّعة بالطلب أولًا: تسجّلها الموارد البشرية نيابةً "
+"عنه."
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid ""
+"Only %(who)s can approve this step for the General Manager of %(dept)s."
+msgstr "لا يعتمد هذه المرحلة عن المدير العام لـ %(dept)s إلا %(who)s."
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/ksw_business_unit.py:0
+msgid "Accounting enters the settlement"
+msgstr "تُدخل المحاسبة التسوية"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/ksw_business_unit.py:0
+msgid "Annual vacation"
+msgstr "الإجازة السنوية"
+
+#. module: KSW_annual_leave
+#: model:ir.model,name:KSW_annual_leave.model_ksw_business_unit
+msgid "Business Unit"
+msgstr "وحدة الأعمال"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/ksw_business_unit.py:0
+msgid "Direct manager approves"
+msgstr "يعتمد المدير المباشر"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/ksw_business_unit.py:0
+msgid "GM's final approval"
+msgstr "الاعتماد النهائي للمدير العام"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/ksw_business_unit.py:0
+msgid "GM's first approval"
+msgstr "الاعتماد الأول للمدير العام"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/ksw_business_unit.py:0
+msgid "HR files the signed form"
+msgstr "تحفظ الموارد البشرية النموذج الموقّع"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/ksw_business_unit.py:0
+msgid "HR reviews the balance and figures"
+msgstr "تراجع الموارد البشرية الرصيد والمبالغ"
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields,help:KSW_annual_leave.field_hr_leave__x_skipped_steps
+msgid "Status values of the steps the employee's business unit switched off."
+msgstr "حالات الخطوات التي أوقفتها وحدة أعمال الموظف."
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields,field_description:KSW_annual_leave.field_hr_leave__x_skipped_steps
+msgid "Steps Switched Off"
+msgstr "الخطوات الموقوفة"

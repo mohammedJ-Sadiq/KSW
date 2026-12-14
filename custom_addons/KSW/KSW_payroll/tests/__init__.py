@@ -28,6 +28,7 @@ from . import test_payslip_revision
 from . import test_unconfirmed_sheet_zero
 
 from . import test_unpaid_leave_deduction
+from . import test_paid_leave_future_days
 from . import test_unpaid_return_gate
 
 from . import test_payslip_email_queue

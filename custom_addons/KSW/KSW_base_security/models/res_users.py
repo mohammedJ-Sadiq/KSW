@@ -93,6 +93,21 @@ class ResUsers(models.Model):
             user.x_effective_managers_display = ', '.join(
                 managers.mapped('name')) or False
 
+    def _ksw_gm_escalation_employee_ids(self):
+        """Ids of the employees whose GM step this user decides because they
+        are General Managers themselves: the Group Head and whoever signs for
+        him decide a unit GM's own requests (Dec 2026). Record rules call it
+        (`user._ksw_gm_escalation_employee_ids()`), as with the assistants."""
+        self.ensure_one()
+        company = self.sudo().company_id
+        heads = (company.x_group_head_id | company.x_group_head_acting_ids)
+        if self not in heads.sudo().user_id:
+            return []
+        Dept = self.env['hr.department'].sudo()
+        gms = (Dept.search([('x_gm_id', '!=', False)]).mapped('x_gm_id') | company.x_default_gm_id
+               | self.env['ksw.business.unit'].sudo().search([]).mapped('gm_id'))
+        return [e.id for e in gms if e.sudo().user_id != self]
+
     def _ksw_assisted_manager_ids(self):
         """Ids of the managers this user may prepare requests for.
 

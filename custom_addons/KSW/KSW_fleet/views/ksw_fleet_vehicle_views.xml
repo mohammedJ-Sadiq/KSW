@@ -71,6 +71,8 @@
                     <field name="x_can_edit_vehicle" invisible="1"/>
                     <widget name="web_ribbon" title="Another Entity" bg_color="text-bg-secondary"
                             invisible="not x_documents_only"/>
+                    <widget name="web_ribbon" title="No Workshop" bg_color="text-bg-warning"
+                            invisible="not x_no_workshop or x_documents_only"/>
                     <group>
                         <group string="Identification">
                             <field name="name" readonly="not x_can_edit_vehicle"/>
@@ -87,6 +89,8 @@
                             <field name="x_vin" readonly="not x_can_edit_vehicle"/>
                             <field name="x_documents_only" groups="base.group_system"/>
                             <field name="x_documents_only" invisible="1"/>
+                            <field name="x_no_workshop" groups="base.group_system"/>
+                            <field name="x_no_workshop" invisible="1"/>
                         </group>
                         <group string="Details">
                             <field name="brand" readonly="not x_can_edit_vehicle"/>
@@ -132,6 +136,8 @@
                 <!-- Naming the field is what lets these through _search. -->
                 <filter string="Held for Another Entity" name="filter_documents_only"
                         domain="[('x_documents_only', '=', True)]"/>
+                <filter string="Not Serviced by the Workshop" name="filter_no_workshop"
+                        domain="[('x_no_workshop', '=', True)]"/>
                 <group>
                     <filter string="Client" name="groupby_client" context="{'group_by': 'client_id'}"/>
                     <filter string="Vehicle Type" name="groupby_type" context="{'group_by': 'vehicle_type'}"/>

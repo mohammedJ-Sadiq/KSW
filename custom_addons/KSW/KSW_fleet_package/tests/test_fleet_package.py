@@ -1,6 +1,7 @@
 from datetime import date, timedelta
 
 from odoo.exceptions import RedirectWarning, UserError
+from odoo.addons.KSW_base_security.tests.common import ksw_make_default_gm
 from odoo.tests import TransactionCase, tagged
 
 def _register_papers(env, vehicle):
@@ -35,6 +36,7 @@ class TestFleetPackage(TransactionCase):
         cls.user_a = _user('pk_user_a', 'KSW_fleet_allocation.group_fleet_allocation_user', [cls.dept_a])
         cls.user_b = _user('pk_user_b', 'KSW_fleet_allocation.group_fleet_allocation_user', [cls.dept_b])
         cls.gm = _user('pk_gm', 'KSW_fleet_allocation.group_fleet_allocation_gm')
+        ksw_make_default_gm(cls.env, cls.gm)  # the GM of the (default) unit, not just the group
         cls.hr = _user('pk_hr', 'KSW_vehicle_custody.group_custody_hr')
         cls.accounting = _user('pk_acc', 'KSW_vehicle_custody.group_custody_accounting')
         Employee = cls.env['hr.employee']

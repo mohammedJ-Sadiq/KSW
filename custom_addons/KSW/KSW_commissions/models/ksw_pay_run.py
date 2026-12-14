@@ -24,6 +24,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from .ksw_commission_lock import check_workflow_fields, pay_step_methods
 from odoo.tools import float_compare, float_round
 from odoo.tools.misc import format_datetime
 
@@ -50,6 +51,7 @@ TOTALS_GROUPS = ','.join([
 
 class KswPayRun(models.Model):
     _name = 'ksw.pay.run'
+    _WORKFLOW_FIELDS = frozenset({'state', 'submitted_by', 'submitted_date', 'approved_by', 'approved_date'})
     _description = 'KSW Monthly Pay Run'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'period desc, id desc'
@@ -351,6 +353,7 @@ class KswPayRun(models.Model):
     # ------------------------------------------------------------------
     @api.model_create_multi
     def create(self, vals_list):
+        check_workflow_fields(self, vals_list, self._WORKFLOW_FIELDS)
         Seq = self.env['ir.sequence']
         for vals in vals_list:
             if not vals.get('name') or vals['name'] == 'New':
@@ -361,6 +364,7 @@ class KswPayRun(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
+        check_workflow_fields(self, [vals], self._WORKFLOW_FIELDS)
         if vals.get('period'):
             vals['period'] = fields.Date.to_date(vals['period']).replace(day=1)
         if not self.env.su:
@@ -1413,6 +1417,8 @@ class KswPayRun(models.Model):
             groups.setdefault(bank, self.env['ksw.pay.run.line'])
             groups[bank] |= line
         return groups
+
+pay_step_methods(KswPayRun)
 
 
 class KswPayRunLine(models.Model):

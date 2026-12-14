@@ -8,13 +8,30 @@ HR_GROUP = 'KSW_employee_transfer.group_transfer_hr'
 GM_GROUP = 'KSW_employee_transfer.group_transfer_gm'
 
 
+# Business units (Dec 2026): a department's GM is its unit's (and whoever
+# signs for him), never "whoever holds the GM group". The group still says
+# who may use the GM screens at all.
+def _unit_gm_users(env, department):
+    return department.sudo().x_effective_gm_signer_ids.sudo().user_id if department else env['res.users']
+
+
+def _is_unit_gm(env, department):
+    return env.su or env.user in _unit_gm_users(env, department)
+
+
+def _unit_gm_departments(env):
+    """The departments whose GM step the current user signs."""
+    return env['hr.department'].sudo().search([('x_effective_gm_signer_ids.user_id', '=', env.uid)])
+
+
 class KswEmployeeRequest(models.Model):
     """A department's intent, as in Vehicle Allocation: it releases employees
     it no longer needs, or asks for employees. Only the GM decides; HR
     carries out what he decided (transfer, end of service, hiring)."""
     _name = 'ksw.employee.request'
     _description = 'Employee Release / Request'
-    _inherit = ['mail.thread', 'mail.activity.mixin']
+    # The Manager Assistant prepares, his supervisor confirms (Dec 2026).
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'ksw.assistant.review.mixin']
     _order = 'id desc'
 
     name = fields.Char(default='New', copy=False, readonly=True)
@@ -54,9 +71,14 @@ class KswEmployeeRequest(models.Model):
         """What the current user raises requests for: every department for
         HR and the GM, else those he is attached to."""
         Department = self.env['hr.department']
-        if self._is_hr_or_gm():
+        user = self.env.user
+        if self.env.su or user.has_group(HR_GROUP):
             return Department.search([])
-        return Department.browse(self.env.user._ksw_transfer_home_department_ids())
+        homes = Department.browse(user._ksw_transfer_home_department_ids()
+                                  + user._ksw_transfer_assisted_home_department_ids())
+        if user.has_group(GM_GROUP):
+            homes |= Department.browse(_unit_gm_departments(self.env).ids)
+        return homes
 
     @api.model
     def _default_department_id(self):
@@ -75,10 +97,9 @@ class KswEmployeeRequest(models.Model):
 
     @api.depends_context('uid')
     def _compute_roles(self):
-        is_gm = self.env.su or self.env.user.has_group(GM_GROUP)
         is_hr = self.env.su or self.env.user.has_group(HR_GROUP)
         for request in self:
-            request.x_is_gm = is_gm
+            request.x_is_gm = _is_unit_gm(self.env, request.department_id)
             request.x_is_hr = is_hr
 
     @api.depends('release_line_ids.employee_id', 'addition_line_ids.quantity', 'addition_line_ids.job_id')
@@ -106,9 +127,16 @@ class KswEmployeeRequest(models.Model):
     @api.model
     def _pending_domain(self):
         user = self.env.user
-        mine = [Domain('state', '=', 'draft') & Domain('requested_by_id', '=', user.id)]
-        if self.env.su or user.has_group(GM_GROUP):
+        # A draft he prepared for his supervisor waits on the supervisor,
+        # not on him (the assistant's confirmation step, Dec 2026).
+        mine = [Domain('state', '=', 'draft') & Domain('requested_by_id', '=', user.id)
+                & ~self._ksw_review_held_domain() & Domain('x_sent_back_reason', '=', False),
+                self._ksw_review_pending_domain()]
+        if self.env.su:
             mine.append(Domain('x_waiting_gm', '=', True))
+        else:
+            mine.append(Domain('x_waiting_gm', '=', True)
+                        & Domain('department_id.x_effective_gm_signer_ids.user_id', '=', user.id))
         if self.env.su or user.has_group(HR_GROUP):
             mine.append(Domain('x_waiting_hr', '=', True))
         return Domain.OR(mine)
@@ -160,10 +188,23 @@ class KswEmployeeRequest(models.Model):
             raise UserError(_('Only a draft or cancelled request can be deleted.'))
         return super().unlink()
 
+    # ------------------------------------------------------------------
+    # Prepared by an assistant (ksw.assistant.review.mixin)
+    # ------------------------------------------------------------------
+    def _ksw_review_covers(self, user, department):
+        """He raises it himself: HR, the department's unit GM, or a
+        supervisor answering for it."""
+        if user.has_group(HR_GROUP):
+            return True
+        if department.id in user._ksw_transfer_department_ids():
+            return True
+        return department.id in _unit_gm_departments(self.with_user(user).env).ids
+
     def _check_scope(self):
-        if self.env.su or self._is_hr_or_gm():
+        if self.env.su or self.env.user.has_group(HR_GROUP):
             return
-        scope = set(self.env.user._ksw_transfer_department_ids())
+        scope = set(self.env.user._ksw_transfer_department_ids()) | set(_unit_gm_departments(self.env).ids) \
+            | set(self.env.user._ksw_transfer_assisted_department_ids())
         for request in self:
             if request.department_id.id not in scope:
                 raise UserError(_('You do not answer for the employees of %s.', request.department_id.name))
@@ -187,6 +228,11 @@ class KswEmployeeRequest(models.Model):
                     raise UserError(_('Add the job and number of employees you need.'))
                 if request.release_line_ids:
                     raise UserError(_('A request for employees lists the employees needed only.'))
+        # Prepared by an assistant: it waits for his supervisor, who
+        # confirms it by pressing Submit himself.
+        self = self - self._ksw_review_hold()
+        if not self:
+            return True
         self.sudo().write({'state': 'submitted', 'submitted_date': fields.Datetime.now()})
         for request in self.sudo():
             request.message_post(body=Markup(
@@ -238,6 +284,10 @@ class KswEmployeeRequest(models.Model):
         for request in self:
             if request.state != 'draft':
                 raise UserError(_('%s is submitted: its lines are the GM\'s to decide.', request.name))
+            waiting = request.x_review_supervisor_id
+            if waiting and waiting != self.env.user:
+                raise UserError(_('%(name)s is waiting for %(who)s to confirm it.',
+                                  name=request.name, who=waiting.name))
 
     def _sync_state(self):
         for request in self.sudo().filtered(lambda r: r.state == 'submitted'):
@@ -254,11 +304,11 @@ class KswEmployeeRequest(models.Model):
         def holders(xmlid):
             return self.env.ref(xmlid).sudo().all_user_ids.filtered(lambda u: u.active and not u.share) - not_chosen
 
-        gm_users, hr_users = holders(GM_GROUP), holders(HR_GROUP)
+        hr_users = holders(HR_GROUP)
         for request in self.sudo().exists():
             wanted = {}
             if request.x_waiting_gm:
-                for user in gm_users:
+                for user in _unit_gm_users(self.env, request.department_id) - not_chosen:
                     wanted[user.id] = _('Decide %s', request.name)
             if request.x_waiting_hr:
                 for user in hr_users:
@@ -382,8 +432,8 @@ class KswEmployeeReleaseLine(models.Model):
             raise UserError(_('An employee is listed twice.'))
 
     def action_open_decide(self):
-        if not (self.env.su or self.env.user.has_group(GM_GROUP)):
-            raise UserError(_('Only the GM decides released employees.'))
+        if not all(_is_unit_gm(self.env, l.request_id.department_id) for l in self):
+            raise UserError(_('Only the GM of the releasing unit decides these employees.'))
         lines = self.filtered(lambda l: l.status in ('gm', 'hold'))
         if not lines:
             raise UserError(_('Nothing left to decide here.'))
@@ -397,8 +447,14 @@ class KswEmployeeReleaseLine(models.Model):
         """The GM's decision, from either side (released employee or request).
         Transfer and end of service take him away: that is when his vehicles
         are dealt with (`_ksw_on_leaving`, Vehicle Custody bridge)."""
-        if not (self.env.su or self.env.user.has_group(GM_GROUP)):
-            raise UserError(_('Only the GM decides released employees.'))
+        # Either side may match a move: the releasing unit's GM (choosing the
+        # request) or the requesting unit's GM (choosing a released employee).
+        # Any other decision is the releasing unit's.
+        giving = all(_is_unit_gm(self.env, l.request_id.department_id) for l in self)
+        receiving = bool(addition_line) and _is_unit_gm(self.env, addition_line.department_id)
+        if not (giving or (decision == 'transfer' and receiving)):
+            raise UserError(_('Only the GM of the releasing unit, or of the requesting one for a move, '
+                              'decides these employees.'))
         for line in self:
             if line.status not in ('gm', 'hold'):
                 raise UserError(_('%s is already decided.', line.employee_id.sudo().name))
@@ -411,7 +467,10 @@ class KswEmployeeReleaseLine(models.Model):
         if decision == 'transfer':
             Transfer = self.env['ksw.employee.transfer'].sudo()
             for line in self.sudo():
+                waiting = line._ksw_other_unit_waiting(addition_line, giving, receiving)
                 Transfer.create({
+                    'state': 'unit_gm' if waiting else 'hr',
+                    'x_waiting_department_id': waiting.id if waiting else False,
                     'employee_id': line.employee_id.id,
                     'to_department_id': addition_line.department_id.id,
                     'effective_date': effective_date or fields.Date.context_today(self),
@@ -428,6 +487,22 @@ class KswEmployeeReleaseLine(models.Model):
         self._ksw_post_decision(decision, addition_line, note)
         (self.request_id | addition_line.request_id if addition_line else self.request_id)._sync_state()
         return True
+
+    def _ksw_other_unit_waiting(self, addition_line, giving, receiving):
+        """A move between two units needs the GM of the side that did not
+        decide it (each unit may switch this off: Business Units ▸ Employees
+        Between Departments ▸ "Moves between units need this unit's GM").
+        The department whose GM must accept, or an empty recordset."""
+        self.ensure_one()
+        give_dept = self.sudo().request_id.department_id
+        take_dept = addition_line.sudo().department_id
+        give_unit, take_unit = give_dept.x_effective_business_unit_id, take_dept.x_effective_business_unit_id
+        if give_unit == take_unit or (giving and receiving):
+            return self.env['hr.department']
+        other_dept, other_unit = (take_dept, take_unit) if giving else (give_dept, give_unit)
+        if not other_unit._ksw_step_enabled('employee', 'unit_gm'):
+            return self.env['hr.department']
+        return other_dept
 
     def _ksw_on_leaving(self):
         """Hook: the employee leaves his department (vehicles, …)."""
@@ -575,8 +650,8 @@ class KswEmployeeAdditionLine(models.Model):
 
     def action_open_decide(self):
         self.ensure_one()
-        if not (self.env.su or self.env.user.has_group(GM_GROUP)):
-            raise UserError(_('Only the GM decides employee requests.'))
+        if not _is_unit_gm(self.env, self.department_id):
+            raise UserError(_('Only the GM of the requesting unit decides this request.'))
         if self.status not in ('gm', 'hold'):
             raise UserError(_('Nothing left to decide on this line.'))
         return {
@@ -587,8 +662,8 @@ class KswEmployeeAdditionLine(models.Model):
 
     def _ksw_decide_other(self, decision, quantity, note):
         """External hiring, refusal or hold: the decisions with no employee."""
-        if not (self.env.su or self.env.user.has_group(GM_GROUP)):
-            raise UserError(_('Only the GM decides employee requests.'))
+        if not _is_unit_gm(self.env, self.department_id):
+            raise UserError(_('Only the GM of the requesting unit decides this request.'))
         self.ensure_one()
         line = self.sudo()
         if decision == 'hold':

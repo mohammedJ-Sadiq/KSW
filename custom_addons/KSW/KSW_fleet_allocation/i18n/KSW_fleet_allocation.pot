@@ -1926,6 +1926,8 @@ msgid "Vehicle"
 msgstr ""
 
 #. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/hr_department.py:0
 #: model:ir.ui.menu,name:KSW_fleet_allocation.menu_ksw_fleet_allocation_root
 #: model:res.groups.privilege,name:KSW_fleet_allocation.privilege_fleet_allocation
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_users_form_ksw_fleet_allocation
@@ -2032,6 +2034,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_department_list_fleet_allocation
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_release_decision_wizard_form
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_vehicle_list_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/hr_department.py:0
 msgid "Vehicles"
 msgstr ""
 
@@ -2275,4 +2279,162 @@ msgstr ""
 #. module: KSW_fleet_allocation
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_vehicle_list_allocation
 msgid "Default Driver"
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/wizard/ksw_fleet_allocate_wizard.py:0
+msgid "%s belongs to another unit: its GM gives it (he chooses this request)."
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/hr_department.py:0
+msgid "Its vehicles go to another unit only with its GM"
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/ksw_fleet_request.py:0
+msgid "Only a unit GM decides an additional vehicles request."
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/ksw_fleet_move.py:0
+msgid "Only the GM of the giving or receiving unit cancels a transfer."
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/wizard/ksw_fleet_release_decision_wizard.py:0
+msgid "Only the GM of the releasing unit decides a release."
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/ksw_fleet_request.py:0
+msgid "Only the GM of the requesting unit decides a release."
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/wizard/ksw_fleet_allocate_wizard.py:0
+msgid "Only the GM of the requesting unit refuses or orders vehicles for it."
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/hr_department.py:0
+msgid "The unit's GM decides its vehicle requests and releases"
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/hr_department.py:0
+msgid "gm"
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/ksw_fleet_request.py:0
+msgid "%(name)s is waiting for %(who)s to confirm it."
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model:ir.model.fields,field_description:KSW_fleet_allocation.field_ksw_fleet_request__x_prepared_by_id
+msgid "Prepared By"
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_request_form
+msgid "Prepared by"
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_request_form
+msgid "Send Back…"
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model:ir.model.fields,field_description:KSW_fleet_allocation.field_ksw_fleet_request__x_sent_back_reason
+msgid "Sent Back Because"
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model:ir.model.fields,field_description:KSW_fleet_allocation.field_ksw_fleet_request__x_sent_back_by_id
+msgid "Sent Back By"
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_request_form
+msgid "Sent back by"
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model:ir.model.fields,help:KSW_fleet_allocation.field_ksw_fleet_request__x_prepared_by_id
+msgid "The assistant who prepared it for his supervisor."
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model:ir.model.fields,help:KSW_fleet_allocation.field_ksw_fleet_request__x_review_supervisor_id
+msgid "The supervisor who confirms what his assistant prepared."
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model:ir.model.fields,field_description:KSW_fleet_allocation.field_ksw_fleet_request__x_review_supervisor_id
+msgid "Waiting for Supervisor"
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_request_form
+msgid "Waiting for"
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_request_form
+msgid "to confirm it."
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_request_form
+msgid "for your confirmation."
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_request_form
+msgid "Submit for Review"
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_request_form
+msgid "Submit it to send it to the GM, or Send Back with a reason."
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_request_form
+msgid "Your supervisor submits it to the GM, or sends it back to you."
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model:ir.model,name:KSW_fleet_allocation.model_ksw_business_unit
+msgid "Business Unit"
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/ksw_fleet_vehicle.py:0
+msgid "Sent to the Holding pool by the GM."
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/ksw_fleet_vehicle.py:0
+msgid "<b>%(v)s</b> is now in the Holding pool (not serviced by the workshop: no checkup).%(n)s"
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/ksw_fleet_move.py:0
+msgid "<b>%s</b> now in the Holding pool (not serviced by the workshop: no checkup)."
 msgstr ""

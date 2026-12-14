@@ -106,7 +106,8 @@
 
                     <!-- A loan in its approval chain shows the chain; once it
                          is decided (or for any other deduction) the lifecycle. -->
-                    <field name="approval_state" widget="statusbar"
+                    <field name="x_skipped_steps" invisible="1"/>
+                    <field name="approval_state" widget="statusbar" options="{'skip_field': 'x_skipped_steps'}"
                            statusbar_visible="pending_dm,pending_hr,pending_acc,pending_gm,pending_disbursement,approved"
                            invisible="not is_loan or state != 'draft' or not approval_state or approval_state == 'refused'"/>
                     <field name="state" widget="statusbar"

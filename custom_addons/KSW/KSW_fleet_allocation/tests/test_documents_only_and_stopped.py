@@ -2,6 +2,7 @@ import importlib.util
 from pathlib import Path
 
 from odoo.exceptions import UserError
+from odoo.addons.KSW_base_security.tests.common import ksw_make_default_gm
 from odoo.tests import TransactionCase, tagged
 
 
@@ -26,6 +27,7 @@ class TestDocumentsOnlyAndStopped(TransactionCase):
             'name': 'ds_gm', 'login': 'ds_gm',
             'group_ids': [(6, 0, [cls.env.ref('KSW_fleet_allocation.group_fleet_allocation_gm').id])]})
         cls.env['hr.employee'].create({'name': 'ds_gm', 'user_id': cls.gm.id})
+        ksw_make_default_gm(cls.env, cls.gm)  # the GM of the (default) unit, not just the group
         cls.requester = cls.env['hr.employee'].create({'name': 'DS Requester'})
         Vehicle = cls.env['ksw.fleet.vehicle']
         cls.spare = Vehicle.create({'name': 'DS-T1', 'vehicle_type': 'trailer'})

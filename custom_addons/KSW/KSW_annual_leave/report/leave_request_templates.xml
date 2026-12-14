@@ -24,6 +24,8 @@
                 <t t-set="r" t-value="rd['rec']"/>
                 <t t-set="emp" t-value="rd['emp']"/>
                 <t t-set="layout_document_title">Time Off Request</t>
+                <!-- The verification close is drawn inside the signature block. -->
+                <t t-set="ksw_qr_inline" t-value="True"/>
                 <t t-call="web.external_layout">
                     <div class="page o_ksw_doc" dir="ltr" t-translation="off">
                         <t t-call="KSW_base_security.ksw_doc_style"/>
@@ -38,10 +40,24 @@
                         <table class="o_ignore_layout_styling kd-grid"><tr>
                             <td><div class="kd-l">Employee No.<span class="ar">الرقم الوظيفي</span></div>
                                 <div class="kd-v" t-out="emp.x_employee_no if 'x_employee_no' in emp._fields and emp.x_employee_no else '—'"/></td>
+                            <td><div class="kd-l">National / Iqama ID<span class="ar">الهوية / الإقامة</span></div>
+                                <div class="kd-v" t-out="rd['id_no'] or '—'"/></td>
+                            <td><div class="kd-l">Job Position<span class="ar">المسمى الوظيفي</span></div>
+                                <div class="kd-v" t-out="rd['job'] or '—'"/></td>
+                        </tr><tr>
                             <td><div class="kd-l">Department<span class="ar">القسم</span></div>
                                 <div class="kd-v" t-out="emp.department_id.name or '—'"/></td>
-                            <td><div class="kd-l">Job Position<span class="ar">المسمى الوظيفي</span></div>
-                                <div class="kd-v" t-out="emp.job_title or '—'"/></td>
+                            <td><div class="kd-l">Company<span class="ar">الشركة</span></div>
+                                <div class="kd-v" t-out="rd['company'] or '—'"/></td>
+                            <td><div class="kd-l">Direct Manager<span class="ar">المدير المباشر</span></div>
+                                <div class="kd-v" t-out="rd['manager'] or '—'"/></td>
+                        </tr><tr>
+                            <td><div class="kd-l">Joining date<span class="ar">تاريخ الالتحاق</span></div>
+                                <div class="kd-v" t-out="rd['joining_en'] or '—'"/><div class="kd-sub rtl" t-out="rd['joining_ar']"/></td>
+                            <td><div class="kd-l">Last return<span class="ar">آخر عودة</span></div>
+                                <div class="kd-v" t-out="rd['last_return_en'] or '—'"/><div class="kd-sub rtl" t-out="rd['last_return_ar']"/></td>
+                            <td><div class="kd-l">Balance at request<span class="ar">الرصيد عند الطلب</span></div>
+                                <div class="kd-v" t-out="('%g' % round(rd['balance'], 2)) if rd['balance'] is not None else '—'"/></td>
                         </tr><tr>
                             <td><div class="kd-l">First day<span class="ar">أول يوم</span></div>
                                 <div class="kd-v" t-out="rd['from_en']"/><div class="kd-sub rtl" t-out="rd['from_ar']"/></td>
@@ -50,31 +66,31 @@
                             <td><div class="kd-l">Back at work<span class="ar">العودة للعمل</span></div>
                                 <div class="kd-v" t-out="rd['back_en']"/><div class="kd-sub rtl" t-out="rd['back_ar']"/></td>
                         </tr><tr>
-                            <td><div class="kd-l">Days<span class="ar">عدد الأيام</span></div>
+                            <td><div class="kd-l">Days away<span class="ar">أيام الغياب</span></div>
                                 <div class="kd-v" t-out="'%g' % round(rd['days'], 2)"/></td>
-                            <td><div class="kd-l">Balance at request<span class="ar">الرصيد عند الطلب</span></div>
-                                <div class="kd-v" t-out="('%g' % round(rd['balance'], 2)) if rd['balance'] is not None else '—'"/></td>
+                            <td><div class="kd-l">Balance consumed<span class="ar">الرصيد المستهلك</span></div>
+                                <div class="kd-v" t-out="('%g' % round(rd['consumed'], 2)) if rd['consumed'] is not None else '—'"/></td>
+                            <td><div class="kd-l">Balance after<span class="ar">الرصيد بعد الطلب</span></div>
+                                <div class="kd-v" t-out="('%g' % round(rd['balance_after'], 2)) if rd['balance_after'] is not None else '—'"/></td>
+                        </tr><tr t-if="rd['nature'] or rd['unpaid']">
+                            <td colspan="2"><div class="kd-l">Leave nature<span class="ar">طبيعة الإجازة</span></div>
+                                <div class="kd-v" t-out="rd['nature']['en'] if rd['nature'] else '—'"/>
+                                <div t-if="rd['nature']" class="kd-sub rtl" t-out="rd['nature']['ar']"/></td>
                             <td><div class="kd-l">Of which unpaid<span class="ar">منها بدون أجر</span></div>
                                 <div class="kd-v" t-out="('%g' % round(rd['unpaid'], 2)) if rd['unpaid'] else '—'"/></td>
+                        </tr><tr t-if="rd['ret']">
+                            <td><div class="kd-l">Return date<span class="ar">تاريخ العودة</span></div>
+                                <div class="kd-v" t-out="rd['ret']['date_en'] or '—'"/><div class="kd-sub rtl" t-out="rd['ret']['date_ar']"/></td>
+                            <td><div class="kd-l">Return status<span class="ar">حالة العودة</span></div>
+                                <div class="kd-v" t-out="'Confirmed · مؤكدة' if rd['ret']['confirmed'] else 'On vacation · في إجازة'"/></td>
+                            <td><div class="kd-l">Confirmed by<span class="ar">أكدها</span></div>
+                                <div class="kd-v" t-out="rd['ret']['by'] or '—'"/></td>
                         </tr></table>
 
                         <div t-if="r.name" class="kd-box avoid" style="white-space: normal;"><b>Reason · السبب:</b> <span dir="auto" t-out="r.name"/></div>
 
-                        <h6 class="kd-sec">Approvals<span class="ar">الاعتمادات</span></h6>
-                        <table class="o_ignore_layout_styling kd-list avoid">
-                            <thead><tr>
-                                <th style="width: 38%;">Step<span class="ar">المرحلة</span></th>
-                                <th>By<span class="ar">بواسطة</span></th>
-                                <th style="width: 22%;">Date<span class="ar">التاريخ</span></th>
-                            </tr></thead>
-                            <tbody>
-                                <tr t-foreach="rd['steps']" t-as="s" t-att-class="'even' if s_odd else None">
-                                    <td t-out="s['label']"/>
-                                    <td t-out="s['by'] or '—'"/>
-                                    <td t-out="s['when'] or ('Pending · قيد الانتظار' if r.state not in ('validate', 'refuse', 'cancel') else '—')"/>
-                                </tr>
-                            </tbody>
-                        </table>
+                        <!-- No approvals table (user, Dec 2026): the steps are in the system,
+                             and the QR code beside the signatures opens the request there. -->
 
                         <!-- The figures the approvers entered (HR's penalty, Accounting's
                              ticket, commissions, loans and deductions), line by line: this
@@ -127,19 +143,17 @@
                         </div>
 
                         <table class="o_ignore_layout_styling kd-sign avoid"><tr>
-                            <td><div class="kd-l">Employee<span class="ar">الموظف</span></div>
-                                <div class="kd-v" t-out="emp.name or '&#160;'"/>
+                            <td t-foreach="rd['signatures']" t-as="sg" style="width: 20%;">
+                                <div class="kd-l" t-out="sg['en']"/>
+                                <div class="kd-l rtl" style="text-transform: none; font-size: 10px;" t-out="sg['ar']"/>
+                                <div class="kd-v" style="font-size: 10px; height: 26px; overflow: hidden;" t-out="sg['name'] or '&#160;'"/>
                                 <div class="kd-sign-line"/>
-                                <div class="kd-sub">Signature · التوقيع<span class="ar">Date · التاريخ: &#160;&#160;&#160;/&#160;&#160;&#160;/</span></div></td>
-                            <td><div class="kd-l">Direct Manager<span class="ar">المدير المباشر</span></div>
-                                <div class="kd-v" t-out="emp.parent_id.name if emp.parent_id and emp.parent_id != emp else '&#160;'"/>
-                                <div class="kd-sign-line"/>
-                                <div class="kd-sub">Signature · التوقيع<span class="ar">Date · التاريخ: &#160;&#160;&#160;/&#160;&#160;&#160;/</span></div></td>
-                            <td><div class="kd-l">Human Resources<span class="ar">الموارد البشرية</span></div>
-                                <div class="kd-v">&#160;</div>
-                                <div class="kd-sign-line"/>
-                                <div class="kd-sub">Signature · التوقيع<span class="ar">Date · التاريخ: &#160;&#160;&#160;/&#160;&#160;&#160;/</span></div></td>
+                                <div class="kd-sub" style="font-size: 9px;">Signature · التوقيع</div>
+                                <div class="kd-sub" style="font-size: 9px;">Date · التاريخ: &#160;&#160;&#160;/&#160;&#160;&#160;/</div></td>
                         </tr></table>
+                        <t t-call="KSW_base_security.report_record_qr">
+                            <t t-set="ksw_qr_inline" t-value="False"/>
+                        </t>
                         </div>
                     </div>
                 </t>

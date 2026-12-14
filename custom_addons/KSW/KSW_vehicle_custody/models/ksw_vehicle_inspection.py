@@ -198,6 +198,9 @@ class KswVehicleInspection(models.Model):
         if not self.env.su:
             raise UserError(_('An inspection form opens when the workshop receives the vehicle.'))
         for vals in vals_list:
+            vehicle = self.env['ksw.fleet.vehicle'].sudo().browse(vals.get('vehicle_id') or [])
+            if vehicle.x_no_workshop:
+                raise UserError(_('%s is not serviced by the workshop: it is not inspected there.', vehicle.name))
             if not vals.get('name') or vals['name'] == 'New':
                 vals['name'] = self.env['ir.sequence'].next_by_code('ksw.vehicle.inspection') or 'New'
         return super().create(vals_list)

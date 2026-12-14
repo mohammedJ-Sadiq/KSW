@@ -33,7 +33,8 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 from .ksw_commission_lock import (
-    HANDED_STATES, LOCKING_STATES, check_period_unlocked)
+    HANDED_STATES, LOCKING_STATES, check_period_unlocked, check_workflow_fields,
+    pay_step_methods)
 
 SUB_BATCH_STATES = [
     ('draft', 'Being Prepared'),
@@ -50,6 +51,7 @@ OPEN_STATES = ('draft', 'returned') + HANDED_STATES
 
 class KswPaySubBatch(models.Model):
     _name = 'ksw.pay.sub.batch'
+    _WORKFLOW_FIELDS = frozenset({'state', 'submitted_by', 'submitted_date', 'approved_by', 'approved_date'})
     _description = 'KSW Pay Sub-Batch (early handover of some employees)'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'period desc, id desc'
@@ -271,6 +273,7 @@ class KswPaySubBatch(models.Model):
     # ------------------------------------------------------------------
     @api.model_create_multi
     def create(self, vals_list):
+        check_workflow_fields(self, vals_list, self._WORKFLOW_FIELDS)
         Seq = self.env['ir.sequence']
         employees = []
         for vals in vals_list:
@@ -298,6 +301,7 @@ class KswPaySubBatch(models.Model):
         return records
 
     def write(self, vals):
+        check_workflow_fields(self, [vals], self._WORKFLOW_FIELDS)
         if self.env.context.get('ksw_sub_batch_employees'):
             return super().write(vals)
         commands = vals.pop('employee_ids', None)
@@ -880,3 +884,5 @@ class KswPaySubBatch(models.Model):
             'domain': [('x_sub_batch_id', '=', self.id)],
             'context': {'search_default_grp_employee': 1},
         }
+
+pay_step_methods(KswPaySubBatch)

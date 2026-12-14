@@ -1104,3 +1104,599 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_homeworking.view_employee_form
 msgid "Usual Work Location"
 msgstr ""
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/hr_department.py:0
+msgid ""
+"%(names)s has no user account, so they cannot sign for the General Manager "
+"of %(dept)s. Link a user to the employee record first."
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_res_company__x_group_head_id
+#: model:ir.model.fields,help:KSW_base_security.field_res_config_settings__x_group_head_id
+msgid "Decides the GM step of a General Manager's own requests."
+msgstr ""
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.res_config_settings_view_form_gm
+msgid ""
+"Decides the GM step of a General Manager's own requests. Whoever signs for "
+"him does it on his behalf; with nobody left who can log in, HR records his "
+"paper approval."
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_hr_department__x_effective_gm_signer_ids
+msgid "GM Step Signers"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_res_company__x_group_head_id
+#: model:ir.model.fields,field_description:KSW_base_security.field_res_config_settings__x_group_head_id
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.res_config_settings_view_form_gm
+msgid "Group Head"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_hr_department__x_gm_acting_ids
+msgid ""
+"May sign the GM steps on the General Manager's behalf (recorded as signing "
+"for him). The GM can still sign himself. Set on the department that names "
+"the GM; inherited with it."
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model,name:KSW_base_security.model_ir_actions_report
+msgid "Report Action"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_hr_employee__birthday_public_display
+msgid "Show to all employees"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_res_company__x_group_head_acting_ids
+#: model:ir.model.fields,help:KSW_base_security.field_res_config_settings__x_group_head_acting_ids
+msgid ""
+"Sign the GM step of a General Manager's own requests on the Group Head's "
+"behalf."
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_hr_department__x_gm_acting_ids
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__gm_acting_ids
+msgid "Signs for the GM"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_res_company__x_group_head_acting_ids
+#: model:ir.model.fields,field_description:KSW_base_security.field_res_config_settings__x_group_head_acting_ids
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.res_config_settings_view_form_gm
+msgid "Signs for the Group Head"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_hr_department__x_effective_gm_signer_ids
+msgid ""
+"Technical: the GM and whoever signs for him, for this department. Record "
+"rules and Waiting for Me read this."
+msgstr ""
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.hr_department_view_form_gm
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
+msgid "e.g. the person who runs the operation for the GM"
+msgstr ""
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_business_unit.py:0
+msgid ""
+"%(names)s has no user account, so they cannot sign the GM steps of %(unit)s."
+" Link a user to the employee record first."
+msgstr ""
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_business_unit.py:0
+msgid "%(process)s: %(step)s switched %(state)s."
+msgstr ""
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_business_unit.py:0
+msgid "%(step)s cannot be switched off: the process depends on it."
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__active
+msgid "Active"
+msgstr ""
+
+#. module: KSW_base_security
+#: model_terms:ir.actions.act_window,help:KSW_base_security.ksw_business_unit_action
+msgid "Add the companies of the group"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__step_ids
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
+#: model:ir.actions.act_window,name:KSW_base_security.ksw_business_unit_step_action
+#: model:ir.ui.menu,name:KSW_base_security.menu_ksw_business_unit_step
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_step_view_list
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_step_view_search
+msgid "Approval Steps"
+msgstr ""
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
+msgid "Archived"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model,name:KSW_base_security.model_ksw_business_unit
+#: model:ir.model.fields,field_description:KSW_base_security.field_hr_department__x_business_unit_id
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.hr_department_view_tree_gm
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
+msgid "Business Unit"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model,name:KSW_base_security.model_ksw_business_unit_step
+msgid "Business Unit Approval Step"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.actions.act_window,name:KSW_base_security.ksw_business_unit_action
+#: model:ir.ui.menu,name:KSW_base_security.menu_ksw_business_unit
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_list
+msgid "Business Units"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__company_id
+msgid "Company"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_business_unit__gm_id
+msgid ""
+"Decides the GM steps of the unit's requests (time off, loans, vehicles, "
+"employees). A department that names its own GM keeps him."
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__is_default
+msgid "Default Unit"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__department_ids
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
+msgid "Departments"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_business_unit__is_default
+msgid ""
+"Departments not assigned to another unit, and employees with no department, "
+"belong here."
+msgstr ""
+
+#. module: KSW_base_security
+#: model_terms:ir.actions.act_window,help:KSW_base_security.ksw_business_unit_action
+msgid ""
+"Each unit has its own GM, who signs for him, its departments, and the "
+"approval steps its requests run."
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_hr_department__x_effective_business_unit_id
+msgid "Effective Business Unit"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__employee_count
+msgid "Employees"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_business_unit__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_business_unit__message_has_error
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_business_unit__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit_step__can_skip
+msgid "May Be Switched Off"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__name
+msgid "Name"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_business_unit__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_business_unit__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_business_unit.py:0
+msgid "Only one business unit can be the default one."
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit_step__process
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit_step__process_label
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_step_view_search
+msgid "Process"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__rating_ids
+msgid "Ratings"
+msgstr ""
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
+msgid "Refresh Steps"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit_step__is_active
+msgid "Runs"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
+msgid "Scope"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__sequence
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit_step__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_business_unit__gm_acting_ids
+msgid ""
+"Sign the GM steps on the GM's behalf (recorded as signing for him); the GM "
+"can still sign."
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit_step__name
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit_step__step
+msgid "Step"
+msgstr ""
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
+msgid ""
+"Switch a step off to skip it for this unit's requests.\n"
+"                                A step the process depends on stays on."
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_hr_department__x_business_unit_id
+msgid ""
+"The company of the group this department belongs to (set on the top "
+"department; sub-departments inherit it). Empty: the parent's unit, then the "
+"default one."
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_business_unit__department_ids
+msgid ""
+"The top departments of this unit. Their sub-departments belong to it too."
+msgstr ""
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
+msgid "The unit's top departments: their sub-departments belong to it too."
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit_step__unit_id
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_step_view_search
+msgid "Unit"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_business_unit__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
+msgid "Who Decides"
+msgstr ""
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
+msgid "e.g. Compound"
+msgstr ""
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_business_unit.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
+msgid "off"
+msgstr ""
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_business_unit.py:0
+msgid "on"
+msgstr ""
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid "%(name)s is waiting for %(who)s to confirm it."
+msgstr ""
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid ""
+"%(name)s is waiting for %(who)s to confirm it. Ask %(who)s to send it back "
+"if it needs changing."
+msgstr ""
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid "%s is not waiting for a confirmation."
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_assistant_review_mixin__x_prepared_by_id
+msgid "Prepared By"
+msgstr ""
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid "Prepared by:"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model,name:KSW_base_security.model_ksw_assistant_review_mixin
+msgid "Prepared by an Assistant, Confirmed by the Supervisor"
+msgstr ""
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid "Say why it is going back: the assistant needs to know what to fix."
+msgstr ""
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_ksw_assistant_send_back_form
+msgid "Send Back"
+msgstr ""
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid "Send Back to %s"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model,name:KSW_base_security.model_ksw_assistant_send_back
+msgid "Send a Prepared Request Back to the Assistant"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_assistant_review_mixin__x_sent_back_reason
+msgid "Sent Back Because"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_assistant_review_mixin__x_sent_back_by_id
+msgid "Sent Back By"
+msgstr ""
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid "Submit it to send it on, or Send Back with a reason."
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_assistant_send_back__reason
+msgid "The assistant sees this on the request."
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_assistant_review_mixin__x_prepared_by_id
+msgid "The assistant who prepared it for his supervisor."
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_assistant_review_mixin__x_review_supervisor_id
+msgid "The supervisor who confirms what his assistant prepared."
+msgstr ""
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid "Use Submit or Send Back to move a prepared request on."
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_assistant_review_mixin__x_review_supervisor_id
+msgid "Waiting for Supervisor"
+msgstr ""
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_ksw_assistant_send_back_form
+msgid "What has to be corrected?"
+msgstr ""
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid "↩ Sent back by the supervisor"
+msgstr ""
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid "✅ Confirmed by the supervisor"
+msgstr ""
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid "📝 Prepared for your confirmation"
+msgstr ""
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid "Reason:"
+msgstr ""
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid "By:"
+msgstr ""
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_business_unit.py:0
+msgid "%(process)s needs at least one step: switch another one on first."
+msgstr ""
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
+msgid "<span class=\"o_stat_text\">Approval Steps</span>"
+msgstr ""
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_business_unit.py:0
+msgid "Approval Steps: %s"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model,name:KSW_base_security.model_ksw_unit_steps_mixin
+msgid "Business Unit Approval Steps"
+msgstr ""
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_step_view_list
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_step_view_search
+msgid "Can Be Switched Off"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit_step__category
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_step_view_search
+msgid "Category"
+msgstr ""
+
+#. module: KSW_base_security
+#: model_terms:ir.actions.act_window,help:KSW_base_security.ksw_business_unit_step_action
+msgid "Each app lists its approval steps here, for every business unit."
+msgstr ""
+
+#. module: KSW_base_security
+#: model_terms:ir.actions.act_window,help:KSW_base_security.ksw_business_unit_step_action
+msgid "No approval steps yet"
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_unit_steps_mixin__x_skipped_steps
+msgid "Status values of the steps the employee's business unit switched off."
+msgstr ""
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__skipped_step_count
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_unit_steps_mixin__x_skipped_steps
+msgid "Steps Switched Off"
+msgstr ""
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_step_view_search
+msgid "Switched Off"
+msgstr ""

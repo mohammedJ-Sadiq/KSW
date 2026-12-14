@@ -61,6 +61,42 @@ class HrDepartment(models.Model):
              "this, never x_gm_id.",
     )
 
+    # Business units inside the one CR (Dec 2026): Compound's GM is Ali
+    # H. Shakhs but Ahmed Nazmi runs the operation and signs for him, the
+    # way Mohammed Amin signs for Hussain Al-Shakhs at the top. The people
+    # who sign the GM step on the GM's behalf belong to the level that names
+    # the GM, and are inherited with it.
+    x_gm_acting_ids = fields.Many2many(
+        'hr.employee',
+        relation='ksw_department_gm_acting_rel',
+        column1='department_id', column2='employee_id',
+        string='Signs for the GM',
+        tracking=True,
+        help="May sign the GM steps on the General Manager's behalf (recorded "
+             "as signing for him). The GM can still sign himself. Set on the "
+             "department that names the GM; inherited with it.",
+    )
+
+    x_business_unit_id = fields.Many2one(
+        'ksw.business.unit', string='Business Unit', tracking=True, index=True,
+        help="The company of the group this department belongs to (set on the top department; "
+             "sub-departments inherit it). Empty: the parent's unit, then the default one.")
+    x_effective_business_unit_id = fields.Many2one(
+        'ksw.business.unit', string='Effective Business Unit', compute='_compute_effective_business_unit',
+        store=True, recursive=True, index=True)
+
+    x_effective_gm_signer_ids = fields.Many2many(
+        'hr.employee',
+        relation='ksw_department_effective_gm_signer_rel',
+        column1='department_id', column2='employee_id',
+        string='GM Step Signers',
+        compute='_compute_effective_gm',
+        store=True,
+        recursive=True,
+        help="Technical: the GM and whoever signs for him, for this "
+             "department. Record rules and Waiting for Me read this.",
+    )
+
     x_accountant_ids = fields.Many2many(
         'hr.employee',
         relation='ksw_department_accountant_rel',
@@ -87,15 +123,41 @@ class HrDepartment(models.Model):
              "approval guards read this, never x_accountant_ids.",
     )
 
-    @api.depends('x_gm_id', 'parent_id', 'parent_id.x_effective_gm_id',
+    @api.depends('x_business_unit_id', 'parent_id', 'parent_id.x_effective_business_unit_id', 'company_id')
+    def _compute_effective_business_unit(self):
+        Unit = self.env['ksw.business.unit']
+        for dept in self:
+            dept.x_effective_business_unit_id = (
+                dept.x_business_unit_id
+                or dept.parent_id.x_effective_business_unit_id
+                or Unit._ksw_default_unit(dept.company_id or self.env.company))
+
+    @api.depends('x_gm_id', 'x_gm_acting_ids', 'parent_id', 'parent_id.x_effective_gm_id',
+                 'parent_id.x_effective_gm_signer_ids',
+                 'x_business_unit_id', 'x_business_unit_id.gm_id', 'x_business_unit_id.gm_acting_ids',
                  'company_id', 'company_id.x_default_gm_id')
     def _compute_effective_gm(self):
+        # The department's own GM; else its unit's (set where the unit is
+        # assigned); else the parent's; else the default unit's; else the
+        # company default.
+        Unit = self.env['ksw.business.unit']
         for dept in self:
-            dept.x_effective_gm_id = (
-                dept.x_gm_id
-                or dept.parent_id.x_effective_gm_id
-                or dept.company_id.x_default_gm_id
-            )
+            unit = dept.x_business_unit_id
+            if dept.x_gm_id:
+                gm, signers = dept.x_gm_id, dept.x_gm_id | dept.x_gm_acting_ids
+            elif unit.gm_id:
+                gm, signers = unit.gm_id, unit.gm_id | unit.gm_acting_ids
+            elif dept.parent_id.x_effective_gm_id:
+                gm, signers = dept.parent_id.x_effective_gm_id, dept.parent_id.x_effective_gm_signer_ids
+            else:
+                default = Unit._ksw_default_unit(dept.company_id or self.env.company)
+                if default.gm_id:
+                    gm, signers = default.gm_id, default.gm_id | default.gm_acting_ids
+                else:
+                    gm = dept.company_id.x_default_gm_id
+                    signers = gm
+            dept.x_effective_gm_id = gm
+            dept.x_effective_gm_signer_ids = signers
 
     @api.depends('x_accountant_ids', 'parent_id',
                  'parent_id.x_effective_accountant_ids',
@@ -134,6 +196,17 @@ class HrDepartment(models.Model):
                     "employee record first.",
                     name=dept.x_gm_id.name, dept=dept.display_name,
                 ))
+
+    @api.constrains('x_gm_acting_ids')
+    def _check_gm_acting_have_users(self):
+        for dept in self:
+            orphans = dept.x_gm_acting_ids.sudo().filtered(lambda e: not e.user_id)
+            if orphans:
+                raise ValidationError(_(
+                    "%(names)s has no user account, so they cannot sign for the "
+                    "General Manager of %(dept)s. Link a user to the employee "
+                    "record first.",
+                    names=', '.join(orphans.mapped('name')), dept=dept.display_name))
 
     @api.constrains('x_accountant_ids')
     def _check_accountants_have_users(self):
@@ -226,7 +299,7 @@ class HrDepartment(models.Model):
             employees, self._ksw_accountant_capability_groups())
 
     def _ksw_sync_gm_capability(self):
-        self._ksw_grant_gm_capability(self.mapped('x_gm_id'))
+        self._ksw_grant_gm_capability(self.mapped('x_gm_id') | self.mapped('x_gm_acting_ids'))
 
     def _ksw_sync_accountant_capability(self):
         self._ksw_grant_accountant_capability(self.mapped('x_accountant_ids'))
@@ -240,7 +313,7 @@ class HrDepartment(models.Model):
 
     def write(self, vals):
         res = super().write(vals)
-        if 'x_gm_id' in vals:
+        if 'x_gm_id' in vals or 'x_gm_acting_ids' in vals:
             self.filtered('x_gm_id')._ksw_sync_gm_capability()
         if 'x_accountant_ids' in vals:
             self.filtered('x_accountant_ids')._ksw_sync_accountant_capability()

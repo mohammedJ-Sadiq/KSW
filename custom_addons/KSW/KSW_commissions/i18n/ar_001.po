@@ -1864,6 +1864,7 @@ msgstr "موجود أيضاً في %(where)s"
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.employee_review_sections
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_settlement_item__amount
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file_line__amount
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_pick__amount
 msgid "Amount"
 msgstr "المبلغ"
 
@@ -2996,6 +2997,7 @@ msgstr "على مستوى الشركة"
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_employee_rate_search
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_entry_search
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_recurring_search
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_pick__component_id
 msgid "Component"
 msgstr "المكوّن"
 
@@ -3320,6 +3322,7 @@ msgstr "بدل إدخال البيانات"
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.employee_review_sections
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.report_annual_vacation_commission_detail
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_settlement_item__event_date
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_pick__date
 msgid "Date"
 msgstr "التاريخ"
 
@@ -3842,6 +3845,7 @@ msgstr "عيد الفطر"
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_deduction_commission_only__employee_id
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file_line__employee_id
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_bank_file_search
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_pick__employee_name
 msgid "Employee"
 msgstr "الموظف"
 
@@ -4068,6 +4072,7 @@ msgstr "القيود:"
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_leave_commission_entry__entry_id
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_line__entry_ids
 #: model:res.groups,name:KSW_commissions.group_entry_sales
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_pick__entry_id
 msgid "Entry"
 msgstr "القيد"
 
@@ -6881,6 +6886,7 @@ msgstr ""
 #: model:ksw.pay.component,qty_label:KSW_commissions.pay_component_gm_extra
 #: code:addons/KSW_commissions/models/ksw_pay_component.py:0
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_line__quantity_display
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_pick__quantity_display
 msgid "Quantity"
 msgstr "الكمية"
 
@@ -6972,6 +6978,7 @@ msgstr "يقرأ ك"
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_deduction_commission_only_wizard__reason
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_deduction_commission_only_form
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_return_wizard__reason
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_pick__reason_id
 msgid "Reason"
 msgstr "السبب"
 
@@ -7740,6 +7747,7 @@ msgstr "حدد حسابا بنكيا واحدا على الأقل لتحديده
 
 #. module: KSW_commissions
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_gm_review_reason_form
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_pick__selected
 msgid "Send Back"
 msgstr "إعادة"
 
@@ -14989,5 +14997,65 @@ msgstr "⏰ أقسام لم تؤكد اكتمال شهرها بعد"
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_gm_review_line_list_check
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_gm_review_line_list_reopen
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_gm_review_reason_form
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_pick__what_for
 msgid "What For"
 msgstr "البيان"
+
+#. module: KSW_commissions
+#: model:ir.model,name:KSW_commissions.model_ksw_pay_gm_review_pick
+msgid "An entry the GM may send back on its own"
+msgstr "قيد يمكن للمدير العام إعادته منفردًا"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/ksw_pay_handover_wizards.py:0
+msgid ""
+"Only a system administrator can open the General Manager's review to look at"
+" it."
+msgstr "لا يفتح مراجعة المدير العام للاطلاع عليها إلا مسؤول النظام."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/ksw_pay_handover_wizards.py:0
+msgid "Review (view only) — %(name)s"
+msgstr "مراجعة (عرض فقط) — %(name)s"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/ksw_pay_handover_wizards.py:0
+msgid "There is nothing waiting for the General Manager here."
+msgstr "لا يوجد هنا ما ينتظر المدير العام."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/ksw_pay_handover_wizards.py:0
+msgid ""
+"This review is view only. Approving and returning stay with the General "
+"Manager."
+msgstr "هذه المراجعة للعرض فقط. يبقى الاعتماد والإعادة للمدير العام."
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_gm_review_reason_form
+msgid "Tick All"
+msgstr "تحديد الكل"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/ksw_pay_handover_wizards.py:0
+msgid "Tick the entries to send back."
+msgstr "حدّد القيود المراد إعادتها."
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_gm_review_reason_form
+msgid "Untick All"
+msgstr "إلغاء تحديد الكل"
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_gm_review_reason_form
+msgid "Untick the entries that are right: they stay waiting for approval."
+msgstr "أزل التحديد عن القيود الصحيحة: تبقى بانتظار الاعتماد."
+
+#. module: KSW_commissions
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_gm_review_wizard__mode__view
+msgid "View only (system administrator)"
+msgstr "عرض فقط (مسؤول النظام)"

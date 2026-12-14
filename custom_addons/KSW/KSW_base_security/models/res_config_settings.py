@@ -25,3 +25,12 @@ class ResConfigSettings(models.TransientModel):
              "whose department has no Accounting Approvers of its own (and "
              "for employees with no department at all).",
     )
+
+    x_group_head_id = fields.Many2one(
+        'hr.employee', related='company_id.x_group_head_id', readonly=False,
+        string='Group Head')
+    x_group_head_acting_ids = fields.Many2many(
+        'hr.employee', relation='ksw_company_group_head_acting_rel',
+        column1='company_id', column2='employee_id',
+        related='company_id.x_group_head_acting_ids', readonly=False,
+        string='Signs for the Group Head')
