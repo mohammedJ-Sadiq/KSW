@@ -84,7 +84,7 @@ DAY_DIVISOR_MAX = 31.0
 
 class KswPayComponent(models.Model):
     _name = 'ksw.pay.component'
-    _description = 'KSW Pay Component'
+    _description = 'Pay Component'
     _order = 'sequence, code'
 
     name = fields.Char(required=True, translate=True)

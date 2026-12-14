@@ -53,7 +53,7 @@ BATCH_STATES = [
 class KswPayBatch(models.Model):
     _name = 'ksw.pay.batch'
     _WORKFLOW_FIELDS = frozenset({'state', 'submitted_by', 'submitted_date'})
-    _description = 'KSW Pay Entry Batch'
+    _description = 'Commission Batch'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'period desc, component_id, id desc'
 
@@ -1419,7 +1419,7 @@ class KswPayEntry(models.Model):
     _name = 'ksw.pay.entry'
     _WORKFLOW_FIELDS = frozenset({'state', 'x_acc_checked_by', 'x_acc_checked_date',
                                   'x_returned_by', 'x_returned_date'})
-    _description = 'KSW Pay Entry'
+    _description = 'Commission Entry'
     _order = 'batch_id, employee_id, date, id'
 
     batch_id = fields.Many2one(
@@ -2748,4 +2748,4 @@ class KswPayEntry(models.Model):
         return True
 
 
-pay_step_methods(KswPayBatch)
+pay_step_methods(KswPayBatch, '_sync_state_from_entries')

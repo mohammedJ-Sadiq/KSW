@@ -96,9 +96,14 @@
                 </header>
 
                 <sheet>
+                    <!-- What, for whom and when is the title; the number is the
+                         eyebrow (Dec 2026 UI review). -->
                     <div class="oe_title">
-                        <h1><field name="name" readonly="1"/></h1>
+                        <div class="o_ksw_eyebrow"><field name="name" readonly="1"/></div>
+                        <h1 invisible="not id"><field name="display_name" readonly="1"/></h1>
                     </div>
+                    <field name="x_next_html" class="o_ksw_checks" nolabel="1" readonly="1"
+                           invisible="not x_next_html"/>
 
                     <div class="alert alert-warning" role="alert"
                          invisible="not return_reason or state != 'draft'">
@@ -166,13 +171,13 @@
                         or Send Back with a reason.
                     </div>
                     <div class="alert alert-info" role="alert"
-                         invisible="not handed_over_date or state != 'submitted' or submission_state == 'submitted'">
+                         invisible="1">
                         <strong>Sent to the General Manager on its own.</strong>
                         The other components stay open. Reopen this one to
                         take it back while he has not acted on it.
                     </div>
                     <div class="alert alert-info" role="alert"
-                         invisible="submission_state != 'submitted' or state == 'approved'">
+                         invisible="1">
                         <strong>Handed over to the General Manager.</strong>
                         This batch is frozen because
                         <field name="submission_id" readonly="1" nolabel="1"
@@ -185,7 +190,9 @@
                         <group string="What and when">
                             <field name="component_id" readonly="is_locked"
                                    options="{'no_create': True}"/>
-                            <field name="period" options="{'min_precision': 'months'}" readonly="is_locked"/>
+                            <field name="period" options="{'min_precision': 'months'}" readonly="is_locked"
+                                   invisible="id and state != 'draft'"/>
+                            <field name="x_period_label" string="Period" invisible="not id or state == 'draft'"/>
                         </group>
                         <group string="For whom">
                             <field name="allowed_department_ids" invisible="1"/>
@@ -237,7 +244,8 @@
                                     <field name="x_vacation_blocked" column_invisible="1"/>
                                     <field name="x_vacation_hold"
                                            string="On Vacation" readonly="1"
-                                           optional="show"/>
+                                           optional="show"
+                                           column_invisible="not parent.x_vacation_hold_warning and not parent.x_vacation_return_note and not parent.x_vacation_settled_note"/>
                                     <!-- A second look: above the fingerprint,
                                          above the monthly limit, or hours
                                          worked back from an amount. -->
@@ -248,6 +256,7 @@
                                          the run, and locked server-side. -->
                                     <field name="x_vacation_settlement"
                                            readonly="1" optional="show"
+                                           column_invisible="not parent.x_vacation_hold_warning and not parent.x_vacation_return_note and not parent.x_vacation_settled_note"
                                            decoration-info="x_vacation_settlement"/>
                                     <!-- Off the parent, not off the line's
                                          own component_id: that one is a

@@ -46,3 +46,4 @@ from . import hr_payslip                  # filters parked KSW_DED_* inputs out 
 from . import hr_salary_rule              # attaches KSW_COMMISSIONS to the structures
 from . import ksw_leave_commission_entry  # what a vacation request latched
 from . import hr_leave                    # commission entries paid on the vacation payslip
+from . import ksw_pay_object_page

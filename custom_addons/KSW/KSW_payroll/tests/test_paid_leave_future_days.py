@@ -13,7 +13,7 @@ answers the question without the row.  Annual vacation stays deducted: its
 days are paid by VACATION_BAL.
 
     wage=6000  travel=500  →  deductible base 6500
-    August has 31 days → daily rate = round(6500 / 31) = 210
+    4 unpresented August days → round(6500 x 4 / 31) = 839
 """
 from datetime import date
 
@@ -67,7 +67,8 @@ class TestPaidLeaveFutureDays(TransactionCase):
         cls.day_from = date(2026, 8, 3)
         cls.day_to = date(2026, 8, 6)
         cls.days = 4
-        cls.daily_rate = round(6500.0 / 31.0)  # 210
+        # Unpresented days are rounded once, over the whole run of days.
+        cls.deducted = round(6500.0 * cls.days / 31.0)  # 839
 
     def _validated_leave(self, leave_type):
         leave = self.env['hr.leave'].with_context(
@@ -93,7 +94,7 @@ class TestPaidLeaveFutureDays(TransactionCase):
         """The control: no leave, nothing recorded, every day deducted."""
         wd = self._worked_days()
         self.assertEqual(wd['ATT_ABS']['number_of_days'], self.days)
-        self.assertEqual(wd['ATT_DED']['amount'], self.days * self.daily_rate)
+        self.assertEqual(wd['ATT_DED']['amount'], self.deducted)
 
     def test_paid_leave_days_without_rows_are_paid(self):
         self._validated_leave(self.marriage_type)
@@ -106,7 +107,7 @@ class TestPaidLeaveFutureDays(TransactionCase):
         self._validated_leave(self.unpaid_type)
         wd = self._worked_days()
         self.assertEqual(wd['ATT_ABS']['number_of_days'], self.days)
-        self.assertEqual(wd['ATT_DED']['amount'], self.days * self.daily_rate)
+        self.assertEqual(wd['ATT_DED']['amount'], self.deducted)
 
     def test_leave_not_yet_approved_is_deducted(self):
         leave = self._validated_leave(self.marriage_type)
@@ -131,7 +132,7 @@ class TestPaidLeaveFutureDays(TransactionCase):
         self.assertEqual(leave.state, 'validate')
         wd = self._worked_days()
         self.assertEqual(wd['ATT_ABS']['number_of_days'], self.days)
-        self.assertEqual(wd['ATT_DED']['amount'], self.days * self.daily_rate)
+        self.assertEqual(wd['ATT_DED']['amount'], self.deducted)
 
     def test_breakdown_matches_worked_days(self):
         self._validated_leave(self.marriage_type)

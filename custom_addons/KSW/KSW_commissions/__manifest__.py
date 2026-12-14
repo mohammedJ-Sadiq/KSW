@@ -88,6 +88,7 @@ not part of the commission request.
         'views/hr_leave_views.xml',
         'views/res_config_settings_views.xml',
         'views/menu.xml',
+        'report/department_sheet.xml',
         'views/ksw_pay_bank_file_views.xml',
     ],
     'installable': True,

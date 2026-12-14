@@ -50,13 +50,17 @@
                             string="Import Again" type="object"
                             class="btn-secondary" icon="fa-refresh"
                             invisible="not x_can_reimport"/>
+                    <!-- One home for the GM's decision (Dec 2026 UI review): the review
+                         dialog, row by row (tick all to approve all).
+                         Approving or returning everything from the form
+                         duplicated it. -->
                     <button name="action_approve" string="Approve"
                             type="object" class="btn-primary"
-                            invisible="not x_can_review"
+                            invisible="1"
                             confirm="Approve every entry this sub-batch has waiting? They are locked once you do."/>
                     <button name="action_open_review"
-                            string="Review by Component…" type="object"
-                            class="btn-secondary"
+                            string="Review and Approve…" type="object"
+                            class="btn-primary"
                             invisible="not x_can_review"/>
                     <button name="action_open_review_readonly"
                             string="Review by Component…" type="object"
@@ -292,6 +296,18 @@
                 Press Submit to GM on your department's month and pick the
                 employees, or Send Early… on a single batch.
             </p>
+        </field>
+    </record>
+
+    <record id="action_ksw_pay_sub_batch_waiting" model="ir.actions.act_window">
+        <field name="name">Sub-Batches Waiting for Me</field>
+        <field name="res_model">ksw.pay.sub.batch</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing waits for you</p>
+            <p>A sub-batch sent early appears here when it is your step to check or approve it.</p>
         </field>
     </record>
 

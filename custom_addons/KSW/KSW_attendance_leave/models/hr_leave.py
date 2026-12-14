@@ -25,7 +25,8 @@ class HrLeave(models.Model):
                "('check_in', '<=', request_date_to)] + "
                "(['|', ('x_late_minutes', '>', 0), "
                "'&', ('x_early_leave_minutes', '>', 0), "
-               "('check_in', '<', context_today().strftime('%Y-%m-%d'))] "
+               "'|', ('check_in', '<', context_today().strftime('%Y-%m-%d')), "
+               "('worked_hours', '>', 0)] "
                "if request_unit_hours else [('x_is_absent', '=', True)])",
         help="Select the attendance records with issues (late, early leave, or absence) "
              "that this time-off request is meant to cover.",
@@ -141,12 +142,15 @@ class HrLeave(models.Model):
                     'accepted_minutes': att.x_late_minutes,
                 }))
 
-            # Early-leave is only meaningful once the workday has actually
-            # ended -- while it's still in progress, the employee has only
-            # checked in, so x_early_leave_minutes is computed against a
-            # placeholder check-out and does not reflect a real early leave.
-            # The employee can still file this once the day is over.
-            if att.x_early_leave_minutes > 0 and check_date < today:
+            # Early-leave is only meaningful once the employee has really
+            # checked out: a single punch is stored with check-out equal to
+            # check-in (worked_hours 0), and x_early_leave_minutes is then
+            # computed against that placeholder, nearly the whole shift
+            # (ticket 5015). A real check-out today is filed the same day
+            # (KSWCO attendance 383850, left at 14:50 and had to wait for
+            # tomorrow). Same gate as the x_attendance_ids domain.
+            if att.x_early_leave_minutes > 0 and (
+                    check_date < today or (att.worked_hours or 0.0) > 0):
                 hour_from = sched_end - att.x_early_leave_minutes / 60.0
                 hour_to = sched_end
                 all_from.append(hour_from)

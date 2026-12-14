@@ -107,9 +107,16 @@
                         </button>
                     </div>
 
+                    <!-- The month is the title, its number the eyebrow (Dec 2026 UI
+                         review: the page opened on "PR050108"). -->
                     <div class="oe_title">
-                        <h1><field name="name" readonly="1"/></h1>
+                        <div class="o_ksw_eyebrow"><field name="name" readonly="1"/></div>
+                        <h1><field name="display_name" readonly="1"/></h1>
                     </div>
+                    <field name="x_next_html" class="o_ksw_checks" nolabel="1" readonly="1"
+                           invisible="not x_next_html"/>
+                    <field name="x_track_html" class="o_ksw_checks" nolabel="1" readonly="1"
+                           invisible="not x_track_html"/>
 
                     <!-- Already paid on a vacation payslip: left out of
                          the register, said here before approval. -->
@@ -156,7 +163,7 @@
                     </div>
 
                     <div class="alert alert-info" role="alert"
-                         invisible="state != 'open' or not pending_department_count"
+                         invisible="1"
                          groups="KSW_commissions.group_commission_gm">
                         <strong>Still waiting on
                         <field name="pending_department_count" nolabel="1"
@@ -174,8 +181,9 @@
                     <group>
                         <group string="Month">
                             <field name="period" options="{'min_precision': 'months'}"
-                                   readonly="state != 'open'"/>
-                            <field name="gm_id" readonly="1"
+                                   readonly="state != 'open'" invisible="id"/>
+                            <field name="x_period_label" invisible="not id"/>
+                            <field name="gm_id" readonly="1" invisible="id"
                                    options="{'no_open': True}"/>
                             <field name="currency_id" invisible="1"/>
                         </group>

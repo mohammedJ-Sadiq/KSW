@@ -2012,6 +2012,8 @@ msgstr ""
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_submission__state__approved
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_search
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_deduction_commission_only__state__approved
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
 msgid "Approved"
 msgstr "معتمد"
 
@@ -3516,6 +3518,7 @@ msgstr "القسم:"
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run__x_visible_submission_ids
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_review__department_ids
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_submit_wizard__submission_ids
+#: model:ir.ui.menu,name:KSW_commissions.menu_ksw_pay_waiting_departments
 msgid "Departments"
 msgstr "الأقسام"
 
@@ -6479,6 +6482,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_bank_file__follow_state__paid
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_bank_file_line__state__paid
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_run_line__x_payment_status__paid
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
 msgid "Paid"
 msgstr "مسدد"
 
@@ -6572,6 +6576,7 @@ msgstr ""
 #. module: KSW_commissions
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_employee_rate__component_id
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_component_form
+#: model:ir.model,name:KSW_commissions.model_ksw_pay_component
 msgid "Pay Component"
 msgstr "مكوّن المستحقات"
 
@@ -8068,6 +8073,7 @@ msgstr "إلى"
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_submission__sub_batch_ids
 #: model:ir.ui.menu,name:KSW_commissions.menu_ksw_pay_sub_batch
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
+#: model:ir.ui.menu,name:KSW_commissions.menu_ksw_pay_waiting_sub_batches
 msgid "Sub-Batches"
 msgstr "الدفعات الفرعية"
 
@@ -10736,6 +10742,7 @@ msgstr "قيود تسوية العمولات في BAS"
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_settlement__run_id
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__run_id
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file_line__run_id
+#: model:ir.model,name:KSW_commissions.model_ksw_pay_run
 msgid "Commission Month"
 msgstr "شهر العمولة"
 
@@ -13329,6 +13336,7 @@ msgstr "لا يوجد هنا ما ينتظر تدقيق المحاسبة."
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_deduction_commission_only_search
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run__x_is_pending_my_action
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_search_bank_files
+#: model:ir.ui.menu,name:KSW_commissions.menu_ksw_pay_waiting_section
 msgid "Waiting for Me"
 msgstr "بانتظاري"
 
@@ -13339,6 +13347,8 @@ msgstr "بانتظاري"
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_list
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_search
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
 msgid "With Accounting"
 msgstr "لدى المحاسبة"
 
@@ -13925,6 +13935,7 @@ msgstr ""
 #. module: KSW_commissions
 #. odoo-python
 #: code:addons/KSW_commissions/models/ksw_deduction_commission_only.py:0
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
 msgid "the General Manager"
 msgstr "المدير العام"
 
@@ -15059,3 +15070,463 @@ msgstr "أزل التحديد عن القيود الصحيحة: تبقى بان�
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_gm_review_wizard__mode__view
 msgid "View only (system administrator)"
 msgstr "عرض فقط (مسؤول النظام)"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "%(claimed)s claimed this month, the fingerprint recorded %(att)s"
+msgstr "المطالب به هذا الشهر %(claimed)s، والمسجل في البصمة %(att)s"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_commission_lock.py:0
+msgid ""
+"%(fields)s: set only by the buttons (Submit, Checked, Approve, Return), "
+"never typed in."
+msgstr ""
+"%(fields)s: تُضبط بالأزرار فقط (إرسال، تم التدقيق، اعتماد، إرجاع) ولا تُكتب "
+"يدوياً."
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_entry__x_claim_check
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_line__x_claim_check
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_pick__x_claim_check
+msgid "Check"
+msgstr "للمراجعة"
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_component__x_check_attendance
+msgid "Compare with Attendance"
+msgstr "المقارنة بالحضور"
+
+#. module: KSW_commissions
+#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_component__x_check_attendance
+msgid ""
+"For employees on fingerprint attendance, warn when the quantity claimed in a"
+" month is more than the overtime their attendance recorded. Attendance-sheet"
+" employees are not compared."
+msgstr ""
+"للموظفين على البصمة: تنبيه عندما تزيد الكمية المطالب بها في الشهر على العمل "
+"الإضافي المسجل في حضورهم. لا يُقارَن موظفو كشف الحضور."
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_component_form
+msgid "Second look"
+msgstr "مراجعة إضافية"
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_component__x_monthly_warn_qty
+msgid "Warn Above per Month"
+msgstr "التنبيه عند تجاوز (شهرياً)"
+
+#. module: KSW_commissions
+#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_component__x_monthly_warn_qty
+msgid ""
+"Warn when one employee's quantity of this component in a month goes above "
+"this (0: no warning). Overtime: 60 hours a month is 720 a year."
+msgstr ""
+"تنبيه عندما تتجاوز كمية الموظف من هذا البند في الشهر هذا الحد (0: بلا "
+"تنبيه). العمل الإضافي: 60 ساعة شهرياً تعادل 720 ساعة سنوياً."
+
+#. module: KSW_commissions
+#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_entry__x_claim_check
+#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_gm_review_pick__x_claim_check
+msgid ""
+"Why this row deserves a second look: more claimed this month than the "
+"fingerprint recorded, more than the component's monthly limit, or hours that"
+" look worked back from a round amount."
+msgstr ""
+"سبب حاجة هذا السطر إلى مراجعة: مطالبة هذا الشهر أكثر مما سجلته البصمة، أو "
+"أكثر من الحد الشهري للبند، أو ساعات تبدو محسوبة عكسياً من مبلغ مقرَّب."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "above %(limit)s %(unit)s a month"
+msgstr "أكثر من %(limit)s %(unit)s في الشهر"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "hours look worked back from a round amount"
+msgstr "الساعات تبدو محسوبة عكسياً من مبلغ مقرَّب"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid ""
+"%(n)s department(s) wait for your approval: %(names)s. Open one and press "
+"Review and Approve…."
+msgstr ""
+"%(n)s أقسام بانتظار اعتمادك: %(names)s. افتح أحدها واضغط مراجعة واعتماد…."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "%(n)s rows approved"
+msgstr "%(n)s بنود معتمدة"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "%(n)s rows back with %(who)s for correction"
+msgstr "%(n)s بنود أُعيدت إلى %(who)s للتصحيح"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid ""
+"%(n)s rows came back for correction: fix them in their batch and send them "
+"again."
+msgstr "أُعيد %(n)s بنود للتصحيح: صحّحها في دفعتها وأرسلها من جديد."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "%(n)s rows still being entered"
+msgstr "%(n)s بنود ما زالت قيد الإدخال"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "%(n)s rows still being entered by %(who)s"
+msgstr "%(n)s بنود ما زالت قيد الإدخال لدى %(who)s"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "%(n)s rows with Accounting"
+msgstr "%(n)s بنود لدى المحاسبة"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "%(n)s rows with Accounting (%(who)s)"
+msgstr "%(n)s بنود لدى المحاسبة (%(who)s)"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "%(n)s rows with Accounting for checking"
+msgstr "%(n)s بنود لدى المحاسبة للتدقيق"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "%(n)s rows with the General Manager"
+msgstr "%(n)s بنود لدى المدير العام"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "%(n)s rows with the General Manager, %(who)s"
+msgstr "%(n)s بنود لدى المدير العام، %(who)s"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "%(n)s rows · %(a)s"
+msgstr "%(n)s بنود · %(a)s"
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_pay_submission_waiting
+msgid ""
+"A department month appears here when it is your step: to confirm, to check "
+"for Accounting, or to approve."
+msgstr ""
+"يظهر هنا شهر القسم عندما تكون الخطوة خطوتك: للتأكيد، أو للتدقيق في المحاسبة،"
+" أو للاعتماد."
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_pay_sub_batch_waiting
+msgid ""
+"A sub-batch sent early appears here when it is your step to check or approve"
+" it."
+msgstr ""
+"تظهر هنا الدفعة الجزئية المرسلة مبكراً عندما تكون خطوتك تدقيقها أو اعتمادها."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "Accounting"
+msgstr "المحاسبة"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "Approved and paid"
+msgstr "معتمد ومصروف"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "Approved; paid with the month"
+msgstr "معتمد؛ يُصرف مع الشهر"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "Approved; with Accounting for payment."
+msgstr "معتمد؛ لدى المحاسبة للصرف."
+
+#. module: KSW_commissions
+#: model:ir.model,name:KSW_commissions.model_ksw_pay_batch
+msgid "Commission Batch"
+msgstr "دفعة العمولات"
+
+#. module: KSW_commissions
+#: model:ir.model,name:KSW_commissions.model_ksw_pay_entry
+msgid "Commission Entry"
+msgstr "بند العمولات"
+
+#. module: KSW_commissions
+#: model:ir.model,name:KSW_commissions.model_ksw_pay_run_line
+msgid "Commission Payment Line"
+msgstr "سطر صرف العمولات"
+
+#. module: KSW_commissions
+#: model:ir.model,name:KSW_commissions.model_ksw_pay_pipeline
+msgid "Commission Rows by Step"
+msgstr "بنود العمولات حسب الخطوة"
+
+#. module: KSW_commissions
+#: model:ir.model,name:KSW_commissions.model_ksw_pay_sub_batch
+msgid "Commission Sub-Batch"
+msgstr "دفعة العمولات الجزئية"
+
+#. module: KSW_commissions
+#: model:ir.model,name:KSW_commissions.model_ksw_pay_submission
+msgid "Department Commission Month"
+msgstr "شهر عمولات القسم"
+
+#. module: KSW_commissions
+#: model:ir.actions.report,name:KSW_commissions.action_report_department_sheet
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.report_department_sheet
+msgid "Department Commission Sheet"
+msgstr "كشف عمولات القسم"
+
+#. module: KSW_commissions
+#: model:ir.actions.act_window,name:KSW_commissions.action_ksw_pay_submission_waiting
+msgid "Departments Waiting for Me"
+msgstr "أقسام بانتظاري"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "Entering"
+msgstr "قيد الإدخال"
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_pay_sub_batch_waiting
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_pay_submission_waiting
+msgid "Nothing waits for you"
+msgstr "لا شيء بانتظارك"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "Paid on %(d)s by %(who)s."
+msgstr "صُرف بتاريخ %(d)s بواسطة %(who)s."
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
+msgid "Print"
+msgstr "طباعة"
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_sub_batch_form
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
+msgid "Review and Approve…"
+msgstr "مراجعة واعتماد…"
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run__x_track_html
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_submission__x_track_html
+msgid "Rows by Step"
+msgstr "البنود حسب الخطوة"
+
+#. module: KSW_commissions
+#: model:ir.actions.act_window,name:KSW_commissions.action_ksw_pay_sub_batch_waiting
+msgid "Sub-Batches Waiting for Me"
+msgstr "دفعات جزئية بانتظاري"
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_batch__x_next_html
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run__x_next_html
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_submission__x_next_html
+msgid "What Happens Now"
+msgstr "ما يحدث الآن"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "With the GM"
+msgstr "لدى المدير العام"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "Your step:"
+msgstr "خطوتك:"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "check %(n)s rows (%(a)s), then press Checked: Send to GM."
+msgstr "دقّق %(n)s بنود (%(a)s)، ثم اضغط تم التدقيق: إرسال للمدير العام."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid ""
+"enter the month in its batches; each batch you Submit goes to Accounting. "
+"When the month is complete, press Confirm Month Complete."
+msgstr ""
+"أدخل الشهر في دفعاته؛ كل دفعة ترسلها تذهب إلى المحاسبة. وعند اكتمال الشهر "
+"اضغط تأكيد اكتمال الشهر."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid ""
+"every approved department is ready: press Finalise & Send to Accounting."
+msgstr "كل الأقسام المعتمدة جاهزة: اضغط إنهاء وإرسال إلى المحاسبة."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid ""
+"export the bank file (%(a)s), then Mark Paid once the bank has paid it."
+msgstr "صدّر ملف البنك (%(a)s)، ثم اضغط تم الصرف بعد أن يصرفه البنك."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "gm"
+msgstr "gm"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid ""
+"review %(n)s rows (%(a)s) with Review and Approve…, then approve or return "
+"each one."
+msgstr "راجع %(n)s بنود (%(a)s) من مراجعة واعتماد…، ثم اعتمد كل بند أو أعده."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "the supervisor"
+msgstr "المشرف"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid ""
+"your departments are still being entered: Confirm My Month Complete when "
+"they are done."
+msgstr "أقسامك ما زالت قيد الإدخال: اضغط تأكيد اكتمال شهري عند الانتهاء."
+
+#. module: KSW_commissions
+#: model:ir.actions.report,print_report_name:KSW_commissions.action_report_department_sheet
+msgid "'Commissions - %s' % (object.display_name or '')"
+msgstr "'Commissions - %s' % (object.display_name or '')"
+
+#. module: KSW_commissions
+#: model:mail.template,body_html:KSW_commissions.mail_template_submission_to_gm
+msgid ""
+"<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"                <p>Hello,</p>\n"
+"                <p>\n"
+"                    The commissions of\n"
+"                    <strong><t t-out=\"object.display_name or ''\">Department</t></strong>,\n"
+"                    prepared by <t t-out=\"(object.submitted_by or object.department_id.manager_id.user_id).name or object.department_id.manager_id.name or ''\">the supervisor</t>,\n"
+"                    have been checked by Accounting and are waiting for your approval.\n"
+"                </p>\n"
+"                <table style=\"border-collapse: collapse; margin: 12px 0;\">\n"
+"                    <tr>\n"
+"                        <td style=\"padding: 4px 16px 4px 0;\">Batches</td>\n"
+"                        <td style=\"padding: 4px 0;\"><strong><t t-out=\"object.batch_count or 0\">0</t></strong></td>\n"
+"                    </tr>\n"
+"                    <tr>\n"
+"                        <td style=\"padding: 4px 16px 4px 0;\">Records</td>\n"
+"                        <td style=\"padding: 4px 0;\"><strong><t t-out=\"object.entry_count or 0\">0</t></strong></td>\n"
+"                    </tr>\n"
+"                    <tr>\n"
+"                        <td style=\"padding: 4px 16px 4px 0;\">Employees</td>\n"
+"                        <td style=\"padding: 4px 0;\"><strong><t t-out=\"object.employee_count or 0\">0</t></strong></td>\n"
+"                    </tr>\n"
+"                    <tr>\n"
+"                        <td style=\"padding: 4px 16px 4px 0;\">Total</td>\n"
+"                        <td style=\"padding: 4px 0;\">\n"
+"                            <strong><t t-out=\"'%.2f' % (object.total_amount or 0.0)\">0.00</t>\n"
+"                            <t t-out=\"object.currency_id.name or ''\">SAR</t></strong>\n"
+"                        </td>\n"
+"                    </tr>\n"
+"                </table>\n"
+"                <p>\n"
+"                    Open the department and press Review and Approve: every\n"
+"                    row is listed with what it is for and anything to check,\n"
+"                    and you approve or return each one.\n"
+"                </p>\n"
+"            </div>\n"
+"        "
+msgstr ""
+"<div style=\"margin: 0px; padding: 0px; font-size: 13px;\" dir=\"rtl\">\n"
+"                <p>السلام عليكم،</p>\n"
+"                <p>\n"
+"                    دققت المحاسبة عمولات\n"
+"                    <strong><t t-out=\"object.display_name or ''\">القسم</t></strong>،\n"
+"                    التي أعدّها <t t-out=\"(object.submitted_by or object.department_id.manager_id.user_id).name or object.department_id.manager_id.name or ''\">المشرف</t>،\n"
+"                    وهي بانتظار اعتمادكم.\n"
+"                </p>\n"
+"                <table style=\"border-collapse: collapse; margin: 12px 0;\">\n"
+"                    <tr>\n"
+"                        <td style=\"padding: 4px 16px 4px 0;\">الدفعات</td>\n"
+"                        <td style=\"padding: 4px 0;\"><strong><t t-out=\"object.batch_count or 0\">0</t></strong></td>\n"
+"                    </tr>\n"
+"                    <tr>\n"
+"                        <td style=\"padding: 4px 16px 4px 0;\">السجلات</td>\n"
+"                        <td style=\"padding: 4px 0;\"><strong><t t-out=\"object.entry_count or 0\">0</t></strong></td>\n"
+"                    </tr>\n"
+"                    <tr>\n"
+"                        <td style=\"padding: 4px 16px 4px 0;\">الموظفون</td>\n"
+"                        <td style=\"padding: 4px 0;\"><strong><t t-out=\"object.employee_count or 0\">0</t></strong></td>\n"
+"                    </tr>\n"
+"                    <tr>\n"
+"                        <td style=\"padding: 4px 16px 4px 0;\">الإجمالي</td>\n"
+"                        <td style=\"padding: 4px 0;\">\n"
+"                            <strong><t t-out=\"'%.2f' % (object.total_amount or 0.0)\">0.00</t>\n"
+"                            <t t-out=\"object.currency_id.name or ''\">ريال</t></strong>\n"
+"                        </td>\n"
+"                    </tr>\n"
+"                </table>\n"
+"                <p>\n"
+"                    افتح القسم واضغط مراجعة واعتماد: يظهر كل بند مع بيانه وما يحتاج إلى مراجعة، فتعتمد كل بند أو تعيده.\n"
+"                </p>\n"
+"            </div>\n"
+"        "
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "accounting"
+msgstr "accounting"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "approved"
+msgstr "approved"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "entering"
+msgstr "entering"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "paid"
+msgstr "paid"

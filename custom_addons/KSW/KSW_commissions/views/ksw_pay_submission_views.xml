@@ -58,16 +58,20 @@
                          mine", and a groups= filter that is narrower than
                          the compute would hide the button from a GM who is
                          genuinely responsible. -->
+                    <!-- One home for the GM's decision (Dec 2026 UI review): the review
+                         dialog, row by row (tick all to approve all).
+                         Approving or returning everything from the form
+                         duplicated it. -->
                     <button name="action_approve" string="Approve"
                             type="object" class="btn-primary"
-                            invisible="not x_can_approve"
+                            invisible="1"
                             confirm="Approve everything this department has waiting on you? Those entries are locked once you do."/>
                     <!-- Partial decisions: the review screen, component by
                          component — approve or return the employees he
                          ticks; the rest stay waiting on him. -->
                     <button name="action_open_review"
-                            string="Review by Component…"
-                            type="object" class="btn-secondary"
+                            string="Review and Approve…"
+                            type="object" class="btn-primary"
                             invisible="not x_can_approve"/>
                     <!-- The system administrator's look at the same
                          screen, without its Approve and Return. -->
@@ -79,8 +83,11 @@
                             invisible="not x_can_view_review"/>
                     <button name="action_return" string="Return All"
                             type="object" class="btn-secondary"
-                            invisible="not x_can_return"
+                            invisible="1"
                             confirm="Send everything waiting back to the supervisor, with the reason typed below?"/>
+                    <button name="action_print_sheet" type="object" string="Print"
+                            icon="fa-print" class="btn-secondary"
+                            invisible="not id or not entry_count"/>
                     <button name="action_open_reopen"
                             string="Reopen Approved…"
                             type="object" class="btn-secondary"
@@ -113,6 +120,14 @@
                     <div class="oe_title">
                         <h1><field name="display_name" readonly="1"/></h1>
                     </div>
+
+                    <!-- What happens now, and the rows by step (Dec 2026 UI
+                         review): replaces the status banners; the alerts
+                         below are the exceptions. -->
+                    <field name="x_next_html" class="o_ksw_checks" nolabel="1" readonly="1"
+                           invisible="not x_next_html"/>
+                    <field name="x_track_html" class="o_ksw_checks" nolabel="1" readonly="1"
+                           invisible="not x_track_html"/>
 
                     <!-- The month is over and the supervisor has not said it
                          is complete. Also on his Home until he does. -->
@@ -169,7 +184,7 @@
                                 string="Open the sub-batch"/>
                     </div>
                     <div class="alert alert-info" role="status"
-                         invisible="not acc_entry_count or x_can_acc_check">
+                         invisible="1">
                         <field name="acc_entry_count" readonly="1"
                                class="oe_inline"/>
                         entr(ies) are with Accounting for checking. They
@@ -215,7 +230,7 @@
                          Readonly for everyone else so it reads as a record
                          of what happened rather than an editable note. -->
                     <group string="Return Reason"
-                           invisible="not x_can_return"
+                           invisible="1"
                            groups="KSW_commissions.group_commission_gm">
                         <field name="return_reason" nolabel="1"
                                placeholder="What has to be corrected before this can be approved?"/>
@@ -398,6 +413,21 @@
                 they recorded, and whether they have submitted it for
                 approval.
             </p>
+        </field>
+    </record>
+
+    <!-- Waiting for Me (Dec 2026 UI review): the approvers' first menu, the
+         departments whose next step is the viewer's (the Home items). -->
+    <record id="action_ksw_pay_submission_waiting" model="ir.actions.act_window">
+        <field name="name">Departments Waiting for Me</field>
+        <field name="res_model">ksw.pay.submission</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="search_view_id" ref="view_ksw_pay_submission_search"/>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing waits for you</p>
+            <p>A department month appears here when it is your step: to confirm, to check for Accounting, or to approve.</p>
         </field>
     </record>
 

@@ -148,8 +148,8 @@ def check_workflow_fields(records, vals_list, names):
     for vals in vals_list:
         touched |= names & set(vals)
     if touched:
-        raise UserError(_(
-            "%(fields)s on %(what)s are set by its buttons (submit, check, approve, "
-            "return), not edited directly.",
-            fields=', '.join(sorted(records._fields[f].string for f in touched)),
-            what=records._description))
+        raise UserError(records.env._(
+            "%(fields)s: set only by the buttons (Submit, Checked, Approve, Return), "
+            "never typed in.",
+            fields=', '.join(sorted(records._fields[f]._description_string(records.env)
+                                    for f in touched))))

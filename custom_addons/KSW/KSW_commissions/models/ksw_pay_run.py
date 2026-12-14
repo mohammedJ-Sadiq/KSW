@@ -52,7 +52,7 @@ TOTALS_GROUPS = ','.join([
 class KswPayRun(models.Model):
     _name = 'ksw.pay.run'
     _WORKFLOW_FIELDS = frozenset({'state', 'submitted_by', 'submitted_date', 'approved_by', 'approved_date'})
-    _description = 'KSW Monthly Pay Run'
+    _description = 'Commission Month'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'period desc, id desc'
 
@@ -1418,13 +1418,13 @@ class KswPayRun(models.Model):
             groups[bank] |= line
         return groups
 
-pay_step_methods(KswPayRun)
+pay_step_methods(KswPayRun, '_mark_lines_paid', '_return_lines', '_finalise_month', '_finalise_if_complete')
 
 
 class KswPayRunLine(models.Model):
     """One employee's payment for the month — generated, not typed."""
     _name = 'ksw.pay.run.line'
-    _description = 'KSW Pay Run Line'
+    _description = 'Commission Payment Line'
     _order = 'run_id, employee_id'
 
     run_id = fields.Many2one(

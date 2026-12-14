@@ -56,7 +56,7 @@ CONFIRM_ESCALATION_DAYS = 3
 class KswPaySubmission(models.Model):
     _name = 'ksw.pay.submission'
     _WORKFLOW_FIELDS = frozenset({'state', 'submitted_by', 'submitted_date', 'returned_by'})
-    _description = 'KSW Department Commission Submission'
+    _description = 'Department Commission Month'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'period desc, department_id, site_id, id'
 
@@ -312,6 +312,7 @@ class KswPaySubmission(models.Model):
         is_supervisor = user.has_group(
             'KSW_commissions.group_commission_supervisor')
         is_admin = user.has_group('base.group_system')
+        is_officer = user.has_group('KSW_commissions.group_commission_officer')
         for rec in self:
             locked = rec.run_id.state in LOCKING_STATES
             # Per record, not per user: being a GM somewhere says nothing
@@ -324,7 +325,13 @@ class KswPaySubmission(models.Model):
             )
             signs = rec._may_hand_over(user)
             rec.x_may_hand_over = signs
-            rec.x_can_submit = preparing and signs
+            # The button is the supervisor's (Dec 2026 UI review: the GM and
+            # the accountant saw "Confirm Month Complete" as their primary
+            # action). The server still lets a GM send rows he added himself,
+            # so the creator of a batch keeps it.
+            own = (is_officer or rec.sudo().department_id.manager_id.user_id == user
+                   or user in rec.sudo().batch_ids.create_uid)
+            rec.x_can_submit = preparing and signs and own
             rec.x_waits_on_supervisor = preparing and not signs
             waiting = bool(rec.pending_entry_count)
             rec.x_can_return = is_my_gm and not locked and waiting
@@ -1254,4 +1261,4 @@ class KswPaySubmission(models.Model):
             'domain': [('submission_id', '=', self.id)],
         }
 
-pay_step_methods(KswPaySubmission)
+pay_step_methods(KswPaySubmission, '_sync_state_from_entries')

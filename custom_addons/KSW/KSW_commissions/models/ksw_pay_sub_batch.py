@@ -52,7 +52,7 @@ OPEN_STATES = ('draft', 'returned') + HANDED_STATES
 class KswPaySubBatch(models.Model):
     _name = 'ksw.pay.sub.batch'
     _WORKFLOW_FIELDS = frozenset({'state', 'submitted_by', 'submitted_date', 'approved_by', 'approved_date'})
-    _description = 'KSW Pay Sub-Batch (early handover of some employees)'
+    _description = 'Commission Sub-Batch'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'period desc, id desc'
 
@@ -885,4 +885,4 @@ class KswPaySubBatch(models.Model):
             'context': {'search_default_grp_employee': 1},
         }
 
-pay_step_methods(KswPaySubBatch)
+pay_step_methods(KswPaySubBatch, '_sync_state_from_entries')
