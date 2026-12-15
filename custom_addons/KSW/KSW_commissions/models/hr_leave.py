@@ -368,7 +368,7 @@ class HrLeave(models.Model):
                     '<a href="/odoo/ksw.pay.batch/%(id)s" target="_blank" '
                     'title="%(title)s">%(name)s</a>'
                 ) % {'id': batch.id, 'name': row['batch_name'] or '',
-                     'title': _('Open the batch')}
+                     'title': _('Open the component')}
             else:
                 batch_ref = row['batch_name'] or ''
             body += Markup(
@@ -393,7 +393,7 @@ class HrLeave(models.Model):
             '<th class="text-end">%(total)s</th></tr></tfoot></table>'
         ) % {
             'h_month': _('Month'), 'h_what': _('Pay Type'),
-            'h_date': _('Date'), 'h_batch': _('Batch'),
+            'h_date': _('Date'), 'h_batch': _('Component'),
             'h_amount': _('Amount'), 'h_total': _('Total'),
             'rows': body,
             'total': '{:,.2f}'.format(sum(r['amount'] for r in rows)),

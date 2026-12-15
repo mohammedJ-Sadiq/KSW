@@ -97,9 +97,9 @@
                         </page>
                         <page string="Collection Commissions" name="collection_sections">
                             <div class="text-muted mb-2">
-                                As «عمولات تحصيل» in the workbook: each
-                                collection line under the block (rule) that
-                                pays it.
+                                As the workbook's collection commissions
+                                sheet: each collection line under the block
+                                (rule) that pays it.
                             </div>
                             <field name="x_collection_line_ids"
                                    readonly="state != 'draft'">
@@ -129,9 +129,9 @@
                         </page>
                         <page string="Sales Commissions" name="sales_sections">
                             <div class="text-muted mb-2">
-                                As «عمولات البيع» in the workbook: each sales
-                                line under the block (rule) that pays it,
-                                distilled water included.
+                                As the workbook's sales commissions sheet:
+                                each sales line under the block (rule) that
+                                pays it, distilled water included.
                             </div>
                             <field name="x_sales_line_ids"
                                    readonly="state != 'draft'">
@@ -476,6 +476,10 @@
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_ksw_sales_commission_sheet_search"/>
         <field name="context">{'search_default_group_period': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No monthly sheet yet</p>
+            <p>One sheet per salesperson and month: sales, collections and the commission earned.</p>
+        </field>
     </record>
 
 </odoo>

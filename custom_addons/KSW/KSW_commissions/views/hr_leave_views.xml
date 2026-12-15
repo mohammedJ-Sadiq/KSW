@@ -102,7 +102,7 @@
                      invisible="not x_commission_entries_applies or not x_commission_pending_count">
                     <strong>Not included: awaiting General Manager approval.</strong>
                     These entries are recorded in the Commissions app but
-                    their batch has not been approved yet, so the vacation
+                    their component has not been approved yet, so the vacation
                     payslip does not pay them. Once the General Manager
                     approves them, the accountant can include them with
                     <em>Refresh Commissions</em> at Step 4.
@@ -147,7 +147,7 @@
                                     <th>Month</th>
                                     <th>Pay Type</th>
                                     <th class="text-center">Date</th>
-                                    <th>Batch</th>
+                                    <th>Component</th>
                                     <th class="text-end">Amount (SAR)</th>
                                 </tr>
                             </thead>
@@ -192,7 +192,7 @@
                         <thead><tr>
                             <th style="width: 14%;">Month<span class="ar">الشهر</span></th>
                             <th>Pay type<span class="ar">نوع الصرف</span></th>
-                            <th style="width: 30%;">Batch<span class="ar">الدفعة</span></th>
+                            <th style="width: 30%;">Component<span class="ar">المكوّن</span></th>
                             <th style="width: 18%; text-align: right;">Amount (SAR)<span class="ar">المبلغ (ريال)</span></th>
                         </tr></thead>
                         <tbody>

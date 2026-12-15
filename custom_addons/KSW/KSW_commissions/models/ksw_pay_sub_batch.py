@@ -80,11 +80,11 @@ class KswPaySubBatch(models.Model):
     # only on the per-component sub-batches of 19.0.4.26.0 – 4.38.0, which
     # keep drawing from that one batch.
     batch_id = fields.Many2one(
-        'ksw.pay.batch', string='Component Batch', readonly=True,
+        'ksw.pay.batch', string='Component', readonly=True,
         index=True, ondelete='restrict')
     component_id = fields.Many2one(
         related='batch_id.component_id', store=True, readonly=True,
-        string='Component')
+        string='Pay Component')
     employee_ids = fields.Many2many(
         'hr.employee', 'ksw_pay_sub_batch_employee_rel', 'sub_batch_id',
         'employee_id', string='Employees',
@@ -290,7 +290,7 @@ class KswPaySubBatch(models.Model):
                 raise UserError(_(
                     "A sub-batch belongs to a department's month: press "
                     "Submit to GM on it, or Send Early… on one of its "
-                    "batches."))
+                    "components."))
             self._default_range(vals)
         records = super().create(vals_list)
         for rec, commands in zip(records, employees):
@@ -857,7 +857,7 @@ class KswPaySubBatch(models.Model):
         if not self._importer_batches():
             raise UserError(_(
                 "%(name)s has no imported component — correct its rows in "
-                "their batches.", name=self.name))
+                "their components.", name=self.name))
         skipped = self._import_trips(self.sudo().employee_ids)
         self._collect_entries()
         return {

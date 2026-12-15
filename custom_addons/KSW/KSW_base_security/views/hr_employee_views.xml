@@ -28,8 +28,25 @@
             <field name="name" position="attributes">
                 <attribute name="filter_domain">['|', '|', ('work_email', 'ilike', self), ('name', 'ilike', self), ('ssnid', 'ilike', self)]</attribute>
             </field>
+            <!-- Data completeness (Dec 2026 review: on KSWCO 421 of 438 had no job
+                 position, 36 no nationality, 15 no manager). -->
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter name="ksw_missing_iqama" string="Missing Iqama / ID" domain="[('ssnid', '=', False)]"
+                        groups="hr.group_hr_user"/>
+                <filter name="ksw_missing_nationality" string="Missing Nationality" domain="[('country_id', '=', False)]"
+                        groups="hr.group_hr_user"/>
+                <filter name="ksw_missing_manager" string="Missing Manager" domain="[('parent_id', '=', False)]"
+                        groups="hr.group_hr_user"/>
+                <filter name="ksw_missing_department" string="Missing Department" domain="[('department_id', '=', False)]"
+                        groups="hr.group_hr_user"/>
+                <filter name="ksw_missing_job" string="Missing Job Position" domain="[('job_id', '=', False)]"
+                        groups="hr.group_hr_user"/>
+                <filter name="ksw_missing_birthday" string="Missing Birthday" domain="[('birthday', '=', False)]"
+                        groups="hr.group_hr_user"/>
+            </xpath>
             <field name="name" position="after">
-                <field name="ssnid" string="SSN No"
+                <field name="ssnid" string="Iqama / National ID No."
                        groups="hr.group_hr_user,KSW_base_security.group_hr_employee_subordinate,KSW_base_security.group_hr_employee_supervisor,KSW_base_security.group_hr_employee_supervisor_cascading"/>
             </field>
         </field>

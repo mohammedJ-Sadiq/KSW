@@ -693,3 +693,9 @@ msgstr "تم تحديث منصة تم عبر %s."
 #: model:ir.model,name:KSW_tamm.model_ksw_vehicle_custody_request
 msgid "Vehicle Handover Form"
 msgstr "نموذج تسليم واستلام المركبة"
+
+#. module: KSW_tamm
+#. odoo-python
+#: code:addons/KSW_tamm/models/ksw_tamm_request.py:0
+msgid "%s: the Iqama / National ID No. is empty."
+msgstr "%s: رقم الإقامة / الهوية الوطنية فارغ."

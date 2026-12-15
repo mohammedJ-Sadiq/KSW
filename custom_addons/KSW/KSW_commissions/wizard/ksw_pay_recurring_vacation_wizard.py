@@ -21,7 +21,7 @@ class KswPayRecurringVacationWizard(models.TransientModel):
     _description = 'Add Recurring: employees with a vacation pending approval'
 
     batch_id = fields.Many2one(
-        'ksw.pay.batch', required=True, readonly=True, ondelete='cascade')
+        'ksw.pay.batch', string='Component', required=True, readonly=True, ondelete='cascade')
     line_ids = fields.One2many(
         'ksw.pay.recurring.vacation.wizard.line', 'wizard_id')
 

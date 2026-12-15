@@ -1,10 +1,10 @@
 {
     'name': 'KSW - Base Security Extensions',
-    'version': '19.0.1.13.0',
+    'version': '19.0.1.14.0',
     'category': 'Human Resources',
     'summary': 'Extended security groups and rules for Employees and Attendances',
     'author': 'KSW',
-    'depends': ['hr', 'hr_attendance', 'om_hr_payroll', 'hr_holidays', 'hr_homeworking', 'contacts', 'utm', 'sale'],
+    'depends': ['hr', 'hr_attendance', 'om_hr_payroll', 'hr_holidays', 'hr_homeworking', 'contacts', 'utm', 'sale', 'auth_password_policy'],
     'data': [
         'security/security.xml',
         'security/ir.model.access.csv',
@@ -17,6 +17,9 @@
         'views/ksw_assistant_send_back_views.xml',
         'views/ksw_user_group_log_views.xml',
         'views/menus.xml',
+        'views/hr_menu_cleanup.xml',
+        'views/ksw_access_policy_views.xml',
+        'views/ksw_access_role_views.xml',
         'report/report_record_qr.xml',
         'report/report_doc_kit.xml',
     ],

@@ -90,7 +90,7 @@
                         <button name="action_open_batches" type="object"
                                 class="oe_stat_button" icon="fa-list">
                             <field name="batch_count" widget="statinfo"
-                                   string="Batches"/>
+                                   string="Components"/>
                         </button>
                         <button name="action_open_register" type="object"
                                 class="oe_stat_button" icon="fa-money"
@@ -187,7 +187,7 @@
                                    options="{'no_open': True}"/>
                             <field name="currency_id" invisible="1"/>
                         </group>
-                        <group string="Approval">
+                        <group string="Approval" invisible="not submitted_by and not approved_by">
                             <field name="submitted_by" readonly="1"
                                    invisible="not submitted_by"/>
                             <field name="approved_by" readonly="1"
@@ -204,7 +204,7 @@
                              reading a plain one2many does not apply the
                              comodel's record rules, so a supervisor would
                              otherwise see every department here. -->
-                        <page string="By Department" name="departments">
+                        <page string="Batches" name="departments">
                             <field name="x_my_submission_ids" invisible="1"/>
                             <field name="x_visible_submission_ids" nolabel="1"
                                    readonly="1">
@@ -220,7 +220,7 @@
                                     <field name="submitted_date"
                                            optional="show"/>
                                     <field name="batch_count"
-                                           string="Batches"/>
+                                           string="Components"/>
                                     <field name="entry_count"
                                            string="Records"/>
                                     <field name="employee_count"/>
@@ -233,13 +233,13 @@
                                 </list>
                             </field>
                             <div class="text-muted mt-2">
-                                One row per department. Open a row to see its
-                                batches, its employees and the reason it was
+                                One batch per department. Open a row to see its
+                                components, its employees and the reason it was
                                 returned, if it was.
                             </div>
                         </page>
 
-                        <page string="Batches" name="batches">
+                        <page string="Components" name="batches">
                             <field name="batch_ids" nolabel="1" readonly="1">
                                 <list decoration-info="state == 'submitted'"
                                       decoration-muted="state == 'approved'">
@@ -421,11 +421,12 @@
         <field name="name">ksw.pay.run.list</field>
         <field name="model">ksw.pay.run</field>
         <field name="arch" type="xml">
-            <list decoration-info="state == 'submitted'"
+            <list default_order="period desc, id desc" decoration-info="state == 'submitted'"
                   decoration-success="state == 'approved'"
                   decoration-muted="state in ['open', 'paid']">
                 <field name="name"/>
-                <field name="period" options="{'min_precision': 'months'}"/>
+                <field name="period" column_invisible="1"/>
+                <field name="x_period_label" string="Month"/>
                 <field name="gm_id" optional="show"/>
                 <field name="submitted_department_count"
                        string="Departments In"/>
@@ -453,6 +454,9 @@
                 <field name="name"/>
                 <field name="period" options="{'min_precision': 'months'}"/>
                 <field name="gm_id"/>
+                <filter name="waiting_me" string="Waiting for Me"
+                        domain="[('x_is_pending_my_action', '=', True)]"/>
+                <separator/>
                 <filter name="open" string="Open"
                         domain="[('state','=','open')]"/>
                 <filter name="submitted" string="Awaiting GM"
@@ -481,7 +485,7 @@
                 Open this month's pay run
             </p>
             <p>
-                One run per month. Supervisors submit their batches into it,
+                One run per month. Supervisors submit their components into it,
                 the General Manager approves the month in one action, and the
                 accountant exports the bank file.
             </p>
@@ -493,16 +497,21 @@
         <field name="res_model">ksw.pay.run.line</field>
         <field name="view_mode">list</field>
         <field name="context">{'search_default_grp_period': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to pay yet</p>
+            <p>One line per employee once a month is approved: what is paid, what loans take, and to which bank account.</p>
+        </field>
     </record>
 
     <record id="view_ksw_pay_run_line_list" model="ir.ui.view">
         <field name="name">ksw.pay.run.line.list</field>
         <field name="model">ksw.pay.run.line</field>
         <field name="arch" type="xml">
-            <list create="false" delete="false">
+            <list default_order="period desc, id desc" create="false" delete="false">
                 <field name="employee_id"/>
                 <field name="department_id" optional="show"/>
-                <field name="period" options="{'min_precision': 'months'}"/>
+                <field name="period" column_invisible="1"/>
+                <field name="x_period_label" string="Month"/>
                 <field name="earnings" sum="Earnings"/>
                 <field name="loan_offset" sum="Loans"/>
                 <field name="net_payable" sum="Payable"/>

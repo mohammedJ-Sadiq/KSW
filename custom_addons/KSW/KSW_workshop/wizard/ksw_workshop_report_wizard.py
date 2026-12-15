@@ -291,7 +291,7 @@ class KswWorkshopReportWizard(models.TransientModel):
                     'technician': 'technician_id', 'client': 'client_id'}.get(key)
         else:
             spec = {'vehicle': 'vehicle_id', 'repair_type': 'request_type_ids',
-                    'technician': 'technician_label', 'vehicle_type': 'vehicle_type',
+                    'technician': 'technician_ids', 'vehicle_type': 'vehicle_type',
                     'client': 'client_id'}.get(key)
         if not spec:
             label = self._selection_label(self._name, 'group_by', key)
@@ -454,6 +454,10 @@ class KswWorkshopReportWizard(models.TransientModel):
                 return [((1, 0), _('Unclassified'))]
             return [((0, rtype.sequence, rtype.id), rtype.name) for rtype in self._shown_types(request)]
         if group_by == 'technician':
+            # Two technicians on one repair: counted under each, like repair types.
+            technicians = request.technician_ids.sorted(lambda t: (t.is_external, t.name or ''))
+            if technicians:
+                return [((t.name,), t.name) for t in technicians]
             label = request.technician_label or _('Not recorded')
             return [((label,), label)]
         if group_by == 'client':
@@ -633,7 +637,9 @@ class KswWorkshopReportWizard(models.TransientModel):
             'show_vehicle': self.report_type != 'vehicle',
             'show_cost': show_cost,
             'truncated': listed - shown if self.show_details and shown < listed else 0,
-            'multi_count_note': self.group_by == 'repair_type' and listed > totals['count'],
+            # Which axis counted a request more than once, for the note under the table.
+            'multi_count_note': (self.group_by if self.group_by in ('repair_type', 'technician')
+                                 and listed > totals['count'] else False),
             'empty': not requests,
         }
 

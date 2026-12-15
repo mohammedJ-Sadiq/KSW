@@ -2190,6 +2190,7 @@ msgstr ""
 #: model:ir.actions.act_window,name:KSW_workshop.action_ksw_workshop_technician
 #: model:ir.ui.menu,name:KSW_workshop.menu_ksw_workshop_technicians
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop__technician_ids
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_request__technician_ids
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_form
 msgid "Technicians"
 msgstr ""
@@ -3125,4 +3126,44 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_workshop/models/ksw_fleet_vehicle.py:0
 msgid "Finish or reject the open workshop requests first: %s."
+msgstr ""
+
+#. module: KSW_workshop
+#: model:ir.actions.act_window,name:KSW_workshop.action_ksw_workshop_request_team
+#: model:ir.ui.menu,name:KSW_workshop.menu_ksw_workshop_team
+msgid "Department Requests"
+msgstr ""
+
+#. module: KSW_workshop
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_request__x_in_assisted_team
+msgid "My Managers' Department"
+msgstr ""
+
+#. module: KSW_workshop
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_request__x_legacy_technician_ids
+msgid "Technicians (old sheet)"
+msgstr ""
+
+#. module: KSW_workshop
+#: model:ir.model.fields,help:KSW_workshop.field_ksw_workshop_request__technician_ids
+msgid ""
+"Who did the work: the technicians on the repair's labor lines, or for a "
+"request from the old sheet the people its technician name stands for."
+msgstr ""
+
+#. module: KSW_workshop
+#: model:ir.model.fields,help:KSW_workshop.field_ksw_workshop_request__technician_label
+msgid "The technicians as one line of text, for lists and printed reports."
+msgstr ""
+
+#. module: KSW_workshop
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.report_workshop
+msgid ""
+"A request worked on by several technicians is counted under each\n"
+"                                of them, so the groups add up to more than the total."
+msgstr ""
+
+#. module: KSW_workshop
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_pivot_technician
+msgid "Jobs by Technician"
 msgstr ""

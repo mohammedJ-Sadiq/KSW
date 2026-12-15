@@ -8,7 +8,7 @@
         <field name="name">ksw.pay.batch.form</field>
         <field name="model">ksw.pay.batch</field>
         <field name="arch" type="xml">
-            <form string="Pay Entries">
+            <form string="Component">
                 <field name="state" invisible="1"/>
                 <field name="is_locked" invisible="1"/>
                 <field name="scope" invisible="1"/>
@@ -75,7 +75,7 @@
                             icon="fa-paper-plane"
                             groups="KSW_commissions.group_commission_supervisor"
                             invisible="state != 'draft' or not id or not x_can_hand_over"
-                            title="Send some employees of this component to the General Manager now, without locking this batch"/>
+                            title="Send some employees of this component to the General Manager now, without locking this component"/>
                     <!-- Available in every state, not just Draft:
                          the reason to export an approved batch (file it,
                          check it against BAS) outlives the entry window. -->
@@ -179,7 +179,7 @@
                     <div class="alert alert-info" role="alert"
                          invisible="1">
                         <strong>Handed over to the General Manager.</strong>
-                        This batch is frozen because
+                        This component is frozen because
                         <field name="submission_id" readonly="1" nolabel="1"
                                class="oe_inline"/>
                         has been submitted. Open it to take the submission
@@ -366,7 +366,7 @@
                                 review. The <b>calculator</b> icon shows how
                                 each amount was worked out. If a figure is
                                 wrong the cause is in the source data, not in
-                                this batch — contact technical support rather
+                                this component — contact technical support rather
                                 than correcting it here.
                             </div>
                             <div class="text-muted mt-2"
@@ -424,7 +424,7 @@
                                 <b>Imported, needs review</b> — the line IS
                                 there, but something about it is unusual and
                                 the figure should be looked at before this
-                                batch is handed over.
+                                component is handed over.
                                 <div class="text-muted">
                                     Rebuilt from scratch on every import, so
                                     it always describes the last run.
@@ -450,7 +450,7 @@
                                         icon="fa-trash"
                                         class="btn-sm btn-secondary"
                                         invisible="state != 'draft'"
-                                        confirm="Remove the import log from this batch?"/>
+                                        confirm="Remove the import log from this component?"/>
                             </div>
                         </page>
 
@@ -478,14 +478,15 @@
         <field name="name">ksw.pay.batch.list</field>
         <field name="model">ksw.pay.batch</field>
         <field name="arch" type="xml">
-            <list string="Pay Entry Batches"
+            <list default_order="period desc, id desc" string="Components"
                   decoration-muted="state == 'approved'"
                   decoration-info="state == 'submitted'">
                 <field name="name"/>
                 <field name="component_id"/>
                 <field name="department_id" optional="show"/>
                 <field name="site_id" optional="hide"/>
-                <field name="period" options="{'min_precision': 'months'}"/>
+                <field name="period" column_invisible="1"/>
+                <field name="x_period_label" string="Month"/>
                 <field name="entry_count" string="Records"/>
                 <field name="employee_count" string="Employees" optional="show"/>
                 <field name="total_amount" sum="Total"/>
@@ -528,7 +529,7 @@
     </record>
 
     <record id="action_ksw_pay_batch" model="ir.actions.act_window">
-        <field name="name">Pay Entries</field>
+        <field name="name">My Components</field>
         <field name="res_model">ksw.pay.batch</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_ksw_pay_batch_search"/>
@@ -538,7 +539,7 @@
                 Record this month's extra pay
             </p>
             <p>
-                A batch covers one kind of pay for one month — Overtime for
+                A component covers one kind of pay for one month — Overtime for
                 Maintenance in August, say. Add a row per occurrence, then
                 submit it for the General Manager to approve with the rest of
                 the month.
@@ -590,7 +591,7 @@
         <field name="name">ksw.pay.entry.list</field>
         <field name="model">ksw.pay.entry</field>
         <field name="arch" type="xml">
-            <list string="Pay Entries" create="false"
+            <list default_order="period desc, id desc" string="Pay Entries" create="false"
                   decoration-danger="x_vacation_blocked">
                 <field name="employee_id"/>
                 <field name="x_vacation_blocked" column_invisible="1"/>
@@ -600,7 +601,8 @@
                 <field name="component_id"/>
                 <field name="option_id" optional="show"/>
                 <field name="department_id" optional="show"/>
-                <field name="period" options="{'min_precision': 'months'}"/>
+                <field name="period" column_invisible="1"/>
+                <field name="x_period_label" string="Month"/>
                 <field name="date" optional="hide"/>
                 <field name="quantity" sum="Total"/>
                 <field name="reason" optional="hide"/>
@@ -643,6 +645,10 @@
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_ksw_pay_entry_search"/>
         <field name="context">{'search_default_grp_employee': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No entries yet</p>
+            <p>Every row of every component: who is paid what, for which month, and where it stands. Supervisors enter rows in their components.</p>
+        </field>
     </record>
 
     <!-- Send Back…: the supervisor's no to his assistant's component -->
@@ -659,7 +665,7 @@
                 <footer>
                     <button name="action_confirm" type="object"
                             class="btn-primary" string="Send Back"/>
-                    <button string="Cancel" special="cancel"
+                    <button string="Discard" special="cancel"
                             class="btn-secondary"/>
                 </footer>
             </form>

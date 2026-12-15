@@ -49,5 +49,9 @@
         <field name="view_mode">list</field>
         <field name="view_id" ref="view_ksw_bas_customer_commission_list"/>
         <field name="search_view_id" ref="view_ksw_bas_customer_commission_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No customers yet</p>
+            <p>Customers as BAS knows them, with who sells to them and who collects from them.</p>
+        </field>
     </record>
 </odoo>

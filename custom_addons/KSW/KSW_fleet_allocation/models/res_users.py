@@ -74,7 +74,9 @@ class ResUsers(models.Model):
         and request pickers, never mixed into _ksw_fleet_department_ids,
         which also decides who confirms a vehicle's arrival."""
         self.ensure_one()
-        ids = set()
+        # Plus the departments his managers head (Dec 2026: one scope for the
+        # assistant in every app, KSW_base_security._ksw_assisted_department_ids).
+        ids = set(self._ksw_assisted_department_ids())
         for manager in self.sudo().browse(self._ksw_assisted_manager_ids()):
             ids |= set(manager._ksw_fleet_department_ids())
         return sorted(ids)

@@ -177,7 +177,7 @@
                     <button name="action_confirm" type="object"
                             string="Back to Payroll Deduction" class="btn-primary"
                             invisible="action != 'disable'"/>
-                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                    <button special="cancel" string="Discard" class="btn-secondary"/>
                 </footer>
             </form>
         </field>

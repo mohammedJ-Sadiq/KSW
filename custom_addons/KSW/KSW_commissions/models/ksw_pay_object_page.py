@@ -128,11 +128,11 @@ class KswPaySubmission(models.Model):
                                          'or return each one.', n=pipe['gm'][0], a=money(pipe['gm'][1]))
                 html = _line('o_ksw_next_me', 'fa-hand-o-right', text)
             elif rec.x_can_submit and pipe['returned'][0]:
-                text = mine + self.env._('%(n)s rows came back for correction: fix them in their batch and '
+                text = mine + self.env._('%(n)s rows came back for correction: fix them in their component and '
                                          'send them again.', n=pipe['returned'][0])
                 html = _line('o_ksw_next_me', 'fa-undo', text)
             elif rec.x_can_submit:
-                text = mine + self.env._('enter the month in its batches; each batch you Submit goes to '
+                text = mine + self.env._('enter the month in its components; each component you Submit goes to '
                                          'Accounting. When the month is complete, press Confirm Month Complete.')
                 html = _line('o_ksw_next_me', 'fa-hand-o-right', text)
             else:
@@ -186,20 +186,20 @@ class KswPayRun(models.Model):
             mine = Markup('<b>%s</b> ') % self.env._('Your step:')
             waiting_me = rec.x_gm_submission_ids
             if waiting_me:
-                text = mine + self.env._('%(n)s department(s) wait for your approval: %(names)s. Open one and '
+                text = mine + self.env._('%(n)s batch(es) wait for your approval: %(names)s. Open one and '
                                          'press Review and Approve….', n=len(waiting_me),
                                          names=', '.join(waiting_me.sudo().mapped('department_id.name')))
                 html = _line('o_ksw_next_me', 'fa-hand-o-right', text)
             elif rec.x_can_close_month:
                 html = _line('o_ksw_next_me', 'fa-hand-o-right', mine + self.env._(
-                    'every approved department is ready: press Finalise & Send to Accounting.'))
+                    'every approved batch is ready: press Finalise & Send to Accounting.'))
             elif rec.x_can_export and rec.state == 'approved':
                 html = _line('o_ksw_next_me', 'fa-hand-o-right', mine + self.env._(
                     'export the bank file (%(a)s), then Mark Paid once the bank has paid it.',
                     a=money(rec.total_payable)))
             elif rec.x_can_submit_mine:
                 html = _line('o_ksw_next_me', 'fa-hand-o-right', mine + self.env._(
-                    'your departments are still being entered: Confirm My Month Complete when they are done.'))
+                    'your batches are still being entered: Confirm My Month Complete when they are done.'))
             elif rec.state == 'paid':
                 paid = rec.sudo().line_ids.filtered('x_paid_date').sorted('x_paid_date')[-1:]
                 html = _line('', 'fa-check-circle', self.env._(
@@ -309,3 +309,29 @@ class KswPaySubmissionSheet(models.Model):
 
     def action_print_sheet(self):
         return self.env.ref('KSW_commissions.action_report_department_sheet').report_action(self)
+
+
+class KswPayEntryMonth(models.Model):
+    _inherit = 'ksw.pay.entry'
+
+    x_period_label = fields.Char(compute='_compute_ksw_period_label', string='Month')
+
+    @api.depends('period')
+    @api.depends_context('lang')
+    def _compute_ksw_period_label(self):
+        Sub = self.env['ksw.pay.submission']
+        for rec in self:
+            rec.x_period_label = Sub._ksw_month_name(rec.period) if rec.period else False
+
+
+class KswPayRunLineMonth(models.Model):
+    _inherit = 'ksw.pay.run.line'
+
+    x_period_label = fields.Char(compute='_compute_ksw_period_label', string='Month')
+
+    @api.depends('period')
+    @api.depends_context('lang')
+    def _compute_ksw_period_label(self):
+        Sub = self.env['ksw.pay.submission']
+        for rec in self:
+            rec.x_period_label = Sub._ksw_month_name(rec.period) if rec.period else False

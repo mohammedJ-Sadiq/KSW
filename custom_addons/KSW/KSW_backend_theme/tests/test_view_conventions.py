@@ -15,7 +15,8 @@ from odoo.tests import TransactionCase, tagged
 
 _logger = logging.getLogger(__name__)
 
-STANDARD_MODULES = {'KSW_deduction', 'KSW_attendance_sheet', 'KSW_attendance_report', 'KSW_attendance_dashboard'}
+STANDARD_MODULES = {'KSW_deduction', 'KSW_attendance_sheet', 'KSW_attendance_report', 'KSW_attendance_dashboard',
+                    'KSW_commissions'}
 
 ARABIC = re.compile('[؀-ۿ]')
 # Status symbols typed into labels: the standard uses icons, not emoji.
@@ -56,8 +57,9 @@ class TestViewConventions(TransactionCase):
                                          % (where, text.strip()[:40]))
                 if el.tag == 'button' and EMOJI.search(el.get('string') or ''):
                     found[module].append('%s: symbol in button label %r; use icon=' % (where, el.get('string')))
+                # Discard leaves a dialog that edits something; Close a read-only one.
                 if el.tag == 'button' and el.get('special') == 'cancel' \
-                        and (el.get('string') or 'Discard') != 'Discard':
+                        and (el.get('string') or 'Discard') not in ('Discard', 'Close'):
                     found[module].append('%s: dialog exit labelled %r; the standard says Discard'
                                          % (where, el.get('string')))
                 if el.get('style'):

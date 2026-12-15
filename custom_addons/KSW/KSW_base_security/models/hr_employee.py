@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+from markupsafe import Markup
+
 from odoo import api, fields, models
 
 class HrEmployee(models.Model):
@@ -169,3 +171,156 @@ class HrEmployee(models.Model):
                       | company.x_default_gm_id | company.x_group_head_acting_ids)
         return candidates.filtered(lambda e: e._ksw_gm_step_on_paper()).ids
 
+
+
+class HrEmployeeForm(models.Model):
+    """The employee form, organised by who uses each part (Dec 2026 review).
+
+    Fourteen KSW modules add to the form, most of them into Settings, which
+    had grown to 33 fields: the login, the approvers, the clock, the BAS
+    accounts and the commission settings. After every module's view is
+    applied, this moves the clock and the attendance sheet to an Attendance
+    tab, and the BAS / accounting / commission fields to an Accounting tab.
+    It hides what KSWCO never uses (Visa & Work Permit: 0 filled; Badges: 0
+    awarded) and the two upload fields the Documents register replaced.
+    Fields keep their own groups= and modules; only their place changes."""
+    _inherit = 'hr.employee'
+
+    _KSW_ATTENDANCE_FIELDS = ('x_is_attendance_sheet', 'x_check_in_only')
+    _KSW_ACCOUNTING_FIELDS = ('x_posting_preview', 'x_posting_exception_ids', 'x_loan_acc_no', 'x_site_id', 'x_commission_import_name',
+                              'x_deduct_commission_priority', 'x_bas_driver_cost_center',
+                              'x_bas_equipment_code', 'x_bas_driver_cost_center_alt')
+
+    @api.model
+    def _get_view(self, view_id=None, view_type='form', **options):
+        arch, view = super()._get_view(view_id, view_type, **options)
+        if view_type == 'form':
+            self._ksw_organise_employee_form(arch)
+        return arch, view
+
+    @api.model
+    def _ksw_organise_employee_form(self, arch):
+        from lxml import etree
+        settings = arch.xpath("//page[@name='hr_settings']")
+        if not settings:
+            return
+        settings = settings[0]
+        notebook = settings.getparent()
+        def page(name, string):
+            p = etree.Element('page', name=name, string=string)
+            settings.addnext(p)
+            return p
+        def group(parent, string, name):
+            g = etree.SubElement(parent, 'group', string=string, name=name)
+            return g
+        # Accounting: BAS accounts and cost centres (whole groups) and the
+        # commission / loan settings (single fields).
+        accounting = page('ksw_accounting', self.env._('Accounting'))
+        acc_group = etree.SubElement(accounting, 'group')
+        for g in settings.xpath(".//group[@name='ksw_cost_centre']"):
+            acc_group.append(g)
+        for g in settings.xpath(".//group[.//field[@name='x_posting_group_id']]"):
+            if g.get('name') != 'ksw_cost_centre':
+                g.set('string', self.env._('BAS Accounts'))
+                acc_group.append(g)
+        commissions = group(acc_group, self.env._('Commissions and Loans'), 'ksw_commission_settings')
+        for fname in self._KSW_ACCOUNTING_FIELDS:
+            for f in settings.xpath(".//field[@name='%s']" % fname):
+                commissions.append(f)
+        # Attendance: the clock (whole group) and the sheet.
+        attendance = page('ksw_attendance', self.env._('Attendance'))
+        att_group = etree.SubElement(attendance, 'group')
+        for g in settings.xpath(".//group[@name='identification_group']"):
+            g.set('string', self.env._('Clocking In'))
+            att_group.append(g)
+        sheet = group(att_group, self.env._('Attendance Sheet'), 'ksw_attendance_sheet')
+        for fname in self._KSW_ATTENDANCE_FIELDS:
+            for f in settings.xpath(".//field[@name='%s']" % fname):
+                sheet.append(f)
+        # Settings keeps the login, the approvers and the application settings.
+        # Its own "Bank Accounts" repeats Personal's.
+        for f in settings.xpath(".//field[@name='bank_account_ids']"):
+            f.set('invisible', '1')
+        for g in settings.xpath(".//group[not(.//field[not(@invisible='1')])][not(.//div)][not(.//button)]"):
+            g.set('invisible', '1')
+        # Unused here, or replaced by the Documents register.
+        for xp in ("//page[@name='personal_information']//group[@string='Visa & Work Permit']",
+                   "//page[@name='personal_information']//group[@name='hr_document_group']",
+                   "//page[@name='received_badges']",
+                   # Little used on KSWCO (14 resume lines, 11 skills, 2 plans): debug only.
+                   "//page[@name='resume']",
+                   "//page[@name='certification']",
+                   "//page[@name='personal_information']//field[@name='identification_id']"):
+            for el in arch.xpath(xp):
+                el.set('invisible', '1')
+        # A new employee needs a job position (Qiwa / GOSI carry the occupation;
+        # 421 of 438 had none on KSWCO). On the form only: imports and existing
+        # employees are not refused, HR fills the gaps from Missing Job Position.
+        for el in arch.xpath("//field[@name='job_id']"):
+            el.set('required', 'not id')
+        plan = self.env.ref('hr.plan_wizard_action', raise_if_not_found=False)
+        if plan:
+            for el in arch.xpath("//header/button[@name='%s']" % plan.id):
+                el.set('invisible', '1')
+        # Tab order: the work, the person, the pay, then the operational tabs.
+        order = ['work_information', 'personal_information', 'payroll_information', 'ksw_documents',
+                 'ksw_attendance', 'ksw_accounting', 'ksw_vehicle_custody', 'water_delivery',
+                 'hr_settings', 'resume', 'certification', 'received_badges']
+        pages = {p.get('name'): p for p in notebook.findall('page')}
+        for name in order:
+            if name in pages:
+                notebook.append(pages[name])
+
+
+class HrEmployeeLeaver(models.Model):
+    """Leaving closes the login (Settings revision, Dec 2026).
+
+    Archiving an employee, by any route (Archive, the departure wizard, an
+    approved end of service, a script), closes their login in the same step.
+    Odoo only did it when the departure wizard's "Related User" box was ticked,
+    so KSWCO kept logins of people who had left. A Settings administrator's
+    login, the caller's own, and a login another active employee still uses
+    stay open and are named in the chatter. Restoring the employee reopens a
+    login this closed, and only that one.
+    """
+    _inherit = 'hr.employee'
+
+    def write(self, vals):
+        if 'active' not in vals:
+            return super().write(vals)
+        leaving = self.filtered('active') if not vals['active'] else self.browse()
+        returning = self.filtered(lambda e: not e.active) if vals['active'] else self.browse()
+        res = super().write(vals)
+        if leaving:
+            leaving._ksw_close_logins()
+        if returning:
+            returning._ksw_reopen_logins()
+        return res
+
+    def _ksw_close_logins(self):
+        Employee = self.env['hr.employee'].sudo()
+        for emp in self.sudo():
+            user = emp.user_id
+            if not user or not user.active or user.share:
+                continue
+            if user.has_group('base.group_system') or user == self.env.user \
+                    or Employee.search_count([('user_id', '=', user.id), ('active', '=', True)]):
+                emp.message_post(body=Markup(self.env._(
+                    'The login <b>%(login)s</b> stays open: it belongs to a Settings administrator, '
+                    'to you, or to another active employee.')) % {'login': user.login},
+                    subtype_xmlid='mail.mt_note')
+                continue
+            user.write({'active': False, 'x_closed_with_employee': True})
+            emp.message_post(body=Markup(self.env._(
+                'Login <b>%(login)s</b> closed: the employee was archived.')) % {'login': user.login},
+                subtype_xmlid='mail.mt_note')
+
+    def _ksw_reopen_logins(self):
+        for emp in self.sudo():
+            user = emp.with_context(active_test=False).user_id
+            if not user or user.active or not user.x_closed_with_employee:
+                continue
+            user.write({'active': True, 'x_closed_with_employee': False})
+            emp.message_post(body=Markup(self.env._(
+                'Login <b>%(login)s</b> reopened: the employee was restored.')) % {'login': user.login},
+                subtype_xmlid='mail.mt_note')

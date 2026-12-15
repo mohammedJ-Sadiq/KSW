@@ -22,7 +22,7 @@
                 </p>
                 <table style="border-collapse: collapse; margin: 12px 0;">
                     <tr>
-                        <td style="padding: 4px 16px 4px 0;">Batches</td>
+                        <td style="padding: 4px 16px 4px 0;">Components</td>
                         <td style="padding: 4px 0;"><strong><t t-out="object.batch_count or 0">0</t></strong></td>
                     </tr>
                     <tr>

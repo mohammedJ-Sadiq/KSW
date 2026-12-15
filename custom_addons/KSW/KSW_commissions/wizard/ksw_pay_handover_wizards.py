@@ -43,7 +43,7 @@ class KswPaySubmitWizard(models.TransientModel):
     _description = 'Submit to GM: some employees early, or the whole month'
 
     submission_ids = fields.Many2many(
-        'ksw.pay.submission', string='Departments', readonly=True)
+        'ksw.pay.submission', string='Batches', readonly=True)
     mode = fields.Selection([
         ('early', 'Send some employees now — the month stays open'),
         ('month', 'My month is complete: send everything'),
@@ -88,7 +88,7 @@ class KswPaySubmitWizard(models.TransientModel):
     # Opened from a component batch (Send Early): the picker offers that
     # component's people only. Whoever is picked still goes with every
     # component — one handover per employee.
-    batch_id = fields.Many2one('ksw.pay.batch', readonly=True)
+    batch_id = fields.Many2one('ksw.pay.batch', string='Component', readonly=True)
     batch_hint = fields.Char(compute='_compute_allowed_employees',
                              compute_sudo=True)
 
@@ -212,7 +212,7 @@ class KswPaySubmitWizard(models.TransientModel):
                 if waiting:
                     hints.append(_(
                         "Already in a sub-batch without their %(what)s — "
-                        "press Import on this batch and their days go into "
+                        "press Import on this component and their days go into "
                         "it: %(names)s",
                         what=wiz.batch_id.component_id.name,
                         names=', '.join(waiting.mapped('name'))))
@@ -610,7 +610,7 @@ class KswPayGmReviewLine(models.TransientModel):
     # departments, and a supervisor's reporting chain can reach into
     # another — a Many2one there could fail to render for him.
     employee_name = fields.Char(string='Employee', readonly=True)
-    batch_name = fields.Char(string='Batch', readonly=True)
+    batch_name = fields.Char(string='Component Ref.', readonly=True)
     sub_batch_name = fields.Char(string='Sub-Batch', readonly=True)
     # The entries' reasons: on a fixed amount it says what the payment is.
     what_for = fields.Char(string='What For', readonly=True)
@@ -781,10 +781,10 @@ class KswPayBatchSendBack(models.TransientModel):
     _name = 'ksw.pay.batch.send.back'
     _description = 'Send a prepared component back to the assistant'
 
-    batch_id = fields.Many2one('ksw.pay.batch', required=True, readonly=True,
+    batch_id = fields.Many2one('ksw.pay.batch', string='Component', required=True, readonly=True,
                                ondelete='cascade')
     # Required in the view, not here: the dialog opens before it is typed.
-    reason = fields.Text(help='The assistant sees this on the batch.')
+    reason = fields.Text(help='The assistant sees this on the component.')
 
     def action_confirm(self):
         self.ensure_one()

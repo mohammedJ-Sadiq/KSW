@@ -178,6 +178,30 @@ class TestRequesterAssistant(TransactionCase):
             self._raise(hr_assistant, self.other_truck)
         self.assertFalse(self.asst_user.has_group('KSW_base_security.group_manager_assistant'))
 
+    def test_manager_assistant_follows_his_managers_requests_read_only(self):
+        """Dec 2026: he sees every request of his manager (and of the
+        departments the manager heads), read-only, on Department Requests."""
+        hr_assistant = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'wra_hr2', 'login': 'wra_hr2',
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id,
+                                  self.env.ref('KSW_base_security.group_manager_assistant').id])]})
+        self.env['hr.employee'].create({'name': 'WRA HR2', 'user_id': hr_assistant.id,
+                                        'parent_id': self.supervisor.id})
+        managers = self._raise(self.sup_user, self.group_truck, description='Brakes')
+        theirs = self.env['ksw.workshop.request'].sudo().create({
+            'vehicle_type': 'isuzu', 'vehicle_id': self.other_truck.id, 'driver_id': self.outsider.id,
+            'description': 'Tyres', 'employee_id': self.other_sup.id})
+        Request = self.env['ksw.workshop.request'].with_user(hr_assistant)
+        team = Request.search([('x_in_assisted_team', '=', True)])
+        self.assertIn(managers, team)
+        self.assertNotIn(theirs, team)
+        self.assertEqual(managers.with_user(hr_assistant).description, 'Brakes')
+        # The request's own guard answers first (Pitfalls #12).
+        with self.assertRaises(UserError):
+            managers.with_user(hr_assistant).write({'description': 'changed'})
+        with self.assertRaises(AccessError):
+            theirs.with_user(hr_assistant).read(['description'])
+
     def test_request_returned_waits_on_whoever_raised_it(self):
         request = self._raise(self.asst_user, self.group_truck)
         request.sudo().write({'state': 'returned', 'return_reason': 'Which tyre?'})

@@ -672,7 +672,7 @@ class TestStrandedEntries(BasTripsImportCommon):
     def test_the_summary_names_him(self):
         batch, _entry = self._strand()
         message = self._message(self._import(batch))
-        self.assertIn('outside this batch', message)
+        self.assertIn('outside this component', message)
         self.assertIn('Driver Matched', message)
 
     def test_an_in_scope_driver_gets_no_such_row(self):

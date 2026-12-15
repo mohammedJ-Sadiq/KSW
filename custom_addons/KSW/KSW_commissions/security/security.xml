@@ -886,4 +886,12 @@
         <field name="domain_force">[(1, '=', 1)]</field>
     </record>
 
+    <!-- Manager Assistant (KSW_base_security) brings the Supervisor role
+         here too (Dec 2026, user's decision: one role does it all). His
+         scope stays his managers' departments (the rules above), and he
+         never sends a department on: ksw.pay.submission._ksw_may_hand_over. -->
+    <function model="res.groups" name="write">
+        <value eval="[ref('KSW_base_security.group_manager_assistant')]"/>
+        <value eval="{'implied_ids': [(4, ref('group_commission_supervisor'))]}"/>
+    </function>
 </odoo>

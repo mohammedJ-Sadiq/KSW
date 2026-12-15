@@ -636,12 +636,10 @@ msgid "Vehicles"
 msgstr ""
 
 #. module: KSW_fleet
-#: model:ir.model.fields,field_description:KSW_fleet.field_hr_employee__x_vehicle_limit
 msgid "Vehicles He May Hold"
 msgstr ""
 
 #. module: KSW_fleet
-#: model:ir.model.fields,field_description:KSW_fleet.field_hr_employee__x_vehicle_limit_reason
 msgid "Why More Than One"
 msgstr ""
 
@@ -720,4 +718,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_fleet/models/ksw_fleet_vehicle.py:0
 msgid "Only the system administrator takes a vehicle out of the workshop."
+msgstr ""
+
+#. module: KSW_fleet
+#: model:ir.model.fields,field_description:KSW_fleet.field_hr_employee__x_vehicle_limit_reason
+msgid "Reason for More Than One"
+msgstr ""
+
+#. module: KSW_fleet
+#: model:ir.model.fields,field_description:KSW_fleet.field_hr_employee__x_vehicle_limit
+msgid "Vehicle Limit"
 msgstr ""

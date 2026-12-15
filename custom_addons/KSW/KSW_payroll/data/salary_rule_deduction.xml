@@ -206,7 +206,7 @@ hr.attendance records during the payslip period.</field>
 
         <!-- ========================================================= -->
         <!-- Social Insurance (GOSI) salary rule                       -->
-        <!-- Only fires for Saudi employees (country_id.code == 'SA')  -->
+        <!-- Fires for Saudi employees subscribed to GOSI (x_gosi_applies) -->
         <!-- Formula: -round((BASIC + HRA) * rate / 100)               -->
         <!-- ========================================================= -->
         <record id="hr_rule_gosi" model="hr.salary.rule">
@@ -215,7 +215,7 @@ hr.attendance records during the payslip period.</field>
             <field name="code">GOSI</field>
             <field name="category_id" ref="om_hr_payroll.DED"/>
             <field name="condition_select">python</field>
-            <field name="condition_python">result = employee.country_id.code == 'SA' and not payslip.x_leave_id</field>
+            <field name="condition_python">result = employee.x_gosi_applies and not payslip.x_leave_id</field>
             <field name="amount_select">code</field>
             <field name="amount_python_compute">
 rate_pct = float(payslip.env['ir.config_parameter'].sudo().get_param('ksw_payroll.gosi_rate', '9.75'))

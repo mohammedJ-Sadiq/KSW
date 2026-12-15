@@ -18,7 +18,7 @@
                 <footer>
                     <button name="action_compare" type="object"
                             string="Compare" class="btn-primary"/>
-                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                    <button string="Discard" special="cancel" class="btn-secondary"/>
                 </footer>
             </form>
         </field>

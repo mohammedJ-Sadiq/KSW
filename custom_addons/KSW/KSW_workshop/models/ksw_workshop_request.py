@@ -95,6 +95,13 @@ class KswWorkshopRequest(models.Model):
     x_on_behalf_of_id = fields.Many2one(
         'res.users', string='On Behalf Of', readonly=True, copy=False, index=True,
         help='The workshop requester this request was raised for by his assistant.')
+    # A Manager Assistant follows every request of his managers' departments
+    # (Dec 2026, user's decision): read-only, through
+    # rule_ksw_workshop_request_assistant and the Department Requests menu.
+    # Same reach as that rule, from _ksw_assistant_team_domain.
+    x_in_assisted_team = fields.Boolean(
+        string="My Managers' Department", compute='_compute_in_assisted_team',
+        search='_search_in_assisted_team')
     # A snapshot set by create() from the department of the supervisor whose
     # truck it is (_workshop_for_requester), not a compute: a supervisor who
     # moves department later must not move his old repairs to another
@@ -253,10 +260,27 @@ class KswWorkshopRequest(models.Model):
         help="The technician name written on the legacy sheet. Those names are bare "
              "first names that match no single hr.employee, so they could not become "
              "technician_id — this keeps them rather than losing them.")
+    # The people the old sheet's name stands for («جلال وجاهدول» is two), set
+    # once by the 19.0.13.5.0 migration (_ksw_link_legacy_technicians). Plain,
+    # not computed: nothing in Odoo can change what the sheet said.
+    # active_test off: most are archived technicians who left before Odoo.
+    x_legacy_technician_ids = fields.Many2many(
+        'ksw.workshop.technician', 'ksw_workshop_request_legacy_technician_rel',
+        'request_id', 'technician_id', string='Technicians (old sheet)',
+        readonly=True, copy=False, context={'active_test': False})
+    # The technician reporting axis (Dec 2026). The repair report names who
+    # did each job on its labor lines; technician_label read only the unused
+    # technician_id and the legacy name, so every 2026 job was "None" in By
+    # Technician. A request with two technicians counts once for each.
+    technician_ids = fields.Many2many(
+        'ksw.workshop.technician', 'ksw_workshop_request_technician_rel',
+        'request_id', 'technician_id', string='Technicians',
+        compute='_compute_technician_ids', store=True, context={'active_test': False},
+        help="Who did the work: the technicians on the repair's labor lines, or for "
+             "a request from the old sheet the people its technician name stands for.")
     technician_label = fields.Char(
         string='Technician (report)', compute='_compute_technician_label', store=True,
-        help="Single grouping axis for technician reporting: the linked employee for "
-             "new requests, the legacy name for imported history.")
+        help="The technicians as one line of text, for lists and printed reports.")
     # --- Spare parts issued (pass-through inventory) ---
     part_line_ids = fields.One2many(
         'ksw.workshop.part.line', 'request_id', string='Spare Parts Used')
@@ -362,11 +386,20 @@ class KswWorkshopRequest(models.Model):
             ]
             request.x_parts_summary = ' · '.join(parts) if parts else (request.repairs_parts or False)
 
-    @api.depends('technician_id', 'technician_id.name', 'x_legacy_technician_name')
+    @api.depends('labor_line_ids.technician_id', 'x_legacy_technician_ids')
+    def _compute_technician_ids(self):
+        for request in self:
+            request.technician_ids = (
+                request.labor_line_ids.technician_id or request.x_legacy_technician_ids)
+
+    @api.depends('technician_ids.name', 'technician_id', 'technician_id.name',
+                 'x_legacy_technician_name')
     def _compute_technician_label(self):
         for request in self:
+            technicians = request.technician_ids.sorted(lambda t: (t.is_external, t.name or ''))
             request.technician_label = (
-                request.technician_id.name or request.x_legacy_technician_name or False
+                ', '.join(n for n in technicians.mapped('name') if n)
+                or request.technician_id.name or request.x_legacy_technician_name or False
             )
 
     @api.depends('part_line_ids.subtotal')
@@ -730,6 +763,36 @@ class KswWorkshopRequest(models.Model):
     # ------------------------------------------------------------------
     # CRUD
     # ------------------------------------------------------------------
+    @api.model
+    def _ksw_assistant_team_domain(self, user=None):
+        """Requests of the departments the managers `user` assists head:
+        raised by one of those managers, on his behalf, or by anyone in those
+        departments. Mirrors rule_ksw_workshop_request_assistant."""
+        user = user or self.env.user
+        managers = user._ksw_assisted_manager_ids()
+        if not managers:
+            return [('id', '=', False)]
+        return ['|', '|', ('employee_id.user_id', 'in', managers),
+                ('x_on_behalf_of_id', 'in', managers),
+                ('employee_id.department_id', 'in', user._ksw_assisted_department_ids())]
+
+    @api.depends_context('uid')
+    def _compute_in_assisted_team(self):
+        mine = set(self.sudo().search(self._ksw_assistant_team_domain()).ids) if self.ids else set()
+        for request in self:
+            request.x_in_assisted_team = request.id in mine
+
+    def _search_in_assisted_team(self, operator, value):
+        # Odoo 19 hands a boolean condition over as in/not in (gotcha #24).
+        if operator in ('in', 'not in'):
+            wanted = (operator == 'in') == any(value)
+        elif operator in ('=', '!='):
+            wanted = (operator == '=') == bool(value)
+        else:
+            return NotImplemented
+        ids = self.sudo().search(self._ksw_assistant_team_domain()).ids
+        return [('id', 'in' if wanted else 'not in', ids)]
+
     @api.model_create_multi
     def create(self, vals_list):
         is_manager = self.env.su or self.env.user.has_group('KSW_workshop.group_workshop_manager')

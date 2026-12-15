@@ -470,14 +470,12 @@ msgid ""
 msgstr ""
 
 #. module: KSW_deduction
-#: model:ir.model.fields,help:KSW_deduction.field_ksw_deduction__x_acc_budget_confirmed
 msgid ""
 "Accounting must tick this before approving — confirms monthly budget impact "
 "and total outstanding are within the approved envelope."
 msgstr ""
 
 #. module: KSW_deduction
-#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_acc_budget_confirmed
 msgid "Accounting: Budget confirmed"
 msgstr ""
 
@@ -777,7 +775,6 @@ msgstr ""
 
 #. module: KSW_deduction
 #: model:ir.actions.act_window,name:KSW_deduction.action_ksw_deduction_report_by_employee
-#: model:ir.ui.menu,name:KSW_deduction.menu_ksw_deduction_report_by_employee
 msgid "By Employee"
 msgstr ""
 
@@ -1101,7 +1098,6 @@ msgstr ""
 
 #. module: KSW_deduction
 #: model:ir.actions.act_window,name:KSW_deduction.action_ksw_deduction_dashboard
-#: model:ir.ui.menu,name:KSW_deduction.menu_ksw_deduction_dashboard
 msgid "Dashboard"
 msgstr ""
 
@@ -1673,7 +1669,6 @@ msgid "GM: Concurrent loan accepted"
 msgstr ""
 
 #. module: KSW_deduction
-#: model:ir.model,name:KSW_deduction.model_ksw_loan_return_approver_wizard
 msgid "GM: Return Loan Request to Approver"
 msgstr ""
 
@@ -1743,7 +1738,6 @@ msgid ""
 msgstr ""
 
 #. module: KSW_deduction
-#: model:ir.model.fields,help:KSW_deduction.field_ksw_deduction__x_hr_no_penalties_confirmed
 msgid ""
 "HR must tick this before approving. If a penalty is pending, create it first"
 " via \"New Penalty\" button so the decision-support values reflect it."
@@ -1755,7 +1749,6 @@ msgid "HR: Concurrent loan accepted"
 msgstr ""
 
 #. module: KSW_deduction
-#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_hr_no_penalties_confirmed
 msgid "HR: No pending penalties on this employee"
 msgstr ""
 
@@ -2773,7 +2766,6 @@ msgid "Opening balance — all types"
 msgstr ""
 
 #. module: KSW_deduction
-#: model:ir.ui.menu,name:KSW_deduction.menu_ksw_deduction_operations
 msgid "Operations"
 msgstr ""
 
@@ -3278,7 +3270,6 @@ msgid "Repayment progress"
 msgstr ""
 
 #. module: KSW_deduction
-#: model:ir.ui.menu,name:KSW_deduction.menu_ksw_deduction_reports
 msgid "Reports"
 msgstr ""
 
@@ -3386,7 +3377,6 @@ msgid "SMS Delivery error"
 msgstr ""
 
 #. module: KSW_deduction
-#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_emp_ssnid
 msgid "SSN No."
 msgstr ""
 
@@ -3412,7 +3402,6 @@ msgid "Scope"
 msgstr ""
 
 #. module: KSW_deduction
-#: model:ir.ui.menu,name:KSW_deduction.menu_ksw_deduction_self_service
 msgid "Self-Service"
 msgstr ""
 
@@ -4472,14 +4461,12 @@ msgid "➕ Record New Penalty"
 msgstr ""
 
 #. module: KSW_deduction
-#: model:res.groups,comment:KSW_deduction.group_deduction_officer
 msgid ""
 "Create and edit deductions for all employees (loans and non-loan). Implies "
 "\"HR Officer (Non-Loan)\" since the full Officer scope is a superset of it."
 msgstr ""
 
 #. module: KSW_deduction
-#: model:res.groups,comment:KSW_deduction.group_deduction_manager
 msgid ""
 "Full access to non-loan deductions including delete. Loan-specific "
 "edit/delete still requires the dedicated \"Loan Modification\" privilege — "
@@ -4488,7 +4475,6 @@ msgid ""
 msgstr ""
 
 #. module: KSW_deduction
-#: model:ir.model,name:KSW_deduction.model_ksw_loan_payment_wizard
 #: model_terms:ir.ui.view,arch_db:KSW_deduction.ksw_loan_payment_wizard_view_form
 msgid "Record Loan Payment"
 msgstr ""
@@ -6986,4 +6972,17 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_deduction/models/hr_department.py:0
 msgid "GM approves"
+msgstr ""
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_emp_ssnid
+msgid "Iqama / National ID No."
+msgstr ""
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid ""
+"You may only raise requests for the employees of the managers you assist: "
+"their direct subordinates and the departments they head."
 msgstr ""

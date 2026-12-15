@@ -25,7 +25,7 @@
               sequence="1"
               groups="KSW_commissions.group_commission_supervisor,KSW_commissions.group_commission_gm,KSW_commissions.group_commission_accountant"/>
     <menuitem id="menu_ksw_pay_waiting_departments"
-              name="Departments"
+              name="Batches"
               parent="menu_ksw_pay_waiting_section"
               action="action_ksw_pay_submission_waiting"
               sequence="10"
@@ -44,7 +44,7 @@
               groups="KSW_commissions.group_commission_supervisor"/>
 
     <menuitem id="menu_ksw_pay_batch"
-              name="My Batches"
+              name="My Components"
               parent="menu_ksw_pay_entries_section"
               action="action_ksw_pay_batch"
               sequence="10"
@@ -121,7 +121,7 @@
               groups="KSW_commissions.group_commission_accountant,KSW_commissions.group_commission_officer"/>
 
     <menuitem id="menu_ksw_pay_submission"
-              name="Department Submissions"
+              name="Batches"
               parent="menu_ksw_pay_month_section"
               action="action_ksw_pay_submission"
               sequence="10"

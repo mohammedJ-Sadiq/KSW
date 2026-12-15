@@ -140,9 +140,9 @@ class HrEmployee(models.Model):
 
     # One driver, one vehicle, unless HR records why this one keeps more
     # (Nov 2026: the Azmi brothers each run two Isuzus).
-    x_vehicle_limit = fields.Integer(string='Vehicles He May Hold', default=1, groups='hr.group_hr_user',
+    x_vehicle_limit = fields.Integer(string='Vehicle Limit', default=1, groups='hr.group_hr_user',
                                      help='Driven vehicles (not Tedders) this employee may have in custody at once.')
-    x_vehicle_limit_reason = fields.Char(string='Why More Than One', groups='hr.group_hr_user')
+    x_vehicle_limit_reason = fields.Char(string='Reason for More Than One', groups='hr.group_hr_user')
 
     @api.constrains('x_vehicle_limit', 'x_vehicle_limit_reason')
     def _check_vehicle_limit(self):

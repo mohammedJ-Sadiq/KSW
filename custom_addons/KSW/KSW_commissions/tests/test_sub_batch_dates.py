@@ -175,7 +175,7 @@ class TestOverlapWarning(SendEarlyCommon):
         sub = self._send(self.meals_batch, self.emp_a)
         again = self._entry(self.meals_batch, self.emp_a, user=self.sup_a)
         self.assertIn(sub.name, again.x_overlap_note)
-        self.assertIn('the batch itself', self.meal_a.x_overlap_note)
+        self.assertIn('the component itself', self.meal_a.x_overlap_note)
         self.assertEqual(self.meals_batch.x_overlap_count, 2)
         self.assertEqual(sub.x_overlap_count, 1)
 

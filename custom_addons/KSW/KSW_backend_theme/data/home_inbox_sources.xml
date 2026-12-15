@@ -234,4 +234,14 @@
         <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
         <field name="icon">fa-hand-paper-o</field>
     </record>
+    <!-- Dec 2026: a Settings or Access Rights grant another Settings
+         administrator acknowledges. Existing databases get it from
+         KSW_base_security's 19.0.1.14.0 end-migrate (same xml id). -->
+    <record id="inbox_access_grants" model="ksw.home.inbox.source">
+        <field name="name">Access grants to acknowledge</field>
+        <field name="sequence">32</field>
+        <field name="model_name">ksw.user.group.log</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-user-secret</field>
+    </record>
 </odoo>

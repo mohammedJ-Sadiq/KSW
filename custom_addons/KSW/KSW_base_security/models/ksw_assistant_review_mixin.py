@@ -70,7 +70,10 @@ class KswAssistantReviewMixin(models.AbstractModel):
         if not department:
             return self.env['res.users']
         for manager in self.env['res.users'].sudo().browse(user._ksw_assisted_manager_ids()):
-            if self._ksw_review_covers(manager, department):
+            # The same reach as the assistant's scope: what the manager
+            # answers for in this app, or a department he heads.
+            if self._ksw_review_covers(manager, department) \
+                    or department.id in manager._ksw_headed_department_ids():
                 return manager
         return self.env['res.users']
 

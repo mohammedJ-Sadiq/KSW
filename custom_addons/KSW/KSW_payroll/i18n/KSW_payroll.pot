@@ -941,7 +941,6 @@ msgstr ""
 
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file__attachment_ids
-#: model:ir.ui.menu,name:KSW_payroll.menu_ksw_revision_bank_files
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_revision_bank_file_form
 msgid "Bank Files"
 msgstr ""
@@ -3496,7 +3495,6 @@ msgstr ""
 #. module: KSW_payroll
 #. odoo-python
 #: code:addons/KSW_payroll/models/ksw_payslip_revision_request.py:0
-#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_revision_request_reason_wizard__mode__return
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_payslip_revision_request_form
 msgid "Return to HR"
 msgstr ""
@@ -3562,7 +3560,6 @@ msgid "Revision Bank File"
 msgstr ""
 
 #. module: KSW_payroll
-#: model:ir.actions.act_window,name:KSW_payroll.action_ksw_revision_bank_files
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_revision_bank_file_list
 msgid "Revision Bank Files"
 msgstr ""
@@ -3684,7 +3681,6 @@ msgid "Salary Revision %(ref)s - %(employee)s"
 msgstr ""
 
 #. module: KSW_payroll
-#: model:ir.model,name:KSW_payroll.model_ksw_revision_bank_file
 msgid "Salary Revision Bank File"
 msgstr ""
 
@@ -5735,4 +5731,35 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_payroll/models/ksw_business_unit.py:0
 msgid "supervisor"
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_employee.py:0
+msgid "Employee No. %(no)s is already used by another employee."
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_employee__x_gosi_applies
+msgid "GOSI Deducted"
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_employee__x_gosi_subscribed
+msgid "GOSI Subscribed"
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_employee__x_is_saudi
+msgid "Saudi"
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model.fields,help:KSW_payroll.field_hr_employee__x_gosi_applies
+msgid "Saudi and subscribed: the GOSI salary rule deducts the employee's share."
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model.fields,help:KSW_payroll.field_hr_employee__x_gosi_subscribed
+msgid "Untick for a Saudi employee who has no GOSI subscription: no GOSI is deducted from the salary. The nationality stays as it is."
 msgstr ""

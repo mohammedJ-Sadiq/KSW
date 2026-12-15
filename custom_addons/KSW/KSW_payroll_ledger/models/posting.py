@@ -261,7 +261,7 @@ class HrEmployee(models.Model):
     _inherit = 'hr.employee'
 
     x_posting_preview = fields.Html(
-        string='Where His Salary Goes', compute='_compute_posting_preview', compute_sudo=True,
+        string='Where the Salary Is Posted', compute='_compute_posting_preview', compute_sudo=True,
         sanitize=False, groups='hr.group_hr_user',
         help='Every part of his salary, the account it is booked to and why: his posting '
              'group or one of his exceptions. Paid by his own entity.')

@@ -412,7 +412,8 @@
                     <filter string="Workshop" name="groupby_workshop" context="{'group_by': 'workshop_id'}"/>
                     <filter string="Vehicle" name="groupby_vehicle" context="{'group_by': 'vehicle_id'}"/>
                     <filter string="Request Type" name="groupby_request_type" context="{'group_by': 'request_type_ids'}"/>
-                    <filter string="Technician" name="groupby_technician" context="{'group_by': 'technician_label'}"/>
+                    <!-- technician_ids: a request with two technicians counts once for each. -->
+                    <filter string="Technician" name="groupby_technician" context="{'group_by': 'technician_ids'}"/>
                     <filter string="Vehicle Type" name="groupby_vehicle_type" context="{'group_by': 'vehicle_type'}"/>
                     <filter string="Status" name="groupby_state" context="{'group_by': 'state'}"/>
                     <filter string="Client" name="groupby_client" context="{'group_by': 'client_id'}"/>
@@ -478,6 +479,15 @@
         </field>
     </record>
 
+    <record id="action_ksw_workshop_request_team" model="ir.actions.act_window">
+        <field name="name">Department Requests</field>
+        <field name="res_model">ksw.workshop.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_ksw_workshop_request_search"/>
+        <field name="domain">[('x_in_assisted_team', '=', True)]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+
     <record id="action_ksw_workshop_request_all" model="ir.actions.act_window">
         <field name="name">All Requests</field>
         <field name="res_model">ksw.workshop.request</field>
@@ -521,7 +531,27 @@
         <field name="res_model">ksw.workshop.request</field>
         <field name="view_mode">pivot,graph,list,form</field>
         <field name="search_view_id" ref="view_ksw_workshop_request_search"/>
-        <field name="context">{'search_default_groupby_technician': 1, 'search_default_groupby_request_type': 2}</field>
+        <field name="context">{'search_default_groupby_technician': 1}</field>
+    </record>
+    <!-- Jobs per technician for the period in the filter: one row each, one
+         total. The shared pivot's month columns are left out (user, Dec 2026);
+         a click on Total still splits it by month or type. -->
+    <record id="view_ksw_workshop_request_pivot_technician" model="ir.ui.view">
+        <field name="name">ksw.workshop.request.pivot.technician</field>
+        <field name="model">ksw.workshop.request</field>
+        <field name="mode">primary</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <pivot string="Jobs by Technician" sample="1">
+                <field name="technician_ids" type="row"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="action_ksw_workshop_report_by_technician_pivot" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">pivot</field>
+        <field name="view_id" ref="view_ksw_workshop_request_pivot_technician"/>
+        <field name="act_window_id" ref="action_ksw_workshop_report_by_technician"/>
     </record>
 
     <!-- ================================================================ -->
@@ -531,6 +561,10 @@
               web_icon="KSW_workshop,static/description/icon.png"/>
     <menuitem id="menu_ksw_workshop_my" name="My Requests"
               parent="menu_ksw_workshop_root" action="action_ksw_workshop_request_my" sequence="10"/>
+    <!-- A Manager Assistant follows his managers' departments (read-only). -->
+    <menuitem id="menu_ksw_workshop_team" name="Department Requests"
+              parent="menu_ksw_workshop_root" action="action_ksw_workshop_request_team" sequence="15"
+              groups="KSW_base_security.group_manager_assistant"/>
     <menuitem id="menu_ksw_workshop_all" name="All Requests"
               parent="menu_ksw_workshop_root" action="action_ksw_workshop_request_all" sequence="20"
               groups="KSW_workshop.group_workshop_technician,KSW_workshop.group_workshop_reviewer,KSW_workshop.group_workshop_manager"/>

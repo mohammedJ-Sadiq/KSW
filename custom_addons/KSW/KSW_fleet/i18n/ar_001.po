@@ -654,12 +654,10 @@ msgid "Say why %s may hold more than one vehicle."
 msgstr "اذكر سبب السماح لـ%s بعهدة أكثر من مركبة."
 
 #. module: KSW_fleet
-#: model:ir.model.fields,field_description:KSW_fleet.field_hr_employee__x_vehicle_limit
 msgid "Vehicles He May Hold"
 msgstr "عدد المركبات المسموح بعهدتها"
 
 #. module: KSW_fleet
-#: model:ir.model.fields,field_description:KSW_fleet.field_hr_employee__x_vehicle_limit_reason
 msgid "Why More Than One"
 msgstr "سبب السماح بأكثر من مركبة"
 
@@ -712,3 +710,13 @@ msgstr "خارج الورشة"
 #: code:addons/KSW_fleet/models/ksw_fleet_vehicle.py:0
 msgid "Only the system administrator takes a vehicle out of the workshop."
 msgstr "مدير النظام فقط يُخرج المركبة من صيانة الورشة."
+
+#. module: KSW_fleet
+#: model:ir.model.fields,field_description:KSW_fleet.field_hr_employee__x_vehicle_limit_reason
+msgid "Reason for More Than One"
+msgstr "سبب أكثر من مركبة"
+
+#. module: KSW_fleet
+#: model:ir.model.fields,field_description:KSW_fleet.field_hr_employee__x_vehicle_limit
+msgid "Vehicle Limit"
+msgstr "الحد الأعلى للمركبات"

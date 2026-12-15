@@ -1,8 +1,22 @@
 # -*- coding: utf-8 -*-
-from odoo import fields, models
+from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 
 class HrVersion(models.Model):
     _inherit = 'hr.version'
+
+    @api.constrains('ssnid')
+    def _check_unique_iqama(self):
+        """One person, one Iqama: two active employees cannot share it."""
+        for version in self.filtered('ssnid'):
+            emp = version.employee_id
+            if not emp.active or emp.current_version_id != version:
+                continue
+            clash = self.env['hr.employee'].sudo().search([
+                ('ssnid', '=', version.ssnid), ('id', '!=', emp.id), ('active', '=', True)], limit=1)
+            if clash:
+                raise ValidationError(self.env._('Iqama / National ID %(no)s is already on %(name)s.',
+                                                 no=version.ssnid, name=clash.name))
 
     # Extend access to version fields for custom Employee and Supervisor groups
     # Standard Odoo restricts these to hr.group_hr_user (Officer)
@@ -31,7 +45,12 @@ class HrVersion(models.Model):
     private_email = fields.Char(
         groups="hr.group_hr_user,KSW_base_security.group_hr_employee_subordinate,KSW_base_security.group_hr_employee_supervisor,KSW_base_security.group_hr_employee_supervisor_cascading"
     )
+    # The Iqama (residents) or National ID (Saudis) number: payroll's WPS file,
+    # TAMM and the document imports all read it here. Core calls it "SSN No".
     ssnid = fields.Char(
+        string='Iqama / National ID No.',
+        help="The Iqama number of a resident, or the National ID of a Saudi. "
+             "The WPS salary file, TAMM and the documents import read it.",
         groups="hr.group_hr_user,KSW_base_security.group_hr_employee_subordinate,KSW_base_security.group_hr_employee_supervisor,KSW_base_security.group_hr_employee_supervisor_cascading"
     )
     passport_id = fields.Char(

@@ -204,7 +204,7 @@ class KswDeduction(models.Model):
     )
     x_emp_ssnid = fields.Char(
         compute='_compute_employee_identifiers', readonly=True,
-        string='SSN No.',
+        string='Iqama / National ID No.',
     )
     x_emp_loan_acc_no = fields.Char(
         compute='_compute_employee_identifiers', readonly=True,
@@ -1551,6 +1551,19 @@ class KswDeduction(models.Model):
         return records
 
     @api.model
+    @api.model
+    def _ksw_assistant_reaches(self, user, employee):
+        """Is `employee` within the Manager Assistant `user`'s delegation?
+        A direct subordinate of a manager he assists, or anyone in a
+        department that manager heads (Dec 2026: one scope in every app,
+        KSW_base_security._ksw_assisted_department_ids). Mirrors the rules."""
+        employee = employee.sudo()
+        if not employee:
+            return False
+        if employee.parent_id.user_id.id in user._ksw_assisted_manager_ids():
+            return True
+        return employee.department_id.id in user._ksw_assisted_department_ids()
+
     def _check_assistant_employee_scope(self, employee_id):
         """Keep a Manager Assistant inside their delegation.
 
@@ -1572,11 +1585,12 @@ class KswDeduction(models.Model):
             return
         if employee.parent_id.user_id == user:
             return
-        if employee.parent_id.user_id.id in user._ksw_assisted_manager_ids():
+        if self._ksw_assistant_reaches(user, employee):
             return
         raise UserError(_(
-            "You may only raise requests for the direct subordinates of "
-            "the managers you assist."))
+            "You may only raise requests for the employees of the managers "
+            "you assist: their direct subordinates and the departments they "
+            "head."))
 
     @api.model
     def _check_acc_data_entry_ownership(self, vals_list):
@@ -1637,8 +1651,13 @@ class KswDeduction(models.Model):
         allowed = set()
         if full or user.has_group('KSW_deduction.group_acc_data_entry'):
             allowed.add('acc_data_entry')
+        # A Manager Assistant raises loans for his managers' people (the
+        # record rules keep him to loans and to that scope). Left out when
+        # this predicate was added, so no assistant could raise a loan at all
+        # (KSWCO, Dec 2026).
         if full or user.has_group('KSW_deduction.group_deduction_officer') \
-                or user.has_group('KSW_deduction.group_deduction_supervisor'):
+                or user.has_group('KSW_deduction.group_deduction_supervisor') \
+                or user.has_group('KSW_base_security.group_manager_assistant'):
             allowed.add('accounting')
         return allowed
 
@@ -1727,8 +1746,8 @@ class KswDeduction(models.Model):
                     mgr_user_id = rec._manager_user_id()
                     is_own = (rec._employee_user_id() == user.id)
                     is_subordinate = (mgr_user_id == user.id)
-                    is_assistant = (
-                        mgr_user_id in user._ksw_assisted_manager_ids())
+                    is_assistant = self._ksw_assistant_reaches(
+                        user, rec.employee_id)
                     if not (is_own or is_subordinate or is_assistant):
                         raise UserError(_(
                             "You can only submit loan requests for "
@@ -2882,7 +2901,8 @@ class KswDeduction(models.Model):
         for rec in self:
             mgr_user_id = rec._manager_user_id()
             is_subordinate = is_supervisor and mgr_user_id == uid
-            is_assistant = mgr_user_id in assisted_manager_ids
+            is_assistant = bool(assisted_manager_ids) \
+                and rec._ksw_assistant_reaches(user, rec.employee_id)
             rec.x_can_submit = (
                 is_officer
                 or (rec.create_uid and rec.create_uid.id == uid)

@@ -93,6 +93,30 @@ class ResUsers(models.Model):
             user.x_effective_managers_display = ', '.join(
                 managers.mapped('name')) or False
 
+    def _ksw_headed_department_ids(self):
+        """Departments this user heads (hr.department.manager_id), with their
+        sub-departments."""
+        self.ensure_one()
+        employees = self.sudo().employee_ids
+        if not employees:
+            return []
+        Department = self.env['hr.department'].sudo().with_context(active_test=False)
+        heads = Department.search([('manager_id', 'in', employees.ids)])
+        return Department.search([('id', 'child_of', heads.ids)]).ids if heads else []
+
+    def _ksw_assisted_department_ids(self):
+        """The one scope of a Manager Assistant in every app (Dec 2026, user's
+        decision): the departments the managers he assists head, with their
+        sub-departments. Empty without the role (_ksw_assisted_manager_ids).
+        Read by record rules (`user._ksw_assisted_department_ids()`) and by
+        ksw.assistant.review.mixin, which finds the confirming manager by the
+        same reach, so scope and confirmer never disagree."""
+        self.ensure_one()
+        ids = set()
+        for manager in self.sudo().browse(self._ksw_assisted_manager_ids()):
+            ids |= set(manager._ksw_headed_department_ids())
+        return sorted(ids)
+
     def _ksw_gm_escalation_employee_ids(self):
         """Ids of the employees whose GM step this user decides because they
         are General Managers themselves: the Group Head and whoever signs for

@@ -56,7 +56,7 @@ CONFIRM_ESCALATION_DAYS = 3
 class KswPaySubmission(models.Model):
     _name = 'ksw.pay.submission'
     _WORKFLOW_FIELDS = frozenset({'state', 'submitted_by', 'submitted_date', 'returned_by'})
-    _description = 'Department Commission Month'
+    _description = 'Batch'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'period desc, department_id, site_id, id'
 
@@ -81,7 +81,7 @@ class KswPaySubmission(models.Model):
     )
 
     batch_ids = fields.One2many(
-        'ksw.pay.batch', 'submission_id', string='Batches',
+        'ksw.pay.batch', 'submission_id', string='Components',
     )
     sub_batch_ids = fields.One2many(
         'ksw.pay.sub.batch', 'submission_id', string='Sub-Batches',
@@ -661,7 +661,7 @@ class KswPaySubmission(models.Model):
                     "manager.", name=rec.display_name))
             raise UserError(_(
                 "You prepare %(name)s; %(who)s sends it on. Submit your "
-                "batches and %(who)s will review them and send the "
+                "components and %(who)s will review them and send the "
                 "department to Accounting and the General Manager.",
                 name=rec.display_name, who=supervisor.name))
 
@@ -1035,7 +1035,7 @@ class KswPaySubmission(models.Model):
                               for b in empty)
             empty.unlink()
             rec.sudo().message_post(
-                body=_("Empty batches removed on submission: %(names)s",
+                body=_("Empty components removed on submission: %(names)s",
                        names=names),
                 subtype_xmlid='mail.mt_note')
         return True
@@ -1220,7 +1220,7 @@ class KswPaySubmission(models.Model):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            'name': _('Batches — %(name)s', name=self.display_name),
+            'name': _('Components — %(name)s', name=self.display_name),
             'res_model': 'ksw.pay.batch',
             'view_mode': 'list,form',
             'domain': [('submission_id', '=', self.id)],

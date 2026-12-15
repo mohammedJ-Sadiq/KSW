@@ -184,7 +184,7 @@ class KswPayComponent(models.Model):
     )
     scope = fields.Selection(
         SCOPE, default='department', required=True,
-        help='What a batch of this component covers.',
+        help='What one month of this pay component covers.',
     )
 
     # ------------------------------------------------------------------
@@ -200,7 +200,7 @@ class KswPayComponent(models.Model):
 
     importer = fields.Selection(
         selection='_selection_importer', string='Import Source',
-        help='Optional. Adds an Import button on batches of this component.',
+        help='Optional. Adds an Import button to the monthly components of this pay component.',
     )
     # ------------------------------------------------------------------
     # BAS journal entry
@@ -328,7 +328,7 @@ class KswPayComponent(models.Model):
             if rec.entries_import_only and not rec.importer:
                 raise ValidationError(_(
                     "'%(name)s' is set to be filled by import only, so it "
-                    "needs an Import Source — otherwise its batches can "
+                    "needs an Import Source — otherwise its components can "
                     "never be filled at all.", name=rec.name))
 
 

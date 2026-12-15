@@ -6,3 +6,6 @@ from . import test_user_group_log
 from . import test_form_no_autosave
 from . import test_report_record_qr
 from . import test_business_unit
+from . import test_employee_form
+from . import test_access_policy
+from . import test_access_roles

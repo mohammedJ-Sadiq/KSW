@@ -82,18 +82,18 @@ class KswPayRun(models.Model):
         'ksw.pay.run.line', 'run_id', string='Payment Register',
     )
     submission_ids = fields.One2many(
-        'ksw.pay.submission', 'run_id', string='Department Submissions',
+        'ksw.pay.submission', 'run_id', string='All Batches',
     )
     # Scoped per user on purpose: a supervisor opening the shared run must see
     # his own batches, not the company's. Goes through search() because
     # reading a plain one2many does not apply the comodel's record rules —
     # only search() does. Same reason for the two fields below it.
     batch_ids = fields.Many2many(
-        'ksw.pay.batch', compute='_compute_batch_ids', string='Batches',
+        'ksw.pay.batch', compute='_compute_batch_ids', string='Components',
     )
     x_visible_submission_ids = fields.Many2many(
         'ksw.pay.submission', compute='_compute_visible_submissions',
-        string='Departments',
+        string='Batches',
     )
     x_visible_line_ids = fields.Many2many(
         'ksw.pay.run.line', compute='_compute_visible_lines',
@@ -1400,7 +1400,7 @@ class KswPayRun(models.Model):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            'name': _('Batches'),
+            'name': _('Components'),
             'res_model': 'ksw.pay.batch',
             'view_mode': 'list,form',
             'domain': [('period', '=', self.period)],

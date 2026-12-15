@@ -114,6 +114,10 @@ class TestRunReviewUI(HttpCase, SubmissionCommon):
         self._acc_check(b.submission_id)
         run = a.submission_id.run_id
         self.gm.sudo().password = 'sub_gm'
+        # The Home tour starts 1.5 s after load for a user who has not seen it
+        # and navigates to Home, racing this test (KSW_backend_theme).
+        if 'ksw_tour_done' in self.gm._fields:
+            self.gm.sudo().ksw_tour_done = True
         self.browser_js(
             '/odoo/ksw.pay.run/%s' % run.id, JS, login='sub_gm',
             timeout=120)

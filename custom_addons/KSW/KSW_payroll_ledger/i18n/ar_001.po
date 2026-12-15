@@ -914,7 +914,6 @@ msgid "Journal Type"
 msgstr "نوع الدفتر"
 
 #. module: KSW_payroll_ledger
-#: model:ir.model,name:KSW_payroll_ledger.model_ksw_pay_run
 msgid "KSW Monthly Pay Run"
 msgstr "دورة المستحقات الشهرية"
 
@@ -1841,7 +1840,6 @@ msgstr ""
 "مجموعة ترحيل. فارغ: الراتب الأساسي للموظف."
 
 #. module: KSW_payroll_ledger
-#: model:ir.model.fields,field_description:KSW_payroll_ledger.field_hr_employee__x_posting_preview
 msgid "Where His Salary Goes"
 msgstr "أين يُقيَّد راتبه"
 
@@ -2112,3 +2110,13 @@ msgstr "🧾 شيكات لم تُصرف"
 #: code:addons/KSW_payroll_ledger/models/settlement_payment.py:0
 msgid "🧾 Settlement paid by cheque"
 msgstr "🧾 صُرفت التسوية بشيك"
+
+#. module: KSW_payroll_ledger
+#: model:ir.model,name:KSW_payroll_ledger.model_ksw_pay_run
+msgid "Commission Month"
+msgstr "شهر العمولات"
+
+#. module: KSW_payroll_ledger
+#: model:ir.model.fields,field_description:KSW_payroll_ledger.field_hr_employee__x_posting_preview
+msgid "Where the Salary Is Posted"
+msgstr "أين يُقيَّد الراتب"

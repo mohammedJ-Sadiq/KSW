@@ -516,7 +516,7 @@
         <field name="model_id" ref="model_ksw_deduction"/>
         <field name="groups" eval="[(4, ref('KSW_base_security.group_manager_assistant'))]"/>
         <field name="domain_force">[('is_loan', '=', True),
-            ('employee_id.parent_id.user_id', 'in', user._ksw_assisted_manager_ids())]</field>
+            '|', ('employee_id.parent_id.user_id', 'in', user._ksw_assisted_manager_ids()), ('employee_id.department_id', 'in', user._ksw_assisted_department_ids())]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>
@@ -530,7 +530,7 @@
         <field name="domain_force">[('is_loan', '=', True),
             ('state', '=', 'draft'),
             ('approval_state', 'in', [False, 'pending_dm']),
-            ('employee_id.parent_id.user_id', 'in', user._ksw_assisted_manager_ids())]</field>
+            '|', ('employee_id.parent_id.user_id', 'in', user._ksw_assisted_manager_ids()), ('employee_id.department_id', 'in', user._ksw_assisted_department_ids())]</field>
         <field name="perm_read" eval="False"/>
         <field name="perm_write" eval="True"/>
         <field name="perm_create" eval="True"/>
@@ -545,7 +545,7 @@
         <field name="name">Employee: manager assistant sees delegated teams' employees</field>
         <field name="model_id" ref="hr.model_hr_employee"/>
         <field name="groups" eval="[(4, ref('KSW_base_security.group_manager_assistant'))]"/>
-        <field name="domain_force">[('parent_id.user_id', 'in', user._ksw_assisted_manager_ids())]</field>
+        <field name="domain_force">['|', ('parent_id.user_id', 'in', user._ksw_assisted_manager_ids()), ('department_id', 'in', user._ksw_assisted_department_ids())]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>

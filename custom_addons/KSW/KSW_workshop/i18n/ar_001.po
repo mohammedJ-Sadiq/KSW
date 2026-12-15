@@ -2246,6 +2246,7 @@ msgstr "اسم الفني (كما سُجّل)"
 #: model:ir.actions.act_window,name:KSW_workshop.action_ksw_workshop_technician
 #: model:ir.ui.menu,name:KSW_workshop.menu_ksw_workshop_technicians
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop__technician_ids
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_request__technician_ids
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_form
 msgid "Technicians"
 msgstr "الفنيون"
@@ -3243,3 +3244,43 @@ msgstr "%s خارج صيانة الورشة: لا يُفتح لها طلب ور�
 #: code:addons/KSW_workshop/models/ksw_fleet_vehicle.py:0
 msgid "Finish or reject the open workshop requests first: %s."
 msgstr "أنجز طلبات الورشة المفتوحة أو ارفضها أولًا: %s."
+
+#. module: KSW_workshop
+#: model:ir.actions.act_window,name:KSW_workshop.action_ksw_workshop_request_team
+#: model:ir.ui.menu,name:KSW_workshop.menu_ksw_workshop_team
+msgid "Department Requests"
+msgstr "طلبات القسم"
+
+#. module: KSW_workshop
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_request__x_in_assisted_team
+msgid "My Managers' Department"
+msgstr "قسم مديري"
+
+#. module: KSW_workshop
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_request__x_legacy_technician_ids
+msgid "Technicians (old sheet)"
+msgstr "الفنيون (السجل القديم)"
+
+#. module: KSW_workshop
+#: model:ir.model.fields,help:KSW_workshop.field_ksw_workshop_request__technician_ids
+msgid ""
+"Who did the work: the technicians on the repair's labor lines, or for a "
+"request from the old sheet the people its technician name stands for."
+msgstr "من قام بالعمل: الفنيون المسجلون في بنود أعمال الإصلاح، أو للطلبات المنقولة من السجل القديم الأشخاص الذين يدل عليهم اسم الفني فيه."
+
+#. module: KSW_workshop
+#: model:ir.model.fields,help:KSW_workshop.field_ksw_workshop_request__technician_label
+msgid "The technicians as one line of text, for lists and printed reports."
+msgstr "أسماء الفنيين في سطر واحد، للقوائم والتقارير المطبوعة."
+
+#. module: KSW_workshop
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.report_workshop
+msgid ""
+"A request worked on by several technicians is counted under each\n"
+"                                of them, so the groups add up to more than the total."
+msgstr "الطلب الذي عمل عليه أكثر من فني يُحتسب لكل واحد منهم، لذا يزيد مجموع المجموعات على الإجمالي."
+
+#. module: KSW_workshop
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_pivot_technician
+msgid "Jobs by Technician"
+msgstr "الأعمال حسب الفني"

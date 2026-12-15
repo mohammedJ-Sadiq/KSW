@@ -10,3 +10,7 @@ access_ksw_business_unit_hr_manager,ksw.business.unit.hr.manager,model_ksw_busin
 access_ksw_business_unit_step_user,ksw.business.unit.step.user,model_ksw_business_unit_step,base.group_user,1,0,0,0
 access_ksw_business_unit_step_hr_manager,ksw.business.unit.step.hr.manager,model_ksw_business_unit_step,hr.group_hr_manager,1,1,1,1
 access_ksw_assistant_send_back_user,ksw.assistant.send.back user,model_ksw_assistant_send_back,base.group_user,1,1,1,0
+access_ksw_access_role_erp_manager,ksw.access.role.erp.manager,model_ksw_access_role,base.group_erp_manager,1,0,0,0
+access_ksw_access_role_system,ksw.access.role.system,model_ksw_access_role,base.group_system,1,1,1,1
+access_ksw_access_conflict_erp_manager,ksw.access.conflict.erp.manager,model_ksw_access_conflict,base.group_erp_manager,1,0,0,0
+access_ksw_access_conflict_system,ksw.access.conflict.system,model_ksw_access_conflict,base.group_system,1,1,1,1

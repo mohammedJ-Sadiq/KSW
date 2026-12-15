@@ -8,7 +8,7 @@
         <field name="name">ksw.pay.submission.form</field>
         <field name="model">ksw.pay.submission</field>
         <field name="arch" type="xml">
-            <form string="Department Submission">
+            <form string="Batch">
                 <field name="x_can_submit" invisible="1"/>
                 <field name="x_needs_confirmation" invisible="1"/>
                 <field name="x_can_return" invisible="1"/>
@@ -101,7 +101,7 @@
                         <button name="action_open_batches" type="object"
                                 class="oe_stat_button" icon="fa-list">
                             <field name="batch_count" widget="statinfo"
-                                   string="Batches"/>
+                                   string="Components"/>
                         </button>
                         <button name="action_open_entries" type="object"
                                 class="oe_stat_button" icon="fa-users"
@@ -153,11 +153,11 @@
                                    nolabel="1"/>
                         </div>
                         <div>Each entry and its reason are on the Returned
-                            for Correction tab. Fix them in their batch, then
+                            for Correction tab. Fix them in their component, then
                             press Submit there.</div>
                         <button name="action_open_returned_batches"
                                 type="object" class="btn btn-link p-0"
-                                string="Open the batch to fix"/>
+                                string="Open the component to fix"/>
                     </div>
                     <!-- A Manager Assistant prepares; the supervisor
                          sends it on. Where it waits, not a second button. -->
@@ -166,7 +166,7 @@
                         <strong>Sent on by
                             <field name="responsible_id" readonly="1"
                                    nolabel="1" class="oe_inline"/>.</strong>
-                        You prepare and submit the batches; your supervisor
+                        You prepare and submit the components; your supervisor
                         reviews them and sends the department to Accounting
                         and the General Manager.
                     </div>
@@ -311,7 +311,7 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Batches" name="batches">
+                        <page string="Components" name="batches">
                             <field name="batch_ids" nolabel="1" readonly="1">
                                 <list decoration-info="state == 'submitted'"
                                       decoration-muted="state == 'approved'">
@@ -337,7 +337,7 @@
         <field name="name">ksw.pay.submission.list</field>
         <field name="model">ksw.pay.submission</field>
         <field name="arch" type="xml">
-            <list decoration-success="state in ['submitted', 'approved']"
+            <list default_order="period desc, id desc" decoration-success="state in ['submitted', 'approved']"
                   decoration-info="state == 'checking'"
                   decoration-warning="state == 'returned'"
                   decoration-muted="state == 'draft' and not batch_count">
@@ -348,7 +348,7 @@
                        optional="show"/>
                 <field name="submitted_by" optional="hide"/>
                 <field name="submitted_date" optional="show"/>
-                <field name="batch_count" string="Batches"/>
+                <field name="batch_count" string="Components"/>
                 <field name="entry_count" string="Records"/>
                 <field name="employee_count"/>
                 <field name="total_amount" sum="Total"/>
@@ -399,7 +399,7 @@
     </record>
 
     <record id="action_ksw_pay_submission" model="ir.actions.act_window">
-        <field name="name">Department Submissions</field>
+        <field name="name">Batches</field>
         <field name="res_model">ksw.pay.submission</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_ksw_pay_submission_search"/>
@@ -419,7 +419,7 @@
     <!-- Waiting for Me (Dec 2026 UI review): the approvers' first menu, the
          departments whose next step is the viewer's (the Home items). -->
     <record id="action_ksw_pay_submission_waiting" model="ir.actions.act_window">
-        <field name="name">Departments Waiting for Me</field>
+        <field name="name">Batches Waiting for Me</field>
         <field name="res_model">ksw.pay.submission</field>
         <field name="view_mode">list,form</field>
         <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
@@ -427,7 +427,7 @@
         <field name="context">{'create': False}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Nothing waits for you</p>
-            <p>A department month appears here when it is your step: to confirm, to check for Accounting, or to approve.</p>
+            <p>A batch appears here when it is your step: to confirm it, to check it for Accounting, or to approve it.</p>
         </field>
     </record>
 

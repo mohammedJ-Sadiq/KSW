@@ -93,8 +93,6 @@ msgid "BAS Mirror"
 msgstr ""
 
 #. module: KSW_ext_sync
-#: model:ir.model.fields,help:KSW_ext_sync.field_res_partner__x_client_account_number
-#: model:ir.model.fields,help:KSW_ext_sync.field_res_users__x_client_account_number
 msgid ""
 "BAS customer account code (COD10.DCODE1, e.g. \"120301080\") for this "
 "contact. Set automatically by \"Match / Create Contacts\" on BAS Sync > "
@@ -679,4 +677,12 @@ msgstr ""
 #. module: KSW_ext_sync
 #: model:ir.model.fields,help:KSW_ext_sync.field_ksw_bas_ledger_line__seller_code
 msgid "VOU10.SELLER on this document."
+msgstr ""
+
+
+#. module: KSW_ext_sync
+#: model:ir.actions.act_window,name:KSW_ext_sync.action_bas_customer_month
+#: model:ir.ui.menu,name:KSW_ext_sync.menu_bas_customer_month
+#: model_terms:ir.ui.view,arch_db:KSW_ext_sync.view_bas_customer_month_list
+msgid "Customer Rep by Month"
 msgstr ""

@@ -176,7 +176,7 @@ class KswTammRequest(models.Model):
         if self.employee_to_id:
             employee = self.employee_to_id.sudo()
             if not _number(employee.ssnid):
-                missing.append(_('%s: SSN No. (iqama / national ID) is empty.', employee.name))
+                missing.append(_('%s: the Iqama / National ID No. is empty.', employee.name))
             if not employee.birthday:
                 missing.append(_('%s: date of birth is empty.', employee.name))
             if not tamm_mobile(employee):

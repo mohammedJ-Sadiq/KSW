@@ -27,7 +27,7 @@
                     <button name="action_submit" string="Submit"
                             type="object" class="btn-primary"
                             invisible="not x_can_submit or not id"
-                            confirm="Hand these employees' entries over? Accounting checks them first, then the General Manager approves. Only their rows are locked and your batches stay open, but nobody more can be added to this sub-batch."/>
+                            confirm="Hand these employees' entries over? Accounting checks them first, then the General Manager approves. Only their rows are locked and your components stay open, but nobody more can be added to this sub-batch."/>
                     <!-- Accounting's check, before the GM (Nov 2026). No
                          groups=: x_can_acc_check already answers "am I one
                          of this department's accountants". -->
@@ -101,7 +101,7 @@
                     </div>
                     <div class="alert alert-info" role="status"
                          invisible="state != 'returned'">
-                        Correct the returned rows in the component's batch
+                        Correct the returned rows in their component
                         (or press <b>Import Again</b> for Driver Trips), then
                         <b>Submit</b>.
                     </div>
@@ -119,7 +119,7 @@
                         <field name="x_overlap_count" readonly="1"
                                class="oe_inline"/>
                         entr(ies) here are for an employee who already has
-                        the same thing in another sub-batch or in the batch
+                        the same thing in another sub-batch or in the component
                         itself (see <b>Also In</b>). Imported trips for the same
                         days cannot be submitted twice; anything else can, so
                         check that nobody is paid twice.
@@ -292,9 +292,9 @@
             <p>
                 A sub-batch hands some employees' month so far to the General
                 Manager ahead of the rest of the department — for someone
-                going on vacation, say — without locking your batches.
+                going on vacation, say — without locking your components.
                 Press Submit to GM on your department's month and pick the
-                employees, or Send Early… on a single batch.
+                employees, or Send Early… on a single component.
             </p>
         </field>
     </record>
@@ -390,7 +390,7 @@
                         every component, go into one sub-batch.
                         <b>Send to GM</b> hands it over now and closes it;
                         <b>Add, Keep Open</b> lets you add more people first.
-                        Your batches stay open either way.
+                        Your components stay open either way.
                         <span invisible="target != 'append'">To send the
                         open sub-batch as it is, press <b>Send to GM</b>
                         without picking anyone.</span>
@@ -421,7 +421,7 @@
                             string="Confirm Month Complete"
                             type="object" class="btn-danger"
                             invisible="mode != 'month'"/>
-                    <button string="Cancel" special="cancel"
+                    <button string="Discard" special="cancel"
                             class="btn-secondary"/>
                 </footer>
             </form>
@@ -600,7 +600,7 @@
                 <footer>
                     <button name="action_confirm" type="object"
                             class="btn-primary" string="Send Back"/>
-                    <button string="Cancel" special="cancel"
+                    <button string="Discard" special="cancel"
                             class="btn-secondary"/>
                 </footer>
             </form>

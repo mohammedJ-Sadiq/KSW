@@ -597,7 +597,7 @@ class HrLeave(models.Model):
             version = payslip.version_id or employee.current_version_id
             wage = version.wage or 0.0
             hra = version.hra or 0.0
-            if employee.country_id and employee.country_id.code == 'SA' and (wage + hra) > 0:
+            if employee.sudo().x_gosi_applies and (wage + hra) > 0:
                 gosi_rate = float(
                     self.env['ir.config_parameter'].sudo().get_param(
                         'ksw_payroll.gosi_rate', '9.75'))

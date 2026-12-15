@@ -27,7 +27,7 @@ class KswLeaveCommissionEntry(models.Model):
     period = fields.Date()
     pay_type = fields.Char()
     date = fields.Date()
-    batch_id = fields.Many2one('ksw.pay.batch', ondelete='set null')
+    batch_id = fields.Many2one('ksw.pay.batch', string='Component', ondelete='set null')
     batch_name = fields.Char()
     batch_state = fields.Selection(
         BATCH_STATES, string='Status When Latched')

@@ -53,14 +53,14 @@ BATCH_STATES = [
 class KswPayBatch(models.Model):
     _name = 'ksw.pay.batch'
     _WORKFLOW_FIELDS = frozenset({'state', 'submitted_by', 'submitted_date'})
-    _description = 'Commission Batch'
+    _description = 'Component'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'period desc, component_id, id desc'
 
     name = fields.Char(readonly=True, default='New', copy=False)
     component_id = fields.Many2one(
         'ksw.pay.component', required=True, ondelete='restrict',
-        tracking=True, help='What kind of pay this batch records.',
+        tracking=True, help='What kind of pay this component records.',
     )
     period = fields.Date(
         required=True, tracking=True,
@@ -84,7 +84,7 @@ class KswPayBatch(models.Model):
     # only says "I have finished typing it", which is why it can still be
     # reopened — until the whole department has been handed over.
     submission_id = fields.Many2one(
-        'ksw.pay.submission', string='Department Submission',
+        'ksw.pay.submission', string='Batch',
         ondelete='set null', index=True, readonly=True, copy=False,
     )
     submission_state = fields.Selection(
@@ -615,11 +615,11 @@ class KswPayBatch(models.Model):
             scope = rec.component_id.scope
             if scope == 'department' and not rec.department_id:
                 raise ValidationError(_(
-                    "'%(name)s' is recorded per department, so this batch "
+                    "'%(name)s' is recorded per department, so this component "
                     "needs one.", name=rec.component_id.name))
             if scope == 'site' and not rec.site_id:
                 raise ValidationError(_(
-                    "'%(name)s' is recorded per work site, so this batch "
+                    "'%(name)s' is recorded per work site, so this component "
                     "needs one.", name=rec.component_id.name))
 
     @api.constrains('component_id', 'period', 'department_id', 'site_id')
@@ -703,14 +703,14 @@ class KswPayBatch(models.Model):
                     vals['period']).replace(day=1)
             self._clear_unused_scope(vals)
             check_period_unlocked(
-                self.env, vals.get('period'), _("Creating a batch"),
+                self.env, vals.get('period'), _("Creating a component"),
                 gm=gm_for_department(self.env, self.env['hr.department'].browse(
                     vals.get('department_id') or [])))
         batches = super().create(vals_list)
         batches._check_component_rights()
         batches._check_department_rights()
         batches._ensure_submission()
-        batches._check_department_open(_("Creating a batch"))
+        batches._check_department_open(_("Creating a component"))
         return batches
 
     def _check_department_open(self, what):
@@ -745,11 +745,11 @@ class KswPayBatch(models.Model):
             }
             for rec in self:
                 check_period_unlocked(
-                    self.env, rec.period, _("Changing this batch"),
+                    self.env, rec.period, _("Changing this component"),
                     gm=rec._lock_gm())
                 if rec.state != 'draft' and protected:
                     raise UserError(_(
-                        "Batch %(name)s has been submitted. Ask the General "
+                        "Component %(name)s has been submitted. Ask the General "
                         "Manager to return it before changing it.",
                         name=rec.name))
                 # An open batch can still hold rows the GM has; those rows
@@ -783,7 +783,7 @@ class KswPayBatch(models.Model):
             )._apply_paid_day()
         if {'period', 'department_id', 'site_id'} & set(vals):
             self._ensure_submission()
-            self._check_department_open(_("Moving a batch into it"))
+            self._check_department_open(_("Moving a component into it"))
         return res
 
     def _ensure_submission(self):
@@ -846,7 +846,7 @@ class KswPayBatch(models.Model):
     def unlink(self):
         # The entries go by ondelete='cascade', which never calls their own
         # unlink(), so their paid-on-vacation lock has to be asked here.
-        self.entry_ids._check_not_settled(_("Deleting its batch"))
+        self.entry_ids._check_not_settled(_("Deleting its component"))
         # Not exempting env.su, on purpose: a batch holding rows the GM has
         # or has approved is part of an approval, not a draft, and nothing
         # — no cleanup, no administrator — should make it disappear.
@@ -858,11 +858,11 @@ class KswPayBatch(models.Model):
                 name=handed[0].batch_id.name, count=len(handed)))
         for rec in self:
             check_period_unlocked(
-                self.env, rec.period, _("Deleting this batch"),
+                self.env, rec.period, _("Deleting this component"),
                 gm=rec._lock_gm())
             if rec.state != 'draft' and not self.env.su:
                 raise UserError(_(
-                    "Only a draft batch can be deleted. %(name)s is %(state)s.",
+                    "Only a draft component can be deleted. %(name)s is %(state)s.",
                     name=rec.name, state=rec.state))
         return super().unlink()
 
@@ -930,7 +930,7 @@ class KswPayBatch(models.Model):
         for rec in self:
             if rec.state != 'draft':
                 raise UserError(_(
-                    "Only a draft batch can be submitted."))
+                    "Only a draft component can be submitted."))
             if not rec.entry_ids:
                 raise UserError(_(
                     "There is nothing to submit — %(name)s has no entries.",
@@ -1025,7 +1025,7 @@ class KswPayBatch(models.Model):
                 'l_total': _('Total:'), 'total': self.total_amount or 0.0,
                 'next': _('Review it, then press Submit on this department '
                           'to send it to Accounting and the General '
-                          'Manager — or Send Back on the batch with a '
+                          'Manager — or Send Back on the component with a '
                           'reason.'),
             },
             partner_ids=supervisor.partner_id.ids,
@@ -1061,7 +1061,7 @@ class KswPayBatch(models.Model):
                 name=self.name))
         if not self._waiting_on_supervisor():
             raise UserError(_(
-                "%(name)s is not waiting for you: only a batch your "
+                "%(name)s is not waiting for you: only a component your "
                 "assistant submitted, and you have not sent on, can be sent "
                 "back.", name=self.name))
         preparer = self.submitted_by
@@ -1120,7 +1120,7 @@ class KswPayBatch(models.Model):
             '<strong>%(title)s</strong><br/>'
             '<b>%(l_batch)s</b> %(batch)s · <b>%(l_by)s</b> %(user)s<ul>'
         ) % {'title': _('↪ Corrected and resent'),
-             'l_batch': _('Batch:'), 'batch': self.name,
+             'l_batch': _('Reference:'), 'batch': self.name,
              'l_by': _('By:'), 'user': self.env.user.name}
         for what, emp, amount, reason, by, _when in corrected:
             body += Markup(
@@ -1140,7 +1140,7 @@ class KswPayBatch(models.Model):
                     'body': Markup(m.body or ''), 'who': m.author_id.name}
         else:
             body += Markup('<i>%(l)s</i>') % {'l': _(
-                'No answer was written on the batch.')}
+                'No answer was written on the component.')}
         self.submission_id.sudo().message_post(
             body=body, partner_ids=partners.ids,
             subtype_xmlid='mail.mt_comment')
@@ -1165,7 +1165,7 @@ class KswPayBatch(models.Model):
         for rec in self:
             if rec.state != 'submitted':
                 raise UserError(_(
-                    "Only a submitted batch can be returned."))
+                    "Only a submitted component can be returned."))
             partners = rec.submitted_by.partner_id
             rec.entry_ids._wf_return(reason)
             rec.with_context(ksw_entry_sync=True).write({
@@ -1214,7 +1214,7 @@ class KswPayBatch(models.Model):
         is_gm = self.env.user.has_group('KSW_commissions.group_commission_gm')
         for rec in self:
             check_period_unlocked(
-                self.env, rec.period, _("Reopening this batch"),
+                self.env, rec.period, _("Reopening this component"),
                 gm=rec._lock_gm())
             # Not GM-exempt, unlike the period lock above: a finalised month
             # has its register built from these rows, so reopening one batch
@@ -1224,7 +1224,7 @@ class KswPayBatch(models.Model):
                     self.env, rec.period, gm=rec._lock_gm()):
                 raise UserError(_(
                     "%(month)s has been finalised. Reopen the month first — "
-                    "a batch cannot be reopened inside a finalised month.",
+                    "a component cannot be reopened inside a finalised month.",
                     month=rec.period.strftime('%B %Y')))
             # Rows a sub-batch handed over are the sub-batch's to reopen;
             # a row that has been paid is nobody's.
@@ -1250,7 +1250,7 @@ class KswPayBatch(models.Model):
             if rec.submission_id.state in HANDED_STATES:
                 raise UserError(_(
                     "%(scope)s has already been submitted to the General "
-                    "Manager, so its batches are frozen. Ask him to return "
+                    "Manager, so its components are frozen. Ask him to return "
                     "it — or, if he has not looked yet, take the submission "
                     "back from the Monthly Pay Run.",
                     scope=rec.submission_id.display_name))
@@ -1423,7 +1423,7 @@ class KswPayEntry(models.Model):
     _order = 'batch_id, employee_id, date, id'
 
     batch_id = fields.Many2one(
-        'ksw.pay.batch', required=True, ondelete='cascade', index=True,
+        'ksw.pay.batch', string='Component', required=True, ondelete='cascade', index=True,
     )
     component_id = fields.Many2one(
         related='batch_id.component_id', store=True, readonly=True, index=True,
@@ -1863,7 +1863,7 @@ class KswPayEntry(models.Model):
                         "%(component)s is paid for %(occasion)s, but Time "
                         "Off \u2192 Configuration \u2192 Public Holidays has "
                         "no %(occasion)s in %(month)s.\n\n"
-                        "Check that the batch is for the right month. If it "
+                        "Check that the component is for the right month. If it "
                         "is, ask HR to add the holiday there and set its "
                         "Pay Occasion to %(occasion)s.",
                         component=batch.component_id.name,
@@ -2055,7 +2055,7 @@ class KswPayEntry(models.Model):
             last = calendar.monthrange(rec.period.year, rec.period.month)[1]
             if not (rec.period <= rec.date <= rec.period.replace(day=last)):
                 raise ValidationError(_(
-                    "%(date)s is outside the batch period %(period)s.",
+                    "%(date)s is outside the component period %(period)s.",
                     date=rec.date, period=rec.period.strftime('%B %Y')))
 
     @api.constrains('x_window_from', 'x_window_to', 'batch_id')
@@ -2129,7 +2129,7 @@ class KswPayEntry(models.Model):
         for rec in self:
             where = []
             for other, _certain in overlaps.get(rec.id, []):
-                label = other.x_sub_batch_id.name or _('the batch itself')
+                label = other.x_sub_batch_id.name or _('the component itself')
                 if label not in where:
                     where.append(label)
             rec.x_overlap_note = _(
@@ -2193,13 +2193,13 @@ class KswPayEntry(models.Model):
             lines.append('• %s — %s, %s: %s' % (
                 row.employee_id.name, row.component_id.name, days,
                 ', '.join(sorted(set(
-                    o.x_sub_batch_id.name or _('the batch itself')
+                    o.x_sub_batch_id.name or _('the component itself')
                     for o in others)))))
         if lines:
             raise UserError(_(
                 "%(what)s would pay these employees twice — the same days "
                 "are already imported in another handover:\n%(rows)s\n\n"
-                "Press Import Again on the batch: it replaces its row with "
+                "Press Import Again on the component: it replaces its row with "
                 "only the days no handover has taken yet.",
                 what=what, rows='\n'.join(lines)))
 
@@ -2239,7 +2239,7 @@ class KswPayEntry(models.Model):
                                   gm=batch._lock_gm())
             if batch.state != 'draft':
                 raise UserError(_(
-                    "Batch %(name)s has been submitted. %(what)s is only "
+                    "Component %(name)s has been submitted. %(what)s is only "
                     "possible while it is in Draft.",
                     name=batch.name, what=what))
             # The batch can be open while this row is not: it went to the
@@ -2280,7 +2280,7 @@ class KswPayEntry(models.Model):
             "%(component)s is imported and reviewed, not typed — "
             "%(what)s is not possible here. Press Import to refresh the "
             "figures. If one of them is still wrong, the cause is in the "
-            "source data and not in this batch: contact technical support.",
+            "source data and not in this component: contact technical support.",
             component=component.name, what=what))
 
     # ------------------------------------------------------------------

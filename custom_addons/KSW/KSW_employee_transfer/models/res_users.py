@@ -33,7 +33,7 @@ class ResUsers(models.Model):
         never mixed into _ksw_transfer_department_ids, which also scopes the
         transfers themselves."""
         self.ensure_one()
-        ids = set()
+        ids = set(self._ksw_assisted_department_ids())
         for manager in self.sudo().browse(self._ksw_assisted_manager_ids()):
             ids |= set(manager._ksw_transfer_department_ids())
         return sorted(ids)

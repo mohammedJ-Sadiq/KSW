@@ -815,7 +815,6 @@ msgid ""
 msgstr ""
 
 #. module: KSW_commissions
-#: model:mail.template,body_html:KSW_commissions.mail_template_submission_to_gm
 msgid ""
 "<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "                <p>Hello,</p>\n"
@@ -2022,13 +2021,10 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_commissions/models/hr_leave.py:0
 #: code:addons/KSW_commissions/models/ksw_pay_batch_export.py:0
-#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_leave_commission_entry__batch_id
-#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_batch_skip_line__batch_id
-#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_entry__batch_id
-#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_line__batch_name
-#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_recurring_vacation_wizard__batch_id
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.report_annual_vacation_commission_detail
-#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_submit_wizard__batch_id
+#: model:ir.model,name:KSW_commissions.model_ksw_pay_submission
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_batch__submission_id
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
 msgid "Batch"
 msgstr ""
 
@@ -2062,11 +2058,13 @@ msgstr ""
 #. module: KSW_commissions
 #. odoo-python
 #: code:addons/KSW_commissions/models/ksw_pay_run.py:0
-#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run__batch_ids
-#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_submission__batch_ids
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_form
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_list
+#: model:ir.actions.act_window,name:KSW_commissions.action_ksw_pay_submission
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run__x_visible_submission_ids
+#: model:ir.ui.menu,name:KSW_commissions.menu_ksw_pay_submission
+#: model:ir.ui.menu,name:KSW_commissions.menu_ksw_pay_waiting_departments
 msgid "Batches"
 msgstr ""
 
@@ -2667,7 +2665,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_option__component_id
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_rate_tier__component_id
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_recurring__component_id
-#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_sub_batch__component_id
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.employee_review_sections
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_search
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_employee_rate_search
@@ -2678,12 +2675,13 @@ msgid "Component"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_sub_batch__batch_id
 msgid "Component Batch"
 msgstr ""
 
 #. module: KSW_commissions
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_employee_review__component_names
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_form
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
 msgid "Components"
 msgstr ""
 
@@ -3140,15 +3138,11 @@ msgid "Department Month"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_batch__submission_id
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
 msgid "Department Submission"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.actions.act_window,name:KSW_commissions.action_ksw_pay_submission
-#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run__submission_ids
-#: model:ir.ui.menu,name:KSW_commissions.menu_ksw_pay_submission
 msgid "Department Submissions"
 msgstr ""
 
@@ -3164,10 +3158,7 @@ msgid "Department:"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run__x_visible_submission_ids
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_review__department_ids
-#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_submit_wizard__submission_ids
-#: model:ir.ui.menu,name:KSW_commissions.menu_ksw_pay_waiting_departments
 msgid "Departments"
 msgstr ""
 
@@ -3207,6 +3198,16 @@ msgstr ""
 
 #. module: KSW_commissions
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.ksw_pay_run_paid_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_commission_bank_export_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_deduction_commission_only_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_bas_baseline_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_recurring_vacation_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_bas_compare_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_return_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_settlement_new_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submit_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_sales_commission_import_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_sales_commission_override_wizard_form
 msgid "Discard"
 msgstr ""
 
@@ -4483,7 +4484,6 @@ msgid "Journal Number"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_commission_bank_export_wizard__export_mode__journal_entry
 msgid "Journal entries – BAS import file"
 msgstr ""
 
@@ -4514,7 +4514,6 @@ msgid "KSW Commissions"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.actions.act_window,name:KSW_commissions.action_ksw_commissions_config_settings
 msgid "KSW Commissions Settings"
 msgstr ""
 
@@ -4529,7 +4528,6 @@ msgid "KSW Deduction Installment Line"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.model,name:KSW_commissions.model_ksw_pay_submission
 msgid "KSW Department Commission Submission"
 msgstr ""
 
@@ -4539,7 +4537,6 @@ msgid "KSW Employee Pay Rate"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.model,name:KSW_commissions.model_ksw_pay_run
 msgid "KSW Monthly Pay Run"
 msgstr ""
 
@@ -4549,7 +4546,6 @@ msgid "KSW Pay Batch — Not Imported Log"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.model,name:KSW_commissions.model_ksw_pay_component
 msgid "KSW Pay Component"
 msgstr ""
 
@@ -4564,12 +4560,10 @@ msgid "KSW Pay Employee Review"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.model,name:KSW_commissions.model_ksw_pay_entry
 msgid "KSW Pay Entry"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.model,name:KSW_commissions.model_ksw_pay_batch
 msgid "KSW Pay Entry Batch"
 msgstr ""
 
@@ -4579,7 +4573,6 @@ msgid "KSW Pay Rate Tier"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.model,name:KSW_commissions.model_ksw_pay_run_line
 msgid "KSW Pay Run Line"
 msgstr ""
 
@@ -4589,7 +4582,6 @@ msgid "KSW Pay Run Review"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.model,name:KSW_commissions.model_ksw_pay_sub_batch
 msgid "KSW Pay Sub-Batch (early handover of some employees)"
 msgstr ""
 
@@ -5069,6 +5061,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_vacation_release_search
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.report_annual_vacation_commission_detail
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_bank_file_search
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_batch__x_period_label
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_entry__x_period_label
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run__x_period_label
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_line__x_period_label
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_submission__x_period_label
 msgid "Month"
 msgstr ""
 
@@ -5140,7 +5137,6 @@ msgid "My Activity Deadline"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.ui.menu,name:KSW_commissions.menu_ksw_pay_batch
 msgid "My Batches"
 msgstr ""
 
@@ -5859,8 +5855,6 @@ msgid "Optional short code used in driver-commission filenames."
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_batch__importer
-#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_component__importer
 msgid "Optional. Adds an Import button on batches of this component."
 msgstr ""
 
@@ -6101,7 +6095,6 @@ msgstr ""
 #. module: KSW_commissions
 #. odoo-python
 #: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
-#: model:ir.actions.act_window,name:KSW_commissions.action_ksw_pay_batch
 #: model:ir.ui.menu,name:KSW_commissions.menu_ksw_pay_entries_section
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_form
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_entry_list
@@ -7556,7 +7549,6 @@ msgid "Submit My Entries"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_submit_wizard__mode__month
 msgid "Submit the whole month and close it"
 msgstr ""
 
@@ -7845,7 +7837,6 @@ msgid ""
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.model.fields,help:KSW_commissions.field_ksw_bas_customer__effective_sales_rep_id
 msgid ""
 "The employee actually credited with sales commission on this customer: "
 "partner_id.x_sales_rep_id if explicitly set (manual override), else "
@@ -8708,8 +8699,6 @@ msgid "What Happened"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_batch__scope
-#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_component__scope
 msgid "What a batch of this component covers."
 msgstr ""
 
@@ -8744,9 +8733,6 @@ msgid "What it is"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_batch__component_id
-#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_entry__component_id
-#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_sub_batch__component_id
 msgid "What kind of pay this batch records."
 msgstr ""
 
@@ -9561,7 +9547,6 @@ msgid "3 – Delete"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:res.groups,comment:KSW_commissions.group_commission_accountant
 msgid ""
 "Adjust the locked loans amount on confirmed sheets and finalise (state "
 "done). Implicitly grants Officer scope so the accountant can see every "
@@ -9574,7 +9559,6 @@ msgid "Admin"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_commission_bank_export_wizard__export_mode__all_txt
 msgid "All banks – Text files (Kawthar)"
 msgstr ""
 
@@ -9585,7 +9569,6 @@ msgid ""
 msgstr ""
 
 #. module: KSW_commissions
-#: model:res.groups,comment:KSW_commissions.group_commission_gm
 msgid ""
 "Approves the monthly commission handover of the departments they are set as "
 "General Manager of. Closing and reopening the month belong to the Commission"
@@ -9609,7 +9592,6 @@ msgid "Commission Final Approval"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:res.groups.privilege,name:KSW_commissions.privilege_commission_management
 msgid "Commission Management"
 msgstr ""
 
@@ -9619,14 +9601,12 @@ msgid "Driver Commission Entry"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:res.groups,comment:KSW_commissions.group_commission_officer
 msgid ""
 "Edit any commission sheet company-wide and reset confirmed sheets back to "
 "draft."
 msgstr ""
 
 #. module: KSW_commissions
-#: model:res.groups,comment:KSW_commissions.group_commission_supervisor
 msgid ""
 "Edit commission sheets for direct subordinates with "
 "x_is_attendance_sheet=True."
@@ -9658,7 +9638,6 @@ msgid "Every entry, grouped per employee"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_rate_tier__site_id
 msgid "Leave empty to apply to every site."
 msgstr ""
 
@@ -9668,7 +9647,6 @@ msgid "Location Allowance Entry"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:res.groups,comment:KSW_commissions.group_entry_sales
 msgid ""
 "Maintain the monthly sales/collection commission sheet. Paid separately — "
 "not part of the commission request."
@@ -9682,12 +9660,10 @@ msgid ""
 msgstr ""
 
 #. module: KSW_commissions
-#: model:res.groups,name:KSW_commissions.group_commission_officer
 msgid "Officer"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:res.groups,comment:KSW_commissions.group_sales_commission_manager
 msgid ""
 "Override the commission-rule condition on individual sales/collection "
 "commission lines (e.g. grant the commission to a salesperson who fell below "
@@ -9716,17 +9692,14 @@ msgid ""
 msgstr ""
 
 #. module: KSW_commissions
-#: model:res.groups,name:KSW_commissions.group_entry_sales
 msgid "Sales & Collection Entry"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:res.groups,name:KSW_commissions.group_sales_commission_manager
 msgid "Sales Manager"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:res.groups.privilege,name:KSW_commissions.privilege_sales_override
 msgid "Sales Override"
 msgstr ""
 
@@ -9741,7 +9714,6 @@ msgid "Self"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.model.fields,help:KSW_commissions.field_hr_employee__x_site_id
 msgid ""
 "Site assignment used by the KSW driver-commission sub-form. Site change mid-"
 "month: the driver line is recorded on the month-end site only."
@@ -9833,7 +9805,6 @@ msgid ""
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_leave_commission_entry__batch_state
 msgid "Batch Status When Latched"
 msgstr ""
 
@@ -10108,7 +10079,6 @@ msgid "Payments and later deductions not yet posted to BAS"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_run__x_bas_unsettled_count
 msgid "Payments and later deductions of this month not yet on any settlement voucher."
 msgstr ""
 
@@ -11109,7 +11079,6 @@ msgid "openpyxl is required to read the file."
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ksw.pay.component,name:KSW_commissions.pay_component_gm_extra
 msgid "Driver Trips Remainder"
 msgstr ""
 
@@ -11147,7 +11116,6 @@ msgid "Above Allowance"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_employee_review__x_ssnid
 msgid "SSN No."
 msgstr ""
 
@@ -11644,7 +11612,6 @@ msgid ""
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.model.fields,help:KSW_commissions.field_res_config_settings__ksw_sc_sales_doc_types
 msgid ""
 "BAS voucher types (FTYPE) that count as a sale when they debit a customer, "
 "comma separated. 002 = month-end invoice."
@@ -12441,6 +12408,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run__x_is_pending_my_action
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_search_bank_files
 #: model:ir.ui.menu,name:KSW_commissions.menu_ksw_pay_waiting_section
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_search
 msgid "Waiting for Me"
 msgstr ""
 
@@ -13831,7 +13799,6 @@ msgid "Submit for Review"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_batch_send_back__reason
 msgid "The assistant sees this on the batch."
 msgstr ""
 
@@ -14277,7 +14244,6 @@ msgid "Approved; with Accounting for payment."
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.model,name:KSW_commissions.model_ksw_pay_batch
 msgid "Commission Batch"
 msgstr ""
 
@@ -14302,7 +14268,6 @@ msgid "Commission Sub-Batch"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.model,name:KSW_commissions.model_ksw_pay_submission
 msgid "Department Commission Month"
 msgstr ""
 
@@ -14313,7 +14278,6 @@ msgid "Department Commission Sheet"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:ir.actions.act_window,name:KSW_commissions.action_ksw_pay_submission_waiting
 msgid "Departments Waiting for Me"
 msgstr ""
 
@@ -14438,7 +14402,6 @@ msgid "'Commissions - %s' % (object.display_name or '')"
 msgstr ""
 
 #. module: KSW_commissions
-#: model:mail.template,body_html:KSW_commissions.mail_template_submission_to_gm
 msgid ""
 "<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "                <p>Hello,</p>\n"
@@ -14500,4 +14463,793 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
 msgid "paid"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_sales_commission_sheet_form
+msgid ""
+"As the workbook's collection commissions\n"
+"                                sheet: each collection line under the block\n"
+"                                (rule) that pays it."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_sales_commission_sheet_form
+msgid ""
+"As the workbook's sales commissions sheet:\n"
+"                                each sales line under the block (rule) that\n"
+"                                pays it, distilled water included."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_bas_customer_commission
+msgid ""
+"Customers as BAS knows them, with who sells to them and who collects from "
+"them."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_pay_settlement_item
+msgid ""
+"Each line of a BAS settlement voucher: the account, the employee and the "
+"amount booked."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_pay_entry
+msgid ""
+"Every row of every component batch: who is paid what, for which month, and "
+"where it stands. Supervisors enter rows in their batches."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_sales_commission_rule
+msgid ""
+"How sales and collections turn into commission: the tiers and who they apply"
+" to."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_bas_customer_commission
+msgid "No customers yet"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_pay_entry
+msgid "No entries yet"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_sales_commission_sheet
+msgid "No monthly sheet yet"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_sales_commission_rule
+msgid "No rule yet"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_salesperson_profile
+msgid "No salesperson profile yet"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_trip_settings
+msgid "No trip settings yet"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_pay_settlement_item
+msgid "No voucher lines yet"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_pay_run_line
+msgid "Nothing to pay yet"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_pay_run_line
+msgid ""
+"One line per employee once a month is approved: what is paid, what loans "
+"take, and to which bank account."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_sales_commission_sheet
+msgid ""
+"One sheet per salesperson and month: sales, collections and the commission "
+"earned."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_salesperson_profile_form
+msgid "Spread the Year Evenly"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_component_form
+msgid "The accrual account name as BAS writes it"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_component_form
+msgid "The description BAS shows on each line"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_component_form
+msgid "The expense account name as BAS writes it"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_trip_settings
+msgid "The rates and bands that turn driver trips into commission, per site."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_salesperson_profile
+msgid ""
+"The yearly targets of a salesperson, split by month, that commission is "
+"measured against."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_hr_employee_form_site
+msgid "e.g. the driver name and number as BAS writes them"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_import_bas.py:0
+msgid ""
+"\n"
+"%(count)s already had a line here but are outside this component's scope, so it could NOT be refreshed and the old figure stands: %(names)s"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_import_bas.py:0
+msgid ""
+"\n"
+"%(count)s already had a line in this component and were left unchanged: %(names)s"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_import_bas.py:0
+msgid ""
+" A line from an earlier import is still on this component and will not be "
+"paid — delete it."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid ""
+"%(component)s is imported and reviewed, not typed — %(what)s is not possible"
+" here. Press Import to refresh the figures. If one of them is still wrong, "
+"the cause is in the source data and not in this component: contact technical"
+" support."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid ""
+"%(component)s is paid for %(occasion)s, but Time Off → Configuration → Public Holidays has no %(occasion)s in %(month)s.\n"
+"\n"
+"Check that the component is for the right month. If it is, ask HR to add the holiday there and set its Pay Occasion to %(occasion)s."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "%(date)s is outside the component period %(period)s."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid ""
+"%(month)s has been finalised. Reopen the month first — a component cannot be"
+" reopened inside a finalised month."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid ""
+"%(n)s batch(es) wait for your approval: %(names)s. Open one and press Review"
+" and Approve…."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid ""
+"%(n)s rows came back for correction: fix them in their component and send "
+"them again."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_sub_batch.py:0
+msgid ""
+"%(name)s has no imported component — correct its rows in their components."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid ""
+"%(name)s is not waiting for you: only a component your assistant submitted, "
+"and you have not sent on, can be sent back."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_import_bas.py:0
+msgid ""
+"%(names)s cannot be imported into %(component)s — they are not under "
+"%(department)s and do not report to you."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid ""
+"%(scope)s has already been submitted to the General Manager, so its "
+"components are frozen. Ask him to return it — or, if he has not looked yet, "
+"take the submission back from the Monthly Pay Run."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid ""
+"%(what)s would pay these employees twice — the same days are already imported in another handover:\n"
+"%(rows)s\n"
+"\n"
+"Press Import Again on the component: it replaces its row with only the days no handover has taken yet."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "'%(name)s' is recorded per department, so this component needs one."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "'%(name)s' is recorded per work site, so this component needs one."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_component.py:0
+msgid ""
+"'%(name)s' is set to be filled by import only, so it needs an Import Source "
+"— otherwise its components can never be filled at all."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_form
+msgid ""
+"<b>Not imported</b> — no line was created at\n"
+"                                all. Fix what the reason says and press\n"
+"                                Import again to include them.\n"
+"                                <b>Imported, needs review</b> — the line IS\n"
+"                                there, but something about it is unusual and\n"
+"                                the figure should be looked at before this\n"
+"                                component is handed over."
+msgstr ""
+
+#. module: KSW_commissions
+#: model:mail.template,body_html:KSW_commissions.mail_template_submission_to_gm
+msgid ""
+"<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"                <p>Hello,</p>\n"
+"                <p>\n"
+"                    The commissions of\n"
+"                    <strong><t t-out=\"object.display_name or ''\">Department</t></strong>,\n"
+"                    prepared by <t t-out=\"(object.submitted_by or object.department_id.manager_id.user_id).name or object.department_id.manager_id.name or ''\">the supervisor</t>,\n"
+"                    have been checked by Accounting and are waiting for your approval.\n"
+"                </p>\n"
+"                <table style=\"border-collapse: collapse; margin: 12px 0;\">\n"
+"                    <tr>\n"
+"                        <td style=\"padding: 4px 16px 4px 0;\">Components</td>\n"
+"                        <td style=\"padding: 4px 0;\"><strong><t t-out=\"object.batch_count or 0\">0</t></strong></td>\n"
+"                    </tr>\n"
+"                    <tr>\n"
+"                        <td style=\"padding: 4px 16px 4px 0;\">Records</td>\n"
+"                        <td style=\"padding: 4px 0;\"><strong><t t-out=\"object.entry_count or 0\">0</t></strong></td>\n"
+"                    </tr>\n"
+"                    <tr>\n"
+"                        <td style=\"padding: 4px 16px 4px 0;\">Employees</td>\n"
+"                        <td style=\"padding: 4px 0;\"><strong><t t-out=\"object.employee_count or 0\">0</t></strong></td>\n"
+"                    </tr>\n"
+"                    <tr>\n"
+"                        <td style=\"padding: 4px 16px 4px 0;\">Total</td>\n"
+"                        <td style=\"padding: 4px 0;\">\n"
+"                            <strong><t t-out=\"'%.2f' % (object.total_amount or 0.0)\">0.00</t>\n"
+"                            <t t-out=\"object.currency_id.name or ''\">SAR</t></strong>\n"
+"                        </td>\n"
+"                    </tr>\n"
+"                </table>\n"
+"                <p>\n"
+"                    Open the department and press Review and Approve: every\n"
+"                    row is listed with what it is for and anything to check,\n"
+"                    and you approve or return each one.\n"
+"                </p>\n"
+"            </div>\n"
+"        "
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_form
+msgid ""
+"<strong>Handed over to the General Manager.</strong>\n"
+"                        This component is frozen because"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.hr_leave_view_form_inherit_ksw_commission_entries
+msgid ""
+"<strong>Not included: awaiting General Manager approval.</strong>\n"
+"                    These entries are recorded in the Commissions app but\n"
+"                    their component has not been approved yet, so the vacation\n"
+"                    payslip does not pay them. Once the General Manager\n"
+"                    approves them, the accountant can include them with\n"
+"                    <em>Refresh Commissions</em> at Step 4."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_pay_submission_waiting
+msgid ""
+"A batch appears here when it is your step: to confirm it, to check it for "
+"Accounting, or to approve it."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_pay_batch
+msgid ""
+"A component covers one kind of pay for one month — Overtime for\n"
+"                Maintenance in August, say. Add a row per occurrence, then\n"
+"                submit it for the General Manager to approve with the rest of\n"
+"                the month."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_import_bas.py:0
+msgid ""
+"A line was already on this component and was left untouched, because this "
+"import cannot tell whether somebody reviewed it."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_pay_recurring
+msgid ""
+"A mobile-phone allowance, a project-management allowance. The\n"
+"                supervisor pulls these into the month's component with one button\n"
+"                instead of typing them twelve times a year."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_sub_batch.py:0
+msgid ""
+"A sub-batch belongs to a department's month: press Submit to GM on it, or "
+"Send Early… on one of its components."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_pay_sub_batch
+msgid ""
+"A sub-batch hands some employees' month so far to the General\n"
+"                Manager ahead of the rest of the department — for someone\n"
+"                going on vacation, say — without locking your components.\n"
+"                Press Submit to GM on your department's month and pick the\n"
+"                employees, or Send Early… on a single component."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/ksw_pay_handover_wizards.py:0
+msgid ""
+"Already in a sub-batch without their %(what)s — press Import on this "
+"component and their days go into it: %(names)s"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.actions.act_window,name:KSW_commissions.action_ksw_pay_submission_waiting
+msgid "Batches Waiting for Me"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "Changing this component"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid ""
+"Component %(name)s has been submitted. %(what)s is only possible while it is"
+" in Draft."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid ""
+"Component %(name)s has been submitted. Ask the General Manager to return it "
+"before changing it."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_submission.py:0
+msgid "Components — %(name)s"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_sub_batch_form
+msgid ""
+"Correct the returned rows in their component\n"
+"                        (or press <b>Import Again</b> for Driver Trips), then\n"
+"                        <b>Submit</b>."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "Creating a component"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "Deleting its component"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "Deleting this component"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
+msgid ""
+"Each entry and its reason are on the Returned\n"
+"                            for Correction tab. Fix them in their component, then\n"
+"                            press Submit there."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_submission.py:0
+msgid "Empty components removed on submission: %(names)s"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_pay_entry
+msgid ""
+"Every row of every component: who is paid what, for which month, and where "
+"it stands. Supervisors enter rows in their components."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_sub_batch_form
+msgid ""
+"Hand these employees' entries over? Accounting checks them first, then the "
+"General Manager approves. Only their rows are locked and your components "
+"stay open, but nobody more can be added to this sub-batch."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_import_bas.py:0
+msgid "Import is only available while the component is in Draft."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "Moving a component into it"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.actions.act_window,name:KSW_commissions.action_ksw_pay_batch
+#: model:ir.ui.menu,name:KSW_commissions.menu_ksw_pay_batch
+msgid "My Components"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "No answer was written on the component."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_form
+msgid ""
+"One batch per department. Open a row to see its\n"
+"                                components, its employees and the reason it was\n"
+"                                returned, if it was."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.actions.act_window,help:KSW_commissions.action_ksw_pay_run
+msgid ""
+"One run per month. Supervisors submit their components into it,\n"
+"                the General Manager approves the month in one action, and the\n"
+"                accountant exports the bank file."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "Only a draft component can be deleted. %(name)s is %(state)s."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "Only a draft component can be submitted."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "Only a submitted component can be returned."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/hr_leave.py:0
+msgid "Open the component"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
+msgid "Open the component to fix"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_batch__importer
+#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_component__importer
+#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_entry__x_component_importer
+msgid ""
+"Optional. Adds an Import button to the monthly components of this pay "
+"component."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_deduction_commission_only.py:0
+msgid ""
+"Re-export the bank file if it was already generated for this component."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_form
+msgid "Remove the import log from this component?"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "Reopening this component"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid ""
+"Review it, then press Submit on this department to send it to Accounting and"
+" the General Manager — or Send Back on the component with a reason."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_import_bas.py:0
+msgid ""
+"Select a Department on the component before importing — the drivers are "
+"taken from it."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_form
+msgid ""
+"Send some employees of this component to the General Manager now, without "
+"locking this component"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_batch_send_back__reason
+msgid "The assistant sees this on the component."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch_export.py:0
+msgid "There is nothing to export — this component has no entries yet."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_site_form
+msgid ""
+"These are the driver-trip settings used for\n"
+"                        <b>every</b> location. Driver Trips is recorded per\n"
+"                        department, so no site is chosen when a component is\n"
+"                        filled — this record is the calculation, not a place,\n"
+"                        and it is deliberately absent from the Work Sites list\n"
+"                        and from every picker."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_form
+msgid ""
+"These lines are imported, not typed. Press\n"
+"                                <b>Import</b> to fill or refresh them, then\n"
+"                                review. The <b>calculator</b> icon shows how\n"
+"                                each amount was worked out. If a figure is\n"
+"                                wrong the cause is in the source data, not in\n"
+"                                this component — contact technical support rather\n"
+"                                than correcting it here."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_import_bas.py:0
+msgid ""
+"This entry is for somebody outside %(scope)s who does not report to this "
+"component, so the import cannot refresh it — the figure shown is whatever "
+"was last written, and it will still be paid. Usually the employee has lost "
+"their department: set it and import again."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_component_form
+msgid ""
+"Variants of the same pay, differing only in\n"
+"                                what a unit is worth — Breakfast, Lunch,\n"
+"                                Dinner. The supervisor picks one per row on a\n"
+"                                single screen instead of opening a component per\n"
+"                                variant. Leave this empty when the component\n"
+"                                has one rate; anything that differs in more\n"
+"                                than the rate is a component of its own."
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_batch__component_id
+#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_entry__component_id
+#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_sub_batch__component_id
+msgid "What kind of pay this component records."
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_batch__scope
+#: model:ir.model.fields,help:KSW_commissions.field_ksw_pay_component__scope
+msgid "What one month of this pay component covers."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_submission.py:0
+msgid ""
+"You prepare %(name)s; %(who)s sends it on. Submit your components and "
+"%(who)s will review them and send the department to Accounting and the "
+"General Manager."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
+msgid ""
+"You prepare and submit the components; your supervisor\n"
+"                        reviews them and sends the department to Accounting\n"
+"                        and the General Manager."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid ""
+"enter the month in its components; each component you Submit goes to "
+"Accounting. When the month is complete, press Confirm Month Complete."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_sub_batch_form
+msgid ""
+"entr(ies) here are for an employee who already has\n"
+"                        the same thing in another sub-batch or in the component\n"
+"                        itself (see <b>Also In</b>). Imported trips for the same\n"
+"                        days cannot be submitted twice; anything else can, so\n"
+"                        check that nobody is paid twice."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "every approved batch is ready: press Finalise & Send to Accounting."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "the component itself"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_import_bas.py:0
+msgid "this component’s scope"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid ""
+"your batches are still being entered: Confirm My Month Complete when they "
+"are done."
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submit_wizard_form
+msgid ""
+"Press <b>Add a line</b>, tick the employees and press\n"
+"                        <b>Select</b>. All their entries for these days, in\n"
+"                        every component, go into one sub-batch.\n"
+"                        <b>Send to GM</b> hands it over now and closes it;\n"
+"                        <b>Add, Keep Open</b> lets you add more people first.\n"
+"                        Your components stay open either way.\n"
+"                        <span invisible=\"target != 'append'\">To send the\n"
+"                        open sub-batch as it is, press <b>Send to GM</b>\n"
+"                        without picking anyone.</span>"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run__submission_ids
+msgid "All Batches"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_gm_review_line__batch_name
+msgid "Component Ref."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "Reference:"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_employee_review__x_ssnid
+msgid "Iqama / National ID No."
+msgstr ""
+
+
+#. module: KSW_commissions
+#: model:ir.actions.act_window,name:KSW_commissions.action_ksw_bas_customer_commission
+#: model:ir.ui.menu,name:KSW_commissions.menu_ksw_bas_customer_commission
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_bas_customer_commission_list
+msgid "Commission Customers"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.actions.act_window,name:KSW_commissions.action_ksw_commissions_config_settings
+msgid "Commissions Settings"
+msgstr ""
+
+#. module: KSW_commissions
+#: model:ir.ui.menu,name:KSW_commissions.menu_ksw_bas_customer_month
+msgid "Customer Rep by Month"
 msgstr ""

@@ -138,10 +138,10 @@ class KswPayBatchBasImport(models.Model):
         self.ensure_one()
         if self.state != 'draft':
             raise UserError(_(
-                "Import is only available while the batch is in Draft."))
+                "Import is only available while the component is in Draft."))
         if not self.department_id:
             raise UserError(_(
-                "Select a Department on the batch before importing — the "
+                "Select a Department on the component before importing — the "
                 "drivers are taken from it."))
 
         month_start = self.period.replace(day=1)
@@ -165,7 +165,7 @@ class KswPayBatchBasImport(models.Model):
             outside = employees - pool
             if outside:
                 raise UserError(_(
-                    "%(names)s cannot be imported into %(batch)s — they are "
+                    "%(names)s cannot be imported into %(component)s — they are "
                     "not under %(department)s and do not report to you.",
                     names=self._name_list(outside), batch=self.name,
                     department=self.department_id.name))
@@ -309,7 +309,7 @@ class KswPayBatchBasImport(models.Model):
                 if mine:
                     note += _(
                         ' A line from an earlier import is still on this '
-                        'batch and will not be paid — delete it.')
+                        'component and will not be paid — delete it.')
                 log.append(Skip._log(self, employee, 'on_vacation', note))
                 continue
             cost_center = ', '.join(
@@ -416,7 +416,7 @@ class KswPayBatchBasImport(models.Model):
                     kept |= employee
                     log.append(Skip._log(
                         self, employee, 'kept',
-                        _('A line was already on this batch and was left '
+                        _('A line was already on this component and was left '
                           'untouched, because this import cannot tell '
                           'whether somebody reviewed it.')))
                 continue
@@ -597,12 +597,12 @@ class KswPayBatchBasImport(models.Model):
             log.append(Skip._log(
                 self, employee, 'out_of_scope',
                 _('This entry is for somebody outside %(scope)s who does '
-                  'not report to this batch, so the import cannot refresh '
+                  'not report to this component, so the import cannot refresh '
                   'it — the figure shown is whatever was last written, and '
                   'it will still be paid. Usually the employee has lost '
                   'their department: set it and import again.',
                   scope=(self.department_id.name or self.site_id.name
-                         or _('this batch’s scope')))))
+                         or _('this component’s scope')))))
 
         if log:
             Skip.create(log)
@@ -631,7 +631,7 @@ class KswPayBatchBasImport(models.Model):
                 names=self._name_list(no_data))
         if kept:
             message += _(
-                "\n%(count)s already had a line in this batch and were left "
+                "\n%(count)s already had a line in this component and were left "
                 "unchanged: %(names)s",
                 count=len(kept),
                 names=self._name_list(kept))
@@ -651,7 +651,7 @@ class KswPayBatchBasImport(models.Model):
         if out_of_scope:
             message += _(
                 "\n%(count)s already had a line here but are outside this "
-                "batch's scope, so it could NOT be refreshed and the old "
+                "component's scope, so it could NOT be refreshed and the old "
                 "figure stands: %(names)s",
                 count=len(out_of_scope),
                 names=self._name_list(out_of_scope))

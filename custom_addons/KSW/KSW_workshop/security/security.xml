@@ -354,4 +354,38 @@
         <value eval="[ref('KSW_base_security.group_manager_assistant')]"/>
         <value eval="{'implied_ids': [(4, ref('group_workshop_requester_assistant'))]}"/>
     </function>
+    <!-- Manager Assistant reads every workshop request of his managers'
+         departments (Dec 2026, user's decision), read-only: raised by his
+         manager, on the manager's behalf, or by anyone in those departments.
+         Same reach as ksw.workshop.request._ksw_assistant_team_domain. -->
+    <record id="rule_ksw_workshop_request_assistant" model="ir.rule">
+        <field name="name">Workshop request: the departments of the managers he assists (read)</field>
+        <field name="model_id" ref="model_ksw_workshop_request"/>
+        <field name="domain_force">['|', '|', ('employee_id.user_id', 'in', user._ksw_assisted_manager_ids()), ('x_on_behalf_of_id', 'in', user._ksw_assisted_manager_ids()), ('employee_id.department_id', 'in', user._ksw_assisted_department_ids())]</field>
+        <field name="groups" eval="[(4, ref('KSW_base_security.group_manager_assistant'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_ksw_workshop_part_line_assistant" model="ir.rule">
+        <field name="name">Workshop part line: the departments of the managers he assists (read)</field>
+        <field name="model_id" ref="model_ksw_workshop_part_line"/>
+        <field name="domain_force">['|', '|', ('request_id.employee_id.user_id', 'in', user._ksw_assisted_manager_ids()), ('request_id.x_on_behalf_of_id', 'in', user._ksw_assisted_manager_ids()), ('request_id.employee_id.department_id', 'in', user._ksw_assisted_department_ids())]</field>
+        <field name="groups" eval="[(4, ref('KSW_base_security.group_manager_assistant'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_ksw_workshop_labor_line_assistant" model="ir.rule">
+        <field name="name">Workshop labour line: the departments of the managers he assists (read)</field>
+        <field name="model_id" ref="model_ksw_workshop_labor_line"/>
+        <field name="domain_force">['|', '|', ('request_id.employee_id.user_id', 'in', user._ksw_assisted_manager_ids()), ('request_id.x_on_behalf_of_id', 'in', user._ksw_assisted_manager_ids()), ('request_id.employee_id.department_id', 'in', user._ksw_assisted_department_ids())]</field>
+        <field name="groups" eval="[(4, ref('KSW_base_security.group_manager_assistant'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
 </odoo>

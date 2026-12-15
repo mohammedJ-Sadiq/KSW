@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="base.res_config_settings_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//form" position="inside">
-                <app data-string="TAMM" string="TAMM" name="ksw_tamm" groups="base.group_system">
+                <app data-string="TAMM" string="TAMM" name="KSW_tamm" groups="base.group_system">
                     <block title="Connection" name="ksw_tamm_connection"
                            help="Elm's TAMM API. Custody changes are queued only while sending is on.">
                         <setting id="ksw_tamm_enabled" string="Send Custody Changes to TAMM"

@@ -356,7 +356,6 @@ msgid "Salary revisions awaiting my action"
 msgstr "تعديلات رواتب بانتظار إجرائي"
 
 #. module: KSW_backend_theme
-#: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_commission_submissions
 msgid "Commission submissions to approve"
 msgstr "عمولات أقسام بانتظار اعتمادي"
 
@@ -667,7 +666,6 @@ msgid "Employee transfers awaiting me"
 msgstr "طلبات نقل موظفين بانتظاري"
 
 #. module: KSW_backend_theme
-#: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_vehicle_handover_forms
 msgid "Vehicle handover forms (HR-12) awaiting me"
 msgstr "نماذج تسليم المركبات (HR-12) بانتظاري"
 
@@ -741,3 +739,9 @@ msgstr "بصمات ناقصة بانتظار القرار"
 #: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_vehicle_receipts
 msgid "Workshop requests awaiting me"
 msgstr "طلبات الورشة بانتظاري"
+
+
+#. module: KSW_backend_theme
+#: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_access_grants
+msgid "Access grants to acknowledge"
+msgstr "صلاحيات ممنوحة بانتظار الإقرار"

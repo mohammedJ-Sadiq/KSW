@@ -45,6 +45,15 @@ class TestManagerAssistantCommissions(SubmissionCommon):
         return submission.with_user(user).x_is_pending_my_action
 
     # -- scope ------------------------------------------------------------
+    def test_00_manager_assistant_role_brings_the_supervisor_role(self):
+        """Dec 2026: one role does it all; HR sets nothing else."""
+        user = self.env['res.users'].sudo().create({
+            'name': 'sub_asst_only', 'login': 'sub_asst_only',
+            'group_ids': [(6, 0, [self.env.ref('KSW_base_security.group_manager_assistant').id])]})
+        self.assertTrue(user.has_group('KSW_commissions.group_commission_supervisor'))
+        self.assertFalse(user.has_group('KSW_commissions.group_commission_gm'))
+
+
     def test_01_reporting_to_the_manager_is_enough(self):
         allowed = self.env['ksw.pay.batch'].with_user(
             self.assistant)._allowed_departments()

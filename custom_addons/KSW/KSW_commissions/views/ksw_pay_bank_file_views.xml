@@ -188,7 +188,7 @@
                     <button name="action_confirm" type="object"
                             string="Record Return" class="btn-primary"
                             confirm="These employees will be unpaid again and their BAS transfer reversed. Continue?"/>
-                    <button string="Cancel" special="cancel"/>
+                    <button string="Discard" special="cancel"/>
                 </footer>
             </form>
         </field>

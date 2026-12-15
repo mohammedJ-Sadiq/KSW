@@ -236,7 +236,7 @@ class HrEmployee(models.Model):
                                             string='Vehicle Custody', groups='hr.group_hr_user')
     # Driven vehicles he answers for now (a tedder is its head's, not his).
     x_vehicles_held_ids = fields.Many2many('ksw.fleet.vehicle', compute='_compute_vehicles_held', compute_sudo=True,
-                                           string='Vehicles He Holds', groups='hr.group_hr_user')
+                                           string='Vehicles Currently Held', groups='hr.group_hr_user')
     x_vehicles_held_count = fields.Integer(compute='_compute_vehicles_held', compute_sudo=True,
                                            string='Vehicles Held', groups='hr.group_hr_user')
     x_holds_several = fields.Boolean(compute='_compute_vehicles_held', compute_sudo=True,
