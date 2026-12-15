@@ -13,6 +13,12 @@ HOLDER_DEPARTMENTS = [
     "Disouky's Branch",
     "Tariq's Branch",
     'Equipment Rental Department',
+    # the names agreed with the GM, Dec 2026 (restructure_departments.py)
+    'Heavy Vehicles',
+    'Tariq',
+    'Disouky',
+    'VO',
+    'Equipment Rental & Transportation',
 ]
 
 

@@ -43,6 +43,9 @@ class KswLeaveCommissionEntry(models.Model):
         return {
             'period': entry.period,
             'what': what,
+            # The pay type without its option (Meals, not Meals — Lunch):
+            # what the printed request sums by.
+            'component': entry.component_id.name or '',
             'date': entry.date,
             'batch': batch,
             'batch_name': batch.name,
@@ -81,6 +84,9 @@ class KswLeaveCommissionEntry(models.Model):
         return {
             'period': self.period,
             'what': self.pay_type or '',
+            # Not copied at the latch: read from the entry while it exists.
+            'component': (self.entry_id.component_id.name
+                          or self.pay_type or ''),
             'date': self.date,
             'batch': self.batch_id,
             'batch_name': self.batch_name,

@@ -470,6 +470,33 @@ class TestCommissionLatch(_SettlementCommon):
                          'A figure that moved is not paid on the old value, '
                          'and not silently swapped for the new one.')
 
+    def test_print_sums_entries_per_month_and_pay_type(self):
+        """KSWCO leave 5436: the printed request listed 17 rows (every
+        overtime day, every meal); it prints one line per pay type a
+        month, the meal options folded into Meals."""
+        self._entry(JUL, 20.0)          # a second July overtime entry
+        meals = self.env['ksw.pay.batch'].sudo().create({
+            'component_id': self.env.ref(
+                'KSW_commissions.pay_component_meals').id,
+            'department_id': self.dept.id, 'period': JUL})
+        for option, amount in (('lunch', 40.0), ('dinner', 30.0)):
+            self.env['ksw.pay.entry'].sudo().create({
+                'batch_id': meals.id, 'employee_id': self.employee.id,
+                'option_id': self.env.ref(
+                    'KSW_commissions.pay_option_meal_%s' % option).id,
+                'date': JUL.replace(day=5),
+                'quantity': 2.0, 'reason': 'settlement probe'})
+        meals.write({'state': 'approved'})
+        leave = self._to_accounting(self._leave())
+        self.assertEqual(len(leave._commission_rows_for_display()[0]), 5,
+                         'The form keeps one row per entry.')
+        self.assertEqual(
+            [(g['period'], g['what'], g['count'], g['amount'])
+             for g in leave._commission_rows_summary()],
+            [(JUL, 'Meals', 2, 70.0),
+             (JUL, self.component.name, 2, 720.0),
+             (AUG, self.component.name, 1, 300.0)])
+
     def test_past_accounting_without_a_latch_pays_nothing(self):
         leave = self._leave()
         leave.sudo().write({'x_annual_approval_state': 'pending_gm_final'})

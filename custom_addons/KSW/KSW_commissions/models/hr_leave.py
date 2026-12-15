@@ -298,6 +298,24 @@ class HrLeave(models.Model):
             [Snapshot._row_from_entry(e)
              for e in leave._commission_entries_awaiting_approval()])
 
+    def _commission_rows_summary(self):
+        """The paid rows summed per month and pay type, for the prints.
+
+        The form keeps one row per entry (the accountant reviews them
+        there); a printed request lists Meals once a month with its count
+        and total rather than every meal and every overtime day.
+        """
+        self.ensure_one()
+        groups = {}
+        for row in self._commission_rows_for_display()[0]:
+            key = (row['period'], row['component'] or row['what'])
+            group = groups.setdefault(key, {
+                'period': key[0], 'what': key[1], 'count': 0, 'amount': 0.0})
+            group['count'] += 1
+            group['amount'] += row['amount']
+        return sorted(groups.values(), key=lambda g: (
+            g['period'] or fields.Date.to_date('1900-01-01'), g['what']))
+
     # uid: the batch links and the Refresh button depend on who is looking.
     @api.depends_context('uid')
     @api.depends('employee_id', 'request_date_from', 'holiday_status_id',

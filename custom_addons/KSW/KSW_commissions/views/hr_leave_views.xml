@@ -129,8 +129,9 @@
     <!-- Annual Vacation Report: the commission entries the settlement pays,
          after End-of-Service Data and before the deductions section
          (KSW_deduction) and the Vacation Payslip. Same rows as the leave's
-         Accounting page (_commission_rows_for_display), so the printed copy
-         and the form never disagree. -->
+         Accounting page (_commission_rows_for_display), summed per month and
+         pay type (_commission_rows_summary): the form lists every entry, the
+         print one line per pay type a month. -->
     <template id="report_annual_vacation_commission_detail"
               inherit_id="KSW_payroll.report_annual_vacation">
         <xpath expr="//div[hasclass('o_ksw_vacation_deductions')]"
@@ -138,7 +139,7 @@
             <t t-if="o.x_commission_entries_applies">
                 <!-- Included rows only: entries awaiting GM approval are
                      not paid by this settlement, so the report omits them. -->
-                <t t-set="_com_rows" t-value="o.sudo()._commission_rows_for_display()[0]"/>
+                <t t-set="_com_rows" t-value="o.sudo()._commission_rows_summary()"/>
                 <t t-if="_com_rows">
                         <h5 class="border-bottom pb-1 mb-2">Commissions &amp; Allowances</h5>
                         <table class="table table-sm table-bordered mb-4">
@@ -146,8 +147,7 @@
                                 <tr>
                                     <th>Month</th>
                                     <th>Pay Type</th>
-                                    <th class="text-center">Date</th>
-                                    <th>Component</th>
+                                    <th class="text-center">Records</th>
                                     <th class="text-end">Amount (SAR)</th>
                                 </tr>
                             </thead>
@@ -155,21 +155,15 @@
                                 <tr t-foreach="_com_rows" t-as="r">
                                     <td t-out="r['period'].strftime('%m/%Y') if r['period'] else ''"/>
                                     <td t-out="r['what']"/>
-                                    <td class="text-center">
-                                        <span t-if="r['date']" t-out="r['date']" t-options="{'widget': 'date'}"/>
-                                    </td>
-                                    <td>
-                                        <t t-out="r['batch_name'] or ''"/>
-                                        <span t-if="r['state']" class="text-muted">(<t t-out="r['state']"/>)</span>
-                                    </td>
-                                    <td class="text-end" t-out="'%.2f' % r['amount']"/>
+                                    <td class="text-center" t-out="r['count']"/>
+                                    <td class="text-end" t-out="'{:,.2f}'.format(r['amount'])"/>
                                 </tr>
                             </tbody>
                             <tfoot>
                                 <tr class="fw-bold">
-                                    <td colspan="4">Total</td>
-                                    <td class="text-end"
-                                        t-out="'%.2f' % sum(r['amount'] for r in _com_rows)"/>
+                                    <td colspan="2">Total</td>
+                                    <td class="text-center" t-out="sum(r['count'] for r in _com_rows)"/>
+                                    <td class="text-end" t-out="'{:,.2f}'.format(sum(r['amount'] for r in _com_rows))"/>
                                 </tr>
                             </tfoot>
                         </table>
@@ -181,30 +175,31 @@
 
     <!-- The Time Off Request (the one print since Dec 2026) carries the
          commission entries the settlement pays, as the Annual Vacation Report
-         did: the same rows as the Accounting section of the form. -->
+         did: the same rows as the Accounting section of the form, summed per
+         month and pay type. -->
     <template id="report_leave_request_commission_detail" inherit_id="KSW_annual_leave.report_leave_request">
         <xpath expr="//div[@name='ksw_commissions']" position="inside">
             <t t-if="r.x_commission_entries_applies" t-translation="off">
-                <t t-set="_com_rows" t-value="r._commission_rows_for_display()[0]"/>
+                <t t-set="_com_rows" t-value="r._commission_rows_summary()"/>
                 <t t-if="_com_rows">
                     <h6 class="kd-sec">Commissions and Allowances Paid<span class="ar">العمولات والبدلات المصروفة</span></h6>
                     <table class="o_ignore_layout_styling kd-list avoid">
                         <thead><tr>
                             <th style="width: 14%;">Month<span class="ar">الشهر</span></th>
                             <th>Pay type<span class="ar">نوع الصرف</span></th>
-                            <th style="width: 30%;">Component<span class="ar">المكوّن</span></th>
+                            <th style="width: 14%; text-align: center;">Records<span class="ar">عدد السجلات</span></th>
                             <th style="width: 18%; text-align: right;">Amount (SAR)<span class="ar">المبلغ (ريال)</span></th>
                         </tr></thead>
                         <tbody>
                             <tr t-foreach="_com_rows" t-as="cr" t-att-class="'even' if cr_odd else None">
                                 <td t-out="cr['period'].strftime('%m/%Y') if cr['period'] else ''"/>
                                 <td t-out="cr['what']"/>
-                                <td><t t-out="cr['batch_name'] or ''"/>
-                                    <span t-if="cr['state']" class="kd-muted"> (<t t-out="cr['state']"/>)</span></td>
+                                <td style="text-align: center;" t-out="cr['count']"/>
                                 <td style="text-align: right;" t-out="'{:,.2f}'.format(cr['amount'])"/>
                             </tr>
                             <tr class="kd-total">
-                                <td colspan="3">Total · الإجمالي</td>
+                                <td colspan="2">Total · الإجمالي</td>
+                                <td style="text-align: center;" t-out="sum(cr['count'] for cr in _com_rows)"/>
                                 <td style="text-align: right;" t-out="'{:,.2f}'.format(sum(cr['amount'] for cr in _com_rows))"/>
                             </tr>
                         </tbody>

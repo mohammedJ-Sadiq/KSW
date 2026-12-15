@@ -42,8 +42,15 @@ DEPARTMENT_ACCOUNTS = {
     # the same departments after the Nov 2026 restructure
     # (KSW_base_security/scripts/restructure_departments.py)
     'Affiliated - Non-KSW': '3201010010',
+    # and after the Dec 2026 one, agreed with the GM
+    'Jubail Compound': '3204010001',
+    'Tariq': '3201010007',
+    'Disouky': '3201010007',
+    'Equipment Rental & Transportation': '3206010001',
+    'Affiliated Entities': '3201010010',
+    'Nokhba Generations Private Schools (NGP)': '3201010010',
 }
-HAYAT_DEPARTMENTS = ('ALHAYAT', 'Al-Hayat Branch')
+HAYAT_DEPARTMENTS = ('ALHAYAT', 'Al-Hayat Branch', 'Al-Hayat')
 HAYAT_BANK_PREFIX = 'Hayat'
 HAYAT_EMPLOYEE_ACCOUNTS = {'50070': '3205010005', '50047': '3205010026'}
 PERSONAL_ACCOUNT_RULES = ('GOSI', 'VACATION_GOSI')

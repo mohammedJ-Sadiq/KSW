@@ -60,3 +60,19 @@ class TestBusinessUnit(TransactionCase):
     def test_one_default_unit(self):
         with self.assertRaises(ValidationError):
             self.env['ksw.business.unit'].create({'name': 'BU2 Second Default', 'is_default': True})
+
+
+@tagged('post_install', '-at_install')
+class TestDepartmentDisplayName(TransactionCase):
+    """A department reads as its own name; the path only on request, and a
+    search on a parent's name still finds the departments under it."""
+
+    def test_own_name_path_on_request_and_search_by_parent(self):
+        Dept = self.env['hr.department']
+        top = Dept.create({'name': 'DN Customer Service'})
+        heavy = Dept.create({'name': 'DN Heavy Vehicles', 'parent_id': top.id})
+        self.assertEqual(heavy.display_name, 'DN Heavy Vehicles')
+        self.assertEqual(heavy.with_context(hierarchical_naming=True).display_name,
+                         'DN Customer Service / DN Heavy Vehicles')
+        found = Dept.name_search('DN Customer Service')
+        self.assertIn(heavy.id, [r[0] for r in found])

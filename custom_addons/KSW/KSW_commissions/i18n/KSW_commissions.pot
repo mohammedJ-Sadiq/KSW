@@ -6517,6 +6517,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_form
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_list
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.report_annual_vacation_commission_detail
 msgid "Records"
 msgstr ""
 

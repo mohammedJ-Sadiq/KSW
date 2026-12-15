@@ -57,7 +57,7 @@
                             <p class="text-muted mb-2">The unit's top departments: their sub-departments belong to it too.</p>
                             <field name="department_ids" nolabel="1">
                                 <list>
-                                    <field name="complete_name" string="Department"/>
+                                    <field name="name" string="Department"/>
                                     <field name="manager_id"/>
                                     <field name="x_effective_gm_id" string="General Manager"/>
                                 </list>

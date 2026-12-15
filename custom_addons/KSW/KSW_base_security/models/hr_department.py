@@ -40,6 +40,19 @@ class HrDepartment(models.Model):
     """
     _inherit = 'hr.department'
 
+    # A department reads as its own name ("Heavy Vehicles"), not the path
+    # Odoo shows by default ("Al-Kawther Group / Kawther Sweet Water /
+    # Customer Service / Heavy Vehicles"): the names agreed with the GM (Dec
+    # 2026) are unique and mean something alone. hierarchical_naming=True
+    # still gives the path, and searching still matches it, so typing
+    # "Customer Service" in a picker finds the departments under it.
+    @api.depends_context('hierarchical_naming')
+    def _compute_display_name(self):
+        if self.env.context.get('hierarchical_naming', False):
+            return super()._compute_display_name()
+        for department in self:
+            department.display_name = department.name
+
     x_gm_id = fields.Many2one(
         'hr.employee',
         string='General Manager',
