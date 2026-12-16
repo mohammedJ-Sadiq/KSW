@@ -14,7 +14,7 @@
                             string="Start"
                             class="oe_highlight"
                             groups="KSW_workshop.group_workshop_manager"
-                            invisible="state != 'new'"/>
+                            invisible="state != 'new' or not id"/>
                     <button name="action_complete" type="object"
                             string="Complete"
                             class="oe_highlight"
@@ -25,10 +25,22 @@
                     <button name="action_open_return_wizard" type="object"
                             string="Return to Requester"
                             groups="KSW_workshop.group_workshop_manager"
-                            invisible="state != 'new'"/>
+                            invisible="state != 'new' or not id"/>
+                    <!-- Dec 2026: the outcome for a request that needs no repair
+                         (duplicate, already done, no fault). Return stays for
+                         "information missing". -->
+                    <button name="action_open_close_wizard" type="object"
+                            string="Close: No Work Needed"
+                            groups="KSW_workshop.group_workshop_manager"
+                            invisible="state not in ('new', 'returned', 'in_progress') or not id"/>
                     <button name="action_resubmit" type="object"
                             string="Resubmit"
                             class="oe_highlight"
+                            groups="KSW_workshop.group_workshop_requester,KSW_workshop.group_workshop_requester_assistant,KSW_workshop.group_workshop_manager"
+                            invisible="state != 'returned'"/>
+                    <button name="action_withdraw" type="object"
+                            string="Withdraw"
+                            confirm="Withdraw this request? It is closed and the workshop does no work on it."
                             groups="KSW_workshop.group_workshop_requester,KSW_workshop.group_workshop_requester_assistant,KSW_workshop.group_workshop_manager"
                             invisible="state != 'returned'"/>
                     <field name="state" widget="statusbar" statusbar_visible="new,in_progress,completed"/>
@@ -36,8 +48,22 @@
                 <sheet>
                     <div class="alert alert-warning" role="alert" invisible="state != 'returned'">
                         <strong>Returned to you by the workshop.</strong>
-                        Correct the request and press Resubmit.
+                        Correct the request and press Resubmit, or Withdraw it if it is no longer needed.
+                        It closes by itself 14 days after it was returned.
                         <field name="return_reason" readonly="1"/>
+                    </div>
+                    <div class="alert alert-warning" role="status" invisible="not x_duplicate_note">
+                        <strong>Same vehicle:</strong> <field name="x_duplicate_note" readonly="1" class="d-inline"/>.
+                        If it is the same job, add to that request instead of raising a new one.
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="state != 'in_progress' or not x_completion_missing">
+                        <strong>Before Complete, record:</strong>
+                        <field name="x_completion_missing" readonly="1" class="d-inline"/>
+                    </div>
+                    <div class="alert alert-secondary" role="status" invisible="state != 'rejected' or not x_close_reason">
+                        <strong>Closed: no work needed.</strong>
+                        <field name="x_close_reason" readonly="1" class="d-inline"/>
+                        <field name="rejection_reason" readonly="1" invisible="not rejection_reason" class="d-block"/>
                     </div>
                     <div class="oe_title">
                         <h1>
@@ -145,7 +171,7 @@
                         <field name="x_request_type_derived" invisible="1"/>
                     </group>
                     <notebook>
-                        <page string="Repair Report"
+                        <page string="Repair Report" name="repair_report" invisible="state in ('new', 'returned')"
                               groups="KSW_workshop.group_workshop_technician,KSW_workshop.group_workshop_reviewer,KSW_workshop.group_workshop_manager">
                             <group>
                                 <group>
@@ -284,7 +310,7 @@
                             <group>
                                 <field name="note"/>
                                 <field name="note_to_requester"/>
-                                <field name="rejection_reason" invisible="state not in ('new', 'rejected')"/>
+                                <field name="rejection_reason" invisible="state != 'rejected' or x_close_reason"/>
                                 <field name="duration_days" readonly="1"/>
                             </group>
                             <group string="Legacy Import" invisible="not x_imported">
@@ -384,8 +410,10 @@
                 <filter string="Returned" name="filter_returned" domain="[('state', '=', 'returned')]"/>
                 <filter string="In Progress" name="filter_in_progress" domain="[('state', '=', 'in_progress')]"/>
                 <filter string="Completed" name="filter_completed" domain="[('state', '=', 'completed')]"/>
-                <filter string="Rejected" name="filter_rejected" domain="[('state', '=', 'rejected')]"/>
-                <filter string="Not Rejected" name="filter_not_rejected" domain="[('state', '!=', 'rejected')]"/>
+                <filter string="Closed: No Work Needed" name="filter_rejected" domain="[('state', '=', 'rejected')]"/>
+                <filter string="Not Closed Without Work" name="filter_not_rejected" domain="[('state', '!=', 'rejected')]"/>
+                <separator/>
+                <filter string="Waiting for Me" name="filter_waiting_for_me" domain="[('x_is_pending_my_action', '=', True)]"/>
                 <separator/>
                 <filter string="My Requests" name="filter_mine" domain="['|', ('employee_id.user_id', '=', uid), ('x_on_behalf_of_id', '=', uid)]"/>
                 <filter string="Cash Customer" name="filter_cash_customer" domain="[('is_cash_customer', '=', True)]"/>
@@ -488,6 +516,20 @@
         <field name="context">{'create': False}</field>
     </record>
 
+    <!-- Home ▸ Waiting for you, as a list (Dec 2026): the manager's requests
+         to triage and to complete, a requester's returned requests. -->
+    <record id="action_ksw_workshop_request_waiting" model="ir.actions.act_window">
+        <field name="name">Waiting for Me</field>
+        <field name="res_model">ksw.workshop.request</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_ksw_workshop_request_search"/>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing is waiting for you</p>
+        </field>
+    </record>
+
     <record id="action_ksw_workshop_request_all" model="ir.actions.act_window">
         <field name="name">All Requests</field>
         <field name="res_model">ksw.workshop.request</field>
@@ -559,6 +601,9 @@
     <!-- ================================================================ -->
     <menuitem id="menu_ksw_workshop_root" name="Workshop" sequence="60"
               web_icon="KSW_workshop,static/description/icon.png"/>
+    <menuitem id="menu_ksw_workshop_waiting" name="Waiting for Me"
+              parent="menu_ksw_workshop_root" action="action_ksw_workshop_request_waiting" sequence="3"
+              groups="KSW_workshop.group_workshop_manager,KSW_workshop.group_workshop_requester,KSW_workshop.group_workshop_requester_assistant"/>
     <menuitem id="menu_ksw_workshop_my" name="My Requests"
               parent="menu_ksw_workshop_root" action="action_ksw_workshop_request_my" sequence="10"/>
     <!-- A Manager Assistant follows his managers' departments (read-only). -->

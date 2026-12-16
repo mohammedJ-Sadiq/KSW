@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 from odoo import fields
 from odoo.exceptions import UserError
+from odoo.tools.safe_eval import safe_eval
 from odoo.tests import TransactionCase, tagged
 
 
@@ -64,7 +65,13 @@ class TestDocuments(TransactionCase):
         self.assertEqual(soon.expiry_status, 'expiring')
         self.env['ksw.document']._cron_document_alerts()
         self.assertIn(self.officer, soon.activity_ids.user_id)
-        self.assertIn(soon, self.env['ksw.document'].with_user(self.officer).search([('x_is_pending_my_action', '=', True)]))
+        # Dec 2026: Waiting for Me holds what is already wrong; what is coming is Due for Renewal.
+        Doc = self.env['ksw.document'].with_user(self.officer)
+        self.assertNotIn(soon, Doc.search([('x_is_pending_my_action', '=', True)]))
+        self.assertIn(doc, Doc.search([('x_is_pending_my_action', '=', True)]))
+        due = self.env.ref('KSW_documents.action_ksw_document_expiring')
+        self.assertIn(soon, Doc.search(safe_eval(due.domain)))
+        self.assertEqual((soon.x_status, doc.x_status), ('expiring', 'expired'))
         # Renewed: the old one is replaced, its to-do goes.
         renewed = self._doc('istimara', self.truck, fields.Date.today() + timedelta(days=400), number='222')
         self.assertEqual(soon.state, 'replaced')

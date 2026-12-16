@@ -147,6 +147,7 @@ msgstr ""
 #. module: KSW_leave_extension
 #. odoo-python
 #: code:addons/KSW_leave_extension/models/hr_leave.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_leave_extension.hr_leave_view_form_inherit_extension
 msgid "Extend Vacation"
 msgstr ""
 
@@ -460,15 +461,10 @@ msgstr ""
 
 #. module: KSW_leave_extension
 #: model_terms:ir.ui.view,arch_db:KSW_leave_extension.hr_leave_view_form_inherit_extension
-msgid "➕ Extend Vacation"
-msgstr ""
-
-#. module: KSW_leave_extension
-#: model_terms:ir.ui.view,arch_db:KSW_leave_extension.hr_leave_view_form_inherit_extension
 msgid "➕ Vacation Extension"
 msgstr ""
 
 #. module: KSW_leave_extension
 #: model_terms:ir.ui.view,arch_db:KSW_leave_extension.hr_leave_view_search_inherit_extension
-msgid "➕ Vacation Extensions"
+msgid "Vacation Extensions"
 msgstr ""

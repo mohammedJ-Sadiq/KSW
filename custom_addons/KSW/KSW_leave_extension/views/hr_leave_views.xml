@@ -33,7 +33,7 @@
                  action_extend_vacation asks the same question again for the
                  RPC caller who never saw the view. -->
             <xpath expr="//button[@name='action_confirm_return_manager']" position="after">
-                <button string="➕ Extend Vacation"
+                <button string="Extend Vacation" icon="fa-plus"
                         name="action_extend_vacation"
                         type="object"
                         class="btn-secondary"
@@ -249,7 +249,7 @@
         <field name="arch" type="xml">
             <xpath expr="//filter[@name='refused_leaves']" position="after">
                 <separator/>
-                <filter string="➕ Vacation Extensions"
+                <filter string="Vacation Extensions"
                         name="leave_extensions"
                         domain="[('holiday_status_id.is_leave_extension', '=', True)]"/>
             </xpath>

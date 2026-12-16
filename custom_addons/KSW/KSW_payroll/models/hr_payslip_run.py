@@ -40,6 +40,14 @@ class KswPayslipRunBankTotal(models.Model):
     _description = 'Payslip Batch — Bank Account NET Total'
     _order = 'total_net desc'
 
+    @api.depends('run_id', 'bank_name', 'bank_account_id')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.run_id.display_name,
+                rec.bank_name or rec.bank_account_id.display_name,
+            ])) or str(rec.id)
+
     run_id = fields.Many2one(
         'hr.payslip.run', string='Payslip Batch',
         required=True, ondelete='cascade', index=True,
@@ -154,6 +162,14 @@ class KswPayslipRunSkipLine(models.Model):
     _description = 'Payslip Batch — Skipped Employee Log'
     _order = 'employee_id'
 
+    @api.depends('run_id', 'employee_id')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.run_id.display_name,
+                rec.employee_id.name,
+            ])) or str(rec.id)
+
     run_id = fields.Many2one(
         'hr.payslip.run', string='Payslip Batch',
         required=True, ondelete='cascade', index=True,
@@ -177,6 +193,8 @@ class HrPayslipRun(models.Model):
     # (CLAUDE.md pitfall #120).
     _name = 'hr.payslip.run'
     _inherit = ['hr.payslip.run', 'mail.thread']
+    # The month being worked on first (the base model sorts by id, oldest first).
+    _order = 'date_start desc, id desc'
 
     x_salary_bank_account_id = fields.Many2one(
         'res.partner.bank',

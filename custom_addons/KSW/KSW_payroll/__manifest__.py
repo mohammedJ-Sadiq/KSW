@@ -57,6 +57,7 @@ Extends om_hr_payroll with:
         'views/payslip_bank_freeze_views.xml',
         'wizard/payslip_bank_release_wizard_views.xml',
         'views/hr_payslip_views.xml',
+        'views/payslip_run_steps_views.xml',
         'views/ksw_payslip_revision_request_views.xml',
         'views/ksw_revision_bank_file_views.xml',
         'views/hr_version_views.xml',

@@ -4986,3 +4986,66 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_hr_employee__x_vehicles_held_ids
 msgid "Vehicles Currently Held"
 msgstr ""
+
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
+msgid "<b>Next: hand the vehicle over</b>"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
+msgid "<i class=\"fa fa-arrow-right me-1\"/><b>Next:</b> once you <b>Send to Accounting</b>, the vehicle is\n                        received and its <b>handover</b>"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
+msgid "<span invisible=\"x_next_user_name\">(the supervisor names the new user first)</span> on"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,help:KSW_vehicle_custody.field_ksw_vehicle_driver_change_wizard__new_employee_id
+msgid "Employees of the department whose driving licence in the documents register drives this vehicle: a Trailer heavy transport, an Isuzu light or heavy, a private car any licence. Someone missing: HR registers his licence under Documents."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "From: Previous User"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__change_reason__permanent
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_driver_change_wizard__change_reason__permanent
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_change_reason__permanent
+msgid "Permanent Reassignment"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "To: New User"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_can_prepare
+msgid "X Can Prepare"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_can_review
+msgid "X Can Review"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_submit_for_review
+msgid "X Submit For Review"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_waits_on_supervisor
+msgid "X Waits On Supervisor"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
+msgid "to"
+msgstr ""

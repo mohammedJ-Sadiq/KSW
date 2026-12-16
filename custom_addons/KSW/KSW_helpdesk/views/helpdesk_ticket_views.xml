@@ -12,7 +12,7 @@
                     records_draggable="0" quick_create="0">
                 <field name="stage_id" options="{'group_by_tooltip': {'description': 'Description'}}"/>
                 <field name="priority"/>
-                <field name="kanban_state"/>
+                <field name="x_hold_reason"/>
                 <field name="is_overdue"/>
                 <field name="is_closed"/>
                 <field name="ticket_type"/>
@@ -24,11 +24,8 @@
                                     <field name="ticket_ref"/>
                                 </span>
                             </div>
-                            <field name="kanban_state" widget="state_selection"
-                                   groups="KSW_helpdesk.group_helpdesk_agent"/>
-                            <span groups="!KSW_helpdesk.group_helpdesk_agent"
-                                  t-att-class="'badge rounded-pill ' + (record.kanban_state.raw_value == 'blocked' and 'text-bg-danger' or record.kanban_state.raw_value == 'done' and 'text-bg-success' or 'text-bg-light')">
-                                &#160;
+                            <span t-if="record.x_hold_reason.raw_value" class="badge text-bg-warning">
+                                <field name="x_hold_reason"/>
                             </span>
                         </div>
                         <div class="fw-bold"><field name="name"/></div>
@@ -74,7 +71,7 @@
         <field name="name">helpdesk.ticket.list</field>
         <field name="model">helpdesk.ticket</field>
         <field name="arch" type="xml">
-            <list decoration-danger="is_overdue" decoration-muted="is_closed">
+            <list decoration-muted="is_closed">
                 <field name="ticket_ref"/>
                 <field name="ticket_type" widget="badge"
                        decoration-danger="ticket_type == 'incident'"
@@ -82,12 +79,16 @@
                 <field name="name"/>
                 <field name="employee_id"/>
                 <field name="category_id" optional="hide"/>
-                <field name="stage_id"/>
+                <field name="stage_id" widget="badge" decoration-success="is_closed"
+                       decoration-warning="x_is_on_hold" decoration-info="not is_closed and not x_is_on_hold"/>
+                <field name="x_is_on_hold" column_invisible="1"/>
                 <field name="user_id"/>
                 <field name="priority" widget="priority"/>
+                <field name="x_days_open" string="Days Open" decoration-danger="is_overdue"/>
+                <field name="x_due_date" optional="hide" decoration-danger="is_overdue"/>
                 <field name="deadline" optional="hide"/>
-                <field name="is_overdue" invisible="1"/>
-                <field name="is_closed" invisible="1"/>
+                <field name="is_overdue" column_invisible="1"/>
+                <field name="is_closed" column_invisible="1"/>
                 <field name="create_date" optional="hide"/>
                 <field name="close_date" optional="hide"/>
                 <field name="closed_by" optional="hide"/>
@@ -145,6 +146,16 @@
                         <h1><field name="name" placeholder="Briefly describe the issue..."/></h1>
                         <h3><field name="ticket_ref" readonly="1"/></h3>
                     </div>
+                    <field name="x_is_pending_my_action" invisible="1"/>
+                    <field name="x_is_on_hold" invisible="1"/>
+                    <div class="o_ksw_next" role="status" invisible="not x_next_text or x_is_pending_my_action">
+                        <i class="fa fa-clock-o" title="Waiting" role="img" aria-label="Waiting"/>
+                        <span class="o_ksw_next_text"><field name="x_next_text" readonly="1"/></span>
+                    </div>
+                    <div class="o_ksw_next o_ksw_next_me" role="status" invisible="not x_next_text or not x_is_pending_my_action">
+                        <i class="fa fa-hand-o-right" title="Your step" role="img" aria-label="Your step"/>
+                        <span class="o_ksw_next_text"><field name="x_next_text" readonly="1"/></span>
+                    </div>
                     <group>
                         <group string="Caller">
                             <field name="employee_id" widget="many2one_avatar_employee"
@@ -161,9 +172,15 @@
                             <field name="asset_id"/>
                             <field name="priority" widget="priority" invisible="not id"/>
                             <field name="user_id" groups="KSW_helpdesk.group_helpdesk_agent"/>
-                            <field name="kanban_state" widget="radio" widget_options="{'horizontal': true}"
+                            <field name="x_hold_reason" invisible="not x_is_on_hold"
+                                   required="x_is_on_hold" groups="KSW_helpdesk.group_helpdesk_agent"/>
+                            <field name="x_hold_reason" invisible="not x_is_on_hold" readonly="1"
+                                   groups="!KSW_helpdesk.group_helpdesk_agent"/>
+                            <field name="x_due_date" invisible="not id or is_closed"
+                                   decoration-danger="is_overdue"/>
+                            <field name="is_overdue" invisible="1"/>
+                            <field name="deadline" invisible="not id" string="Deadline (overrides Due)"
                                    groups="KSW_helpdesk.group_helpdesk_agent"/>
-                            <field name="deadline" invisible="not id"/>
                             <field name="close_date" invisible="not is_closed" readonly="1"/>
                             <field name="closed_by" invisible="not is_closed" readonly="1"/>
                         </group>
@@ -210,6 +227,9 @@
                 <field name="user_id"/>
                 <field name="category_id"/>
                 <field name="ticket_type"/>
+                <filter string="Waiting for Me" name="filter_waiting_for_me"
+                        domain="[('x_is_pending_my_action', '=', True)]"/>
+                <separator/>
                 <filter string="My Tickets" name="my_tickets" domain="[('employee_id.user_id', '=', uid)]"/>
                 <filter string="Assigned to Me" name="assigned_to_me" domain="[('user_id', '=', uid)]"/>
                 <filter string="Unassigned" name="unassigned" domain="[('user_id', '=', False)]"/>
@@ -280,6 +300,17 @@
     <!-- =============================================================== -->
     <!-- ACTIONS                                                           -->
     <!-- =============================================================== -->
+    <record id="action_helpdesk_ticket_waiting" model="ir.actions.act_window">
+        <field name="name">Waiting for Me</field>
+        <field name="res_model">helpdesk.ticket</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{'search_default_filter_waiting_for_me': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing is waiting on you</p>
+            <p>New tickets nobody has taken yet, and your own open tickets, show here.</p>
+        </field>
+    </record>
+
     <record id="action_helpdesk_ticket_all" model="ir.actions.act_window">
         <field name="name">All Tickets</field>
         <field name="res_model">helpdesk.ticket</field>

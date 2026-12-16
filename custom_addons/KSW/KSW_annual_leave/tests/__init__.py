@@ -22,3 +22,4 @@ from . import test_own_leave_approval
 from . import test_leave_chain_guard
 from . import test_leave_object_page
 from . import test_business_units
+from . import test_access_scope

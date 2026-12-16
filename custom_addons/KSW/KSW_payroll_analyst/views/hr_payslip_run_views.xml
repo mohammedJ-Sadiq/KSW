@@ -7,8 +7,13 @@
         <field name="arch" type="xml">
             <xpath expr="//header/field[@name='state']" position="before">
                 <button name="action_ksw_check_payroll" type="object"
+                        string="Check Payroll" icon="fa-stethoscope" class="btn-primary"
+                        groups="om_hr_payroll.group_hr_payroll_user"
+                        invisible="x_run_step != 'check'"/>
+                <button name="action_ksw_check_payroll" type="object"
                         string="Check Payroll" icon="fa-stethoscope"
-                        groups="om_hr_payroll.group_hr_payroll_user"/>
+                        groups="om_hr_payroll.group_hr_payroll_user"
+                        invisible="state != 'draft' or x_run_step in ('check', 'generate')"/>
             </xpath>
             <xpath expr="//sheet/label[@for='name']" position="before">
                 <field name="x_finding_critical_count" invisible="1"/>

@@ -57,6 +57,41 @@ else:
          Invoice / Configuration for everyone else. The headers carry no
          groups= of their own: a folder menu shows while any child is
          visible, so it can never orphan an item (gotcha #41). -->
+    <!-- Dec 2026: what waits on the supervisor or dispatcher, first. -->
+    <record id="action_water_captures_waiting" model="ir.actions.act_window">
+        <field name="name">Deliveries to Review</field>
+        <field name="res_model">ksw.water.capture</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No delivery waits for your review</p></field>
+    </record>
+    <record id="action_water_locations_waiting" model="ir.actions.act_window">
+        <field name="name">Client Locations to Approve</field>
+        <field name="res_model">ksw.water.location.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No client location waits for you</p></field>
+    </record>
+    <record id="action_water_dispatches_waiting" model="ir.actions.act_window">
+        <field name="name">Dispatches to Send</field>
+        <field name="res_model">ksw.water.dispatch</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No draft dispatch of yours</p></field>
+    </record>
+    <menuitem id="menu_water_delivery_waiting" name="Waiting for Me"
+              parent="menu_water_delivery_root" sequence="25"
+              groups="KSW_water_delivery.group_water_dispatcher,KSW_water_delivery.group_water_dispatch"/>
+    <menuitem id="menu_water_delivery_waiting_captures" name="Deliveries to Review"
+              parent="menu_water_delivery_waiting" action="action_water_captures_waiting" sequence="10"
+              groups="KSW_water_delivery.group_water_dispatcher"/>
+    <menuitem id="menu_water_delivery_waiting_locations" name="Client Locations to Approve"
+              parent="menu_water_delivery_waiting" action="action_water_locations_waiting" sequence="20"
+              groups="KSW_water_delivery.group_water_dispatcher"/>
+    <menuitem id="menu_water_delivery_waiting_dispatches" name="Dispatches to Send"
+              parent="menu_water_delivery_waiting" action="action_water_dispatches_waiting" sequence="30"
+              groups="KSW_water_delivery.group_water_dispatch"/>
+
     <menuitem id="menu_water_delivery_operations"
               name="Operations"
               parent="menu_water_delivery_root"

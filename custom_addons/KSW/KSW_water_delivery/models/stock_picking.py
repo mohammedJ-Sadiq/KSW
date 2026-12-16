@@ -256,12 +256,37 @@ class StockPicking(models.Model):
                 vals.setdefault('x_signature_required', ptype.x_signature_required)
         return super().create(vals_list)
 
+    # Dec 2026: an issued note's proof of delivery does not move after issue
+    # (probe: a Billing user rewrote "Signed By"). Who drove, the tanker, the
+    # position and the entered quantity are locked once the note is done; the
+    # signature fields once it is signed (an unsigned note may still be signed
+    # with the Sign button). The issuing paths run under sudo; a Settings
+    # administrator may still correct a note.
+    _WATER_PROOF_ALWAYS = frozenset({
+        'x_driver_id', 'x_vehicle_id', 'x_gps_latitude', 'x_gps_longitude', 'x_gps_accuracy',
+        'x_gps_distance_m', 'x_entered_qty', 'x_entered_uom', 'x_captured_at', 'x_signature_origin'})
+    _WATER_PROOF_SIGNED = frozenset({'x_signed_by', 'x_signed_on', 'signature'})
+
+    def _check_water_proof(self, vals):
+        if self.env.su or self.env.user.has_group('base.group_system'):
+            return
+        done = self.filtered(lambda p: p.x_is_water_delivery and p.state == 'done')
+        if not done:
+            return
+        keys = set(vals)
+        signed = done.filtered(lambda p: p.x_signed_on or p.signature)
+        if keys & self._WATER_PROOF_ALWAYS or (keys & self._WATER_PROOF_SIGNED and signed):
+            raise UserError(_("An issued delivery note is the proof of delivery: who delivered, the tanker, "
+                              "where, the quantity and the signature no longer change. Ask a Settings "
+                              "administrator if the note is wrong."))
+
     def write(self, vals):
         """`is_signed` is a non-stored compute, so nothing can search for the
         gap this whole module exists to close: a delivery that was issued and
         never signed. `x_signed_on` is that marker, and it has to be stamped on
         every route into a signature -- the wizard, and the native Sign button
         a dispatcher uses on a note that came back unsigned."""
+        self._check_water_proof(vals)
         if vals.get('picking_type_id'):
             # The wizard re-homes the delivery onto the branch's operation type
             # after the sale order created it under the warehouse's default, so

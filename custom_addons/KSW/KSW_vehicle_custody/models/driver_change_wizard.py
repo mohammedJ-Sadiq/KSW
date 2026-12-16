@@ -28,10 +28,11 @@ class KswVehicleDriverChangeWizard(models.TransientModel):
     # The public model, same ids: a supervisor reads no hr.employee rows.
     allowed_new_employee_ids = fields.Many2many('hr.employee.public', compute='_compute_allowed_new_employee_ids')
     change_reason = fields.Selection([
+        ('permanent', 'Permanent Reassignment'),
         ('vacation', 'Vacation'),
         ('suspension', 'Suspension'),
         ('other', 'Other'),
-    ], string='Reason for User Change', required=True)
+    ], string='Reason for User Change', required=True, default='permanent')
     change_reason_note = fields.Char(string='Reason Details')
 
     @api.depends_context('uid')

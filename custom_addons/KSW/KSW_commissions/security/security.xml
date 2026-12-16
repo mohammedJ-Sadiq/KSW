@@ -648,8 +648,11 @@
     <record id="pay_vacation_release_rule_readonly" model="ir.rule">
         <field name="name">Vacation Release: visible to whoever works the month</field>
         <field name="model_id" ref="model_ksw_pay_vacation_release"/>
-        <field name="groups" eval="[(4, ref('group_commission_supervisor')),
-                                    (4, ref('group_commission_accountant'))]"/>
+        <!-- Accountants only (company-wide). Supervisors had this all-records rule too,
+             and rules of a user's groups are OR'ed: it overrode the GM's own-departments
+             rule, so T. Shakhs saw every employee's release (KSWCO, Dec 2026). Supervisors
+             now see their own team: pay_vacation_release_rule_supervisor. -->
+        <field name="groups" eval="[(6, 0, [ref('group_commission_accountant')])]"/>
         <field name="domain_force">[(1, '=', 1)]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="False"/>

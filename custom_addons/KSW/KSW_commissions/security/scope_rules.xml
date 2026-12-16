@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Dec 2026 access review. These models carried a read row for every internal user
+         (base.group_user) and no record rule, so any employee could read every
+         salesperson's profile, targets and personal commission rules, and every
+         employee's pay rate. Own records for everyone, the team for a supervisor, own
+         departments for the GM, all for the administrator and the accountant. -->
+    <record id="pay_vacation_release_rule_supervisor" model="ir.rule">
+        <field name="name">Vacation Release: supervisor, own team</field>
+        <field name="model_id" ref="model_ksw_pay_vacation_release"/>
+        <field name="domain_force">['|', '|', ('employee_id.department_id.manager_id.user_id', '=', user.id), ('employee_id.department_id.manager_id.user_id', 'in', user._ksw_assisted_manager_ids()), ('employee_id', 'child_of', user.employee_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('group_commission_supervisor'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="salesperson_profile_rule_own" model="ir.rule">
+        <field name="name">Salesperson profile: own</field>
+        <field name="model_id" ref="model_ksw_salesperson_profile"/>
+        <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="salesperson_profile_rule_supervisor" model="ir.rule">
+        <field name="name">Salesperson profile: supervisor, own team</field>
+        <field name="model_id" ref="model_ksw_salesperson_profile"/>
+        <field name="domain_force">['|', '|', ('employee_id.department_id.manager_id.user_id', '=', user.id), ('employee_id.department_id.manager_id.user_id', 'in', user._ksw_assisted_manager_ids()), ('employee_id', 'child_of', user.employee_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('group_commission_supervisor'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="salesperson_profile_rule_gm" model="ir.rule">
+        <field name="name">Salesperson profile: GM, own departments</field>
+        <field name="model_id" ref="model_ksw_salesperson_profile"/>
+        <field name="domain_force">[('employee_id.department_id.x_effective_gm_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_commission_gm'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="salesperson_profile_rule_all" model="ir.rule">
+        <field name="name">Salesperson profile: administrator and accountant</field>
+        <field name="model_id" ref="model_ksw_salesperson_profile"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_commission_officer')), (4, ref('group_commission_accountant'))]"/>
+    </record>
+    <record id="salesperson_target_line_rule_own" model="ir.rule">
+        <field name="name">Salesperson target: own</field>
+        <field name="model_id" ref="model_ksw_salesperson_target_line"/>
+        <field name="domain_force">[('profile_id.employee_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="salesperson_target_line_rule_supervisor" model="ir.rule">
+        <field name="name">Salesperson target: supervisor, own team</field>
+        <field name="model_id" ref="model_ksw_salesperson_target_line"/>
+        <field name="domain_force">['|', '|', ('profile_id.employee_id.department_id.manager_id.user_id', '=', user.id), ('profile_id.employee_id.department_id.manager_id.user_id', 'in', user._ksw_assisted_manager_ids()), ('profile_id.employee_id', 'child_of', user.employee_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('group_commission_supervisor'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="salesperson_target_line_rule_gm" model="ir.rule">
+        <field name="name">Salesperson target: GM, own departments</field>
+        <field name="model_id" ref="model_ksw_salesperson_target_line"/>
+        <field name="domain_force">[('profile_id.employee_id.department_id.x_effective_gm_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_commission_gm'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="salesperson_target_line_rule_all" model="ir.rule">
+        <field name="name">Salesperson target: administrator and accountant</field>
+        <field name="model_id" ref="model_ksw_salesperson_target_line"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_commission_officer')), (4, ref('group_commission_accountant'))]"/>
+    </record>
+    <record id="salesperson_profile_client_split_rule_own" model="ir.rule">
+        <field name="name">Salesperson client split: own</field>
+        <field name="model_id" ref="model_ksw_salesperson_profile_client_split"/>
+        <field name="domain_force">[('profile_id.employee_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="salesperson_profile_client_split_rule_supervisor" model="ir.rule">
+        <field name="name">Salesperson client split: supervisor, own team</field>
+        <field name="model_id" ref="model_ksw_salesperson_profile_client_split"/>
+        <field name="domain_force">['|', '|', ('profile_id.employee_id.department_id.manager_id.user_id', '=', user.id), ('profile_id.employee_id.department_id.manager_id.user_id', 'in', user._ksw_assisted_manager_ids()), ('profile_id.employee_id', 'child_of', user.employee_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('group_commission_supervisor'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="salesperson_profile_client_split_rule_gm" model="ir.rule">
+        <field name="name">Salesperson client split: GM, own departments</field>
+        <field name="model_id" ref="model_ksw_salesperson_profile_client_split"/>
+        <field name="domain_force">[('profile_id.employee_id.department_id.x_effective_gm_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_commission_gm'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="salesperson_profile_client_split_rule_all" model="ir.rule">
+        <field name="name">Salesperson client split: administrator and accountant</field>
+        <field name="model_id" ref="model_ksw_salesperson_profile_client_split"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_commission_officer')), (4, ref('group_commission_accountant'))]"/>
+    </record>
+    <record id="salesperson_profile_type_rule_rule_own" model="ir.rule">
+        <field name="name">Salesperson type rule: own</field>
+        <field name="model_id" ref="model_ksw_salesperson_profile_type_rule"/>
+        <field name="domain_force">[('profile_id.employee_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="salesperson_profile_type_rule_rule_supervisor" model="ir.rule">
+        <field name="name">Salesperson type rule: supervisor, own team</field>
+        <field name="model_id" ref="model_ksw_salesperson_profile_type_rule"/>
+        <field name="domain_force">['|', '|', ('profile_id.employee_id.department_id.manager_id.user_id', '=', user.id), ('profile_id.employee_id.department_id.manager_id.user_id', 'in', user._ksw_assisted_manager_ids()), ('profile_id.employee_id', 'child_of', user.employee_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('group_commission_supervisor'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="salesperson_profile_type_rule_rule_gm" model="ir.rule">
+        <field name="name">Salesperson type rule: GM, own departments</field>
+        <field name="model_id" ref="model_ksw_salesperson_profile_type_rule"/>
+        <field name="domain_force">[('profile_id.employee_id.department_id.x_effective_gm_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_commission_gm'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="salesperson_profile_type_rule_rule_all" model="ir.rule">
+        <field name="name">Salesperson type rule: administrator and accountant</field>
+        <field name="model_id" ref="model_ksw_salesperson_profile_type_rule"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_commission_officer')), (4, ref('group_commission_accountant'))]"/>
+    </record>
+    <record id="sales_commission_rule_rule_own" model="ir.rule">
+        <field name="name">Sales commission rule: own</field>
+        <field name="model_id" ref="model_ksw_sales_commission_rule"/>
+        <field name="domain_force">['|', ('employee_id', '=', False)] + [('employee_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="sales_commission_rule_rule_supervisor" model="ir.rule">
+        <field name="name">Sales commission rule: supervisor, own team</field>
+        <field name="model_id" ref="model_ksw_sales_commission_rule"/>
+        <field name="domain_force">['|', ('employee_id', '=', False)] + ['|', '|', ('employee_id.department_id.manager_id.user_id', '=', user.id), ('employee_id.department_id.manager_id.user_id', 'in', user._ksw_assisted_manager_ids()), ('employee_id', 'child_of', user.employee_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('group_commission_supervisor'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="sales_commission_rule_rule_gm" model="ir.rule">
+        <field name="name">Sales commission rule: GM, own departments</field>
+        <field name="model_id" ref="model_ksw_sales_commission_rule"/>
+        <field name="domain_force">['|', ('employee_id', '=', False)] + [('employee_id.department_id.x_effective_gm_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_commission_gm'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="sales_commission_rule_rule_all" model="ir.rule">
+        <field name="name">Sales commission rule: administrator and accountant</field>
+        <field name="model_id" ref="model_ksw_sales_commission_rule"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_commission_officer')), (4, ref('group_commission_accountant'))]"/>
+    </record>
+    <record id="sales_commission_tier_rule_own" model="ir.rule">
+        <field name="name">Sales commission tier: own</field>
+        <field name="model_id" ref="model_ksw_sales_commission_tier"/>
+        <field name="domain_force">['|', ('rule_id.employee_id', '=', False)] + [('rule_id.employee_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="sales_commission_tier_rule_supervisor" model="ir.rule">
+        <field name="name">Sales commission tier: supervisor, own team</field>
+        <field name="model_id" ref="model_ksw_sales_commission_tier"/>
+        <field name="domain_force">['|', ('rule_id.employee_id', '=', False)] + ['|', '|', ('rule_id.employee_id.department_id.manager_id.user_id', '=', user.id), ('rule_id.employee_id.department_id.manager_id.user_id', 'in', user._ksw_assisted_manager_ids()), ('rule_id.employee_id', 'child_of', user.employee_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('group_commission_supervisor'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="sales_commission_tier_rule_gm" model="ir.rule">
+        <field name="name">Sales commission tier: GM, own departments</field>
+        <field name="model_id" ref="model_ksw_sales_commission_tier"/>
+        <field name="domain_force">['|', ('rule_id.employee_id', '=', False)] + [('rule_id.employee_id.department_id.x_effective_gm_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_commission_gm'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="sales_commission_tier_rule_all" model="ir.rule">
+        <field name="name">Sales commission tier: administrator and accountant</field>
+        <field name="model_id" ref="model_ksw_sales_commission_tier"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_commission_officer')), (4, ref('group_commission_accountant'))]"/>
+    </record>
+    <record id="pay_employee_rate_rule_own" model="ir.rule">
+        <field name="name">Employee pay rate: own</field>
+        <field name="model_id" ref="model_ksw_pay_employee_rate"/>
+        <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="pay_employee_rate_rule_supervisor" model="ir.rule">
+        <field name="name">Employee pay rate: supervisor, own team</field>
+        <field name="model_id" ref="model_ksw_pay_employee_rate"/>
+        <field name="domain_force">['|', '|', ('employee_id.department_id.manager_id.user_id', '=', user.id), ('employee_id.department_id.manager_id.user_id', 'in', user._ksw_assisted_manager_ids()), ('employee_id', 'child_of', user.employee_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('group_commission_supervisor'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="pay_employee_rate_rule_gm" model="ir.rule">
+        <field name="name">Employee pay rate: GM, own departments</field>
+        <field name="model_id" ref="model_ksw_pay_employee_rate"/>
+        <field name="domain_force">[('employee_id.department_id.x_effective_gm_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_commission_gm'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="pay_employee_rate_rule_all" model="ir.rule">
+        <field name="name">Employee pay rate: administrator and accountant</field>
+        <field name="model_id" ref="model_ksw_pay_employee_rate"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_commission_officer')), (4, ref('group_commission_accountant'))]"/>
+    </record>
+</odoo>

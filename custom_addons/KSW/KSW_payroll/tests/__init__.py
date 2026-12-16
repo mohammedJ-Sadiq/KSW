@@ -53,3 +53,4 @@ from . import test_departure_days
 from . import test_attendance_paid_month_lock
 from . import test_missing_punch_hold
 from . import test_gosi_subscription
+from . import test_pay_run_steps

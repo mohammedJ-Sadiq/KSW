@@ -260,6 +260,14 @@ class KswSalespersonTargetLine(models.Model):
     _description = 'KSW Salesperson Monthly Target'
     _order = 'profile_id, month'
 
+    @api.depends('profile_id', 'month')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.profile_id.display_name,
+                dict(rec._fields['month']._description_selection(rec.env)).get(rec.month),
+            ])) or str(rec.id)
+
     profile_id = fields.Many2one(
         'ksw.salesperson.profile', required=True, ondelete='cascade',
     )
@@ -312,6 +320,14 @@ class KswSalespersonProfileClientSplit(models.Model):
     _description = 'KSW Salesperson Profile — Client Split Rule'
     _order = 'profile_id, sequence, id'
 
+    @api.depends('profile_id', 'label')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.profile_id.display_name,
+                rec.label,
+            ])) or str(rec.id)
+
     profile_id = fields.Many2one(
         'ksw.salesperson.profile', required=True, ondelete='cascade',
     )
@@ -363,6 +379,14 @@ class KswSalespersonProfileTypeRule(models.Model):
     _name = 'ksw.salesperson.profile.type.rule'
     _description = 'Salesperson Profile: rule per commission type'
     _order = 'profile_id, commission_type, id'
+
+    @api.depends('profile_id', 'commission_type')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.profile_id.display_name,
+                dict(rec._fields['commission_type']._description_selection(rec.env)).get(rec.commission_type),
+            ])) or str(rec.id)
 
     profile_id = fields.Many2one(
         'ksw.salesperson.profile', required=True, ondelete='cascade')

@@ -605,6 +605,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_batch__create_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import__create_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__create_uid
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__create_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__create_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__create_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__create_uid
@@ -617,6 +618,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_batch__create_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import__create_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__create_date
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__create_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__create_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__create_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__create_date
@@ -624,13 +626,13 @@ msgid "Created on"
 msgstr ""
 
 #. module: KSW_documents
-#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__state__confirmed
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
 msgid "Current"
 msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__days_left
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_list
 msgid "Days Left"
 msgstr ""
 
@@ -660,6 +662,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import__display_name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__display_name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_owner_mixin__display_name
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__display_name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__display_name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__display_name
@@ -946,6 +949,7 @@ msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__expiry_status__expired
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__x_status__expired
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
 msgid "Expired"
 msgstr ""
@@ -986,6 +990,7 @@ msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__expiry_status__unknown
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__x_status__unknown
 msgid "Expiry Not Entered"
 msgstr ""
 
@@ -1208,6 +1213,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import__id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_owner_mixin__id
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__id
@@ -1424,6 +1430,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_batch__write_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import__write_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__write_uid
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__write_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__write_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__write_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__write_uid
@@ -1436,6 +1443,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_batch__write_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import__write_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__write_date
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__write_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__write_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__write_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__write_date
@@ -1690,6 +1698,7 @@ msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__expiry_status__none
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__x_status__no_expiry
 msgid "No Expiry"
 msgstr ""
 
@@ -2113,6 +2122,7 @@ msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__state__replaced
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__x_status__replaced
 msgid "Replaced"
 msgstr ""
 
@@ -2351,6 +2361,7 @@ msgstr ""
 #. module: KSW_documents
 #: model:ir.actions.act_window,name:KSW_documents.action_ksw_document_to_confirm
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__state__draft
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__x_status__to_confirm
 #: model:ir.ui.menu,name:KSW_documents.menu_documents_to_confirm
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_batch_list
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
@@ -2443,6 +2454,7 @@ msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__expiry_status__valid
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__x_status__valid
 msgid "Valid"
 msgstr ""
 
@@ -2518,9 +2530,11 @@ msgid "Waiting for HR"
 msgstr ""
 
 #. module: KSW_documents
+#: model:ir.actions.act_window,name:KSW_documents.action_ksw_document_waiting
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__x_is_pending_my_action
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import__x_is_pending_my_action
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__x_is_pending_my_action
+#: model:ir.ui.menu,name:KSW_documents.menu_documents_waiting
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_import_search
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_request_search
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
@@ -2626,6 +2640,7 @@ msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields,help:KSW_documents.field_ksw_document__has_class
+#: model:ir.model.fields,help:KSW_documents.field_ksw_document_renew_wizard__has_class
 #: model:ir.model.fields,help:KSW_documents.field_ksw_document_type__has_class
 msgid "e.g. a driving licence: private, heavy, public."
 msgstr ""
@@ -2850,4 +2865,56 @@ msgstr ""
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__document_id
 msgid "Current Document"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
+msgid ""
+"<span class=\"flex-grow-1\">Expired. Renewed already? Press Renew: the new "
+"one replaces this.</span>"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__state__confirmed
+msgid "Confirmed"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.actions.act_window,name:KSW_documents.action_ksw_document_expiring
+#: model:ir.ui.menu,name:KSW_documents.menu_documents_expiring
+msgid "Due for Renewal"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__x_status__expiring
+msgid "Expiring"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.actions.act_window,help:KSW_documents.action_ksw_document_expiring
+msgid ""
+"Nothing due for renewal. Renew a document from its row; many renewed at\n"
+"            once arrive with the monthly government export. Expired ones are under Waiting for Me."
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.actions.act_window,help:KSW_documents.action_ksw_document_waiting
+msgid "Nothing is waiting on you"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.actions.act_window,help:KSW_documents.action_ksw_document_waiting
+msgid ""
+"Scans to confirm, expired documents and documents with no expiry date show here.\n"
+"               What expires soon is under Due for Renewal."
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__x_status
+msgid "Status"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
+msgid "days. Press Renew once the new one is issued."
 msgstr ""

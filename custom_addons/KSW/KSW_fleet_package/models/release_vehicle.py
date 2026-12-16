@@ -20,6 +20,14 @@ class KswEmployeeReleaseVehicle(models.Model):
     _description = 'Vehicle of a Released Employee'
     _order = 'release_line_id, id'
 
+    @api.depends('vehicle_id', 'employee_id')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.vehicle_id.display_name,
+                rec.employee_id.name,
+            ])) or str(rec.id)
+
     release_line_id = fields.Many2one('ksw.employee.release.line', required=True, index=True, ondelete='cascade')
     request_id = fields.Many2one('ksw.employee.request', required=True, index=True, ondelete='cascade')
     employee_id = fields.Many2one(related='release_line_id.employee_id', string='Employee')

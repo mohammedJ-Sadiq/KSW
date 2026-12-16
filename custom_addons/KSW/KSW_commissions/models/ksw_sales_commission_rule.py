@@ -512,6 +512,14 @@ class KswSalesCommissionTier(models.Model):
     _description = 'KSW Sales / Collection Commission Tier'
     _order = 'rule_id, sequence, from_pct'
 
+    @api.depends('rule_id', 'description')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.rule_id.display_name,
+                rec.description,
+            ])) or str(rec.id)
+
     rule_id = fields.Many2one(
         'ksw.sales.commission.rule', required=True, ondelete='cascade',
     )

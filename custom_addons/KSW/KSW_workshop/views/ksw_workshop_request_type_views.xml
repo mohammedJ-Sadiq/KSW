@@ -16,7 +16,7 @@
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="keywords"
-                       placeholder="زيت, فلتر, oil change"/>
+                       placeholder="e.g. oil, filter, oil change"/>
                 <field name="request_count" string="Requests"/>
                 <field name="color" widget="color_picker" optional="hide"/>
             </list>
@@ -42,7 +42,7 @@
                     <group>
                         <group>
                             <field name="keywords"
-                                   placeholder="فرامل, بريك, قماشات, brake"/>
+                                   placeholder="e.g. brake, pads, brake fluid"/>
                         </group>
                         <group>
                             <field name="sequence"/>

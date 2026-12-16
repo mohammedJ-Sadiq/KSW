@@ -149,7 +149,7 @@
                         <div class="col-md">
                             <div class="card h-100">
                                 <div class="card-body">
-                                    <div class="text-muted small text-uppercase fw-semibold mb-2">From · المستخدم السابق</div>
+                                    <div class="text-muted small text-uppercase fw-semibold mb-2">From: Previous User</div>
                                     <field name="previous_employee_id" readonly="1" widget="many2one_avatar_employee"
                                            class="fs-5 fw-semibold" invisible="not previous_employee_id"
                                            options="{'no_open': True}"/>
@@ -170,7 +170,7 @@
                         <div class="col-md">
                             <div class="card h-100 border-primary">
                                 <div class="card-body">
-                                    <div class="text-muted small text-uppercase fw-semibold mb-2">To · المستخدم الجديد</div>
+                                    <div class="text-muted small text-uppercase fw-semibold mb-2">To: New User</div>
                                     <field name="allowed_new_employee_ids" invisible="1"/>
                                     <field name="new_employee_id" widget="many2one_avatar_employee" class="fs-5 fw-semibold w-100"
                                            readonly="not x_can_supervisor and not x_can_prepare" options="{'no_create': True, 'no_open': True}"
@@ -342,6 +342,8 @@
                 <field name="inspection_total" sum="Total" optional="show"/>
                 <field name="logisti_done"/>
                 <field name="tamm_done"/>
+                <field name="state" widget="badge" optional="show"
+                       decoration-success="state == 'done'" decoration-info="state not in ('done', 'cancelled')"/>
             </list>
         </field>
     </record>

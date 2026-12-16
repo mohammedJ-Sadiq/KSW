@@ -21,6 +21,14 @@ class BASCustomer(models.Model):
     _inherit = ['ksw.bas.connector']
     _order = 'bas_code'
 
+    @api.depends('bas_code', 'name_ar', 'name_en')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.bas_code,
+                rec.name_ar or rec.name_en,
+            ])) or str(rec.id)
+
     bas_code = fields.Char('Account Code', readonly=True, index=True)
     name_ar = fields.Char('Name (Arabic)', readonly=True)
     name_en = fields.Char('Name (English)', readonly=True)

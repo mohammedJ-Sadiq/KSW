@@ -16,3 +16,4 @@ from . import test_workshop_inbox_notifications
 from . import test_workshop_sites
 from . import test_workshop_work_order_print
 from . import test_technician_reporting
+from . import test_completion_and_close

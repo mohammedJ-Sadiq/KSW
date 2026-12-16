@@ -425,12 +425,25 @@
         <field name="name">Employee: Deduction officers and loan approvers see all employees</field>
         <field name="model_id" ref="hr.model_hr_employee"/>
         <field name="domain_force">[(1, '=', 1)]</field>
-        <field name="groups" eval="[(4, ref('group_deduction_officer')),
-                                    (4, ref('group_acc_data_entry')),
-                                    (4, ref('group_loan_hr')),
-                                    (4, ref('group_loan_acc')),
-                                    (4, ref('group_loan_gm')),
-                                    (4, ref('group_loan_disbursement'))]"/>
+        <!-- (6, 0, ...): the Loan GM is removed on existing databases too. A Loan GM runs one
+             business unit; company-wide access made T. Shakhs see every employee (Dec 2026). -->
+        <field name="groups" eval="[(6, 0, [ref('group_deduction_officer'), ref('group_acc_data_entry'),
+                                            ref('group_loan_hr'), ref('group_loan_acc'),
+                                            ref('group_loan_disbursement')])]"/>
+        <!-- Read only: these roles pick employees, HR edits them. With 1111 an accountant
+             could edit any employee, even change his manager and so his own scope. -->
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_hr_employee_loan_gm_departments" model="ir.rule">
+        <field name="name">Employee: Loan GM sees the departments they sign for</field>
+        <field name="model_id" ref="hr.model_hr_employee"/>
+        <field name="domain_force">[('department_id.x_effective_gm_signer_ids.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_loan_gm'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
     </record>
 
     <!-- The accounting data-entry team owns non-loan deductions outright:

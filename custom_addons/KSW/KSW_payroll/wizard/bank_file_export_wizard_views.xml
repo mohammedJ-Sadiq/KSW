@@ -41,7 +41,7 @@
                     <button string="Export" name="action_export"
                             type="object" class="btn-primary"
                             icon="fa-download"/>
-                    <button string="Cancel" class="btn-secondary"
+                    <button string="Discard" class="btn-secondary"
                             special="cancel"/>
                 </footer>
             </form>

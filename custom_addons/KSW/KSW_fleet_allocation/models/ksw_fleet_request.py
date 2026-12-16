@@ -332,6 +332,14 @@ class KswFleetReleaseLine(models.Model):
     _description = 'Vehicle to Release'
     _order = 'request_id desc, id'
 
+    @api.depends('vehicle_id', 'plate_number', 'request_id')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.vehicle_id.display_name or rec.plate_number,
+                rec.request_id.display_name,
+            ])) or str(rec.id)
+
     request_id = fields.Many2one('ksw.fleet.request', required=True, index=True, ondelete='cascade')
     request_state = fields.Selection(related='request_id.state', string='Request Status')
     department_id = fields.Many2one(related='request_id.department_id', store=True, string='Department')
@@ -495,6 +503,14 @@ class KswFleetAdditionLine(models.Model):
     _name = 'ksw.fleet.addition.line'
     _description = 'Vehicles Needed'
     _order = 'request_id desc, id'
+
+    @api.depends('request_id', 'vehicle_type')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.request_id.display_name,
+                dict(rec._fields['vehicle_type']._description_selection(rec.env)).get(rec.vehicle_type),
+            ])) or str(rec.id)
 
     request_id = fields.Many2one('ksw.fleet.request', required=True, index=True, ondelete='cascade')
     request_state = fields.Selection(related='request_id.state', string='Request Status')

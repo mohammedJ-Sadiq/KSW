@@ -14,6 +14,15 @@ class KswFleetVehicleCustody(models.Model):
     _description = 'Vehicle Custody History'
     _order = 'date_from desc, id desc'
 
+    @api.depends('vehicle_id', 'employee_id', 'date_from')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.vehicle_id.display_name,
+                rec.employee_id.name,
+                rec.date_from and str(rec.date_from),
+            ])) or str(rec.id)
+
     vehicle_id = fields.Many2one('ksw.fleet.vehicle', string='Vehicle', required=True, index=True,
                                  ondelete='cascade')
     employee_id = fields.Many2one('hr.employee', string='Custodian', required=True, index=True,

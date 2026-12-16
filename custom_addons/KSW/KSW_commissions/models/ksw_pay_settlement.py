@@ -1178,6 +1178,14 @@ class KswPaySettlementItem(models.Model):
     _description = 'Commission Settlement Voucher Line'
     _order = 'settlement_id, run_id, employee_id, id'
 
+    @api.depends('settlement_id', 'label')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.settlement_id.display_name,
+                rec.label,
+            ])) or str(rec.id)
+
     settlement_id = fields.Many2one(
         'ksw.pay.settlement', required=True, ondelete='cascade', index=True)
     state = fields.Selection(related='settlement_id.state', store=True)

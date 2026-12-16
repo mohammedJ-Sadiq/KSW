@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The pay run as one document with steps (Dec 2026 UI review): the step
+         track replaces Draft / Done / Close, one line says what is left, the
+         facts strip gives the month's totals, and each step shows its own
+         button as the primary one. Same buttons, same rules as before. -->
+    <record id="hr_payslip_run_form_steps" model="ir.ui.view">
+        <field name="name">hr.payslip.run.form.steps</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="inherit_id" ref="om_hr_payroll.hr_payslip_run_form"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <!-- Header: the step's own button is the primary one. -->
+            <xpath expr="//header/button[@type='action'][1]" position="attributes">
+                <attribute name="invisible">x_run_step != 'generate'</attribute>
+            </xpath>
+            <xpath expr="//header/button[@type='action'][1]" position="after">
+                <button name="%(om_hr_payroll.action_hr_payslip_by_employees)d" type="action"
+                        string="Add Employees" icon="fa-user-plus"
+                        groups="om_hr_payroll.group_hr_payroll_user"
+                        invisible="state != 'draft' or x_run_step == 'generate'"/>
+                <button name="action_recompute_all" type="object" string="Recompute All"
+                        icon="fa-refresh" groups="om_hr_payroll.group_hr_payroll_user"
+                        invisible="state != 'draft' or x_run_step not in ('check', 'bank')"
+                        confirm="Recompute every draft payslip not yet sent to the bank?"/>
+                <button name="action_open_export_wizard" type="object" string="Export Bank File"
+                        icon="fa-download" class="btn-primary" invisible="x_run_step != 'bank'"
+                        groups="om_hr_payroll.group_hr_payroll_user"/>
+            </xpath>
+            <xpath expr="//header/button[@name='action_open_done_wizard']" position="attributes">
+                <attribute name="invisible">x_run_step != 'paid'</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_open_done_wizard']" position="after">
+                <!-- A month paid outside the text file (rare) can still be confirmed. -->
+                <button string="Mark As Done" name="action_open_done_wizard" type="object"
+                        groups="om_hr_payroll.group_hr_payroll_user"
+                        invisible="x_run_step != 'bank'"/>
+            </xpath>
+            <xpath expr="//header/button[@name='close_payslip_run']" position="attributes">
+                <attribute name="groups">base.group_system</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_open_export_wizard'][not(hasclass('btn-primary'))]" position="attributes">
+                <attribute name="invisible">x_run_step in ('generate', 'bank')</attribute>
+                <attribute name="string">Bank Files</attribute>
+            </xpath>
+            <xpath expr="//header/field[@name='state']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Title: eyebrow, then the one line on what is left. -->
+            <xpath expr="//sheet/label[@for='name']" position="replace">
+                <div class="o_ksw_eyebrow">Pay Run</div>
+            </xpath>
+            <!-- The step track sits on its own row: in the header, next to the buttons,
+                 Odoo folds a statusbar down to the current step when space runs short
+                 (1440 px with the chatter docked), which hides the very thing it is for. -->
+            <xpath expr="//sheet/h1" position="before">
+                <div class="o_ksw_run_track mb-2">
+                    <field name="x_run_step" widget="statusbar" readonly="1"/>
+                </div>
+            </xpath>
+            <xpath expr="//sheet/h1" position="after">
+                <div class="o_ksw_next o_ksw_next_me" role="status" invisible="x_run_step == 'done' or not x_run_next">
+                    <i class="fa fa-hand-o-right" title="Next" role="img" aria-label="Next"/>
+                    <span class="o_ksw_next_text"><field name="x_run_next" readonly="1"/></span>
+                </div>
+                <div class="o_ksw_next" role="status" invisible="x_run_step != 'done'">
+                    <i class="fa fa-check" title="Done" role="img" aria-label="Done"/>
+                    <span class="o_ksw_next_text"><field name="x_run_next" readonly="1"/></span>
+                </div>
+                <div class="o_ksw_facts" invisible="not x_slip_count">
+                    <div class="o_ksw_fact">
+                        <span class="o_ksw_fact_label">Employees</span>
+                        <field name="x_slip_count"/>
+                    </div>
+                    <div class="o_ksw_fact">
+                        <span class="o_ksw_fact_label">Gross</span>
+                        <field name="x_total_gross"/>
+                    </div>
+                    <div class="o_ksw_fact">
+                        <span class="o_ksw_fact_label">Deductions</span>
+                        <field name="x_total_deductions"/>
+                    </div>
+                    <div class="o_ksw_fact">
+                        <span class="o_ksw_fact_label">Net</span>
+                        <field name="x_total_net"/>
+                    </div>
+                    <div class="o_ksw_fact">
+                        <span class="o_ksw_fact_label">Sent to Bank</span>
+                        <field name="x_sent_count"/>
+                    </div>
+                </div>
+            </xpath>
+            <field name="credit_note" position="attributes">
+                <attribute name="invisible">not credit_note</attribute>
+            </field>
+        </field>
+    </record>
+
+    <!-- Batches list: the month, its step, its totals. -->
+    <record id="hr_payslip_run_list_steps" model="ir.ui.view">
+        <field name="name">hr.payslip.run.list.steps</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="inherit_id" ref="om_hr_payroll.hr_payslip_run_tree"/>
+        <field name="arch" type="xml">
+            <field name="state" position="attributes">
+                <attribute name="widget">badge</attribute>
+                <attribute name="decoration-success">state == 'done'</attribute>
+                <attribute name="decoration-info">state == 'draft'</attribute>
+                <attribute name="decoration-muted">state == 'close'</attribute>
+            </field>
+            <field name="credit_note" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="state" position="before">
+                <field name="x_slip_count" optional="show"/>
+                <field name="x_total_net" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- The payslip opens on the pay: number as eyebrow, Gross / Deductions /
+         Net in a facts strip, setup fields (contract version, structure,
+         payslip name, credit note, daily and hourly wage) in a Setup tab. -->
+    <record id="view_hr_payslip_form_page" model="ir.ui.view">
+        <field name="name">hr.payslip.form.page</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="om_hr_payroll.view_hr_payslip_form"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='refund_sheet']" position="attributes">
+                <attribute name="groups">base.group_system</attribute>
+            </xpath>
+            <!-- One email button: Re-send Payslip Email (the queue every payslip goes through). -->
+            <xpath expr="//header/button[@name='action_send_email']" position="attributes">
+                <attribute name="groups">base.group_system</attribute>
+                <attribute name="class"/>
+            </xpath>
+            <xpath expr="//header/button[@name='compute_sheet']" position="attributes">
+                <attribute name="class"/>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]/label[@for='employee_id']" position="replace">
+                <div class="o_ksw_eyebrow">Payslip <field name="number" readonly="1" class="oe_inline"/></div>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]" position="after">
+                <div class="o_ksw_facts" invisible="not line_ids">
+                    <div class="o_ksw_fact o_ksw_fact_wide">
+                        <span class="o_ksw_fact_label">Period</span>
+                        <span><field name="date_from" readonly="1" class="oe_inline"/> to
+                            <field name="date_to" readonly="1" class="oe_inline"/></span>
+                    </div>
+                    <div class="o_ksw_fact">
+                        <span class="o_ksw_fact_label">Gross</span>
+                        <field name="x_gross_total"/>
+                    </div>
+                    <div class="o_ksw_fact">
+                        <span class="o_ksw_fact_label">Deductions</span>
+                        <field name="x_deduction_total"/>
+                    </div>
+                    <div class="o_ksw_fact">
+                        <span class="o_ksw_fact_label" invisible="x_is_revision">Net Pay</span>
+                        <span class="o_ksw_fact_label" invisible="not x_is_revision">Difference Payable</span>
+                        <field name="x_net_wage" digits="[16,0]"/>
+                    </div>
+                    <div class="o_ksw_fact o_ksw_fact_wide" invisible="not x_paid_bank_account_id">
+                        <span class="o_ksw_fact_label">Paid From</span>
+                        <field name="x_paid_bank_account_id" readonly="1" options="{'no_open': True}"/>
+                    </div>
+                </div>
+            </xpath>
+            <xpath expr="//group[field[@name='x_paid_bank_account_id']]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Setup" name="ksw_setup">
+                    <group>
+                        <group name="ksw_setup_left"/>
+                        <group name="ksw_setup_right"/>
+                    </group>
+                </page>
+            </xpath>
+            <xpath expr="//group[@name='ksw_setup_left']" position="inside">
+                <xpath expr="//sheet/group/field[@name='version_id']" position="move"/>
+                <xpath expr="//sheet/group/field[@name='struct_id']" position="move"/>
+                <xpath expr="//sheet/group/field[@name='name']" position="move"/>
+            </xpath>
+            <xpath expr="//group[@name='ksw_setup_right']" position="inside">
+                <xpath expr="//sheet/group/field[@name='x_daily_wage']" position="move"/>
+                <xpath expr="//sheet/group/field[@name='x_hourly_wage']" position="move"/>
+                <xpath expr="//sheet/group/field[@name='credit_note']" position="move"/>
+            </xpath>
+            <!-- The number is the eyebrow; the period stays in the group only to edit a draft. -->
+            <xpath expr="//sheet/group/field[@name='number']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//sheet/group/label[@for='date_from']" position="attributes">
+                <attribute name="invisible">state != 'draft'</attribute>
+            </xpath>
+            <xpath expr="//sheet/group/div[field[@name='date_from']]" position="attributes">
+                <attribute name="invisible">state != 'draft'</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

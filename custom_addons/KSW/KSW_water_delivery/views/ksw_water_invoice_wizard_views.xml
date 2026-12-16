@@ -83,7 +83,7 @@
                     <button name="action_create_invoice" type="object"
                             string="Create Invoice" class="btn-primary"
                             invisible="not note_count"/>
-                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                    <button string="Discard" special="cancel" class="btn-secondary"/>
                 </footer>
             </form>
         </field>

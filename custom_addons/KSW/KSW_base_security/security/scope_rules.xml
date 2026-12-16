@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Scope rules added in the Dec 2026 access review. Each model below had an
+         access row for a scoped tier and no record rule for it, so the tier read
+         every record (an ir.rule only narrows the groups it names). -->
+
+    <!-- hr.version (employment versions / contracts): the "subordinate" tier had read
+         access and no rule; every employee could read all 661 versions. -->
+    <record id="rule_hr_version_company_wide" model="ir.rule">
+        <field name="name">Employment versions: company-wide HR</field>
+        <field name="model_id" ref="hr.model_hr_version"/>
+        <field name="domain_force">[(1, '=', 1)] if user._ksw_company_wide_hr() else [(0, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>
+    </record>
+    <record id="rule_hr_version_self" model="ir.rule">
+        <field name="name">Employment versions: own</field>
+        <field name="model_id" ref="hr.model_hr_version"/>
+        <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hr_employee_subordinate')), (4, ref('base.group_user'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_hr_version_supervisor" model="ir.rule">
+        <field name="name">Employment versions: direct reports</field>
+        <field name="model_id" ref="hr.model_hr_version"/>
+        <field name="domain_force">[('employee_id.parent_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hr_employee_supervisor'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_hr_version_supervisor_cascading" model="ir.rule">
+        <field name="name">Employment versions: whole reporting tree</field>
+        <field name="model_id" ref="hr.model_hr_version"/>
+        <field name="domain_force">[('employee_id', 'child_of', user.employee_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('group_hr_employee_supervisor_cascading'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_hr_version_manager_assistant" model="ir.rule">
+        <field name="name">Employment versions: assisted managers' teams</field>
+        <field name="model_id" ref="hr.model_hr_version"/>
+        <field name="domain_force">['|', ('employee_id.parent_id.user_id', 'in', user._ksw_assisted_manager_ids()), ('employee_id.leave_manager_id', 'in', user._ksw_assisted_manager_ids())]</field>
+        <field name="groups" eval="[(4, ref('group_manager_assistant'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- hr.attendance.overtime.line: no rule at all, and every attendance supervisor
+         tier implies the core Attendance Officer group that can read it, so 37 people
+         read all 28,047 lines. Same scopes as hr.attendance. -->
+    <record id="rule_overtime_line_admin" model="ir.rule">
+        <field name="name">Overtime lines: attendance administrator</field>
+        <field name="model_id" ref="hr_attendance.model_hr_attendance_overtime_line"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('hr_attendance.group_hr_attendance_user'))]"/>
+    </record>
+    <record id="rule_overtime_line_officer" model="ir.rule">
+        <field name="name">Overtime lines: own, or as attendance manager</field>
+        <field name="model_id" ref="hr_attendance.model_hr_attendance_overtime_line"/>
+        <field name="domain_force">['|', ('employee_id.user_id', '=', user.id), ('employee_id.attendance_manager_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('hr_attendance.group_hr_attendance_officer'))]"/>
+    </record>
+    <record id="rule_overtime_line_supervisor" model="ir.rule">
+        <field name="name">Overtime lines: direct reports</field>
+        <field name="model_id" ref="hr_attendance.model_hr_attendance_overtime_line"/>
+        <field name="domain_force">[('employee_id.parent_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hr_attendance_supervisor'))]"/>
+    </record>
+    <record id="rule_overtime_line_supervisor_cascading" model="ir.rule">
+        <field name="name">Overtime lines: whole reporting tree</field>
+        <field name="model_id" ref="hr_attendance.model_hr_attendance_overtime_line"/>
+        <field name="domain_force">[('employee_id', 'child_of', user.employee_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('group_hr_attendance_supervisor_cascading'))]"/>
+    </record>
+
+    <!-- Core hr_skills / hr_homeworking rules of Employees / Officer: see
+         res.users._ksw_scope_core_hr_rules. -->
+    <function model="res.users" name="_ksw_scope_core_hr_rules"/>
+</odoo>

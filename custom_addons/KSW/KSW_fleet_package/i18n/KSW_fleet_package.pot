@@ -383,3 +383,83 @@ msgstr ""
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
 msgid "%s is kept as a department spare, nobody's (not serviced by the workshop: no receipt)."
 msgstr ""
+
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/document_flow.py:0
+msgid "About"
+msgstr ""
+
+#. module: KSW_fleet_package
+#: model:ir.model,name:KSW_fleet_package.model_ksw_fleet_release_decision_wizard
+msgid "Decide Released Vehicles"
+msgstr ""
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/document_flow.py:0
+msgid "Document"
+msgstr ""
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/document_flow.py:0
+msgid "Raised On"
+msgstr ""
+
+#. module: KSW_fleet_package
+#: model:ir.model,name:KSW_fleet_package.model_ksw_document_flow
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_document_flow_mixin__x_flow_html
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_request__x_flow_html
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_transfer__x_flow_html
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_fleet_request__x_flow_html
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_vehicle_custody_request__x_flow_html
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_vehicle_inspection__x_flow_html
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_workshop_request__x_flow_html
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_package.flow_custody_request
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_package.flow_employee_request
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_package.flow_employee_transfer
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_package.flow_fleet_request
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_package.flow_inspection
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_package.flow_workshop_request
+msgid "Related Documents"
+msgstr ""
+
+#. module: KSW_fleet_package
+#: model:ir.model,name:KSW_fleet_package.model_ksw_document_flow_mixin
+msgid "Related Documents (field)"
+msgstr ""
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_document_flow_mixin__x_flow_count
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_request__x_flow_count
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_transfer__x_flow_count
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_fleet_request__x_flow_count
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_vehicle_custody_request__x_flow_count
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_vehicle_inspection__x_flow_count
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_workshop_request__x_flow_count
+msgid "Related Documents Count"
+msgstr ""
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/document_flow.py:0
+msgid "Status"
+msgstr ""
+
+#. module: KSW_fleet_package
+#: model:ir.model,name:KSW_fleet_package.model_ksw_vehicle_inspection
+msgid "Vehicle Inspection Form"
+msgstr ""
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/document_flow.py:0
+msgid "What"
+msgstr ""
+
+#. module: KSW_fleet_package
+#: model:ir.model,name:KSW_fleet_package.model_ksw_workshop_request
+msgid "Workshop Service Request"
+msgstr ""

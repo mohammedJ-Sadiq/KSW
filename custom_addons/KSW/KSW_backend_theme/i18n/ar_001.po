@@ -73,7 +73,6 @@ msgid "Sidebar Type"
 msgstr "شريط التطبيقات الجانبي"
 
 #. module: KSW_backend_theme
-#: model:ir.model.fields.selection,name:muk_web_appsbar.selection__res_users__sidebar_type__large
 #: model:ir.model.fields.selection,name:KSW_backend_theme.selection__res_users__ksw_text_size__large
 msgid "Large"
 msgstr "كبير"
@@ -150,6 +149,7 @@ msgstr "الشاشات"
 #. module: KSW_backend_theme
 #. odoo-javascript
 #: code:addons/KSW_backend_theme/static/src/home/home.xml:0
+#: code:addons/KSW_backend_theme/static/src/tour/quick_tour.js:0
 msgid "Waiting for you"
 msgstr "بانتظارك"
 
@@ -228,6 +228,7 @@ msgstr "البحث في الشاشات (Ctrl+K)"
 #. module: KSW_backend_theme
 #. odoo-javascript
 #: code:addons/KSW_backend_theme/static/src/home/home.xml:0
+#: code:addons/KSW_backend_theme/static/src/tour/quick_tour.js:0
 msgid "Search"
 msgstr "بحث"
 
@@ -310,8 +311,9 @@ msgstr "الرئيسية: بانتظاري"
 
 #. module: KSW_backend_theme
 #. odoo-javascript
-#: model:ir.actions.client,name:KSW_backend_theme.action_ksw_home
 #: code:addons/KSW_backend_theme/static/src/home/home.xml:0
+#: code:addons/KSW_backend_theme/static/src/tour/quick_tour.js:0
+#: model:ir.actions.client,name:KSW_backend_theme.action_ksw_home
 msgid "Home"
 msgstr "الرئيسية"
 
@@ -366,8 +368,8 @@ msgstr "طلبات شراء بانتظار اعتمادي"
 
 #. module: KSW_backend_theme
 #: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_helpdesk_tickets
-msgid "Open tickets assigned to me"
-msgstr "تذاكر دعم مفتوحة مسندة إليّ"
+msgid "Helpdesk tickets waiting for me"
+msgstr "تذاكر دعم فني بانتظاري"
 
 #. module: KSW_backend_theme
 #. odoo-javascript
@@ -740,8 +742,91 @@ msgstr "بصمات ناقصة بانتظار القرار"
 msgid "Workshop requests awaiting me"
 msgstr "طلبات الورشة بانتظاري"
 
-
 #. module: KSW_backend_theme
 #: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_access_grants
 msgid "Access grants to acknowledge"
 msgstr "صلاحيات ممنوحة بانتظار الإقرار"
+
+#. module: KSW_backend_theme
+#: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_water_captures
+msgid "Water deliveries to review"
+msgstr "تسليمات مياه بانتظار المراجعة"
+
+#. module: KSW_backend_theme
+#: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_water_locations
+msgid "Client locations to approve"
+msgstr "مواقع عملاء بانتظار الاعتماد"
+
+#. module: KSW_backend_theme
+#: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_water_dispatches
+msgid "Water dispatches to send"
+msgstr "أوامر توزيع مياه بانتظار الإرسال"
+
+#. module: KSW_backend_theme
+#: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_vehicles_to_settle
+msgid "Vehicles waiting for a decision"
+msgstr "مركبات بانتظار قرار"
+
+#. module: KSW_backend_theme
+#: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_client_multiplier_requests
+msgid "Client multiplier changes awaiting my approval"
+msgstr "طلبات تغيير الرد المضاعف بانتظار اعتمادي"
+
+#. module: KSW_backend_theme
+#: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_deduction_commission_only
+msgid "Commission-only settlements awaiting my decision"
+msgstr "طلبات تسوية الخصم من العمولة فقط بانتظار قراري"
+
+#. module: KSW_backend_theme
+#: model:ir.model.fields,field_description:KSW_backend_theme.field_ir_http__display_name
+#: model:ir.model.fields,field_description:KSW_backend_theme.field_ksw_home_inbox_source__display_name
+#: model:ir.model.fields,field_description:KSW_backend_theme.field_res_users__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: KSW_backend_theme
+#: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_document_requests
+msgid "Document requests"
+msgstr "طلبات مستندات"
+
+#. module: KSW_backend_theme
+#: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_employee_requests
+msgid "Employee releases and requests awaiting me"
+msgstr "طلبات الاستغناء عن موظفين وطلبات الموظفين بانتظاري"
+
+#. module: KSW_backend_theme
+#: model:ir.model,name:KSW_backend_theme.model_ir_http
+msgid "HTTP Routing"
+msgstr "مسار HTTP"
+
+#. module: KSW_backend_theme
+#: model:ir.model.fields,field_description:KSW_backend_theme.field_ir_http__id
+#: model:ir.model.fields,field_description:KSW_backend_theme.field_ksw_home_inbox_source__id
+#: model:ir.model.fields,field_description:KSW_backend_theme.field_res_users__id
+msgid "ID"
+msgstr "المُعرف"
+
+#. module: KSW_backend_theme
+#: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_leave_worked_day
+msgid "My time off on a day I worked"
+msgstr "إجازاتي التي تغطي يوماً عملت فيه"
+
+#. module: KSW_backend_theme
+#: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_tamm_requests
+msgid "TAMM updates awaiting me"
+msgstr "تحديثات تم بانتظاري"
+
+#. module: KSW_backend_theme
+#: model:ir.model,name:KSW_backend_theme.model_res_users
+msgid "User"
+msgstr "المستخدم"
+
+#. module: KSW_backend_theme
+#: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_vehicle_handover_forms
+msgid "Vehicle handover forms awaiting me"
+msgstr "نماذج تسليم المركبات (HR-12) بانتظاري"
+
+#. module: KSW_backend_theme
+#: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_vehicle_inspection_forms
+msgid "Vehicle inspection forms awaiting me"
+msgstr "نماذج فحص مركبات بانتظاري"

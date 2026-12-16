@@ -691,3 +691,9 @@ msgstr ""
 #: code:addons/KSW_tamm/models/ksw_tamm_request.py:0
 msgid "%s: the Iqama / National ID No. is empty."
 msgstr ""
+
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_otp_wizard_form
+msgid "Discard"
+msgstr ""

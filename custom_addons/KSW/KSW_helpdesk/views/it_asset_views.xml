@@ -19,8 +19,7 @@
                             <div class="d-flex justify-content-between align-items-start">
                                 <div class="d-flex align-items-center">
                                     <img t-att-src="'/web/image/it.asset/' + record.id.raw_value + '/image_128'"
-                                         class="o_kanban_image rounded me-2"
-                                         style="width:48px;height:48px;object-fit:cover;"
+                                         class="o_image_40_cover rounded me-2"
                                          alt="Asset"/>
                                     <div>
                                         <strong><field name="name"/></strong>

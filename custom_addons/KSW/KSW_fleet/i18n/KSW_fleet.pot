@@ -729,3 +729,35 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_fleet.field_hr_employee__x_vehicle_limit
 msgid "Vehicle Limit"
 msgstr ""
+
+
+#. module: KSW_fleet
+#: model_terms:ir.ui.view,arch_db:KSW_fleet.view_ksw_fleet_vehicle_form
+msgid "Answers for It (Custody)"
+msgstr ""
+
+#. module: KSW_fleet
+#: model_terms:ir.ui.view,arch_db:KSW_fleet.view_ksw_fleet_couple_wizard_form
+msgid "Discard"
+msgstr ""
+
+#. module: KSW_fleet
+#: model_terms:ir.ui.view,arch_db:KSW_fleet.view_ksw_fleet_vehicle_form
+msgid "Driver Name (Typed)"
+msgstr ""
+
+#. module: KSW_fleet
+#: model_terms:ir.ui.view,arch_db:KSW_fleet.view_ksw_fleet_vehicle_form
+msgid "Usual Driver"
+msgstr ""
+
+#. module: KSW_fleet
+#: model:ir.model.fields,field_description:KSW_fleet.field_ksw_fleet_vehicle__x_is_pending_my_action
+#: model_terms:ir.ui.view,arch_db:KSW_fleet.view_ksw_fleet_vehicle_search
+msgid "Waiting for Me"
+msgstr ""
+
+#. module: KSW_fleet
+#: model_terms:ir.ui.view,arch_db:KSW_fleet.view_ksw_fleet_vehicle_form
+msgid "Who Drives It"
+msgstr ""

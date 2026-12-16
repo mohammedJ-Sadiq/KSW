@@ -70,4 +70,11 @@
         <value eval="[ref('KSW_fleet_allocation.menu_ksw_fleet_allocation_receive')]"/>
         <value eval="{'active': False}"/>
     </function>
+    <!-- Dec 2026: the workshop's All Requests board opens on repairs; vehicle
+         receipts have their own menu (Vehicle Receipts). A <function> so it
+         holds on every upgrade (gotcha #2). -->
+    <function model="ir.actions.act_window" name="write">
+        <value eval="[ref('KSW_workshop.action_ksw_workshop_request_all')]"/>
+        <value eval="{'context': &quot;{'search_default_filter_new': 1, 'search_default_filter_in_progress': 1, 'search_default_filter_repairs': 1}&quot;}"/>
+    </function>
 </odoo>

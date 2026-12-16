@@ -2,6 +2,14 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase
 
 
+def _fill_report(env, request, odometer=1000):
+    """The minimum repair report Complete asks for (Dec 2026): a labour line
+    naming a technician, and an odometer reading."""
+    ext = env.ref('KSW_workshop.technician_external_service_location')
+    request.sudo().write({'labor_line_ids': [(0, 0, {'description': 'Work done (test)', 'technician_id': ext.id})],
+                          'odometer_reading': request.sudo().odometer_reading or odometer})
+
+
 class TestKswWorkshopRequest(TransactionCase):
 
     @classmethod
@@ -171,6 +179,7 @@ class TestKswWorkshopRequest(TransactionCase):
     def test_manager_can_complete_in_progress_request(self):
         request = self._make_request(employee_user=self.user_employee)
         request.with_user(self.user_manager).action_start()
+        _fill_report(self.env, request)
         request.with_user(self.user_manager).action_complete()
         self.assertEqual(request.state, 'completed')
         self.assertTrue(request.completion_date)
@@ -178,6 +187,7 @@ class TestKswWorkshopRequest(TransactionCase):
     def test_cannot_complete_new_request(self):
         request = self._make_request(employee_user=self.user_employee)
         with self.assertRaises(UserError):
+            _fill_report(self.env, request)
             request.with_user(self.user_manager).action_complete()
 
     # ------------------------------------------------------------------
@@ -197,6 +207,7 @@ class TestKswWorkshopRequest(TransactionCase):
     def test_technician_cannot_edit_report_once_completed(self):
         request = self._make_request(employee_user=self.user_employee)
         request.with_user(self.user_manager).action_start()
+        _fill_report(self.env, request)
         request.with_user(self.user_manager).action_complete()
         with self.assertRaises(UserError):
             request.with_user(self.user_technician).write({'odometer_reading': 12345})
@@ -279,6 +290,7 @@ class TestKswWorkshopRequest(TransactionCase):
         request = self._make_request(employee_user=self.user_employee)
         request.with_user(self.user_manager).action_start()
         existing_ids = request.message_ids.ids
+        _fill_report(self.env, request)
         request.with_user(self.user_manager).action_complete()
         new_msgs = request.message_ids.filtered(lambda m: m.id not in existing_ids)
         notified = new_msgs.filtered(lambda m: self.user_employee.partner_id in m.partner_ids)

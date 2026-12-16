@@ -2438,3 +2438,51 @@ msgstr ""
 #: code:addons/KSW_fleet_allocation/models/ksw_fleet_move.py:0
 msgid "<b>%s</b> now in the Holding pool (not serviced by the workshop: no checkup)."
 msgstr ""
+
+
+#. module: KSW_fleet_allocation
+#: model:ir.model.fields,field_description:KSW_fleet_allocation.field_ksw_fleet_vehicle__x_holding_days
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_vehicle_list_allocation
+msgid "Days Held"
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model:ir.model.fields,field_description:KSW_fleet_allocation.field_ksw_fleet_vehicle__x_holding_since
+msgid "Held Since"
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model:ir.model.fields,help:KSW_fleet_allocation.field_ksw_fleet_vehicle__x_department_change_reason
+msgid "Needed when an administrator moves a vehicle from one department to another by hand."
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_vehicle_form_allocation
+msgid "Needed when you move it to another department by hand"
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model:ir.model.fields,field_description:KSW_fleet_allocation.field_ksw_fleet_vehicle__x_department_change_reason
+msgid "Reason for the Department Change"
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/ksw_fleet_vehicle.py:0
+msgid "Say why %s moves to another department outside the GM flow (Reason for the Department Change)."
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model:ir.model.fields,field_description:KSW_fleet_allocation.field_ksw_fleet_request__x_can_review
+msgid "X Can Review"
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model:ir.model.fields,field_description:KSW_fleet_allocation.field_ksw_fleet_request__x_submit_for_review
+msgid "X Submit For Review"
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model:ir.model.fields,field_description:KSW_fleet_allocation.field_ksw_fleet_request__x_waits_on_supervisor
+msgid "X Waits On Supervisor"
+msgstr ""

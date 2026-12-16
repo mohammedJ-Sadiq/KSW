@@ -85,6 +85,7 @@ class KswWorkshopRequest(models.Model):
     # driver back from vacation. Empty: named on the handover.
     x_new_employee_id = fields.Many2one('hr.employee', string='Goes To', readonly=True, copy=False, index=True)
     x_change_reason = fields.Selection([
+        ('permanent', 'Permanent Reassignment'),
         ('vacation', 'Vacation'),
         ('suspension', 'Suspension'),
         ('repair', 'Workshop Repair'),
@@ -145,8 +146,6 @@ class KswWorkshopRequest(models.Model):
     x_custody_pending = fields.Boolean(compute='_compute_custody', compute_sudo=True)
     x_can_receipt = fields.Boolean(compute='_compute_receipt_permissions')
     x_can_cancel_receipt = fields.Boolean(compute='_compute_receipt_permissions')
-    x_is_pending_my_action = fields.Boolean(compute='_compute_is_pending_my_action',
-                                            search='_search_is_pending_my_action', string='Waiting for Me')
     # Lists: what kind of request it is, and one status column that is the
     # receipt's step for a receipt and the repair's state otherwise.
     x_request_kind = fields.Selection([('repair', 'Repair'), ('receipt', 'Vehicle Receipt')], string='Kind',
@@ -228,37 +227,19 @@ class KswWorkshopRequest(models.Model):
             request.x_can_cancel_receipt = request.x_receipt_reason in ('driver_change', 'relief', 'replacement') \
                 and request.state == 'new' and (is_admin or request.x_receipt_department_id.id in scope)
 
+    def _ksw_completion_exempt(self):
+        """A vehicle receipt completes with its inspection / handover, not a
+        repair report."""
+        return super()._ksw_completion_exempt() or bool(self.x_receipt_reason)
+
     @api.model
     def _pending_domain(self):
-        """Receipts waiting for the workshop manager: the vehicle to come in
-        (Start), and its condition. The inspection is on its own form."""
-        user = self.env.user
-        # A request the workshop sent back waits on whoever raised it (the
-        # requester, or the assistant who raised it for him) to fix and
-        # resubmit it (Dec 2026: it reached nobody's Home before).
-        returned = Domain([('state', '=', 'returned'), ('employee_id.user_id', '=', user.id)])
-        if not user.has_group(MANAGER_GROUP):
-            return returned
-        return returned | (
-            Domain([('x_receipt_reason', '!=', False), ('workshop_id', 'in', user._ksw_workshop_scope_ids())])
-            & Domain.OR([[('state', '=', 'new')],
-                         [('state', '=', 'in_progress'), ('x_receipt_step', '=', 'check')]]))
-
-    @api.depends_context('uid')
-    def _compute_is_pending_my_action(self):
-        mine = set(self.search(self._pending_domain()).ids) if self.ids else set()
-        for request in self:
-            request.x_is_pending_my_action = request.id in mine
-
-    def _search_is_pending_my_action(self, operator, value):
-        if operator in ('in', 'not in'):
-            wanted = (operator == 'in') == any(value)
-        elif operator in ('=', '!='):
-            wanted = (operator == '=') == bool(value)
-        else:
-            return NotImplemented
-        domain = self._pending_domain()
-        return domain if wanted else ~domain
+        """KSW_workshop's queue, less the receipts past their check: those
+        wait on their inspection or handover form, which carry their own
+        Home items."""
+        return super()._pending_domain() & ~Domain([
+            ('x_receipt_reason', '!=', False), ('state', '=', 'in_progress'),
+            ('x_receipt_step', '!=', 'check')])
 
     def write(self, vals):
         if not self.env.su and set(RECEIPT_FIELDS) & set(vals):
@@ -667,3 +648,22 @@ class KswFleetVehicleReceipt(models.Model):
         found = super()._ksw_fleet_open_checkups(every_vehicle=every_vehicle)
         return {vid: request for vid, request in found.items()
                 if not (request.x_receipt_reason and request.x_receipt_step in ('handover', 'done'))}
+
+
+class KswFleetVehicleNoCustodian(models.Model):
+    """Own Isuzu and trailers nobody answers for (Dec 2026): on KSWCO 38 of 134
+    Isuzu and 22 of 105 trailers. They wait on their department's supervisors
+    (Vehicle Departments) until a custodian is named with Change a Driver."""
+    _inherit = 'ksw.fleet.vehicle'
+
+    @api.model
+    def _pending_domain(self):
+        domain = super()._pending_domain()
+        departments = self.env.user._ksw_fleet_department_ids()
+        if departments:
+            domain |= Domain([
+                ('x_custodian_id', '=', False), ('x_is_own_fleet', '=', True),
+                ('vehicle_type', 'in', ('isuzu', 'trailer')), ('x_allocation_state', '=', 'assigned'),
+                ('x_department_id', 'in', departments), ('state', '=', 'confirmed'),
+            ])
+        return domain

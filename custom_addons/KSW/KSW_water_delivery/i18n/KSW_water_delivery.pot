@@ -2409,7 +2409,6 @@ msgid "Print One Line per Product"
 msgstr ""
 
 #. module: KSW_water_delivery
-#: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_invoice_wizard__show_notes
 msgid ""
 "Print every delivery note on the invoice, under its product. Unticked, the "
 "invoice prints one line per product."
@@ -2605,8 +2604,6 @@ msgid "Revenue Account"
 msgstr ""
 
 #. module: KSW_water_delivery
-#: model:ir.actions.act_window,name:KSW_water_delivery.action_water_revenue_accounts
-#: model:ir.ui.menu,name:KSW_water_delivery.menu_water_delivery_revenue_accounts
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_revenue_account_list
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_revenue_account_search
 msgid "Revenue Accounts"
@@ -2962,7 +2959,6 @@ msgstr ""
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_client_branch__warehouse_id
-#: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_revenue_account__warehouse_id
 msgid "The branch this code belongs to."
 msgstr ""
 
@@ -3120,8 +3116,6 @@ msgid "The position was unreadable."
 msgstr ""
 
 #. module: KSW_water_delivery
-#: model:ir.model.fields,help:KSW_water_delivery.field_account_bank_statement_line__x_water_summary
-#: model:ir.model.fields,help:KSW_water_delivery.field_account_move__x_water_summary
 msgid ""
 "The printed invoice shows one line per product. The delivery notes stay on "
 "the invoice underneath; untick to print each one."
@@ -3225,7 +3219,6 @@ msgid "This Month"
 msgstr ""
 
 #. module: KSW_water_delivery
-#: model:ir.model.constraint,message:KSW_water_delivery.constraint_ksw_water_revenue_account_branch_product_uniq
 msgid "This branch already has a revenue account for this product."
 msgstr ""
 
@@ -3506,7 +3499,6 @@ msgid "Water Delivery Pricing"
 msgstr ""
 
 #. module: KSW_water_delivery
-#: model:ir.model,name:KSW_water_delivery.model_ksw_water_revenue_account
 msgid "Water Delivery Revenue Account"
 msgstr ""
 
@@ -3960,4 +3952,114 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_water_delivery/models/ksw_water_location_request.py:0
 msgid "Supervisor %(name)s notified by email (%(email)s)."
+msgstr ""
+
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/stock_picking.py:0
+msgid "An issued delivery note is the proof of delivery: who delivered, the tanker, where, the quantity and the signature no longer change. Ask a Settings administrator if the note is wrong."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.actions.act_window,name:KSW_water_delivery.action_water_locations_waiting
+#: model:ir.ui.menu,name:KSW_water_delivery.menu_water_delivery_waiting_locations
+msgid "Client Locations to Approve"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_form
+msgid "Delivered At"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.actions.act_window,name:KSW_water_delivery.action_water_captures_waiting
+#: model:ir.ui.menu,name:KSW_water_delivery.menu_water_delivery_waiting_captures
+msgid "Deliveries to Review"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_invoice_wizard_form
+msgid "Discard"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.actions.act_window,name:KSW_water_delivery.action_water_dispatches_waiting
+#: model:ir.ui.menu,name:KSW_water_delivery.menu_water_delivery_waiting_dispatches
+msgid "Dispatches to Send"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.actions.act_window,help:KSW_water_delivery.action_water_delivery_all_notes
+msgid "Drivers issue notes from the driver app at the client. Clear the period filter to see earlier months."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.actions.act_window,help:KSW_water_delivery.action_water_locations_waiting
+msgid "No client location waits for you"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.actions.act_window,help:KSW_water_delivery.action_water_delivery_all_notes
+msgid "No delivery notes in this period"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.actions.act_window,help:KSW_water_delivery.action_water_captures_waiting
+msgid "No delivery waits for your review"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.actions.act_window,help:KSW_water_delivery.action_water_dispatches_waiting
+msgid "No draft dispatch of yours"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_invoice_wizard__show_notes
+msgid "Print the list of delivery notes the invoice bills, after the totals. Unticked, the invoice prints one line per product only."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,help:KSW_water_delivery.field_account_bank_statement_line__x_water_summary
+#: model:ir.model.fields,help:KSW_water_delivery.field_account_move__x_water_summary
+msgid "The printed invoice shows one line per product. Untick to also print the list of delivery notes the invoice bills."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.constraint,message:KSW_water_delivery.constraint_ksw_water_revenue_account_branch_product_uniq
+msgid "This branch already has a revenue account for this product (and tanker)."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_form
+msgid "Timing and App"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__x_is_pending_my_action
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_is_pending_my_action
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__x_is_pending_my_action
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_pending_mixin__x_is_pending_my_action
+#: model:ir.ui.menu,name:KSW_water_delivery.menu_water_delivery_waiting
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_search
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_search
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_search
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_search
+msgid "Waiting for Me"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model,name:KSW_water_delivery.model_ksw_water_pending_mixin
+msgid "Water Delivery: Waiting for Me"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_form
+msgid "Where"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_form
+msgid "Why it was rejected: the driver recorded it as delivered, so the reason is the record"
 msgstr ""

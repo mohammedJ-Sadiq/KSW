@@ -183,3 +183,31 @@ msgstr "البيان"
 #: code:addons/KSW_vehicle_custody_ledger/models/amanat.py:0
 msgid "Set the pool account (%s), then press Book."
 msgstr "حدد حساب المركبات تحت تصرف المدير العام (%s)، ثم اضغط قيد."
+
+
+#. module: KSW_vehicle_custody_ledger
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody_ledger.view_ksw_vehicle_inspection_form_amanat
+msgid "<b>Not booked in the drivers' deposits:</b>"
+msgstr "<b>لم يُقيَّد في أمانات السائقين:</b>"
+
+#. module: KSW_vehicle_custody_ledger
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody_ledger.view_ksw_vehicle_inspection_form_amanat
+msgid "Book in Drivers' Deposits"
+msgstr "قيد في الأمانات"
+
+#. module: KSW_vehicle_custody_ledger
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody_ledger.view_ksw_vehicle_inspection_form_amanat
+msgid "Deposits Voucher for BAS"
+msgstr "سند الأمانات لـ BAS"
+
+#. module: KSW_vehicle_custody_ledger
+#: model:ir.model.fields,field_description:KSW_vehicle_custody_ledger.field_ksw_fleet_vehicle__display_name
+#: model:ir.model.fields,field_description:KSW_vehicle_custody_ledger.field_ksw_vehicle_inspection__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: KSW_vehicle_custody_ledger
+#: model:ir.model.fields,field_description:KSW_vehicle_custody_ledger.field_ksw_fleet_vehicle__id
+#: model:ir.model.fields,field_description:KSW_vehicle_custody_ledger.field_ksw_vehicle_inspection__id
+msgid "ID"
+msgstr "المعرف"

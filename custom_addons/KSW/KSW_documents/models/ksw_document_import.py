@@ -565,6 +565,14 @@ class KswDocumentImportLine(models.Model):
     _description = 'Government Export Row'
     _order = 'kind desc, row_no'
 
+    @api.depends('vehicle_id', 'plate', 'code', 'user_name', 'row_no')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.vehicle_id.display_name or rec.plate or rec.code or rec.user_name,
+                rec.row_no and "#%d" % rec.row_no,
+            ])) or str(rec.id)
+
     import_id = fields.Many2one('ksw.document.import', required=True, ondelete='cascade', index=True)
     kind = fields.Selection([('row', 'In the Export'), ('missing', 'Not in the Export')], required=True,
                             default='row')

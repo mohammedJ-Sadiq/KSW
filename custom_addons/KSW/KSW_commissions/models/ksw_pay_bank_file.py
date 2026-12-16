@@ -146,6 +146,14 @@ class KswPayBankFileLine(models.Model):
     _description = 'Commission Bank File: Transfer'
     _order = 'file_id desc, bank_account_id, employee_id'
 
+    @api.depends('file_id', 'employee_id')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.file_id.display_name,
+                rec.employee_id.name,
+            ])) or str(rec.id)
+
     file_id = fields.Many2one('ksw.pay.bank.file', required=True,
                               ondelete='cascade', index=True)
     run_line_id = fields.Many2one('ksw.pay.run.line', string='Register Line',

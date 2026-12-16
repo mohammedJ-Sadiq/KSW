@@ -78,7 +78,8 @@ class TestHelpdeskDashboardUI(HttpCase):
         root = self.env.ref('KSW_helpdesk.menu_helpdesk_root')
         self.browser_js(
             f'/odoo?menu_id={root.id}', "console.log('test successful')",
-            ready="document.querySelectorAll('.o_hd_dashboard .o_hd_chart canvas').length > 0",
+            # Dec 2026: agents land on their queue (Waiting for Me); the Overview is the next menu.
+            ready="document.querySelector('.o_breadcrumb')?.textContent.includes('Waiting for Me')",
             login='hd_ui_agent', timeout=120)
         self.browser_js(
             f'/odoo?menu_id={root.id}', "console.log('test successful')",

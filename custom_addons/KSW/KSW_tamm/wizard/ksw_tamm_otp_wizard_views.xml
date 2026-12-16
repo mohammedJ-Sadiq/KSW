@@ -12,7 +12,7 @@
                 </group>
                 <footer>
                     <button name="action_confirm" type="object" string="Add in TAMM" class="btn-primary"/>
-                    <button special="cancel" string="Cancel"/>
+                    <button special="cancel" string="Discard"/>
                 </footer>
             </form>
         </field>

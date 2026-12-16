@@ -38,7 +38,7 @@
                             name="action_confirm"
                             type="object"
                             class="btn-warning"/>
-                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    <button string="Discard" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
         </field>

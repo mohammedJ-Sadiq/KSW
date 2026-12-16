@@ -1,7 +1,7 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
-STATUS_FIELDS = {'stage_id', 'kanban_state', 'user_id'}
+STATUS_FIELDS = {'stage_id', 'kanban_state', 'user_id', 'x_hold_reason'}
 SEQUENCE_CODE_BY_TYPE = {
     'incident': 'helpdesk.ticket.incident',
     'request': 'helpdesk.ticket.request',
@@ -326,7 +326,7 @@ class HelpdeskTicket(models.Model):
                 'closed_by': self.env.user.id,
                 'kanban_state': 'done',
             })
-        self._send_close_notification()
+        # The requester is emailed by write(), for every route into a closed stage.
 
     def _send_close_notification(self):
         template = self.env.ref(

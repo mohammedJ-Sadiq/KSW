@@ -16,12 +16,12 @@
                 <field name="x_can_disb_cashed" invisible="1"/>
                 <field name="x_can_disb_post" invisible="1"/>
                 <button name="action_disb_pay" type="object" class="btn-primary"
-                        string="💳 Pay Settlement" invisible="not x_can_disb_pay"/>
+                        string="Pay Settlement" icon="fa-credit-card" invisible="not x_can_disb_pay"/>
                 <button name="action_disb_cash_handed" type="object" class="btn-primary"
-                        string="💵 Cash Handed Over" invisible="not x_can_disb_cash"
+                        string="Cash Handed Over" icon="fa-money" invisible="not x_can_disb_cash"
                         confirm="Confirm the employee has received this settlement in cash. This posts the payment and cannot be undone here."/>
                 <button name="action_disb_cheque_cashed" type="object"
-                        string="✅ Cheque Cashed" invisible="not x_can_disb_cashed"/>
+                        string="Cheque Cashed" invisible="not x_can_disb_cashed"/>
             </xpath>
 
             <xpath expr="//div[@name='button_box']" position="inside">
@@ -93,7 +93,7 @@
         <field name="inherit_id" ref="KSW_annual_leave.hr_leave_view_search_inherit_annual_return"/>
         <field name="arch" type="xml">
             <xpath expr="//filter[@name='on_vacation']" position="before">
-                <filter string="💳 Settlement to Pay" name="settlement_to_pay"
+                <filter string="Settlement to Pay" name="settlement_to_pay"
                         domain="[('x_disb_state', 'in', ['to_choose', 'cash_pending'])]"/>
                 <filter string="🧾 Cheques Not Cashed" name="settlement_cheque_not_cashed"
                         domain="[('x_disb_state', '=', 'cheque_handed')]"/>
@@ -178,14 +178,14 @@
                 <div class="text-muted" invisible="mode != 'pay' or method != 'cheque'">
                     Confirm once the cheque is in the employee's hands: that is the payment.
                     Until the bank pays it, it shows under Cheques Not Cashed and on the bank's
-                    «شيكات صادرة لم تصرف» account.
+                    outstanding-cheques account.
                 </div>
                 <div class="text-muted" invisible="mode != 'pay' or method != 'cash'">
                     The Loan Disbursement Officer is asked to hand the cash over and confirm it.
                 </div>
                 <footer>
                     <button name="action_confirm" type="object" class="btn-primary" string="Confirm"/>
-                    <button special="cancel" string="Cancel"/>
+                    <button special="cancel" string="Discard"/>
                 </footer>
             </form>
         </field>

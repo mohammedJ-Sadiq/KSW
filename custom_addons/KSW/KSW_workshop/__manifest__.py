@@ -1,6 +1,6 @@
 {
     'name': 'KSW Workshop',
-    'version': '19.0.13.5.1',
+    'version': '19.0.13.6.0',
     'summary': 'Workshop service requests: submission, triage, and repair report',
     'description': """
 Workshop Service Requests
@@ -48,6 +48,8 @@ is the lighter thing asked for instead, not a resumption of that design.
         'data/workshop_technician.xml',
         'data/request_types.xml',
         'wizard/ksw_workshop_return_wizard_views.xml',
+        'wizard/ksw_workshop_close_wizard_views.xml',
+        'data/cron.xml',
         'wizard/ksw_workshop_report_wizard_views.xml',
         'report/ksw_workshop_report_templates.xml',
         'report/ksw_workshop_request_print.xml',

@@ -61,7 +61,7 @@ msgstr "."
 #. module: KSW_tamm
 #: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_otp_wizard_form
 msgid "1234"
-msgstr ""
+msgstr "1234"
 
 #. module: KSW_tamm
 #: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_request_form
@@ -76,7 +76,7 @@ msgstr "رابط الواجهة البرمجية"
 #. module: KSW_tamm
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__message_needaction
 msgid "Action Needed"
-msgstr ""
+msgstr "إجراء مطلوب"
 
 #. module: KSW_tamm
 #: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_otp_wizard_form
@@ -92,7 +92,7 @@ msgstr "تمت الإضافة في تم: %s هو المستخدم الفعلي."
 #. module: KSW_tamm
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__message_attachment_count
 msgid "Attachment Count"
-msgstr ""
+msgstr "عدد المرفقات"
 
 #. module: KSW_tamm
 #: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_otp_wizard_form
@@ -134,7 +134,7 @@ msgstr "مرجع الرمز"
 #. module: KSW_tamm
 #: model:ir.model,name:KSW_tamm.model_res_config_settings
 msgid "Config Settings"
-msgstr ""
+msgstr "تهيئة الإعدادات"
 
 #. module: KSW_tamm
 #: model_terms:ir.ui.view,arch_db:KSW_tamm.res_config_settings_view_form_ksw_tamm
@@ -150,13 +150,13 @@ msgstr "مرجع العملية"
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_otp_wizard__create_uid
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__create_uid
 msgid "Created by"
-msgstr ""
+msgstr "أنشئ بواسطة"
 
 #. module: KSW_tamm
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_otp_wizard__create_date
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__create_date
 msgid "Created on"
-msgstr ""
+msgstr "أنشئ في"
 
 #. module: KSW_tamm
 #: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_request_list
@@ -169,7 +169,7 @@ msgstr "تاريخ تغيير العهدة"
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__display_name
 #: model:ir.model.fields,field_description:KSW_tamm.field_res_config_settings__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "الاسم المعروض"
 
 #. module: KSW_tamm
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__source
@@ -233,17 +233,17 @@ msgstr "رمز دخول ثابت"
 #. module: KSW_tamm
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__message_follower_ids
 msgid "Followers"
-msgstr ""
+msgstr "المتابعين"
 
 #. module: KSW_tamm
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__message_partner_ids
 msgid "Followers (Partners)"
-msgstr ""
+msgstr "المتابعين (الشركاء)"
 
 #. module: KSW_tamm
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__has_message
 msgid "Has Message"
-msgstr ""
+msgstr "يحتوي على رسالة"
 
 #. module: KSW_tamm
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_fleet_vehicle__id
@@ -251,23 +251,23 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__id
 #: model:ir.model.fields,field_description:KSW_tamm.field_res_config_settings__id
 msgid "ID"
-msgstr ""
+msgstr "المعرف"
 
 #. module: KSW_tamm
 #: model:ir.model.fields,help:KSW_tamm.field_ksw_tamm_request__message_needaction
 msgid "If checked, new messages require your attention."
-msgstr ""
+msgstr "إذا كان محددًا، فهناك رسائل جديدة عليك رؤيتها."
 
 #. module: KSW_tamm
 #: model:ir.model.fields,help:KSW_tamm.field_ksw_tamm_request__message_has_error
 #: model:ir.model.fields,help:KSW_tamm.field_ksw_tamm_request__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
-msgstr ""
+msgstr "إذا كان محددًا، فقد حدث خطأ في تسليم بعض الرسائل."
 
 #. module: KSW_tamm
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__message_is_follower
 msgid "Is Follower"
-msgstr ""
+msgstr "متابع"
 
 #. module: KSW_tamm
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__kind
@@ -278,13 +278,13 @@ msgstr "النوع"
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_otp_wizard__write_uid
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__write_uid
 msgid "Last Updated by"
-msgstr ""
+msgstr "آخر تحديث بواسطة"
 
 #. module: KSW_tamm
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_otp_wizard__write_date
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__write_date
 msgid "Last Updated on"
-msgstr ""
+msgstr "آخر تحديث في"
 
 #. module: KSW_tamm
 #. odoo-python
@@ -295,12 +295,12 @@ msgstr "أُغلق بواسطة %s: تم التغيير مباشرة في تم."
 #. module: KSW_tamm
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__message_has_error
 msgid "Message Delivery error"
-msgstr ""
+msgstr "خطأ في تسليم الرسائل"
 
 #. module: KSW_tamm
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__message_ids
 msgid "Messages"
-msgstr ""
+msgstr "الرسائل"
 
 #. module: KSW_tamm
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__missing_data
@@ -338,22 +338,22 @@ msgstr "لا توجد تحديثات تم بعد"
 #. module: KSW_tamm
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__message_needaction_counter
 msgid "Number of Actions"
-msgstr ""
+msgstr "عدد الإجراءات"
 
 #. module: KSW_tamm
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__message_has_error_counter
 msgid "Number of errors"
-msgstr ""
+msgstr "عدد الأخطاء"
 
 #. module: KSW_tamm
 #: model:ir.model.fields,help:KSW_tamm.field_ksw_tamm_request__message_needaction_counter
 msgid "Number of messages requiring action"
-msgstr ""
+msgstr "عدد الرسائل التي تتطلب اتخاذ إجراء"
 
 #. module: KSW_tamm
 #: model:ir.model.fields,help:KSW_tamm.field_ksw_tamm_request__message_has_error_counter
 msgid "Number of messages with delivery error"
-msgstr ""
+msgstr "عدد الرسائل الحادث بها خطأ في التسليم"
 
 #. module: KSW_tamm
 #: model_terms:ir.ui.view,arch_db:KSW_tamm.res_config_settings_view_form_ksw_tamm
@@ -409,7 +409,7 @@ msgstr "صاحب العهدة السابق"
 #. module: KSW_tamm
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__rating_ids
 msgid "Ratings"
-msgstr ""
+msgstr "التقييمات"
 
 #. module: KSW_tamm
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__removal_done
@@ -447,7 +447,7 @@ msgstr "الطلب"
 #. module: KSW_tamm
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__message_has_sms_error
 msgid "SMS Delivery error"
-msgstr ""
+msgstr "خطأ في تسليم الرسائل النصية القصيرة"
 
 #. module: KSW_tamm
 #: model:ir.model.fields,field_description:KSW_tamm.field_res_config_settings__ksw_tamm_enabled
@@ -656,12 +656,12 @@ msgstr "بانتظاري"
 #. module: KSW_tamm
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__website_message_ids
 msgid "Website Messages"
-msgstr ""
+msgstr "رسائل الموقع الإلكتروني"
 
 #. module: KSW_tamm
 #: model:ir.model.fields,help:KSW_tamm.field_ksw_tamm_request__website_message_ids
 msgid "Website communication history"
-msgstr ""
+msgstr "سجل تواصل الموقع الإلكتروني"
 
 #. module: KSW_tamm
 #: model:ir.model.fields,help:KSW_tamm.field_ksw_tamm_request__missing_data
@@ -671,12 +671,12 @@ msgstr "ما تحتاجه تم وغير متوفر في النظام بعد."
 #. module: KSW_tamm
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_tamm_request__x_is_pending_my_action
 msgid "X Is Pending My Action"
-msgstr ""
+msgstr "بانتظاري"
 
 #. module: KSW_tamm
 #: model:ir.model.fields,field_description:KSW_tamm.field_ksw_fleet_vehicle__x_tamm_request_count
 msgid "X Tamm Request Count"
-msgstr ""
+msgstr "عدد طلبات تم"
 
 #. module: KSW_tamm
 #: model_terms:ir.ui.view,arch_db:KSW_tamm.res_config_settings_view_form_ksw_tamm
@@ -699,3 +699,9 @@ msgstr "نموذج تسليم واستلام المركبة"
 #: code:addons/KSW_tamm/models/ksw_tamm_request.py:0
 msgid "%s: the Iqama / National ID No. is empty."
 msgstr "%s: رقم الإقامة / الهوية الوطنية فارغ."
+
+
+#. module: KSW_tamm
+#: model_terms:ir.ui.view,arch_db:KSW_tamm.view_ksw_tamm_otp_wizard_form
+msgid "Discard"
+msgstr "تجاهل"

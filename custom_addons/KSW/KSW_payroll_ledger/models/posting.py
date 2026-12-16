@@ -130,6 +130,14 @@ class KswPayrollPostingMap(models.Model):
     _description = 'Payroll Posting Map'
     _order = 'group_id, category_id desc, id'
 
+    @api.depends('group_id', 'category_id')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.group_id.display_name,
+                rec.category_id.display_name,
+            ])) or str(rec.id)
+
     group_id = fields.Many2one('ksw.payroll.posting.group', required=True, ondelete='cascade')
     category_id = fields.Many2one(
         'ksw.payroll.posting.category', string='Category',
@@ -148,6 +156,14 @@ class KswPayrollPostingMap(models.Model):
 class KswPayrollEmployeePosting(models.Model):
     _name = 'ksw.payroll.employee.posting'
     _description = 'Payroll Posting Exception'
+
+    @api.depends('employee_id', 'category_id')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.employee_id.name,
+                rec.category_id.display_name,
+            ])) or str(rec.id)
 
     employee_id = fields.Many2one('hr.employee', required=True, ondelete='cascade')
     category_id = fields.Many2one(

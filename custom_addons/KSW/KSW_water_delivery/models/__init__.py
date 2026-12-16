@@ -16,3 +16,4 @@ from . import water_cash
 from . import water_analytic
 from . import water_credit
 from . import water_branch
+from . import water_pending

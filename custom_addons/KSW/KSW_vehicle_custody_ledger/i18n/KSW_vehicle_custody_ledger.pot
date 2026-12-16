@@ -202,3 +202,19 @@ msgstr ""
 #: code:addons/KSW_vehicle_custody_ledger/models/amanat.py:0
 msgid "Set the pool account (%s), then press Book."
 msgstr ""
+
+
+#. module: KSW_vehicle_custody_ledger
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody_ledger.view_ksw_vehicle_inspection_form_amanat
+msgid "<b>Not booked in the drivers' deposits:</b>"
+msgstr ""
+
+#. module: KSW_vehicle_custody_ledger
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody_ledger.view_ksw_vehicle_inspection_form_amanat
+msgid "Book in Drivers' Deposits"
+msgstr ""
+
+#. module: KSW_vehicle_custody_ledger
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody_ledger.view_ksw_vehicle_inspection_form_amanat
+msgid "Deposits Voucher for BAS"
+msgstr ""

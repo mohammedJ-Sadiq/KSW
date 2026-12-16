@@ -61,6 +61,14 @@ class KswPayRunBasCompareLine(models.Model):
     _description = 'Commission Month vs BAS: by Person'
     _order = 'run_id, sequence, id'
 
+    @api.depends('run_id', 'employee_id', 'label')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.run_id.display_name,
+                rec.employee_id.name or rec.label,
+            ])) or str(rec.id)
+
     run_id = fields.Many2one(
         'ksw.pay.run', required=True, ondelete='cascade', index=True)
     sequence = fields.Integer()

@@ -136,7 +136,7 @@ msgstr ""
 #. module: KSW_employee_ledger
 #: model_terms:ir.actions.act_window,help:KSW_employee_ledger.action_ksw_bas_personal_line
 msgid ""
-"Every «مديونية» (1207…) and «أمانات» (2110…) line BAS holds this year, with each account's\n"
+"Every debt (1207…) and deposit (2110…) line BAS holds this year, with each account's\n"
 "               opening balance, read daily and on demand for one employee."
 msgstr ""
 
@@ -147,7 +147,7 @@ msgstr ""
 
 #. module: KSW_employee_ledger
 #: model_terms:ir.ui.view,arch_db:KSW_employee_ledger.view_employee_form_personal_accounts
-msgid "Found by his employee no. or his «مديونية» name"
+msgid "Found by his employee no. or his debt account name"
 msgstr ""
 
 #. module: KSW_employee_ledger
@@ -327,7 +327,7 @@ msgstr ""
 
 #. module: KSW_employee_ledger
 #: model_terms:ir.ui.view,arch_db:KSW_employee_ledger.view_ksw_bas_personal_line_search
-msgid "«أمانات»"
+msgid "Deposits"
 msgstr ""
 
 #. module: KSW_employee_ledger
@@ -343,7 +343,7 @@ msgstr ""
 
 #. module: KSW_employee_ledger
 #: model_terms:ir.ui.view,arch_db:KSW_employee_ledger.view_ksw_bas_personal_line_search
-msgid "«مديونية»"
+msgid "Debt"
 msgstr ""
 
 #. module: KSW_employee_ledger

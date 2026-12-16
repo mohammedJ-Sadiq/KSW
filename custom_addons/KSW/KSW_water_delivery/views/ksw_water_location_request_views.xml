@@ -78,6 +78,8 @@
             <search>
                 <field name="partner_id"/>
                 <field name="employee_id"/>
+                <filter name="filter_waiting_for_me" string="Waiting for Me" domain="[('x_is_pending_my_action', '=', True)]"/>
+                <separator/>
                 <filter name="pending" string="Waiting for Approval" domain="[('state', '=', 'pending')]"/>
                 <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
                 <filter name="rejected" string="Rejected" domain="[('state', '=', 'rejected')]"/>

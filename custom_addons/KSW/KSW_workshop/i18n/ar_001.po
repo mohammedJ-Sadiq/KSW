@@ -580,6 +580,7 @@ msgstr "وصلة الربط / الصحن"
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_return_wizard__create_uid
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_technician__create_uid
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop__create_uid
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_close_wizard__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
@@ -596,6 +597,7 @@ msgstr "أنشئ بواسطة"
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_return_wizard__create_date
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_technician__create_date
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop__create_date
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_close_wizard__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
@@ -697,6 +699,7 @@ msgstr "الوصف"
 #: model:ir.model.fields,field_description:KSW_workshop.field_res_users__display_name
 #: model:ir.model.fields,field_description:KSW_workshop.field_hr_department__display_name
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop__display_name
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_close_wizard__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -905,6 +908,7 @@ msgstr "طريقة العرض"
 #: model:ir.model.fields,field_description:KSW_workshop.field_res_users__id
 #: model:ir.model.fields,field_description:KSW_workshop.field_hr_department__id
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop__id
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_close_wizard__id
 msgid "ID"
 msgstr "المُعرف"
 
@@ -1124,6 +1128,7 @@ msgstr "آخر قراءة عداد"
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_return_wizard__write_uid
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_technician__write_uid
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop__write_uid
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_close_wizard__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
@@ -1140,6 +1145,7 @@ msgstr "آخر تحديث بواسطة"
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_return_wizard__write_date
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_technician__write_date
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop__write_date
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_close_wizard__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
@@ -1517,6 +1523,8 @@ msgstr "اختياري. اتركه فارغاً لمن يعمل في الورش�
 
 #. module: KSW_workshop
 #: model:ir.model.fields.selection,name:KSW_workshop.selection__ksw_workshop_request__vehicle_type__other
+#: model:ir.model.fields.selection,name:KSW_workshop.selection__ksw_workshop_close_wizard__reason__other
+#: model:ir.model.fields.selection,name:KSW_workshop.selection__ksw_workshop_request__x_close_reason__other
 msgid "Other"
 msgstr "أخرى"
 
@@ -1761,13 +1769,11 @@ msgid "Register a workshop technician"
 msgstr "تسجيل فني للورشة"
 
 #. module: KSW_workshop
-#: model:ir.model.fields.selection,name:KSW_workshop.selection__ksw_workshop_request__state__rejected
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_search
 msgid "Rejected"
 msgstr "مرفوض"
 
 #. module: KSW_workshop
-#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_request__rejection_reason
 msgid "Rejection Reason"
 msgstr "سبب الرفض"
 
@@ -1885,6 +1891,7 @@ msgstr "التقارير"
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.report_workshop_request_rows
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_form
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_list_report
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_close_wizard__request_id
 msgid "Request"
 msgstr "الطلب"
 
@@ -2037,7 +2044,6 @@ msgid "Show"
 msgstr "عرض"
 
 #. module: KSW_workshop
-#: model:ir.model.fields,help:KSW_workshop.field_ksw_workshop_request__technician_label
 msgid ""
 "Single grouping axis for technician reporting: the linked employee for new "
 "requests, the legacy name for imported history."
@@ -2380,7 +2386,6 @@ msgid "This Year"
 msgstr "هذا العام"
 
 #. module: KSW_workshop
-#: model:ir.model.constraint,message:KSW_workshop.constraint_ksw_workshop_client_partner_uniq
 msgid "This client is already registered with the workshop."
 msgstr "هذا العميل مسجّل لدى الورشة مسبقاً."
 
@@ -2703,6 +2708,7 @@ msgstr "الأعمال المنفذة / قطع الغيار"
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_technician__workshop_id
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_search
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_technician_search
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_client__workshop_id
 msgid "Workshop"
 msgstr "الورشة"
 
@@ -3149,7 +3155,6 @@ msgid "Tabuk"
 msgstr "تبوك"
 
 #. module: KSW_workshop
-#: model:ir.model.fields,help:KSW_workshop.field_ksw_workshop_request__workshop_id
 msgid ""
 "The workshop doing the job: the home workshop of the requester's department."
 " A workshop manager can send it to another workshop."
@@ -3236,7 +3241,8 @@ msgstr "أمر عمل الورشة"
 #. module: KSW_workshop
 #. odoo-python
 #: code:addons/KSW_workshop/models/ksw_workshop_request.py:0
-msgid "%s is not serviced by the workshop: no workshop request is raised for it."
+msgid ""
+"%s is not serviced by the workshop: no workshop request is raised for it."
 msgstr "%s خارج صيانة الورشة: لا يُفتح لها طلب ورشة."
 
 #. module: KSW_workshop
@@ -3266,7 +3272,9 @@ msgstr "الفنيون (السجل القديم)"
 msgid ""
 "Who did the work: the technicians on the repair's labor lines, or for a "
 "request from the old sheet the people its technician name stands for."
-msgstr "من قام بالعمل: الفنيون المسجلون في بنود أعمال الإصلاح، أو للطلبات المنقولة من السجل القديم الأشخاص الذين يدل عليهم اسم الفني فيه."
+msgstr ""
+"من قام بالعمل: الفنيون المسجلون في بنود أعمال الإصلاح، أو للطلبات المنقولة "
+"من السجل القديم الأشخاص الذين يدل عليهم اسم الفني فيه."
 
 #. module: KSW_workshop
 #: model:ir.model.fields,help:KSW_workshop.field_ksw_workshop_request__technician_label
@@ -3278,9 +3286,352 @@ msgstr "أسماء الفنيين في سطر واحد، للقوائم والت
 msgid ""
 "A request worked on by several technicians is counted under each\n"
 "                                of them, so the groups add up to more than the total."
-msgstr "الطلب الذي عمل عليه أكثر من فني يُحتسب لكل واحد منهم، لذا يزيد مجموع المجموعات على الإجمالي."
+msgstr ""
+"الطلب الذي عمل عليه أكثر من فني يُحتسب لكل واحد منهم، لذا يزيد مجموع "
+"المجموعات على الإجمالي."
 
 #. module: KSW_workshop
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_pivot_technician
 msgid "Jobs by Technician"
 msgstr "الأعمال حسب الفني"
+
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/models/ksw_workshop_request.py:0
+msgid "%(list)s. If it is the same job, add to that request instead of raising a new one."
+msgstr "%(list)s. إن كان العمل نفسه فأضف إلى ذلك الطلب بدلاً من رفع طلب جديد."
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/models/ksw_workshop_request.py:0
+msgid "%(name)s cannot be completed yet. Record first:\n- %(missing)s"
+msgstr "لا يمكن إكمال %(name)s بعد. سجّل أولاً:\n- %(missing)s"
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/models/ksw_workshop_client.py:0
+msgid "%s is registered with another workshop, or with every workshop. Only an administrator can change it."
+msgstr "%s مسجّل لدى ورشة أخرى أو لدى جميع الورش. لا يغيّره إلا مسؤول النظام."
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/models/ksw_workshop_technician.py:0
+msgid "%s works in another workshop, or in every workshop. Only an administrator can change it."
+msgstr "%s يعمل في ورشة أخرى أو في جميع الورش. لا يغيّره إلا مسؤول النظام."
+
+#. module: KSW_workshop
+#: model:ir.actions.report,print_report_name:KSW_workshop.action_report_workshop_work_order
+msgid "'Work Order %s %s' % (object.name, object.sudo().vehicle_id.name or object.x_cash_vehicle_number or '')"
+msgstr "'أمر عمل %s %s' % (object.name, object.sudo().vehicle_id.name or object.x_cash_vehicle_number or '')"
+
+#. module: KSW_workshop
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_form
+msgid ".\n                        If it is the same job, add to that request instead of raising a new one."
+msgstr ".\n                        إن كان العمل نفسه فأضف إلى ذلك الطلب بدلاً من رفع طلب جديد."
+
+#. module: KSW_workshop
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_form
+msgid "<strong>Before Complete, record:</strong>"
+msgstr "<strong>قبل الإكمال سجّل:</strong>"
+
+#. module: KSW_workshop
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_form
+msgid "<strong>Closed: no work needed.</strong>"
+msgstr "<strong>أُغلق: لا حاجة لعمل.</strong>"
+
+#. module: KSW_workshop
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_form
+msgid "<strong>Returned to you by the workshop.</strong>\n                        Correct the request and press Resubmit, or Withdraw it if it is no longer needed.\n                        It closes by itself 14 days after it was returned."
+msgstr "<strong>أعادته إليك الورشة.</strong>\n                        صحّح الطلب واضغط إعادة الإرسال، أو اسحبه إن لم يعد مطلوباً.\n                        يُغلق تلقائياً بعد 14 يوماً من إعادته."
+
+#. module: KSW_workshop
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_form
+msgid "<strong>Same vehicle:</strong>"
+msgstr "<strong>المركبة نفسها:</strong>"
+
+#. module: KSW_workshop
+#: model:ir.model.fields,help:KSW_workshop.field_ksw_workshop_request__x_duplicate_note
+msgid "An open request for this vehicle, or one completed in the last 7 days."
+msgstr "طلب مفتوح لهذه المركبة، أو طلب اكتمل خلال آخر 7 أيام."
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/models/ksw_workshop_request.py:0
+msgid "Choose why no work is needed."
+msgstr "اختر سبب عدم الحاجة إلى عمل."
+
+#. module: KSW_workshop
+#: model:ir.model,name:KSW_workshop.model_ksw_workshop_close_wizard
+msgid "Close Workshop Request: No Work Needed"
+msgstr "إغلاق طلب الورشة: لا حاجة لعمل"
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/models/ksw_workshop_request.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_close_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_form
+msgid "Close: No Work Needed"
+msgstr "إغلاق: لا حاجة لعمل"
+
+#. module: KSW_workshop
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_request__x_close_reason
+msgid "Closed Because"
+msgstr "سبب الإغلاق"
+
+#. module: KSW_workshop
+#: model:ir.model.fields.selection,name:KSW_workshop.selection__ksw_workshop_request__state__rejected
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_search
+msgid "Closed: No Work Needed"
+msgstr "مغلق: لا حاجة لعمل"
+
+#. module: KSW_workshop
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_close_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_return_wizard_form
+msgid "Discard"
+msgstr "تجاهل"
+
+#. module: KSW_workshop
+#: model:ir.model.fields.selection,name:KSW_workshop.selection__ksw_workshop_close_wizard__reason__duplicate
+#: model:ir.model.fields.selection,name:KSW_workshop.selection__ksw_workshop_request__x_close_reason__duplicate
+msgid "Duplicate request"
+msgstr "طلب مكرر"
+
+#. module: KSW_workshop
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_client_form
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_client_list
+msgid "Every workshop"
+msgstr "جميع الورش"
+
+#. module: KSW_workshop
+#: model:ir.model.fields.selection,name:KSW_workshop.selection__ksw_workshop_close_wizard__reason__no_fault
+#: model:ir.model.fields.selection,name:KSW_workshop.selection__ksw_workshop_request__x_close_reason__no_fault
+msgid "No fault found"
+msgstr "لم يوجد عطل"
+
+#. module: KSW_workshop
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_search
+msgid "Not Closed Without Work"
+msgstr "غير المغلقة دون عمل"
+
+#. module: KSW_workshop
+#: model:ir.model.fields.selection,name:KSW_workshop.selection__ksw_workshop_request__x_close_reason__not_resubmitted
+msgid "Not resubmitted in time"
+msgstr "لم يُعد إرساله في الوقت"
+
+#. module: KSW_workshop
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_close_wizard__note
+msgid "Note to the Requester"
+msgstr "ملاحظة لمقدّم الطلب"
+
+#. module: KSW_workshop
+#: model_terms:ir.actions.act_window,help:KSW_workshop.action_ksw_workshop_request_waiting
+msgid "Nothing is waiting for you"
+msgstr "لا شيء بانتظارك"
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/models/ksw_workshop_request.py:0
+msgid "Only a returned request can be withdrawn."
+msgstr "لا يُسحب إلا طلب مُعاد."
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/models/ksw_workshop_request_type.py:0
+msgid "Only an administrator can change request types and keywords."
+msgstr "لا يغيّر أنواع الطلبات وكلماتها المفتاحية إلا مسؤول النظام."
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/models/ksw_workshop_request.py:0
+msgid "Only an administrator can send a request to another workshop."
+msgstr "لا يرسل الطلب إلى ورشة أخرى إلا مسؤول النظام."
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/models/ksw_workshop_request.py:0
+msgid "Only an open request can be closed."
+msgstr "لا يُغلق إلا طلب مفتوح."
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/models/ksw_workshop_request.py:0
+msgid "Only the requester can withdraw this request."
+msgstr "لا يسحب هذا الطلب إلا مقدّمه."
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/models/ksw_workshop_request.py:0
+msgid "Please say why no work is needed."
+msgstr "يرجى ذكر سبب عدم الحاجة إلى عمل."
+
+#. module: KSW_workshop
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_request__x_returned_date
+msgid "Returned On"
+msgstr "تاريخ الإعادة"
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/models/ksw_workshop_request.py:0
+msgid "Returned on %s and not resubmitted within %s days."
+msgstr "أُعيد في %s ولم يُعد إرساله خلال %s يوماً."
+
+#. module: KSW_workshop
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_request__x_duplicate_note
+msgid "Same Vehicle"
+msgstr "المركبة نفسها"
+
+#. module: KSW_workshop
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_request__x_completion_missing
+msgid "Still to Record"
+msgstr "ما بقي تسجيله"
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/models/ksw_workshop_request.py:0
+msgid "The driver of %(v)s is its custodian, %(e)s. A different driver needs a handover form (HR-12) first."
+msgstr "سائق %(v)s هو صاحب عهدتها %(e)s. يحتاج سائق آخر إلى نموذج تسليم (HR-12) أولاً."
+
+#. module: KSW_workshop
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_close_wizard_form
+msgid "The request is closed with no work and the requester is told why. To ask the\n                    requester for missing information instead, use Return to Requester."
+msgstr "يُغلق الطلب دون عمل ويُبلَّغ مقدّمه بالسبب. لطلب معلومات ناقصة من\n                    مقدّم الطلب استخدم الإعادة إلى مقدّم الطلب."
+
+#. module: KSW_workshop
+#: model:ir.model.fields,help:KSW_workshop.field_ksw_workshop_request__workshop_id
+msgid "The workshop doing the job: the home workshop of the requester's department. Only an administrator can send it to another workshop."
+msgstr "الورشة المنفذة: الورشة الأساسية لقسم مقدّم الطلب. لا يرسله إلى ورشة أخرى إلا مسؤول النظام."
+
+#. module: KSW_workshop
+#: model:ir.model.fields,help:KSW_workshop.field_ksw_workshop_client__workshop_id
+msgid "The workshop this client is registered with. Empty: every workshop (set by an administrator)."
+msgstr "الورشة المسجّل لديها هذا العميل. فارغ: جميع الورش (يحدده مسؤول النظام)."
+
+#. module: KSW_workshop
+#: model:ir.model.constraint,message:KSW_workshop.constraint_ksw_workshop_client_partner_uniq
+msgid "This client is already registered with this workshop."
+msgstr "هذا العميل مسجّل مسبقاً لدى هذه الورشة."
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/models/ksw_workshop_request.py:0
+msgid "This vehicle already has a request"
+msgstr "لهذه المركبة طلب قائم"
+
+#. module: KSW_workshop
+#: model:ir.actions.act_window,name:KSW_workshop.action_ksw_workshop_request_waiting
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_request__x_is_pending_my_action
+#: model:ir.ui.menu,name:KSW_workshop.menu_ksw_workshop_waiting
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_search
+msgid "Waiting for Me"
+msgstr "بانتظاري"
+
+#. module: KSW_workshop
+#: model:ir.model.fields,help:KSW_workshop.field_ksw_workshop_request__x_completion_missing
+msgid "What the repair report must hold before the request can be completed."
+msgstr "ما يجب أن يتضمنه تقرير الإصلاح قبل إكمال الطلب."
+
+#. module: KSW_workshop
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_close_wizard_form
+msgid "What the requester should know, e.g. which request already covers it"
+msgstr "ما يجب أن يعرفه مقدّم الطلب، مثل الطلب الذي يغطيه"
+
+#. module: KSW_workshop
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_close_wizard__reason
+msgid "Why"
+msgstr "السبب"
+
+#. module: KSW_workshop
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_request__rejection_reason
+msgid "Why Closed"
+msgstr "سبب الإغلاق"
+
+#. module: KSW_workshop
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_form
+msgid "Withdraw"
+msgstr "سحب"
+
+#. module: KSW_workshop
+#: model:ir.model.fields.selection,name:KSW_workshop.selection__ksw_workshop_request__x_close_reason__withdrawn
+msgid "Withdrawn by the requester"
+msgstr "سحبه مقدّم الطلب"
+
+#. module: KSW_workshop
+#: model:ir.model.fields.selection,name:KSW_workshop.selection__ksw_workshop_close_wizard__reason__already_done
+#: model:ir.model.fields.selection,name:KSW_workshop.selection__ksw_workshop_request__x_close_reason__already_done
+msgid "Work already done"
+msgstr "العمل منجز مسبقاً"
+
+#. module: KSW_workshop
+#: model:ir.actions.server,name:KSW_workshop.cron_close_stale_returned_ir_actions_server
+msgid "Workshop: close returned requests not resubmitted"
+msgstr "الورشة: إغلاق الطلبات المعادة التي لم يُعد إرسالها"
+
+#. module: KSW_workshop
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_request__x_can_move_workshop
+msgid "X Can Move Workshop"
+msgstr "يمكنه نقل الورشة"
+
+#. module: KSW_workshop
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_request__x_driver_from_custody
+msgid "X Driver From Custody"
+msgstr "السائق من العهدة"
+
+#. module: KSW_workshop
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_request__x_driver_history_hidden
+msgid "X Driver History Hidden"
+msgstr "أعمال السائق المخفية"
+
+#. module: KSW_workshop
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_request__x_vehicle_history_hidden
+msgid "X Vehicle History Hidden"
+msgstr "أعمال المركبة المخفية"
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/models/ksw_workshop_request.py:0
+msgid "Your workshop request was closed: no work is needed (%s)."
+msgstr "أُغلق طلب الورشة الخاص بك: لا حاجة لعمل (%s)."
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/models/ksw_workshop_request.py:0
+msgid "an odometer reading not below %(last)s, the reading of %(name)s"
+msgstr "قراءة عداد لا تقل عن %(last)s، قراءة %(name)s"
+
+#. module: KSW_workshop
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_type_form
+msgid "e.g. brake, pads, brake fluid"
+msgstr "مثال: فرامل، بريك، قماشات"
+
+#. module: KSW_workshop
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_report_wizard_form
+msgid "e.g. oil filter"
+msgstr "مثال: فلتر زيت"
+
+#. module: KSW_workshop
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_type_list
+msgid "e.g. oil, filter, oil change"
+msgstr "مثال: زيت، فلتر، تغيير زيت"
+
+#. module: KSW_workshop
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_form
+msgid "job(s) above were at another workshop (or are not yours to open) and are not listed."
+msgstr "عمل أو أكثر مما سبق كان في ورشة أخرى (أو ليس لك فتحه) ولم يُدرج."
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/models/ksw_workshop_request.py:0
+msgid "the odometer reading"
+msgstr "قراءة العداد"
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/models/ksw_workshop_request.py:0
+msgid "what was done: a labour line naming the technician (or External Service Location)"
+msgstr "ما أُنجز: سطر عمل يسمّي الفني (أو موقع الخدمة الخارجي)"
+
+#. module: KSW_workshop
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_form
+msgid "Withdraw this request? It is closed and the workshop does no work on it."
+msgstr "سحب هذا الطلب؟ يُغلق ولن تعمل عليه الورشة."

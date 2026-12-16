@@ -154,6 +154,7 @@ class KswVehicleCustodyRequest(models.Model):
     relief_parked = fields.Boolean(string='Parked', readonly=True, copy=False,
                                    help='No relief driver: the vehicle waits for its driver.')
     change_reason = fields.Selection([
+        ('permanent', 'Permanent Reassignment'),
         ('vacation', 'Vacation'),
         ('suspension', 'Suspension'),
         ('repair', 'Workshop Repair'),
@@ -1481,6 +1482,14 @@ class KswVehicleCustodyDocument(models.Model):
     _name = 'ksw.vehicle.custody.document'
     _description = 'Vehicle Handover Form: Document'
     _order = 'sequence, id'
+
+    @api.depends('request_id', 'document_type')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.request_id.display_name,
+                dict(rec._fields['document_type']._description_selection(rec.env)).get(rec.document_type),
+            ])) or str(rec.id)
 
     request_id = fields.Many2one('ksw.vehicle.custody.request', required=True, index=True, ondelete='cascade')
     sequence = fields.Integer(default=10)

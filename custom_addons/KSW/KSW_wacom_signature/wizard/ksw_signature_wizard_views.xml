@@ -14,7 +14,7 @@
                 </group>
                 <footer>
                     <button name="action_confirm" string="Reset to Draft" type="object" class="btn-primary"/>
-                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                    <button string="Discard" special="cancel" class="btn-secondary"/>
                 </footer>
             </form>
         </field>

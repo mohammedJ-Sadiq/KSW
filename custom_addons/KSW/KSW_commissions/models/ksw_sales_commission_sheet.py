@@ -1005,6 +1005,14 @@ class KswSalesCommissionLine(models.Model):
     _description = 'KSW Sales / Collection Commission Line'
     _order = 'sheet_id, x_section_sequence, employee_id, sequence, id'
 
+    @api.depends('employee_id', 'partner_id', 'split_label')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.employee_id.name,
+                rec.partner_id.display_name or rec.split_label,
+            ])) or str(rec.id)
+
     sheet_id = fields.Many2one(
         'ksw.sales.commission.sheet',
         required=True, ondelete='cascade',

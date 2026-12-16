@@ -195,7 +195,22 @@ class KswFleetVehicle(models.Model):
             vehicle._ksw_fleet_log_manual(self.env['hr.department'], vehicle.x_department_id, 'initial')
         return vehicles
 
+    # Dec 2026: an administrator moving a vehicle between departments outside
+    # the GM flow says why (29 such changes on KSWCO during set-up, none
+    # explained). Typed on the form, kept on the movement.
+    x_department_change_reason = fields.Char(
+        string='Reason for the Department Change', compute='_compute_department_change_reason',
+        readonly=False, store=False,
+        help='Needed when an administrator moves a vehicle from one department to another by hand.')
+
+    def _compute_department_change_reason(self):
+        for vehicle in self:
+            vehicle.x_department_change_reason = False
+
     def write(self, vals):
+        reason = (vals.pop('x_department_change_reason', None) or '').strip() if 'x_department_change_reason' in vals else ''
+        if not vals:
+            return True
         placed = self.filtered(lambda v: v.x_allocation_state != 'unassigned') \
             if vals.get('x_documents_only') else self.browse()
         if placed:
@@ -218,6 +233,9 @@ class KswFleetVehicle(models.Model):
             raise UserError(_(
                 'These vehicles are being transferred: %s. Confirm or cancel the transfer first.',
                 ', '.join(changed.filtered(lambda v: v.x_allocation_state == 'in_transfer').mapped('name'))))
+        if not self.env.su and not reason and changed.filtered('x_department_id'):
+            raise UserError(_('Say why %s moves to another department outside the GM flow '
+                              '(Reason for the Department Change).', ', '.join(changed.mapped('name'))))
         old = {vehicle.id: vehicle.x_department_id for vehicle in changed}
         vals = dict(vals)
         vals.pop('x_allocation_state', None)
@@ -226,7 +244,7 @@ class KswFleetVehicle(models.Model):
             vehicle.with_context(ksw_fleet_allocation=True).write({
                 'x_allocation_state': 'assigned' if new_department else 'unassigned'})
             vehicle._ksw_fleet_log_manual(old[vehicle.id], new_department,
-                                          'manual' if old[vehicle.id] else 'initial')
+                                          'manual' if old[vehicle.id] else 'initial', note=reason)
         return res
 
     def _ksw_fleet_check_can_stop(self):
@@ -274,9 +292,9 @@ class KswFleetVehicle(models.Model):
         self.sudo().write({'x_is_stopped': False, 'x_stopped_since': False, 'x_stopped_reason': False})
         return True
 
-    def _ksw_fleet_log_manual(self, from_department, to_department, kind):
+    def _ksw_fleet_log_manual(self, from_department, to_department, kind, note=False):
         self.env['ksw.fleet.move'].sudo().create({
-            'vehicle_id': self.id, 'kind': kind, 'state': 'done',
+            'vehicle_id': self.id, 'kind': kind, 'state': 'done', 'note': note or False,
             'from_department_id': from_department.id, 'to_department_id': to_department.id,
             'decided_by_id': self.env.user.id, 'received_date': fields.Datetime.now(),
             'received_by_id': self.env.user.id,

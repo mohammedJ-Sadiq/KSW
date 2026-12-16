@@ -10,7 +10,8 @@
                 <field name="name"/>
                 <field name="vehicle_type"/>
                 <field name="plate_number"/>
-                <field name="x_documents_missing" string="Missing or Expired"/>
+                <field name="x_documents_missing" string="Missing or Expired" widget="badge"
+                       decoration-danger="x_documents_missing"/>
                 <button name="action_upload_documents" type="object" string="Upload" icon="fa-upload"
                         class="btn-primary"/>
             </list>

@@ -203,11 +203,14 @@ class TestPayrollReviewer(TransactionCase):
 
         rev_buttons = buttons(self.user_reviewer)
         off_buttons = buttons(self.user_officer)
-        for name in ('action_open_done_wizard', 'close_payslip_run',
+        for name in ('action_open_done_wizard',
                      'action_open_export_wizard', 'action_refresh_bank_totals',
-                     'action_clear_skip_log'):
+                     'action_clear_skip_log', 'action_recompute_all'):
             self.assertNotIn(name, rev_buttons)
             self.assertIn(name, off_buttons)
+        # Dec 2026: a batch ends with Mark As Done; Close is the administrator's only.
+        self.assertNotIn('close_payslip_run', off_buttons)
+        self.assertNotIn('close_payslip_run', rev_buttons)
         # The read-only drill-down stays.
         self.assertIn('action_open_batch_payslips', rev_buttons)
         self.assertIn('state', self.env['hr.payslip.run'].with_user(

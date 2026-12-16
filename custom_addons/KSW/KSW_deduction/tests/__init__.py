@@ -38,3 +38,4 @@ from . import test_wizard_uplift
 from . import test_monthly_plan
 from . import test_business_unit_steps
 from . import test_unit_steps_ui
+from . import test_access_scope

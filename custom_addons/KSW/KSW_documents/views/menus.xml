@@ -2,7 +2,9 @@
 <odoo>
     <menuitem id="menu_documents_root" name="Documents" sequence="88"
               web_icon="KSW_documents,static/description/icon.png"
-              action="action_ksw_document_to_confirm" groups="group_document_officer,base.group_system"/>
+              action="action_ksw_document_waiting" groups="group_document_officer,base.group_system"/>
+    <menuitem id="menu_documents_waiting" name="Waiting for Me" parent="menu_documents_root"
+              action="action_ksw_document_waiting" sequence="1"/>
     <menuitem id="menu_documents_imports" name="Government Exports" parent="menu_documents_root"
               action="action_ksw_document_import" sequence="4"/>
     <menuitem id="menu_documents_bulk" name="Bulk Upload" parent="menu_documents_root"
@@ -11,7 +13,7 @@
               action="action_ksw_document_request" sequence="8"/>
     <menuitem id="menu_documents_to_confirm" name="To Confirm" parent="menu_documents_root"
               action="action_ksw_document_to_confirm" sequence="10"/>
-    <menuitem id="menu_documents_expiring" name="Expiring or Expired" parent="menu_documents_root"
+    <menuitem id="menu_documents_expiring" name="Due for Renewal" parent="menu_documents_root"
               action="action_ksw_document_expiring" sequence="20"/>
     <menuitem id="menu_documents_missing" name="Missing" parent="menu_documents_root" sequence="30"/>
     <menuitem id="menu_documents_missing_vehicles" name="Vehicles" parent="menu_documents_missing"

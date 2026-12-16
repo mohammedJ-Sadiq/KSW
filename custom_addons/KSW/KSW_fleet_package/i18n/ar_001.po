@@ -129,6 +129,11 @@ msgstr "البت في الموظفين المستغنى عنهم"
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_fleet_request__display_name
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_vehicle_custody_request__display_name
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_res_users__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_document_flow__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_document_flow_mixin__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_fleet_release_decision_wizard__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_vehicle_inspection__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_workshop_request__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -173,6 +178,11 @@ msgstr "نقل موظف"
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_fleet_request__id
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_vehicle_custody_request__id
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_res_users__id
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_document_flow__id
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_document_flow_mixin__id
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_fleet_release_decision_wizard__id
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_vehicle_inspection__id
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_workshop_request__id
 msgid "ID"
 msgstr "المُعرف"
 
@@ -343,7 +353,9 @@ msgstr "الاستغناء عنها من قسمنا (للمدير العام)"
 #. module: KSW_fleet_package
 #. odoo-python
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
-msgid "%(v)s already has a vehicle receipt open (%(r)s): it is not kept as a spare from here."
+msgid ""
+"%(v)s already has a vehicle receipt open (%(r)s): it is not kept as a spare "
+"from here."
 msgstr "لدى %(v)s طلب استلام مفتوح (%(r)s): لا تُحفظ احتياطًا للقسم من هنا."
 
 #. module: KSW_fleet_package
@@ -355,8 +367,12 @@ msgstr "%(e)s يغادر القسم (%(r)s)"
 #. module: KSW_fleet_package
 #. odoo-python
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
-msgid "Department spare: %(v)s comes in from %(e)s, who leaves the department (%(r)s); it stays with %(d)s, nobody's"
-msgstr "احتياط القسم: تُستلم %(v)s من %(e)s المغادر للقسم (%(r)s)، وتبقى لدى %(d)s دون عهدة"
+msgid ""
+"Department spare: %(v)s comes in from %(e)s, who leaves the department "
+"(%(r)s); it stays with %(d)s, nobody's"
+msgstr ""
+"احتياط القسم: تُستلم %(v)s من %(e)s المغادر للقسم (%(r)s)، وتبقى لدى %(d)s "
+"دون عهدة"
 
 #. module: KSW_fleet_package
 #. odoo-python
@@ -379,8 +395,11 @@ msgstr "استُغني عنها للمدير العام"
 #. module: KSW_fleet_package
 #. odoo-python
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
-msgid "%(v)s: released to the GM, waiting for his decision in Vehicle Allocation (%(f)s)"
-msgstr "%(v)s: استُغني عنها للمدير العام، بانتظار قراره في تخصيص المركبات (%(f)s)"
+msgid ""
+"%(v)s: released to the GM, waiting for his decision in Vehicle Allocation "
+"(%(f)s)"
+msgstr ""
+"%(v)s: استُغني عنها للمدير العام، بانتظار قراره في تخصيص المركبات (%(f)s)"
 
 #. module: KSW_fleet_package
 #. odoo-python
@@ -391,5 +410,87 @@ msgstr "احتياط القسم: %s يغادر القسم."
 #. module: KSW_fleet_package
 #. odoo-python
 #: code:addons/KSW_fleet_package/models/release_vehicle.py:0
-msgid "%s is kept as a department spare, nobody's (not serviced by the workshop: no receipt)."
+msgid ""
+"%s is kept as a department spare, nobody's (not serviced by the workshop: no"
+" receipt)."
 msgstr "تبقى %s احتياطًا للقسم دون عهدة أحد (خارج صيانة الورشة: دون استلام)."
+
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/document_flow.py:0
+msgid "About"
+msgstr "يخص"
+
+#. module: KSW_fleet_package
+#: model:ir.model,name:KSW_fleet_package.model_ksw_fleet_release_decision_wizard
+msgid "Decide Released Vehicles"
+msgstr "البت في المركبات المستغنى عنها"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/document_flow.py:0
+msgid "Document"
+msgstr "المستند"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/document_flow.py:0
+msgid "Raised On"
+msgstr "تاريخ الرفع"
+
+#. module: KSW_fleet_package
+#: model:ir.model,name:KSW_fleet_package.model_ksw_document_flow
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_document_flow_mixin__x_flow_html
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_request__x_flow_html
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_transfer__x_flow_html
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_fleet_request__x_flow_html
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_vehicle_custody_request__x_flow_html
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_vehicle_inspection__x_flow_html
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_workshop_request__x_flow_html
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_package.flow_custody_request
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_package.flow_employee_request
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_package.flow_employee_transfer
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_package.flow_fleet_request
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_package.flow_inspection
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_package.flow_workshop_request
+msgid "Related Documents"
+msgstr "المستندات المرتبطة"
+
+#. module: KSW_fleet_package
+#: model:ir.model,name:KSW_fleet_package.model_ksw_document_flow_mixin
+msgid "Related Documents (field)"
+msgstr "المستندات المرتبطة (حقل)"
+
+#. module: KSW_fleet_package
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_document_flow_mixin__x_flow_count
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_request__x_flow_count
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_employee_transfer__x_flow_count
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_fleet_request__x_flow_count
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_vehicle_custody_request__x_flow_count
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_vehicle_inspection__x_flow_count
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_workshop_request__x_flow_count
+msgid "Related Documents Count"
+msgstr "عدد المستندات المرتبطة"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/document_flow.py:0
+msgid "Status"
+msgstr "الحالة"
+
+#. module: KSW_fleet_package
+#: model:ir.model,name:KSW_fleet_package.model_ksw_vehicle_inspection
+msgid "Vehicle Inspection Form"
+msgstr "نموذج فحص المركبة"
+
+#. module: KSW_fleet_package
+#. odoo-python
+#: code:addons/KSW_fleet_package/models/document_flow.py:0
+msgid "What"
+msgstr "النوع"
+
+#. module: KSW_fleet_package
+#: model:ir.model,name:KSW_fleet_package.model_ksw_workshop_request
+msgid "Workshop Service Request"
+msgstr "طلب خدمة الورشة"

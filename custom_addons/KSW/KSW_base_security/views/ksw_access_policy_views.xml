@@ -27,11 +27,6 @@
                 <attribute name="decoration-danger"/>
                 <attribute name="decoration-warning">x_needs_review and not x_reviewed_by_id</attribute>
             </xpath>
-            <field name="action" position="attributes">
-                <attribute name="widget">badge</attribute>
-                <attribute name="decoration-success">action == 'added'</attribute>
-                <attribute name="decoration-danger">action == 'removed'</attribute>
-            </field>
             <field name="source" position="after">
                 <field name="x_needs_review" column_invisible="1"/>
                 <field name="x_is_pending_my_action" column_invisible="1"/>
@@ -49,8 +44,6 @@
         <field name="inherit_id" ref="view_ksw_user_group_log_search"/>
         <field name="arch" type="xml">
             <xpath expr="//filter[@name='granted']" position="before">
-                <filter name="waiting_for_me" string="Waiting for Me"
-                        domain="[('x_is_pending_my_action', '=', True)]"/>
                 <filter name="to_review" string="To Acknowledge"
                         domain="[('x_needs_review', '=', True), ('x_reviewed_by_id', '=', False)]"/>
                 <separator/>

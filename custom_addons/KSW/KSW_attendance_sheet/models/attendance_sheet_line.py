@@ -9,6 +9,14 @@ class KswAttendanceSheetLine(models.Model):
     _description = 'Attendance Sheet Daily Line'
     _order = 'date'
 
+    @api.depends('sheet_id', 'date')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.sheet_id.display_name,
+                rec.date and str(rec.date),
+            ])) or str(rec.id)
+
     sheet_id = fields.Many2one(
         'ksw.attendance.sheet', string='Sheet',
         required=True, ondelete='cascade',

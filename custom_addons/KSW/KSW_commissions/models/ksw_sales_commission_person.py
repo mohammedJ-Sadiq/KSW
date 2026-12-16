@@ -15,6 +15,14 @@ class KswSalesCommissionPerson(models.Model):
     _description = 'Sales & Collection: month per person'
     _order = 'sequence, employee_id'
 
+    @api.depends('sheet_id', 'employee_id')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.sheet_id.display_name,
+                rec.employee_id.name,
+            ])) or str(rec.id)
+
     sheet_id = fields.Many2one(
         'ksw.sales.commission.sheet', required=True, ondelete='cascade',
         index=True)

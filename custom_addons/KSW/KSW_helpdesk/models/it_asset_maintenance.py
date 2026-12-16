@@ -1,10 +1,18 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class ItAssetMaintenance(models.Model):
     _name = 'it.asset.maintenance'
     _description = 'IT Asset Maintenance'
     _order = 'date_start desc, id desc'
+
+    @api.depends('asset_id', 'issue')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.asset_id.display_name,
+                rec.issue,
+            ])) or str(rec.id)
 
     asset_id = fields.Many2one('it.asset', required=True, ondelete='cascade', index=True)
     category_id = fields.Many2one(related='asset_id.category_id', store=True, readonly=True)

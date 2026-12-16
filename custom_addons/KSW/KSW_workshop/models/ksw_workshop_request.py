@@ -2,6 +2,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.fields import Domain
 
 # Suffix stamped on the bare hr.employee records the legacy history import
 # creates for requesters who never had an Odoo account (scripts/import_history.py).
@@ -57,7 +58,8 @@ class KswWorkshopRequest(models.Model):
     # both the guard and any future audit of "who can touch what" read
     # from the same place.
     _IMMUTABLE_FIELDS = {'employee_id'}
-    _STATE_FIELDS = {'state', 'rejection_reason', 'return_reason', 'completion_date'}
+    _STATE_FIELDS = {'state', 'rejection_reason', 'return_reason', 'completion_date',
+                     'x_close_reason', 'x_returned_date'}
     _INTERNAL_NOTE_FIELDS = {'note', 'note_to_requester'}
     _REPORT_FIELDS = {
         'entry_datetime', 'exit_datetime', 'odometer_reading', 'tire_pressure',
@@ -228,14 +230,36 @@ class KswWorkshopRequest(models.Model):
         ('returned', 'Returned to Requester'),
         ('in_progress', 'In Progress'),
         ('completed', 'Completed'),
-        # History only since Oct 2026: the manager no longer rejects, he
-        # returns the request to the requester with a reason (action_return).
-        ('rejected', 'Rejected'),
+        # Dec 2026: "Close: No Work Needed" (duplicate, already done, no fault,
+        # withdrawn, not resubmitted). Before Oct 2026 this was Reject; the
+        # value is kept so every report already counts it as closed.
+        ('rejected', 'Closed: No Work Needed'),
     ], default='new', tracking=True, copy=False, required=True)
 
     note = fields.Text(string='Internal Note')
+    # Home ▸ Waiting for you (Dec 2026): the workshop manager triages new
+    # requests and completes the ones in progress, at his own workshops; a
+    # requester has a returned request to fix or withdraw. KSW_vehicle_custody
+    # narrows it for its vehicle receipts.
+    x_is_pending_my_action = fields.Boolean(compute='_compute_is_pending_my_action',
+                                            search='_search_is_pending_my_action', string='Waiting for Me')
     note_to_requester = fields.Text(string='Note to Requester')
-    rejection_reason = fields.Text()
+    rejection_reason = fields.Text(string='Why Closed')
+    x_close_reason = fields.Selection([
+        ('duplicate', 'Duplicate request'),
+        ('already_done', 'Work already done'),
+        ('no_fault', 'No fault found'),
+        ('withdrawn', 'Withdrawn by the requester'),
+        ('not_resubmitted', 'Not resubmitted in time'),
+        ('other', 'Other'),
+    ], string='Closed Because', copy=False, readonly=True)
+    x_returned_date = fields.Datetime(string='Returned On', copy=False, readonly=True)
+    x_duplicate_note = fields.Char(
+        compute='_compute_duplicate_note', string='Same Vehicle',
+        help="An open request for this vehicle, or one completed in the last 7 days.")
+    x_completion_missing = fields.Char(
+        compute='_compute_completion_missing', string='Still to Record',
+        help='What the repair report must hold before the request can be completed.')
     return_reason = fields.Text(string='Return Reason', copy=False)
     completion_date = fields.Datetime(readonly=True, copy=False)
     # store=True so it can be used as a pivot/graph measure — an unstored
@@ -1031,6 +1055,185 @@ class KswWorkshopRequest(models.Model):
     # ------------------------------------------------------------------
     # Workflow
     # ------------------------------------------------------------------
+    @api.model
+    def _pending_domain(self):
+        user = self.env.user
+        returned = Domain([('state', '=', 'returned'), ('employee_id.user_id', '=', user.id)])
+        if not user.has_group('KSW_workshop.group_workshop_manager'):
+            return returned
+        return returned | Domain([('workshop_id', 'in', user._ksw_workshop_scope_ids()),
+                                  ('state', 'in', ('new', 'in_progress'))])
+
+    @api.depends_context('uid')
+    def _compute_is_pending_my_action(self):
+        mine = set(self.search(self._pending_domain()).ids) if self.ids else set()
+        for request in self:
+            request.x_is_pending_my_action = request.id in mine
+
+    def _search_is_pending_my_action(self, operator, value):
+        if operator in ('in', 'not in'):
+            wanted = (operator == 'in') == any(value)
+        elif operator in ('=', '!='):
+            wanted = (operator == '=') == bool(value)
+        else:
+            return NotImplemented
+        domain = self._pending_domain()
+        return domain if wanted else ~domain
+
+
+    # ------------------------------------------------------------------
+    # Completion: what the repair report must hold (Dec 2026)
+    # ------------------------------------------------------------------
+    # KSWCO, 90 days to 15 Dec: of 1,327 completed repairs 33% had no labour
+    # line, 43% no technician, 76% no odometer; one manager completed 907 of
+    # 913. SAP PM completes an order after its confirmations and a counter
+    # reading; here Complete checks the same minimum.
+
+    def _ksw_completion_exempt(self):
+        """Requests completed without a repair report (KSW_vehicle_custody:
+        vehicle receipts)."""
+        self.ensure_one()
+        return bool(self.x_imported)
+
+    def _ksw_own_vehicle(self):
+        self.ensure_one()
+        return bool(self.vehicle_id) and not self.is_cash_customer \
+            and self.vehicle_id.sudo().client_id == self.env.company.partner_id
+
+    def _ksw_last_odometer(self):
+        """The reading of this vehicle's last completed visit, and its name."""
+        self.ensure_one()
+        if not self.vehicle_id:
+            return 0, False
+        last = self.sudo().search([
+            ('vehicle_id', '=', self.vehicle_id.id), ('state', '=', 'completed'),
+            ('odometer_reading', '>', 0), ('id', '!=', self.id if isinstance(self.id, int) else 0),
+        ], order='completion_date desc, id desc', limit=1)
+        return last.odometer_reading, last.name
+
+    def _ksw_completion_problems(self):
+        self.ensure_one()
+        if self._ksw_completion_exempt():
+            return []
+        problems = []
+        if not self.labor_line_ids.filtered('technician_id'):
+            problems.append(_('what was done: a labour line naming the technician (or External Service Location)'))
+        if self._ksw_own_vehicle():
+            if not self.odometer_reading:
+                problems.append(_('the odometer reading'))
+            else:
+                last, last_name = self._ksw_last_odometer()
+                if last and self.odometer_reading < last:
+                    problems.append(_('an odometer reading not below %(last)s, the reading of %(name)s',
+                                      last=last, name=last_name))
+        return problems
+
+    # ------------------------------------------------------------------
+    # Same vehicle again (Dec 2026): 858 KSWCO requests in 90 days came
+    # within 14 days of another for the same vehicle, part of them the same
+    # job raised twice. The requester sees it and decides; nothing blocks.
+    # ------------------------------------------------------------------
+    def _ksw_same_vehicle_requests(self):
+        self.ensure_one()
+        if not self.vehicle_id or self.is_cash_customer:
+            return self.browse()
+        this_id = self.id if isinstance(self.id, int) else (self._origin.id or 0)
+        week_ago = fields.Datetime.subtract(fields.Datetime.now(), days=7)
+        return self.sudo().search([
+            ('vehicle_id', '=', self.vehicle_id.id), ('id', '!=', this_id),
+            '|', ('state', 'in', ('new', 'returned', 'in_progress')),
+            '&', ('state', '=', 'completed'), ('completion_date', '>=', week_ago),
+        ], order='create_date desc', limit=3)
+
+    @api.depends('vehicle_id', 'state', 'is_cash_customer')
+    def _compute_duplicate_note(self):
+        labels = dict(self._fields['state']._description_selection(self.env))
+        for request in self:
+            others = request._ksw_same_vehicle_requests() if request.state in ('new', 'returned') else []
+            request.x_duplicate_note = ', '.join(
+                '%s (%s, %s)' % (o.name, labels[o.state], fields.Date.to_string(o.create_date.date()))
+                for o in others) or False
+
+    @api.onchange('vehicle_id')
+    def _onchange_vehicle_same_requests(self):
+        others = self._ksw_same_vehicle_requests() if self.vehicle_id and self.state in ('new', False) else []
+        if others:
+            labels = dict(self._fields['state']._description_selection(self.env))
+            return {'warning': {
+                'title': _('This vehicle already has a request'),
+                'message': _('%(list)s. If it is the same job, add to that request instead of raising a new one.',
+                             list=', '.join('%s (%s)' % (o.name, labels[o.state]) for o in others)),
+            }}
+
+    @api.depends('state', 'labor_line_ids.technician_id', 'odometer_reading', 'vehicle_id', 'is_cash_customer')
+    def _compute_completion_missing(self):
+        for request in self:
+            problems = request._ksw_completion_problems() if request.state == 'in_progress' else []
+            request.x_completion_missing = '; '.join(problems) or False
+
+    # ------------------------------------------------------------------
+    # Close: No Work Needed (Dec 2026)
+    # ------------------------------------------------------------------
+    # Return to Requester was being used to close requests that needed no
+    # work ("already done", "no problem", "duplicate"): 64 of the 117 parked
+    # Returned on KSWCO. Closing is the manager's outcome; Return stays for
+    # "information missing", and the requester can withdraw.
+
+    def action_open_close_wizard(self):
+        self._check_manager()
+        self.ensure_one()
+        if self.state not in ('new', 'returned', 'in_progress'):
+            raise UserError(_('Only an open request can be closed.'))
+        return {
+            'type': 'ir.actions.act_window', 'name': _('Close: No Work Needed'),
+            'res_model': 'ksw.workshop.close.wizard', 'view_mode': 'form', 'target': 'new',
+            'context': {'default_request_id': self.id},
+        }
+
+    def action_close_no_work(self, reason, note=False):
+        self._check_manager()
+        if reason not in dict(self._fields['x_close_reason'].selection) or reason in ('withdrawn', 'not_resubmitted'):
+            raise UserError(_('Choose why no work is needed.'))
+        if reason == 'other' and not (note or '').strip():
+            raise UserError(_('Please say why no work is needed.'))
+        self._ksw_close(reason, note)
+
+    def action_withdraw(self):
+        """The requester takes back a request the workshop returned."""
+        user = self.env.user
+        for request in self:
+            if request.state != 'returned':
+                raise UserError(_('Only a returned request can be withdrawn.'))
+            if not self.env.su and request.employee_id.user_id != user \
+                    and not user.has_group('KSW_workshop.group_workshop_manager'):
+                raise UserError(_('Only the requester can withdraw this request.'))
+        # sudo(): state is a manager field in write(); authorised just above.
+        self.sudo()._ksw_close('withdrawn', False, notify=False)
+
+    def _ksw_close(self, reason, note, notify=True):
+        for request in self:
+            if request.state not in ('new', 'returned', 'in_progress'):
+                raise UserError(_('Only an open request can be closed.'))
+        self.write({'state': 'rejected', 'x_close_reason': reason,
+                    'rejection_reason': (note or '').strip() or False,
+                    'completion_date': fields.Datetime.now()})
+        if notify:
+            labels = dict(self._fields['x_close_reason']._description_selection(self.env))
+            for request in self:
+                request._notify_requester(
+                    _('Your workshop request was closed: no work is needed (%s).', labels[reason]),
+                    reason=request.rejection_reason)
+
+    @api.model
+    def _cron_close_stale_returned(self, days=14):
+        """A returned request nobody resubmitted closes by itself."""
+        limit = fields.Datetime.subtract(fields.Datetime.now(), days=days)
+        stale = self.sudo().search([('state', '=', 'returned'), ('x_returned_date', '<', limit)])
+        for request in stale:
+            request._ksw_close('not_resubmitted', _('Returned on %s and not resubmitted within %s days.',
+                                                    request.x_returned_date.date(), days), notify=False)
+        return len(stale)
+
     def _check_manager(self):
         if not self.env.su and not self.env.user.has_group('KSW_workshop.group_workshop_manager'):
             raise UserError(_('Only the workshop manager can do this.'))
@@ -1068,7 +1271,8 @@ class KswWorkshopRequest(models.Model):
         for request in self:
             if request.state != 'new':
                 raise UserError(_('Only new requests can be returned to the requester.'))
-        self.write({'state': 'returned', 'return_reason': reason.strip()})
+        self.write({'state': 'returned', 'return_reason': reason.strip(),
+                    'x_returned_date': fields.Datetime.now()})
         for request in self:
             request._notify_requester(
                 _('Your workshop request was returned to you. Please correct it and resubmit.'),
@@ -1090,10 +1294,17 @@ class KswWorkshopRequest(models.Model):
 
     def action_complete(self):
         self._check_manager()
+        now = fields.Datetime.now()
         for request in self:
             if request.state != 'in_progress':
                 raise UserError(_('Only in-progress requests can be completed.'))
-        self.write({'state': 'completed', 'completion_date': fields.Datetime.now()})
+            missing = request._ksw_completion_problems()
+            if missing and not self.env.su:
+                raise UserError(_('%(name)s cannot be completed yet. Record first:\n- %(missing)s',
+                                  name=request.name, missing='\n- '.join(missing)))
+            if not request.exit_datetime:
+                request.exit_datetime = now
+        self.write({'state': 'completed', 'completion_date': now})
         for request in self:
             request._notify_requester(_('Your workshop request has been completed.'))
 

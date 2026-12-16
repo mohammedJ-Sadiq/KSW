@@ -8,6 +8,14 @@ cash customers print too.
 """
 from odoo.tests import TransactionCase, tagged
 
+
+def _fill_report(env, request, odometer=1000):
+    """The minimum repair report Complete asks for (Dec 2026): a labour line
+    naming a technician, and an odometer reading."""
+    ext = env.ref('KSW_workshop.technician_external_service_location')
+    request.sudo().write({'labor_line_ids': [(0, 0, {'description': 'Work done (test)', 'technician_id': ext.id})],
+                          'odometer_reading': request.sudo().odometer_reading or odometer})
+
 REPORT = 'KSW_workshop.report_workshop_work_order'
 
 
@@ -62,6 +70,7 @@ class TestWorkshopWorkOrderPrint(TransactionCase):
         self.env['ksw.workshop.part.line'].with_user(self.user_manager).create({
             'request_id': request.id, 'part_id': self.part.id, 'quantity': 2.0,
         })
+        _fill_report(self.env, manager)
         manager.action_complete()
         return request
 

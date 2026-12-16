@@ -102,6 +102,7 @@ msgstr "التفاصيل"
 #: model:ir.model.fields,field_description:KSW_fleet.field_ksw_fleet_coupling__display_name
 #: model:ir.model.fields,field_description:KSW_fleet.field_ksw_fleet_vehicle__display_name
 #: model:ir.model.fields,field_description:KSW_fleet.field_ksw_fleet_vehicle_custody__display_name
+#: model:ir.model.fields,field_description:KSW_fleet.field_hr_employee__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -142,6 +143,7 @@ msgstr "من"
 #: model:ir.model.fields,field_description:KSW_fleet.field_ksw_fleet_coupling__id
 #: model:ir.model.fields,field_description:KSW_fleet.field_ksw_fleet_vehicle__id
 #: model:ir.model.fields,field_description:KSW_fleet.field_ksw_fleet_vehicle_custody__id
+#: model:ir.model.fields,field_description:KSW_fleet.field_hr_employee__id
 msgid "ID"
 msgstr "المُعرف"
 
@@ -602,7 +604,7 @@ msgstr "تعديل بيانات التيدر يتطلب صلاحية «تعدي�
 #. module: KSW_fleet
 #: model:ir.model.fields,field_description:KSW_fleet.field_ksw_fleet_vehicle__x_can_edit_vehicle
 msgid "X Can Edit Vehicle"
-msgstr ""
+msgstr "يمكنه تعديل المركبة"
 
 #. module: KSW_fleet
 #. odoo-python
@@ -669,8 +671,11 @@ msgstr "مركبة لجهة أخرى"
 
 #. module: KSW_fleet
 #: model:ir.model.fields,help:KSW_fleet.field_ksw_fleet_vehicle__x_documents_only
-msgid "Registered under the company for its papers only; another entity runs it. It appears only in Documents."
-msgstr "مسجلة باسم الشركة لوثائقها فقط، وتشغّلها جهة أخرى. لا تظهر إلا في المستندات."
+msgid ""
+"Registered under the company for its papers only; another entity runs it. It"
+" appears only in Documents."
+msgstr ""
+"مسجلة باسم الشركة لوثائقها فقط، وتشغّلها جهة أخرى. لا تظهر إلا في المستندات."
 
 #. module: KSW_fleet
 #: model_terms:ir.ui.view,arch_db:KSW_fleet.view_ksw_fleet_vehicle_form
@@ -680,7 +685,8 @@ msgstr "جهة أخرى"
 #. module: KSW_fleet
 #. odoo-python
 #: code:addons/KSW_fleet/models/ksw_fleet_vehicle.py:0
-msgid "Only the system administrator marks a vehicle as held for another entity."
+msgid ""
+"Only the system administrator marks a vehicle as held for another entity."
 msgstr "مدير النظام فقط يحدد أن المركبة لجهة أخرى."
 
 #. module: KSW_fleet
@@ -697,8 +703,13 @@ msgstr "خارج صيانة الورشة"
 
 #. module: KSW_fleet
 #: model:ir.model.fields,help:KSW_fleet.field_ksw_fleet_vehicle__x_no_workshop
-msgid "No workshop requests for this vehicle. A driver change passes custody at once, without a receipt, inspection or workshop handover; a vacation leaves it with its driver."
-msgstr "لا تُفتح لهذه المركبة طلبات ورشة. تغيير السائق ينقل العهدة فورًا دون استلام أو فحص أو تسليم في الورشة، وفي الإجازة تبقى في عهدة سائقها."
+msgid ""
+"No workshop requests for this vehicle. A driver change passes custody at "
+"once, without a receipt, inspection or workshop handover; a vacation leaves "
+"it with its driver."
+msgstr ""
+"لا تُفتح لهذه المركبة طلبات ورشة. تغيير السائق ينقل العهدة فورًا دون استلام "
+"أو فحص أو تسليم في الورشة، وفي الإجازة تبقى في عهدة سائقها."
 
 #. module: KSW_fleet
 #: model_terms:ir.ui.view,arch_db:KSW_fleet.view_ksw_fleet_vehicle_form
@@ -720,3 +731,40 @@ msgstr "سبب أكثر من مركبة"
 #: model:ir.model.fields,field_description:KSW_fleet.field_hr_employee__x_vehicle_limit
 msgid "Vehicle Limit"
 msgstr "الحد الأعلى للمركبات"
+
+
+#. module: KSW_fleet
+#: model_terms:ir.ui.view,arch_db:KSW_fleet.view_ksw_fleet_vehicle_form
+msgid "Answers for It (Custody)"
+msgstr "المسؤول عنها (العهدة)"
+
+#. module: KSW_fleet
+#: model_terms:ir.ui.view,arch_db:KSW_fleet.view_ksw_fleet_couple_wizard_form
+msgid "Discard"
+msgstr "تجاهل"
+
+#. module: KSW_fleet
+#: model_terms:ir.ui.view,arch_db:KSW_fleet.view_ksw_fleet_vehicle_form
+msgid "Driver Name (Typed)"
+msgstr "اسم السائق (مكتوب)"
+
+#. module: KSW_fleet
+#: model:ir.model,name:KSW_fleet.model_hr_employee
+msgid "Employee"
+msgstr "الموظف"
+
+#. module: KSW_fleet
+#: model_terms:ir.ui.view,arch_db:KSW_fleet.view_ksw_fleet_vehicle_form
+msgid "Usual Driver"
+msgstr "السائق المعتاد"
+
+#. module: KSW_fleet
+#: model:ir.model.fields,field_description:KSW_fleet.field_ksw_fleet_vehicle__x_is_pending_my_action
+#: model_terms:ir.ui.view,arch_db:KSW_fleet.view_ksw_fleet_vehicle_search
+msgid "Waiting for Me"
+msgstr "بانتظاري"
+
+#. module: KSW_fleet
+#: model_terms:ir.ui.view,arch_db:KSW_fleet.view_ksw_fleet_vehicle_form
+msgid "Who Drives It"
+msgstr "من يقودها"

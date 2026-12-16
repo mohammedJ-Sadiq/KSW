@@ -5,7 +5,7 @@ collect; these rows say which customers and documents that came from, so a
 month can be checked against the accountant's workbook line for line. They
 are generated: every pull deletes the sheet's rows and writes them again.
 """
-from odoo import fields, models
+from odoo import api, fields, models
 
 KIND = [
     ('sales', 'Sales'),
@@ -18,6 +18,14 @@ class KswSalesCommissionBasLine(models.Model):
     _name = 'ksw.sales.commission.bas.line'
     _description = 'Sales & Collection: BAS detail per customer'
     _order = 'kind, employee_id, net desc'
+
+    @api.depends('sheet_id', 'employee_id', 'rep_name')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.sheet_id.display_name,
+                rec.employee_id.name or rec.rep_name,
+            ])) or str(rec.id)
 
     sheet_id = fields.Many2one(
         'ksw.sales.commission.sheet', required=True, ondelete='cascade',

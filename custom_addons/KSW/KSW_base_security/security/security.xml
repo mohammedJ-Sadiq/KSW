@@ -49,7 +49,10 @@
     <record id="rule_hr_employee_officer_all" model="ir.rule">
         <field name="name">HR Officer: See all employees in company</field>
         <field name="model_id" ref="hr.model_hr_employee"/>
-        <field name="domain_force">[(1, '=', 1)]</field>
+        <!-- Only a company-wide HR role (res.users._ksw_company_wide_hr): a unit GM, a
+             leave accountant or a workshop manager holds hr.group_hr_user by implication
+             and keeps the scope of their own tier rules (Dec 2026). -->
+        <field name="domain_force">[(1, '=', 1)] if user._ksw_company_wide_hr() else [(0, '=', 1)]</field>
         <field name="groups" eval="[(4, ref('hr.group_hr_user')), (4, ref('hr.group_hr_manager'))]"/>
     </record>
     <record id="rule_hr_employee_self" model="ir.rule">

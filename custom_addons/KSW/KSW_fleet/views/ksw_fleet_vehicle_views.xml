@@ -97,9 +97,18 @@
                             <field name="model" readonly="not x_can_edit_vehicle"/>
                             <field name="year" readonly="not x_can_edit_vehicle"/>
                             <field name="x_color" readonly="not x_can_edit_vehicle"/>
-                            <field name="driver_id" readonly="not x_can_edit_vehicle"/>
-                            <field name="driver_name" readonly="not x_can_edit_vehicle"/>
-                            <field name="x_custodian_id"/>
+                        </group>
+                    </group>
+                    <!-- Dec 2026: one place for "who drives it", custody first. The
+                         custodian answers for the vehicle (handover form); the usual
+                         driver is dispatch's day-to-day assignment; the typed name only
+                         stands in when no employee is linked. -->
+                    <group name="who_drives_it">
+                        <group string="Who Drives It">
+                            <field name="x_custodian_id" string="Answers for It (Custody)"/>
+                            <field name="driver_id" string="Usual Driver" readonly="not x_can_edit_vehicle"/>
+                            <field name="driver_name" string="Driver Name (Typed)" readonly="not x_can_edit_vehicle"
+                                   invisible="driver_id"/>
                         </group>
                     </group>
                     <!-- Custody (عهدة) is not the operating driver: dispatch
@@ -130,6 +139,8 @@
                 <field name="plate_number" filter_domain="['|', ('plate_number', 'ilike', self), ('x_plate_en', 'ilike', self)]"/>
                 <field name="x_vin"/>
                 <field name="x_custodian_id"/>
+                <filter string="Waiting for Me" name="filter_waiting_for_me" domain="[('x_is_pending_my_action', '=', True)]"/>
+                <separator/>
                 <filter string="Draft" name="filter_draft" domain="[('state', '=', 'draft')]"/>
                 <filter string="Confirmed" name="filter_confirmed" domain="[('state', '=', 'confirmed')]"/>
                 <separator/>

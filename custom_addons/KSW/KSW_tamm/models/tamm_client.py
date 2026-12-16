@@ -49,7 +49,10 @@ class TammClient:
                 'grant_type': 'client_credentials',
                 'client_id': self.client_id, 'client_secret': self.client_secret})
         except requests.RequestException as e:
-            raise TammError('TAMM login could not be reached: %s' % e) from e
+            # The operator gets a sentence; the connection detail goes to the log.
+            _logger.warning('TAMM login unreachable: %s', e)
+            raise TammError('TAMM could not be reached. Try again in a few minutes; if it keeps failing, '
+                            'tell IT (details are in the server log).') from e
         if res.status_code != 200:
             raise TammError('TAMM login refused (%s): %s' % (res.status_code, res.text[:300]))
         body = res.json()
@@ -70,7 +73,9 @@ class TammClient:
         try:
             res = requests.request(method, url, json=payload, params=params, headers=headers, timeout=TIMEOUT)
         except requests.RequestException as e:
-            raise TammError('TAMM could not be reached: %s' % e) from e
+            _logger.warning('TAMM %s %s unreachable: %s', method, path, e)
+            raise TammError('TAMM could not be reached. Try again in a few minutes; if it keeps failing, '
+                            'tell IT (details are in the server log).') from e
         _logger.info('TAMM %s %s -> %s', method, path, res.status_code)
         if res.status_code >= 400:
             raise TammError(self._error_text(res), status=res.status_code)

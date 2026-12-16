@@ -1,22 +1,15 @@
 """The KSW screen standard, checked on every KSW view (UI unification, 2026-12-11).
 
-A module listed in STANDARD_MODULES has been brought onto the standard and must
-stay there: any violation fails. Every other KSW module is only reported (one
-log line per module), which is the to-do list for the rest of the rollout.
-Add a module here in the same change that brings it onto the standard.
+Since Dec 2026 every KSW module is on the standard, so any violation in any
+KSW module fails. Until then only the modules already brought over failed and
+the rest were logged; Time Off drifted off the standard in that gap.
 """
-import logging
 import re
 from collections import defaultdict
 
 from lxml import etree
 
 from odoo.tests import TransactionCase, tagged
-
-_logger = logging.getLogger(__name__)
-
-STANDARD_MODULES = {'KSW_deduction', 'KSW_attendance_sheet', 'KSW_attendance_report', 'KSW_attendance_dashboard',
-                    'KSW_commissions'}
 
 ARABIC = re.compile('[؀-ۿ]')
 # Status symbols typed into labels: the standard uses icons, not emoji.
@@ -73,11 +66,23 @@ class TestViewConventions(TransactionCase):
                     found[module].append('%s: status is not a badge' % where)
         return found
 
-    def test_standard_modules_follow_the_standard(self):
+    def test_every_module_follows_the_standard(self):
         found = self._violations()
-        for module in sorted(found):
-            if module not in STANDARD_MODULES:
-                _logger.info('UI standard: %s has %d item(s) to bring over', module, len(found[module]))
-        broken = {m: found[m] for m in STANDARD_MODULES if found.get(m)}
-        self.assertFalse(broken, 'Off the KSW screen standard:\n%s' % '\n'.join(
-            '%s: %s' % (m, v) for m, items in broken.items() for v in items))
+        self.assertFalse(found, 'Off the KSW screen standard:\n%s' % '\n'.join(
+            '%s: %s' % (m, v) for m, items in sorted(found.items()) for v in items))
+
+    def test_every_record_has_a_title(self):
+        """A record without a title shows "ksw.payroll.finding,35812" as its page heading,
+        breadcrumb, chatter link and picker entry (Odoo's fallback). Every KSW model
+        needs a name field or a _compute_display_name."""
+        untitled = []
+        for model_name, Model in self.env.registry.items():
+            if Model._abstract or Model._transient or not (Model._module or '').startswith('KSW'):
+                continue
+            if Model._rec_name and Model._rec_name in Model._fields:
+                continue
+            if any('_compute_display_name' in vars(cls) for cls in type(self.env[model_name]).__mro__
+                   if cls.__module__.startswith('odoo.addons.')):
+                continue
+            untitled.append(model_name)
+        self.assertFalse(untitled, 'Records with no title: %s' % ', '.join(sorted(untitled)))

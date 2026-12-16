@@ -1378,3 +1378,59 @@ allocation is needed. All test leave types that do not require allocation must u
     group form, user creation) already calls. Roles: `ksw.access.role`
     (`res.users.x_role_ids`); giving a role adds its groups, removing it takes
     away what no other role gives. Brain: [[Settings and Access Rights Revision (2026-12-15)]].
+
+55. **Workshop completion and closing (KSW_workshop 19.0.13.6.0, Dec 2026).**
+    `action_complete` refuses (non-su) until the repair report holds a labour
+    line naming a technician (or External Service Location) and, for our own
+    vehicles, an odometer not below the last completed visit's; receipts and
+    imported history are exempt (`_ksw_completion_exempt`). A test that
+    completes a repair as a manager must fill that minimum first (see the
+    `_fill_report` helper in the workshop / custody / stock tests). "Close: No
+    Work Needed" is the `rejected` state with `x_close_reason`: count it as
+    closed, never as a refusal. The workshop's `x_is_pending_my_action` lives
+    in KSW_workshop; KSW_vehicle_custody only narrows `_pending_domain`.
+
+56. **Water Delivery: an issued note's proof is locked.** On a done water
+    note, `stock.picking.write()` refuses (non-su, non-system) the driver,
+    tanker, GPS, entered quantity and signature origin, and the signature
+    fields once signed. Issuing paths run under sudo; the Sign button on an
+    unsigned note still works.
+
+57. **The view-conventions lint checks a primary view on its own.** A model
+    that gains `x_is_pending_my_action` makes every primary search view need a
+    Waiting for Me filter and every primary list a badge, in the module that
+    owns the view. When the flag comes from a module above the view's owner,
+    put an empty base flag in the lowest module (`_pending_domain` returning
+    `Domain.FALSE`) and extend the domain upward, as `ksw.fleet.vehicle` does
+    (KSW_fleet → KSW_fleet_allocation → KSW_vehicle_custody).
+
+58. **Every KSW model needs a title, and the lint now fails for every module (Dec 2026).**
+    A model with no `name` field and no `_compute_display_name` shows
+    "ksw.payroll.finding,35812" as its page heading, breadcrumb, chatter link and
+    picker entry. `KSW_backend_theme/tests/test_view_conventions.py` has
+    `test_every_record_has_a_title`, and `STANDARD_MODULES` is gone: every KSW view
+    must pass the standard (no Arabic typed in views, no emoji in button labels,
+    dialog exits say Discard, no inline `style=`, Waiting for Me filter and status
+    badge on models with `x_is_pending_my_action`). A new model or screen off the
+    standard fails the tests in the same change.
+
+59. **A closing transition is guarded in `write()`, not on the button.** Helpdesk's
+    Close Ticket asked for resolution notes and emailed the requester; the clickable
+    status bar and the kanban drag went straight into the Closed stage and did
+    neither (KSWCO: 7 of 60 closed with no notes). `helpdesk_ticket_flow.write()`
+    now checks the notes and sends the email for every move into a closed stage.
+    Same family as #37: find every route into the state before trusting a button.
+
+60. **Scope: never trust `hr.group_hr_user` / `hr_holidays.group_hr_holidays_user` as "company-wide".**
+    Scoped tiers imply them: the Time Off GM / accountant and Workshop Manager tiers. Rules
+    that mean "everyone" must use `[(1, '=', 1)] if user._ksw_company_wide_hr() else
+    [(0, '=', 1)]` (KSW_base_security) or `_ksw_company_wide_time_off()` (KSW_annual_leave).
+    Both helpers count a company-wide role, or the officer group granted *directly*
+    (`group_ids`, not `all_group_ids`).
+    - Rules of a user's groups are OR'ed, so an all-records rule on a low tier cancels a
+      higher tier's scope; give every tier its own scoped rule.
+    - "All employees" rules for pickers are read-only.
+    - Audit with `~/KSW-Brain/Architecture/access_audit_scripts/scope_probe2.py`, which runs
+      on a scratch copy with production group memberships.
+    - Brain: [[Access Scope Audit (2026-12-16)]].
+

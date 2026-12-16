@@ -407,6 +407,14 @@ class KswAiTurn(models.Model):
     _description = 'AI Assistant Question'
     _order = 'id desc'
 
+    @api.depends('user_id')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.user_id.name,
+                rec.create_date and str(rec.create_date.date()),
+            ])) or str(rec.id)
+
     conversation_id = fields.Many2one('ksw.ai.conversation', required=True,
                                       ondelete='cascade', index=True,
                                       readonly=True)

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Related documents (Dec 2026): every record of the same event, as
+         links, at the foot of each of the six forms (SAP Document Flow). -->
+    <record id="flow_fleet_request" model="ir.ui.view">
+        <field name="name">ksw.fleet.request.related.documents</field>
+        <field name="model">ksw.fleet.request</field>
+        <field name="inherit_id" ref="KSW_fleet_allocation.view_ksw_fleet_request_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <field name="x_flow_count" invisible="1"/>
+                <div class="o_ksw_flow_card mt-3" invisible="not x_flow_count">
+                    <h5 class="text-muted">Related Documents</h5>
+                    <field name="x_flow_html" readonly="1" nolabel="1"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+    <record id="flow_custody_request" model="ir.ui.view">
+        <field name="name">ksw.vehicle.custody.request.related.documents</field>
+        <field name="model">ksw.vehicle.custody.request</field>
+        <field name="inherit_id" ref="KSW_vehicle_custody.view_ksw_vehicle_custody_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <field name="x_flow_count" invisible="1"/>
+                <div class="o_ksw_flow_card mt-3" invisible="not x_flow_count">
+                    <h5 class="text-muted">Related Documents</h5>
+                    <field name="x_flow_html" readonly="1" nolabel="1"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+    <record id="flow_inspection" model="ir.ui.view">
+        <field name="name">ksw.vehicle.inspection.related.documents</field>
+        <field name="model">ksw.vehicle.inspection</field>
+        <field name="inherit_id" ref="KSW_vehicle_custody.view_ksw_vehicle_inspection_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <field name="x_flow_count" invisible="1"/>
+                <div class="o_ksw_flow_card mt-3" invisible="not x_flow_count">
+                    <h5 class="text-muted">Related Documents</h5>
+                    <field name="x_flow_html" readonly="1" nolabel="1"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+    <record id="flow_workshop_request" model="ir.ui.view">
+        <field name="name">ksw.workshop.request.related.documents</field>
+        <field name="model">ksw.workshop.request</field>
+        <field name="inherit_id" ref="KSW_workshop.view_ksw_workshop_request_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <field name="x_flow_count" invisible="1"/>
+                <div class="o_ksw_flow_card mt-3" invisible="not x_flow_count">
+                    <h5 class="text-muted">Related Documents</h5>
+                    <field name="x_flow_html" readonly="1" nolabel="1"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+    <record id="flow_employee_request" model="ir.ui.view">
+        <field name="name">ksw.employee.request.related.documents</field>
+        <field name="model">ksw.employee.request</field>
+        <field name="inherit_id" ref="KSW_employee_transfer.view_ksw_employee_request_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <field name="x_flow_count" invisible="1"/>
+                <div class="o_ksw_flow_card mt-3" invisible="not x_flow_count">
+                    <h5 class="text-muted">Related Documents</h5>
+                    <field name="x_flow_html" readonly="1" nolabel="1"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+    <record id="flow_employee_transfer" model="ir.ui.view">
+        <field name="name">ksw.employee.transfer.related.documents</field>
+        <field name="model">ksw.employee.transfer</field>
+        <field name="inherit_id" ref="KSW_employee_transfer.view_ksw_employee_transfer_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <field name="x_flow_count" invisible="1"/>
+                <div class="o_ksw_flow_card mt-3" invisible="not x_flow_count">
+                    <h5 class="text-muted">Related Documents</h5>
+                    <field name="x_flow_html" readonly="1" nolabel="1"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -998,3 +998,24 @@ msgid ""
 "·\n"
 "                        <span>Warnings:</span>"
 msgstr ""
+
+#. module: KSW_payroll_analyst
+#. odoo-python
+#: code:addons/KSW_payroll_analyst/models/hr_payslip_run.py:0
+msgid ""
+"%(n)s critical findings open. Review them; after fixing the source, press "
+"Recompute All and Check Payroll again."
+msgstr ""
+
+#. module: KSW_payroll_analyst
+#: model_terms:ir.ui.view,arch_db:KSW_payroll_analyst.view_ksw_payroll_finding_search
+msgid "Batches Being Prepared"
+msgstr ""
+
+#. module: KSW_payroll_analyst
+#. odoo-python
+#: code:addons/KSW_payroll_analyst/models/hr_payslip_run.py:0
+msgid ""
+"Press Check Payroll before the bank file: it compares the month with the "
+"last one, the deductions and the bank accounts."
+msgstr ""

@@ -97,7 +97,17 @@
                     </div>
 
                     <div class="oe_title">
+                        <div class="o_ksw_eyebrow">Salary Revision</div>
                         <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <field name="is_pending_my_action" invisible="1"/>
+                    <div class="o_ksw_next" role="status" invisible="not x_next_text or is_pending_my_action">
+                        <i class="fa fa-clock-o" title="Waiting" role="img" aria-label="Waiting"/>
+                        <span class="o_ksw_next_text"><field name="x_next_text" readonly="1"/></span>
+                    </div>
+                    <div class="o_ksw_next o_ksw_next_me" role="status" invisible="not x_next_text or not is_pending_my_action">
+                        <i class="fa fa-hand-o-right" title="Your step" role="img" aria-label="Your step"/>
+                        <span class="o_ksw_next_text"><field name="x_next_text" readonly="1"/></span>
                     </div>
 
                     <!-- Gate fields: loaded invisible so the buttons above
@@ -129,6 +139,8 @@
                             <field name="date_from" readonly="1"/>
                             <field name="date_to" readonly="1"/>
                             <field name="request_date" readonly="1"/>
+                            <field name="x_raised_by_id" readonly="1" options="{'no_open': True}"
+                                   invisible="not x_raised_by_id"/>
                         </group>
                         <group string="Amounts">
                             <field name="original_net" readonly="1"/>
@@ -154,50 +166,29 @@
                                nolabel="1" readonly="not can_edit"/>
                     </group>
 
-                    <notebook>
-                        <page string="DM Approval" name="dm_approval"
-                              invisible="state == 'draft'">
-                            <group>
-                                <field name="dm_user_id" readonly="1"/>
-                                <field name="dm_date" readonly="1"/>
-                            </group>
-                            <group string="DM Comment">
-                                <field name="dm_comment" nolabel="1"
-                                       readonly="not can_dm_act"/>
-                            </group>
-                        </page>
-                        <page string="HR Review" name="hr_review"
-                              invisible="state in ('draft', 'pending_dm')">
-                            <group>
-                                <group>
-                                    <field name="hr_user_id" readonly="1"/>
-                                    <field name="hr_date" readonly="1"/>
-                                </group>
-                                <group>
-                                    <field name="revision_payslip_id"
-                                           readonly="1"
-                                           groups="om_hr_payroll.group_hr_payroll_user"/>
-                                </group>
-                            </group>
-                            <group string="HR Findings">
-                                <field name="hr_comment" nolabel="1"
-                                       readonly="not can_hr_act"
-                                       placeholder="What was checked, and what was found…"/>
-                            </group>
-                        </page>
-                        <page string="GM Approval" name="gm_approval"
-                              invisible="state in ('draft', 'pending_dm', 'pending_hr')">
-                            <group>
-                                <field name="gm_user_id" readonly="1"/>
-                                <field name="gm_date" readonly="1"/>
-                            </group>
-                            <group string="GM Comment">
-                                <field name="gm_comment" nolabel="1"
-                                       readonly="not can_gm_act"/>
-                            </group>
-                        </page>
-                        <page string="Payment" name="payment"
-                              invisible="state not in ('pending_acc', 'pending_disbursement', 'pending_bank_file', 'paid')">
+                    <!-- One page, not tabs (Dec 2026): the approvals as one card; each
+                         step's comment box only while that step acts (its text then
+                         shows in the card). -->
+                    <div class="o_ksw_steps" name="approval_steps" invisible="state == 'draft'">
+                        <div class="o_ksw_steps_title">Approval</div>
+                        <field name="x_steps_html" nolabel="1" readonly="1"/>
+                    </div>
+                    <div class="o_ksw_section" invisible="not can_dm_act">
+                        <div class="o_ksw_section_title">Your Comment (Direct Manager)</div>
+                        <field name="dm_comment" nolabel="1" readonly="not can_dm_act"/>
+                    </div>
+                    <div class="o_ksw_section" invisible="not can_hr_act">
+                        <div class="o_ksw_section_title">HR Findings</div>
+                        <field name="hr_comment" nolabel="1" readonly="not can_hr_act"
+                               placeholder="What was checked, and what was found…"/>
+                    </div>
+                    <div class="o_ksw_section" invisible="not can_gm_act">
+                        <div class="o_ksw_section_title">Your Comment (General Manager)</div>
+                        <field name="gm_comment" nolabel="1" readonly="not can_gm_act"/>
+                    </div>
+                    <div class="o_ksw_section" name="payment"
+                         invisible="state not in ('pending_acc', 'pending_disbursement', 'pending_bank_file', 'paid')">
+                        <div class="o_ksw_section_title">Payment</div>
                             <group>
                                 <group>
                                     <field name="payment_method"
@@ -254,8 +245,9 @@
                                 <strong>Bank File (TXT)</strong> to produce them
                                 again.
                             </div>
-                        </page>
-                    </notebook>
+                        <field name="revision_payslip_id" readonly="1" invisible="not revision_payslip_id"
+                               groups="om_hr_payroll.group_hr_payroll_user"/>
+                    </div>
                 </sheet>
                 <chatter/>
             </form>
@@ -370,7 +362,7 @@
     </record>
 
     <record id="action_ksw_revision_requests_todo" model="ir.actions.act_window">
-        <field name="name">Waiting For My Action</field>
+        <field name="name">Waiting for Me</field>
         <field name="res_model">ksw.payslip.revision.request</field>
         <field name="view_mode">list,form</field>
         <field name="context">{'search_default_pending_my_action': 1}</field>
@@ -445,10 +437,10 @@
               groups="KSW_payroll.group_hr_payroll_self"/>
 
     <menuitem id="menu_ksw_revision_requests_todo"
-              name="Waiting For My Action"
+              name="Waiting for Me"
               parent="menu_ksw_revision_requests_root"
               action="action_ksw_revision_requests_todo"
-              sequence="20"
+              sequence="5"
               groups="KSW_payroll.group_hr_payroll_self,om_hr_payroll.group_hr_payroll_user,KSW_annual_leave.group_annual_leave_hr,KSW_annual_leave.group_annual_leave_gm,KSW_annual_leave.group_annual_leave_acc"/>
 
     <menuitem id="menu_ksw_revision_requests_all"

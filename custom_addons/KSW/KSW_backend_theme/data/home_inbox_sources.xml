@@ -90,10 +90,10 @@
         <field name="icon">fa-shopping-cart</field>
     </record>
     <record id="inbox_helpdesk_tickets" model="ksw.home.inbox.source">
-        <field name="name">Open tickets assigned to me</field>
+        <field name="name">Helpdesk tickets waiting for me</field>
         <field name="sequence">60</field>
         <field name="model_name">helpdesk.ticket</field>
-        <field name="domain">[('user_id', '=', uid), ('stage_id.fold', '=', False)]</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
         <field name="icon">fa-life-ring</field>
     </record>
     <!-- Vehicles and drivers (Nov 2026): every step a person takes in Vehicle
@@ -243,5 +243,37 @@
         <field name="model_name">ksw.user.group.log</field>
         <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
         <field name="icon">fa-user-secret</field>
+    </record>
+    <!-- Dec 2026: Water Delivery's supervisor and dispatcher, and the vehicles
+         a department supervisor or the GM must act on. Existing databases get
+         them from KSW_water_delivery 19.0.1.28.0 / KSW_vehicle_custody
+         19.0.2.5.0 end-migrates (same xml ids). -->
+    <record id="inbox_water_captures" model="ksw.home.inbox.source">
+        <field name="name">Water deliveries to review</field>
+        <field name="sequence">33</field>
+        <field name="model_name">ksw.water.capture</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-tint</field>
+    </record>
+    <record id="inbox_water_locations" model="ksw.home.inbox.source">
+        <field name="name">Client locations to approve</field>
+        <field name="sequence">34</field>
+        <field name="model_name">ksw.water.location.request</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-map-marker</field>
+    </record>
+    <record id="inbox_water_dispatches" model="ksw.home.inbox.source">
+        <field name="name">Water dispatches to send</field>
+        <field name="sequence">35</field>
+        <field name="model_name">ksw.water.dispatch</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-paper-plane</field>
+    </record>
+    <record id="inbox_vehicles_to_settle" model="ksw.home.inbox.source">
+        <field name="name">Vehicles waiting for a decision</field>
+        <field name="sequence">36</field>
+        <field name="model_name">ksw.fleet.vehicle</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-truck</field>
     </record>
 </odoo>

@@ -17,14 +17,12 @@ msgstr ""
 
 #. module: KSW_accounting_ux
 #. odoo-python
-#: code:addons/KSW/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 #: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 msgid "%(n)s cost centres"
 msgstr "%(n)s مركز تكلفة"
 
 #. module: KSW_accounting_ux
 #. odoo-python
-#: code:addons/KSW/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 #: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 msgid ""
 "%(n)s cost centres match: too many for a statement each. Show the summary, "
@@ -35,9 +33,8 @@ msgstr ""
 
 #. module: KSW_accounting_ux
 #. odoo-python
-#: code:addons/KSW/KSW_accounting_ux/wizard/cost_centre_statement.py:0
-#: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 #: code:addons/KSW_accounting_ux/wizard/account_statement.py:0
+#: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 msgid "%(start)s to %(end)s"
 msgstr "%(start)s إلى %(end)s"
 
@@ -214,7 +211,6 @@ msgstr "دفعة BAS"
 
 #. module: KSW_accounting_ux
 #. odoo-python
-#: code:addons/KSW/KSW_accounting_ux/models/bas_supplier_payment.py:0
 #: code:addons/KSW_accounting_ux/models/bas_supplier_payment.py:0
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_bank_statement_line__x_bas_payment_ids
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move__x_bas_payment_ids
@@ -245,7 +241,6 @@ msgstr "الرصيد"
 
 #. module: KSW_accounting_ux
 #. odoo-python
-#: code:addons/KSW/KSW_accounting_ux/wizard/bs_cf_wizard.py:0
 #: code:addons/KSW_accounting_ux/wizard/bs_cf_wizard.py:0
 #: model:ir.actions.act_window,name:KSW_accounting_ux.action_ksw_bs_wizard
 #: model:ir.ui.menu,name:KSW_accounting_ux.menu_ksw_bs
@@ -296,7 +291,6 @@ msgstr "تحليل فواتير الموردين"
 
 #. module: KSW_accounting_ux
 #. odoo-python
-#: code:addons/KSW/KSW_accounting_ux/models/bas_supplier_payment.py:0
 #: code:addons/KSW_accounting_ux/models/bas_supplier_payment.py:0
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_payment__x_bas_bill_ids
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_payment_form_ksw_bas
@@ -333,7 +327,6 @@ msgstr "إلغاء"
 
 #. module: KSW_accounting_ux
 #. odoo-python
-#: code:addons/KSW/KSW_accounting_ux/wizard/bs_cf_wizard.py:0
 #: code:addons/KSW_accounting_ux/wizard/bs_cf_wizard.py:0
 #: model:ir.actions.act_window,name:KSW_accounting_ux.action_ksw_cf_wizard
 #: model:ir.ui.menu,name:KSW_accounting_ux.menu_ksw_cf
@@ -353,28 +346,24 @@ msgstr "قائمة التدفقات النقدية: اختيار الفترة"
 
 #. module: KSW_accounting_ux
 #. odoo-python
-#: code:addons/KSW/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 #: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 msgid "Choose the accounts, or show all accounts."
 msgstr "اختر الحسابات، أو اعرض جميع الحسابات."
 
 #. module: KSW_accounting_ux
 #. odoo-python
-#: code:addons/KSW/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 #: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 msgid "Choose the cost centre."
 msgstr "اختر مركز التكلفة."
 
 #. module: KSW_accounting_ux
 #. odoo-python
-#: code:addons/KSW/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 #: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 msgid "Choose the cost centres."
 msgstr "اختر مراكز التكلفة."
 
 #. module: KSW_accounting_ux
 #. odoo-python
-#: code:addons/KSW/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 #: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 msgid "Choose the group."
 msgstr "اختر المجموعة."
@@ -619,9 +608,8 @@ msgstr "نهاية السنة السابقة"
 
 #. module: KSW_accounting_ux
 #. odoo-python
-#: code:addons/KSW/KSW_accounting_ux/wizard/cost_centre_statement.py:0
-#: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 #: code:addons/KSW_accounting_ux/wizard/account_statement.py:0
+#: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 msgid "Enter the range: a first code, a last code, or both."
 msgstr "أدخل النطاق: الرمز الأول أو الأخير أو كليهما."
 
@@ -945,7 +933,6 @@ msgstr "بدون مقارنة"
 
 #. module: KSW_accounting_ux
 #. odoo-python
-#: code:addons/KSW/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 #: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 msgid "No cost centre matches this selection."
 msgstr "لا يوجد مركز تكلفة يطابق هذا الاختيار."
@@ -957,7 +944,6 @@ msgstr "لا توجد إشعارات مدينة بعد"
 
 #. module: KSW_accounting_ux
 #. odoo-python
-#: code:addons/KSW/KSW_accounting_ux/models/res_partner.py:0
 #: code:addons/KSW_accounting_ux/models/res_partner.py:0
 msgid "No free receivable code left under %s."
 msgstr "لم يتبق رمز ذمم مدينة متاح تحت %s."
@@ -1004,13 +990,12 @@ msgid "Opening Balance"
 msgstr "الرصيد الافتتاحي"
 
 #. module: KSW_accounting_ux
-#. odoo-python
 #. odoo-javascript
-#: code:addons/KSW/KSW_accounting_ux/wizard/cost_centre_statement.py:0
-#: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
-#: code:addons/KSW_accounting_ux/wizard/account_statement.py:0
+#. odoo-python
 #: code:addons/KSW_accounting_ux/models/aged_balance.py:0
 #: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
+#: code:addons/KSW_accounting_ux/wizard/account_statement.py:0
+#: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 msgid "Opening balance"
 msgstr "الرصيد الافتتاحي"
 
@@ -1105,7 +1090,6 @@ msgstr "طباعة PDF"
 
 #. module: KSW_accounting_ux
 #. odoo-python
-#: code:addons/KSW/KSW_accounting_ux/wizard/pl_wizard.py:0
 #: code:addons/KSW_accounting_ux/wizard/pl_wizard.py:0
 #: model:ir.actions.act_window,name:KSW_accounting_ux.action_ksw_pl_wizard
 #: model:ir.ui.menu,name:KSW_accounting_ux.menu_ksw_pl
@@ -1208,7 +1192,6 @@ msgstr "كشف حساب"
 
 #. module: KSW_accounting_ux
 #. odoo-python
-#: code:addons/KSW/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 #: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 msgid "Statement: %(cc)s, %(period)s"
 msgstr "كشف حساب: %(cc)s، %(period)s"
@@ -1232,9 +1215,8 @@ msgstr "السائق أو الموظف («مركز تكلفة الموظف» ف�
 
 #. module: KSW_accounting_ux
 #. odoo-python
-#: code:addons/KSW/KSW_accounting_ux/wizard/cost_centre_statement.py:0
-#: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 #: code:addons/KSW_accounting_ux/wizard/account_statement.py:0
+#: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 msgid "The first code is after the last code."
 msgstr "الرمز الأول بعد الرمز الأخير."
 
@@ -1245,9 +1227,8 @@ msgstr "نسبة بند اليومية المحملة على مركز التكل
 
 #. module: KSW_accounting_ux
 #. odoo-python
-#: code:addons/KSW/KSW_accounting_ux/wizard/cost_centre_statement.py:0
-#: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 #: code:addons/KSW_accounting_ux/wizard/account_statement.py:0
+#: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 msgid "The start date is after the end date."
 msgstr "تاريخ البداية بعد تاريخ النهاية."
 
@@ -1258,7 +1239,6 @@ msgstr "يوجد دفعة لسطر سند BAS هذا مسبقاً."
 
 #. module: KSW_accounting_ux
 #. odoo-python
-#: code:addons/KSW/KSW_accounting_ux/models/bas_supplier_payment.py:0
 #: code:addons/KSW_accounting_ux/models/bas_supplier_payment.py:0
 msgid ""
 "This payment was made in BAS. Its amount, vendor, journal and date come from"
@@ -1399,17 +1379,15 @@ msgstr "قوالب إقفال السنة المالية"
 
 #. module: KSW_accounting_ux
 #. odoo-python
-#: code:addons/KSW/KSW_accounting_ux/wizard/cost_centre_statement.py:0
-#: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 #: code:addons/KSW_accounting_ux/wizard/account_statement.py:0
+#: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 msgid "all history"
 msgstr "كل السجل"
 
 #. module: KSW_accounting_ux
 #. odoo-python
-#: code:addons/KSW/KSW_accounting_ux/wizard/cost_centre_statement.py:0
-#: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 #: code:addons/KSW_accounting_ux/wizard/account_statement.py:0
+#: code:addons/KSW_accounting_ux/wizard/cost_centre_statement.py:0
 msgid "codes %(low)s to %(high)s"
 msgstr "الرموز من %(low)s إلى %(high)s"
 
@@ -1946,7 +1924,11 @@ msgid "Cash"
 msgstr ""
 
 #. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__credit
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__credit
 #: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_move__x_sale_terms__credit
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_invoice_filter_ksw_bas_info
 msgid "Credit"
 msgstr ""
@@ -3032,4 +3014,16 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_accounting_ux/models/aged_balance.py:0
 msgid "No collector"
+msgstr ""
+
+#. module: KSW_accounting_ux
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.ksw_bs_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.ksw_cf_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.ksw_pl_wizard_view_form
+msgid "Discard"
+msgstr ""
+
+#. module: KSW_accounting_ux
+#: model:ir.model,name:KSW_accounting_ux.model_ir_actions_report
+msgid "Report Action"
 msgstr ""

@@ -966,7 +966,7 @@ msgstr ""
 
 #. module: KSW_attendance_leave
 #: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_leave_view_form_inherit_attendance_issue
-msgid "✅ Submit"
+msgid "Submit"
 msgstr ""
 
 #. module: KSW_attendance_leave
@@ -1179,6 +1179,7 @@ msgstr ""
 
 #. module: KSW_attendance_leave
 #: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.view_ksw_attendance_correction_form
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.ksw_weekend_grant_wizard_view_form
 msgid "Discard"
 msgstr ""
 

@@ -38,7 +38,7 @@
                 <field name="x_bank_exported_date" string="Sent to Bank"
                        optional="show"/>
                 <field name="x_has_pending_change" string="Change Waiting"
-                       widget="boolean" optional="show"/>
+                       widget="boolean" optional="hide"/>
             </xpath>
         </field>
     </record>

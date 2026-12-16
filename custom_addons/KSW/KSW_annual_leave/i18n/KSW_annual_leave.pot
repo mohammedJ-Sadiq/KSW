@@ -532,6 +532,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_hr_leave_type__display_name
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_hr_version__display_name
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_ksw_annual_leave__display_name
+#: model:ir.model.fields,field_description:KSW_annual_leave.field_ksw_business_unit__display_name
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_ksw_gm_return_approver_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_ksw_hr_confirm_signature_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_ksw_leave_return_step__display_name
@@ -844,6 +845,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_hr_leave_type__id
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_hr_version__id
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_ksw_annual_leave__id
+#: model:ir.model.fields,field_description:KSW_annual_leave.field_ksw_business_unit__id
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_ksw_gm_return_approver_wizard__id
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_ksw_hr_confirm_signature_wizard__id
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_ksw_leave_return_step__id
@@ -1180,7 +1182,6 @@ msgstr ""
 
 #. module: KSW_annual_leave
 #: model:ir.model.fields.selection,name:KSW_annual_leave.selection__hr_leave__x_return_state__on_vacation
-#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_ksw_standard
 msgid "On Vacation"
 msgstr ""
 
@@ -1400,6 +1401,7 @@ msgstr ""
 
 #. module: KSW_annual_leave
 #: model:ir.model.fields.selection,name:KSW_annual_leave.selection__hr_leave__x_return_state__hr_confirmed
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_search_inherit_annual_return
 msgid "Return Confirmed"
 msgstr ""
 
@@ -1450,6 +1452,7 @@ msgstr ""
 #. module: KSW_annual_leave
 #: model:ir.actions.act_window,name:KSW_annual_leave.action_gm_return_approver_wizard
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_ksw_standard
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
 msgid "Return to Approver"
 msgstr ""
 
@@ -1650,9 +1653,9 @@ msgid ""
 msgstr ""
 
 #. module: KSW_annual_leave
+#. odoo-python
 #: model:ir.model,name:KSW_annual_leave.model_hr_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_list_worklist
-#. odoo-python
 #: code:addons/KSW_annual_leave/models/ksw_business_unit.py:0
 msgid "Time Off"
 msgstr ""
@@ -2058,11 +2061,6 @@ msgid "your direct manager"
 msgstr ""
 
 #. module: KSW_annual_leave
-#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
-msgid "↩ Return to Approver"
-msgstr ""
-
-#. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_search_inherit_annual_return
 msgid "⏳ Pending Approval"
 msgstr ""
@@ -2079,48 +2077,38 @@ msgstr ""
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_search_inherit_annual_return
-msgid "✅ Annual — Fully Approved"
+msgid "Annual: Fully Approved"
 msgstr ""
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
-msgid "✅ Approve (Accounting)"
+msgid "Approve (Accounting)"
 msgstr ""
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
-msgid "✅ Approve (DM)"
+msgid "Approve (DM)"
 msgstr ""
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
-msgid "✅ Approve (HR)"
+msgid "Approve (HR)"
 msgstr ""
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.view_ksw_hr_confirm_signature_wizard_form
-msgid "✅ Confirm & Finalise"
+msgid "Confirm & Finalise"
 msgstr ""
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
-msgid "✅ Confirm Return"
+msgid "Final Approve (GM)"
 msgstr ""
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
-msgid "✅ Final Approve (GM)"
-msgstr ""
-
-#. module: KSW_annual_leave
-#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
-msgid "✅ Initial Approve (GM)"
-msgstr ""
-
-#. module: KSW_annual_leave
-#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_search_inherit_annual_return
-msgid "✅ Return Confirmed"
+msgid "Initial Approve (GM)"
 msgstr ""
 
 #. module: KSW_annual_leave
@@ -2170,12 +2158,12 @@ msgstr ""
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
-msgid "🔄 Refresh Balance"
+msgid "Refresh Balance"
 msgstr ""
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
-msgid "🔎 Open Balance Record"
+msgid "Open Balance Record"
 msgstr ""
 
 #. module: KSW_annual_leave
@@ -2432,8 +2420,6 @@ msgid "Accounting's figures change only at the Accounting step."
 msgstr ""
 
 #. module: KSW_annual_leave
-#. odoo-python
-#: code:addons/KSW_annual_leave/models/hr_leave.py:0
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_hr_leave__x_steps_html
 msgid "Approvals"
 msgstr ""
@@ -2470,6 +2456,7 @@ msgstr ""
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_ksw_standard
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
 msgid "Confirm Return"
 msgstr ""
 
@@ -2579,8 +2566,8 @@ msgstr ""
 msgid "Signed form to file"
 msgstr ""
 
-#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_list_worklist
 #. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_list_worklist
 msgid "Status"
 msgstr ""
 
@@ -3149,4 +3136,11 @@ msgstr ""
 #. module: KSW_annual_leave
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_hr_leave__x_skipped_steps
 msgid "Steps Switched Off"
+msgstr ""
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.opening_balance_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.view_gm_return_approver_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.view_ksw_hr_confirm_signature_wizard_form
+msgid "Discard"
 msgstr ""

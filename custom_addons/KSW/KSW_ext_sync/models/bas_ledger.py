@@ -41,6 +41,14 @@ class BASLedgerLine(models.Model):
     _inherit = ['ksw.bas.connector']
     _order = 'date desc, id desc'
 
+    @api.depends('number', 'date')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.number,
+                rec.date and str(rec.date),
+            ])) or str(rec.id)
+
     bas_key = fields.Char('BAS Key', readonly=True, index=True)
     ftype = fields.Char('Doc Type', readonly=True, index=True,
                         help='VOU10.FTYPE: 002 month-end sales invoice, '

@@ -155,6 +155,8 @@
                 <field name="partner_id"/>
                 <field name="driver_user_id"/>
                 <field name="picking_type_id"/>
+                <filter name="filter_waiting_for_me" string="Waiting for Me" domain="[('x_is_pending_my_action', '=', True)]"/>
+                <separator/>
                 <filter name="open" string="Open"
                         domain="[('state', 'in', ('draft', 'dispatched'))]"/>
                 <filter name="with_driver" string="With the Driver"

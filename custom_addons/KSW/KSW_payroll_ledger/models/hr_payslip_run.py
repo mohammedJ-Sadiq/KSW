@@ -160,6 +160,16 @@ class HrPayslipRun(models.Model):
                 lambda s: s.state == 'done' and not s.x_ledger_move_id and not s.x_ledger_nothing))
 
     # ------------------------------------------------------------------ hooks
+    def _ksw_run_state(self):
+        """The pay run's last step (KSW_payroll.payslip_run_steps): confirmed
+        payslips not yet in the ledger."""
+        step, text = super()._ksw_run_state()
+        if step == 'done' and self.x_ledger_unposted_count:
+            return 'post', _('%(n)s confirmed payslips are not in the ledger yet: press Post to Ledger '
+                             '(after fixing what the posting problem names, if any).',
+                             n=self.x_ledger_unposted_count)
+        return step, text
+
     def _ksw_confirm_slips(self, slips=None):
         res = super()._ksw_confirm_slips(slips)
         for run in self:

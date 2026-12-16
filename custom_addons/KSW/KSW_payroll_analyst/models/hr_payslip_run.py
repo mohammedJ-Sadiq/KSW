@@ -40,6 +40,21 @@ class HrPayslipRun(models.Model):
             run.x_finding_warning_count = len(
                 open_.filtered(lambda f: f.severity == 'warning'))
 
+    def _ksw_run_check_text(self):
+        """The pay run's Check step (KSW_payroll.payslip_run_steps): it lasts
+        until Check Payroll has run and no critical finding is open. Warnings
+        are read, not cleared, so they do not hold the step."""
+        text = super()._ksw_run_check_text()
+        if text:
+            return text
+        if not self.x_analysis_date:
+            return _('Press Check Payroll before the bank file: it compares the month with the last one, '
+                     'the deductions and the bank accounts.')
+        if self.x_finding_critical_count:
+            return _('%(n)s critical findings open. Review them; after fixing the source, press Recompute All '
+                     'and Check Payroll again.', n=self.x_finding_critical_count)
+        return ''
+
     # ------------------------------------------------------------------
     def _ksw_run_analysis(self):
         """Replace each batch's findings with a fresh check.

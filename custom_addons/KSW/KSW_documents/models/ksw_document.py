@@ -44,9 +44,20 @@ class KswDocument(models.Model):
                                       'attachment_id', string='Scan')
     state = fields.Selection([
         ('draft', 'To Confirm'),
-        ('confirmed', 'Current'),
+        ('confirmed', 'Confirmed'),
         ('replaced', 'Replaced'),
     ], default='draft', required=True, tracking=True, index=True, copy=False)
+    # One status for lists and the form (Dec 2026): "Current" next to "Expired"
+    # read as a contradiction. State and validity stay for logic and filters.
+    x_status = fields.Selection([
+        ('to_confirm', 'To Confirm'),
+        ('valid', 'Valid'),
+        ('expiring', 'Expiring'),
+        ('expired', 'Expired'),
+        ('unknown', 'Expiry Not Entered'),
+        ('no_expiry', 'No Expiry'),
+        ('replaced', 'Replaced'),
+    ], string='Status', compute='_compute_x_status')
     expiry_status = fields.Selection([
         ('valid', 'Valid'),
         ('expiring', 'Expiring Soon'),
@@ -102,6 +113,16 @@ class KswDocument(models.Model):
         for doc in self:
             doc.current_document_id = doc.state == 'replaced' and doc._owner_documents().filtered(
                 lambda d: d.state == 'confirmed' and d.type_id == doc.type_id)[:1]
+
+    @api.depends('state', 'expiry_date', 'type_id.alert_days', 'type_id.has_expiry')
+    def _compute_x_status(self):
+        for doc in self:
+            if doc.state == 'draft':
+                doc.x_status = 'to_confirm'
+            elif doc.state == 'replaced':
+                doc.x_status = 'replaced'
+            else:
+                doc.x_status = {'none': 'no_expiry'}.get(doc.expiry_status, doc.expiry_status)
 
     @api.depends('expiry_date', 'type_id.alert_days', 'type_id.has_expiry')
     def _compute_expiry_status(self):
@@ -163,8 +184,9 @@ class KswDocument(models.Model):
         if not (self.env.su or self.env.user.has_group(OFFICER_GROUP)):
             return Domain([('id', '=', False)])
         domain = Domain.OR([[('state', '=', 'draft')],
+                            # What is already wrong; what is coming is the Due for Renewal list.
                             Domain([('state', '=', 'confirmed')]) & Domain(
-                                self._search_expiry_status('in', ['expiring', 'expired', 'unknown']))
+                                self._search_expiry_status('in', ['expired', 'unknown']))
                             & Domain(self._ACTIVE_OWNER)])
         # One home: what answers an open document request waits on the request.
         for request in self.env['ksw.document.request'].sudo().search([('state', '=', 'requested')]):

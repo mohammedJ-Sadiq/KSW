@@ -38,6 +38,15 @@ class KswBasPersonalLine(models.Model):
     _inherit = ['ksw.bas.connector']
     _order = 'date desc, id desc'
 
+    @api.depends('employee_id', 'number', 'date')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.employee_id.name,
+                rec.number,
+                rec.date and str(rec.date),
+            ])) or str(rec.id)
+
     bas_key = fields.Char('BAS Key', readonly=True, index=True)
     account_code = fields.Char('Account Code', readonly=True, index=True)
     account_id = fields.Many2one('account.account', string='Account', readonly=True, index=True)

@@ -88,7 +88,7 @@
 
             <!-- Return confirmation button in header -->
             <xpath expr="//button[@name='action_refuse']" position="after">
-                <button string="✅ Confirm Return"
+                <button string="Confirm Return"
                         name="action_confirm_return_manager"
                         type="object"
                         class="oe_highlight"
@@ -97,31 +97,31 @@
 
             <!-- ===== Multi-step approval buttons ===== -->
             <xpath expr="//button[@name='action_approve']" position="before">
-                <button string="✅ Approve (DM)"
+                <button string="Approve (DM)"
                         name="action_dm_approve"
                         type="object" class="oe_highlight"
                         invisible="not x_can_dm_approve"/>
-                <button string="✅ Approve (HR)"
+                <button string="Approve (HR)"
                         name="action_hr_approve"
                         type="object" class="oe_highlight"
                         invisible="not x_can_hr_approve"/>
-                <button string="✅ Initial Approve (GM)"
+                <button string="Initial Approve (GM)"
                         name="action_gm_initial_approve"
                         type="object" class="oe_highlight"
                         invisible="not x_can_gm_initial_approve"/>
-                <button string="✅ Approve (Accounting)"
+                <button string="Approve (Accounting)"
                         name="action_acc_approve"
                         type="object" class="oe_highlight"
                         invisible="not x_can_acc_approve"/>
-                <button string="✅ Final Approve (GM)"
+                <button string="Final Approve (GM)"
                         name="action_gm_final_approve"
                         type="object" class="btn-success"
                         invisible="not x_can_gm_final_approve"/>
-                <button string="↩ Return to Approver"
+                <button string="Return to Approver" icon="fa-undo"
                         name="action_open_gm_return_wizard"
                         type="object" class="btn-warning"
                         invisible="not x_can_step_return and not x_can_admin_return"/>
-                <button string="✅ Confirm &amp; Finalise"
+                <button string="Confirm &amp; Finalise"
                         name="action_open_hr_confirm_wizard"
                         type="object" class="btn-success"
                         invisible="not x_can_sign"/>
@@ -374,11 +374,11 @@
                         </group>
 
                         <div class="mt-2">
-                            <button string="🔎 Open Balance Record"
+                            <button string="Open Balance Record" icon="fa-search"
                                     name="action_open_balance_record"
                                     type="object" class="btn-secondary"
                                     invisible="not x_can_open_balance_record"/>
-                            <button string="🔄 Refresh Balance"
+                            <button string="Refresh Balance" icon="fa-refresh"
                                     name="action_refresh_annual_balance"
                                     type="object" class="btn-secondary ms-2"
                                     invisible="not x_can_refresh_balance"
@@ -532,7 +532,7 @@
                 <filter string="🏖️ Currently On Vacation"
                         name="on_vacation"
                         domain="[('x_return_state', '=', 'on_vacation')]"/>
-                <filter string="✅ Return Confirmed"
+                <filter string="Return Confirmed"
                         name="return_confirmed"
                         domain="[('x_return_state', '=', 'hr_confirmed')]"/>
                 <separator/>
@@ -549,7 +549,7 @@
                 <filter string="✍️ Pending Signature"
                         name="pending_employee_signature"
                         domain="[('x_annual_approval_state', '=', 'pending_employee_signature')]"/>
-                <filter string="✅ Annual — Fully Approved"
+                <filter string="Annual: Fully Approved"
                         name="annual_approved"
                         domain="[('x_annual_approval_state', '=', 'approved')]"/>
             </xpath>

@@ -198,7 +198,8 @@
                 <field name="request_date_to"/>
                 <field name="number_of_days" string="Duration (Days)"/>
                 <field name="x_eos_unpaid_days_counted" sum="Total"/>
-                <field name="state"/>
+                <field name="state" widget="badge" decoration-success="state == 'validate'"
+                       decoration-info="state == 'confirm'" decoration-danger="state in ('refuse', 'cancel')"/>
             </list>
         </field>
     </record>

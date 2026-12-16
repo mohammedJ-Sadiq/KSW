@@ -45,8 +45,8 @@
                     <!-- The next step, in one line. -->
                     <div class="alert alert-light border" role="status" invisible="state != 'workshop' or x_next_step != 'handover_coming'">
                         <i class="fa fa-arrow-right me-1"/><b>Next:</b> once you <b>Send to Accounting</b>, the vehicle is
-                        received and its <b>handover</b> to <field name="x_next_user_name" readonly="1" class="d-inline"/>
-                        opens for you.
+                        received and its <b>handover</b><span invisible="not x_next_user_name"> to
+                        <field name="x_next_user_name" readonly="1" class="d-inline"/></span> opens for you.
                     </div>
                     <div class="alert alert-light border" role="status" invisible="state != 'workshop' or x_next_step != 'kept'">
                         <i class="fa fa-arrow-right me-1"/><b>Next:</b> once you <b>Send to Accounting</b>, the vehicle is
@@ -58,8 +58,10 @@
                     </div>
                     <div class="alert alert-primary d-flex align-items-center gap-2" role="status" invisible="x_next_step != 'handover_open'">
                         <i class="fa fa-arrow-right"/>
-                        <span class="flex-grow-1"><b>Next: hand the vehicle over</b> to
-                            <field name="x_next_user_name" readonly="1" class="d-inline"/> on
+                        <span class="flex-grow-1"><b>Next: hand the vehicle over</b>
+                            <span invisible="not x_next_user_name">to
+                            <field name="x_next_user_name" readonly="1" class="d-inline"/></span>
+                            <span invisible="x_next_user_name">(the supervisor names the new user first)</span> on
                             <field name="x_next_handover_name" readonly="1" class="d-inline"/>.
                             Accounting's values do not hold it.</span>
                         <button name="action_open_handover" type="object" string="Open Handover Form" class="btn-primary btn-sm"/>

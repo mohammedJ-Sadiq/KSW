@@ -264,7 +264,7 @@
         <field name="name">ksw.fleet.addition.line.list</field>
         <field name="model">ksw.fleet.addition.line</field>
         <field name="arch" type="xml">
-            <list string="Vehicles Needed" create="0" edit="0" delete="0">
+            <list string="Vehicles Needed" create="0" edit="0" delete="0" expand="1">
                 <field name="request_id"/>
                 <field name="department_id"/>
                 <field name="vehicle_type"/>
@@ -309,7 +309,7 @@
         <field name="name">ksw.fleet.release.line.list</field>
         <field name="model">ksw.fleet.release.line</field>
         <field name="arch" type="xml">
-            <list string="Released Vehicles" create="0" edit="0" delete="0">
+            <list string="Released Vehicles" create="0" edit="0" delete="0" expand="1">
                 <header>
                     <button name="action_open_decision" type="object" string="Decide Selected"
                             class="btn-primary" groups="KSW_fleet_allocation.group_fleet_allocation_gm"/>

@@ -4,3 +4,4 @@ from . import ksw_fleet_vehicle
 from . import ksw_fleet_move
 from . import ksw_fleet_request
 from . import ksw_workshop_request
+from . import vehicle_pending

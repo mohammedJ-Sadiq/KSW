@@ -89,6 +89,8 @@
                 <filter name="critical" string="Critical" domain="[('severity', '=', 'critical')]"/>
                 <filter name="warning" string="Warning" domain="[('severity', '=', 'warning')]"/>
                 <filter name="info" string="Info" domain="[('severity', '=', 'info')]"/>
+                <separator/>
+                <filter name="live_run" string="Batches Being Prepared" domain="[('run_id.state', '=', 'draft')]"/>
                 <group>
                     <filter name="group_check" string="Check" context="{'group_by': 'check_code'}"/>
                     <filter name="group_severity" string="Severity" context="{'group_by': 'severity'}"/>
@@ -103,7 +105,7 @@
         <field name="res_model">ksw.payroll.finding</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_ksw_payroll_finding_search"/>
-        <field name="context">{'search_default_open': 1, 'search_default_group_run': 1}</field>
+        <field name="context">{'search_default_open': 1, 'search_default_live_run': 1, 'search_default_group_run': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No findings</p>
             <p>Open a payslip batch and press <strong>Check Payroll</strong>.

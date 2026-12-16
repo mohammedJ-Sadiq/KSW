@@ -16,7 +16,7 @@
                 </group>
                 <footer>
                     <button name="action_open" type="object" string="Show" class="btn-primary"/>
-                    <button special="cancel" string="Cancel"/>
+                    <button special="cancel" string="Discard"/>
                 </footer>
             </form>
         </field>
@@ -45,7 +45,7 @@
                 </group>
                 <footer>
                     <button name="action_open" type="object" string="Show" class="btn-primary"/>
-                    <button special="cancel" string="Cancel"/>
+                    <button special="cancel" string="Discard"/>
                 </footer>
             </form>
         </field>

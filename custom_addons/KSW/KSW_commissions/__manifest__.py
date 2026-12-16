@@ -1,6 +1,6 @@
 {
     'name': 'KSW Commissions & Other Allowances',
-    'version': '19.0.4.79.0',
+    'version': '19.0.4.80.0',
     'summary': 'Commissions and allowances on the ERP element model: a '
                'configurable pay-component catalog, one entry screen per '
                'department, and a monthly run the General Manager approves.',
@@ -46,6 +46,7 @@ not part of the commission request.
         'security/ir.model.access.csv',
         'security/bank_account_rules.xml',
         'security/commission_only_rules.xml',
+        'security/scope_rules.xml',
         'data/sequence.xml',
         'data/ksw_site_data.xml',
         'data/pay_component_data.xml',

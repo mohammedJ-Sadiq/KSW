@@ -15,6 +15,15 @@ class KswLeaveCommissionEntry(models.Model):
     _description = 'Commission Entry Latched on a Vacation Request'
     _order = 'leave_id, included desc, period, id'
 
+    @api.depends('leave_id', 'pay_type', 'period')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.leave_id.employee_id.name,
+                rec.pay_type,
+                rec.period and rec.period.strftime("%Y-%m"),
+            ])) or str(rec.id)
+
     leave_id = fields.Many2one(
         'hr.leave', required=True, ondelete='cascade', index=True)
     entry_id = fields.Many2one(

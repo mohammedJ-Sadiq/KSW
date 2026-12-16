@@ -29,6 +29,14 @@ class BASPayment(models.Model):
     _inherit = ['ksw.bas.connector']
     _order = 'payment_date desc'
 
+    @api.depends('number', 'payment_date')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.number,
+                rec.payment_date and str(rec.payment_date.date()),
+            ])) or str(rec.id)
+
     bas_key = fields.Char('BAS Key', readonly=True, index=True)
     ftype = fields.Char('Voucher Type', readonly=True)
     branch_code = fields.Char('Branch', readonly=True)

@@ -10,6 +10,14 @@ from odoo.tools.safe_eval import safe_eval
 from odoo.addons.KSW_base_security.tests.common import ksw_make_default_gm
 from odoo.tests import TransactionCase, tagged
 
+
+def _fill_report(env, request, odometer=1000):
+    """The minimum repair report Complete asks for (Dec 2026): a labour line
+    naming a technician, and an odometer reading."""
+    ext = env.ref('KSW_workshop.technician_external_service_location')
+    request.sudo().write({'labor_line_ids': [(0, 0, {'description': 'Work done (test)', 'technician_id': ext.id})],
+                          'odometer_reading': request.sudo().odometer_reading or odometer})
+
 def _register_papers(env, vehicle):
     """A company vehicle's handover papers, valid (the register as HR keeps it)."""
     for doc_type, _status in vehicle._ksw_handover_gaps().get(vehicle.id, []):
@@ -240,7 +248,7 @@ class TestVehicleCustody(TransactionCase):
         for xmlid in ('action_ksw_vehicle_custody', 'action_ksw_vehicle_custody_workshop',
                       'action_ksw_vehicle_inspection', 'action_ksw_vehicle_receipts'):
             context = safe_eval(self.env.ref('KSW_vehicle_custody.' + xmlid).context)
-            self.assertTrue(context.get('search_default_filter_mine') or context.get('search_default_filter_receipt_mine'),
+            self.assertTrue(context.get('search_default_filter_mine') or context.get('search_default_filter_waiting_for_me'),
                             xmlid)
 
     # Both: a trailer's driver change --------------------------------------
@@ -469,6 +477,7 @@ class TestVehicleCustody(TransactionCase):
         visit.with_user(self.workshop).action_start()
         self.truck.invalidate_recordset(['x_at_workshop_request_id'])
         self.assertIn(visit.name, Form._ksw_previous_holder(self.truck)['previous_holder'])
+        _fill_report(self.env, visit)
         visit.with_user(self.workshop).action_complete()
         self.truck.invalidate_recordset(['x_at_workshop_request_id'])
         receipt = self._change(self.khalid)
@@ -819,6 +828,7 @@ class TestVehicleCustody(TransactionCase):
         visit.with_user(self.workshop).action_start()
         self.assertEqual(self.truck.x_custodian_id, self.ahmed)
         self.assertEqual(self.truck.x_at_workshop_request_id, visit)
+        _fill_report(self.env, visit)
         visit.with_user(self.workshop).action_complete()
         self.truck.invalidate_recordset(['x_at_workshop_request_id'])
         self.assertEqual(self.truck.x_custodian_id, self.ahmed)
@@ -1164,6 +1174,7 @@ class TestVehicleCustody(TransactionCase):
         old.with_user(self.workshop).action_start()
         self.assertFalse(old.x_receipt_reason)
         with self.assertRaisesRegex(UserError, 'Hand the vehicle over first'):
+            _fill_report(self.env, old)
             old.with_user(self.workshop).action_complete()
         form.with_user(self.workshop).action_confirm_handover()
         self.assertEqual((form.state, old.state), ('done', 'completed'))
@@ -1296,6 +1307,7 @@ class TestVehicleCustody(TransactionCase):
         self._hand_over(self._receive(receipt))
         self.assertEqual(spare.x_custodian_id, self.ahmed)
 
+        _fill_report(self.env, visit)
         visit.with_user(self.workshop).action_complete()
         after = self._receipt_of(self.truck)
         self.assertEqual((after.x_receipt_reason, after.state, after.x_receipt_step),
@@ -1341,6 +1353,7 @@ class TestVehicleCustody(TransactionCase):
         self._hand_over(receipt.x_custody_request_ids)
         self.assertEqual(spare.x_custodian_id, self.trailer_driver)
 
+        _fill_report(self.env, visit)
         visit.with_user(self.workshop).action_complete()
         after = self._receipt_of(trailer)
         self.assertEqual((after.state, after.x_receipt_step), ('in_progress', 'check'))  # already in
@@ -1451,6 +1464,7 @@ class TestVehicleCustody(TransactionCase):
                          (self.ahmed, self.dept_a, 'assigned'))
         self.assertEqual(form.move_id.state, 'done')
 
+        _fill_report(self.env, visit)
         visit.with_user(self.workshop).action_complete()
         after = self._receipt_of(self.truck)
         self._findings(after.x_inspection_id)
@@ -1577,6 +1591,7 @@ class TestVehicleCustody(TransactionCase):
         self._licence(self.ahmed)
         visit = self._under_repair(self.truck, self.ahmed)
         request = self._ask_gm(self.truck)
+        _fill_report(self.env, visit)
         visit.with_user(self.workshop).action_complete()
         self.assertEqual(request.state, 'cancelled')
         self.assertEqual(self.truck.x_custodian_id, self.ahmed)

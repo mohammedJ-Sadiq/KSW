@@ -14,6 +14,14 @@ class KswWorkshopPartLine(models.Model):
     _description = 'Workshop Spare Part Issued'
     _order = 'issue_date desc, id desc'
 
+    @api.depends('request_id', 'part_id', 'description')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.request_id.display_name,
+                rec.part_id.display_name or rec.description,
+            ])) or str(rec.id)
+
     request_id = fields.Many2one(
         'ksw.workshop.request', string='Request', required=True,
         ondelete='cascade', index=True)

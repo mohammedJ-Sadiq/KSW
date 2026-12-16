@@ -65,6 +65,31 @@ class KswFleetVehicle(models.Model):
     ], default='confirmed', copy=False, required=True)
 
     active = fields.Boolean(default=True)
+    # Home ▸ Waiting for you (Dec 2026). Empty here; KSW_fleet_allocation (the
+    # GM: held over 14 days) and KSW_vehicle_custody (supervisors: nobody
+    # answers for it) extend _pending_domain.
+    x_is_pending_my_action = fields.Boolean(compute='_compute_is_pending_my_action',
+                                            search='_search_is_pending_my_action', string='Waiting for Me')
+
+    @api.model
+    def _pending_domain(self):
+        return Domain.FALSE
+
+    @api.depends_context('uid')
+    def _compute_is_pending_my_action(self):
+        mine = set(self.search(self._pending_domain()).ids) if self.ids else set()
+        for vehicle in self:
+            vehicle.x_is_pending_my_action = vehicle.id in mine
+
+    def _search_is_pending_my_action(self, operator, value):
+        if operator in ('in', 'not in'):
+            wanted = (operator == 'in') == any(value)
+        elif operator in ('=', '!='):
+            wanted = (operator == '=') == bool(value)
+        else:
+            return NotImplemented
+        domain = self._pending_domain()
+        return domain if wanted else ~domain
     # Registered under the company in Absher, but run by another entity
     # («عبوات», user 2026-12-06): we only hold its papers. Hidden from every
     # vehicle list and picker the way an archived record is (_search below);

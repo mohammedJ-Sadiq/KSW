@@ -9,7 +9,7 @@
         <field name="arch" type="xml">
             <!-- Submit button for new records (visible before save) -->
             <xpath expr="//button[@name='action_approve']" position="before">
-                <button string="✅ Submit"
+                <button string="Submit"
                         name="action_submit"
                         type="object"
                         class="oe_highlight"

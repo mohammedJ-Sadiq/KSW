@@ -194,8 +194,6 @@
         <field name="arch" type="xml">
             <xpath expr="//search" position="inside">
                 <separator/>
-                <filter string="Waiting for Me" name="filter_receipt_mine"
-                        domain="[('x_is_pending_my_action', '=', True)]"/>
                 <filter string="Repair Requests" name="filter_repairs" domain="[('x_receipt_reason', '=', False)]"/>
                 <filter string="Vehicle Receipts" name="filter_receipts" domain="[('x_receipt_reason', '!=', False)]"/>
                 <filter string="Waiting for Handover" name="filter_receipt_handover"
@@ -303,7 +301,7 @@
         <field name="view_mode">list,form</field>
         <field name="domain">[('x_receipt_reason', '!=', False)]</field>
         <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_ksw_workshop_request_receipt_list')})]"/>
-        <field name="context">{'create': False, 'search_default_filter_receipt_mine': 1}</field>
+        <field name="context">{'create': False, 'search_default_filter_waiting_for_me': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No vehicle receipt waiting for you</p>
             <p>A receipt is raised by itself whenever a vehicle comes in to change hands: sent to the workshop by

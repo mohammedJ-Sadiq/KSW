@@ -28,7 +28,7 @@
                             <field name="text_search"
                                    invisible="report_type != 'spare_part' or part_source != 'notes'"
                                    required="report_type == 'spare_part' and part_source == 'notes'"
-                                   placeholder="e.g. فلتر زيت"/>
+                                   placeholder="e.g. oil filter"/>
                             <field name="vehicle_type" invisible="report_type == 'vehicle'"
                                    placeholder="All types"/>
                             <field name="client_id" options="{'no_create': True}"

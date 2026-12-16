@@ -345,6 +345,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_payroll_ledger/models/settlement_payment.py:0
 #: model:ir.model.fields.selection,name:KSW_payroll_ledger.selection__ksw_settlement_payment_wizard__mode__cashed
+#: model_terms:ir.ui.view,arch_db:KSW_payroll_ledger.hr_leave_view_form_settlement_payment
 msgid "Cheque Cashed"
 msgstr ""
 
@@ -441,7 +442,7 @@ msgstr ""
 msgid ""
 "Confirm once the cheque is in the employee's hands: that is the payment.\n"
 "                    Until the bank pays it, it shows under Cheques Not Cashed and on the bank's\n"
-"                    «شيكات صادرة لم تصرف» account."
+"                    outstanding-cheques account."
 msgstr ""
 
 #. module: KSW_payroll_ledger
@@ -724,7 +725,7 @@ msgstr ""
 
 #. module: KSW_payroll_ledger
 #: model_terms:ir.ui.view,arch_db:KSW_payroll_ledger.view_employee_form_ledger
-msgid "Found by his employee no. in BAS's «مديونية» accounts"
+msgid "Found by his employee no. in BAS's debt accounts"
 msgstr ""
 
 #. module: KSW_payroll_ledger
@@ -1182,6 +1183,7 @@ msgstr ""
 #. module: KSW_payroll_ledger
 #. odoo-python
 #: code:addons/KSW_payroll_ledger/models/settlement_payment.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_payroll_ledger.hr_leave_view_form_settlement_payment
 msgid "Pay Settlement"
 msgstr ""
 
@@ -1947,11 +1949,6 @@ msgid "waiting for the disbursement officer"
 msgstr ""
 
 #. module: KSW_payroll_ledger
-#: model_terms:ir.ui.view,arch_db:KSW_payroll_ledger.hr_leave_view_form_settlement_payment
-msgid "✅ Cheque Cashed"
-msgstr ""
-
-#. module: KSW_payroll_ledger
 #. odoo-python
 #: code:addons/KSW_payroll_ledger/models/settlement_payment.py:0
 msgid "✅ Settlement cheque cashed"
@@ -1964,18 +1961,13 @@ msgid "🏦 Settlement paid by bank transfer"
 msgstr ""
 
 #. module: KSW_payroll_ledger
-#: model_terms:ir.ui.view,arch_db:KSW_payroll_ledger.hr_leave_view_form_settlement_payment
-msgid "💳 Pay Settlement"
-msgstr ""
-
-#. module: KSW_payroll_ledger
 #: model_terms:ir.ui.view,arch_db:KSW_payroll_ledger.hr_leave_view_search_settlement_payment
-msgid "💳 Settlement to Pay"
+msgid "Settlement to Pay"
 msgstr ""
 
 #. module: KSW_payroll_ledger
 #: model_terms:ir.ui.view,arch_db:KSW_payroll_ledger.hr_leave_view_form_settlement_payment
-msgid "💵 Cash Handed Over"
+msgid "Cash Handed Over"
 msgstr ""
 
 #. module: KSW_payroll_ledger
@@ -2009,4 +2001,17 @@ msgstr ""
 #. module: KSW_payroll_ledger
 #: model:ir.model.fields,field_description:KSW_payroll_ledger.field_hr_employee__x_posting_preview
 msgid "Where the Salary Is Posted"
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#: model_terms:ir.ui.view,arch_db:KSW_payroll_ledger.view_ksw_settlement_payment_wizard_form
+msgid "Discard"
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#. odoo-python
+#: code:addons/KSW_payroll_ledger/models/hr_payslip_run.py:0
+msgid ""
+"%(n)s confirmed payslips are not in the ledger yet: press Post to Ledger "
+"(after fixing what the posting problem names, if any)."
 msgstr ""

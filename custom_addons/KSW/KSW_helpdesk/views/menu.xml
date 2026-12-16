@@ -11,11 +11,19 @@
          cannot see is skipped. The root has no groups=, so nothing above
          narrows it (gotcha #41). get_dashboard_data refuses anyone else
          server side. -->
+    <!-- Agents land on their queue: unassigned and their own open tickets. -->
+    <menuitem id="menu_helpdesk_waiting_for_me"
+              name="Waiting for Me"
+              parent="menu_helpdesk_root"
+              action="action_helpdesk_ticket_waiting"
+              sequence="0"
+              groups="KSW_helpdesk.group_helpdesk_agent"/>
+
     <menuitem id="menu_helpdesk_overview"
               name="Overview"
               parent="menu_helpdesk_root"
               action="action_helpdesk_dashboard"
-              sequence="0"
+              sequence="1"
               groups="KSW_helpdesk.group_helpdesk_agent"/>
 
     <!-- Self-Service (every internal user) -->
@@ -23,7 +31,7 @@
               name="My Tickets"
               parent="menu_helpdesk_root"
               action="action_helpdesk_ticket_my_tickets"
-              sequence="1"/>
+              sequence="2"/>
 
     <!-- Read-only: an employee's own IT equipment, never anyone else's
          (see it_asset_rule_user_own + the action's own domain), and never
