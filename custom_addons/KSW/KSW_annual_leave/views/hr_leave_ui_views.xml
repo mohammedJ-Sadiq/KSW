@@ -32,6 +32,8 @@
             <xpath expr="//div[hasclass('o_hr_leave_content')]" position="before">
                 <field name="x_stage" invisible="1"/>
                 <field name="x_is_pending_my_action" invisible="1"/>
+                <!-- Read by static/src/return_prompt: open the return dialog. -->
+                <field name="x_prompt_return" invisible="1"/>
                 <field name="x_next_html" class="o_ksw_checks" nolabel="1" readonly="1"
                        invisible="not x_next_html"/>
                 <field name="x_steps_html" class="o_ksw_checks" nolabel="1" readonly="1"
@@ -177,6 +179,9 @@
                   decoration-muted="x_stage in ('refused', 'cancelled')">
                 <field name="employee_id" widget="many2one_avatar_employee"/>
                 <field name="department_id" optional="hide"/>
+                <field name="x_request_kind" widget="badge" width="130px"
+                       decoration-warning="x_request_kind == 'vacation'"
+                       decoration-muted="x_request_kind == 'time_off'"/>
                 <field name="holiday_status_id" string="Type"/>
                 <field name="request_date_from" string="From" options="{'numeric': true}"/>
                 <field name="request_date_to" string="To" options="{'numeric': true}"/>
@@ -203,7 +208,7 @@
         <field name="view_ids" eval="[(5, 0, 0),
             (0, 0, {'view_mode': 'list', 'view_id': ref('hr_leave_view_list_worklist')}),
             (0, 0, {'view_mode': 'form'})]"/>
-        <field name="context">{'create': False}</field>
+        <field name="context">{'create': False, 'search_default_group_kind': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Nothing waits for you</p>
             <p>Time off requests appear here when it is your step: as the manager, HR, the GM or Accounting.</p>

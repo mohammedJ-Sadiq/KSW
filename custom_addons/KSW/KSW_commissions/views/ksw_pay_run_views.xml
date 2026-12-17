@@ -225,9 +225,13 @@
                                            string="Records"/>
                                     <field name="employee_count"/>
                                     <field name="total_amount" sum="Total"/>
-                                    <field name="state" widget="badge"
+                                    <field name="x_approved_amount" sum="Approved"/>
+                                    <field name="x_status_label" widget="badge"
+                                           decoration-info="state == 'checking'"
                                            decoration-success="state in ['submitted', 'approved']"
                                            decoration-warning="state == 'returned'"/>
+                                    <field name="x_open_summary"/>
+                                    <field name="state" column_invisible="1"/>
                                     <field name="currency_id"
                                            column_invisible="1"/>
                                 </list>

@@ -405,3 +405,55 @@ class TestPartialReturn(AccountingCheckCommon):
         self.ot_a._wf_return()
         self.assertFalse(self.ot_a.x_returned_by)
         self.assertNotIn(self.ot_a, self.submission.x_returned_entry_ids)
+
+    # The batch's status says how much of it (Dec 2026): KSWCO Workshop Nov,
+    # "Returned for Correction" for 22 of 71 rows (one man's overtime) with
+    # 49 approved; Disouky Nov, "With Accounting" with half approved early.
+    def _return_ot_a(self):
+        self._handed()
+        self._acc_return(self._acc_lines(self.submission).filtered(
+            lambda l: l.employee_name == self.emp_a.name
+            and l.component_id == self.ot.component_id))
+
+    def test_37_status_counts_the_rows_where_it_waits(self):
+        self._return_ot_a()
+        sub = self.submission
+        sub.invalidate_recordset()
+        self.assertEqual(sub.state, 'checking')
+        self.assertEqual(sub.x_status_label,
+                         'With Accounting: 2 of 3 rows · 1 back with supervisor')
+        self.assertFalse(sub.x_approved_amount)
+
+    def test_38_rest_approved_reads_back_with_supervisor_for_its_part(self):
+        self._return_ot_a()
+        sub = self.submission
+        self._acc_check(sub)
+        sub.with_user(self.gm).action_approve()
+        sub.invalidate_recordset()
+        self.assertEqual(sub.state, 'returned')
+        self.assertEqual(sub.x_status_label,
+                         'Back with Supervisor: 1 of 3 rows · 2 approved')
+        self.assertAlmostEqual(sub.x_approved_amount,
+                               self.ot_a2.amount + self.meal_a.amount)
+        self.assertEqual(sub.x_open_summary, '%s: %s' % (
+            self.ot.component_id.name, self.emp_a.name))
+        track = sub.with_user(self.gm).x_track_html
+        self.assertIn('Back with Supervisor', track)
+        self.assertIn('1 returned', track)
+        nxt = sub.with_user(self.gm).x_next_html
+        self.assertIn(self.emp_a.name, nxt)
+        self.assertIn('2 rows already approved', nxt)
+
+    def test_39_early_approval_shows_beside_the_handover(self):
+        early = self._send(self.ot, self.emp_a)
+        early.with_user(self.gm).action_approve()
+        self.submission.with_user(self.sup_a).action_submit()
+        sub = self.submission
+        sub.invalidate_recordset()
+        approved = sub.batch_ids.entry_ids.filtered(lambda e: e.state == 'approved')
+        self.assertTrue(approved)
+        self.assertEqual(sub.state, 'checking')
+        self.assertIn(' approved', sub.x_status_label)
+        self.assertTrue(sub.x_status_label.startswith('With Accounting: '))
+        self.assertAlmostEqual(sub.x_approved_amount, sum(approved.mapped('amount')))
+        self.assertIn(early.name, sub.with_user(self.gm).x_track_html)

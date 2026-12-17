@@ -66,3 +66,25 @@ class TestHrKpis(HrDeskCase):
         row = next(r for r in data['handlers_kpi'] if r['name'] == self.u_team1.name)
         self.assertGreaterEqual(row['count'], 1)
         self.assertTrue(any(r['name'] == self.cat_routed.display_name for r in data['categories_kpi']))
+
+
+@tagged('post_install', '-at_install')
+class TestHrFormButtons(HrDeskCase):
+    """A new request has a Submit button; the Assign dialog names who it goes to (Dec 2026)."""
+
+    def test_new_request_has_submit_and_it_confirms(self):
+        arch = self.env['ksw.hr.ticket'].get_view(view_type='form')['arch']
+        self.assertIn('name="action_submit"', arch)
+        t = self._raise(self.u_emp, self.cat_plain)
+        action = t.with_user(self.u_emp).action_submit()
+        self.assertEqual(action['tag'], 'display_notification')
+        self.assertIn(t.name, action['params']['message'])
+
+    def test_assign_dialog_lists_the_team_to_choose_from(self):
+        arch = self.env['ksw.hr.ticket.assign.wizard'].get_view(view_type='form')['arch']
+        self.assertIn('name="user_id" widget="radio"', arch)
+        self.assertEqual(self.env['ksw.hr.ticket.assign.wizard']._fields['user_id'].string, 'Assign To')
+        t = self._raise(self.u_emp, self.cat_plain)
+        wizard = self.env['ksw.hr.ticket.assign.wizard'].with_user(self.u_manager).new({'ticket_id': t.id})
+        self.assertIn(self.u_team1, wizard.allowed_user_ids._origin)
+        self.assertIn(self.u_manager, wizard.allowed_user_ids._origin, 'the HR Desk Manager is on the team too')

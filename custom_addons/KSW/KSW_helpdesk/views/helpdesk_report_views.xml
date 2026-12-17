@@ -19,8 +19,8 @@
                 <field name="category_id"/>
                 <field name="user_id" widget="many2one_avatar_user" optional="show"/>
                 <field name="priority" widget="priority" optional="hide"/>
-                <field name="create_date" string="Received" widget="date"/>
-                <field name="close_date" string="Resolved" widget="date" optional="hide"/>
+                <field name="create_date" string="Received" options="{'show_time': false}"/>
+                <field name="close_date" string="Resolved" options="{'show_time': false}" optional="hide"/>
                 <field name="x_response_work_hours" string="First Response (h)" optional="show"/>
                 <field name="x_response_met_pct" string="Response On Time %" optional="hide"/>
                 <field name="x_resolution_work_hours" string="Resolution (h)"/>

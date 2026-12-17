@@ -182,7 +182,7 @@ class KswServiceTicketMixin(models.AbstractModel):
         now = fields.Datetime.now()
         for ticket in self:
             end = ticket._ksw_closed_on() or now
-            ticket.x_days_open = (end - ticket.create_date).days if ticket.create_date else 0
+            ticket.x_days_open = max((end - ticket.create_date).days, 0) if ticket.create_date else 0
 
     def _ksw_closed_on(self):
         """When the ticket was closed; each desk names its own stamp."""

@@ -1,6 +1,6 @@
 {
     'name': 'KSW Annual Leave',
-    'version': '19.0.1.19.0',
+    'version': '19.0.1.21.0',
     'author': 'Mohammed Albadr',
     'category': 'Human Resources',
     'summary': 'Auto-computed annual leave allocation dashboard',
@@ -38,10 +38,16 @@
         'wizard/opening_balance_wizard_views.xml',
         'wizard/gm_return_approver_wizard_views.xml',
         'wizard/ksw_hr_confirm_signature_wizard_views.xml',
+        'wizard/ksw_leave_return_prompt_views.xml',
         'data/leave_return_steps.xml',
         'data/cron.xml',
         'data/mail_template_return_punch.xml',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'KSW_annual_leave/static/src/return_prompt/*',
+        ],
+    },
     'installable': True,
     'application': False,
     'license': 'LGPL-3',

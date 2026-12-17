@@ -136,11 +136,13 @@
         <field name="inherit_id" ref="base.view_users_form"/>
         <field name="arch" type="xml">
             <xpath expr="//page[@name='access_rights']/group[field[@name='role']]" position="before">
-                <div class="alert alert-danger" role="alert" invisible="not x_conflict_ids">
+                <div class="alert alert-danger" role="alert" invisible="not x_conflict_ids"
+                     groups="base.group_erp_manager">
                     Holds rights that conflict:
                     <field name="x_conflict_ids" widget="many2many_tags" readonly="1" nolabel="1" class="d-inline"/>
                 </div>
-                <group name="ksw_access_roles" string="Access Roles" invisible="share">
+                <group name="ksw_access_roles" string="Access Roles" invisible="share"
+                       groups="base.group_erp_manager">
                     <field name="x_role_ids" widget="many2many_tags" options="{'no_create': True}"
                            placeholder="e.g. Department Supervisor"/>
                     <field name="x_access_exceptions" readonly="1" invisible="not x_access_exceptions"/>
@@ -161,7 +163,9 @@
         <field name="arch" type="xml">
             <field name="role" position="before">
                 <field name="x_department_id" optional="show"/>
-                <field name="x_role_ids" widget="many2many_tags" optional="show"/>
+                <!-- The users list is reused (Vehicle Allocation ▸ Department Users):
+                     roles are readable by user administrators only. -->
+                <field name="x_role_ids" widget="many2many_tags" optional="show" groups="base.group_erp_manager"/>
                 <field name="x_signin_status" widget="badge" optional="show"
                        decoration-danger="x_signin_status == 'never'"
                        decoration-warning="x_signin_status == 'dormant'"
@@ -169,7 +173,7 @@
                 <field name="x_employee_status" widget="badge" optional="show"
                        decoration-danger="x_employee_status == 'archived'"
                        decoration-warning="x_employee_status == 'none'"/>
-                <field name="x_conflict_ids" widget="many2many_tags" optional="show"/>
+                <field name="x_conflict_ids" widget="many2many_tags" optional="show" groups="base.group_erp_manager"/>
             </field>
             <field name="login_date" position="attributes">
                 <attribute name="optional">show</attribute>
@@ -196,12 +200,12 @@
                         domain="[('x_employee_status', '=', 'archived')]"/>
                 <separator/>
                 <filter name="has_conflict" string="Has a Conflict"
-                        domain="[('x_conflict_ids', '!=', False)]"/>
+                        domain="[('x_conflict_ids', '!=', False)]" groups="base.group_erp_manager"/>
                 <filter name="administrators" string="Administrators"
                         domain="[('x_is_administrator', '=', True)]"/>
             </xpath>
             <field name="name" position="after">
-                <field name="x_role_ids" string="Access Role"/>
+                <field name="x_role_ids" string="Access Role" groups="base.group_erp_manager"/>
             </field>
         </field>
     </record>

@@ -225,6 +225,24 @@ class HrLeave(models.Model):
             in self._multi_step_validation_types()
         )
 
+    # Two kinds of request reach HR (Dec 2026): a vacation (annual, unpaid,
+    # extension, end of service: the multi-step chain, where HR checks the
+    # penalty and the iqama renewal) and every other time off (sick, excuses,
+    # business trips: one HR approval). The HR Manager approved vacations
+    # like the others from one list (KSWCO: 23 HR reviews, no figure ever
+    # entered), so Home, the lists and the filters keep them apart.
+    x_request_kind = fields.Selection(
+        [('vacation', 'Vacation'), ('time_off', 'Other Time Off')],
+        string='Kind', compute='_compute_request_kind', store=True, index=True)
+
+    @api.depends('holiday_status_id', 'holiday_status_id.leave_validation_type')
+    def _compute_request_kind(self):
+        # The type, not x_annual_approval_state: 29 older chain-type requests
+        # on KSWCO carry no chain state.
+        for leave in self:
+            leave.x_request_kind = ('vacation' if self._uses_multi_step_chain(leave)
+                                    else 'time_off')
+
     # The chain's status values and the business unit step behind each (Dec
     # 2026): a unit may switch off the manager's and the GM's first approval.
     _KSW_UNIT_CHAIN = [
@@ -268,18 +286,15 @@ class HrLeave(models.Model):
         ], limit=1)
         if not ksw_rec:
             return 0.0
+        # Available to THIS request: what the other approved annual leaves
+        # take, never this one. So an approved request reads the same
+        # balance it was split from, with no add-back, whether or not
+        # Odoo already counts it (see ksw.annual.leave._annual_days_taken).
+        taken = ksw_rec._annual_days_taken(exclude_leave_ids=leave._origin.ids)
         if as_of_date:
             accrued = ksw_rec._compute_accrued_as_of(as_of_date)
-            try:
-                taken = (
-                    ksw_rec.leaves_taken
-                    if ksw_rec.allocation_id and ksw_rec.allocation_id.exists()
-                    else 0.0
-                )
-            except Exception:
-                taken = 0.0
             return max(round(accrued - taken, 4), 0.0)
-        return ksw_rec.remaining_balance
+        return round(ksw_rec.total_accrued_days - taken, 4)
 
     # ------------------------------------------------------------------
     # View helper fields (stored for reliable invisible expressions)
@@ -301,10 +316,15 @@ class HrLeave(models.Model):
         string='Balance at Request',
         compute='_compute_balance_at_request',
         digits=(10, 2),
-        help='Annual leave balance available when this request was made. '
-             'For validated leaves, reconstructed by adding back the days '
-             'deducted by this leave.',
+        help='Annual leave balance available when this request was made: '
+             'the figure its annual / unpaid split was made from.',
     )
+    # What the split was made from, kept as it was: "when requested" is a
+    # fact, not today's balance (leave 5436 read 48.19 for a 24.62 balance).
+    # Set on create and when the dates or the options change before approval.
+    x_balance_snapshot = fields.Float(
+        string='Balance When Requested', digits=(10, 4),
+        copy=False, readonly=True)
 
     def _shows_annual_balance(self, leave):
         """True when the balance panel is meaningful for this leave.
@@ -327,22 +347,35 @@ class HrLeave(models.Model):
         return None
 
     @api.depends('employee_id', 'holiday_status_id', 'state', 'number_of_days',
-                 'request_date_from')
+                 'request_date_from', 'x_balance_snapshot')
     def _compute_balance_at_request(self):
         for leave in self:
             if not leave.employee_id or not self._shows_annual_balance(leave):
                 leave.x_balance_at_request = 0.0
                 continue
-            raw = self._get_remaining_balance(
+            if leave.x_balance_snapshot and self._is_annual_leave(leave):
+                leave.x_balance_at_request = leave.x_balance_snapshot
+                continue
+            # No snapshot (older requests, EOS): the balance available to
+            # this request, which already leaves the request itself out.
+            leave.x_balance_at_request = self._get_remaining_balance(
                 leave, self._balance_panel_as_of(leave))
-            if leave.state == 'validate' and self._is_annual_leave(leave):
-                # Allocation already deducted — add back to show pre-request
-                # balance.  Only annual types deduct: an EOS type carries
-                # requires_allocation=False, so adding its one calendar day
-                # back would inflate the figure by a day that never left.
-                leave.x_balance_at_request = raw + leave.number_of_days
-            else:
-                leave.x_balance_at_request = raw
+
+    _BALANCE_SNAPSHOT_KEYS = frozenset({
+        'employee_id', 'holiday_status_id',
+        'request_date_from', 'request_date_to', 'date_from', 'date_to',
+        'x_excess_days_accepted', 'x_is_full_clearance',
+        'x_is_custom_consumption', 'x_custom_consumption_days',
+    })
+
+    def _stamp_balance_snapshot(self):
+        """Keep the balance the split is made from, while it can still
+        change (before approval); an approved request keeps its figure."""
+        for leave in self:
+            if leave.state == 'validate' or not self._is_annual_leave(leave):
+                continue
+            leave.sudo().write({
+                'x_balance_snapshot': self._get_remaining_balance(leave)})
 
     # ------------------------------------------------------------------
     # Requested calendar days (as opposed to the balance-paid duration)
@@ -1357,6 +1390,20 @@ class HrLeave(models.Model):
              'bulk device sync cannot send the same alert repeatedly.',
     )
 
+    # The return dialog (static/src/return_prompt): asked of the leave manager
+    # each time he opens the request, from the day the return is due (his
+    # Home item and the "Your step" line use the same rule) until he
+    # confirms it. Not while the employee is still away.
+    x_prompt_return = fields.Boolean(compute='_compute_prompt_return')
+
+    @api.depends_context('uid')
+    @api.depends('state', 'x_return_state', 'request_date_to', 'employee_id')
+    def _compute_prompt_return(self):
+        for leave in self:
+            leave.x_prompt_return = bool(
+                leave.id and leave._ksw_return_due()
+                and leave.sudo().employee_id.leave_manager_id.id == self.env.uid)
+
     @api.depends('state', 'x_return_state')
     def _compute_is_on_vacation(self):
         # 'confirm' is in the list because a KSW chain stays there through
@@ -2177,11 +2224,8 @@ class HrLeave(models.Model):
                     'Custom Balance Consumption cannot be combined with Full '
                     'Balance Clearance or Accept Excess as Unpaid. Choose one.'))
             requested = self._annual_cal_days(leave)[0]
+            # Leaves this request out, approved or not.
             balance = self._get_remaining_balance(leave)
-            if leave.state == 'validate':
-                # Already deducted from the allocation: add it back, the
-                # same reconstruction as x_balance_at_request.
-                balance += leave.number_of_days
             days = leave.x_custom_consumption_days
             # 4 dp, the precision the balance is accrued in.
             if (float_round(days - requested, 4) < 0
@@ -2219,6 +2263,7 @@ class HrLeave(models.Model):
         'number_of_days', 'number_of_hours',
         'x_annual_portion_days', 'x_unpaid_portion_days',
         'x_actual_vacation_days', 'x_clearance_balance',
+        'x_balance_snapshot',
     })
     # Filled by an approver role. The role guard below stops anyone else
     # *setting* them; the employee may not clear them either.
@@ -2407,6 +2452,11 @@ class HrLeave(models.Model):
         if self.env.context.get('_skip_toggle_validity'):
             return result
 
+        # After the early return: a compute clearing an option is not a
+        # new request, and the balance does not move with an option.
+        if self._BALANCE_SNAPSHOT_KEYS & vals.keys():
+            self._stamp_balance_snapshot()
+
         # Keys that must re-trigger _check_validity for annual leaves.
         # Covers the base typo (missing request_date_to) + toggle
         # changes that alter number_of_days through _compute_duration.
@@ -2575,6 +2625,7 @@ class HrLeave(models.Model):
                         vals.pop(fname)
                 self._check_custom_consumption_rights(vals)
         records = super().create(vals_list)
+        records._stamp_balance_snapshot()
         for leave in records:
             # Deliberately _is_annual_multi, NOT _uses_multi_step_chain:
             # KSW_unpaid_leave.create() stamps its own leaves after its own
@@ -3134,7 +3185,7 @@ class HrLeave(models.Model):
     def _ksw_step_actions(self):
         return {
             'manager': self.env._('approve as the manager'),
-            'hr': self.env._('review the request and approve for HR'),
+            'hr': self.env._('check the penalty and the iqama renewal, then approve for HR'),
             'gm': self.env._("give the GM's first approval"),
             'acc': self.env._("enter the vacation's figures and approve for Accounting"),
             'gm_final': self.env._('give the final approval'),
@@ -3231,9 +3282,9 @@ class HrLeave(models.Model):
                     a=float_round(leave.x_annual_portion_days, 2), u=float_round(leave.x_unpaid_portion_days, 2)))
             leave.x_next_html = out or False
 
-    @api.depends('employee_id', 'holiday_status_id', 'request_date_from', 'request_date_to', 'number_of_days',
-                 'x_requested_days', 'x_balance_at_request', 'x_unpaid_portion_days', 'x_return_state',
-                 'x_return_date', 'name')
+    @api.depends('employee_id', 'employee_id.country_id', 'holiday_status_id', 'request_date_from',
+                 'request_date_to', 'number_of_days', 'x_requested_days', 'x_balance_at_request',
+                 'x_unpaid_portion_days', 'x_return_state', 'x_return_date', 'name')
     @api.depends_context('lang')
     def _compute_summary_html(self):
         """The head of the page (Fiori object page header): who, then the
@@ -3249,6 +3300,9 @@ class HrLeave(models.Model):
             dept = (emp.department_id.name or '').split(' / ')[-1]
             no = emp.x_employee_no if 'x_employee_no' in emp._fields else ''
             sub = [s for s in (dept, emp.job_title, no and self.env._('No. %(no)s', no=no)) if s]
+            # Every request, not only annual / EOS: tickets, exit visas and
+            # GOSI follow it. Shown even when empty, so a gap is seen.
+            sub.append(self.env._('Nationality: %(country)s', country=emp.country_id.name or '—'))
             facts = [(self.env._('Type'), rec.holiday_status_id.name or '—')]
             if getattr(rec, 'x_is_eos_leave', False):
                 facts.append((self.env._('Termination Date'), day(rec.request_date_from)))

@@ -344,8 +344,13 @@ msgstr "ترتيب الصفحة الرئيسية"
 
 #. module: KSW_backend_theme
 #: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_leave_approvals
-msgid "Time off awaiting my approval"
-msgstr "إجازات بانتظار اعتمادي"
+msgid "Other time off awaiting my approval"
+msgstr "إجازات وأذونات أخرى بانتظار اعتمادي"
+
+#. module: KSW_backend_theme
+#: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_leave_vacations
+msgid "Vacations and end of service awaiting my action"
+msgstr "طلبات الإجازة ونهاية الخدمة بانتظار إجرائي"
 
 #. module: KSW_backend_theme
 #: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_deductions

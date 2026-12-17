@@ -20,6 +20,9 @@
 //   o_ksw_track     the steps as one track across the page (Html field)
 //   o_ksw_card      a titled card: a figure panel (o_ksw_card_row, is_total) or a
 //                   step's section on a long record (o_ksw_leave_sections)
+//   o_ksw_groups    rows summed into groups (Html field), each a <details class=
+//                   "o_ksw_group"> whose <summary> is the group's line and opens to
+//                   its rows (an o_ksw_plan table); o_ksw_groups_head / _total
 //
 // Usage examples: KSW_deduction ksw_deduction_view_form.
 // ============================================================================
@@ -583,6 +586,71 @@
         color: $ksw-muted;
         font-weight: 400;
     }
+}
+
+// Rows summed into groups, each opening to its rows (Html field, server
+// rendered): commissions on a time-off request, Dec 2026. Native <details>,
+// no script; head, summaries and total share one grid so the columns line up.
+.o_form_view .o_ksw_groups {
+    font-variant-numeric: tabular-nums;
+    .o_ksw_groups_head,
+    .o_ksw_groups_total,
+    .o_ksw_group > summary {
+        display: grid;
+        grid-template-columns: 1.25rem minmax(7rem, 9rem) 1fr 5rem 8rem;
+        gap: .6rem;
+        align-items: center;
+        padding: .4rem .6rem;
+        border-bottom: 1px solid $ksw-line;
+    }
+    .is_num {
+        text-align: end;
+    }
+    .o_ksw_groups_head {
+        font-size: .78rem;
+        font-weight: 600;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: $ksw-muted;
+    }
+    .o_ksw_groups_total {
+        font-weight: 600;
+        border-bottom: 0;
+        border-top: 2px solid $ksw-line;
+    }
+    .o_ksw_group {
+        > summary {
+            cursor: pointer;
+            list-style: none;
+            &::-webkit-details-marker {
+                display: none;
+            }
+            &:hover {
+                background-color: $ksw-accent-soft;
+            }
+        }
+        .o_ksw_group_what {
+            font-weight: 600;
+        }
+        .o_ksw_group_chev {
+            color: $ksw-muted;
+            font-size: .75rem;
+        }
+        // Two icons, not a rotation: the closed one mirrors in Arabic.
+        &:not([open]) .o_ksw_group_chev.is_open,
+        &[open] .o_ksw_group_chev.is_closed {
+            display: none;
+        }
+        > table.o_ksw_plan {
+            margin-block: .25rem .6rem;
+            margin-inline-start: 1.85rem;
+            width: calc(100% - 1.85rem);
+        }
+    }
+}
+.o_rtl .o_ksw_groups .o_ksw_group_chev.is_closed,
+[dir="rtl"] .o_ksw_groups .o_ksw_group_chev.is_closed {
+    transform: scaleX(-1);
 }
 
 // A month as a calendar (attendance sheet): one cell a day, the status in colour.

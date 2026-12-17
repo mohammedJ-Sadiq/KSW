@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Opened by static/src/return_prompt each time the leave manager opens
+         a vacation whose return is due, until he confirms it. -->
+    <record id="view_ksw_leave_return_prompt_form" model="ir.ui.view">
+        <field name="name">ksw.leave.return.prompt.form</field>
+        <field name="model">ksw.leave.return.prompt</field>
+        <field name="arch" type="xml">
+            <form string="Confirm the Return">
+                <field name="leave_id" invisible="1"/>
+                <p class="text-muted">The vacation has ended. Set the day the employee came back and confirm the return: the monthly payslip waits for it.</p>
+                <group>
+                    <field name="employee_name" readonly="1"/>
+                    <field name="vacation" readonly="1"/>
+                    <field name="expected_back" readonly="1"/>
+                    <field name="return_date" required="1"/>
+                </group>
+                <footer>
+                    <button string="Confirm Return" name="action_confirm_return" type="object"
+                            class="btn-primary" icon="fa-sign-in"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ksw_leave_return_prompt" model="ir.actions.act_window">
+        <field name="name">Confirm the Return</field>
+        <field name="res_model">ksw.leave.return.prompt</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

@@ -45,6 +45,8 @@
                 <field name="x_allowed_facility_ids" invisible="1"/>
                 <field name="x_allowed_department_ids" invisible="1"/>
                 <header>
+                    <button name="action_submit" type="object" string="Submit Request" class="oe_highlight"
+                            invisible="id"/>
                     <button name="action_approve" type="object" string="Approve" class="oe_highlight"
                             invisible="not x_can_approve"/>
                     <button name="action_open_refuse" type="object" string="Refuse" invisible="not x_can_approve"/>
@@ -115,7 +117,7 @@
                         </div>
                         <div class="o_ksw_fact" invisible="not id">
                             <span class="o_ksw_fact_label">Received</span>
-                            <field name="create_date" readonly="1" widget="date"/>
+                            <field name="create_date" readonly="1" options="{'show_time': false}"/>
                         </div>
                         <div class="o_ksw_fact" invisible="not id or is_closed">
                             <span class="o_ksw_fact_label">Due</span>
@@ -321,7 +323,7 @@
                 <field name="x_confidential" widget="boolean_toggle" readonly="1" optional="hide"/>
                 <field name="channel" optional="hide"/>
                 <field name="raised_by_id" optional="hide"/>
-                <field name="create_date" optional="hide" widget="date"/>
+                <field name="create_date" optional="hide" options="{'show_time': false}"/>
                 <field name="resolved_date" optional="hide"/>
                 <field name="satisfaction" widget="badge" optional="hide"/>
                 <field name="is_closed" column_invisible="1"/>

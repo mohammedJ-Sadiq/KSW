@@ -2,12 +2,24 @@
 <odoo noupdate="1">
     <!-- Plain strings, no reference to the owning modules: a counter whose model
          is not installed is skipped at count time. noupdate so an admin's edits stay. -->
+    <!-- Dec 2026: vacations (annual, unpaid, extension, end of service: HR
+         reviews the penalty and the iqama renewal) apart from other time off
+         (one HR approval), so the HR Manager does not approve one as the other.
+         Existing databases get them from KSW_annual_leave's 19.0.1.21.0
+         end-migrate (same xml ids). -->
+    <record id="inbox_leave_vacations" model="ksw.home.inbox.source">
+        <field name="name">Vacations and end of service awaiting my action</field>
+        <field name="sequence">9</field>
+        <field name="model_name">hr.leave</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True), ('x_request_kind', '=', 'vacation')]</field>
+        <field name="icon">fa-plane</field>
+    </record>
     <record id="inbox_leave_approvals" model="ksw.home.inbox.source">
-        <field name="name">Time off awaiting my approval</field>
+        <field name="name">Other time off awaiting my approval</field>
         <field name="sequence">10</field>
         <field name="model_name">hr.leave</field>
-        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
-        <field name="icon">fa-plane</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True), ('x_request_kind', '!=', 'vacation')]</field>
+        <field name="icon">fa-calendar-check-o</field>
     </record>
     <!-- Dec 2026: the employee's own full-day time off that covers a day he
          worked (KSW_attendance_leave). Existing databases get it from that

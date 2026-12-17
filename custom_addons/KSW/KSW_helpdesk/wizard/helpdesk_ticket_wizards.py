@@ -16,7 +16,7 @@ class HelpdeskTicketAssignWizard(models.TransientModel):
     current_user_id = fields.Many2one(related='ticket_id.user_id', string='Now With')
     allowed_user_ids = fields.Many2many('res.users', compute='_compute_allowed')
     is_reassign = fields.Boolean(compute='_compute_allowed')
-    user_id = fields.Many2one('res.users', string='Agent', required=True, domain="[('id', 'in', allowed_user_ids)]")
+    user_id = fields.Many2one('res.users', string='Assign To', required=True, domain="[('id', 'in', allowed_user_ids)]")
     reason = fields.Char(help='Why it moves to someone else: the previous agent reads it.')
     load_html = fields.Html(compute='_compute_load_html', sanitize=False)
 

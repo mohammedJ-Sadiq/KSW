@@ -115,6 +115,7 @@ msgstr "الرسوم البنكية المستحقة على الموظف (تمل
 
 #. module: KSW_leave_extension
 #: model:ir.model.fields,field_description:KSW_leave_extension.field_hr_leave__x_can_extend
+#: model:ir.model.fields,field_description:KSW_leave_extension.field_ksw_leave_return_prompt__can_extend
 msgid "Can Be Extended"
 msgstr "قابلة للتمديد"
 
@@ -157,6 +158,7 @@ msgstr "اسم العرض"
 #. odoo-python
 #: code:addons/KSW_leave_extension/models/hr_leave.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_leave_extension.hr_leave_view_form_inherit_extension
+#: model_terms:ir.ui.view,arch_db:KSW_leave_extension.view_ksw_leave_return_prompt_form_extension
 msgid "Extend Vacation"
 msgstr "تمديد الإجازة"
 
@@ -500,3 +502,8 @@ msgstr "➕ تمديد إجازة"
 #: model_terms:ir.ui.view,arch_db:KSW_leave_extension.hr_leave_view_search_inherit_extension
 msgid "Vacation Extensions"
 msgstr "تمديدات الإجازات"
+
+#. module: KSW_leave_extension
+#: model:ir.model,name:KSW_leave_extension.model_ksw_leave_return_prompt
+msgid "Confirm the Return from Vacation"
+msgstr "تأكيد العودة من الإجازة"

@@ -773,6 +773,14 @@ class KswHrTicket(models.Model):
         for t in self:
             t._assign_to(self.env.user)
 
+    def action_submit(self):
+        """The new request form's Submit: the client saves the record first, and
+        create() has already routed it; this only confirms it to the requester."""
+        self.ensure_one()
+        return {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {
+            'type': 'success', 'sticky': False,
+            'message': _('%s is sent to HR. Follow it in HR Desk, My HR Requests.', self.name)}}
+
     def action_open_assign(self):
         self.ensure_one()
         self._check_right('x_can_assign', _('Only the HR Desk Manager and the Coordinators assign requests.'))

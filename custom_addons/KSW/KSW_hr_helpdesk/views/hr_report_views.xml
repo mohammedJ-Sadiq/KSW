@@ -15,8 +15,8 @@
                 <field name="x_requester_department_id" optional="hide"/>
                 <field name="user_id" widget="many2one_avatar_user" optional="show"/>
                 <field name="channel" optional="hide"/>
-                <field name="create_date" string="Received" widget="date"/>
-                <field name="resolved_date" string="Resolved" widget="date" optional="hide"/>
+                <field name="create_date" string="Received" options="{'show_time': false}"/>
+                <field name="resolved_date" string="Resolved" options="{'show_time': false}" optional="hide"/>
                 <field name="x_resolution_days" string="Resolution (Days)"/>
                 <field name="x_on_time_pct" string="On Time %"/>
                 <field name="x_first_time_pct" string="First Time %"/>

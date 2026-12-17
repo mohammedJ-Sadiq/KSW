@@ -496,6 +496,13 @@ class TestCommissionLatch(_SettlementCommon):
             [(JUL, 'Meals', 2, 70.0),
              (JUL, self.component.name, 2, 720.0),
              (AUG, self.component.name, 1, 300.0)])
+        # The form: the same three lines, each opening to its entries.
+        html = str(leave.x_commission_entries_html)
+        self.assertEqual(html.count('<details class="o_ksw_group">'), 3)
+        self.assertIn('<span class="o_ksw_group_what">Meals</span>', html)
+        self.assertIn('Meals — Lunch', html, 'The option is inside the group.')
+        self.assertIn('<span class="is_num">5</span>', html,
+                      'The total counts every record.')
 
     def test_past_accounting_without_a_latch_pays_nothing(self):
         leave = self._leave()

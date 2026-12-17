@@ -298,26 +298,40 @@ class HrLeave(models.Model):
             [Snapshot._row_from_entry(e)
              for e in leave._commission_entries_awaiting_approval()])
 
+    @api.model
+    def _group_commission_rows(self, rows):
+        """Rows summed per month and pay type (the option folded in: Meals,
+        not Meals — Lunch), each group keeping its own rows. One grouping
+        for the form and the prints, so the two never disagree."""
+        groups = {}
+        for row in rows:
+            key = (row['period'], row['component'] or row['what'])
+            group = groups.setdefault(key, {
+                'period': key[0], 'what': key[1], 'count': 0, 'amount': 0.0,
+                'rows': []})
+            group['count'] += 1
+            group['amount'] += row['amount']
+            group['rows'].append(row)
+        no_date = fields.Date.to_date('1900-01-01')
+        for group in groups.values():
+            group['rows'].sort(key=lambda r: r['date'] or no_date)
+        return sorted(groups.values(), key=lambda g: (
+            g['period'] or no_date, g['what']))
+
     def _commission_rows_summary(self):
         """The paid rows summed per month and pay type, for the prints.
 
-        The form keeps one row per entry (the accountant reviews them
-        there); a printed request lists Meals once a month with its count
-        and total rather than every meal and every overtime day.
+        The form opens a group to its entries; a printed request lists
+        Meals once a month with its count and total rather than every meal
+        and every overtime day.
         """
         self.ensure_one()
-        groups = {}
-        for row in self._commission_rows_for_display()[0]:
-            key = (row['period'], row['component'] or row['what'])
-            group = groups.setdefault(key, {
-                'period': key[0], 'what': key[1], 'count': 0, 'amount': 0.0})
-            group['count'] += 1
-            group['amount'] += row['amount']
-        return sorted(groups.values(), key=lambda g: (
-            g['period'] or fields.Date.to_date('1900-01-01'), g['what']))
+        return self._group_commission_rows(
+            self._commission_rows_for_display()[0])
 
-    # uid: the batch links and the Refresh button depend on who is looking.
-    @api.depends_context('uid')
+    # uid: the batch links and the Refresh button depend on who is looking;
+    # lang: the month names and headings are rendered in the reader's.
+    @api.depends_context('uid', 'lang')
     @api.depends('employee_id', 'request_date_from', 'holiday_status_id',
                  'x_annual_approval_state', 'x_commission_latched_date',
                  'x_commission_snapshot_ids.amount',
@@ -369,6 +383,9 @@ class HrLeave(models.Model):
                          leave)))
 
     def _render_commission_rows(self, rows):
+        """One line per month and pay type (record kit ``o_ksw_groups``),
+        opening to its entries: the request states the figures, the entries
+        are there for whoever reviews them."""
         # The batch number links to the batch for review — but only for a
         # viewer who can open it. The compute runs as sudo(), so the question
         # is asked as the real user; an approver outside the Commissions
@@ -378,8 +395,11 @@ class HrLeave(models.Model):
             [r['batch'].id for r in rows if r['batch']]).exists()
         readable = batches.with_env(
             self.env(su=False))._filtered_access('read')
-        body = Markup()
-        for row in rows:
+
+        def money(amount):
+            return '{:,.2f}'.format(amount)
+
+        def entry_row(row):
             batch = row['batch']
             if batch and batch in readable:
                 batch_ref = Markup(
@@ -389,32 +409,58 @@ class HrLeave(models.Model):
                      'title': _('Open the component')}
             else:
                 batch_ref = row['batch_name'] or ''
-            body += Markup(
-                '<tr><td>%(month)s</td><td>%(what)s</td><td>%(date)s</td>'
-                '<td>%(batch)s <span class="text-muted">(%(state)s)</span></td>'
+            return Markup(
+                '<tr><td>%(date)s</td><td>%(what)s</td>'
+                '<td>%(batch)s <span class="o_ksw_plan_muted">(%(state)s)</span></td>'
                 '<td class="text-end">%(amount)s</td></tr>'
             ) % {
-                'month': row['period'].strftime('%B %Y') if row['period'] else '',
-                'what': row['what'],
                 'date': format_date(self.env, row['date']) if row['date'] else '',
+                'what': row['what'],
                 'batch': batch_ref,
                 'state': row['state'],
-                'amount': '{:,.2f}'.format(row['amount']),
+                'amount': money(row['amount']),
+            }
+
+        body = Markup()
+        for group in self._group_commission_rows(rows):
+            body += Markup(
+                '<details class="o_ksw_group"><summary>'
+                '<span class="o_ksw_group_chev is_closed fa fa-chevron-right" aria-hidden="true"></span>'
+                '<span class="o_ksw_group_chev is_open fa fa-chevron-down" aria-hidden="true"></span>'
+                '<span>%(month)s</span><span class="o_ksw_group_what">%(what)s</span>'
+                '<span class="is_num">%(count)s</span>'
+                '<span class="is_num">%(amount)s</span></summary>'
+                '<table class="o_ksw_plan"><thead><tr><th>%(h_date)s</th>'
+                '<th>%(h_what)s</th><th>%(h_batch)s</th>'
+                '<th class="text-end">%(h_amount)s</th></tr></thead>'
+                '<tbody>%(rows)s</tbody></table></details>'
+            ) % {
+                'month': format_date(self.env, group['period'],
+                                     date_format='MMMM y')
+                if group['period'] else '',
+                'what': group['what'],
+                'count': group['count'],
+                'amount': money(group['amount']),
+                'h_date': _('Date'), 'h_what': _('Pay Type'),
+                'h_batch': _('Component'), 'h_amount': _('Amount'),
+                'rows': Markup().join(entry_row(r) for r in group['rows']),
             }
         return Markup(
-            '<table class="table table-sm o_ksw_commission_entries">'
-            '<thead><tr><th>%(h_month)s</th><th>%(h_what)s</th>'
-            '<th>%(h_date)s</th><th>%(h_batch)s</th>'
-            '<th class="text-end">%(h_amount)s</th></tr></thead>'
-            '<tbody>%(rows)s</tbody>'
-            '<tfoot><tr><th colspan="4">%(h_total)s</th>'
-            '<th class="text-end">%(total)s</th></tr></tfoot></table>'
+            '<div class="o_ksw_groups">'
+            '<div class="o_ksw_groups_head"><span></span><span>%(h_month)s</span>'
+            '<span>%(h_what)s</span><span class="is_num">%(h_count)s</span>'
+            '<span class="is_num">%(h_amount)s</span></div>'
+            '%(groups)s'
+            '<div class="o_ksw_groups_total"><span></span><span>%(h_total)s</span>'
+            '<span></span><span class="is_num">%(count)s</span>'
+            '<span class="is_num">%(total)s</span></div></div>'
         ) % {
             'h_month': _('Month'), 'h_what': _('Pay Type'),
-            'h_date': _('Date'), 'h_batch': _('Component'),
-            'h_amount': _('Amount'), 'h_total': _('Total'),
-            'rows': body,
-            'total': '{:,.2f}'.format(sum(r['amount'] for r in rows)),
+            'h_count': _('Records'), 'h_amount': _('Amount'),
+            'h_total': _('Total'),
+            'groups': body,
+            'count': len(rows),
+            'total': money(sum(r['amount'] for r in rows)),
         }
 
     # ------------------------------------------------------------------

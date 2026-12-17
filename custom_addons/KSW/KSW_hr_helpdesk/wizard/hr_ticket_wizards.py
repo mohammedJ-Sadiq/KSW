@@ -16,7 +16,7 @@ class KswHrTicketAssignWizard(models.TransientModel):
     ticket_id = fields.Many2one('ksw.hr.ticket', required=True, readonly=True)
     current_user_id = fields.Many2one(related='ticket_id.user_id', string='Now With')
     allowed_user_ids = fields.Many2many('res.users', compute='_compute_allowed')
-    user_id = fields.Many2one('res.users', string='Handler', required=True,
+    user_id = fields.Many2one('res.users', string='Assign To', required=True,
                               domain="[('id', 'in', allowed_user_ids)]")
     reason = fields.Char(help='Why it moves to someone else: the previous handler reads it.')
     load_html = fields.Html(compute='_compute_load_html', sanitize=False)

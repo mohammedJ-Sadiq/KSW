@@ -465,6 +465,11 @@
         <field name="model">hr.leave</field>
         <field name="inherit_id" ref="hr_holidays.hr_leave_view_tree"/>
         <field name="arch" type="xml">
+            <xpath expr="//field[@name='holiday_status_id']" position="before">
+                <field name="x_request_kind" widget="badge" optional="show"
+                       decoration-warning="x_request_kind == 'vacation'"
+                       decoration-muted="x_request_kind == 'time_off'"/>
+            </xpath>
             <xpath expr="//field[@name='state']" position="after">
                 <field name="x_annual_approval_state" widget="badge" optional="show"
                        string="Approval Progress"
@@ -525,6 +530,19 @@
                        string="Waiting For Me"
                        name="waiting_for_me_manager"
                        groups="hr_holidays.group_hr_holidays_user"/>
+            </xpath>
+            <!-- A vacation's HR step is a review (penalty, iqama renewal); other
+                 time off is one approval. Kept apart so neither is approved as
+                 the other (Dec 2026). -->
+            <xpath expr="//filter[@name='waiting_for_me_manager']" position="after">
+                <separator/>
+                <filter string="Vacations" name="kind_vacation"
+                        domain="[('x_request_kind', '=', 'vacation')]"/>
+                <filter string="Other Time Off" name="kind_time_off"
+                        domain="[('x_request_kind', '=', 'time_off')]"/>
+            </xpath>
+            <xpath expr="//filter[@name='group_employee']" position="before">
+                <filter name="group_kind" string="Kind" context="{'group_by': 'x_request_kind'}"/>
             </xpath>
 
             <xpath expr="//filter[@name='refused_leaves']" position="after">

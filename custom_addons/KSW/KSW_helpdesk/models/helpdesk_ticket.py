@@ -864,6 +864,14 @@ class HelpdeskTicket(models.Model):
         return {'type': 'ir.actions.act_window', 'res_model': model, 'name': name, 'view_mode': 'form',
                 'target': 'new', 'context': dict(ctx, default_ticket_id=self.id)}
 
+    def action_submit(self):
+        """The new ticket form's Submit: the client saves the record first, and
+        create() has already routed it; this only confirms it to the requester."""
+        self.ensure_one()
+        return {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {
+            'type': 'success', 'sticky': False,
+            'message': _('%s is sent to IT. Follow it in Helpdesk, My Tickets.', self.ticket_ref)}}
+
     def action_take(self):
         self._check_right('x_can_take', _('Only the IT Team takes a ticket.'))
         for t in self:

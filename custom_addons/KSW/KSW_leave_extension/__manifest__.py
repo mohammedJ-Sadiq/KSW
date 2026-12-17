@@ -1,6 +1,6 @@
 {
     'name': 'KSW Vacation Extension',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'author': 'Mohammed Albadr',
     'category': 'Human Resources',
     'summary': 'Extend an approved vacation from its last day, with the '
@@ -44,6 +44,7 @@
         'data/leave_type_data.xml',
         'views/hr_leave_type_views.xml',
         'views/hr_leave_views.xml',
+        'views/ksw_leave_return_prompt_views.xml',
     ],
     'installable': True,
     'application': False,

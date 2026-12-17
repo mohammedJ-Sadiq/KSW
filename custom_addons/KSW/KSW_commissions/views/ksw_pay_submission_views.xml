@@ -352,17 +352,22 @@
                 <field name="entry_count" string="Records"/>
                 <field name="employee_count"/>
                 <field name="total_amount" sum="Total"/>
+                <field name="x_approved_amount" sum="Approved"/>
                 <field name="acc_entry_count" string="With Accounting"
-                       optional="show"/>
+                       optional="hide"/>
                 <field name="pending_entry_count" string="Waiting on GM"
-                       optional="show"/>
+                       optional="hide"/>
                 <field name="x_returned_entry_count" string="Entries Returned"
-                       optional="show"
+                       optional="hide"
                        decoration-warning="x_returned_entry_count"/>
-                <field name="state" widget="badge"
+                <!-- Where it waits and how much of it: the state alone named
+                     the earliest step and read as the whole batch. -->
+                <field name="x_status_label" widget="badge"
                        decoration-info="state == 'checking'"
                        decoration-success="state in ['submitted', 'approved']"
                        decoration-warning="state == 'returned'"/>
+                <field name="x_open_summary" optional="show"/>
+                <field name="state" column_invisible="1"/>
                 <field name="currency_id" column_invisible="1"/>
             </list>
         </field>

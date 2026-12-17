@@ -2013,6 +2013,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_deduction_commission_only__state__approved
 #. odoo-python
 #: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_submission__x_approved_amount
 msgid "Approved"
 msgstr "معتمد"
 
@@ -7022,6 +7023,8 @@ msgid "Recorded %(label)s"
 msgstr "%(label)s المسجَّلة"
 
 #. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/hr_leave.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_list
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_form
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_form
@@ -7987,6 +7990,7 @@ msgstr "الحالة"
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_sales_commission_bas_line__status
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_sales_commission_bas_line_search
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_deduction_commission_only_search
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_submission__x_status_label
 msgid "Status"
 msgstr "الحالة"
 
@@ -16431,3 +16435,88 @@ msgstr "إعدادات العمولات"
 #: model:ir.ui.menu,name:KSW_commissions.menu_ksw_bas_customer_month
 msgid "Customer Rep by Month"
 msgstr "مندوب العميل حسب الشهر"
+
+#. module: KSW_commissions
+#. odoo-python
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_sub_batch__state__returned
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_submission__state__returned
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "Back with Supervisor"
+msgstr "لدى المشرف للتصحيح"
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_submission__x_open_summary
+msgid "Still Open"
+msgstr "لم يُعتمد بعد"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "%(n)s employees"
+msgstr "%(n)s موظفين"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "%(n)s returned"
+msgstr "%(n)s مُعادة"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "%(state)s: %(n)s of %(t)s rows"
+msgstr "%(state)s: %(n)s من %(t)s بنود"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "%(n)s being entered"
+msgstr "%(n)s قيد الإدخال"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "%(n)s back with supervisor"
+msgstr "%(n)s لدى المشرف"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "%(n)s with Accounting"
+msgstr "%(n)s لدى المحاسبة"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "%(n)s with the GM"
+msgstr "%(n)s لدى المدير العام"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "%(n)s approved"
+msgstr "%(n)s معتمدة"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "%(n)s paid"
+msgstr "%(n)s مدفوعة"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "early: %(names)s"
+msgstr "مبكراً: %(names)s"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "%(n)s rows back with %(who)s for correction (%(what)s)"
+msgstr "%(n)s بنود أُعيدت إلى %(who)s للتصحيح (%(what)s)"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+msgid "%(n)s rows already approved (%(a)s)"
+msgstr "%(n)s بنود معتمدة مسبقاً (%(a)s)"

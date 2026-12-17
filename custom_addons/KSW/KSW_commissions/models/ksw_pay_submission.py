@@ -41,7 +41,7 @@ SUBMISSION_STATES = [
     ('draft', 'Being Prepared'),
     ('checking', 'With Accounting'),
     ('submitted', 'Submitted to GM'),
-    ('returned', 'Returned for Correction'),
+    ('returned', 'Back with Supervisor'),
     ('approved', 'Approved'),
 ]
 

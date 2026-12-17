@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_ksw_leave_return_prompt_form_extension" model="ir.ui.view">
+        <field name="name">ksw.leave.return.prompt.form.extension</field>
+        <field name="model">ksw.leave.return.prompt</field>
+        <field name="inherit_id" ref="KSW_annual_leave.view_ksw_leave_return_prompt_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='leave_id']" position="after">
+                <field name="can_extend" invisible="1"/>
+            </xpath>
+            <xpath expr="//button[@name='action_confirm_return']" position="after">
+                <button string="Extend Vacation" name="action_extend_vacation" type="object"
+                        class="btn-secondary" icon="fa-plus" invisible="not can_extend"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -70,7 +70,7 @@
                 <field name="user_id" widget="many2one_avatar_user" optional="show"/>
                 <field name="asset_id" optional="hide"/>
                 <field name="channel" optional="hide"/>
-                <field name="create_date" optional="hide" widget="date"/>
+                <field name="create_date" optional="hide" options="{'show_time': false}"/>
                 <field name="close_date" optional="hide"/>
                 <field name="resolution_hours" optional="hide" string="Resolution (h)"/>
                 <field name="satisfaction" optional="hide" widget="badge"/>
@@ -118,6 +118,8 @@
                 <field name="x_sla_status" invisible="1"/>
                 <field name="x_first_response_date" invisible="1"/>
                 <header>
+                    <button name="action_submit" type="object" string="Submit Ticket" class="oe_highlight"
+                            invisible="id"/>
                     <button name="action_approve" type="object" string="Approve" class="oe_highlight" invisible="not x_can_approve"/>
                     <button name="action_open_refuse" type="object" string="Refuse" invisible="not x_can_approve"/>
                     <button name="action_take" type="object" string="Take It" class="oe_highlight" invisible="not x_can_take"/>
@@ -216,7 +218,7 @@
                         </div>
                         <div class="o_ksw_fact" invisible="not id">
                             <span class="o_ksw_fact_label">Received</span>
-                            <field name="create_date" readonly="1" widget="date"/>
+                            <field name="create_date" readonly="1" options="{'show_time': false}"/>
                         </div>
                         <div class="o_ksw_fact" invisible="not id or not x_response_due or is_closed or x_first_response_date">
                             <span class="o_ksw_fact_label">First Response Due</span>
@@ -343,7 +345,7 @@
                             <list>
                                 <field name="ticket_ref"/>
                                 <field name="employee_id"/>
-                                <field name="create_date" widget="date"/>
+                                <field name="create_date" options="{'show_time': false}"/>
                                 <field name="state" widget="badge"/>
                             </list>
                         </field>

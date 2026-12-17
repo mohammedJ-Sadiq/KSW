@@ -55,12 +55,27 @@ class KswPayEntryPipeline(models.AbstractModel):
         return out
 
     @api.model
-    def _ksw_pipeline_track(self, pipe):
+    def _ksw_rows_brief(self, entries):
+        """Which rows, in the words a reader checks: per component, the
+        employee when it is one, else how many. "Overtime: ISHFAQ AHMED"
+        says what a bare "Returned" never could (Workshop, Nov 2026: 22
+        of 71 rows, one man's overtime)."""
+        parts = []
+        for component in entries.component_id.sorted(lambda c: (c.sequence, c.id)):
+            people = entries.filtered(lambda e, c=component: e.component_id == c).employee_id
+            who = people.name if len(people) == 1 else self.env._('%(n)s employees', n=len(people))
+            parts.append('%s: %s' % (component.name, who))
+        return '; '.join(parts)
+
+    @api.model
+    def _ksw_pipeline_track(self, pipe, approved_note=''):
         """A step with rows waiting is current; an empty step before the
         first waiting one is done, after it still to come."""
         env = self.env
         money = lambda a: formatLang(env, a, digits=2)
-        order = [('entering', env._('Entering')), ('accounting', env._('With Accounting')),
+        # Rows sent back sit with the supervisor: say so, not "Entering".
+        first_label = env._('Back with Supervisor') if pipe['returned'][0] else env._('Entering')
+        order = [('entering', first_label), ('accounting', env._('With Accounting')),
                  ('gm', env._('With the GM')), ('approved', env._('Approved')), ('paid', env._('Paid'))]
         counts = dict(pipe)
         counts['entering'] = [pipe['entering'][0] + pipe['returned'][0], pipe['entering'][1] + pipe['returned'][1]]
@@ -70,6 +85,10 @@ class KswPayEntryPipeline(models.AbstractModel):
         for idx, (key, label) in enumerate(order):
             count, amount = counts[key]
             meta = env._('%(n)s rows · %(a)s', n=count, a=money(amount)) if count else ''
+            if key == 'entering' and pipe['returned'][0]:
+                meta += ' · ' + env._('%(n)s returned', n=pipe['returned'][0])
+            elif key == 'approved' and count and approved_note:
+                meta += ' · ' + approved_note
             if key in ('approved', 'paid'):
                 state = 'done' if count else 'todo'
             elif count:
@@ -86,12 +105,60 @@ class KswPaySubmission(models.Model):
     x_next_html = fields.Html(compute='_compute_ksw_page', sanitize=False, string='What Happens Now')
     x_track_html = fields.Html(compute='_compute_ksw_page', sanitize=False, string='Rows by Step')
     x_period_label = fields.Char(compute='_compute_ksw_period_label', string='Month')
+    # The state names the step the batch waits at, which is the earliest
+    # step any row is at; on its own it read as if every row were there
+    # (Dec 2026: Disouky "With Accounting" with 5,212 of 8,663 approved
+    # early; Workshop "Returned for Correction" for 22 of 71 rows). The
+    # lists show these three instead.
+    x_status_label = fields.Char(compute='_compute_ksw_status', string='Status')
+    x_approved_amount = fields.Monetary(compute='_compute_ksw_status', string='Approved')
+    x_open_summary = fields.Char(compute='_compute_ksw_status', string='Still Open')
 
     @api.depends('period')
     @api.depends_context('lang')
     def _compute_ksw_period_label(self):
         for rec in self:
             rec.x_period_label = rec._ksw_month_name(rec.period) if rec.period else False
+
+    #: The rows the state is about: where the batch waits.
+    _KSW_STATE_STEPS = {
+        'draft': ('entering', 'returned'), 'returned': ('entering', 'returned'),
+        'checking': ('accounting',), 'submitted': ('gm',), 'approved': ('approved', 'paid'),
+    }
+
+    @api.depends_context('lang')
+    @api.depends('state', 'entry_count', 'acc_entry_count', 'pending_entry_count',
+                 'approved_entry_count', 'x_returned_entry_count', 'run_id.state')
+    def _compute_ksw_status(self):
+        Pipe = self.env['ksw.pay.pipeline']
+        labels = dict(self._fields['state']._description_selection(self.env))
+        others = [('entering', self.env._('%(n)s being entered')),
+                  ('returned', self.env._('%(n)s back with supervisor')),
+                  ('accounting', self.env._('%(n)s with Accounting')),
+                  ('gm', self.env._('%(n)s with the GM')),
+                  ('approved', self.env._('%(n)s approved')),
+                  ('paid', self.env._('%(n)s paid'))]
+        for rec in self:
+            entries = rec.sudo().batch_ids.entry_ids
+            pipe = Pipe._ksw_pipeline(entries, paid=rec.sudo().run_id.state == 'paid')
+            steps = self._KSW_STATE_STEPS.get(rec.state, ())
+            total = sum(v[0] for v in pipe.values())
+            here = sum(pipe[k][0] for k in steps)
+            label = labels.get(rec.state, '')
+            if total and here and here != total:
+                label = self.env._('%(state)s: %(n)s of %(t)s rows', state=label, n=here, t=total)
+                label += ''.join(' · ' + text % {'n': pipe[k][0]}
+                                 for k, text in others if k not in steps and pipe[k][0])
+            rec.x_status_label = label
+            rec.x_approved_amount = pipe['approved'][1] + pipe['paid'][1]
+            rec.x_open_summary = Pipe._ksw_rows_brief(
+                entries.filtered(lambda e: e.state in ('draft', 'submitted'))) or False
+
+    def _ksw_early_note(self, entries):
+        """Approved early in a sub-batch: name them, or the GM cannot tell
+        that part of the month is already decided."""
+        subs = entries.filtered(lambda e: e.state == 'approved').x_sub_batch_id
+        return self.env._('early: %(names)s', names=', '.join(subs.mapped('name'))) if subs else ''
 
     def _ksw_month_name(self, period):
         from babel.dates import format_date as babel_format
@@ -143,18 +210,24 @@ class KswPaySubmission(models.Model):
                 if pipe['gm'][0]:
                     parts.append(self.env._('%(n)s rows with the General Manager, %(who)s', n=pipe['gm'][0], who=gm))
                 if pipe['returned'][0]:
-                    parts.append(self.env._('%(n)s rows back with %(who)s for correction',
-                                            n=pipe['returned'][0], who=supervisor))
+                    parts.append(self.env._('%(n)s rows back with %(who)s for correction (%(what)s)',
+                                            n=pipe['returned'][0], who=supervisor,
+                                            what=Pipe._ksw_rows_brief(entries.filtered(
+                                                lambda e: e.state == 'draft' and e.x_return_reason))))
                 if pipe['entering'][0]:
                     parts.append(self.env._('%(n)s rows still being entered by %(who)s',
                                             n=pipe['entering'][0], who=supervisor))
+                if parts and pipe['approved'][0]:
+                    parts.append(self.env._('%(n)s rows already approved (%(a)s)',
+                                            n=pipe['approved'][0], a=money(pipe['approved'][1])))
                 if not parts and pipe['paid'][0]:
                     parts.append(self.env._('Approved and paid'))
                 elif not parts and pipe['approved'][0]:
                     parts.append(self.env._('Approved; paid with the month'))
                 html = _line('', 'fa-info-circle', '; '.join(parts) + '.') if parts else False
             rec.x_next_html = html
-            rec.x_track_html = Pipe._ksw_pipeline_track(pipe) if entries else False
+            rec.x_track_html = Pipe._ksw_pipeline_track(
+                pipe, approved_note=rec._ksw_early_note(entries)) if entries else False
 
 
 class KswPayRun(models.Model):

@@ -57,3 +57,21 @@ class TestLeaveObjectPage(TransactionCase):
         self.assertIn(('Penalty', -125.0), amounts)
         self.assertIn(('Flight ticket', 900.0), amounts)
         self.env['ir.actions.report']._render_qweb_html('KSW_annual_leave.action_report_leave_request', leave.ids)
+
+    def test_head_shows_nationality_on_any_request(self):
+        """Not only annual / EOS: every request's head says the employee's
+        nationality, and a blank one shows as a gap."""
+        calendar = self.env['resource.calendar'].create({'name': 'Head Calendar', 'tz': 'Asia/Riyadh'})
+        employee = self.env['hr.employee'].create({
+            'name': 'Head Nationality Driver', 'resource_calendar_id': calendar.id,
+            'tz': 'Asia/Riyadh', 'country_id': self.env.ref('base.in').id})
+        sick = self.env['hr.leave.type'].create({
+            'name': 'Head Sick Leave', 'requires_allocation': False,
+            'leave_validation_type': 'no_validation', 'request_unit': 'day'})
+        leave = self.env['hr.leave'].with_context(tracking_disable=True).create({
+            'employee_id': employee.id, 'holiday_status_id': sick.id,
+            'request_date_from': '2031-03-02', 'request_date_to': '2031-03-03'})
+        self.assertIn('Nationality: India', str(leave.x_summary_html))
+        employee.sudo().write({'country_id': False})
+        leave.invalidate_recordset()
+        self.assertIn('Nationality: —', str(leave.x_summary_html))

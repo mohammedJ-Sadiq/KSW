@@ -70,7 +70,7 @@
                         commission run leaves these entries out.
                     </p>
                     <field name="x_commission_entries_html" nolabel="1"
-                           readonly="1"
+                           readonly="1" class="o_ksw_checks"
                            invisible="not x_commission_entries_count"/>
                 </div>
 
@@ -107,7 +107,7 @@
                     approves them, the accountant can include them with
                     <em>Refresh Commissions</em> at Step 4.
                     <field name="x_commission_pending_html" nolabel="1"
-                           readonly="1"/>
+                           readonly="1" class="o_ksw_checks"/>
                 </div>
 
                 <div class="alert alert-warning" role="alert"

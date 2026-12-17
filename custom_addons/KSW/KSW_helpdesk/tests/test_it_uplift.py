@@ -312,3 +312,24 @@ class TestItTicketFromTheForm(TransactionCase):
         ticket = form.save()
         self.assertEqual(ticket.state, 'new')
         self.assertTrue(ticket.ticket_ref.startswith('INC'))
+
+
+@tagged('post_install', '-at_install')
+class TestItFormButtons(TransactionCase):
+    """A new ticket has a Submit button; the Assign dialog names who it goes to (Dec 2026)."""
+
+    def test_new_ticket_has_submit_and_assign_lists_the_team(self):
+        self.assertIn('name="action_submit"', self.env['helpdesk.ticket'].get_view(view_type='form')['arch'])
+        arch = self.env['helpdesk.ticket.assign.wizard'].get_view(view_type='form')['arch']
+        self.assertIn('name="user_id" widget="radio"', arch)
+        agent = new_test_user(self.env, login='itfb_agent', groups='base.group_user,' + AGENT,
+                              password='itfb_agent_pass_2026')
+        requester = new_test_user(self.env, login='itfb_req', groups='base.group_user', password='itfb_req_pass_2026')
+        emp = self.env['hr.employee'].sudo().create({'name': 'Itfb Requester', 'user_id': requester.id})
+        t = self.env['helpdesk.ticket'].with_user(requester).create({
+            'name': 'Broken', 'description': '<p>x</p>', 'employee_id': emp.id,
+            'category_id': self.env.ref('KSW_helpdesk.ticket_category_printer').id})
+        action = t.with_user(requester).action_submit()
+        self.assertIn(t.ticket_ref, action['params']['message'])
+        wizard = self.env['helpdesk.ticket.assign.wizard'].with_user(agent).new({'ticket_id': t.id})
+        self.assertIn(agent, wizard.allowed_user_ids._origin)

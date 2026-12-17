@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 04:07+0000\n"
-"PO-Revision-Date: 2026-12-17 04:07+0000\n"
+"POT-Creation-Date: 2026-12-17 08:48+0000\n"
+"PO-Revision-Date: 2026-12-17 08:48+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar_001\n"
@@ -143,6 +143,12 @@ msgstr "لا يوجد بريد مسجل لـ %s: أبلغه هاتفيًا بأ�
 #: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
 msgid "%s is not on the HR Desk Team."
 msgstr "%s ليس من فريق مكتب الموارد البشرية."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "%s is sent to HR. Follow it in HR Desk, My HR Requests."
+msgstr "أُرسل %s إلى الموارد البشرية. تابعه في مكتب الموارد البشرية، طلباتي."
 
 #. module: KSW_hr_helpdesk
 #. odoo-python
@@ -839,6 +845,11 @@ msgstr "إسناد"
 #: model:ir.model,name:KSW_hr_helpdesk.model_ksw_hr_ticket_assign_wizard
 msgid "Assign HR Request"
 msgstr "إسناد طلب الموارد البشرية"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_assign_wizard__user_id
+msgid "Assign To"
+msgstr "إسناد إلى"
 
 #. module: KSW_hr_helpdesk
 #. odoo-python
@@ -1701,7 +1712,6 @@ msgstr "أعالجها"
 #. odoo-python
 #: code:addons/KSW_hr_helpdesk/wizard/hr_report_wizard.py:0
 #: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__user_id
-#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_assign_wizard__user_id
 #: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
 #: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_search
 msgid "Handler"
@@ -3262,6 +3272,11 @@ msgstr ""
 "متأخر: تجاوز تاريخ الاستحقاق\n"
 "اليوم: تاريخ النشاط هو اليوم\n"
 "مخطط: أنشطة مستقبلية."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "Submit Request"
+msgstr "إرسال الطلب"
 
 #. module: KSW_hr_helpdesk
 #: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
