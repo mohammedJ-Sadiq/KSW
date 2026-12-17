@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The requester's three emails (received, a question, resolved), and the
+         refusal of a ticket that needed approval. -->
+    <data noupdate="1">
+        <record id="mail_template_ticket_received" model="mail.template">
+            <field name="name">IT Ticket: Received</field>
+            <field name="model_id" ref="model_helpdesk_ticket"/>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_from">{{ object.company_id.email }}</field>
+            <field name="email_to">{{ object._ksw_employee_email() }}</field>
+            <field name="lang">{{ object._ksw_employee_lang() }}</field>
+            <field name="subject">IT ticket {{ object.ticket_ref }} received</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+                <div>
+                    <p>Dear <t t-out="object.employee_id.sudo().name or ''"/>,</p>
+                    <p>IT received your ticket <strong><t t-out="object.ticket_ref"/></strong>: <t t-out="object.name"/>.</p>
+                    <p t-if="object.x_due_date">It is due by <strong><t t-out="format_datetime(object.x_due_date, dt_format='EEEE d MMMM, HH:mm')"/></strong>. You can follow it in Odoo, Helpdesk, My Tickets.</p>
+                    <p t-else="">It waits for <t t-out="object.approver_id.name or ''"/> to approve it; IT plans it from then. You can follow it in Odoo, Helpdesk, My Tickets.</p>
+                    <p>IT Helpdesk</p>
+                </div>
+            </field>
+        </record>
+
+        <record id="mail_template_ticket_question" model="mail.template">
+            <field name="name">IT Ticket: Question to the Requester</field>
+            <field name="model_id" ref="model_helpdesk_ticket"/>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_from">{{ object.company_id.email }}</field>
+            <field name="email_to">{{ object._ksw_employee_email() }}</field>
+            <field name="lang">{{ object._ksw_employee_lang() }}</field>
+            <field name="subject">IT needs something for ticket {{ object.ticket_ref }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+                <div>
+                    <p>Dear <t t-out="object.employee_id.sudo().name or ''"/>,</p>
+                    <p>To go on with your ticket <strong><t t-out="object.ticket_ref"/></strong>, IT needs an answer from you:</p>
+                    <p><em><t t-out="object.question or ''"/></em></p>
+                    <p>Reply on the ticket in Odoo, or contact <t t-out="object.user_id.name or 'IT'"/>.</p>
+                    <p>IT Helpdesk</p>
+                </div>
+            </field>
+        </record>
+
+        <record id="mail_template_ticket_resolved" model="mail.template">
+            <field name="name">IT Ticket: Resolved</field>
+            <field name="model_id" ref="model_helpdesk_ticket"/>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_from">{{ object.company_id.email }}</field>
+            <field name="email_to">{{ object._ksw_employee_email() }}</field>
+            <field name="lang">{{ object._ksw_employee_lang() }}</field>
+            <field name="subject">IT ticket {{ object.ticket_ref }} resolved</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+                <div>
+                    <p>Dear <t t-out="object.employee_id.sudo().name or ''"/>,</p>
+                    <p>Your ticket <strong><t t-out="object.ticket_ref"/></strong> (<t t-out="object.name"/>) is resolved<t t-if="object.closed_by"> by <t t-out="object.closed_by.name"/></t>.</p>
+                    <t t-if="object.resolution_notes"><p><strong>How it was solved:</strong></p><t t-out="object.resolution_notes"/></t>
+                    <p>If it is not solved, reply on the ticket in Odoo within five days and it reopens. You can also rate the help there.</p>
+                    <p>IT Helpdesk</p>
+                </div>
+            </field>
+        </record>
+
+        <record id="mail_template_ticket_refused" model="mail.template">
+            <field name="name">IT Ticket: Refused</field>
+            <field name="model_id" ref="model_helpdesk_ticket"/>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_from">{{ object.company_id.email }}</field>
+            <field name="email_to">{{ object._ksw_employee_email() }}</field>
+            <field name="lang">{{ object._ksw_employee_lang() }}</field>
+            <field name="subject">IT ticket {{ object.ticket_ref }} refused</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+                <div>
+                    <p>Dear <t t-out="object.employee_id.sudo().name or ''"/>,</p>
+                    <p>Your ticket <strong><t t-out="object.ticket_ref"/></strong> was refused by <t t-out="object.approver_id.name or ''"/>:</p>
+                    <p><em><t t-out="object.refuse_reason or ''"/></em></p>
+                    <p>IT Helpdesk</p>
+                </div>
+            </field>
+        </record>
+    </data>
+</odoo>

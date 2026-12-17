@@ -7,3 +7,4 @@ from . import test_document_access
 from . import test_driver_card_import
 from . import test_documents_only
 from . import test_renew
+from . import test_renewals

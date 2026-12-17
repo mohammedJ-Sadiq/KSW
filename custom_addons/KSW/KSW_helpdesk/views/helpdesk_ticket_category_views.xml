@@ -1,15 +1,55 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- The IT catalogue: a card per request type; the card decides incident or
+         service request. An open known issue shows on its card. -->
+    <record id="helpdesk_ticket_category_view_catalogue" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.category.catalogue</field>
+        <field name="model">helpdesk.ticket.category</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <kanban create="0" records_draggable="0" group_create="0" quick_create="0" action="action_start" type="object">
+                <field name="icon"/>
+                <field name="kind"/>
+                <field name="ticket_type"/>
+                <field name="approval"/>
+                <field name="x_known_issue_text"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex align-items-start gap-2">
+                            <i t-att-class="'fa fa-lg mt-1 text-primary ' + (record.icon.raw_value or 'fa-life-ring')" title="Request type" role="img" aria-label="Request type"/>
+                            <div class="flex-grow-1">
+                                <field name="ticket_type" class="text-muted small text-uppercase fw-semibold"/>
+                                <div class="fw-bold"><field name="name"/></div>
+                                <div class="text-muted small"><field name="description"/></div>
+                                <div t-if="record.x_known_issue_text.raw_value" class="mt-1 small text-warning fw-semibold">
+                                    <i class="fa fa-bullhorn" title="Known issue" role="img" aria-label="Known issue"/>
+                                    IT already knows: <field name="x_known_issue_text"/>
+                                </div>
+                                <div class="mt-1">
+                                    <span t-if="record.kind.raw_value == 'redirect'" class="badge text-bg-info">Opens its own request</span>
+                                    <span t-if="record.approval.raw_value != 'none'" class="badge text-bg-light">Approved first</span>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
 
     <record id="helpdesk_ticket_category_view_list" model="ir.ui.view">
         <field name="name">helpdesk.ticket.category.list</field>
         <field name="model">helpdesk.ticket.category</field>
         <field name="arch" type="xml">
-            <list editable="bottom" default_group_by="ticket_type">
-                <field name="ticket_type" widget="badge"/>
+            <list>
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
-                <field name="icon"/>
+                <field name="ticket_type" widget="badge" decoration-danger="ticket_type == 'incident'"
+                       decoration-info="ticket_type == 'request'"/>
+                <field name="kind" optional="hide"/>
+                <field name="default_user_id" widget="many2one_avatar_user"/>
+                <field name="approval" optional="show"/>
+                <field name="active" column_invisible="1"/>
             </list>
         </field>
     </record>
@@ -20,12 +60,44 @@
         <field name="arch" type="xml">
             <form>
                 <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <div class="o_ksw_eyebrow">IT Request Type</div>
+                        <h1><field name="name" placeholder="e.g. Printer Problem"/></h1>
+                    </div>
                     <group>
-                        <field name="name"/>
-                        <field name="ticket_type" widget="radio"/>
-                        <field name="icon" placeholder="fa-question-circle"/>
-                        <field name="color" widget="color_picker"/>
-                        <field name="active" invisible="1"/>
+                        <group string="What It Is">
+                            <field name="ticket_type" widget="radio" options="{'horizontal': true}"/>
+                            <field name="kind" widget="radio"/>
+                            <field name="description" placeholder="What the requester should include"/>
+                            <field name="icon"/>
+                            <field name="color" widget="color_picker"/>
+                        </group>
+                        <group string="Who Handles It" invisible="kind == 'redirect'">
+                            <field name="default_user_id" widget="many2one_avatar_user" options="{'no_create': True}"/>
+                            <field name="ask_impact"/>
+                        </group>
+                        <group string="Opens" invisible="kind != 'redirect'">
+                            <field name="redirect_action" required="kind == 'redirect'"/>
+                            <field name="redirect_new_form"/>
+                        </group>
+                    </group>
+                    <group invisible="kind == 'redirect'">
+                        <group string="What It Asks For">
+                            <field name="f_asset" widget="radio" options="{'horizontal': true}"/>
+                            <field name="f_needed_by" widget="radio" options="{'horizontal': true}"/>
+                            <field name="f_location" widget="radio" options="{'horizontal': true}"/>
+                            <field name="f_attachment" widget="radio" options="{'horizontal': true}"/>
+                        </group>
+                        <group string="Before IT Acts">
+                            <field name="approval" widget="radio"/>
+                        </group>
+                    </group>
+                    <group string="Who Sees It">
+                        <div class="text-muted" colspan="2">Empty means everyone.</div>
+                        <field name="audience_department_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="audience_group_ids" widget="many2many_tags" options="{'no_create': True}"/>
                     </group>
                 </sheet>
             </form>
@@ -38,20 +110,54 @@
         <field name="arch" type="xml">
             <search>
                 <field name="name"/>
-                <filter string="Incident" name="incident" domain="[('ticket_type', '=', 'incident')]"/>
-                <filter string="Service Request" name="request" domain="[('ticket_type', '=', 'request')]"/>
-                <group>
-                    <filter string="Ticket Type" name="group_type" context="{'group_by': 'ticket_type'}"/>
-                </group>
+                <field name="description"/>
+                <filter name="filter_incident" string="Something Is Broken" domain="[('ticket_type', '=', 'incident')]"/>
+                <filter name="filter_request" string="I Need Something" domain="[('ticket_type', '=', 'request')]"/>
+                <separator/>
+                <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
+                <searchpanel>
+                    <field name="ticket_type" string="Type" icon="fa-folder-open" select="one"/>
+                </searchpanel>
             </search>
         </field>
     </record>
 
     <record id="helpdesk_ticket_category_action" model="ir.actions.act_window">
-        <field name="name">Categories</field>
+        <field name="name">Request Types</field>
         <field name="res_model">helpdesk.ticket.category</field>
         <field name="view_mode">list,form</field>
-        <field name="context">{'search_default_group_type': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('helpdesk_ticket_category_view_list')}), (0, 0, {'view_mode': 'form', 'view_id': ref('helpdesk_ticket_category_view_form')})]"/>
     </record>
 
+    <record id="action_it_catalogue" model="ir.actions.act_window">
+        <field name="name">New IT Ticket</field>
+        <field name="res_model">helpdesk.ticket.category</field>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="helpdesk_ticket_category_view_catalogue"/>
+        <field name="search_view_id" ref="helpdesk_ticket_category_view_search"/>
+        <field name="domain">[('x_available', '=', True)]</field>
+        <field name="help" type="html"><p>IT has not set up any request types yet.</p></field>
+    </record>
+
+    <!-- Service levels: a short configuration list (KSW standard: editable list
+         when a record has few fields). -->
+    <record id="helpdesk_sla_target_view_list" model="ir.ui.view">
+        <field name="name">helpdesk.sla.target.list</field>
+        <field name="model">helpdesk.sla.target</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="ticket_type"/>
+                <field name="priority" widget="priority"/>
+                <field name="response_hours" widget="float_time"/>
+                <field name="resolution_hours" widget="float_time"/>
+                <field name="calendar_id" placeholder="Around the clock" options="{'no_create': True}"/>
+            </list>
+        </field>
+    </record>
+    <record id="helpdesk_sla_target_action" model="ir.actions.act_window">
+        <field name="name">Service Levels</field>
+        <field name="res_model">helpdesk.sla.target</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html"><p>Hours from receipt (or approval) to the first answer, and to resolved, counted in each level's working hours.</p></field>
+    </record>
 </odoo>

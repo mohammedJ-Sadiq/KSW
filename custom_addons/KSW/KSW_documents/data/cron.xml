@@ -1,12 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Dec 2026: refreshes the Renewals list (statuses move with the date)
+         and removes the per-document to-dos older versions created. -->
     <record id="cron_document_alerts" model="ir.cron">
-        <field name="name">Documents: to-dos for documents expiring or expired</field>
+        <field name="name">Documents: refresh the Renewals list</field>
         <field name="model_id" ref="model_ksw_document"/>
         <field name="state">code</field>
         <field name="code">model._cron_document_alerts()</field>
         <field name="interval_number">1</field>
         <field name="interval_type">days</field>
+    </record>
+    <record id="cron_weekly_digest" model="ir.cron">
+        <field name="name">Documents: weekly digest to the Documents officers</field>
+        <field name="model_id" ref="model_ksw_document_requirement"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_weekly_digest()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">weeks</field>
     </record>
     <record id="cron_monthly_imports" model="ir.cron">
         <field name="name">Documents: this month's government exports to import</field>

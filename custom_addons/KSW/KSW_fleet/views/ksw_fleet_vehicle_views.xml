@@ -63,7 +63,7 @@
                     <button name="action_confirm" type="object"
                             string="Confirm"
                             class="oe_highlight"
-                            groups="hr.group_hr_user"
+                            groups="hr.group_hr_user,KSW_fleet.group_vehicle_confirm"
                             invisible="state != 'draft'"/>
                     <field name="state" widget="statusbar"/>
                 </header>

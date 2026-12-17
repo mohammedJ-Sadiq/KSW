@@ -732,7 +732,6 @@ msgstr "سبب أكثر من مركبة"
 msgid "Vehicle Limit"
 msgstr "الحد الأعلى للمركبات"
 
-
 #. module: KSW_fleet
 #: model_terms:ir.ui.view,arch_db:KSW_fleet.view_ksw_fleet_vehicle_form
 msgid "Answers for It (Custody)"
@@ -768,3 +767,8 @@ msgstr "بانتظاري"
 #: model_terms:ir.ui.view,arch_db:KSW_fleet.view_ksw_fleet_vehicle_form
 msgid "Who Drives It"
 msgstr "من يقودها"
+
+#. module: KSW_fleet
+#: model:res.groups,name:KSW_fleet.group_vehicle_confirm
+msgid "Vehicles: Confirm Draft Vehicles"
+msgstr "المركبات: اعتماد المركبات المسودة"

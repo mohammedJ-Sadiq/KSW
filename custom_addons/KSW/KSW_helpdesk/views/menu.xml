@@ -33,6 +33,12 @@
               action="action_helpdesk_ticket_my_tickets"
               sequence="2"/>
 
+    <menuitem id="menu_helpdesk_catalogue"
+              name="New IT Ticket"
+              parent="menu_helpdesk_root"
+              action="action_it_catalogue"
+              sequence="3"/>
+
     <!-- Read-only: an employee's own IT equipment, never anyone else's
          (see it_asset_rule_user_own + the action's own domain), and never
          editable - only the IT Team can change asset data. -->
@@ -50,6 +56,20 @@
               sequence="10"
               groups="KSW_helpdesk.group_helpdesk_agent"/>
 
+    <menuitem id="menu_helpdesk_known_issues"
+              name="Known Issues"
+              parent="menu_helpdesk_root"
+              action="action_helpdesk_known_issues"
+              sequence="11"
+              groups="KSW_helpdesk.group_helpdesk_agent"/>
+
+    <menuitem id="menu_helpdesk_solutions"
+              name="Reusable Solutions"
+              parent="menu_helpdesk_root"
+              action="action_helpdesk_solutions"
+              sequence="13"
+              groups="KSW_helpdesk.group_helpdesk_agent"/>
+
     <menuitem id="menu_helpdesk_history"
               name="Ticket History"
               parent="menu_helpdesk_root"
@@ -60,9 +80,18 @@
     <menuitem id="menu_helpdesk_reporting"
               name="Reporting"
               parent="menu_helpdesk_root"
-              action="action_helpdesk_ticket_reporting"
               sequence="15"
               groups="KSW_helpdesk.group_helpdesk_agent"/>
+    <menuitem id="menu_helpdesk_report_tickets"
+              name="IT Ticket Report"
+              parent="menu_helpdesk_reporting"
+              action="action_helpdesk_ticket_report_wizard"
+              sequence="10"/>
+    <menuitem id="menu_helpdesk_report_analysis"
+              name="Ticket Analysis"
+              parent="menu_helpdesk_reporting"
+              action="action_helpdesk_ticket_reporting"
+              sequence="20"/>
 
     <!-- IT Assets (IT Team only - no other role, manager or not, can see
          this branch; employees only ever interact with assets indirectly
@@ -72,6 +101,12 @@
               parent="menu_helpdesk_root"
               sequence="50"
               groups="KSW_helpdesk.group_helpdesk_agent"/>
+
+    <menuitem id="menu_helpdesk_assets_waiting"
+              name="Waiting for Me"
+              parent="menu_helpdesk_assets"
+              action="action_it_asset_waiting"
+              sequence="5"/>
 
     <menuitem id="menu_helpdesk_assets_all"
               name="Assets"
@@ -86,7 +121,7 @@
               sequence="20"/>
 
     <menuitem id="menu_helpdesk_assets_maintenance"
-              name="Maintenance"
+              name="Repairs"
               parent="menu_helpdesk_assets"
               action="it_asset_maintenance_action"
               sequence="30"/>
@@ -107,6 +142,12 @@
               action="it_consumable_move_action"
               sequence="50"/>
 
+    <menuitem id="menu_helpdesk_asset_report"
+              name="Asset Report"
+              parent="menu_helpdesk_assets"
+              action="action_it_asset_report_wizard"
+              sequence="70"/>
+
     <menuitem id="menu_helpdesk_assets_purchase_requests"
               name="Purchase Requests"
               parent="menu_helpdesk_assets"
@@ -120,17 +161,19 @@
               sequence="90"
               groups="KSW_helpdesk.group_helpdesk_agent"/>
 
-    <menuitem id="menu_helpdesk_stages"
-              name="Ticket Stages"
-              parent="menu_helpdesk_config"
-              action="helpdesk_ticket_stage_action"
-              sequence="10"/>
-
+    <!-- Stages gave way to one fixed workflow (IT uplift, Dec 2026); the menu
+         goes, the model stays for history. -->
     <menuitem id="menu_helpdesk_categories"
-              name="Ticket Categories"
+              name="Request Types"
               parent="menu_helpdesk_config"
               action="helpdesk_ticket_category_action"
               sequence="20"/>
+
+    <menuitem id="menu_helpdesk_sla"
+              name="Service Levels"
+              parent="menu_helpdesk_config"
+              action="helpdesk_sla_target_action"
+              sequence="25"/>
 
     <menuitem id="menu_helpdesk_asset_categories"
               name="Asset Categories"

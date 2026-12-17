@@ -95,10 +95,10 @@ class HelpdeskDashboard(models.AbstractModel):
 
         # Backlog: what is open now.
         open_dom = [('is_closed', '=', False)]
-        unassigned = open_dom + [('user_id', '=', False)]
-        overdue = open_dom + [('deadline', '<', today)]
+        unassigned = open_dom + [('user_id', '=', False), ('state', '=', 'new')]
+        overdue = [('is_overdue', '=', True)]
         urgent = open_dom + [('priority', 'in', ('2', '3'))]
-        blocked = open_dom + [('kanban_state', '=', 'blocked')]
+        blocked = open_dom + [('state', '=', 'hold')]
         oldest = Ticket.search(open_dom, order='create_date asc', limit=1)
 
         age = []
@@ -116,7 +116,8 @@ class HelpdeskDashboard(models.AbstractModel):
                      'domain': domain + [(group, '=', v if label else v.id)]} for v, n in rows]
 
         priorities = selection('priority')
-        by_stage = grouped(open_dom, 'stage_id')
+        states = selection('state')
+        by_stage = grouped(open_dom, 'state', label=states.get)
         by_priority = sorted(grouped(open_dom, 'priority', label=priorities.get),
                              key=lambda r: -int(r['domain'][-1][2]))
         types = selection('ticket_type')
@@ -128,8 +129,13 @@ class HelpdeskDashboard(models.AbstractModel):
         closed = [('is_closed', '=', True)] + self._datetime_span(start, end, 'close_date')
         prev_closed = [('is_closed', '=', True)] + self._datetime_span(pstart, pend, 'close_date')
 
-        def avg_hours(domain):
-            return Ticket._read_group(domain, [], ['resolution_hours:avg'])[0][0] or 0.0
+        def avg(domain, measure):
+            # KPI averages run over the tickets they apply to (mixin _read_group_select).
+            return Ticket._read_group(domain, [], [measure + ':avg'])[0][0] or 0.0
+
+        def median(domain, field):
+            values = sorted(v for v in Ticket.search(domain).mapped(field) if v)
+            return values[len(values) // 2] if values else 0.0
 
         trend_unit, buckets = _trend_buckets(period, today)
 
@@ -142,13 +148,26 @@ class HelpdeskDashboard(models.AbstractModel):
         categories = grouped(received, 'category_id', limit=8)
         assets = grouped(received, 'asset_id', limit=6)
 
-        # Agents: open now and closed in the period.
+        # Agents: open now, and how what they solved in the period went.
+        solved = [('x_kpi_solved', '=', True)] + self._datetime_span(start, end, 'close_date')
+        prev_solved = [('x_kpi_solved', '=', True)] + self._datetime_span(pstart, pend, 'close_date')
         open_by = dict(Ticket._read_group(open_dom + [('user_id', '!=', False)], ['user_id'], ['__count']))
-        closed_by = dict(Ticket._read_group(closed + [('user_id', '!=', False)], ['user_id'], ['__count']))
-        agents = sorted(({'name': u.display_name, 'open': open_by.get(u, 0), 'closed': closed_by.get(u, 0),
-                          'domain': [('user_id', '=', u.id), '|', ('is_closed', '=', False), '&', '&'] + closed}
-                         for u in set(open_by) | set(closed_by)),
-                        key=lambda r: -(r['open'] + r['closed']))[:8]
+        score = {u: (n, on_time, first, hours, csat) for u, n, on_time, first, hours, csat in Ticket._read_group(
+            solved + [('user_id', '!=', False)], ['user_id'],
+            ['__count', 'x_on_time_pct:avg', 'x_first_time_pct:avg', 'x_resolution_work_hours:avg', 'x_csat_pct:avg'])}
+        agents = []
+        for u in set(open_by) | set(score):
+            n, on_time, first, hours, csat = score.get(u, (0, None, None, None, None))
+            agents.append({'name': u.display_name, 'open': open_by.get(u, 0), 'closed': n,
+                           'on_time': round(on_time) if on_time is not None and n else None,
+                           'first_time': round(first) if first is not None and n else None,
+                           'hours': round(hours or 0.0, 1) if n else None,
+                           'csat': round(csat) if csat is not None else None,
+                           'domain': [('user_id', '=', u.id), '|', ('is_closed', '=', False), '&', '&'] + solved})
+        agents = sorted(agents, key=lambda r: -(r['open'] + r['closed']))[:8]
+        solved_count = count(solved)
+        reopened = solved + [('x_reopen_count', '>', 0)]
+        reassigned = solved + [('x_reassign_count', '>', 0)]
 
         # Satisfaction on what was closed in the period.
         rated = closed + [('satisfaction', '!=', False)]
@@ -163,10 +182,20 @@ class HelpdeskDashboard(models.AbstractModel):
         asset_states = selection('state', Asset)
         asset_rows = [{'name': asset_states[s], 'count': count([('state', '=', s)], Asset),
                        'domain': [('state', '=', s)]} for s in ('available', 'assigned', 'maintenance', 'lost')]
+        today_str = str(today)
+        leaving = [('x_holder_leaving', '=', True), ('state', 'in', ('assigned', 'maintenance'))]
+        check_due = [('x_next_verification', '<=', today_str)]
+        replace_due = [('x_replace_on', '<=', today_str), ('state', 'not in', ('retired', 'lost'))]
+        repair_late = [('state', '=', 'maintenance'), ('maintenance_ids', 'any', [
+            ('state', '=', 'in_progress'), ('expected_date', '<', today_str)])]
         warranty = [('warranty_status', '=', 'expiring')]
         low_stock = [('is_low_stock', '=', True)]
 
         closed_count = count(closed)
+        # Service levels on what was resolved in the period (stamped once, never cleared).
+        resolved_late = count(closed + [('x_resolution_breached', '=', True)])
+        responded_late = count(closed + [('x_response_breached', '=', True)])
+        known_issues = [('x_is_known_issue', '=', True), ('is_closed', '=', False)]
         return {
             'period': {'start': str(start), 'end': str(end)},
             'open': {'count': count(open_dom), 'domain': open_dom,
@@ -175,9 +204,24 @@ class HelpdeskDashboard(models.AbstractModel):
             'overdue': {'count': count(overdue), 'domain': overdue,
                         'blocked': count(blocked), 'blocked_domain': blocked},
             'urgent': {'count': count(urgent), 'domain': urgent},
+            'sla': {'resolution_pct': round((closed_count - resolved_late) * 100.0 / closed_count) if closed_count else 100,
+                    'response_pct': round((closed_count - responded_late) * 100.0 / closed_count) if closed_count else 100,
+                    'late_domain': closed + ['|', ('x_resolution_breached', '=', True), ('x_response_breached', '=', True)],
+                    'known_issues': count(known_issues), 'known_domain': known_issues},
             'received': {'count': count(received), 'domain': received, 'previous': count(prev_received)},
             'closed': {'count': closed_count, 'domain': closed, 'previous': count(prev_closed)},
-            'resolution': {'hours': round(avg_hours(closed), 1), 'previous': round(avg_hours(prev_closed), 1)},
+            'resolution': {'hours': round(avg(solved, 'x_resolution_work_hours'), 1),
+                           'median': round(median(solved, 'x_resolution_work_hours'), 1),
+                           'previous': round(avg(prev_solved, 'x_resolution_work_hours'), 1)},
+            'response': {'hours': round(avg(solved, 'x_response_work_hours'), 1),
+                         'previous': round(avg(prev_solved, 'x_response_work_hours'), 1)},
+            'first_time': {'pct': round(avg(solved, 'x_first_time_pct')) if solved_count else None,
+                           'previous': round(avg(prev_solved, 'x_first_time_pct')) if count(prev_solved) else None,
+                           'reopen_pct': round(count(reopened) * 100.0 / solved_count) if solved_count else 0,
+                           'reassign_pct': round(count(reassigned) * 100.0 / solved_count) if solved_count else 0,
+                           'domain': solved, 'reopened_domain': reopened},
+            'approval': {'hours': round(avg(self._datetime_span(start, end, 'approved_date'), 'x_approval_hours'), 1),
+                         'count': count(self._datetime_span(start, end, 'approved_date'))},
             'satisfaction': {'rows': satisfaction, 'rated': rated_total, 'domain': rated,
                              'great_pct': round(rated_counts.get('great', 0) * 100.0 / rated_total)
                              if rated_total else 0},
@@ -186,5 +230,9 @@ class HelpdeskDashboard(models.AbstractModel):
             'categories': categories, 'assets': assets, 'agents': agents,
             'register': {'rows': asset_rows,
                          'warranty': count(warranty, Asset), 'warranty_domain': warranty,
+                         'leaving': count(leaving, Asset), 'leaving_domain': leaving,
+                         'check_due': count(check_due, Asset), 'check_due_domain': check_due,
+                         'replace_due': count(replace_due, Asset), 'replace_due_domain': replace_due,
+                         'repair_late': count(repair_late, Asset), 'repair_late_domain': repair_late,
                          'low_stock': count(low_stock, self.env['it.consumable']), 'low_stock_domain': low_stock},
         }

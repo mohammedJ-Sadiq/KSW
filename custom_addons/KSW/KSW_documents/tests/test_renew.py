@@ -19,7 +19,8 @@ class TestRenewDocument(TransactionCase):
             (6, 0, [cls.env.ref('KSW_documents.group_document_officer').id, cls.env.ref('hr.group_hr_user').id])]})
         cls.plain = Users.create({'name': 'REN Plain', 'login': 'ren_plain',
                                   'group_ids': [(6, 0, [cls.env.ref('base.group_user').id])]})
-        cls.truck = cls.env['ksw.fleet.vehicle'].create({'name': 'REN-1', 'vehicle_type': 'isuzu'})
+        cls.truck = cls.env['ksw.fleet.vehicle'].create({'name': 'REN-1', 'vehicle_type': 'isuzu',
+                                                         'x_registration_type': 'public'})
         cls.driver = cls.env['hr.employee'].create({'name': 'REN Driver', 'country_id': cls.env.ref('base.in').id})
         cls.T = {code: cls.env['ksw.document.type'].search([('code', '=', code)]) for code in
                  ('mvpi', 'iqama', 'operation_card')}
@@ -41,18 +42,20 @@ class TestRenewDocument(TransactionCase):
     def test_renew_replaces_and_clears_the_todo_now(self):
         old = self._current('operation_card', self.truck, self.today - timedelta(days=5), number='11-001')
         self.env['ksw.document']._cron_document_alerts()
-        self.assertIn(self.officer, old.activity_ids.user_id)
+        Req = self.env['ksw.document.requirement'].with_user(self.officer)
+        row = Req.search([('document_id', '=', old.id)])
+        self.assertEqual(row.status, 'overdue')
+        self.assertIn(row, Req.search([('x_is_pending_my_action', '=', True)]))
         Doc = self.env['ksw.document'].with_user(self.officer)
-        self.assertIn(old, Doc.search([('x_is_pending_my_action', '=', True)]))
         result = self._renew(old, expiry_date=self.today + timedelta(days=365))
         self.assertEqual(result['params']['next']['type'], 'ir.actions.act_window_close')
         self.assertEqual(old.state, 'replaced')
         new = old.current_document_id
         self.assertEqual((new.number, new.state, new.source), ('11-001', 'confirmed', 'manual'))
-        # Gone from HR's activities straight away, not at tonight's cron.
-        self.assertFalse(old.activity_ids)
-        self.assertFalse(new.activity_ids)
-        self.assertNotIn(old, Doc.search([('x_is_pending_my_action', '=', True)]))
+        # Off HR's list straight away, not at tonight's cron.
+        self.assertEqual((row.document_id, row.status), (new, 'valid'))
+        self.assertNotIn(row, Req.search([('x_is_pending_my_action', '=', True)]))
+        self.assertFalse(old.activity_ids | new.activity_ids)
         self.assertIn('Renewed by', old.message_ids[0].body)
 
     def test_inspection_without_number_renews(self):
@@ -88,11 +91,10 @@ class TestRenewDocument(TransactionCase):
 
     def test_archived_owner_stops_asking(self):
         old = self._current('iqama', self.driver, self.today - timedelta(days=3), number='2999000012')
-        self.env['ksw.document']._cron_document_alerts()
-        self.assertTrue(old.activity_ids)
+        Req = self.env['ksw.document.requirement'].with_user(self.officer)
+        self.assertTrue(Req.search([('document_id', '=', old.id)]))
         self.driver.active = False
-        self.env['ksw.document']._cron_document_alerts()
-        self.assertFalse(old.activity_ids)
+        self.assertFalse(Req.search([('employee_id', '=', self.driver.id)]))
         Doc = self.env['ksw.document'].with_user(self.officer)
         self.assertNotIn(old, Doc.search([('x_is_pending_my_action', '=', True)]))
         action = self.env.ref('KSW_documents.action_ksw_document_expiring')

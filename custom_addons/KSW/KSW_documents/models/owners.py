@@ -110,6 +110,14 @@ class KswDocumentRequirement(models.AbstractModel):
         """What must be known before the requirements can be: nothing by default."""
         return []
 
+    def _ksw_renewal_department(self):
+        """The department a Renewals row is filed under."""
+        self.ensure_one()
+        for field in ('department_id', 'x_department_id'):
+            if field in self._fields and self._fields[field].comodel_name == 'hr.department':
+                return self[field]
+        return self.env['hr.department']
+
 
 class KswFleetVehicle(models.Model):
     _name = 'ksw.fleet.vehicle'
@@ -165,6 +173,26 @@ class KswFleetVehicle(models.Model):
     # parked — a head-less tedder cannot move, so nothing of it is missing.
     # Which ones wait for a head is the Tedders app's «Not Coupled» filter.
 
+    x_requirement_ids = fields.One2many('ksw.document.requirement', 'vehicle_id', string='Required Documents')
+
+    # What decides the vehicle's papers, or its custodian's (driver card).
+    _KSW_RENEWAL_FIELDS = {'x_custodian_id', 'state', 'x_registration_type', 'vehicle_type', 'client_id',
+                           'active', 'x_department_id', 'x_tedder_ids'}
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        vehicles = super().create(vals_list)
+        self.env['ksw.document.requirement']._ksw_sync(vehicles=vehicles)
+        return vehicles
+
+    def write(self, vals):
+        before = self.x_custodian_id if 'x_custodian_id' in vals else self.env['hr.employee']
+        res = super().write(vals)
+        if self._KSW_RENEWAL_FIELDS & set(vals):
+            self.env['ksw.document.requirement']._ksw_sync(
+                vehicles=self, employees=(before | self.x_custodian_id) if 'x_custodian_id' in vals else None)
+        return res
+
     def action_upload_documents(self):
         self.ensure_one()
         return self.env['ksw.document.upload.wizard']._open_for(vehicle=self)
@@ -181,6 +209,23 @@ class HrEmployee(models.Model):
     x_documents_missing = fields.Char(groups='hr.group_hr_user,base.group_system')
     x_document_issue = fields.Boolean(groups='hr.group_hr_user,base.group_system')
     x_document_pending_my_action = fields.Boolean(groups='hr.group_hr_user,base.group_system')
+
+    x_requirement_ids = fields.One2many('ksw.document.requirement', 'employee_id', string='Required Documents',
+                                        groups='hr.group_hr_user')
+
+    _KSW_RENEWAL_FIELDS = {'country_id', 'active', 'department_id', 'name'}
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        employees = super().create(vals_list)
+        self.env['ksw.document.requirement']._ksw_sync(employees=employees)
+        return employees
+
+    def write(self, vals):
+        res = super().write(vals)
+        if self._KSW_RENEWAL_FIELDS & set(vals):
+            self.env['ksw.document.requirement']._ksw_sync(employees=self)
+        return res
 
     def _ksw_doc_owner_field(self):
         return 'employee_id'

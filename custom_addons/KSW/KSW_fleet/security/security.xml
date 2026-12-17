@@ -32,4 +32,10 @@
         <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
         <field name="sequence">10</field>
     </record>
+    <!-- Confirm a draft vehicle without being an Employees / Officer (Dec 2026). The Workshop
+         Manager implied hr.group_hr_user only for this button, which made every workshop
+         manager an HR officer for all employees' private records. -->
+    <record id="group_vehicle_confirm" model="res.groups">
+        <field name="name">Vehicles: Confirm Draft Vehicles</field>
+    </record>
 </odoo>

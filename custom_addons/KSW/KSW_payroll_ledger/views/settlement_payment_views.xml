@@ -199,6 +199,7 @@
             <xpath expr="//field[@name='default_account_id']" position="after">
                 <field name="x_ledger_account_id" invisible="type not in ('bank', 'cash')"/>
                 <field name="x_cheques_account_id" invisible="type != 'bank'"/>
+                <field name="x_pays_settlements" invisible="type != 'cash'"/>
             </xpath>
         </field>
     </record>

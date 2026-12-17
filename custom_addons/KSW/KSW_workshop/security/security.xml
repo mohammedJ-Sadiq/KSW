@@ -61,7 +61,11 @@
             needs that right, so it's granted here rather than inverting
             the dependency graph.
         -->
-        <field name="implied_ids" eval="[(4, ref('group_workshop_technician')), (4, ref('group_workshop_reviewer')), (4, ref('hr.group_hr_user'))]"/>
+        <!-- Dec 2026: no longer hr.group_hr_user (it made a workshop manager an HR officer for
+             every employee's private record); the Fleet button has its own group, and the
+             driver picker reads employees through rule_hr_employee_workshop_manager. (6, 0, ...)
+             so existing databases drop the old implication. -->
+        <field name="implied_ids" eval="[(6, 0, [ref('group_workshop_technician'), ref('group_workshop_reviewer'), ref('KSW_fleet.group_vehicle_confirm')])]"/>
         <field name="sequence">20</field>
     </record>
 
@@ -384,6 +388,17 @@
         <field name="domain_force">['|', '|', ('request_id.employee_id.user_id', 'in', user._ksw_assisted_manager_ids()), ('request_id.x_on_behalf_of_id', 'in', user._ksw_assisted_manager_ids()), ('request_id.employee_id.department_id', 'in', user._ksw_assisted_department_ids())]</field>
         <field name="groups" eval="[(4, ref('KSW_base_security.group_manager_assistant'))]"/>
         <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <!-- The workshop manager names any driver (by design: the workshop serves every
+         department). Read only; without hr.group_hr_user the private fields stay hidden. -->
+    <record id="rule_hr_employee_workshop_manager" model="ir.rule">
+        <field name="name">Employee: workshop manager picks any driver (read)</field>
+        <field name="model_id" ref="hr.model_hr_employee"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_workshop_manager'))]"/>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>
         <field name="perm_unlink" eval="False"/>

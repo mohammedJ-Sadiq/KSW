@@ -1,0 +1,489 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- =============================================================== -->
+    <!-- The request: an object page on the KSW screen kit. One next line,  -->
+    <!-- the step track, facts, the people, then the request and the        -->
+    <!-- response as sections on one page. Buttons follow x_can_*, the      -->
+    <!-- same computation the server guards use.                            -->
+    <!-- =============================================================== -->
+    <record id="view_hr_ticket_form" model="ir.ui.view">
+        <field name="name">ksw.hr.ticket.form</field>
+        <field name="model">ksw.hr.ticket</field>
+        <field name="arch" type="xml">
+            <form duplicate="0" delete="0">
+                <field name="state" invisible="1"/>
+                <field name="is_closed" invisible="1"/>
+                <field name="x_confidential" invisible="1"/>
+                <field name="letter_type" invisible="1"/>
+                <field name="details_required" invisible="1"/>
+                <field name="x_is_pending_my_action" invisible="1"/>
+                <field name="x_is_team" invisible="1"/>
+                <field name="x_is_coordinator" invisible="1"/>
+                <field name="x_is_mine" invisible="1"/>
+                <field name="x_can_take" invisible="1"/>
+                <field name="x_can_assign" invisible="1"/>
+                <field name="x_can_work" invisible="1"/>
+                <field name="x_can_reopen" invisible="1"/>
+                <field name="x_can_withdraw" invisible="1"/>
+                <field name="x_can_edit_request" invisible="1"/>
+                <field name="x_reply_user_id" invisible="1"/>
+                <field name="x_employee_has_login" invisible="1"/>
+                <field name="is_overdue" invisible="1"/>
+                <field name="about" invisible="1"/>
+                <field name="x_can_hand_over" invisible="1"/>
+                <field name="x_can_work_done" invisible="1"/>
+                <field name="x_can_take_back" invisible="1"/>
+                <field name="x_can_approve" invisible="1"/>
+                <field name="fulfilment" invisible="1"/>
+                <field name="f_needed_by" invisible="1"/>
+                <field name="f_amount" invisible="1"/>
+                <field name="f_reference" invisible="1"/>
+                <field name="f_location" invisible="1"/>
+                <field name="f_attachment" invisible="1"/>
+                <field name="document_id" invisible="1"/>
+                <field name="x_allowed_vehicle_ids" invisible="1"/>
+                <field name="x_allowed_facility_ids" invisible="1"/>
+                <field name="x_allowed_department_ids" invisible="1"/>
+                <header>
+                    <button name="action_approve" type="object" string="Approve" class="oe_highlight"
+                            invisible="not x_can_approve"/>
+                    <button name="action_open_refuse" type="object" string="Refuse" invisible="not x_can_approve"/>
+                    <button name="action_open_work_done" type="object" string="Work Done" class="oe_highlight"
+                            invisible="not x_can_work_done"/>
+                    <button name="action_open_assign" type="object" string="Assign" class="oe_highlight"
+                            invisible="not x_can_assign or state != 'new'"/>
+                    <button name="action_take" type="object" string="Take It" class="oe_highlight"
+                            invisible="not x_can_take or x_can_assign"/>
+                    <button name="action_take" type="object" string="Take It"
+                            invisible="not x_can_take or not x_can_assign"/>
+                    <button name="action_open_resolve" type="object" string="Resolve" class="oe_highlight"
+                            invisible="not x_can_work or state != 'progress'"/>
+                    <button name="action_answer_received" type="object" string="Answer Received" class="oe_highlight"
+                            invisible="not x_can_work or state != 'waiting' or x_reply_user_id"
+                            confirm="Record that the employee answered by phone or in person? Note the answer in the messages."/>
+                    <button name="action_open_hand_over" type="object" string="Hand Over"
+                            invisible="not x_can_hand_over"/>
+                    <button name="action_open_ask" type="object" string="Ask the Employee"
+                            invisible="not x_can_work or state != 'progress' or not employee_id"/>
+                    <button name="action_open_resolve" type="object" string="Resolve"
+                            invisible="not x_can_work or state not in ('waiting', 'handed')"/>
+                    <button name="action_take_back" type="object" string="Take Back" invisible="not x_can_take_back"
+                            confirm="Take the work back? The colleague is told nothing more is needed from them."/>
+                    <button name="action_open_assign" type="object" string="Reassign"
+                            invisible="not x_can_assign or state == 'new'"/>
+                    <button name="action_preview_certificate" type="object" string="Preview Certificate"
+                            invisible="not letter_type or not x_is_team or not id"/>
+                    <button name="action_reopen" type="object" string="Reopen" invisible="not x_can_reopen"/>
+                    <button name="action_open_withdraw" type="object" string="Withdraw" invisible="not x_can_withdraw"/>
+                </header>
+                <sheet>
+                    <div class="oe_title mb-2">
+                        <div class="o_ksw_eyebrow">
+                            <field name="category_group" readonly="1"/>
+                            <span class="badge text-bg-danger ms-2" invisible="not x_confidential">Confidential</span>
+                            <span class="badge text-bg-warning ms-1" invisible="priority != 'urgent'">Urgent</span>
+                            <span class="badge text-bg-danger ms-1" invisible="not is_overdue">Overdue</span>
+                        </div>
+                        <h1><field name="name" readonly="1" invisible="not id"/><span invisible="id">New HR Request</span></h1>
+                    </div>
+
+                    <div class="o_ksw_next" role="status" invisible="not x_next_text or x_is_pending_my_action">
+                        <i class="fa fa-clock-o" title="Waiting" role="img" aria-label="Waiting"/>
+                        <span class="o_ksw_next_text"><field name="x_next_text" readonly="1"/></span>
+                    </div>
+                    <div class="o_ksw_next o_ksw_next_me" role="status" invisible="not x_next_text or not x_is_pending_my_action">
+                        <i class="fa fa-hand-o-right" title="Your step" role="img" aria-label="Your step"/>
+                        <span class="o_ksw_next_text"><field name="x_next_text" readonly="1"/></span>
+                    </div>
+                    <div class="o_ksw_next o_ksw_next_warn" role="status" invisible="id or not x_confidential">
+                        <i class="fa fa-lock" title="Confidential" role="img" aria-label="Confidential"/>
+                        <span class="o_ksw_next_text">Confidential: only the HR Desk Manager and the person they choose
+                            to handle it will see this request. Your manager does not.</span>
+                    </div>
+
+                    <field name="x_track_html" nolabel="1" readonly="1" invisible="not x_track_html"/>
+
+                    <div class="o_ksw_facts">
+                        <div class="o_ksw_fact o_ksw_fact_wide">
+                            <span class="o_ksw_fact_label">Category</span>
+                            <field name="category_id" options="{'no_create': True, 'no_open': True}"
+                                   readonly="id and (not x_is_coordinator or is_closed)"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not x_is_team">
+                            <span class="o_ksw_fact_label">Received Through</span>
+                            <field name="channel" readonly="id" required="x_is_team and not id"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not id">
+                            <span class="o_ksw_fact_label">Received</span>
+                            <field name="create_date" readonly="1" widget="date"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not id or is_closed">
+                            <span class="o_ksw_fact_label">Due</span>
+                            <field name="x_due_date" readonly="1" decoration-danger="is_overdue"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not id">
+                            <span class="o_ksw_fact_label">Days Open</span>
+                            <field name="x_days_open" readonly="1"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not x_is_team">
+                            <span class="o_ksw_fact_label">Priority</span>
+                            <field name="priority" readonly="not x_is_team or (id and (not x_is_coordinator or is_closed))"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not business_unit_id">
+                            <span class="o_ksw_fact_label">Business Unit</span>
+                            <field name="business_unit_id" readonly="1" options="{'no_open': True}"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not document_id">
+                            <span class="o_ksw_fact_label">Licence Expires</span>
+                            <field name="document_expiry" readonly="1"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not id or not x_is_coordinator or is_closed">
+                            <span class="o_ksw_fact_label">Set Due Date</span>
+                            <field name="deadline" readonly="not x_is_coordinator or is_closed"/>
+                        </div>
+                    </div>
+
+                    <div class="o_ksw_parties">
+                        <div class="o_ksw_party" invisible="about == 'employee' and not vehicle_id and not facility_id and not department_id">
+                            <div class="o_ksw_party_title">About</div>
+                            <div class="o_ksw_party_name">
+                                <field name="vehicle_id" invisible="about != 'vehicle' and not vehicle_id"
+                                       required="about == 'vehicle' and not document_id" readonly="id"
+                                       options="{'no_create': True, 'no_open': True}" placeholder="Which vehicle..."/>
+                                <field name="facility_id" invisible="about != 'facility' and not facility_id"
+                                       required="about == 'facility' and not document_id" readonly="id"
+                                       options="{'no_create': True, 'no_open': True}" placeholder="Which facility..."/>
+                                <field name="department_id" invisible="about != 'department' and not department_id"
+                                       required="about == 'department'" readonly="id"
+                                       options="{'no_create': True, 'no_open': True}" placeholder="Which department..."/>
+                            </div>
+                            <div class="o_ksw_party_rows" invisible="not document_id">
+                                <span class="o_ksw_fact_label">Licence</span>
+                                <span><field name="document_id" readonly="1" options="{'no_open': True}"/></span>
+                            </div>
+                        </div>
+                        <div class="o_ksw_party" invisible="not employee_id and id">
+                            <div class="o_ksw_party_title"><span invisible="about != 'employee'">Employee</span><span invisible="about == 'employee'">Requested By</span></div>
+                            <div class="o_ksw_party_name">
+                                <field name="employee_id" widget="many2one_avatar_employee"
+                                       options="{'no_create': True, 'no_open': True}" readonly="id or (about != 'employee' and not x_is_team)"
+                                       required="about == 'employee'" placeholder="Who the request is for..."/>
+                            </div>
+                            <div class="o_ksw_party_meta" invisible="not employee_id">
+                                <span invisible="not caller_job_title"><field name="caller_job_title" readonly="1"/></span>
+                                <span invisible="not caller_department_id"><field name="caller_department_id" readonly="1" options="{'no_open': True}"/></span>
+                                <span invisible="not x_employee_no">Emp. No <field name="x_employee_no" readonly="1"/></span>
+                            </div>
+                            <div class="o_ksw_party_rows" invisible="not employee_id or not x_is_team">
+                                <span class="o_ksw_fact_label" invisible="not caller_mobile_phone">Mobile</span>
+                                <field name="caller_mobile_phone" widget="phone" readonly="1" invisible="not caller_mobile_phone"/>
+                                <span class="o_ksw_fact_label" invisible="not caller_work_phone">Work Phone</span>
+                                <field name="caller_work_phone" widget="phone" readonly="1" invisible="not caller_work_phone"/>
+                                <span class="o_ksw_fact_label" invisible="not caller_email">Email</span>
+                                <field name="caller_email" widget="email" readonly="1" invisible="not caller_email"/>
+                                <span class="o_ksw_fact_label" invisible="x_employee_has_login">Odoo</span>
+                                <span invisible="x_employee_has_login">No login: reach them by phone</span>
+                            </div>
+                        </div>
+                        <div class="o_ksw_party" invisible="not id">
+                            <div class="o_ksw_party_title">Handler</div>
+                            <div class="o_ksw_party_name">
+                                <field name="user_id" widget="many2one_avatar_user" readonly="1"
+                                       options="{'no_open': True}" invisible="not user_id"/>
+                                <span class="text-muted" invisible="user_id">Not assigned yet</span>
+                            </div>
+                            <div class="o_ksw_party_rows">
+                                <span class="o_ksw_fact_label">Raised By</span>
+                                <field name="raised_by_id" readonly="1" options="{'no_open': True}"/>
+                                <span class="o_ksw_fact_label" invisible="not x_waiting_on">Waiting On</span>
+                                <field name="x_waiting_on" readonly="1" invisible="not x_waiting_on"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="o_ksw_section">
+                        <div class="o_ksw_section_title">Request</div>
+                        <group>
+                            <field name="subject" readonly="not x_can_edit_request"
+                                   placeholder="A few words, e.g. for Al Rajhi Bank" invisible="id and not subject"/>
+                            <field name="addressed_to" invisible="not letter_type" readonly="not x_can_edit_request"/>
+                            <field name="needed_by" invisible="f_needed_by == 'none' and not needed_by"
+                                   required="f_needed_by == 'required'" readonly="not x_can_edit_request"/>
+                            <field name="amount" invisible="f_amount == 'none' and not amount"
+                                   required="f_amount == 'required'" readonly="not x_can_edit_request"/>
+                            <field name="reference" invisible="f_reference == 'none' and not reference"
+                                   required="f_reference == 'required'" readonly="not x_can_edit_request"/>
+                            <field name="location" invisible="f_location == 'none' and not location"
+                                   required="f_location == 'required'" readonly="not x_can_edit_request"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <field name="description" nolabel="1" readonly="not x_can_edit_request"
+                               required="details_required"
+                               placeholder="What you need, with dates, amounts or names that help HR act..."/>
+                        <field name="attachment_ids" widget="many2many_binary" nolabel="1"
+                               invisible="f_attachment == 'none' and not attachment_ids"
+                               readonly="is_closed or (id and not x_is_mine and not x_is_team)"/>
+                    </div>
+
+                    <div class="o_ksw_section" invisible="fulfilment != 'colleague' or x_is_team">
+                        <div class="o_ksw_section_title">What HR Asked You to Do</div>
+                        <field name="handed_note" nolabel="1" readonly="1"/>
+                    </div>
+
+                    <div class="o_ksw_section" invisible="not id or fulfilment == 'hr' and state != 'handed'"
+                         groups="KSW_hr_helpdesk.group_hr_desk_team">
+                        <div class="o_ksw_section_title">How It Is Done</div>
+                        <group>
+                            <group>
+                                <field name="fulfilment" readonly="1"/>
+                                <field name="executor_user_id" invisible="fulfilment != 'colleague'" readonly="1"
+                                       widget="many2one_avatar_user"/>
+                                <field name="agent_partner_id" invisible="fulfilment != 'external'" readonly="1"/>
+                                <field name="handed_note" readonly="1"/>
+                            </group>
+                            <group invisible="fulfilment != 'external'">
+                                <field name="agent_reference" readonly="not x_can_work"/>
+                                <field name="agent_fee" readonly="not x_can_work"/>
+                                <field name="agent_expected_date" readonly="not x_can_work"/>
+                            </group>
+                        </group>
+                    </div>
+
+                    <div class="o_ksw_section" invisible="not id" groups="KSW_hr_helpdesk.group_hr_desk_team">
+                        <div class="o_ksw_section_title">Government Fees</div>
+                        <group>
+                            <group>
+                                <field name="fee_amount" readonly="not x_can_work"/>
+                                <field name="fee_reference" readonly="not x_can_work"/>
+                            </group>
+                        </group>
+                    </div>
+
+                    <div class="o_ksw_section" invisible="not question">
+                        <div class="o_ksw_section_title">Question to the Employee</div>
+                        <field name="question" nolabel="1" readonly="1"/>
+                    </div>
+
+                    <div class="o_ksw_section" invisible="not id or (not x_is_team and state != 'resolved')">
+                        <div class="o_ksw_section_title">Response</div>
+                        <field name="response" nolabel="1" readonly="not x_can_work"
+                               placeholder="Draft the answer here; Resolve sends it to the employee."/>
+                        <field name="letter_attachment_id" invisible="1"/>
+                        <button name="action_open_certificate" type="object" string="Open the Issued Certificate"
+                                icon="fa-file-pdf-o" class="btn-link ps-0" invisible="not letter_attachment_id"/>
+                    </div>
+
+                    <div class="o_ksw_stamp" role="status" invisible="state != 'resolved'">
+                        <i class="fa fa-check-circle" title="Resolved" role="img" aria-label="Resolved"/>
+                        Resolved by <field name="resolved_by_id" readonly="1" options="{'no_open': True}"/>
+                        on <field name="resolved_date" readonly="1"/>
+                    </div>
+
+                    <div class="o_ksw_section" invisible="state != 'resolved' or (not x_is_mine and not satisfaction)">
+                        <div class="o_ksw_section_title">How Was the Answer?</div>
+                        <field name="satisfaction" widget="radio" options="{'horizontal': true}" nolabel="1"
+                               readonly="not x_is_mine"/>
+                    </div>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- =============================================================== -->
+    <!-- Worklists                                                          -->
+    <!-- =============================================================== -->
+    <record id="view_hr_ticket_list" model="ir.ui.view">
+        <field name="name">ksw.hr.ticket.list</field>
+        <field name="model">ksw.hr.ticket</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-muted="is_closed">
+                <header>
+                    <button name="%(action_hr_catalogue)d" type="action" string="New HR Request"
+                            class="btn-primary" display="always"/>
+                </header>
+                <field name="name"/>
+                <field name="employee_id" widget="many2one_avatar_employee"/>
+                <field name="category_id"/>
+                <field name="x_about_name" optional="show"/>
+                <field name="category_group" optional="hide"/>
+                <field name="business_unit_id" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state in ('new', 'approval')" decoration-primary="state in ('progress', 'handed')"
+                       decoration-warning="state == 'waiting'" decoration-success="state == 'resolved'"
+                       decoration-muted="state in ('withdrawn', 'refused')"/>
+                <field name="x_waiting_on"/>
+                <field name="x_step_days" string="Days"
+                       decoration-warning="x_step_days == 2" decoration-danger="x_step_days &gt;= 3"/>
+                <field name="x_due_date" decoration-danger="is_overdue" invisible="is_closed"/>
+                <field name="priority" widget="badge" decoration-danger="priority == 'urgent'" optional="show"
+                       invisible="priority != 'urgent'"/>
+                <field name="x_confidential" widget="boolean_toggle" readonly="1" optional="hide"/>
+                <field name="channel" optional="hide"/>
+                <field name="raised_by_id" optional="hide"/>
+                <field name="create_date" optional="hide" widget="date"/>
+                <field name="resolved_date" optional="hide"/>
+                <field name="satisfaction" widget="badge" optional="hide"/>
+                <field name="is_closed" column_invisible="1"/>
+                <field name="is_overdue" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hr_ticket_kanban" model="ir.ui.view">
+        <field name="name">ksw.hr.ticket.kanban</field>
+        <field name="model">ksw.hr.ticket</field>
+        <field name="arch" type="xml">
+            <kanban create="0" records_draggable="0" quick_create="0" group_create="0" default_group_by="state">
+                <field name="state"/>
+                <field name="is_overdue"/>
+                <field name="x_confidential"/>
+                <field name="priority"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="name" class="text-muted small"/>
+                            <div>
+                                <span t-if="record.x_confidential.raw_value" class="badge text-bg-danger">Confidential</span>
+                                <span t-if="record.priority.raw_value == 'urgent'" class="badge text-bg-warning ms-1">Urgent</span>
+                                <span t-if="record.is_overdue.raw_value" class="badge text-bg-danger ms-1">Overdue</span>
+                            </div>
+                        </div>
+                        <field name="category_id" class="fw-bold"/>
+                        <field name="employee_id"/>
+                        <div class="d-flex justify-content-between align-items-center mt-1">
+                            <span class="text-muted small">Days <field name="x_step_days"/></span>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hr_ticket_search" model="ir.ui.view">
+        <field name="name">ksw.hr.ticket.search</field>
+        <field name="model">ksw.hr.ticket</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Request"
+                       filter_domain="['|', '|', ('name', 'ilike', self), ('subject', 'ilike', self), ('description', 'ilike', self)]"/>
+                <field name="employee_id"/>
+                <field name="user_id"/>
+                <field name="category_id"/>
+                <field name="vehicle_id"/>
+                <field name="facility_id"/>
+                <filter name="filter_waiting_for_me" string="Waiting for Me" domain="[('x_is_pending_my_action', '=', True)]"/>
+                <filter name="filter_mine" string="Handled by Me" domain="[('user_id', '=', uid)]"/>
+                <filter name="filter_my_requests" string="My Requests"
+                        domain="['|', ('employee_id.user_id', '=', uid), ('raised_by_id', '=', uid)]"/>
+                <separator/>
+                <filter name="filter_to_assign" string="To Assign" domain="[('state', '=', 'new')]"/>
+                <filter name="filter_open" string="Open" domain="[('is_closed', '=', False)]"/>
+                <filter name="filter_waiting" string="Waiting for the Employee" domain="[('state', '=', 'waiting')]"/>
+                <filter name="filter_approval" string="Waiting for Approval" domain="[('state', '=', 'approval')]"/>
+                <filter name="filter_handed_colleague" string="With a Colleague"
+                        domain="[('state', '=', 'handed'), ('fulfilment', '=', 'colleague')]"/>
+                <filter name="filter_handed_external" string="With an External Agent"
+                        domain="[('state', '=', 'handed'), ('fulfilment', '=', 'external')]"/>
+                <filter name="filter_renewals" string="Licence Renewals" domain="[('document_id', '!=', False)]"/>
+                <filter name="filter_overdue" string="Overdue" domain="[('is_overdue', '=', True)]"/>
+                <filter name="filter_resolved" string="Resolved" domain="[('state', '=', 'resolved')]"/>
+                <separator/>
+                <filter name="filter_confidential" string="Confidential" domain="[('x_confidential', '=', True)]"/>
+                <filter name="filter_urgent" string="Urgent" domain="[('priority', '=', 'urgent')]"/>
+                <separator/>
+                <filter name="filter_created" string="Received" date="create_date"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_category" string="Category" context="{'group_by': 'category_id'}"/>
+                    <filter name="group_area" string="Area" context="{'group_by': 'category_group'}"/>
+                    <filter name="group_unit" string="Business Unit" context="{'group_by': 'business_unit_id'}"/>
+                    <filter name="group_fulfilment" string="Carried Out By" context="{'group_by': 'fulfilment'}"/>
+                    <filter name="group_handler" string="Handler" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_channel" string="Received Through" context="{'group_by': 'channel'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_hr_ticket_pivot" model="ir.ui.view">
+        <field name="name">ksw.hr.ticket.pivot</field>
+        <field name="model">ksw.hr.ticket</field>
+        <field name="arch" type="xml">
+            <pivot string="HR Requests">
+                <field name="category_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="resolution_hours" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_hr_ticket_graph" model="ir.ui.view">
+        <field name="name">ksw.hr.ticket.graph</field>
+        <field name="model">ksw.hr.ticket</field>
+        <field name="arch" type="xml">
+            <graph string="HR Requests" type="bar">
+                <field name="create_date" interval="week"/>
+                <field name="category_group"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- =============================================================== -->
+    <!-- Actions                                                            -->
+    <!-- =============================================================== -->
+    <record id="action_hr_ticket_waiting" model="ir.actions.act_window">
+        <field name="name">Waiting for Me</field>
+        <field name="res_model">ksw.hr.ticket</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="search_view_id" ref="view_hr_ticket_search"/>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Nothing waits for you.</p>
+            <p>Requests you handle, requests to assign, and answers you owe HR appear here.</p></field>
+    </record>
+
+    <record id="action_hr_ticket_to_assign" model="ir.actions.act_window">
+        <field name="name">To Assign</field>
+        <field name="res_model">ksw.hr.ticket</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'new')]</field>
+        <field name="search_view_id" ref="view_hr_ticket_search"/>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Every request has a handler.</p></field>
+    </record>
+
+    <record id="action_hr_ticket_my" model="ir.actions.act_window">
+        <field name="name">My HR Requests</field>
+        <field name="res_model">ksw.hr.ticket</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">['|', ('employee_id.user_id', '=', uid), ('raised_by_id', '=', uid)]</field>
+        <field name="search_view_id" ref="view_hr_ticket_search"/>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No HR requests yet.</p>
+            <p>Click New HR Request: certificates, questions, data changes, government services, insurance.</p></field>
+    </record>
+
+    <record id="action_hr_ticket_all" model="ir.actions.act_window">
+        <field name="name">All Requests</field>
+        <field name="res_model">ksw.hr.ticket</field>
+        <field name="view_mode">list,kanban,form,pivot,graph</field>
+        <field name="search_view_id" ref="view_hr_ticket_search"/>
+        <field name="context">{'search_default_filter_open': 1}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No open HR requests.</p></field>
+    </record>
+
+    <record id="action_hr_ticket_log" model="ir.actions.act_window">
+        <field name="name">Log a Walk-in or Call</field>
+        <field name="res_model">ksw.hr.ticket</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_hr_ticket_form"/>
+        <field name="target">current</field>
+        <field name="context">{'default_channel': 'walk_in', 'default_employee_id': False}</field>
+    </record>
+
+    <record id="action_hr_ticket_analysis" model="ir.actions.act_window">
+        <field name="name">HR Requests Analysis</field>
+        <field name="res_model">ksw.hr.ticket</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="view_hr_ticket_search"/>
+    </record>
+</odoo>

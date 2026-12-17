@@ -4,7 +4,7 @@ access_helpdesk_ticket_stage_agent,helpdesk.ticket.stage.agent,model_helpdesk_ti
 access_helpdesk_ticket_category_user,helpdesk.ticket.category.user,model_helpdesk_ticket_category,base.group_user,1,0,0,0
 access_helpdesk_ticket_category_agent,helpdesk.ticket.category.agent,model_helpdesk_ticket_category,group_helpdesk_agent,1,1,1,1
 access_helpdesk_ticket_user,helpdesk.ticket.user,model_helpdesk_ticket,group_helpdesk_user,1,1,1,0
-access_helpdesk_ticket_agent,helpdesk.ticket.agent,model_helpdesk_ticket,group_helpdesk_agent,1,1,1,1
+access_helpdesk_ticket_agent,helpdesk.ticket.agent,model_helpdesk_ticket,group_helpdesk_agent,1,1,1,0
 access_it_asset_category_agent,it.asset.category.agent,model_it_asset_category,group_helpdesk_agent,1,1,1,1
 access_it_asset_category_user,it.asset.category.user,model_it_asset_category,group_helpdesk_user,1,0,0,0
 access_it_asset_user,it.asset.user,model_it_asset,group_helpdesk_user,1,0,0,0
@@ -20,3 +20,14 @@ access_it_consumable_receive_wizard,it.consumable.receive.wizard,model_it_consum
 access_it_consumable_purchase_request_agent,it.consumable.purchase.request.agent,model_it_consumable_purchase_request,group_helpdesk_agent,1,1,1,1
 access_it_consumable_purchase_request_line_agent,it.consumable.purchase.request.line.agent,model_it_consumable_purchase_request_line,group_helpdesk_agent,1,1,1,1
 access_hr_employee_helpdesk_agent,hr.employee.helpdesk.agent,hr.model_hr_employee,group_helpdesk_agent,1,0,0,0
+access_helpdesk_sla_target_user,helpdesk.sla.target.user,model_helpdesk_sla_target,base.group_user,1,0,0,0
+access_helpdesk_sla_target_agent,helpdesk.sla.target.agent,model_helpdesk_sla_target,group_helpdesk_agent,1,1,1,1
+access_helpdesk_ticket_assign_wizard,helpdesk.ticket.assign.wizard,model_helpdesk_ticket_assign_wizard,group_helpdesk_agent,1,1,1,0
+access_helpdesk_ticket_ask_wizard,helpdesk.ticket.ask.wizard,model_helpdesk_ticket_ask_wizard,group_helpdesk_agent,1,1,1,0
+access_helpdesk_ticket_hold_wizard,helpdesk.ticket.hold.wizard,model_helpdesk_ticket_hold_wizard,group_helpdesk_agent,1,1,1,0
+access_helpdesk_ticket_handover_wizard,helpdesk.ticket.handover.wizard,model_helpdesk_ticket_handover_wizard,group_helpdesk_agent,1,1,1,0
+access_helpdesk_ticket_resolve_wizard,helpdesk.ticket.resolve.wizard,model_helpdesk_ticket_resolve_wizard,group_helpdesk_agent,1,1,1,0
+access_helpdesk_ticket_note_wizard,helpdesk.ticket.note.wizard,model_helpdesk_ticket_note_wizard,group_helpdesk_user,1,1,1,0
+access_it_asset_end_wizard,it.asset.end.wizard,model_it_asset_end_wizard,group_helpdesk_agent,1,1,1,1
+access_helpdesk_ticket_report_wizard,helpdesk.ticket.report.wizard,model_helpdesk_ticket_report_wizard,group_helpdesk_agent,1,1,1,1
+access_it_asset_report_wizard,it.asset.report.wizard,model_it_asset_report_wizard,group_helpdesk_agent,1,1,1,1

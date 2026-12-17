@@ -60,10 +60,14 @@ export class HelpdeskDashboard extends Component {
         this.periods = PERIODS;
         this.labels = {
             open: _t("Open tickets"), unassigned: _t("Unassigned open tickets"), overdue: _t("Overdue tickets"),
-            blocked: _t("Blocked tickets"), urgent: _t("High and urgent open tickets"),
+            blocked: _t("Tickets on hold"), urgent: _t("High and urgent open tickets"),
+            slaLate: _t("Resolved late"), knownIssues: _t("Open known issues"),
             received: _t("Received"), closed: _t("Closed"), rated: _t("Rated tickets"),
             openByAge: _t("Open tickets by age"), warranty: _t("Warranty expiring soon"),
             lowStock: _t("Low stock consumables"),
+            solved: _t("Resolved this period"), reopened: _t("Reopened tickets"),
+            leaving: _t("Assets held by leaving employees"), checkDue: _t("Custody check due"),
+            repairLate: _t("Repairs past the expected date"), replaceDue: _t("Assets due for replacement"),
         };
         this.trendTitles = {
             day: _t("Received and closed, by day"), week: _t("Received and closed, by week"),
@@ -86,6 +90,11 @@ export class HelpdeskDashboard extends Component {
 
     n(value) {
         return formatFloat(value || 0, { digits: [16, 0] });
+    }
+
+    /** Working hours stay hours: a working day is not 24 of them. */
+    workHours(hours) {
+        return `${formatFloat(hours || 0, { digits: [16, 1] })} ${_t("h")}`;
     }
 
     /** Resolution time: hours under two days, days above. */

@@ -155,7 +155,8 @@ class KswSalespersonProfile(models.Model):
             )
 
     def _compute_bas_collection_target_today(self):
-        BasCustomer = self.env['ksw.bas.customer']
+        # Raw BAS is finance-only; the figure is computed for any reader.
+        BasCustomer = self.env['ksw.bas.customer'].sudo()
         today = fields.Date.context_today(self)
         for rec in self:
             rec.x_bas_collection_target_today = (
@@ -237,7 +238,7 @@ class KswSalespersonProfile(models.Model):
         sales_target = profile._monthly_sales_target(period)
 
         period_end = period + relativedelta(months=1) - relativedelta(days=1)
-        collection_target = self.env['ksw.bas.customer']._compute_collection_target(
+        collection_target = self.env['ksw.bas.customer'].sudo()._compute_collection_target(
             employee, period_end, ctype=ctype)
 
         return (sales_target, collection_target, profile)

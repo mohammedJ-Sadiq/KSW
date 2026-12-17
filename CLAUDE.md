@@ -1434,3 +1434,9 @@ allocation is needed. All test leave types that do not require allocation must u
       on a scratch copy with production group memberships.
     - Brain: [[Access Scope Audit (2026-12-16)]].
 
+61. **BAS data is finance-only (Dec 2026).** `ksw.bas.invoice / payment / ledger.line / customer /
+    customer.month / account / document.type` are read by `account.group_account_readonly` /
+    `account.group_account_invoice` and `base.group_system` only. A screen outside Accounting that needs a BAS
+    figure computes it with `sudo()`; never add a `base.group_user` read row to a BAS model
+    (`KSW_ext_sync/tests/test_bas_confidential.py` fails if you do). Menus are not access (brain pitfall 415).
+

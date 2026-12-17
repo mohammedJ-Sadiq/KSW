@@ -190,6 +190,7 @@ msgstr "تاريخ الاعتماد"
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__create_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__create_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__create_uid
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__create_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__create_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__create_uid
 msgid "Created by"
@@ -203,6 +204,7 @@ msgstr "أنشئ بواسطة"
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__create_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__create_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__create_date
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__create_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__create_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__create_date
 msgid "Created on"
@@ -215,6 +217,7 @@ msgstr "الحالية"
 
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__days_left
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__days_left
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_list
 msgid "Days Left"
 msgstr "الأيام المتبقية"
@@ -236,6 +239,7 @@ msgstr "تجاهل"
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_owner_mixin__display_name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__display_name
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__display_name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__display_name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_fleet_vehicle__display_name
@@ -246,12 +250,16 @@ msgstr "اسم العرض"
 #. module: KSW_documents
 #: model:ir.model,name:KSW_documents.model_ksw_document
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__type_id
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__type_id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__type_id
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__type_id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__type_id
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_request_search
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_owner_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
-#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__type_id
 msgid "Document"
 msgstr "المستند"
 
@@ -293,6 +301,7 @@ msgstr "لم يُتعرّف على نوع المستند: اختره."
 #: model:ir.model.fields,field_description:KSW_documents.field_hr_employee__x_document_ids
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_company_registration__document_ids
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_fleet_vehicle__x_document_ids
+#: model:ir.ui.menu,name:KSW_documents.menu_documents_all
 #: model:ir.ui.menu,name:KSW_documents.menu_documents_root
 #: model:res.groups.privilege,name:KSW_documents.privilege_documents
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_employee_form_documents
@@ -340,15 +349,17 @@ msgstr "رخصة القيادة"
 #: model:ir.model,name:KSW_documents.model_hr_employee
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__employee_id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__employee_id
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__employee_id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__employee_id
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__applies_to__employee
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_requirement__owner_type__employee
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_type__applies_to__employee
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_upload_wizard__applies_to__employee
 msgid "Employee"
 msgstr "الموظف"
 
 #. module: KSW_documents
-#: model:ir.ui.menu,name:KSW_documents.menu_documents_missing_employees
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
 msgid "Employees"
 msgstr "الموظفون"
@@ -417,10 +428,12 @@ msgstr "قريبة الانتهاء أو منتهية"
 
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__expiry_date
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
 msgid "Expiry Date"
 msgstr "تاريخ الانتهاء"
 
 #. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
 msgid "Expiry Month"
 msgstr "شهر الانتهاء"
@@ -466,6 +479,7 @@ msgstr "أيقونة من Font awesome مثال: fa-tasks"
 
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__has_expiry
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__has_expiry
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__has_expiry
 msgid "Has Expiry"
 msgstr "له تاريخ انتهاء"
@@ -481,7 +495,6 @@ msgstr "يحتوي على رسالة"
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__has_class
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__has_class
-#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__has_class
 msgid "Has a Class"
 msgstr "له فئة"
 
@@ -501,6 +514,7 @@ msgstr "كيف يبدو"
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_owner_mixin__id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__id
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_fleet_vehicle__id
@@ -577,6 +591,7 @@ msgstr "المستندات"
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__write_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__write_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__write_uid
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__write_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__write_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__write_uid
 msgid "Last Updated by"
@@ -590,6 +605,7 @@ msgstr "آخر تحديث بواسطة"
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__write_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__write_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__write_date
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__write_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__write_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__write_date
 msgid "Last Updated on"
@@ -617,7 +633,8 @@ msgid "Messages"
 msgstr "الرسائل"
 
 #. module: KSW_documents
-#: model:ir.ui.menu,name:KSW_documents.menu_documents_missing
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_requirement__status__missing
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 msgid "Missing"
 msgstr "الناقصة"
 
@@ -653,6 +670,7 @@ msgstr "الموعد النهائي لنشاطاتي"
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import__name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__person_name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__name
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__name
 msgid "Name"
 msgstr "الاسم"
@@ -720,6 +738,7 @@ msgstr ""
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__number
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__number
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
 msgid "Number"
 msgstr "الرقم"
 
@@ -941,7 +960,6 @@ msgstr "كانت ثقة القارئ %s فقط: راجع كل حقل."
 #: model:ir.actions.act_window,name:KSW_documents.action_ksw_document_to_confirm
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__state__draft
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__x_status__to_confirm
-#: model:ir.ui.menu,name:KSW_documents.menu_documents_to_confirm
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_batch_list
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
 msgid "To Confirm"
@@ -964,9 +982,7 @@ msgid "Type of the exception activity on record."
 msgstr "نوع النشاط المستثنى في السجل."
 
 #. module: KSW_documents
-#: model_terms:ir.ui.view,arch_db:KSW_documents.view_employee_list_documents
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_upload_wizard_form
-#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_fleet_vehicle_list_documents
 msgid "Upload"
 msgstr "رفع"
 
@@ -974,15 +990,15 @@ msgstr "رفع"
 #. odoo-python
 #: code:addons/KSW_documents/wizard/upload_wizard.py:0
 #: model:ir.model,name:KSW_documents.model_ksw_document_upload_wizard
-#: model_terms:ir.ui.view,arch_db:KSW_documents.view_employee_form_documents
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_upload_wizard_form
-#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_fleet_vehicle_form_documents
 msgid "Upload Documents"
 msgstr "رفع المستندات"
 
 #. module: KSW_documents
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__expiry_status__valid
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__x_status__valid
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_requirement__status__valid
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 msgid "Valid"
 msgstr "صالح"
 
@@ -995,8 +1011,10 @@ msgstr "الصلاحية"
 #: model:ir.model,name:KSW_documents.model_ksw_fleet_vehicle
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__vehicle_id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__vehicle_id
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__vehicle_id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__vehicle_id
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__applies_to__vehicle
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_requirement__owner_type__vehicle
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_type__applies_to__vehicle
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_upload_wizard__applies_to__vehicle
 msgid "Vehicle"
@@ -1008,7 +1026,7 @@ msgid "Vehicle Registration (Istimara)"
 msgstr "استمارة المركبة"
 
 #. module: KSW_documents
-#: model:ir.ui.menu,name:KSW_documents.menu_documents_missing_vehicles
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
 msgid "Vehicles"
 msgstr "المركبات"
@@ -1029,9 +1047,10 @@ msgstr "التأشيرة"
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__x_is_pending_my_action
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import__x_is_pending_my_action
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__x_is_pending_my_action
-#: model:ir.ui.menu,name:KSW_documents.menu_documents_waiting
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__x_is_pending_my_action
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_import_search
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_request_search
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
 msgid "Waiting for Me"
 msgstr "بانتظاري"
@@ -1059,7 +1078,6 @@ msgstr "ما لم يتأكد منه قارئ الذكاء الاصطناعي، �
 
 #. module: KSW_documents
 #: model:ir.model.fields,help:KSW_documents.field_ksw_document__has_class
-#: model:ir.model.fields,help:KSW_documents.field_ksw_document_renew_wizard__has_class
 #: model:ir.model.fields,help:KSW_documents.field_ksw_document_type__has_class
 msgid "e.g. a driving licence: private, heavy, public."
 msgstr "مثل رخصة القيادة: خاصة، نقل ثقيل، عمومي."
@@ -1099,7 +1117,6 @@ msgstr "رفع مستندات جماعي"
 #. module: KSW_documents
 #: model:ir.actions.act_window,name:KSW_documents.action_ksw_document_batch
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__batch_id
-#: model:ir.ui.menu,name:KSW_documents.menu_documents_bulk
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_batch_form
 msgid "Bulk Upload"
 msgstr "رفع جماعي"
@@ -1204,6 +1221,8 @@ msgstr "الأخطاء"
 #. module: KSW_documents
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__expiry_status__unknown
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__x_status__unknown
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_requirement__status__unknown
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 msgid "Expiry Not Entered"
 msgstr "تاريخ الانتهاء غير مدخل"
 
@@ -1753,6 +1772,7 @@ msgstr "التحفظ"
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__import_id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__import_id
+#: model:ir.ui.menu,name:KSW_documents.menu_documents_import
 msgid "Import"
 msgstr "الاستيراد"
 
@@ -2753,6 +2773,8 @@ msgstr "الموظفون الذين بعهدتهم مركبة نقل عام"
 #. module: KSW_documents
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_owner_list
 msgid "Renew"
 msgstr "تجديد"
 
@@ -2923,6 +2945,7 @@ msgstr "تم تجديد %(n)s، ساري حتى %(e)s."
 
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__document_id
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__document_id
 msgid "Current Document"
 msgstr "المستند الحالي"
 
@@ -2942,7 +2965,6 @@ msgstr "مؤكدة"
 
 #. module: KSW_documents
 #: model:ir.actions.act_window,name:KSW_documents.action_ksw_document_expiring
-#: model:ir.ui.menu,name:KSW_documents.menu_documents_expiring
 msgid "Due for Renewal"
 msgstr "مستحقة التجديد"
 
@@ -2976,6 +2998,11 @@ msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__x_status
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__status
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__status_text
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_owner_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 msgid "Status"
 msgstr "الحالة"
 
@@ -2983,3 +3010,257 @@ msgstr "الحالة"
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
 msgid "days. Press Renew once the new one is issued."
 msgstr "يومًا. اضغط «تجديد» عند صدور الجديدة."
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "%(n)s recorded, valid to %(e)s."
+msgstr "سُجّلت %(n)s، سارية حتى %(e)s."
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "Choose the document to record."
+msgstr "اختر الوثيقة المراد تسجيلها."
+
+#. module: KSW_documents
+#: model:ir.model.fields,help:KSW_documents.field_ksw_document_requirement__days_left
+msgid "Days until the expiry date; negative once it has passed."
+msgstr "الأيام المتبقية حتى تاريخ الانتهاء، وتكون سالبة بعد مروره."
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__department_id
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
+msgid "Department"
+msgstr "القسم"
+
+#. module: KSW_documents
+#: model:ir.model,name:KSW_documents.model_ksw_document_requirement
+msgid "Document to Renew"
+msgstr "وثيقة للتجديد"
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_graph
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_pivot
+msgid "Documents Overview"
+msgstr "نظرة عامة على الوثائق"
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_employee_form_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_fleet_vehicle_form_documents
+msgid "Documents on File"
+msgstr "الوثائق المسجلة"
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/models/ksw_document_requirement.py:0
+msgid "Documents to renew: %s"
+msgstr "وثائق للتجديد: %s"
+
+#. module: KSW_documents
+#: model:ir.actions.server,name:KSW_documents.cron_document_alerts_ir_actions_server
+msgid "Documents: refresh the Renewals list"
+msgstr "الوثائق: تحديث قائمة التجديدات"
+
+#. module: KSW_documents
+#: model:ir.actions.server,name:KSW_documents.cron_weekly_digest_ir_actions_server
+msgid "Documents: weekly digest to the Documents officers"
+msgstr "الوثائق: الملخص الأسبوعي لمسؤولي الوثائق"
+
+#. module: KSW_documents
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_requirement__status__due_soon
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
+msgid "Due Soon"
+msgstr "قرب الانتهاء"
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/models/ksw_document_requirement.py:0
+msgid "Due in %s days"
+msgstr "تنتهي خلال %s يومًا"
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__owner_name
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
+msgid "Employee / Vehicle"
+msgstr "الموظف / المركبة"
+
+#. module: KSW_documents
+#: model_terms:ir.actions.act_window,help:KSW_documents.action_ksw_document_requirement
+msgid "Every required document is valid"
+msgstr "كل الوثائق المطلوبة سارية"
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__expiry_date
+msgid "Expires"
+msgstr "تنتهي في"
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
+msgid "Expiring in 30 Days"
+msgstr "تنتهي خلال 30 يومًا"
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
+msgid "Expiring in 90 Days"
+msgstr "تنتهي خلال 90 يومًا"
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__owner_name
+msgid "For"
+msgstr "صاحب الوثيقة"
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__has_class
+msgid "Has Class"
+msgstr "له فئة"
+
+#. module: KSW_documents
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_requirement__status__info
+msgid "Information Needed"
+msgstr "بيانات ناقصة"
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__is_new
+msgid "Is New"
+msgstr "جديدة"
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__note
+msgid "Note"
+msgstr "ملاحظة"
+
+#. module: KSW_documents
+#: model_terms:ir.actions.act_window,help:KSW_documents.action_ksw_document_overview
+msgid "Nothing is required yet"
+msgstr "لا توجد وثائق مطلوبة بعد"
+
+#. module: KSW_documents
+#: model_terms:ir.actions.act_window,help:KSW_documents.action_ksw_document_requirement
+msgid ""
+"One row per document an employee or a vehicle must hold: overdue first, then"
+" missing, then due soon."
+msgstr ""
+"سطر لكل وثيقة يجب أن تكون لدى الموظف أو المركبة: المنتهية أولًا، ثم غير "
+"المسجلة، ثم القريبة من الانتهاء."
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__request_id
+msgid "Open Request"
+msgstr "طلب مفتوح"
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_list
+msgid "Open the employee or vehicle"
+msgstr "فتح الموظف أو المركبة"
+
+#. module: KSW_documents
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_requirement__status__overdue
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
+msgid "Overdue"
+msgstr "منتهية"
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/models/ksw_document_requirement.py:0
+msgid "Overdue %s days"
+msgstr "منتهية منذ %s يومًا"
+
+#. module: KSW_documents
+#: model:ir.actions.act_window,name:KSW_documents.action_ksw_document_overview
+#: model:ir.ui.menu,name:KSW_documents.menu_documents_overview
+msgid "Overview"
+msgstr "نظرة عامة"
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__owner_type
+msgid "Owner Type"
+msgstr "نوع المالك"
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_owner_list
+msgid "Record"
+msgstr "تسجيل"
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "Record %s"
+msgstr "تسجيل %s"
+
+#. module: KSW_documents
+#: model:ir.ui.menu,name:KSW_documents.menu_documents_register
+msgid "Register"
+msgstr "السجل"
+
+#. module: KSW_documents
+#: model:ir.actions.act_window,name:KSW_documents.action_ksw_document_requirement
+#: model:ir.ui.menu,name:KSW_documents.menu_documents_renewals
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_list
+msgid "Renewals"
+msgstr "التجديدات"
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_list
+msgid "Requested"
+msgstr "مطلوبة"
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
+msgid "Requested by Someone"
+msgstr "طلبها أحد"
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_hr_employee__x_requirement_ids
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_fleet_vehicle__x_requirement_ids
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_employee_form_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_owner_list
+msgid "Required Documents"
+msgstr "الوثائق المطلوبة"
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__requirement_id
+msgid "Requirement"
+msgstr "المتطلب"
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+msgid "Save"
+msgstr "حفظ"
+
+#. module: KSW_documents
+#: model:ir.ui.menu,name:KSW_documents.menu_documents_bulk
+msgid "Scan Documents"
+msgstr "رفع صور الوثائق"
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__status_rank
+msgid "Status Rank"
+msgstr "ترتيب الحالة"
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_owner_list
+msgid "To Know First"
+msgstr "مطلوب أولًا"
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_employee_form_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_fleet_vehicle_form_documents
+msgid "Upload Scans"
+msgstr "رفع صور"
+
+#. module: KSW_documents
+#: model:ir.model.fields,help:KSW_documents.field_ksw_document_requirement__note
+msgid "What must be known before the documents can be asked for."
+msgstr "ما يجب معرفته قبل طلب الوثائق."
+
+#. module: KSW_documents
+#: model_terms:ir.actions.act_window,help:KSW_documents.action_ksw_document_overview
+msgid ""
+"Which documents each kind of employee and vehicle must hold is set on the "
+"Document Types."
+msgstr ""
+"تُحدَّد الوثائق المطلوبة لكل فئة من الموظفين والمركبات في أنواع الوثائق."

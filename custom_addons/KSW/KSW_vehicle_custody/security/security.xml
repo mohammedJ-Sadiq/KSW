@@ -205,6 +205,27 @@
         <field name="perm_create" eval="False"/>
         <field name="perm_unlink" eval="False"/>
     </record>
+    <!-- Documents to renew (Dec 2026): the same scopes as the papers above. -->
+    <record id="rule_requirement_department_read" model="ir.rule">
+        <field name="name">Documents to renew: my departments' vehicles and employees, read</field>
+        <field name="model_id" ref="KSW_documents.model_ksw_document_requirement"/>
+        <field name="domain_force">['|', ('vehicle_id.x_department_id', 'child_of', user.x_fleet_department_ids.ids), ('employee_id.department_id', 'child_of', user.x_fleet_department_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('KSW_fleet_allocation.group_fleet_allocation_user'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_requirement_gm_read" model="ir.rule">
+        <field name="name">Documents to renew: every vehicle and employee, GM, read</field>
+        <field name="model_id" ref="KSW_documents.model_ksw_document_requirement"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('KSW_fleet_allocation.group_fleet_allocation_gm'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
     <!-- Vehicle inspection forms: the same scopes as the handover forms. -->
     <record id="rule_vehicle_inspection_department" model="ir.rule">
         <field name="name">Inspection form: own departments (read)</field>

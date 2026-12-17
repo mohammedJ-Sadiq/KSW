@@ -678,7 +678,9 @@ msgstr ""
 
 #. module: KSW_fleet
 #: model:ir.model.fields,help:KSW_fleet.field_ksw_fleet_vehicle__x_documents_only
-msgid "Registered under the company for its papers only; another entity runs it. It appears only in Documents."
+msgid ""
+"Registered under the company for its papers only; another entity runs it. It"
+" appears only in Documents."
 msgstr ""
 
 #. module: KSW_fleet
@@ -689,7 +691,8 @@ msgstr ""
 #. module: KSW_fleet
 #. odoo-python
 #: code:addons/KSW_fleet/models/ksw_fleet_vehicle.py:0
-msgid "Only the system administrator marks a vehicle as held for another entity."
+msgid ""
+"Only the system administrator marks a vehicle as held for another entity."
 msgstr ""
 
 #. module: KSW_fleet
@@ -706,7 +709,10 @@ msgstr ""
 
 #. module: KSW_fleet
 #: model:ir.model.fields,help:KSW_fleet.field_ksw_fleet_vehicle__x_no_workshop
-msgid "No workshop requests for this vehicle. A driver change passes custody at once, without a receipt, inspection or workshop handover; a vacation leaves it with its driver."
+msgid ""
+"No workshop requests for this vehicle. A driver change passes custody at "
+"once, without a receipt, inspection or workshop handover; a vacation leaves "
+"it with its driver."
 msgstr ""
 
 #. module: KSW_fleet
@@ -729,7 +735,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_fleet.field_hr_employee__x_vehicle_limit
 msgid "Vehicle Limit"
 msgstr ""
-
 
 #. module: KSW_fleet
 #: model_terms:ir.ui.view,arch_db:KSW_fleet.view_ksw_fleet_vehicle_form
@@ -760,4 +765,9 @@ msgstr ""
 #. module: KSW_fleet
 #: model_terms:ir.ui.view,arch_db:KSW_fleet.view_ksw_fleet_vehicle_form
 msgid "Who Drives It"
+msgstr ""
+
+#. module: KSW_fleet
+#: model:res.groups,name:KSW_fleet.group_vehicle_confirm
+msgid "Vehicles: Confirm Draft Vehicles"
 msgstr ""

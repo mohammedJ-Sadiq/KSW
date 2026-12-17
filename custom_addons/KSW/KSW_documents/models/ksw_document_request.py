@@ -88,7 +88,13 @@ class KswDocumentRequest(models.Model):
             if request._valid_document():
                 raise UserError(_('The %(t)s of %(e)s is already registered and valid.',
                                   t=request.type_id.name, e=owner.sudo().name))
+        requests._ksw_sync_renewals()
         return requests
+
+    def _ksw_sync_renewals(self):
+        """While a request is open, its Renewals row waits on it (one home)."""
+        self.env['ksw.document.requirement']._ksw_sync(employees=self.sudo().employee_id,
+                                                      vehicles=self.sudo().vehicle_id)
 
     def _owner_field(self):
         self.ensure_one()
@@ -135,6 +141,7 @@ class KswDocumentRequest(models.Model):
             if not request.x_can_cancel:
                 raise UserError(_('%s can be cancelled by its requester or HR while it waits.', request.name))
         self.sudo().write({'state': 'cancelled'})
+        self._ksw_sync_renewals()
         return True
 
     def _ksw_close_with(self, doc):

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="cron_hr_ticket_overdue" model="ir.cron">
+        <field name="name">HR Desk: report overdue requests to the coordinators</field>
+        <field name="model_id" ref="model_ksw_hr_ticket"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_report_overdue()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now().replace(hour=5, minute=0, second=0) + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="cron_hr_ticket_renewals" model="ir.cron">
+        <field name="name">HR Desk: raise licence renewal requests from the register</field>
+        <field name="model_id" ref="model_ksw_hr_ticket"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_raise_renewals()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now().replace(hour=4, minute=30, second=0) + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

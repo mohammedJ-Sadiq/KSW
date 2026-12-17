@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_hr_desk_overview" model="ir.actions.client">
+        <field name="name">HR Desk Overview</field>
+        <field name="tag">ksw_hr_desk_dashboard</field>
+    </record>
+</odoo>

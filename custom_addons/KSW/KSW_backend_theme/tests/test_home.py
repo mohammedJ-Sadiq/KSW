@@ -75,8 +75,10 @@ class TestHomeCounters(TransactionCase):
         # + 1 vehicle inspection forms (Dec 2026)
         # + 1 time off on a worked day (Dec 2026) + 1 vehicle receipts (Dec 2026)
         # + 1 attendance sheets to send to payroll (Dec 2026)
-        # + 1 missing punches to decide (Dec 2026).
-        self.assertEqual(len(seeded), 32)
+        # + 1 missing punches to decide (Dec 2026) + 1 IT assets (Dec 2026)
+        # + 1 HR requests (Dec 2026)
+        # - 1 documents: renewals replace the two "missing documents" lines (Dec 2026).
+        self.assertEqual(len(seeded), 33)
         admin = self.env.ref('base.user_admin')
         for source in seeded:
             Model = self.env.get(source.model_name)

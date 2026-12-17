@@ -351,7 +351,6 @@ msgstr ""
 #. module: KSW_documents
 #: model:ir.actions.act_window,name:KSW_documents.action_ksw_document_batch
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__batch_id
-#: model:ir.ui.menu,name:KSW_documents.menu_documents_bulk
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_batch_form
 msgid "Bulk Upload"
 msgstr ""
@@ -607,6 +606,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__create_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__create_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__create_uid
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__create_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__create_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__create_uid
 msgid "Created by"
@@ -620,6 +620,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__create_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__create_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__create_date
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__create_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__create_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__create_date
 msgid "Created on"
@@ -632,6 +633,7 @@ msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__days_left
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__days_left
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_list
 msgid "Days Left"
 msgstr ""
@@ -664,6 +666,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_owner_mixin__display_name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__display_name
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__display_name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__display_name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_fleet_vehicle__display_name
@@ -674,12 +677,16 @@ msgstr ""
 #. module: KSW_documents
 #: model:ir.model,name:KSW_documents.model_ksw_document
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__type_id
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__type_id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__type_id
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__type_id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__type_id
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_request_search
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_owner_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
-#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__type_id
 msgid "Document"
 msgstr ""
 
@@ -731,6 +738,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_documents.field_hr_employee__x_document_ids
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_company_registration__document_ids
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_fleet_vehicle__x_document_ids
+#: model:ir.ui.menu,name:KSW_documents.menu_documents_all
 #: model:ir.ui.menu,name:KSW_documents.menu_documents_root
 #: model:res.groups.privilege,name:KSW_documents.privilege_documents
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_employee_form_documents
@@ -833,8 +841,10 @@ msgstr ""
 #: model:ir.model,name:KSW_documents.model_hr_employee
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__employee_id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__employee_id
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__employee_id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__employee_id
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__applies_to__employee
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_requirement__owner_type__employee
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_type__applies_to__employee
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_upload_wizard__applies_to__employee
 msgid "Employee"
@@ -875,7 +885,7 @@ msgid "Employee in Odoo"
 msgstr ""
 
 #. module: KSW_documents
-#: model:ir.ui.menu,name:KSW_documents.menu_documents_missing_employees
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
 msgid "Employees"
 msgstr ""
@@ -980,10 +990,12 @@ msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__expiry_date
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
 msgid "Expiry Date"
 msgstr ""
 
 #. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
 msgid "Expiry Month"
 msgstr ""
@@ -991,6 +1003,8 @@ msgstr ""
 #. module: KSW_documents
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__expiry_status__unknown
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__x_status__unknown
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_requirement__status__unknown
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 msgid "Expiry Not Entered"
 msgstr ""
 
@@ -1157,6 +1171,7 @@ msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__has_expiry
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__has_expiry
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__has_expiry
 msgid "Has Expiry"
 msgstr ""
@@ -1172,7 +1187,6 @@ msgstr ""
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__has_class
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__has_class
-#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__has_class
 msgid "Has a Class"
 msgstr ""
 
@@ -1215,6 +1229,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_owner_mixin__id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__id
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_fleet_vehicle__id
@@ -1260,6 +1275,7 @@ msgstr ""
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__import_id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__import_id
+#: model:ir.ui.menu,name:KSW_documents.menu_documents_import
 msgid "Import"
 msgstr ""
 
@@ -1432,6 +1448,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__write_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__write_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__write_uid
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__write_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__write_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__write_uid
 msgid "Last Updated by"
@@ -1445,6 +1462,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__write_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__write_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__write_date
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__write_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__write_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__write_date
 msgid "Last Updated on"
@@ -1541,7 +1559,8 @@ msgid "Messages"
 msgstr ""
 
 #. module: KSW_documents
-#: model:ir.ui.menu,name:KSW_documents.menu_documents_missing
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_requirement__status__missing
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 msgid "Missing"
 msgstr ""
 
@@ -1617,6 +1636,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import__name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__person_name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__name
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__name
 msgid "Name"
 msgstr ""
@@ -1782,6 +1802,7 @@ msgstr ""
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__number
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__number
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
 msgid "Number"
 msgstr ""
 
@@ -2362,7 +2383,6 @@ msgstr ""
 #: model:ir.actions.act_window,name:KSW_documents.action_ksw_document_to_confirm
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__state__draft
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__x_status__to_confirm
-#: model:ir.ui.menu,name:KSW_documents.menu_documents_to_confirm
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_batch_list
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
 msgid "To Confirm"
@@ -2431,9 +2451,7 @@ msgid "Update"
 msgstr ""
 
 #. module: KSW_documents
-#: model_terms:ir.ui.view,arch_db:KSW_documents.view_employee_list_documents
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_upload_wizard_form
-#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_fleet_vehicle_list_documents
 msgid "Upload"
 msgstr ""
 
@@ -2441,9 +2459,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_documents/wizard/upload_wizard.py:0
 #: model:ir.model,name:KSW_documents.model_ksw_document_upload_wizard
-#: model_terms:ir.ui.view,arch_db:KSW_documents.view_employee_form_documents
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_upload_wizard_form
-#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_fleet_vehicle_form_documents
 msgid "Upload Documents"
 msgstr ""
 
@@ -2455,6 +2471,8 @@ msgstr ""
 #. module: KSW_documents
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__expiry_status__valid
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__x_status__valid
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_requirement__status__valid
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 msgid "Valid"
 msgstr ""
 
@@ -2467,8 +2485,10 @@ msgstr ""
 #: model:ir.model,name:KSW_documents.model_ksw_fleet_vehicle
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__vehicle_id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__vehicle_id
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__vehicle_id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__vehicle_id
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__applies_to__vehicle
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_requirement__owner_type__vehicle
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_type__applies_to__vehicle
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_upload_wizard__applies_to__vehicle
 msgid "Vehicle"
@@ -2496,7 +2516,7 @@ msgid "Vehicle in Odoo"
 msgstr ""
 
 #. module: KSW_documents
-#: model:ir.ui.menu,name:KSW_documents.menu_documents_missing_vehicles
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
 msgid "Vehicles"
 msgstr ""
@@ -2534,9 +2554,10 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__x_is_pending_my_action
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import__x_is_pending_my_action
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__x_is_pending_my_action
-#: model:ir.ui.menu,name:KSW_documents.menu_documents_waiting
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__x_is_pending_my_action
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_import_search
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_request_search
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
 msgid "Waiting for Me"
 msgstr ""
@@ -2640,7 +2661,6 @@ msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields,help:KSW_documents.field_ksw_document__has_class
-#: model:ir.model.fields,help:KSW_documents.field_ksw_document_renew_wizard__has_class
 #: model:ir.model.fields,help:KSW_documents.field_ksw_document_type__has_class
 msgid "e.g. a driving licence: private, heavy, public."
 msgstr ""
@@ -2698,6 +2718,8 @@ msgstr ""
 #. module: KSW_documents
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_owner_list
 msgid "Renew"
 msgstr ""
 
@@ -2864,6 +2886,7 @@ msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__document_id
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__document_id
 msgid "Current Document"
 msgstr ""
 
@@ -2881,7 +2904,6 @@ msgstr ""
 
 #. module: KSW_documents
 #: model:ir.actions.act_window,name:KSW_documents.action_ksw_document_expiring
-#: model:ir.ui.menu,name:KSW_documents.menu_documents_expiring
 msgid "Due for Renewal"
 msgstr ""
 
@@ -2911,10 +2933,266 @@ msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__x_status
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__status
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__status_text
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_owner_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 msgid "Status"
 msgstr ""
 
 #. module: KSW_documents
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
 msgid "days. Press Renew once the new one is issued."
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "%(n)s recorded, valid to %(e)s."
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "Choose the document to record."
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,help:KSW_documents.field_ksw_document_requirement__days_left
+msgid "Days until the expiry date; negative once it has passed."
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__department_id
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
+msgid "Department"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model,name:KSW_documents.model_ksw_document_requirement
+msgid "Document to Renew"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_graph
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_pivot
+msgid "Documents Overview"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_employee_form_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_fleet_vehicle_form_documents
+msgid "Documents on File"
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/models/ksw_document_requirement.py:0
+msgid "Documents to renew: %s"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.actions.server,name:KSW_documents.cron_document_alerts_ir_actions_server
+msgid "Documents: refresh the Renewals list"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.actions.server,name:KSW_documents.cron_weekly_digest_ir_actions_server
+msgid "Documents: weekly digest to the Documents officers"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_requirement__status__due_soon
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
+msgid "Due Soon"
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/models/ksw_document_requirement.py:0
+msgid "Due in %s days"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__owner_name
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
+msgid "Employee / Vehicle"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.actions.act_window,help:KSW_documents.action_ksw_document_requirement
+msgid "Every required document is valid"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__expiry_date
+msgid "Expires"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
+msgid "Expiring in 30 Days"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
+msgid "Expiring in 90 Days"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__owner_name
+msgid "For"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__has_class
+msgid "Has Class"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_requirement__status__info
+msgid "Information Needed"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__is_new
+msgid "Is New"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__note
+msgid "Note"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.actions.act_window,help:KSW_documents.action_ksw_document_overview
+msgid "Nothing is required yet"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.actions.act_window,help:KSW_documents.action_ksw_document_requirement
+msgid ""
+"One row per document an employee or a vehicle must hold: overdue first, then"
+" missing, then due soon."
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__request_id
+msgid "Open Request"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_list
+msgid "Open the employee or vehicle"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_requirement__status__overdue
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
+msgid "Overdue"
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/models/ksw_document_requirement.py:0
+msgid "Overdue %s days"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.actions.act_window,name:KSW_documents.action_ksw_document_overview
+#: model:ir.ui.menu,name:KSW_documents.menu_documents_overview
+msgid "Overview"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__owner_type
+msgid "Owner Type"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_owner_list
+msgid "Record"
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "Record %s"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.ui.menu,name:KSW_documents.menu_documents_register
+msgid "Register"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.actions.act_window,name:KSW_documents.action_ksw_document_requirement
+#: model:ir.ui.menu,name:KSW_documents.menu_documents_renewals
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_list
+msgid "Renewals"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_list
+msgid "Requested"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
+msgid "Requested by Someone"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_hr_employee__x_requirement_ids
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_fleet_vehicle__x_requirement_ids
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_employee_form_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_owner_list
+msgid "Required Documents"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__requirement_id
+msgid "Requirement"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+msgid "Save"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.ui.menu,name:KSW_documents.menu_documents_bulk
+msgid "Scan Documents"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__status_rank
+msgid "Status Rank"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_owner_list
+msgid "To Know First"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_employee_form_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_fleet_vehicle_form_documents
+msgid "Upload Scans"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,help:KSW_documents.field_ksw_document_requirement__note
+msgid "What must be known before the documents can be asked for."
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.actions.act_window,help:KSW_documents.action_ksw_document_overview
+msgid ""
+"Which documents each kind of employee and vehicle must hold is set on the "
+"Document Types."
 msgstr ""

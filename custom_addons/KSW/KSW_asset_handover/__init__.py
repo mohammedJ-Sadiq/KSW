@@ -4,9 +4,11 @@ from . import models
 # the Helpdesk parent each one goes back to. ir.ui.menu.parent_id is
 # ondelete='restrict', so without this the app root could not be deleted.
 _MOVED_MENUS = {
+    'menu_helpdesk_assets_waiting': 'menu_helpdesk_assets',
     'menu_helpdesk_assets_all': 'menu_helpdesk_assets',
     'menu_helpdesk_assets_assignments': 'menu_helpdesk_assets',
     'menu_helpdesk_assets_maintenance': 'menu_helpdesk_assets',
+    'menu_helpdesk_asset_report': 'menu_helpdesk_assets',
     'menu_helpdesk_assets_consumables': 'menu_helpdesk_assets',
     'menu_helpdesk_assets_consumable_moves': 'menu_helpdesk_assets',
     'menu_helpdesk_assets_purchase_requests': 'menu_helpdesk_assets',

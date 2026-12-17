@@ -64,19 +64,21 @@ class TestDocuments(TransactionCase):
         soon = self._doc('istimara', self.truck, fields.Date.today() + timedelta(days=10))
         self.assertEqual(soon.expiry_status, 'expiring')
         self.env['ksw.document']._cron_document_alerts()
-        self.assertIn(self.officer, soon.activity_ids.user_id)
-        # Dec 2026: Waiting for Me holds what is already wrong; what is coming is Due for Renewal.
+        # Dec 2026: no to-do per document; the Renewals rows carry it.
+        self.assertFalse(soon.activity_ids)
+        Req = self.env['ksw.document.requirement'].with_user(self.officer)
+        row = Req.search([('vehicle_id', '=', self.truck.id), ('type_id', '=', self.T['istimara'].id)])
+        self.assertEqual(row.status, 'due_soon')
+        self.assertIn(row, Req.search([('x_is_pending_my_action', '=', True)]))
+        # The document's own Waiting for Me is only the scans to confirm.
         Doc = self.env['ksw.document'].with_user(self.officer)
-        self.assertNotIn(soon, Doc.search([('x_is_pending_my_action', '=', True)]))
-        self.assertIn(doc, Doc.search([('x_is_pending_my_action', '=', True)]))
+        self.assertNotIn(doc, Doc.search([('x_is_pending_my_action', '=', True)]))
         due = self.env.ref('KSW_documents.action_ksw_document_expiring')
         self.assertIn(soon, Doc.search(safe_eval(due.domain)))
         self.assertEqual((soon.x_status, doc.x_status), ('expiring', 'expired'))
-        # Renewed: the old one is replaced, its to-do goes.
         renewed = self._doc('istimara', self.truck, fields.Date.today() + timedelta(days=400), number='222')
         self.assertEqual(soon.state, 'replaced')
-        self.env['ksw.document']._cron_document_alerts()
-        self.assertFalse(soon.activity_ids)
+        self.assertEqual((row.document_id, row.status), (renewed, 'valid'))
         self.assertEqual(renewed.expiry_status, 'valid')
 
     def test_employee_requirements_follow_the_rules(self):

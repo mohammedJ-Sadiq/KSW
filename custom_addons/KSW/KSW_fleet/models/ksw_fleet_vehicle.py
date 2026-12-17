@@ -192,7 +192,8 @@ class KswFleetVehicle(models.Model):
             vals['x_plate_en'] = plate_english(typed) or typed
 
     def action_confirm(self):
-        if not self.env.su and not self.env.user.has_group('hr.group_hr_user'):
+        if not self.env.su and not (self.env.user.has_group('hr.group_hr_user')
+                                    or self.env.user.has_group('KSW_fleet.group_vehicle_confirm')):
             raise UserError(_('Only a fleet/workshop manager can confirm a draft vehicle.'))
         for vehicle in self:
             if vehicle.state != 'draft':

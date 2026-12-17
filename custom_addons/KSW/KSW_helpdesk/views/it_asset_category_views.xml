@@ -9,6 +9,7 @@
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="icon"/>
+                <field name="x_useful_life_years"/>
                 <field name="asset_count"/>
             </list>
         </field>
@@ -29,6 +30,7 @@
                     <group>
                         <field name="name"/>
                         <field name="icon" placeholder="fa-laptop"/>
+                        <field name="x_useful_life_years"/>
                         <field name="color" widget="color_picker"/>
                         <field name="active" invisible="1"/>
                     </group>

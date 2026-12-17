@@ -1,45 +1,38 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-
     <!-- =============================================================== -->
-    <!-- KANBAN                                                            -->
+    <!-- IT uplift (Dec 2026): one fixed workflow, the object page on the  -->
+    <!-- KSW screen kit, service levels, known issues, reusable solutions. -->
+    <!-- Buttons follow x_can_*, the same computation as the server guards. -->
     <!-- =============================================================== -->
     <record id="helpdesk_ticket_view_kanban" model="ir.ui.view">
         <field name="name">helpdesk.ticket.kanban</field>
         <field name="model">helpdesk.ticket</field>
         <field name="arch" type="xml">
-            <kanban class="o_kanban_small_column" sample="1"
-                    records_draggable="0" quick_create="0">
-                <field name="stage_id" options="{'group_by_tooltip': {'description': 'Description'}}"/>
+            <kanban class="o_kanban_small_column" sample="1" records_draggable="0" quick_create="0" create="0">
+                <field name="state"/>
                 <field name="priority"/>
-                <field name="x_hold_reason"/>
-                <field name="is_overdue"/>
-                <field name="is_closed"/>
                 <field name="ticket_type"/>
+                <field name="x_sla_status"/>
+                <field name="x_is_known_issue"/>
+                <field name="x_hold_reason"/>
                 <templates>
                     <t t-name="card">
                         <div class="d-flex justify-content-between align-items-start">
-                            <div class="text-muted small">
-                                <span t-att-class="'badge ' + (record.ticket_type.raw_value == 'incident' and 'text-bg-danger' or 'text-bg-info')">
-                                    <field name="ticket_ref"/>
-                                </span>
+                            <span t-att-class="'badge ' + (record.ticket_type.raw_value == 'incident' and 'text-bg-danger' or 'text-bg-info')">
+                                <field name="ticket_ref"/>
+                            </span>
+                            <div>
+                                <span t-if="record.x_is_known_issue.raw_value" class="badge text-bg-warning">Known Issue</span>
+                                <span t-if="record.x_sla_status.raw_value == 'breached'" class="badge text-bg-danger ms-1">Late</span>
+                                <span t-if="record.x_sla_status.raw_value == 'at_risk'" class="badge text-bg-warning ms-1">At Risk</span>
                             </div>
-                            <span t-if="record.x_hold_reason.raw_value" class="badge text-bg-warning">
-                                <field name="x_hold_reason"/>
-                            </span>
                         </div>
-                        <div class="fw-bold"><field name="name"/></div>
-                        <div class="mt-1">
-                            <span t-att-class="'badge ' + (record.is_closed.raw_value and 'text-bg-success' or 'text-bg-primary')">
-                                <field name="stage_id"/>
-                            </span>
-                            <span t-if="record.category_id.raw_value" class="badge text-bg-light ms-1">
-                                <field name="category_id"/>
-                            </span>
-                            <span t-if="record.is_overdue.raw_value" class="badge text-bg-danger ms-1">Overdue</span>
-                        </div>
+                        <field name="name" class="fw-bold"/>
+                        <field name="employee_id"/>
+                        <div t-if="record.x_hold_reason.raw_value" class="text-muted small"><field name="x_hold_reason"/></div>
                         <div class="d-flex justify-content-between align-items-center mt-2">
-                            <field name="priority" widget="priority"/>
+                            <field name="priority" widget="priority" readonly="1"/>
                             <field name="user_id" widget="many2one_avatar_user"/>
                         </div>
                     </t>
@@ -48,106 +41,129 @@
         </field>
     </record>
 
-    <!-- Agents (and managers, via implied_ids) may drag cards between stages;
-         other employees get a read-only board (see the write() guard on
-         stage_id/kanban_state/user_id in the model for the real enforcement -
-         this view change is just so non-agents aren't shown a drag handle
-         that would fail). -->
-    <record id="helpdesk_ticket_view_kanban_agent" model="ir.ui.view">
-        <field name="name">helpdesk.ticket.kanban.agent</field>
-        <field name="model">helpdesk.ticket</field>
-        <field name="inherit_id" ref="helpdesk_ticket_view_kanban"/>
-        <field name="arch" type="xml">
-            <xpath expr="//kanban" position="attributes" groups="KSW_helpdesk.group_helpdesk_agent">
-                <attribute name="records_draggable">1</attribute>
-            </xpath>
-        </field>
-    </record>
-
-    <!-- =============================================================== -->
-    <!-- LIST                                                              -->
-    <!-- =============================================================== -->
     <record id="helpdesk_ticket_view_list" model="ir.ui.view">
         <field name="name">helpdesk.ticket.list</field>
         <field name="model">helpdesk.ticket</field>
         <field name="arch" type="xml">
-            <list decoration-muted="is_closed">
+            <list create="0" decoration-muted="is_closed">
+                <header>
+                    <button name="%(action_it_catalogue)d" type="action" string="New IT Ticket"
+                            class="btn-primary" display="always"/>
+                </header>
                 <field name="ticket_ref"/>
-                <field name="ticket_type" widget="badge"
-                       decoration-danger="ticket_type == 'incident'"
-                       decoration-info="ticket_type == 'request'"/>
                 <field name="name"/>
-                <field name="employee_id"/>
-                <field name="category_id" optional="hide"/>
-                <field name="stage_id" widget="badge" decoration-success="is_closed"
-                       decoration-warning="x_is_on_hold" decoration-info="not is_closed and not x_is_on_hold"/>
-                <field name="x_is_on_hold" column_invisible="1"/>
-                <field name="user_id"/>
-                <field name="priority" widget="priority"/>
-                <field name="x_days_open" string="Days Open" decoration-danger="is_overdue"/>
-                <field name="x_due_date" optional="hide" decoration-danger="is_overdue"/>
-                <field name="deadline" optional="hide"/>
-                <field name="is_overdue" column_invisible="1"/>
-                <field name="is_closed" column_invisible="1"/>
-                <field name="create_date" optional="hide"/>
+                <field name="employee_id" widget="many2one_avatar_employee"/>
+                <field name="category_id" optional="show"/>
+                <field name="ticket_type" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state in ('new', 'approval')" decoration-primary="state == 'progress'"
+                       decoration-warning="state == 'hold'" decoration-success="state in ('resolved', 'closed')"
+                       decoration-muted="state in ('cancelled', 'refused')"/>
+                <field name="x_waiting_on"/>
+                <field name="priority" widget="priority" readonly="1"/>
+                <field name="x_sla_status" widget="badge" decoration-success="x_sla_status in ('on_track', 'met')"
+                       decoration-warning="x_sla_status == 'at_risk'" decoration-danger="x_sla_status == 'breached'"
+                       decoration-muted="x_sla_status == 'paused'"/>
+                <field name="x_due_date" invisible="is_closed" optional="show" decoration-danger="is_overdue"/>
+                <field name="x_step_days" string="Days" decoration-warning="x_step_days == 2"
+                       decoration-danger="x_step_days &gt;= 3" optional="show"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="asset_id" optional="hide"/>
+                <field name="channel" optional="hide"/>
+                <field name="create_date" optional="hide" widget="date"/>
                 <field name="close_date" optional="hide"/>
-                <field name="closed_by" optional="hide"/>
                 <field name="resolution_hours" optional="hide" string="Resolution (h)"/>
                 <field name="satisfaction" optional="hide" widget="badge"/>
+                <field name="is_closed" column_invisible="1"/>
+                <field name="is_overdue" column_invisible="1"/>
             </list>
         </field>
     </record>
 
-    <!-- =============================================================== -->
-    <!-- FORM                                                              -->
-    <!-- =============================================================== -->
     <record id="helpdesk_ticket_view_form" model="ir.ui.view">
         <field name="name">helpdesk.ticket.form</field>
         <field name="model">helpdesk.ticket</field>
         <field name="arch" type="xml">
-            <form>
+            <form duplicate="0" delete="0">
+                <field name="state" invisible="1"/>
+                <field name="is_closed" invisible="1"/>
+                <field name="is_overdue" invisible="1"/>
+                <field name="ticket_type" invisible="1"/>
+                <field name="x_hold_reason" invisible="1"/>
+                <field name="x_is_pending_my_action" invisible="1"/>
+                <field name="x_is_agent" invisible="1"/>
+                <field name="x_is_mine" invisible="1"/>
+                <field name="x_can_take" invisible="1"/>
+                <field name="x_can_assign" invisible="1"/>
+                <field name="x_can_work" invisible="1"/>
+                <field name="x_can_hand_over" invisible="1"/>
+                <field name="x_can_work_done" invisible="1"/>
+                <field name="x_can_take_back" invisible="1"/>
+                <field name="x_can_approve" invisible="1"/>
+                <field name="x_can_reopen" invisible="1"/>
+                <field name="x_can_cancel" invisible="1"/>
+                <field name="x_can_edit_request" invisible="1"/>
+                <field name="x_reply_user_id" invisible="1"/>
+                <field name="x_employee_has_login" invisible="1"/>
+                <field name="x_is_known_issue" invisible="1"/>
+                <field name="x_has_known_issues" invisible="1"/>
+                <field name="x_child_count" invisible="1"/>
+                <field name="x_asset_recent_count" invisible="1"/>
+                <field name="x_allowed_asset_ids" invisible="1"/>
+                <field name="ask_impact" invisible="1"/>
+                <field name="f_asset" invisible="1"/>
+                <field name="f_needed_by" invisible="1"/>
+                <field name="f_location" invisible="1"/>
+                <field name="f_attachment" invisible="1"/>
+                <field name="x_sla_status" invisible="1"/>
+                <field name="x_first_response_date" invisible="1"/>
                 <header>
-                    <button name="action_assign_to_me" type="object"
-                            string="Assign to Me"
-                            invisible="user_id != False or is_closed"
-                            groups="KSW_helpdesk.group_helpdesk_agent"/>
-                    <button name="action_close" type="object"
-                            string="Close Ticket" class="oe_highlight"
-                            invisible="is_closed"
-                            groups="KSW_helpdesk.group_helpdesk_agent"/>
-                    <button name="action_reopen" type="object"
-                            string="Reopen"
-                            invisible="not is_closed"
-                            groups="KSW_helpdesk.group_helpdesk_agent"/>
-                    <field name="stage_id" widget="statusbar"
-                           options="{'clickable': '1'}"
-                           groups="KSW_helpdesk.group_helpdesk_agent"/>
+                    <button name="action_approve" type="object" string="Approve" class="oe_highlight" invisible="not x_can_approve"/>
+                    <button name="action_open_refuse" type="object" string="Refuse" invisible="not x_can_approve"/>
+                    <button name="action_take" type="object" string="Take It" class="oe_highlight" invisible="not x_can_take"/>
+                    <button name="action_open_assign" type="object" string="Assign" invisible="not x_can_assign or state != 'new'"/>
+                    <button name="action_open_work_done" type="object" string="Work Done" class="oe_highlight" invisible="not x_can_work_done"/>
+                    <button name="action_open_resolve" type="object" string="Resolve" class="oe_highlight"
+                            invisible="not x_can_work or state != 'progress'"/>
+                    <button name="action_answer_received" type="object" string="Answer Received" class="oe_highlight"
+                            invisible="not x_can_work or x_hold_reason != 'requester' or x_reply_user_id"
+                            confirm="Record that the requester answered by phone or in person? Note the answer in the messages."/>
+                    <button name="action_resume" type="object" string="Resume" class="oe_highlight"
+                            invisible="not x_can_work or x_hold_reason not in ('part', 'other')"/>
+                    <button name="action_open_ask" type="object" string="Ask the Requester" invisible="not x_can_work or state != 'progress'"/>
+                    <button name="action_open_hand_over" type="object" string="Hand Over" invisible="not x_can_hand_over"/>
+                    <button name="action_open_hold" type="object" string="Put on Hold" invisible="not x_can_work or state != 'progress'"/>
+                    <button name="action_open_resolve" type="object" string="Resolve" invisible="not x_can_work or state != 'hold'"/>
+                    <button name="action_take_back" type="object" string="Take Back" invisible="not x_can_take_back"
+                            confirm="Take the work back? A colleague is told nothing more is needed from them."/>
+                    <button name="action_open_assign" type="object" string="Reassign"
+                            invisible="not x_can_assign or state in ('new', 'approval')"/>
+                    <button name="action_open_known_issue" type="object" string="Mark as Known Issue"
+                            invisible="not x_can_work or x_is_known_issue"/>
+                    <button name="action_reopen" type="object" string="Reopen" invisible="not x_can_reopen"/>
+                    <button name="action_open_cancel" type="object" string="Cancel Ticket" invisible="not x_can_cancel"/>
                 </header>
                 <sheet>
-                    <widget name="web_ribbon" title="Overdue" bg_color="text-bg-danger"
-                            invisible="not is_overdue"/>
-                    <div class="alert alert-info d-flex align-items-start" role="alert" invisible="id">
-                        <i class="fa fa-lightbulb-o fa-lg me-2 mt-1" title="Tip"/>
-                        <div>
-                            <strong>Quick tips for a faster fix:</strong> choose whether
-                            this is an <strong>Incident</strong> (something broken) or a
-                            <strong>Service Request</strong> (something you need), pick the
-                            matching <strong>Category</strong>, describe the issue with as
-                            much detail as you can, and link the <strong>Related Asset</strong>
-                            if it applies. The IT team is notified the moment you save.
-                        </div>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object" name="action_view_linked" icon="fa-link"
+                                invisible="not x_child_count">
+                            <field name="x_child_count" widget="statinfo" string="Linked Tickets"/>
+                        </button>
+                        <button class="oe_stat_button" type="object" name="action_view_asset_tickets" icon="fa-history"
+                                invisible="not asset_id or not x_is_agent">
+                            <field name="x_asset_recent_count" widget="statinfo" string="Asset Tickets, 90 Days"/>
+                        </button>
                     </div>
-                    <div class="oe_title">
-                        <div class="mb-2">
-                            <field name="ticket_type" widget="radio" widget_options="{'horizontal': true}"
-                                   readonly="id"/>
+                    <div class="oe_title mb-2">
+                        <div class="o_ksw_eyebrow">
+                            <field name="category_id" readonly="1" invisible="not id" options="{'no_open': True}"/>
+                            <span class="badge text-bg-warning ms-2" invisible="not x_is_known_issue">Known Issue</span>
+                            <span class="badge text-bg-danger ms-1" invisible="x_sla_status != 'breached'">Late</span>
+                            <span class="badge text-bg-warning ms-1" invisible="x_sla_status != 'at_risk'">At Risk</span>
                         </div>
-                        <label for="name"/>
-                        <h1><field name="name" placeholder="Briefly describe the issue..."/></h1>
-                        <h3><field name="ticket_ref" readonly="1"/></h3>
+                        <h1><field name="ticket_ref" readonly="1" invisible="not id"/><span invisible="id">New IT Ticket</span></h1>
                     </div>
-                    <field name="x_is_pending_my_action" invisible="1"/>
-                    <field name="x_is_on_hold" invisible="1"/>
+
                     <div class="o_ksw_next" role="status" invisible="not x_next_text or x_is_pending_my_action">
                         <i class="fa fa-clock-o" title="Waiting" role="img" aria-label="Waiting"/>
                         <span class="o_ksw_next_text"><field name="x_next_text" readonly="1"/></span>
@@ -156,66 +172,209 @@
                         <i class="fa fa-hand-o-right" title="Your step" role="img" aria-label="Your step"/>
                         <span class="o_ksw_next_text"><field name="x_next_text" readonly="1"/></span>
                     </div>
-                    <group>
-                        <group string="Caller">
-                            <field name="employee_id" widget="many2one_avatar_employee"
-                                   options="{'display_avatar_name': True, 'no_open': True, 'no_create': True}"
-                                   readonly="is_closed"/>
-                            <field name="caller_job_title" readonly="1" invisible="not caller_job_title"/>
-                            <field name="caller_department_id" readonly="1" invisible="not caller_department_id"/>
-                            <field name="caller_email" readonly="1" invisible="not caller_email" widget="email"/>
-                            <field name="caller_work_phone" readonly="1" invisible="not caller_work_phone" widget="phone"/>
-                            <field name="caller_mobile_phone" readonly="1" invisible="not caller_mobile_phone" widget="phone"/>
+
+                    <!-- Before raising it: what IT already knows, and what others solved. -->
+                    <div class="o_ksw_section" invisible="id or not x_has_known_issues">
+                        <div class="o_ksw_section_title">IT Already Knows About</div>
+                        <field name="x_known_issues_html" nolabel="1" readonly="1"/>
+                        <group>
+                            <field name="parent_id" string="Same Problem as Mine" options="{'no_create': True, 'no_open': True}"
+                                   placeholder="Choose it to add yourself instead of raising a new ticket"/>
                         </group>
-                        <group string="Ticket Details">
-                            <field name="category_id"/>
-                            <field name="asset_id"/>
-                            <field name="priority" widget="priority" invisible="not id"/>
-                            <field name="user_id" groups="KSW_helpdesk.group_helpdesk_agent"/>
-                            <field name="x_hold_reason" invisible="not x_is_on_hold"
-                                   required="x_is_on_hold" groups="KSW_helpdesk.group_helpdesk_agent"/>
-                            <field name="x_hold_reason" invisible="not x_is_on_hold" readonly="1"
-                                   groups="!KSW_helpdesk.group_helpdesk_agent"/>
-                            <field name="x_due_date" invisible="not id or is_closed"
-                                   decoration-danger="is_overdue"/>
-                            <field name="is_overdue" invisible="1"/>
-                            <field name="deadline" invisible="not id" string="Deadline (overrides Due)"
-                                   groups="KSW_helpdesk.group_helpdesk_agent"/>
-                            <field name="close_date" invisible="not is_closed" readonly="1"/>
-                            <field name="closed_by" invisible="not is_closed" readonly="1"/>
-                        </group>
-                    </group>
-                    <group string="Resolution Feedback" invisible="not is_closed">
-                        <field name="satisfaction" widget="radio" widget_options="{'horizontal': true}" nolabel="1"/>
-                    </group>
-                    <notebook>
-                        <page string="Detailed Description">
-                            <field name="description" placeholder="Describe the issue in as much detail as possible..."/>
-                        </page>
-                        <page string="Resolution" invisible="not id">
-                            <div class="text-muted mb-2" invisible="not is_closed">
-                                Kept as a reference for the next time this
-                                kind of issue comes up.
+                    </div>
+                    <div class="o_ksw_section" invisible="(id and not x_is_agent) or not x_solutions_html or parent_id">
+                        <div class="o_ksw_section_title">Solutions That Worked Before</div>
+                        <field name="x_solutions_html" nolabel="1" readonly="1"/>
+                    </div>
+
+                    <field name="x_track_html" nolabel="1" readonly="1" invisible="not x_track_html"/>
+
+                    <div class="o_ksw_facts">
+                        <div class="o_ksw_fact o_ksw_fact_wide" invisible="id">
+                            <span class="o_ksw_fact_label">Request Type</span>
+                            <field name="category_id" options="{'no_create': True, 'no_open': True}"/>
+                        </div>
+                        <div class="o_ksw_fact o_ksw_fact_wide" invisible="not id or not x_is_agent or is_closed">
+                            <span class="o_ksw_fact_label">Request Type</span>
+                            <field name="category_id" options="{'no_create': True, 'no_open': True}"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not ask_impact or parent_id">
+                            <span class="o_ksw_fact_label">Who Is Affected</span>
+                            <field name="impact" readonly="not x_can_edit_request"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not ask_impact or parent_id">
+                            <span class="o_ksw_fact_label">How Badly</span>
+                            <field name="urgency" readonly="not x_can_edit_request"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not id">
+                            <span class="o_ksw_fact_label">Priority</span>
+                            <field name="priority" widget="priority" readonly="not x_is_agent or is_closed"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not x_is_agent">
+                            <span class="o_ksw_fact_label">Received Through</span>
+                            <field name="channel" readonly="id"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not id">
+                            <span class="o_ksw_fact_label">Received</span>
+                            <field name="create_date" readonly="1" widget="date"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not id or not x_response_due or is_closed or x_first_response_date">
+                            <span class="o_ksw_fact_label">First Response Due</span>
+                            <field name="x_response_due" readonly="1"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not id or not x_due_date or is_closed">
+                            <span class="o_ksw_fact_label">Resolution Due</span>
+                            <field name="x_due_date" readonly="1" decoration-danger="is_overdue"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not id or not x_sla_status">
+                            <span class="o_ksw_fact_label">Service Level</span>
+                            <field name="x_sla_status" readonly="1" widget="badge"
+                                   decoration-success="x_sla_status in ('on_track', 'met')"
+                                   decoration-warning="x_sla_status == 'at_risk'"
+                                   decoration-danger="x_sla_status == 'breached'" decoration-muted="x_sla_status == 'paused'"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not id or not x_is_agent or is_closed">
+                            <span class="o_ksw_fact_label">Set Deadline</span>
+                            <field name="deadline" readonly="not x_is_agent or is_closed"/>
+                        </div>
+                    </div>
+
+                    <div class="o_ksw_parties">
+                        <div class="o_ksw_party">
+                            <div class="o_ksw_party_title">Requester</div>
+                            <div class="o_ksw_party_name">
+                                <field name="employee_id" widget="many2one_avatar_employee"
+                                       options="{'display_avatar_name': True, 'no_open': True, 'no_create': True}"
+                                       readonly="id"/>
                             </div>
-                            <field name="resolution_notes"
-                                   groups="KSW_helpdesk.group_helpdesk_agent"
-                                   placeholder="Explain how this was (or is being) resolved..."/>
-                            <field name="resolution_notes" readonly="1"
-                                   groups="!KSW_helpdesk.group_helpdesk_agent"/>
-                        </page>
-                        <page string="Attachments">
-                            <field name="attachment_ids" widget="many2many_binary"/>
-                        </page>
-                    </notebook>
+                            <div class="o_ksw_party_meta" invisible="not employee_id">
+                                <span invisible="not caller_job_title"><field name="caller_job_title" readonly="1"/></span>
+                                <span invisible="not caller_department_id"><field name="caller_department_id" readonly="1" options="{'no_open': True}"/></span>
+                            </div>
+                            <div class="o_ksw_party_rows" invisible="not employee_id or not x_is_agent">
+                                <span class="o_ksw_fact_label" invisible="not caller_mobile_phone">Mobile</span>
+                                <field name="caller_mobile_phone" widget="phone" readonly="1" invisible="not caller_mobile_phone"/>
+                                <span class="o_ksw_fact_label" invisible="not caller_work_phone">Work Phone</span>
+                                <field name="caller_work_phone" widget="phone" readonly="1" invisible="not caller_work_phone"/>
+                                <span class="o_ksw_fact_label" invisible="not caller_email">Email</span>
+                                <field name="caller_email" widget="email" readonly="1" invisible="not caller_email"/>
+                                <span class="o_ksw_fact_label" invisible="x_employee_has_login">Odoo</span>
+                                <span invisible="x_employee_has_login">No login: reach them by phone</span>
+                            </div>
+                        </div>
+                        <div class="o_ksw_party" invisible="not id">
+                            <div class="o_ksw_party_title">Agent</div>
+                            <div class="o_ksw_party_name">
+                                <field name="user_id" widget="many2one_avatar_user" readonly="1" options="{'no_open': True}" invisible="not user_id"/>
+                                <span class="text-muted" invisible="user_id">Not taken yet</span>
+                            </div>
+                            <div class="o_ksw_party_rows">
+                                <span class="o_ksw_fact_label">Raised By</span>
+                                <field name="raised_by_id" readonly="1" options="{'no_open': True}"/>
+                                <span class="o_ksw_fact_label" invisible="not x_waiting_on">Waiting On</span>
+                                <field name="x_waiting_on" readonly="1" invisible="not x_waiting_on"/>
+                            </div>
+                        </div>
+                        <div class="o_ksw_party" invisible="f_asset == 'none' and not asset_id">
+                            <div class="o_ksw_party_title">Asset</div>
+                            <div class="o_ksw_party_name">
+                                <field name="asset_id" options="{'no_create': True, 'no_open': True}"
+                                       required="f_asset == 'required' and not parent_id"
+                                       placeholder="Which device or licence..."/>
+                            </div>
+                            <div class="o_ksw_party_rows" invisible="x_asset_recent_count &lt; 3 or not x_is_agent">
+                                <span class="o_ksw_fact_label">Repeated Faults</span>
+                                <span><field name="x_asset_recent_count" readonly="1" class="d-inline"/> tickets in 90 days: repair again or replace?</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="o_ksw_section">
+                        <div class="o_ksw_section_title">Request</div>
+                        <group>
+                            <field name="name" readonly="not x_can_edit_request" required="not parent_id"
+                                   placeholder="e.g. Laptop does not start"/>
+                            <field name="location" invisible="f_location == 'none' and not location"
+                                   required="f_location == 'required'" readonly="not x_can_edit_request"/>
+                            <field name="needed_by" invisible="f_needed_by == 'none' and not needed_by"
+                                   required="f_needed_by == 'required'" readonly="not x_can_edit_request"/>
+                            <field name="parent_id" invisible="not id or not parent_id" readonly="1" string="Part of Known Issue"
+                                   options="{'no_open': True}"/>
+                        </group>
+                        <field name="description" nolabel="1" readonly="not x_can_edit_request"
+                               placeholder="What happens, since when, any error message, what you already tried..."/>
+                        <field name="attachment_ids" widget="many2many_binary" nolabel="1"
+                               invisible="f_attachment == 'none' and not attachment_ids"
+                               readonly="is_closed or (id and not x_is_mine and not x_is_agent)"/>
+                    </div>
+
+                    <div class="o_ksw_section" invisible="not question">
+                        <div class="o_ksw_section_title">Question to the Requester</div>
+                        <field name="question" nolabel="1" readonly="1"/>
+                    </div>
+
+                    <div class="o_ksw_section" invisible="x_hold_reason != 'colleague' or x_is_agent">
+                        <div class="o_ksw_section_title">What IT Asked You to Do</div>
+                        <field name="handed_note" nolabel="1" readonly="1"/>
+                    </div>
+
+                    <div class="o_ksw_section" invisible="not x_is_agent or x_hold_reason not in ('colleague', 'vendor', 'part')">
+                        <div class="o_ksw_section_title">On Hold</div>
+                        <group>
+                            <group>
+                                <field name="x_hold_reason" readonly="1"/>
+                                <field name="executor_user_id" invisible="x_hold_reason != 'colleague'" readonly="1" widget="many2one_avatar_user"/>
+                                <field name="vendor_id" invisible="x_hold_reason != 'vendor'" readonly="1"/>
+                                <field name="handed_note" invisible="not handed_note" readonly="1"/>
+                            </group>
+                            <group>
+                                <field name="vendor_reference" invisible="x_hold_reason != 'vendor'" readonly="not x_can_work"/>
+                                <field name="x_expected_date" invisible="x_hold_reason not in ('vendor', 'part')" readonly="not x_can_work"/>
+                            </group>
+                        </group>
+                    </div>
+
+                    <div class="o_ksw_section" invisible="not x_is_known_issue">
+                        <div class="o_ksw_section_title">Known Issue</div>
+                        <group>
+                            <field name="x_known_issue_title" readonly="not x_is_agent or is_closed"/>
+                        </group>
+                        <field name="child_ids" readonly="1" nolabel="1" invisible="not child_ids">
+                            <list>
+                                <field name="ticket_ref"/>
+                                <field name="employee_id"/>
+                                <field name="create_date" widget="date"/>
+                                <field name="state" widget="badge"/>
+                            </list>
+                        </field>
+                    </div>
+
+                    <div class="o_ksw_section" invisible="not id or (not x_is_agent and state not in ('resolved', 'closed'))">
+                        <div class="o_ksw_section_title">Resolution</div>
+                        <field name="resolution_notes" nolabel="1" readonly="not x_is_agent or state not in ('progress', 'hold', 'resolved')"
+                               placeholder="How it was solved: the requester receives it."/>
+                        <group invisible="not x_is_agent or state not in ('resolved', 'closed')">
+                            <field name="x_is_solution"/>
+                            <field name="x_solution_title" invisible="not x_is_solution"/>
+                        </group>
+                    </div>
+
+                    <div class="o_ksw_stamp" role="status" invisible="state not in ('resolved', 'closed')">
+                        <i class="fa fa-check-circle" title="Resolved" role="img" aria-label="Resolved"/>
+                        Resolved by <field name="closed_by" readonly="1" options="{'no_open': True}"/>
+                        on <field name="close_date" readonly="1"/>
+                    </div>
+
+                    <div class="o_ksw_section" invisible="state not in ('resolved', 'closed') or (not x_is_mine and not satisfaction)">
+                        <div class="o_ksw_section_title">How Was the Help?</div>
+                        <field name="satisfaction" widget="radio" options="{'horizontal': true}" nolabel="1" readonly="not x_is_mine"/>
+                    </div>
                 </sheet>
                 <chatter/>
             </form>
         </field>
     </record>
 
-    <!-- =============================================================== -->
-    <!-- SEARCH                                                            -->
-    <!-- =============================================================== -->
     <record id="helpdesk_ticket_view_search" model="ir.ui.view">
         <field name="name">helpdesk.ticket.search</field>
         <field name="model">helpdesk.ticket</field>
@@ -226,60 +385,60 @@
                 <field name="employee_id"/>
                 <field name="user_id"/>
                 <field name="category_id"/>
-                <field name="ticket_type"/>
-                <filter string="Waiting for Me" name="filter_waiting_for_me"
-                        domain="[('x_is_pending_my_action', '=', True)]"/>
+                <field name="asset_id"/>
+                <filter name="filter_waiting_for_me" string="Waiting for Me" domain="[('x_is_pending_my_action', '=', True)]"/>
+                <filter name="filter_mine" string="Assigned to Me" domain="[('user_id', '=', uid)]"/>
+                <filter name="filter_my_requests" string="My Tickets"
+                        domain="['|', ('employee_id.user_id', '=', uid), ('raised_by_id', '=', uid)]"/>
                 <separator/>
-                <filter string="My Tickets" name="my_tickets" domain="[('employee_id.user_id', '=', uid)]"/>
-                <filter string="Assigned to Me" name="assigned_to_me" domain="[('user_id', '=', uid)]"/>
-                <filter string="Unassigned" name="unassigned" domain="[('user_id', '=', False)]"/>
+                <filter name="open" string="Open" domain="[('is_closed', '=', False)]"/>
+                <filter name="filter_unassigned" string="Not Taken" domain="[('state', '=', 'new'), ('user_id', '=', False)]"/>
+                <filter name="filter_hold" string="On Hold" domain="[('state', '=', 'hold')]"/>
+                <filter name="filter_approval" string="Waiting for Approval" domain="[('state', '=', 'approval')]"/>
+                <filter name="closed" string="Resolved or Closed" domain="[('state', 'in', ('resolved', 'closed'))]"/>
                 <separator/>
-                <filter string="Incidents" name="incidents" domain="[('ticket_type', '=', 'incident')]"/>
-                <filter string="Service Requests" name="requests" domain="[('ticket_type', '=', 'request')]"/>
+                <filter name="filter_late" string="Late" domain="[('is_overdue', '=', True)]"/>
+                <filter name="filter_breached" string="Missed Service Level"
+                        domain="['|', ('x_response_breached', '=', True), ('x_resolution_breached', '=', True)]"/>
+                <filter name="filter_known_issues" string="Known Issues" domain="[('x_is_known_issue', '=', True)]"/>
+                <filter name="filter_solutions" string="Reusable Solutions" domain="[('x_is_solution', '=', True)]"/>
                 <separator/>
-                <filter string="Open" name="open" domain="[('is_closed', '=', False)]"/>
-                <filter string="Closed" name="closed" domain="[('is_closed', '=', True)]"/>
-                <filter string="Overdue" name="overdue" domain="[('is_overdue', '=', True)]"/>
+                <filter name="filter_incident" string="Incidents" domain="[('ticket_type', '=', 'incident')]"/>
+                <filter name="filter_request" string="Service Requests" domain="[('ticket_type', '=', 'request')]"/>
+                <filter name="filter_urgent" string="High or Urgent" domain="[('priority', 'in', ('2', '3'))]"/>
                 <separator/>
-                <filter string="High Priority" name="high_priority" domain="[('priority', 'in', ('2', '3'))]"/>
+                <filter name="filter_created" string="Received" date="create_date"/>
                 <group>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Agent" name="group_user" context="{'group_by': 'user_id'}"/>
+                    <filter string="Request Type" name="group_category" context="{'group_by': 'category_id'}"/>
                     <filter string="Type" name="group_type" context="{'group_by': 'ticket_type'}"/>
-                    <filter string="Stage" name="group_stage" context="{'group_by': 'stage_id'}"/>
-                    <filter string="Category" name="group_category" context="{'group_by': 'category_id'}"/>
-                    <filter string="Assigned To" name="group_user" context="{'group_by': 'user_id'}"/>
                     <filter string="Priority" name="group_priority" context="{'group_by': 'priority'}"/>
+                    <filter string="Asset" name="group_asset" context="{'group_by': 'asset_id'}"/>
                 </group>
             </search>
         </field>
     </record>
 
-    <!-- =============================================================== -->
-    <!-- CALENDAR                                                          -->
-    <!-- =============================================================== -->
     <record id="helpdesk_ticket_view_calendar" model="ir.ui.view">
         <field name="name">helpdesk.ticket.calendar</field>
         <field name="model">helpdesk.ticket</field>
         <field name="arch" type="xml">
-            <calendar date_start="deadline" string="Ticket Deadlines" color="category_id" mode="month">
+            <calendar string="Tickets by Due Date" date_start="x_due_date" color="user_id" mode="month" quick_create="0">
                 <field name="name"/>
-                <field name="user_id"/>
-                <field name="category_id"/>
+                <field name="employee_id"/>
+                <field name="priority"/>
             </calendar>
         </field>
     </record>
 
-    <!-- =============================================================== -->
-    <!-- GRAPH / PIVOT                                                     -->
-    <!-- =============================================================== -->
     <record id="helpdesk_ticket_view_graph" model="ir.ui.view">
         <field name="name">helpdesk.ticket.graph</field>
         <field name="model">helpdesk.ticket</field>
         <field name="arch" type="xml">
-            <graph string="Tickets by Category" type="bar">
+            <graph string="IT Tickets" type="bar">
+                <field name="create_date" interval="week"/>
                 <field name="ticket_type"/>
-                <field name="category_id"/>
-                <field name="stage_id"/>
-                <field name="resolution_hours" type="measure"/>
             </graph>
         </field>
     </record>
@@ -288,107 +447,81 @@
         <field name="name">helpdesk.ticket.pivot</field>
         <field name="model">helpdesk.ticket</field>
         <field name="arch" type="xml">
-            <pivot string="Tickets Analysis">
-                <field name="ticket_type" type="row"/>
+            <pivot string="IT Tickets">
                 <field name="category_id" type="row"/>
-                <field name="stage_id" type="col"/>
+                <field name="state" type="col"/>
                 <field name="resolution_hours" type="measure"/>
             </pivot>
         </field>
     </record>
 
     <!-- =============================================================== -->
-    <!-- ACTIONS                                                           -->
+    <!-- Actions                                                            -->
     <!-- =============================================================== -->
     <record id="action_helpdesk_ticket_waiting" model="ir.actions.act_window">
         <field name="name">Waiting for Me</field>
         <field name="res_model">helpdesk.ticket</field>
         <field name="view_mode">list,kanban,form</field>
-        <field name="context">{'search_default_filter_waiting_for_me': 1}</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Nothing is waiting on you</p>
-            <p>New tickets nobody has taken yet, and your own open tickets, show here.</p>
+            <p>Tickets nobody has taken yet, your own open tickets, and answers you owe IT show here.</p>
         </field>
     </record>
 
     <record id="action_helpdesk_ticket_all" model="ir.actions.act_window">
         <field name="name">All Tickets</field>
         <field name="res_model">helpdesk.ticket</field>
-        <field name="view_mode">kanban,list,form,calendar,graph,pivot</field>
-        <field name="context">{'search_default_open': 1, 'group_by': 'stage_id'}</field>
+        <field name="view_mode">list,kanban,form,calendar,graph,pivot</field>
+        <field name="context">{'search_default_open': 1}</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">
-                No tickets yet
-            </p>
-            <p>
-                Tickets raised by employees will show up here for triage.
-            </p>
+            <p class="o_view_nocontent_smiling_face">No open tickets</p>
         </field>
     </record>
 
-    <!-- My Tickets: deliberately NOT grouped by stage (see the shared kanban
-         view - grouping is only added via action context, e.g. above), so a
-         brand-new employee with zero tickets gets Odoo's friendly "no
-         content yet" screen below instead of a wall of empty stage columns. -->
     <record id="action_helpdesk_ticket_my_tickets" model="ir.actions.act_window">
         <field name="name">My Tickets</field>
         <field name="res_model">helpdesk.ticket</field>
-        <field name="view_mode">kanban,list,form,calendar</field>
-        <field name="domain">[('employee_id.user_id', '=', uid)]</field>
-        <field name="context">{'search_default_open': 1}</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">['|', ('employee_id.user_id', '=', uid), ('raised_by_id', '=', uid)]</field>
         <field name="help" type="html">
-            <div class="text-center" style="max-width: 480px; margin: 0 auto;">
-                <p class="o_view_nocontent_smiling_face">
-                    You have no support tickets yet
-                </p>
-                <p class="text-muted">
-                    Need help with hardware, software, network access, or
-                    anything else IT-related? Here's how to get help fast:
-                </p>
-                <div class="text-start d-inline-block mt-3">
-                    <p><strong>1.</strong> Click <strong>New</strong> above.</p>
-                    <p><strong>2.</strong> Choose <strong>Incident</strong> (something
-                        broken) or <strong>Service Request</strong> (something you need).</p>
-                    <p><strong>3.</strong> Give it a short, clear subject
-                        (e.g. "Laptop won't turn on") and pick a
-                        <strong>Category</strong>.</p>
-                    <p><strong>4.</strong> Describe the issue with as much
-                        detail as you can, and link the affected asset if any.</p>
-                    <p><strong>5.</strong> Click <strong>Save</strong> — the
-                        IT team is notified automatically and you can track
-                        progress right here.</p>
-                </div>
-            </div>
+            <p class="o_view_nocontent_smiling_face">You have no IT tickets yet</p>
+            <p>Click New IT Ticket and pick what you need: something broken, a new device, access, a password.</p>
         </field>
     </record>
 
-    <!-- Reporting: charts/pivot on solved tickets (volume, category mix,
-         resolution time). Agents and managers only - see menu.xml. -->
     <record id="action_helpdesk_ticket_reporting" model="ir.actions.act_window">
         <field name="name">Reporting</field>
         <field name="res_model">helpdesk.ticket</field>
         <field name="view_mode">graph,pivot,list</field>
-        <field name="domain">[('is_closed', '=', True)]</field>
-        <field name="context">{'search_default_closed': 1, 'pivot_measures': ['__count', 'resolution_hours']}</field>
+        <field name="context">{'pivot_measures': ['__count', 'resolution_hours']}</field>
     </record>
 
-    <!-- History: every closed ticket, as a searchable/sortable list (not a
-         chart) - "what did we solve, for who, how long did it take". -->
     <record id="action_helpdesk_ticket_history" model="ir.actions.act_window">
         <field name="name">Ticket History</field>
         <field name="res_model">helpdesk.ticket</field>
-        <field name="view_mode">list,kanban,form</field>
+        <field name="view_mode">list,form</field>
         <field name="domain">[('is_closed', '=', True)]</field>
-        <field name="context">{'search_default_closed': 1}</field>
-        <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">
-                No closed tickets yet
-            </p>
-            <p>
-                Every ticket that has been resolved and closed shows up
-                here for reference.
-            </p>
-        </field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No closed tickets yet</p></field>
     </record>
 
+    <record id="action_helpdesk_known_issues" model="ir.actions.act_window">
+        <field name="name">Known Issues</field>
+        <field name="res_model">helpdesk.ticket</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('x_is_known_issue', '=', True)]</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No known issue is open.</p>
+            <p>Mark a ticket as a known issue when many people hit the same problem: they add themselves with Me Too,
+                and resolving it tells them all.</p></field>
+    </record>
+
+    <record id="action_helpdesk_solutions" model="ir.actions.act_window">
+        <field name="name">Reusable Solutions</field>
+        <field name="res_model">helpdesk.ticket</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('x_is_solution', '=', True)]</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No reusable solution yet.</p>
+            <p>When you resolve a ticket, tick Reusable Solution: new tickets of that type show it.</p></field>
+    </record>
 </odoo>

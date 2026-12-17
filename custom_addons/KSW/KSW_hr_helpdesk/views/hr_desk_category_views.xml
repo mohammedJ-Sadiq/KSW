@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The catalogue an employee picks from: one grid of cards in catalogue
+         order (letters first), the area on each card. Grouped columns ran
+         sideways off the page. A card opens the request form, or the request
+         that already does the job (Time Off, Loan, Payslip Paid Short). -->
+    <record id="view_hr_desk_category_catalogue" model="ir.ui.view">
+        <field name="name">ksw.hr.desk.category.catalogue</field>
+        <field name="model">ksw.hr.desk.category</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <kanban class="o_ksw_hr_catalogue" create="0" records_draggable="0" group_create="0"
+                    action="action_start" type="object" quick_create="0">
+                <field name="icon"/>
+                <field name="kind"/>
+                <field name="confidential"/>
+                <field name="x_frequent"/>
+                <field name="approval"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex align-items-start gap-2">
+                            <i t-att-class="'fa fa-lg mt-1 text-primary ' + (record.icon.raw_value or 'fa-question-circle')" title="Category" role="img" aria-label="Category"/>
+                            <div class="flex-grow-1">
+                                <field name="group" class="text-muted small text-uppercase fw-semibold"/>
+                                <div class="fw-bold"><field name="name"/></div>
+                                <div class="text-muted small"><field name="description"/></div>
+                                <div class="mt-1">
+                                    <span t-if="record.confidential.raw_value" class="badge text-bg-danger">Confidential</span>
+                                    <span t-if="record.kind.raw_value == 'redirect'" class="badge text-bg-info">Opens its own request</span>
+                                    <span t-if="record.x_frequent.raw_value" class="badge text-bg-success ms-1">Frequent in your department</span>
+                                    <span t-if="record.approval.raw_value != 'none'" class="badge text-bg-light ms-1">Approved first</span>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hr_desk_category_list" model="ir.ui.view">
+        <field name="name">ksw.hr.desk.category.list</field>
+        <field name="model">ksw.hr.desk.category</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="group"/>
+                <field name="about"/>
+                <field name="kind" widget="badge" decoration-info="kind == 'redirect'" decoration-success="kind == 'renewal'"/>
+                <field name="approval" optional="show"/>
+                <field name="confidential" widget="boolean_toggle" readonly="1"/>
+                <field name="default_user_id" widget="many2one_avatar_user"/>
+                <field name="target_days"/>
+                <field name="x_open_count"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hr_desk_category_form" model="ir.ui.view">
+        <field name="name">ksw.hr.desk.category.form</field>
+        <field name="model">ksw.hr.desk.category</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <div class="o_ksw_eyebrow">Request Category</div>
+                        <h1><field name="name" placeholder="e.g. Salary Certificate"/></h1>
+                    </div>
+                    <group>
+                        <group string="What It Is">
+                            <field name="group"/>
+                            <field name="kind" widget="radio"/>
+                            <field name="about" widget="radio"/>
+                            <field name="description" placeholder="What the employee should include"/>
+                            <field name="icon"/>
+                        </group>
+                        <group string="Who Handles It" invisible="kind == 'redirect'">
+                            <field name="default_user_id" widget="many2one_avatar_user" options="{'no_create': True}"/>
+                            <field name="target_days"/>
+                            <field name="confidential"/>
+                            <field name="details_required"/>
+                            <field name="letter_type"/>
+                        </group>
+                        <group string="Opens" invisible="kind != 'redirect'">
+                            <field name="redirect_action" required="kind == 'redirect'"/>
+                            <field name="redirect_new_form"/>
+                        </group>
+                    </group>
+                    <group invisible="kind != 'ticket'">
+                        <group string="What It Asks For">
+                            <field name="f_needed_by" widget="radio" options="{'horizontal': true}"/>
+                            <field name="f_amount" widget="radio" options="{'horizontal': true}"/>
+                            <field name="f_reference" widget="radio" options="{'horizontal': true}"/>
+                            <field name="f_location" widget="radio" options="{'horizontal': true}"/>
+                            <field name="f_attachment" widget="radio" options="{'horizontal': true}"/>
+                        </group>
+                        <group string="Before HR Acts">
+                            <field name="approval" widget="radio"/>
+                        </group>
+                    </group>
+                    <group string="Who Sees It" invisible="kind == 'renewal'">
+                        <div class="text-muted" colspan="2">A card about a vehicle, a facility or a department shows only to
+                            people who answer for one. The limits below narrow it further; empty means no limit.</div>
+                        <field name="audience_department_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="audience_unit_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="audience_group_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_desk_category_search" model="ir.ui.view">
+        <field name="name">ksw.hr.desk.category.search</field>
+        <field name="model">ksw.hr.desk.category</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="description"/>
+                <filter name="filter_frequent" string="Frequent in My Department" domain="[('x_frequent', '=', True)]"/>
+                <filter name="filter_mine_to_run" string="For What I Run" domain="[('about', '!=', 'employee')]"/>
+                <filter name="filter_for_me" string="For Me" domain="[('about', '=', 'employee')]"/>
+                <separator/>
+                <filter name="filter_confidential" string="Confidential" domain="[('confidential', '=', True)]"/>
+                <filter name="filter_no_handler" string="No Default Handler" domain="[('default_user_id', '=', False), ('kind', '=', 'ticket')]"/>
+                <separator/>
+                <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_area" string="Area" context="{'group_by': 'group'}"/>
+                </group>
+                <!-- The catalogue's left panel: one click to an area instead of scrolling past the
+                     personal cards (review of the first screens, Dec 2026). -->
+                <searchpanel>
+                    <field name="group" string="Area" icon="fa-folder-open" select="one"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hr_catalogue" model="ir.actions.act_window">
+        <field name="name">New HR Request</field>
+        <field name="res_model">ksw.hr.desk.category</field>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="view_hr_desk_category_catalogue"/>
+        <field name="search_view_id" ref="view_hr_desk_category_search"/>
+        <field name="domain">[('x_available', '=', True)]</field>
+        <field name="help" type="html"><p>HR has not set up any request categories yet.</p></field>
+    </record>
+
+    <record id="action_hr_desk_categories" model="ir.actions.act_window">
+        <field name="name">Categories</field>
+        <field name="res_model">ksw.hr.desk.category</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_hr_desk_category_list')}), (0, 0, {'view_mode': 'form', 'view_id': ref('view_hr_desk_category_form')})]"/>
+    </record>
+</odoo>

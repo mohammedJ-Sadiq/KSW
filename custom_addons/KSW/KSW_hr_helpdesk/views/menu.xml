@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The desk opens on Waiting for Me; everyone else on My HR Requests
+         (the first menu each one can see). -->
+    <menuitem id="menu_hr_desk_root" name="HR Desk" sequence="46"
+              web_icon="KSW_hr_helpdesk,static/description/icon.png"
+              groups="group_hr_desk_user"/>
+    <menuitem id="menu_hr_ticket_waiting" name="Waiting for Me" parent="menu_hr_desk_root"
+              action="action_hr_ticket_waiting" sequence="1" groups="group_hr_desk_team"/>
+    <menuitem id="menu_hr_ticket_to_assign" name="To Assign" parent="menu_hr_desk_root"
+              action="action_hr_ticket_to_assign" sequence="2" groups="group_hr_desk_team"/>
+    <menuitem id="menu_hr_ticket_my" name="My HR Requests" parent="menu_hr_desk_root"
+              action="action_hr_ticket_my" sequence="5" groups="group_hr_desk_user"/>
+    <menuitem id="menu_hr_catalogue" name="New HR Request" parent="menu_hr_desk_root"
+              action="action_hr_catalogue" sequence="6" groups="group_hr_desk_user"/>
+    <menuitem id="menu_hr_ticket_log" name="Log a Walk-in or Call" parent="menu_hr_desk_root"
+              action="action_hr_ticket_log" sequence="7" groups="group_hr_desk_team"/>
+    <menuitem id="menu_hr_ticket_all" name="All Requests" parent="menu_hr_desk_root"
+              action="action_hr_ticket_all" sequence="10" groups="group_hr_desk_team"/>
+    <menuitem id="menu_hr_desk_overview" name="Overview" parent="menu_hr_desk_root"
+              action="action_hr_desk_overview" sequence="20" groups="group_hr_desk_team"/>
+    <menuitem id="menu_hr_desk_reporting" name="Reporting" parent="menu_hr_desk_root"
+              sequence="30" groups="group_hr_desk_team"/>
+    <menuitem id="menu_hr_ticket_report" name="HR Request Report" parent="menu_hr_desk_reporting"
+              action="action_hr_ticket_report_wizard" sequence="0" groups="group_hr_desk_team"/>
+    <menuitem id="menu_hr_ticket_analysis" name="HR Requests Analysis" parent="menu_hr_desk_reporting"
+              action="action_hr_ticket_analysis" sequence="1" groups="group_hr_desk_team"/>
+    <menuitem id="menu_hr_desk_config" name="Configuration" parent="menu_hr_desk_root"
+              sequence="90" groups="group_hr_desk_manager"/>
+    <menuitem id="menu_hr_desk_settings" name="Desk Settings" parent="menu_hr_desk_config"
+              action="action_hr_desk_settings" sequence="1" groups="group_hr_desk_manager"/>
+    <menuitem id="menu_hr_desk_categories" name="Categories" parent="menu_hr_desk_config"
+              action="action_hr_desk_categories" sequence="2" groups="group_hr_desk_manager"/>
+</odoo>

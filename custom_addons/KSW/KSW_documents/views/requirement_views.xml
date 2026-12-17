@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Renewals (Dec 2026): one row per document an employee or a vehicle
+         must hold, worst first. The register's working list. -->
+    <record id="view_ksw_document_requirement_list" model="ir.ui.view">
+        <field name="name">ksw.document.requirement.list</field>
+        <field name="model">ksw.document.requirement</field>
+        <field name="arch" type="xml">
+            <list string="Renewals" create="0" edit="0" delete="0"
+                  decoration-danger="status == 'overdue'" decoration-warning="status == 'due_soon'"
+                  decoration-muted="status == 'valid'">
+                <field name="status" column_invisible="1"/>
+                <field name="request_id" column_invisible="1"/>
+                <field name="document_id" column_invisible="1"/>
+                <field name="owner_name"/>
+                <field name="owner_type" optional="hide"/>
+                <field name="type_id" string="Document"/>
+                <field name="note" optional="show" string="To Know First"/>
+                <field name="department_id" optional="show"/>
+                <field name="expiry_date"/>
+                <field name="status_text" string="Status" widget="badge"
+                       decoration-danger="status == 'overdue'" decoration-warning="status in ('due_soon', 'unknown')"
+                       decoration-info="status in ('missing', 'info')" decoration-success="status == 'valid'"/>
+                <button name="action_open_request" type="object" string="Requested" icon="fa-hand-paper-o"
+                        class="btn-link" invisible="not request_id"/>
+                <button name="action_record" type="object" string="Renew" icon="fa-refresh" class="btn-primary"
+                        invisible="status == 'valid' or not document_id"
+                        groups="KSW_documents.group_document_officer,base.group_system"/>
+                <button name="action_record" type="object" string="Record" icon="fa-plus" class="btn-primary"
+                        invisible="document_id or status == 'valid'"
+                        groups="KSW_documents.group_document_officer,base.group_system"/>
+                <button name="action_open_owner" type="object" icon="fa-external-link" title="Open the employee or vehicle"
+                        class="btn-link"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ksw_document_requirement_search" model="ir.ui.view">
+        <field name="name">ksw.document.requirement.search</field>
+        <field name="model">ksw.document.requirement</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="owner_name" string="Employee / Vehicle"/>
+                <field name="type_id"/>
+                <field name="department_id"/>
+                <filter name="waiting" string="Waiting for Me" domain="[('x_is_pending_my_action', '=', True)]"/>
+                <separator/>
+                <filter name="overdue" string="Overdue" domain="[('status', '=', 'overdue')]"/>
+                <filter name="due_soon" string="Due Soon" domain="[('status', '=', 'due_soon')]"/>
+                <filter name="missing" string="Missing" domain="[('status', 'in', ('missing', 'info'))]"/>
+                <filter name="unknown" string="Expiry Not Entered" domain="[('status', '=', 'unknown')]"/>
+                <filter name="valid" string="Valid" domain="[('status', '=', 'valid')]"/>
+                <separator/>
+                <filter name="next_30" string="Expiring in 30 Days"
+                        domain="[('expiry_date', '&gt;=', context_today().strftime('%Y-%m-%d')), ('expiry_date', '&lt;=', (context_today() + relativedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <filter name="next_90" string="Expiring in 90 Days"
+                        domain="[('expiry_date', '&gt;=', context_today().strftime('%Y-%m-%d')), ('expiry_date', '&lt;=', (context_today() + relativedelta(days=90)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="employees" string="Employees" domain="[('owner_type', '=', 'employee')]"/>
+                <filter name="vehicles" string="Vehicles" domain="[('owner_type', '=', 'vehicle')]"/>
+                <filter name="requested" string="Requested by Someone" domain="[('request_id', '!=', False)]"/>
+                <group>
+                    <filter name="by_status" string="Status" context="{'group_by': 'status'}"/>
+                    <filter name="by_type" string="Document" context="{'group_by': 'type_id'}"/>
+                    <filter name="by_department" string="Department" context="{'group_by': 'department_id'}"/>
+                    <filter name="by_owner" string="Employee / Vehicle" context="{'group_by': 'owner_name'}"/>
+                    <filter name="by_month" string="Expiry Month" context="{'group_by': 'expiry_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_ksw_document_requirement_pivot" model="ir.ui.view">
+        <field name="name">ksw.document.requirement.pivot</field>
+        <field name="model">ksw.document.requirement</field>
+        <field name="arch" type="xml">
+            <pivot string="Documents Overview" disable_linking="0">
+                <field name="owner_type" type="row"/>
+                <field name="type_id" type="row"/>
+                <field name="status" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_ksw_document_requirement_graph" model="ir.ui.view">
+        <field name="name">ksw.document.requirement.graph</field>
+        <field name="model">ksw.document.requirement</field>
+        <field name="arch" type="xml">
+            <graph string="Documents Overview" type="bar" stacked="1">
+                <field name="type_id"/>
+                <field name="status"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_ksw_document_requirement" model="ir.actions.act_window">
+        <field name="name">Renewals</field>
+        <field name="res_model">ksw.document.requirement</field>
+        <field name="view_mode">list,pivot,graph</field>
+        <field name="search_view_id" ref="view_ksw_document_requirement_search"/>
+        <field name="context">{'search_default_waiting': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Every required document is valid</p>
+            <p>One row per document an employee or a vehicle must hold: overdue first, then missing, then due soon.</p>
+        </field>
+    </record>
+
+    <record id="action_ksw_document_overview" model="ir.actions.act_window">
+        <field name="name">Overview</field>
+        <field name="res_model">ksw.document.requirement</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="view_ksw_document_requirement_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing is required yet</p>
+            <p>Which documents each kind of employee and vehicle must hold is set on the Document Types.</p>
+        </field>
+    </record>
+
+    <!-- The same rows on the employee and the vehicle: what must be held,
+         where it stands, and the button to put it right. -->
+    <record id="view_ksw_document_requirement_owner_list" model="ir.ui.view">
+        <field name="name">ksw.document.requirement.owner.list</field>
+        <field name="model">ksw.document.requirement</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Required Documents" create="0" edit="0" delete="0">
+                <field name="status" column_invisible="1"/>
+                <field name="document_id" column_invisible="1"/>
+                <field name="type_id" string="Document"/>
+                <field name="note" string="To Know First" optional="show"/>
+                <field name="expiry_date"/>
+                <field name="status_text" string="Status" widget="badge"
+                       decoration-danger="status == 'overdue'" decoration-warning="status in ('due_soon', 'unknown')"
+                       decoration-info="status in ('missing', 'info')" decoration-success="status == 'valid'"/>
+                <button name="action_record" type="object" string="Renew" icon="fa-refresh" class="btn-link"
+                        invisible="not document_id"
+                        groups="KSW_documents.group_document_officer,base.group_system"/>
+                <button name="action_record" type="object" string="Record" icon="fa-plus" class="btn-link"
+                        invisible="document_id"
+                        groups="KSW_documents.group_document_officer,base.group_system"/>
+            </list>
+        </field>
+    </record>
+</odoo>

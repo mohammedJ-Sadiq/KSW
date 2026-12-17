@@ -27,7 +27,8 @@
     <record id="rule_hr_employee_annual_leave_gm" model="ir.rule">
         <field name="name">Employee: Time Off GM, own departments</field>
         <field name="model_id" ref="hr.model_hr_employee"/>
-        <field name="domain_force">[('department_id.x_effective_gm_signer_ids.user_id', '=', user.id)]</field>
+        <!-- Plus the unit GMs whose own requests the Group Head (and whoever signs for him) decides. -->
+        <field name="domain_force">['|', ('department_id.x_effective_gm_signer_ids.user_id', '=', user.id), ('id', 'in', user._ksw_gm_escalation_employee_ids())]</field>
         <field name="groups" eval="[(4, ref('group_annual_leave_gm'))]"/>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>
@@ -45,7 +46,7 @@
     <record id="rule_hr_version_annual_leave_gm" model="ir.rule">
         <field name="name">Employment versions: Time Off GM, own departments</field>
         <field name="model_id" ref="hr.model_hr_version"/>
-        <field name="domain_force">[('employee_id.department_id.x_effective_gm_signer_ids.user_id', '=', user.id)]</field>
+        <field name="domain_force">['|', ('employee_id.department_id.x_effective_gm_signer_ids.user_id', '=', user.id), ('employee_id', 'in', user._ksw_gm_escalation_employee_ids())]</field>
         <field name="groups" eval="[(4, ref('group_annual_leave_gm'))]"/>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>

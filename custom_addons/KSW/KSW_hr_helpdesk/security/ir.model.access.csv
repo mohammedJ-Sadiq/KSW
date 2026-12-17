@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_hr_ticket_user,ksw.hr.ticket user,model_ksw_hr_ticket,group_hr_desk_user,1,1,1,0
+access_hr_ticket_manager,ksw.hr.ticket manager,model_ksw_hr_ticket,group_hr_desk_manager,1,1,1,1
+access_hr_desk_category_user,ksw.hr.desk.category user,model_ksw_hr_desk_category,group_hr_desk_user,1,0,0,0
+access_hr_desk_category_manager,ksw.hr.desk.category manager,model_ksw_hr_desk_category,group_hr_desk_manager,1,1,1,1
+access_hr_desk_user,ksw.hr.desk user,model_ksw_hr_desk,group_hr_desk_user,1,0,0,0
+access_hr_desk_manager,ksw.hr.desk manager,model_ksw_hr_desk,group_hr_desk_manager,1,1,0,0
+access_hr_ticket_assign_wizard,ksw.hr.ticket.assign.wizard,model_ksw_hr_ticket_assign_wizard,group_hr_desk_team,1,1,1,0
+access_hr_ticket_ask_wizard,ksw.hr.ticket.ask.wizard,model_ksw_hr_ticket_ask_wizard,group_hr_desk_team,1,1,1,0
+access_hr_ticket_resolve_wizard,ksw.hr.ticket.resolve.wizard,model_ksw_hr_ticket_resolve_wizard,group_hr_desk_team,1,1,1,0
+access_hr_ticket_withdraw_wizard,ksw.hr.ticket.withdraw.wizard,model_ksw_hr_ticket_withdraw_wizard,group_hr_desk_user,1,1,1,0
+access_hr_ticket_refuse_wizard,ksw.hr.ticket.refuse.wizard,model_ksw_hr_ticket_refuse_wizard,group_hr_desk_user,1,1,1,0
+access_hr_ticket_handover_wizard,ksw.hr.ticket.handover.wizard,model_ksw_hr_ticket_handover_wizard,group_hr_desk_team,1,1,1,0
+access_hr_ticket_work_done_wizard,ksw.hr.ticket.work.done.wizard,model_ksw_hr_ticket_work_done_wizard,group_hr_desk_user,1,1,1,0
+access_ksw_hr_ticket_report_wizard,ksw.hr.ticket.report.wizard,model_ksw_hr_ticket_report_wizard,group_hr_desk_team,1,1,1,1

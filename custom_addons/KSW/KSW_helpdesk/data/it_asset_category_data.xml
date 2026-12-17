@@ -64,4 +64,7 @@
         <value eval="{'is_printer': True}"/>
     </function>
 
+    <!-- Usual refresh cycles (Dec 2026); keeps any value IT already set. -->
+    <function model="it.asset.category" name="_ksw_seed_useful_life"/>
+
 </odoo>

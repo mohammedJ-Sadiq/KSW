@@ -82,6 +82,7 @@ def post_init_hook(env):
         build_posting_config(env, company, defaults_as_legacy(env, company))
         build_settlement_config(env, company)
         build_settlement_payables(env, company)
+        build_settlement_cash_boxes(env, company)
 
 
 def defaults_as_legacy(env, company):
@@ -368,3 +369,39 @@ def build_settlement_payables(env, company):
                 'code': code, 'name': name, 'account_type': 'liability_current',
                 'reconcile': False, 'company_ids': [(6, 0, company.ids)]})
         entity.settlement_account_id = account
+
+
+# The tills a settlement may be paid from in cash (Dec 2026): the main till
+# and Ahmed Al-Eid's treasury custody, never a branch till (1201020…).
+SETTLEMENT_CASH_BOXES = ('1201010001', '1201010002')
+
+
+def build_settlement_cash_boxes(env, company):
+    """Mark the settlement tills, opening their journals if BAS's import has
+    not. Done once: when a box already pays settlements, the list is the
+    accountant's and is left alone."""
+    Journal = env['account.journal'].sudo().with_context(active_test=False)
+    if Journal.search_count([('company_id', '=', company.id), ('x_pays_settlements', '=', True)]):
+        return
+    Account = env['account.account'].sudo()
+    for code in SETTLEMENT_CASH_BOXES:
+        till = Account.search([('company_ids', 'in', company.id), ('code', '=', code)], limit=1)
+        if not till:
+            continue
+        journal = Journal.search([('company_id', '=', company.id), ('type', '=', 'cash'),
+                                  ('default_account_id', '=', till.id)], limit=1)
+        if not journal:
+            # As KSW_bas_gl_import._cash_journal names it: C + the last four
+            # digits, T when that is taken (1201020001 Nabiya is C0001).
+            journal_code = 'C' + code[-4:]
+            if Journal.search_count([('company_id', '=', company.id), ('code', '=', journal_code)]):
+                journal_code = 'T' + code[-4:]
+            journal = Journal.create({
+                'name': till.with_context(lang='ar_001').name or journal_code,
+                'code': journal_code, 'type': 'cash', 'company_id': company.id,
+                'default_account_id': till.id,
+            })
+            (journal.inbound_payment_method_line_ids
+             | journal.outbound_payment_method_line_ids).payment_account_id = till.id
+        journal.x_pays_settlements = True
+    _logger.info('KSW_payroll_ledger: settlement cash boxes checked for %s', company.name)

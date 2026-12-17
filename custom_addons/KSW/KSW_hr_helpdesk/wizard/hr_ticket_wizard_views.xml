@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Dialogs: facts, the input, the effect before the commit, one primary
+         button named for the act, Discard (KSW screen standard). -->
+    <record id="view_hr_ticket_assign_wizard" model="ir.ui.view">
+        <field name="name">ksw.hr.ticket.assign.wizard.form</field>
+        <field name="model">ksw.hr.ticket.assign.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="ticket_id" invisible="1"/>
+                <field name="allowed_user_ids" invisible="1"/>
+                <field name="is_reassign" invisible="1"/>
+                <div class="o_ksw_facts">
+                    <div class="o_ksw_fact o_ksw_fact_wide">
+                        <span class="o_ksw_fact_label">Request</span>
+                        <field name="ticket_id" readonly="1" options="{'no_open': True}"/>
+                    </div>
+                    <div class="o_ksw_fact" invisible="not is_reassign">
+                        <span class="o_ksw_fact_label">Now With</span>
+                        <field name="current_user_id" readonly="1" options="{'no_open': True}"/>
+                    </div>
+                </div>
+                <group>
+                    <field name="user_id" options="{'no_create': True, 'no_open': True}" widget="many2one_avatar_user"/>
+                    <field name="reason" invisible="not is_reassign" required="is_reassign"
+                           placeholder="Why it moves: the previous handler reads it"/>
+                </group>
+                <div class="o_ksw_section">
+                    <div class="o_ksw_section_title">Workload Before You Choose</div>
+                    <field name="load_html" nolabel="1" readonly="1"/>
+                </div>
+                <footer>
+                    <button name="action_assign" type="object" string="Assign" class="btn-primary"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_ticket_ask_wizard" model="ir.ui.view">
+        <field name="name">ksw.hr.ticket.ask.wizard.form</field>
+        <field name="model">ksw.hr.ticket.ask.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="ticket_id" invisible="1"/>
+                <div class="o_ksw_facts">
+                    <div class="o_ksw_fact o_ksw_fact_wide">
+                        <span class="o_ksw_fact_label">Request</span>
+                        <field name="ticket_id" readonly="1" options="{'no_open': True}"/>
+                    </div>
+                </div>
+                <field name="question" nolabel="1" placeholder="What HR needs from the employee: a document, a date, a choice..."/>
+                <div class="o_ksw_next" role="status">
+                    <i class="fa fa-info-circle" title="How it reaches them" role="img" aria-label="How it reaches them"/>
+                    <span class="o_ksw_next_text"><field name="how_text" readonly="1"/></span>
+                </div>
+                <footer>
+                    <button name="action_ask" type="object" string="Send the Question" class="btn-primary"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_ticket_resolve_wizard" model="ir.ui.view">
+        <field name="name">ksw.hr.ticket.resolve.wizard.form</field>
+        <field name="model">ksw.hr.ticket.resolve.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="ticket_id" invisible="1"/>
+                <field name="letter_type" invisible="1"/>
+                <div class="o_ksw_facts">
+                    <div class="o_ksw_fact o_ksw_fact_wide">
+                        <span class="o_ksw_fact_label">Request</span>
+                        <field name="ticket_id" readonly="1" options="{'no_open': True}"/>
+                    </div>
+                </div>
+                <div class="o_ksw_section">
+                    <div class="o_ksw_section_title">Response to the Employee</div>
+                    <field name="response" nolabel="1" required="1" placeholder="The answer, or what HR did..."/>
+                </div>
+                <div class="o_ksw_section" invisible="not letter_type">
+                    <div class="o_ksw_section_title">Certificate</div>
+                    <field name="preview_html" nolabel="1" readonly="1"/>
+                </div>
+                <div class="o_ksw_next" role="status">
+                    <i class="fa fa-envelope-o" title="Sent" role="img" aria-label="Sent"/>
+                    <span class="o_ksw_next_text"><field name="send_text" readonly="1"/></span>
+                </div>
+                <footer>
+                    <button name="action_resolve" type="object" string="Resolve" class="btn-primary" invisible="letter_type"/>
+                    <button name="action_resolve" type="object" string="Issue and Resolve" class="btn-primary" invisible="not letter_type"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_ticket_withdraw_wizard" model="ir.ui.view">
+        <field name="name">ksw.hr.ticket.withdraw.wizard.form</field>
+        <field name="model">ksw.hr.ticket.withdraw.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="ticket_id" invisible="1"/>
+                <group>
+                    <field name="ticket_id" readonly="1" options="{'no_open': True}" string="Request"/>
+                    <field name="reason" placeholder="Why HR no longer needs to act"/>
+                </group>
+                <footer>
+                    <button name="action_withdraw" type="object" string="Withdraw" class="btn-primary"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_ticket_refuse_wizard" model="ir.ui.view">
+        <field name="name">ksw.hr.ticket.refuse.wizard.form</field>
+        <field name="model">ksw.hr.ticket.refuse.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="ticket_id" invisible="1"/>
+                <group>
+                    <field name="ticket_id" readonly="1" options="{'no_open': True}" string="Request"/>
+                    <field name="reason" placeholder="Why: the requester reads it"/>
+                </group>
+                <footer>
+                    <button name="action_refuse" type="object" string="Refuse" class="btn-primary"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_ticket_handover_wizard" model="ir.ui.view">
+        <field name="name">ksw.hr.ticket.handover.wizard.form</field>
+        <field name="model">ksw.hr.ticket.handover.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="ticket_id" invisible="1"/>
+                <div class="o_ksw_facts">
+                    <div class="o_ksw_fact o_ksw_fact_wide">
+                        <span class="o_ksw_fact_label">Request</span>
+                        <field name="ticket_id" readonly="1" options="{'no_open': True}"/>
+                    </div>
+                </div>
+                <group>
+                    <field name="mode" widget="radio" options="{'horizontal': true}"/>
+                    <field name="user_id" invisible="mode != 'colleague'" required="mode == 'colleague'"
+                           widget="many2one_avatar_user" options="{'no_create': True}"/>
+                    <field name="partner_id" invisible="mode != 'external'" required="mode == 'external'"/>
+                    <field name="reference" invisible="mode != 'external'"/>
+                    <field name="fee" invisible="mode != 'external'"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="expected_date" required="mode == 'external'"/>
+                    <field name="note" placeholder="What exactly to do, and anything they need to know"/>
+                </group>
+                <div class="o_ksw_next" role="status">
+                    <i class="fa fa-info-circle" title="What happens" role="img" aria-label="What happens"/>
+                    <span class="o_ksw_next_text"><field name="effect_text" readonly="1"/></span>
+                </div>
+                <footer>
+                    <button name="action_hand_over" type="object" string="Hand Over" class="btn-primary"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_ticket_work_done_wizard" model="ir.ui.view">
+        <field name="name">ksw.hr.ticket.work.done.wizard.form</field>
+        <field name="model">ksw.hr.ticket.work.done.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="ticket_id" invisible="1"/>
+                <group>
+                    <field name="ticket_id" readonly="1" options="{'no_open': True}" string="Request"/>
+                    <field name="note" placeholder="What you did, and anything HR should know"/>
+                </group>
+                <footer>
+                    <button name="action_done" type="object" string="Send Back to HR" class="btn-primary"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

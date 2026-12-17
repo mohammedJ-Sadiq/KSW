@@ -11,6 +11,9 @@ from datetime import date, datetime
 from unittest.mock import patch
 
 from odoo.exceptions import UserError
+from odoo.tools.safe_eval import safe_eval
+
+from odoo.addons.KSW_payroll_ledger.hooks import SETTLEMENT_CASH_BOXES, build_settlement_cash_boxes
 
 from .test_payroll_ledger import PayrollLedgerCommon
 
@@ -51,7 +54,10 @@ class TestSettlementPayment(PayrollLedgerCommon):
                                            'default_account_id': cls.arab_gl.id,
                                            'x_ledger_account_id': cls.arab_overdraft.id})
         cls.box_journal = Journal.create({'name': 'Test Box', 'code': 'TBX', 'type': 'cash',
-                                          'default_account_id': cls.box.id})
+                                          'default_account_id': cls.box.id, 'x_pays_settlements': True})
+        cls.branch_till = acc('9901020001', 'asset_cash')
+        cls.branch_journal = Journal.create({'name': 'Test Branch Till', 'code': 'TBT', 'type': 'cash',
+                                             'default_account_id': cls.branch_till.id})
         cls.kawther_bank.x_ledger_journal_id = cls.rajhi_journal
 
         Category = env['ksw.payroll.posting.category'].sudo()
@@ -290,6 +296,38 @@ class TestSettlementPayment(PayrollLedgerCommon):
         self.assertFalse(self._pending(leave, self.user_disb))
         self.assertEqual(self._lines(slip.x_disb_move_id), {(self.payable, 4721.0), (self.box, -4721.0)})
         self.assertTrue(slip.x_paid_outside_bank_file)
+
+    def test_10b_only_the_settlement_tills_pay_in_cash(self):
+        leave, slip = self._settlement()
+        wizard = self._wizard(leave, method='cash')
+        # The dialog's own domain, evaluated as the client does.
+        domain = safe_eval(wizard._fields['journal_id'].domain, {'journal_type': wizard.journal_type})
+        offered = self.env['account.journal'].search(domain)
+        self.assertIn(self.box_journal, offered)
+        self.assertNotIn(self.branch_journal, offered)
+        with self.assertRaises(UserError):
+            self._pay(leave, method='cash', journal_id=self.branch_journal.id)
+        self.assertEqual(slip.x_disb_state, 'to_choose')
+        self._pay(leave, method='cash', journal_id=self.box_journal.id)
+        self.assertEqual(leave.x_disb_state, 'cash_pending')
+
+    def test_10c_the_main_till_and_the_custody_are_marked_once(self):
+        Journal = self.env['account.journal'].sudo()
+        company = self.env.company
+        Journal.search([('x_pays_settlements', '=', True)]).x_pays_settlements = False
+        Account = self.env['account.account'].sudo()
+        tills = Account.browse()
+        for code in SETTLEMENT_CASH_BOXES:
+            tills |= Account.search([('code', '=', code), ('company_ids', 'in', company.id)], limit=1) \
+                or Account.create({'code': code, 'name': 'Till %s' % code, 'account_type': 'asset_cash'})
+        build_settlement_cash_boxes(self.env, company)
+        marked = Journal.search([('company_id', '=', company.id), ('x_pays_settlements', '=', True)])
+        self.assertEqual(marked.default_account_id, tills)
+        self.assertEqual(set(marked.mapped('type')), {'cash'})
+        # From then on the list is the accountant's: an untick is not undone.
+        marked[:1].x_pays_settlements = False
+        build_settlement_cash_boxes(self.env, company)
+        self.assertFalse(marked[:1].x_pays_settlements)
 
     # ------------------------------------------------------------------ the old ones
     def test_11_rebook_a_settlement_booked_with_its_batch(self):

@@ -1,6 +1,6 @@
 {
     'name': 'KSW IT Asset Handover',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'author': 'KSW',
     'category': 'Services/Helpdesk',
     'summary': 'IT Team app: assign assets to employees, sign the handover form on a Wacom pad and print it',

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Licences of facilities, vehicles and the company that the register
+         did not hold yet (Requests revision, Dec 2026). HR switches
+         required_for and the alert window per type. -->
+    <record id="type_swa_station_licence" model="ksw.document.type">
+        <field name="name">SWA Filling Station Licence</field>
+        <field name="code">swa_station_licence</field><field name="sequence">40</field>
+        <field name="applies_to">facility</field><field name="required_for">facilities</field>
+        <field name="x_facility_kind">filling_station</field>
+        <field name="alert_days">60</field>
+        <field name="ai_hint">ترخيص محطة تعبئة مياه، الهيئة السعودية للمياه، Saudi Water Authority</field>
+    </record>
+    <record id="type_mewa_well_permit" model="ksw.document.type">
+        <field name="name">MEWA Well Water-Use Permit</field>
+        <field name="code">mewa_well_permit</field><field name="sequence">41</field>
+        <field name="applies_to">facility</field><field name="required_for">facilities</field>
+        <field name="x_facility_kind">well</field>
+        <field name="alert_days">90</field>
+        <field name="ai_hint">رخصة استخدام مياه بئر، وزارة البيئة والمياه والزراعة</field>
+    </record>
+    <record id="type_balady_licence" model="ksw.document.type">
+        <field name="name">Balady Municipal Licence</field>
+        <field name="code">balady_licence</field><field name="sequence">42</field>
+        <field name="applies_to">facility</field><field name="required_for">none</field>
+        <field name="alert_days">60</field>
+        <field name="ai_hint">رخصة نشاط تجاري، بلدي، وزارة البلديات</field>
+    </record>
+    <record id="type_civil_defense_certificate" model="ksw.document.type">
+        <field name="name">Civil Defense Certificate</field>
+        <field name="code">civil_defense_certificate</field><field name="sequence">43</field>
+        <field name="applies_to">facility</field><field name="required_for">none</field>
+        <field name="alert_days">60</field>
+        <field name="ai_hint">شهادة سلامة، الدفاع المدني، سلامة</field>
+    </record>
+    <record id="type_tracking_registration" model="ksw.document.type">
+        <field name="name">Tracking Registration (WASL)</field>
+        <field name="code">tracking_registration</field><field name="sequence">8</field>
+        <field name="applies_to">vehicle</field><field name="required_for">none</field>
+        <field name="alert_days">30</field>
+        <field name="ai_hint">تسجيل جهاز التتبع، وصل، هيئة النقل</field>
+    </record>
+    <record id="type_chamber_membership" model="ksw.document.type">
+        <field name="name">Chamber of Commerce Membership</field>
+        <field name="code">chamber_membership</field><field name="sequence">21</field>
+        <field name="applies_to">company</field><field name="required_for">none</field>
+        <field name="ai_hint">شهادة اشتراك الغرفة التجارية</field>
+    </record>
+    <record id="type_zakat_certificate" model="ksw.document.type">
+        <field name="name">Zakat Certificate</field>
+        <field name="code">zakat_certificate</field><field name="sequence">22</field>
+        <field name="applies_to">company</field><field name="required_for">none</field>
+        <field name="ai_hint">شهادة الزكاة، هيئة الزكاة والضريبة والجمارك</field>
+    </record>
+    <record id="type_gosi_company_certificate" model="ksw.document.type">
+        <field name="name">GOSI Company Certificate</field>
+        <field name="code">gosi_company_certificate</field><field name="sequence">23</field>
+        <field name="applies_to">company</field><field name="required_for">none</field>
+        <field name="ai_hint">شهادة التأمينات الاجتماعية للمنشأة</field>
+    </record>
+</odoo>

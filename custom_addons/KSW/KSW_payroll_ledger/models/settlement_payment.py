@@ -68,6 +68,10 @@ class AccountJournal(models.Model):
         help='Credited when a cheque on this bank is handed over, debited when the bank '
              'pays it. Its balance is what is still to leave the bank. Created on the first '
              'cheque if empty.')
+    x_pays_settlements = fields.Boolean(
+        string='Pays Leave Settlements',
+        help='Offered as a cash box when a leave settlement is paid in cash. Only the main '
+             'till and the treasury custody pay settlements; the branch tills do not.')
 
     def _ksw_ledger_account(self):
         self.ensure_one()
@@ -589,7 +593,8 @@ class KswSettlementPaymentWizard(models.TransientModel):
     method = fields.Selection(METHODS, string='Pay By', default='bank')
     journal_type = fields.Char(compute='_compute_journal_type')
     journal_id = fields.Many2one(
-        'account.journal', string='From', domain="[('type', '=', journal_type)]",
+        'account.journal', string='From',
+        domain="[('type', '=', journal_type), '|', ('type', '!=', 'cash'), ('x_pays_settlements', '=', True)]",
         help='The bank the transfer leaves from or the cheque is drawn on, or the cash box that pays.')
     cheque_no = fields.Char(string='Cheque No.')
     reference = fields.Char(string='Transfer Reference',
@@ -720,6 +725,9 @@ class KswSettlementPaymentWizard(models.TransientModel):
         if not self.journal_id or self.journal_id.type != self.journal_type:
             raise UserError(_('Choose the cash box that pays.') if self.method == 'cash'
                             else _('Choose the bank the money leaves from.'))
+        if self.method == 'cash' and not self.journal_id.x_pays_settlements:
+            raise UserError(_('%(box)s does not pay leave settlements. Choose a cash box marked '
+                              '"Pays Leave Settlements".', box=self.journal_id.display_name))
         if self.method == 'transfer':
             return self._pay_by_transfer(leave, slips)
         if self.method == 'cheque':

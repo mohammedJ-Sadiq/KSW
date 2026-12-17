@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="it_asset_end_wizard_view_form" model="ir.ui.view">
+        <field name="name">it.asset.end.wizard.form</field>
+        <field name="model">it.asset.end.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="mode" invisible="1"/>
+                <div class="o_ksw_facts">
+                    <div class="o_ksw_fact o_ksw_fact_wide"><span class="o_ksw_fact_label">Asset</span>
+                        <field name="asset_id" readonly="1" options="{'no_open': True}"/></div>
+                    <div class="o_ksw_fact" invisible="not holder_id"><span class="o_ksw_fact_label">Held By</span>
+                        <field name="holder_id" readonly="1"/></div>
+                </div>
+                <group>
+                    <field name="lost_method" widget="radio" options="{'horizontal': true}" invisible="mode != 'lost'"
+                           required="mode == 'lost'"/>
+                    <field name="method" widget="radio" invisible="mode != 'retire'" required="mode == 'retire'"/>
+                    <field name="date"/>
+                    <field name="reason" placeholder="What happened, and what was done about it"/>
+                </group>
+                <div class="o_ksw_next" role="status" invisible="mode != 'lost'">
+                    <i class="fa fa-info-circle" title="What happens" role="img" aria-label="What happens"/>
+                    <span class="o_ksw_next_text">The holder's assignment closes and the register keeps who held it.</span>
+                </div>
+                <div class="o_ksw_next" role="status" invisible="mode != 'retire'">
+                    <i class="fa fa-info-circle" title="What happens" role="img" aria-label="What happens"/>
+                    <span class="o_ksw_next_text">The asset is archived with how and why; Reactivate brings it back.</span>
+                </div>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

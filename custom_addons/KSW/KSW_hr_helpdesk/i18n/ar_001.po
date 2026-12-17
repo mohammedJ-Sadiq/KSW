@@ -1,0 +1,4231 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* KSW_hr_helpdesk
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-17 04:07+0000\n"
+"PO-Revision-Date: 2026-12-17 04:07+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar_001\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "\"%s\" has its own request: start it from the catalogue."
+msgstr "«%s» له طلب مستقل: ابدأه من دليل الطلبات."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_desk_category.py:0
+msgid "\"%s\" is not available in this database. Ask HR."
+msgstr "«%s» غير متاح في هذه القاعدة. راجع الموارد البشرية."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_desk_category.py:0
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "\"%s\" is not for your department."
+msgstr "«%s» ليس لقسمك."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid ""
+"%(by)s handed you request <b>%(ref)s</b> (%(cat)s):<br/>%(note)s<br/>Click "
+"Work Done on the request when it is done."
+msgstr ""
+"أحال إليك %(by)s الطلب <b>%(ref)s</b> (%(cat)s):<br/>%(note)s<br/>انقر «تم "
+"العمل» على الطلب عند الانتهاء."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket_register.py:0
+msgid ""
+"%(doc)s expires on %(date)s. Renew it and confirm the new one in the "
+"register: that resolves this request."
+msgstr ""
+"ينتهي %(doc)s في %(date)s. جدّده وأكّد الجديد في السجل، فيُنجز ذلك هذا "
+"الطلب."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+msgid "%(emp)s has no login: %(who)s, who raised it, answers in Odoo."
+msgstr "ليس لدى %(emp)s حساب دخول: يجيب %(who)s الذي قدّم الطلب في أودو."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid ""
+"%(emp)s has no login: call %(phone)s, note the answer, then click Answer "
+"Received."
+msgstr ""
+"ليس لدى %(emp)s حساب دخول: اتصل على %(phone)s ودوّن الرد ثم انقر «وصل الرد»."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+msgid "%(emp)s has no login: call %(phone)s, then click Answer Received."
+msgstr "ليس لدى %(emp)s حساب دخول: اتصل على %(phone)s ثم انقر «وصل الرد»."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+msgid ""
+"%(handler)s stays responsible. On the expected date it returns to your Home "
+"if the agent has not finished. The requester sees \"In progress with HR\"."
+msgstr ""
+"يبقى %(handler)s مسؤولًا. في التاريخ المتوقع يعود إلى صفحتك الرئيسية إن لم "
+"ينتهِ المعقّب. يرى مقدّم الطلب «قيد التنفيذ لدى الموارد البشرية»."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "%(who)s finished the work on <b>%(ref)s</b>:<br/>%(note)s"
+msgstr "أنهى %(who)s العمل على <b>%(ref)s</b>:<br/>%(note)s"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+msgid ""
+"%(who)s gets it on Home and by email, sees only this request, and clicks "
+"Work Done to send it back to %(handler)s, who stays responsible."
+msgstr ""
+"يصل إلى %(who)s في صفحته الرئيسية وبالبريد، ولا يرى إلا هذا الطلب، وينقر «تم"
+" العمل» ليعيده إلى %(handler)s الذي يبقى مسؤولًا."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "%(who)s took <b>%(ref)s</b> back: nothing more is needed from you."
+msgstr "استعاد %(who)s الطلب <b>%(ref)s</b>: لم يعد مطلوبًا منك شيء."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "%s HR requests are past their due date"
+msgstr "%s من طلبات الموارد البشرية تجاوزت تاريخ استحقاقها"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "%s answered: the request is back with you."
+msgstr "ردّ %s: عاد الطلب إليك."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "%s confidential HR requests are past their due date"
+msgstr "%s من طلبات الموارد البشرية السرية تجاوزت تاريخ استحقاقها"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+msgid "%s gets it in Odoo and by email; the request waits for the reply."
+msgstr "يصل السؤال إلى %s في أودو وبالبريد، وينتظر الطلب الرد."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+msgid "%s has no email on record: tell them by phone that it is ready."
+msgstr "لا يوجد بريد مسجل لـ %s: أبلغه هاتفيًا بأن الطلب جاهز."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "%s is not on the HR Desk Team."
+msgstr "%s ليس من فريق مكتب الموارد البشرية."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "%s is the employee of this request: choose someone else."
+msgstr "%s هو صاحب هذا الطلب: اختر شخصًا آخر."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.actions.report,print_report_name:KSW_hr_helpdesk.action_report_employment_certificate
+msgid "'Employment Certificate - %s' % (object.employee_id.sudo().name or '')"
+msgstr "'شهادة عمل - %s' % (object.employee_id.sudo().name or '')"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.actions.report,print_report_name:KSW_hr_helpdesk.action_report_salary_certificate
+msgid "'Salary Certificate - %s' % (object.employee_id.sudo().name or '')"
+msgstr "'تعريف بالراتب - %s' % (object.employee_id.sudo().name or '')"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid ", the rest agents"
+msgstr "، والباقي للمعقبين"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "<b>Question from HR:</b> %s"
+msgstr "<b>سؤال من الموارد البشرية:</b> %s"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "<b>Resolved</b> by %(who)s.<br/>%(resp)s"
+msgstr "<b>تمت المعالجة</b> بواسطة %(who)s.<br/>%(resp)s"
+
+#. module: KSW_hr_helpdesk
+#: model:mail.template,body_html:KSW_hr_helpdesk.mail_template_hr_ticket_received
+msgid ""
+"<div>\n"
+"                    <p>Dear <t t-out=\"object.employee_id.sudo().name or ''\"/>,</p>\n"
+"                    <p>HR received your request <strong><t t-out=\"object.name\"/></strong><t t-if=\"not object.x_confidential\"> (<t t-out=\"object.category_id.name\"/>)</t>.</p>\n"
+"                    <p>It is due by <strong><t t-out=\"format_datetime(object.x_due_date, dt_format='EEEE d MMMM, HH:mm')\"/></strong>. HR will contact you if anything is missing.</p>\n"
+"                    <p>HR Desk</p>\n"
+"                </div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"                    <p>مرحبًا <t t-out=\"object.employee_id.sudo().name or ''\"/>،</p>\n"
+"                    <p>استلمت الموارد البشرية طلبك <strong><t t-out=\"object.name\"/></strong><t t-if=\"not object.x_confidential\"> (<t t-out=\"object.category_id.name\"/>)</t>.</p>\n"
+"                    <p>موعد إنجازه <strong><t t-out=\"format_datetime(object.x_due_date, dt_format='EEEE d MMMM, HH:mm')\"/></strong>، وستتواصل معك الموارد البشرية إن نقص شيء.</p>\n"
+"                    <p>مكتب الموارد البشرية</p>\n"
+"                </div>\n"
+"            "
+
+#. module: KSW_hr_helpdesk
+#: model:mail.template,body_html:KSW_hr_helpdesk.mail_template_hr_ticket_question
+msgid ""
+"<div>\n"
+"                    <p>Dear <t t-out=\"object.employee_id.sudo().name or ''\"/>,</p>\n"
+"                    <p>To go on with your request <strong><t t-out=\"object.name\"/></strong>, HR needs an answer from you:</p>\n"
+"                    <t t-if=\"not object.x_confidential\"><p><em><t t-out=\"object.question or ''\"/></em></p></t>\n"
+"                    <p>Reply on the request in Odoo, or contact <t t-out=\"object.user_id.name or 'HR'\"/>.</p>\n"
+"                    <p>HR Desk</p>\n"
+"                </div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"                    <p>مرحبًا <t t-out=\"object.employee_id.sudo().name or ''\"/>،</p>\n"
+"                    <p>لمتابعة طلبك <strong><t t-out=\"object.name\"/></strong> تحتاج الموارد البشرية ردًّا منك:</p>\n"
+"                    <t t-if=\"not object.x_confidential\"><p><em><t t-out=\"object.question or ''\"/></em></p></t>\n"
+"                    <p>ردّ على الطلب في أودو، أو تواصل مع <t t-out=\"object.user_id.name or 'الموارد البشرية'\"/>.</p>\n"
+"                    <p>مكتب الموارد البشرية</p>\n"
+"                </div>\n"
+"            "
+
+#. module: KSW_hr_helpdesk
+#: model:mail.template,body_html:KSW_hr_helpdesk.mail_template_hr_ticket_resolved
+msgid ""
+"<div>\n"
+"                    <p>Dear <t t-out=\"object.employee_id.sudo().name or ''\"/>,</p>\n"
+"                    <p>Your request <strong><t t-out=\"object.name\"/></strong> is resolved<t t-if=\"object.resolved_by_id\"> by <t t-out=\"object.resolved_by_id.name\"/></t>.</p>\n"
+"                    <t t-if=\"not object.x_confidential and object.response\"><t t-out=\"object.response\"/></t>\n"
+"                    <p>You can rate the answer on the request in Odoo.</p>\n"
+"                    <p>HR Desk</p>\n"
+"                </div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"                    <p>مرحبًا <t t-out=\"object.employee_id.sudo().name or ''\"/>،</p>\n"
+"                    <p>تمت معالجة طلبك <strong><t t-out=\"object.name\"/></strong><t t-if=\"object.resolved_by_id\"> بواسطة <t t-out=\"object.resolved_by_id.name\"/></t>.</p>\n"
+"                    <t t-if=\"not object.x_confidential and object.response\"><t t-out=\"object.response\"/></t>\n"
+"                    <p>يمكنك تقييم الرد على الطلب في أودو.</p>\n"
+"                    <p>مكتب الموارد البشرية</p>\n"
+"                </div>\n"
+"            "
+
+#. module: KSW_hr_helpdesk
+#: model:mail.template,body_html:KSW_hr_helpdesk.mail_template_hr_ticket_refused
+msgid ""
+"<div>\n"
+"                    <p>Dear <t t-out=\"object.employee_id.sudo().name or ''\"/>,</p>\n"
+"                    <p>Your request <strong><t t-out=\"object.name\"/></strong> was refused by <t t-out=\"object.approver_id.name or ''\"/>:</p>\n"
+"                    <p><em><t t-out=\"object.refuse_reason or ''\"/></em></p>\n"
+"                    <p>HR Desk</p>\n"
+"                </div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"                    <p>مرحبًا <t t-out=\"object.employee_id.sudo().name or ''\"/>،</p>\n"
+"                    <p>رُفض طلبك <strong><t t-out=\"object.name\"/></strong> من <t t-out=\"object.approver_id.name or ''\"/>:</p>\n"
+"                    <p><em><t t-out=\"object.refuse_reason or ''\"/></em></p>\n"
+"                    <p>مكتب الموارد البشرية</p>\n"
+"                </div>\n"
+"            "
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid ""
+"<i class=\"fa fa-check-circle\" title=\"Resolved\" role=\"img\" aria-label=\"Resolved\"/>\n"
+"                        Resolved by"
+msgstr ""
+"<i class=\"fa fa-check-circle\" title=\"تمت المعالجة\" role=\"img\" aria-label=\"تمت المعالجة\"/>\n"
+"                        عالجه"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "<i class=\"fa fa-clock-o\" title=\"Waiting\" role=\"img\" aria-label=\"Waiting\"/>"
+msgstr "<i class=\"fa fa-clock-o\" title=\"بانتظار\" role=\"img\" aria-label=\"بانتظار\"/>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_resolve_wizard
+msgid "<i class=\"fa fa-envelope-o\" title=\"Sent\" role=\"img\" aria-label=\"Sent\"/>"
+msgstr "<i class=\"fa fa-envelope-o\" title=\"يُرسل\" role=\"img\" aria-label=\"يُرسل\"/>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid ""
+"<i class=\"fa fa-hand-o-right\" title=\"Your step\" role=\"img\" aria-"
+"label=\"Your step\"/>"
+msgstr "<i class=\"fa fa-hand-o-right\" title=\"خطوتك\" role=\"img\" aria-label=\"خطوتك\"/>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.hr_ticket_report_wizard_view_form
+msgid ""
+"<i class=\"fa fa-info-circle\" title=\"About\" role=\"img\" aria-label=\"About\"/>\n"
+"                    <span class=\"o_ksw_next_text\">Each group shows the requests, resolution in days, resolved on time, solved first time, handed over, satisfied and fees. Click a group or a request to open it.</span>"
+msgstr ""
+"<i class=\"fa fa-info-circle\" title=\"عن التقرير\" role=\"img\" aria-label=\"عن التقرير\"/>\n"
+"                    <span class=\"o_ksw_next_text\">تعرض كل مجموعة الطلبات، ومدة الحل بالأيام، والمحلولة في الموعد، والمحلولة من المرة الأولى، والمُحالة، والراضين، والرسوم. انقر مجموعة أو طلبًا لفتحه.</span>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_ask_wizard
+msgid ""
+"<i class=\"fa fa-info-circle\" title=\"How it reaches them\" role=\"img\" "
+"aria-label=\"How it reaches them\"/>"
+msgstr ""
+"<i class=\"fa fa-info-circle\" title=\"كيف يصله\" role=\"img\" aria-"
+"label=\"كيف يصله\"/>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_handover_wizard
+msgid ""
+"<i class=\"fa fa-info-circle\" title=\"What happens\" role=\"img\" aria-"
+"label=\"What happens\"/>"
+msgstr ""
+"<i class=\"fa fa-info-circle\" title=\"ما الذي يحدث\" role=\"img\" aria-"
+"label=\"ما الذي يحدث\"/>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_form
+msgid ""
+"<i class=\"fa fa-info-circle\" title=\"Who assigns\" role=\"img\" aria-label=\"Who assigns\"/>\n"
+"                        <span class=\"o_ksw_next_text\">The HR Desk Managers and the Coordinators below assign and\n"
+"                            reassign requests. Coordinators come from the HR Desk Team and do not see confidential\n"
+"                            requests. Default handlers are set on each category.</span>"
+msgstr ""
+"<i class=\"fa fa-info-circle\" title=\"من يُسند\" role=\"img\" aria-label=\"من يُسند\"/>\n"
+"                        <span class=\"o_ksw_next_text\">يُسند مديرو مكتب الموارد البشرية والمنسقون أدناه الطلبات ويعيدون إسنادها. يُختار المنسقون من فريق مكتب الموارد البشرية، ولا يرون الطلبات السرية. المكلَّف الافتراضي يُحدَّد في كل فئة.</span>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid ""
+"<i class=\"fa fa-lock\" title=\"Confidential\" role=\"img\" aria-label=\"Confidential\"/>\n"
+"                        <span class=\"o_ksw_next_text\">Confidential: only the HR Desk Manager and the person they choose\n"
+"                            to handle it will see this request. Your manager does not.</span>"
+msgstr ""
+"<i class=\"fa fa-lock\" title=\"سري\" role=\"img\" aria-label=\"سري\"/>\n"
+"                        <span class=\"o_ksw_next_text\">سري: لا يرى هذا الطلب إلا مدير مكتب الموارد البشرية ومن يكلّفه بمعالجته. مديرك المباشر لا يراه.</span>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid ""
+"<span class=\"badge text-bg-danger ms-2\" invisible=\"not x_confidential\">Confidential</span>\n"
+"                            <span class=\"badge text-bg-warning ms-1\" invisible=\"priority != 'urgent'\">Urgent</span>\n"
+"                            <span class=\"badge text-bg-danger ms-1\" invisible=\"not is_overdue\">Overdue</span>"
+msgstr ""
+"<span class=\"badge text-bg-danger ms-2\" invisible=\"not x_confidential\">سري</span>\n"
+"                            <span class=\"badge text-bg-warning ms-1\" invisible=\"priority != 'urgent'\">عاجل</span>\n"
+"                            <span class=\"badge text-bg-danger ms-1\" invisible=\"not is_overdue\">متأخر</span>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "<span class=\"o_ksw_fact_label\" invisible=\"not caller_email\">Email</span>"
+msgstr ""
+"<span class=\"o_ksw_fact_label\" invisible=\"not caller_email\">البريد "
+"الإلكتروني</span>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid ""
+"<span class=\"o_ksw_fact_label\" invisible=\"not "
+"caller_mobile_phone\">Mobile</span>"
+msgstr ""
+"<span class=\"o_ksw_fact_label\" invisible=\"not "
+"caller_mobile_phone\">الجوال</span>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid ""
+"<span class=\"o_ksw_fact_label\" invisible=\"not caller_work_phone\">Work "
+"Phone</span>"
+msgstr ""
+"<span class=\"o_ksw_fact_label\" invisible=\"not caller_work_phone\">هاتف "
+"العمل</span>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid ""
+"<span class=\"o_ksw_fact_label\" invisible=\"not x_waiting_on\">Waiting "
+"On</span>"
+msgstr ""
+"<span class=\"o_ksw_fact_label\" invisible=\"not "
+"x_waiting_on\">بانتظار</span>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid ""
+"<span class=\"o_ksw_fact_label\" invisible=\"x_employee_has_login\">Odoo</span>\n"
+"                                <span invisible=\"x_employee_has_login\">No login: reach them by phone</span>"
+msgstr ""
+"<span class=\"o_ksw_fact_label\" invisible=\"x_employee_has_login\">أودو</span>\n"
+"                                <span invisible=\"x_employee_has_login\">ليس لديه حساب دخول: يُتواصل معه هاتفيًا</span>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "<span class=\"o_ksw_fact_label\">Business Unit</span>"
+msgstr "<span class=\"o_ksw_fact_label\">وحدة الأعمال</span>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "<span class=\"o_ksw_fact_label\">Category</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الفئة</span>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "<span class=\"o_ksw_fact_label\">Days Open</span>"
+msgstr "<span class=\"o_ksw_fact_label\">أيام الفتح</span>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "<span class=\"o_ksw_fact_label\">Due</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الاستحقاق</span>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "<span class=\"o_ksw_fact_label\">Licence Expires</span>"
+msgstr "<span class=\"o_ksw_fact_label\">انتهاء الترخيص</span>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "<span class=\"o_ksw_fact_label\">Licence</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الترخيص</span>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_assign_wizard
+msgid "<span class=\"o_ksw_fact_label\">Now With</span>"
+msgstr "<span class=\"o_ksw_fact_label\">لدى حاليًا</span>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "<span class=\"o_ksw_fact_label\">Priority</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الأولوية</span>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "<span class=\"o_ksw_fact_label\">Raised By</span>"
+msgstr "<span class=\"o_ksw_fact_label\">قدّمه</span>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "<span class=\"o_ksw_fact_label\">Received Through</span>"
+msgstr "<span class=\"o_ksw_fact_label\">ورد عبر</span>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "<span class=\"o_ksw_fact_label\">Received</span>"
+msgstr "<span class=\"o_ksw_fact_label\">تاريخ الاستلام</span>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_ask_wizard
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_assign_wizard
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_handover_wizard
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_resolve_wizard
+msgid "<span class=\"o_ksw_fact_label\">Request</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الطلب</span>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "<span class=\"o_ksw_fact_label\">Set Due Date</span>"
+msgstr "<span class=\"o_ksw_fact_label\">تحديد تاريخ الاستحقاق</span>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "<span class=\"text-muted\" invisible=\"user_id\">Not assigned yet</span>"
+msgstr "<span class=\"text-muted\" invisible=\"user_id\">لم يُسند بعد</span>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid ""
+"<span invisible=\"about != 'employee'\">Employee</span><span "
+"invisible=\"about == 'employee'\">Requested By</span>"
+msgstr ""
+"<span invisible=\"about != 'employee'\">الموظف</span><span invisible=\"about"
+" == 'employee'\">مقدّم الطلب</span>"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "<span invisible=\"id\">New HR Request</span>"
+msgstr "<span invisible=\"id\">طلب موارد بشرية جديد</span>"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_ticket__fulfilment__colleague
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_ticket_handover_wizard__mode__colleague
+msgid "A Colleague"
+msgstr "زميل"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__about__department
+msgid "A Department"
+msgstr "قسم"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__about__facility
+msgid "A Facility"
+msgstr "منشأة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__about__vehicle
+msgid "A Vehicle"
+msgstr "مركبة"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_ops_vehicle_request
+msgid "A Vehicle for the Department"
+msgstr "مركبة للقسم"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_category_form
+msgid ""
+"A card about a vehicle, a facility or a department shows only to\n"
+"                            people who answer for one. The limits below narrow it further; empty means no limit."
+msgstr ""
+"البطاقة الخاصة بمركبة أو منشأة أو قسم لا تظهر إلا لمن هو مسؤول عن أحدها. "
+"القيود أدناه تضيّقها أكثر، والفارغ يعني بلا قيد."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_gosi_certificate
+msgid "A certificate of your GOSI registration and wage."
+msgstr "شهادة بتسجيلك في التأمينات الاجتماعية وأجرك المسجّل."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_paid_short
+msgid ""
+"A confirmed payslip paid you less than due: opens a salary revision request."
+msgstr ""
+"قسيمة راتب معتمدة صُرف لك فيها أقل من المستحق: يفتح طلب مراجعة الراتب."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "A few words, e.g. for Al Rajhi Bank"
+msgstr "كلمات قليلة، مثل: لمصرف الراجحي"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_medical_matter
+msgid "A health matter HR should know about. Kept confidential."
+msgstr "أمر صحي ينبغي أن تعلم به الموارد البشرية. يُحفظ بسرية."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_ops_water_test
+msgid "A laboratory test of a well or station's water."
+msgstr "فحص مخبري لمياه بئر أو محطة."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket__reference
+msgid "A licence, bill or case number the request refers to."
+msgstr "رقم الترخيص أو الفاتورة أو المعاملة الذي يخصه الطلب."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_gr_swa_station
+msgid ""
+"A new licence, a change, or a problem with the station's licence on the SWA "
+"platform."
+msgstr "ترخيص جديد أو تعديل أو مشكلة في ترخيص المحطة على منصة هيئة المياه."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_insurance_card
+msgid "A new or lost card, or the class on it."
+msgstr "بطاقة جديدة أو مفقودة، أو فئة التغطية عليها."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "A new request starts as Received; HR assigns it."
+msgstr "يبدأ الطلب الجديد بحالة «تم الاستلام»، والموارد البشرية تُسنده."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_gr_operating_card
+msgid "A new, renewed or suspended operating card for a vehicle."
+msgstr "بطاقة تشغيل جديدة أو مجددة أو موقوفة لمركبة."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_insurance_claim
+msgid "A refused or unpaid claim: attach what the insurer sent."
+msgstr "مطالبة مرفوضة أو غير مدفوعة: أرفق ما أرسلته شركة التأمين."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid ""
+"A request about a vehicle, a facility or a department is raised in your own "
+"name."
+msgstr "الطلب الخاص بمركبة أو منشأة أو قسم يُقدَّم باسمك."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_fac_housing
+msgid "A room, a move in or out, or a housing problem."
+msgstr "غرفة، أو انتقال دخولًا أو خروجًا، أو مشكلة في السكن."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_ops_gps_install
+msgid ""
+"A tracking device for a truck that has none. The business unit's GM approves"
+" first."
+msgstr ""
+"جهاز تتبع لشاحنة ليس لها جهاز. يعتمده المدير العام لوحدة الأعمال أولًا."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_fac_compound_maintenance
+msgid ""
+"AC, plumbing, electrical or anything broken in a compound unit. Give the "
+"unit or room."
+msgstr ""
+"تكييف أو سباكة أو كهرباء أو أي عطل في وحدة بالكامب. اذكر الوحدة أو الغرفة."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__about
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_about_name
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "About"
+msgstr "يخص"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__about
+msgid "About (Kind)"
+msgstr "نوع ما يخصه"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk__message_needaction
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__message_needaction
+msgid "Action Needed"
+msgstr "إجراء مطلوب"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__active
+msgid "Active"
+msgstr "نشط"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__activity_ids
+msgid "Activities"
+msgstr "الأنشطة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "زخرفة استثناء النشاط"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__activity_state
+msgid "Activity State"
+msgstr "حالة النشاط"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "أيقونة نوع النشاط"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_insurance_dependant
+msgid "Add a Dependant to Medical Insurance"
+msgstr "إضافة تابع إلى التأمين الطبي"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_contact_change
+msgid "Address, Phone or Family"
+msgstr "العنوان أو الهاتف أو الأسرة"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__addressed_to
+msgid "Addressed To"
+msgstr "موجّه إلى"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.hr_ticket_view_list_report
+msgid "Agent Fees"
+msgstr "أتعاب المعقبين"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__agent_reference
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_handover_wizard__reference
+msgid "Agent's Reference"
+msgstr "مرجع المعقّب"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__agent_fee
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_handover_wizard__fee
+msgid "Agreed Fee"
+msgstr "الأتعاب المتفق عليها"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+#: model:ir.actions.act_window,name:KSW_hr_helpdesk.action_hr_ticket_all
+#: model:ir.ui.menu,name:KSW_hr_helpdesk.menu_hr_ticket_all
+msgid "All Requests"
+msgstr "كل الطلبات"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_assign_wizard__allowed_user_ids
+msgid "Allowed User"
+msgstr "المستخدمون المسموح بهم"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__f_amount
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__amount
+msgid "Amount"
+msgstr "المبلغ"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__about__employee
+msgid "An Employee"
+msgstr "موظف"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_ticket__fulfilment__external
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_ticket_handover_wizard__mode__external
+msgid "An External Agent"
+msgstr "معقّب خارجي"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_time_off
+msgid ""
+"Annual leave, sick leave and every other leave type: opens a new time off "
+"request."
+msgstr ""
+"الإجازة السنوية والمرضية وكل أنواع الإجازات الأخرى: يفتح طلب إجازة جديدًا."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "Answer Received"
+msgstr "وصل الرد"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Answer received by phone or in person, recorded by %s."
+msgstr "وصل الرد هاتفيًا أو حضوريًا، سجّله %s."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_reply_user_id
+msgid "Answers Questions"
+msgstr "يجيب عن الأسئلة"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_something_else
+msgid "Anything not in the list: describe it and HR picks the right category."
+msgstr ""
+"أي شيء غير موجود في القائمة: صفه وتختار الموارد البشرية الفئة المناسبة."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__approval
+msgid "Approval"
+msgstr "الاعتماد"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_approval_hours
+msgid "Approval Time (h)"
+msgstr "مدة الاعتماد (ساعة)"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "Approve"
+msgstr "اعتماد"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__approved_by_id
+msgid "Approved By"
+msgstr "اعتمده"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__approved_date
+msgid "Approved On"
+msgstr "تاريخ الاعتماد"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Approved by %s."
+msgstr "اعتمده %s."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_category_catalogue
+msgid "Approved first"
+msgstr "يُعتمد أولًا"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__approver_id
+msgid "Approver"
+msgstr "المعتمِد"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_category_form
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_category_search
+msgid "Archived"
+msgstr "مؤرشف"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__group
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__category_group
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_report_wizard__area
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_category_search
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_search
+msgid "Area"
+msgstr "المجال"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+#: model:ir.model,name:KSW_hr_helpdesk.model_ksw_hr_ticket_ask_wizard
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "Ask the Employee"
+msgstr "سؤال الموظف"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__f_amount
+msgid "Asks for Amount"
+msgstr "يطلب المبلغ"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__f_location
+msgid "Asks for Location"
+msgstr "يطلب الموقع"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__f_needed_by
+msgid "Asks for Needed By"
+msgstr "يطلب تاريخ الحاجة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__f_reference
+msgid "Asks for a Reference"
+msgstr "يطلب رقمًا مرجعيًا"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__f_attachment
+msgid "Asks for an Attachment"
+msgstr "يطلب مرفقًا"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_assign_wizard
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "Assign"
+msgstr "إسناد"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+#: model:ir.model,name:KSW_hr_helpdesk.model_ksw_hr_ticket_assign_wizard
+msgid "Assign HR Request"
+msgstr "إسناد طلب الموارد البشرية"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Assigned to <b>%(who)s</b> by %(by)s."
+msgstr "أُسند إلى <b>%(who)s</b> بواسطة %(by)s."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Assigned to <b>%(who)s</b> by the category rule."
+msgstr "أُسند إلى <b>%(who)s</b> وفق قاعدة الفئة."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_step_since
+msgid "At This Step Since"
+msgstr "في هذه المرحلة منذ"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_document_type__x_raise_renewal_request
+msgid ""
+"At the alert window the register opens a request for HR to renew it; "
+"confirming the renewed document resolves the request."
+msgstr ""
+"عند بدء فترة التنبيه يفتح السجل طلبًا للموارد البشرية لتجديده، وتأكيد "
+"المستند المجدد يُنجز الطلب."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_bank_change
+msgid "Attach the bank letter or IBAN certificate in your name."
+msgstr "أرفق خطاب البنك أو شهادة الآيبان باسمك."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_insurance_dependant
+msgid "Attach the dependant's ID and the family document."
+msgstr "أرفق هوية التابع وسجل الأسرة."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_id_correction
+msgid "Attach the document that shows the correct value."
+msgstr "أرفق المستند الذي يبيّن القيمة الصحيحة."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Attach the document this request needs."
+msgstr "أرفق المستند الذي يحتاجه هذا الطلب."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__f_attachment
+msgid "Attachment"
+msgstr "المرفق"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk__message_attachment_count
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__message_attachment_count
+msgid "Attachment Count"
+msgstr "عدد المرفقات"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__x_available
+msgid "Available to Me"
+msgstr "متاح لي"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Back from the external agent, recorded by %s."
+msgstr "عاد من المعقّب الخارجي، سجّله %s."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_gr_balady
+msgid "Balady Licence or Permit"
+msgstr "رخصة أو تصريح بلدي"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_bank_change
+msgid "Bank Account Change"
+msgstr "تغيير الحساب البنكي"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+msgid "Basic Salary"
+msgstr "الراتب الأساسي"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_category_form
+msgid "Before HR Acts"
+msgstr "قبل أن تتصرف الموارد البشرية"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__fee_reference
+msgid "Bill / SADAD No."
+msgstr "رقم الفاتورة / سداد"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__business_unit_id
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_search
+msgid "Business Unit"
+msgstr "وحدة الأعمال"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_fac_purchase
+msgid "Buy Something"
+msgstr "شراء شيء"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_gr_company_certificate
+msgid ""
+"CR, Chamber of Commerce, Zakat, GOSI or Nitaqat certificate of the company: "
+"say which and for whom."
+msgstr ""
+"شهادة السجل التجاري أو الغرفة التجارية أو الزكاة أو التأمينات أو نطاقات "
+"للشركة: اذكر أيها ولمن."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__fulfilment
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_handover_wizard__mode
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_search
+msgid "Carried Out By"
+msgstr "ينفّذه"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.actions.act_window,name:KSW_hr_helpdesk.action_hr_desk_categories
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_report_wizard__category_ids
+#: model:ir.ui.menu,name:KSW_hr_helpdesk.menu_hr_desk_categories
+msgid "Categories"
+msgstr "الفئات"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__category_id
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_category_catalogue
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_search
+msgid "Category"
+msgstr "الفئة"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_resolve_wizard
+msgid "Certificate"
+msgstr "الشهادة"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_form
+msgid "Choose from the HR Desk Team..."
+msgstr "اختر من فريق مكتب الموارد البشرية..."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+msgid "Choose someone from the HR Desk Team other than the employee."
+msgstr "اختر من فريق مكتب الموارد البشرية شخصًا غير صاحب الطلب."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Choose the %s the request is about."
+msgstr "اختر %s الذي يخصه الطلب."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Choose the colleague who carries it out."
+msgstr "اختر الزميل الذي ينفّذه."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Choose the employee the request is for."
+msgstr "اختر الموظف المقدَّم له الطلب."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Choose the external agent."
+msgstr "اختر المعقّب الخارجي."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_gr_civil_defense
+msgid "Civil Defense Certificate"
+msgstr "شهادة الدفاع المدني"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_fac_cleaning
+msgid "Cleaning or Pest Control"
+msgstr "نظافة أو مكافحة حشرات"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_fac_cleaning
+msgid "Cleaning, pest control or waste removal at a site."
+msgstr "نظافة أو مكافحة حشرات أو إزالة نفايات في موقع."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.actions.act_window,help:KSW_hr_helpdesk.action_hr_ticket_my
+msgid ""
+"Click New HR Request: certificates, questions, data changes, government "
+"services, insurance."
+msgstr ""
+"انقر «طلب موارد بشرية جديد»: الشهادات، الاستفسارات، تعديل البيانات، الخدمات "
+"الحكومية، التأمين."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__executor_user_id
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_handover_wizard__user_id
+msgid "Colleague"
+msgstr "الزميل"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk__company_id
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__company_id
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_gr_company_certificate
+msgid "Company Certificate"
+msgstr "شهادة للشركة"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_complaint
+msgid "Complaint or Grievance"
+msgstr "شكوى أو تظلّم"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__group__complaints
+msgid "Complaints"
+msgstr "الشكاوى"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_fac_compound_maintenance
+msgid "Compound Unit Maintenance"
+msgstr "صيانة وحدة في الكامب"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__confidential
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_confidential
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_category_catalogue
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_category_search
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_kanban
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_search
+msgid "Confidential"
+msgstr "سري"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.ui.menu,name:KSW_hr_helpdesk.menu_hr_desk_config
+msgid "Configuration"
+msgstr "الإعدادات"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_employment_certificate
+msgid "Confirms that you work here, your job and since when. No salary on it."
+msgstr "تثبت أنك تعمل لدينا ومسماك الوظيفي ومنذ متى، دون ذكر الراتب."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk__coordinator_ids
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_form
+msgid "Coordinators"
+msgstr "المنسقون"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_desk.py:0
+msgid "Coordinators come from the HR Desk Team: %s is not on it."
+msgstr "يُختار المنسقون من فريق مكتب الموارد البشرية، و%s ليس منه."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk__create_uid
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__create_uid
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__create_uid
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_ask_wizard__create_uid
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_assign_wizard__create_uid
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_handover_wizard__create_uid
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_refuse_wizard__create_uid
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_report_wizard__create_uid
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_resolve_wizard__create_uid
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_withdraw_wizard__create_uid
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_work_done_wizard__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk__create_date
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__create_date
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__create_date
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_ask_wizard__create_date
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_assign_wizard__create_date
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_handover_wizard__create_date
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_refuse_wizard__create_date
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_report_wizard__create_date
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_resolve_wizard__create_date
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_withdraw_wizard__create_date
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_work_done_wizard__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__currency_id
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_handover_wizard__currency_id
+msgid "Currency"
+msgstr "العملة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_step_days
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_kanban
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_list
+msgid "Days"
+msgstr "الأيام"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_days_open
+msgid "Days Open"
+msgstr "أيام الفتح"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__default_user_id
+msgid "Default Handler"
+msgstr "المكلَّف الافتراضي"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__caller_department_id
+msgid "Department"
+msgstr "القسم"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Describe the request in Details: HR needs it to act."
+msgstr "صف طلبك في «التفاصيل»: تحتاجها الموارد البشرية للتصرف."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__description
+msgid "Description"
+msgstr "الوصف"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_desk.py:0
+#: model:ir.actions.server,name:KSW_hr_helpdesk.action_hr_desk_settings
+#: model:ir.ui.menu,name:KSW_hr_helpdesk.menu_hr_desk_settings
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_form
+msgid "Desk Settings"
+msgstr "إعدادات المكتب"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__description
+msgid "Details"
+msgstr "التفاصيل"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__details_required
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__details_required
+msgid "Details Required"
+msgstr "التفاصيل مطلوبة"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.hr_ticket_report_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_ask_wizard
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_assign_wizard
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_handover_wizard
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_refuse_wizard
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_resolve_wizard
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_withdraw_wizard
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_work_done_wizard
+msgid "Discard"
+msgstr "تجاهل"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_document__display_name
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_document_type__display_name
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk__display_name
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__display_name
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_dashboard__display_name
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__display_name
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_ask_wizard__display_name
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_assign_wizard__display_name
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_handover_wizard__display_name
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_refuse_wizard__display_name
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_report_wizard__display_name
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_resolve_wizard__display_name
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_withdraw_wizard__display_name
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_work_done_wizard__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model,name:KSW_hr_helpdesk.model_ksw_document
+msgid "Document"
+msgstr "المستند"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_ticket__channel__register
+msgid "Document Register"
+msgstr "سجل المستندات"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model,name:KSW_hr_helpdesk.model_ksw_document_type
+msgid "Document Type"
+msgstr "نوع المستند"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "Draft the answer here; Resolve sends it to the employee."
+msgstr "اكتب الرد هنا، وزر «إنجاز» يرسله إلى الموظف."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_due_date
+msgid "Due"
+msgstr "الاستحقاق"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Due %s."
+msgstr "الاستحقاق %s."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__deadline
+msgid "Due Date Set by Coordinator"
+msgstr "تاريخ الاستحقاق الذي حدّده المنسق"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.constraint,message:KSW_hr_helpdesk.constraint_ksw_hr_desk_company_uniq
+msgid "Each company has one HR Desk."
+msgstr "لكل شركة مكتب موارد بشرية واحد."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_handover_wizard__effect_text
+msgid "Effect Text"
+msgstr "نص الأثر"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__caller_email
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_ticket__channel__email
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "Emp. No"
+msgstr "الرقم الوظيفي"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__employee_id
+#: model:res.groups,name:KSW_hr_helpdesk.group_hr_desk_user
+msgid "Employee"
+msgstr "الموظف"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_employee_no
+msgid "Employee No."
+msgstr "الرقم الوظيفي"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.actions.report,name:KSW_hr_helpdesk.action_report_employment_certificate
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__letter_type__employment
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_employment_certificate
+msgid "Employment Certificate"
+msgstr "شهادة عمل"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket_report_wizard__category_ids
+msgid "Empty: every category."
+msgstr "فارغ: كل الفئات."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket_report_wizard__user_ids
+msgid "Empty: everyone, unassigned included."
+msgstr "فارغ: الجميع، بما فيها غير المسندة."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.actions.act_window,help:KSW_hr_helpdesk.action_hr_ticket_to_assign
+msgid "Every request has a handler."
+msgstr "لكل طلب مكلَّف بمعالجته."
+
+#. module: KSW_hr_helpdesk
+#: model:res.groups,comment:KSW_hr_helpdesk.group_hr_desk_manager
+msgid ""
+"Everything on the HR Desk, confidential requests included: categories, "
+"default handlers, target days, and the Coordinators who assign requests."
+msgstr ""
+"كل ما في مكتب الموارد البشرية بما فيه الطلبات السرية: الفئات، والمكلَّفون "
+"الافتراضيون، والأيام المستهدفة، والمنسقون الذين يُسندون الطلبات."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_exit_reentry
+msgid "Exit and Re-entry Visa"
+msgstr "تأشيرة خروج وعودة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__agent_expected_date
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_handover_wizard__expected_date
+msgid "Expected Back"
+msgstr "متوقع عودته"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_experience_certificate
+msgid "Experience Certificate"
+msgstr "شهادة خبرة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__agent_partner_id
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_handover_wizard__partner_id
+msgid "External Agent"
+msgstr "المعقّب الخارجي"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "External agent"
+msgstr "معقّب خارجي"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_desk_category__redirect_action
+msgid ""
+"External id of the action that opens the request this category belongs to."
+msgstr "المعرّف الخارجي للإجراء الذي يفتح الطلب الخاص بهذه الفئة."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__group__facilities
+msgid "Facilities and Compound"
+msgstr "المنشآت والكامب"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__facility_id
+msgid "Facility"
+msgstr "المنشأة"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "Fees This Month"
+msgstr "الرسوم هذا الشهر"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__attachment_ids
+msgid "Files"
+msgstr "الملفات"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Files are added while the request is open."
+msgstr "تُضاف الملفات ما دام الطلب مفتوحًا."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Fill in %s: this request needs it."
+msgstr "املأ %s: هذا الطلب يحتاجه."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_ops_station_fault
+msgid "Filling point, meter, tank or pump at a station."
+msgstr "نقطة تعبئة أو عداد أو خزان أو مضخة في محطة."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.hr_ticket_view_list_report
+msgid "First Time %"
+msgstr "من المرة الأولى %"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk__message_follower_ids
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__message_follower_ids
+msgid "Followers"
+msgstr "المتابعون"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk__message_partner_ids
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "المتابعون (الشركاء)"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_desk_category__icon
+msgid "Font Awesome class shown on the catalogue card."
+msgstr "أيقونة Font Awesome المعروضة على بطاقة الدليل."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "أيقونة Font Awesome، مثل fa-tasks"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__department_id
+msgid "For Department"
+msgstr "للقسم"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_category_search
+msgid "For Me"
+msgstr "لي"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_category_search
+msgid "For What I Run"
+msgstr "لما أنا مسؤول عنه"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_salary_certificate
+msgid ""
+"For a bank, an embassy, a landlord or a school. Say who it is addressed to."
+msgstr "لبنك أو سفارة أو مؤجر أو مدرسة. اذكر الجهة الموجّه إليها."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_experience_certificate
+msgid "For employees leaving the company: the period and the jobs held."
+msgstr "للموظفين المغادرين: مدة الخدمة والوظائف التي شغلوها."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__x_frequent
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_category_search
+msgid "Frequent in My Department"
+msgstr "الأكثر طلبًا في قسمي"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_category_catalogue
+msgid "Frequent in your department"
+msgstr "الأكثر طلبًا في قسمك"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_report_wizard__date_from
+msgid "From"
+msgstr "من"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket__x_approval_hours
+msgid "From receipt to approval. Averaged over approved records only."
+msgstr "من الاستلام حتى الاعتماد. المتوسط على المعتمدة فقط."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_gosi_certificate
+msgid "GOSI Certificate"
+msgstr "شهادة التأمينات الاجتماعية"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_ops_gps_fault
+msgid "GPS Not Reporting"
+msgstr "جهاز التتبع لا يُرسل"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_exit_reentry
+msgid ""
+"Give the travel dates. A visa for annual leave starts from your time off "
+"request."
+msgstr "اذكر تواريخ السفر. تأشيرة الإجازة السنوية تبدأ من طلب الإجازة."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__fee_amount
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.hr_ticket_view_list_report
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "Government Fees"
+msgstr "الرسوم الحكومية"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__group__government
+msgid "Government Relations"
+msgstr "العلاقات الحكومية"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_ticket__satisfaction__great
+msgid "Great"
+msgstr "ممتاز"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_report_wizard__group_by
+msgid "Group By"
+msgstr "التجميع حسب"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_ticket__fulfilment__hr
+msgid "HR"
+msgstr "الموارد البشرية"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model,name:KSW_hr_helpdesk.model_ksw_hr_desk
+#: model:ir.ui.menu,name:KSW_hr_helpdesk.menu_hr_desk_root
+#: model:ksw.hr.desk,name:KSW_hr_helpdesk.desk_main
+#: model:res.groups.privilege,name:KSW_hr_helpdesk.privilege_hr_desk
+msgid "HR Desk"
+msgstr "مكتب الموارد البشرية"
+
+#. module: KSW_hr_helpdesk
+#: model:res.groups,name:KSW_hr_helpdesk.group_hr_desk_manager
+msgid "HR Desk Manager"
+msgstr "مدير مكتب الموارد البشرية"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk__x_manager_ids
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_form
+msgid "HR Desk Managers"
+msgstr "مديرو مكتب الموارد البشرية"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+#: model:ir.actions.client,name:KSW_hr_helpdesk.action_hr_desk_overview
+#: model:ir.model,name:KSW_hr_helpdesk.model_ksw_hr_desk_dashboard
+msgid "HR Desk Overview"
+msgstr "نظرة عامة على مكتب الموارد البشرية"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk__x_team_ids
+#: model:res.groups,name:KSW_hr_helpdesk.group_hr_desk_team
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_form
+msgid "HR Desk Team"
+msgstr "فريق مكتب الموارد البشرية"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.actions.server,name:KSW_hr_helpdesk.cron_hr_ticket_renewals_ir_actions_server
+msgid "HR Desk: raise licence renewal requests from the register"
+msgstr "مكتب الموارد البشرية: فتح طلبات تجديد التراخيص من السجل"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.actions.server,name:KSW_hr_helpdesk.cron_hr_ticket_overdue_ir_actions_server
+msgid "HR Desk: report overdue requests to the coordinators"
+msgstr "مكتب الموارد البشرية: إبلاغ المنسقين بالطلبات المتأخرة"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.hr_ticket_view_pivot_report
+msgid "HR Request KPIs"
+msgstr "مؤشرات طلبات الموارد البشرية"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.actions.act_window,name:KSW_hr_helpdesk.action_hr_ticket_report_wizard
+#: model:ir.model,name:KSW_hr_helpdesk.model_ksw_hr_ticket_report_wizard
+#: model:ir.ui.menu,name:KSW_hr_helpdesk.menu_hr_ticket_report
+msgid "HR Request Report"
+msgstr "تقرير طلبات الموارد البشرية"
+
+#. module: KSW_hr_helpdesk
+#: model:mail.template,name:KSW_hr_helpdesk.mail_template_hr_ticket_question
+msgid "HR Request: Question to the Employee"
+msgstr "طلب موارد بشرية: سؤال إلى الموظف"
+
+#. module: KSW_hr_helpdesk
+#: model:mail.template,name:KSW_hr_helpdesk.mail_template_hr_ticket_received
+msgid "HR Request: Received"
+msgstr "طلب موارد بشرية: تم الاستلام"
+
+#. module: KSW_hr_helpdesk
+#: model:mail.template,name:KSW_hr_helpdesk.mail_template_hr_ticket_resolved
+msgid "HR Request: Resolved"
+msgstr "طلب موارد بشرية: تمت المعالجة"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_report_wizard.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.hr_ticket_view_graph_report
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_graph
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_pivot
+msgid "HR Requests"
+msgstr "طلبات الموارد البشرية"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.actions.act_window,name:KSW_hr_helpdesk.action_hr_ticket_analysis
+#: model:ir.ui.menu,name:KSW_hr_helpdesk.menu_hr_ticket_analysis
+msgid "HR Requests Analysis"
+msgstr "تحليل طلبات الموارد البشرية"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "HR asked a question"
+msgstr "سألت الموارد البشرية"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid ""
+"HR asked a question: reply in the messages below. Your reply sends the "
+"request back to HR."
+msgstr ""
+"لدى الموارد البشرية سؤال: ردّ في الرسائل أدناه، وردّك يعيد الطلب إلى الموارد"
+" البشرية."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.actions.act_window,help:KSW_hr_helpdesk.action_hr_catalogue
+msgid "HR has not set up any request categories yet."
+msgstr "لم تُعدّ الموارد البشرية أي فئات طلبات بعد."
+
+#. module: KSW_hr_helpdesk
+#: model:mail.template,subject:KSW_hr_helpdesk.mail_template_hr_ticket_question
+msgid "HR needs something for request {{ object.name }}"
+msgstr "الموارد البشرية بحاجة إلى معلومة للطلب {{ object.name }}"
+
+#. module: KSW_hr_helpdesk
+#: model:mail.template,subject:KSW_hr_helpdesk.mail_template_hr_ticket_received
+msgid "HR request {{ object.name }} received"
+msgstr "تم استلام طلب الموارد البشرية {{ object.name }}"
+
+#. module: KSW_hr_helpdesk
+#: model:mail.template,subject:KSW_hr_helpdesk.mail_template_hr_ticket_resolved
+msgid "HR request {{ object.name }} resolved"
+msgstr "تمت معالجة طلب الموارد البشرية {{ object.name }}"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket__response
+msgid "HR's answer, sent to the employee when the request is resolved."
+msgstr "رد الموارد البشرية، يُرسل إلى الموظف عند إنجاز الطلب."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+#: model:ir.model,name:KSW_hr_helpdesk.model_ksw_hr_ticket_handover_wizard
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_handover_wizard
+msgid "Hand Over"
+msgstr "إحالة"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_ticket__state__handed
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.hr_ticket_view_list_report
+msgid "Handed Over"
+msgstr "محال"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.js:0
+msgid "Handed over"
+msgstr "محال"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Handed to an external agent, expected back %(date)s.<br/>%(note)s"
+msgstr "أُحيل إلى معقّب خارجي، والمتوقع عودته %(date)s.<br/>%(note)s"
+
+#. module: KSW_hr_helpdesk
+#: model:res.groups,comment:KSW_hr_helpdesk.group_hr_desk_team
+msgid ""
+"Handle HR requests: see every request that is not confidential, work the "
+"ones assigned to you, take an unassigned one, log walk-ins and calls. The HR"
+" Desk Manager can name you a Coordinator, who assigns requests."
+msgstr ""
+"معالجة طلبات الموارد البشرية: رؤية كل طلب غير سري، ومعالجة المسند إليك، "
+"واستلام طلب غير مسند، وتسجيل الحضور الشخصي والاتصالات. يمكن لمدير المكتب "
+"تعيينك منسقًا يُسند الطلبات."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_search
+msgid "Handled by Me"
+msgstr "أعالجها"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__user_id
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_assign_wizard__user_id
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_search
+msgid "Handler"
+msgstr "المكلَّف بالمعالجة"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "Handler scorecard"
+msgstr "أداء المعالِجين"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_report_wizard__user_ids
+msgid "Handlers"
+msgstr "المعالِجون"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_misconduct
+msgid ""
+"Harassment, fraud, safety. Seen only by the HR Desk Manager and the handler."
+msgstr "تحرش أو احتيال أو سلامة. لا يراه إلا مدير المكتب والمكلَّف بمعالجته."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__group__own_request
+msgid "Has Its Own Request"
+msgstr "له طلب مستقل"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk__has_message
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__has_message
+msgid "Has Message"
+msgstr "به رسالة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__f_amount__none
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__f_attachment__none
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__f_location__none
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__f_needed_by__none
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__f_reference__none
+msgid "Hidden"
+msgstr "مخفي"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+msgid "Housing"
+msgstr "السكن"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_fac_housing
+msgid "Housing or Room"
+msgstr "سكن أو غرفة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket__channel
+msgid "How HR received the request."
+msgstr "كيف وصل الطلب إلى الموارد البشرية."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "How It Is Done"
+msgstr "طريقة التنفيذ"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_ask_wizard__how_text
+msgid "How Text"
+msgstr "نص الطريقة"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "How Was the Answer?"
+msgstr "ما تقييمك للرد؟"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.hr_ticket_report_wizard_view_form
+msgid "How to Show It"
+msgstr "طريقة العرض"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_document__id
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_document_type__id
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk__id
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__id
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_dashboard__id
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__id
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_ask_wizard__id
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_assign_wizard__id
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_handover_wizard__id
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_refuse_wizard__id
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_report_wizard__id
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_resolve_wizard__id
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_withdraw_wizard__id
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_work_done_wizard__id
+msgid "ID"
+msgstr "المعرف"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+msgid "ID No."
+msgstr "رقم الهوية"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_it
+msgid "IT Problem or Request"
+msgstr "مشكلة أو طلب تقنية معلومات"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__icon
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__activity_exception_icon
+msgid "Icon"
+msgstr "الأيقونة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "أيقونة تشير إلى نشاط استثنائي."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_desk__message_needaction
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "إذا كان محددًا، فهناك رسائل جديدة تحتاج انتباهك."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_desk__message_has_error
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_desk__message_has_sms_error
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket__message_has_error
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "إذا كان محددًا، فبعض الرسائل بها خطأ في التسليم."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "In progress with HR. Due %(due)s."
+msgstr "قيد التنفيذ لدى الموارد البشرية. الاستحقاق %(due)s."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_ops_gps_install
+msgid "Install a GPS Device"
+msgstr "تركيب جهاز تتبع"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_insurance_claim
+msgid "Insurance Claim Problem"
+msgstr "مشكلة في مطالبة تأمين"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_iqama
+msgid "Iqama"
+msgstr "الإقامة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__is_closed
+msgid "Is Closed"
+msgstr "مغلق"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk__message_is_follower
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__message_is_follower
+msgid "Is Follower"
+msgstr "متابع"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_assign_wizard__is_reassign
+msgid "Is Reassign"
+msgstr "إعادة إسناد"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_resolve_wizard
+msgid "Issue and Resolve"
+msgstr "إصدار وإنجاز"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__letter_attachment_id
+msgid "Issued Certificate"
+msgstr "الشهادة الصادرة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__letter_type
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__letter_type
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_resolve_wizard__letter_type
+msgid "Issues"
+msgstr "يُصدر"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+msgid "Job"
+msgstr "الوظيفة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__caller_job_title
+msgid "Job Position"
+msgstr "المسمى الوظيفي"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+msgid "Joined"
+msgstr "تاريخ الالتحاق"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__kind
+msgid "Kind"
+msgstr "النوع"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk__write_uid
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__write_uid
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__write_uid
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_ask_wizard__write_uid
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_assign_wizard__write_uid
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_handover_wizard__write_uid
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_refuse_wizard__write_uid
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_report_wizard__write_uid
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_resolve_wizard__write_uid
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_withdraw_wizard__write_uid
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_work_done_wizard__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk__write_date
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__write_date
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__write_date
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_ask_wizard__write_date
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_assign_wizard__write_date
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_handover_wizard__write_date
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_refuse_wizard__write_date
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_report_wizard__write_date
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_resolve_wizard__write_date
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_withdraw_wizard__write_date
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_work_done_wizard__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_leave_balance
+msgid "Leave Balance Question"
+msgstr "استفسار عن رصيد الإجازات"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__group__letters
+msgid "Letters and Certificates"
+msgstr "الخطابات والشهادات"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__document_id
+msgid "Licence"
+msgstr "الترخيص"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__document_expiry
+msgid "Licence Expires"
+msgstr "انتهاء الترخيص"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_licence_renewal
+msgid "Licence Renewal"
+msgstr "تجديد ترخيص"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_search
+msgid "Licence Renewals"
+msgstr "تجديد التراخيص"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Licence renewals are raised by the document register."
+msgstr "طلبات تجديد التراخيص يفتحها سجل المستندات."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_assign_wizard__load_html
+msgid "Load Html"
+msgstr "عبء العمل"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "Loading…"
+msgstr "جارٍ التحميل…"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_loan
+msgid "Loan or Advance"
+msgstr "سلفة أو قرض"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__f_location
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__location
+msgid "Location"
+msgstr "الموقع"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.actions.act_window,name:KSW_hr_helpdesk.action_hr_ticket_log
+#: model:ir.ui.menu,name:KSW_hr_helpdesk.menu_hr_ticket_log
+msgid "Log a Walk-in or Call"
+msgstr "تسجيل حضور شخصي أو اتصال"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_gr_mewa_well
+msgid "MEWA Well Permit"
+msgstr "رخصة بئر من وزارة البيئة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__group__insurance
+msgid "Medical Insurance"
+msgstr "التأمين الطبي"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_insurance_card
+msgid "Medical Insurance Card"
+msgstr "بطاقة التأمين الطبي"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_medical_matter
+msgid "Medical Matter"
+msgstr "أمر صحي"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_desk__coordinator_ids
+msgid ""
+"Members of the HR Desk Team who assign and reassign requests, besides the HR"
+" Desk Manager. They do not see confidential requests."
+msgstr ""
+"أعضاء فريق مكتب الموارد البشرية الذين يُسندون الطلبات ويعيدون إسنادها إلى "
+"جانب مدير المكتب. لا يرون الطلبات السرية."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk__message_has_error
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__message_has_error
+msgid "Message Delivery error"
+msgstr "خطأ في تسليم الرسالة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk__message_ids
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__message_ids
+msgid "Messages"
+msgstr "الرسائل"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+msgid ""
+"Missing on the employee record: %s. Complete it first, or the certificate "
+"prints it empty."
+msgstr "ناقص في ملف الموظف: %s. أكمله أولًا وإلا ظهر فارغًا في الشهادة."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__caller_mobile_phone
+msgid "Mobile"
+msgstr "الجوال"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_gr_balady
+msgid ""
+"Municipal licence, signboard, building permit or health certificates for a "
+"site."
+msgstr "رخصة بلدية أو لوحة أو رخصة بناء أو شهادات صحية لموقع."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "موعد نشاطي النهائي"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.actions.act_window,name:KSW_hr_helpdesk.action_hr_ticket_my
+#: model:ir.ui.menu,name:KSW_hr_helpdesk.menu_hr_ticket_my
+msgid "My HR Requests"
+msgstr "طلباتي للموارد البشرية"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_search
+msgid "My Requests"
+msgstr "طلباتي"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk__name
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_id_correction
+msgid "Name or ID Correction"
+msgstr "تصحيح الاسم أو رقم الهوية"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_payslip_question
+msgid ""
+"Name the month and the line you are asking about. If you were paid short, "
+"use Payslip Paid Short instead."
+msgstr ""
+"اذكر الشهر والبند الذي تستفسر عنه. إن صُرف لك أقل من المستحق فاستخدم «نقص في"
+" الراتب المصروف»."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+msgid "Nationality"
+msgstr "الجنسية"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__f_needed_by
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__needed_by
+msgid "Needed By"
+msgstr "مطلوب بحلول"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "New"
+msgstr "جديد"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.actions.act_window,name:KSW_hr_helpdesk.action_hr_catalogue
+#: model:ir.ui.menu,name:KSW_hr_helpdesk.menu_hr_catalogue
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_list
+msgid "New HR Request"
+msgstr "طلب موارد بشرية جديد"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "New HR request <b>%(ref)s</b> (%(cat)s) waits to be assigned."
+msgstr "طلب موارد بشرية جديد <b>%(ref)s</b> (%(cat)s) بانتظار الإسناد."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_contact_change
+msgid "New address, phone number, marriage, a new child."
+msgstr "عنوان أو رقم هاتف جديد، زواج، مولود جديد."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_desk_category__default_user_id
+msgid ""
+"New requests go straight to this HR person. Empty: they wait in To Assign."
+msgstr ""
+"تذهب الطلبات الجديدة مباشرة إلى هذا الموظف في الموارد البشرية. إن تُرك "
+"فارغًا تنتظر في «بانتظار الإسناد»."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_next_text
+msgid "Next"
+msgstr "التالي"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "فعالية التقويم للنشاط التالي"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "موعد النشاط التالي"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__activity_summary
+msgid "Next Activity Summary"
+msgstr "ملخص النشاط التالي"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__activity_type_id
+msgid "Next Activity Type"
+msgstr "نوع النشاط التالي"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__approval__none
+msgid "No Approval"
+msgstr "بلا اعتماد"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_category_search
+msgid "No Default Handler"
+msgstr "بلا مكلَّف افتراضي"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.actions.act_window,help:KSW_hr_helpdesk.action_hr_ticket_my
+msgid "No HR requests yet."
+msgstr "لا طلبات موارد بشرية بعد."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "No approver found for this department: sent straight to HR."
+msgstr "لا يوجد معتمِد لهذا القسم: أُرسل مباشرة إلى الموارد البشرية."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "No certificate was issued for this request."
+msgstr "لم تصدر شهادة لهذا الطلب."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "No longer with you: reassigned to %s."
+msgstr "لم يعد لديك: أُعيد إسناده إلى %s."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.actions.act_window,help:KSW_hr_helpdesk.action_hr_ticket_all
+msgid "No open HR requests."
+msgstr "لا طلبات مفتوحة."
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "No request is assigned."
+msgstr "لا يوجد طلب مسند."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_ticket__priority__normal
+msgid "Normal"
+msgstr "عادي"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_ticket__satisfaction__bad
+msgid "Not Good"
+msgstr "غير جيد"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "Nothing open."
+msgstr "لا شيء مفتوح."
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "Nothing received."
+msgstr "لم يرد شيء."
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "Nothing resolved in 90 days."
+msgstr "لم يُحلّ شيء خلال 90 يومًا."
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "Nothing resolved this month."
+msgstr "لم يُحلّ شيء هذا الشهر."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.actions.act_window,help:KSW_hr_helpdesk.action_hr_ticket_waiting
+msgid "Nothing waits for you."
+msgstr "لا شيء بانتظارك."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_assign_wizard__current_user_id
+msgid "Now With"
+msgstr "لدى حاليًا"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk__message_needaction_counter
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__message_needaction_counter
+msgid "Number of Actions"
+msgstr "عدد الإجراءات"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk__message_has_error_counter
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__message_has_error_counter
+msgid "Number of errors"
+msgstr "عدد الأخطاء"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_desk__message_needaction_counter
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "عدد الرسائل التي تتطلب إجراء"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_desk__message_has_error_counter
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "عدد الرسائل التي بها خطأ تسليم"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__reference
+msgid "Number or Reference"
+msgstr "الرقم أو المرجع"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_ticket__channel__team
+msgid "Odoo, by the manager"
+msgstr "أودو، من المدير"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_ticket__channel__self
+msgid "Odoo, by the requester"
+msgstr "أودو، من مقدّم الطلب"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_fac_supplies
+msgid "Office Supplies or Furniture"
+msgstr "لوازم مكتبية أو أثاث"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_ticket__satisfaction__okay
+msgid "Okay"
+msgstr "مقبول"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "Oldest open requests"
+msgstr "أقدم الطلبات المفتوحة"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.hr_ticket_view_list_report
+msgid "On Time %"
+msgstr "في الموعد %"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.hr_ticket_report_wizard_view_form
+msgid "Only"
+msgstr "فقط"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Only a coordinator changes the category, priority or due date."
+msgstr "لا يغيّر الفئة أو الأولوية أو تاريخ الاستحقاق إلا المنسق."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__audience_unit_ids
+msgid "Only for Business Units"
+msgstr "لوحدات أعمال فقط"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__audience_department_ids
+msgid "Only for Departments"
+msgstr "لأقسام فقط"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__audience_group_ids
+msgid "Only for Roles"
+msgstr "لأدوار فقط"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+msgid "Only the HR Desk Manager and the Coordinators assign requests."
+msgstr "لا يُسند الطلبات إلا مدير مكتب الموارد البشرية والمنسقون."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Only the HR Desk Manager archives requests."
+msgstr "لا يؤرشف الطلبات إلا مدير مكتب الموارد البشرية."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_desk.py:0
+msgid "Only the HR Desk Manager changes the desk settings."
+msgstr "لا يغيّر إعدادات المكتب إلا مدير مكتب الموارد البشرية."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Only the HR Desk Team takes a request that is not assigned yet."
+msgstr "لا يستلم الطلب غير المسند إلا فريق مكتب الموارد البشرية."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Only the approver named on the request approves it."
+msgstr "لا يعتمد الطلب إلا المعتمِد المسمّى عليه."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Only the approver named on the request refuses it."
+msgstr "لا يرفض الطلب إلا المعتمِد المسمّى عليه."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Only the colleague it was handed to reports the work done."
+msgstr "لا يبلّغ بانتهاء العمل إلا الزميل المحال إليه."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Only the employee or whoever raised it withdraws a request."
+msgstr "لا يسحب الطلب إلا الموظف أو من قدّمه."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Only the handler asks the employee."
+msgstr "لا يسأل الموظف إلا المكلَّف بالمعالجة."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Only the handler hands the work over."
+msgstr "لا يحيل العمل إلا المكلَّف بالمعالجة."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Only the handler or a coordinator reopens a request."
+msgstr "لا يعيد فتح الطلب إلا المكلَّف أو المنسق."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Only the handler or a coordinator takes the work back."
+msgstr "لا يستعيد العمل إلا المكلَّف أو المنسق."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid ""
+"Only the handler records the agent and the fees, while the request is open."
+msgstr "لا يسجل المعقّب والرسوم إلا المكلَّف، ما دام الطلب مفتوحًا."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Only the handler records the answer."
+msgstr "لا يسجل الرد إلا المكلَّف بالمعالجة."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Only the handler resolves the request."
+msgstr "لا ينجز الطلب إلا المكلَّف بالمعالجة."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Only the handler writes the response, while the request is open."
+msgstr "لا يكتب الرد إلا المكلَّف، ما دام الطلب مفتوحًا."
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__x_open_count
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_search
+msgid "Open"
+msgstr "مفتوح"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.js:0
+msgid "Open HR requests"
+msgstr "طلبات الموارد البشرية المفتوحة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_desk_category__redirect_new_form
+msgid "Open a new form of that action instead of its list."
+msgstr "فتح نموذج جديد من ذلك الإجراء بدلًا من قائمته."
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "Open by area"
+msgstr "المفتوح حسب المجال"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "Open by category"
+msgstr "المفتوح حسب الفئة"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "Open by handler"
+msgstr "المفتوح حسب المكلَّف"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "Open the Issued Certificate"
+msgstr "فتح الشهادة الصادرة"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_licence_renewal
+msgid ""
+"Opened by the document register at the alert window; confirming the renewed "
+"document resolves it."
+msgstr "يفتحه سجل المستندات عند فترة التنبيه، وتأكيد المستند المجدد يُنجزه."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_category_form
+msgid "Opens"
+msgstr "يفتح"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__kind__redirect
+msgid "Opens Its Own Request"
+msgstr "يفتح طلبه المستقل"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_fac_purchase
+msgid "Opens a purchase request."
+msgstr "يفتح طلب شراء."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_ops_vehicle_request
+msgid "Opens a vehicle request."
+msgstr "يفتح طلب مركبة."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_ops_vehicle_repair
+msgid "Opens a workshop request."
+msgstr "يفتح طلب ورشة."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_it
+msgid "Opens an IT Helpdesk ticket."
+msgstr "يفتح تذكرة دعم فني."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_category_catalogue
+msgid "Opens its own request"
+msgstr "يفتح طلبه المستقل"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_loan
+msgid "Opens the loan request."
+msgstr "يفتح طلب السلفة."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_gr_operating_card
+msgid "Operating Card (TGA / Naql)"
+msgstr "بطاقة تشغيل (هيئة النقل / نقل)"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__group__operations
+msgid "Operations and Fleet"
+msgstr "التشغيل والأسطول"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__f_amount__optional
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__f_attachment__optional
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__f_location__optional
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__f_needed_by__optional
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__f_reference__optional
+msgid "Optional"
+msgstr "اختياري"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+msgid "Other Allowances"
+msgstr "بدلات أخرى"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__is_overdue
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_kanban
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_search
+msgid "Overdue"
+msgstr "متأخر"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.js:0
+msgid "Overdue HR requests"
+msgstr "طلبات الموارد البشرية المتأخرة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.ui.menu,name:KSW_hr_helpdesk.menu_hr_desk_overview
+msgid "Overview"
+msgstr "نظرة عامة"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_paid_short
+msgid "Payslip Paid Short"
+msgstr "نقص في الراتب المصروف"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_payslip_question
+msgid "Payslip or Deduction Question"
+msgstr "استفسار عن قسيمة الراتب أو خصم"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_report_wizard__date_basis
+msgid "Period Applies To"
+msgstr "الفترة تنطبق على"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__group__personal
+msgid "Personal Data"
+msgstr "البيانات الشخصية"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_ticket__channel__phone
+msgid "Phone Call"
+msgstr "اتصال هاتفي"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_policy_question
+msgid "Policy Question"
+msgstr "استفسار عن سياسة"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "Preview Certificate"
+msgstr "معاينة الشهادة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_resolve_wizard__preview_html
+msgid "Preview Html"
+msgstr "المعاينة"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__priority
+msgid "Priority"
+msgstr "الأولوية"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_qiwa_contract
+msgid "Qiwa Contract"
+msgstr "عقد قوى"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_ask_wizard__question
+msgid "Question"
+msgstr "السؤال"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__question
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "Question to the Employee"
+msgstr "سؤال إلى الموظف"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__group__questions
+msgid "Questions"
+msgstr "الاستفسارات"
+
+#. module: KSW_hr_helpdesk
+#: model:res.groups,comment:KSW_hr_helpdesk.group_hr_desk_user
+msgid ""
+"Raise HR requests for yourself, and for your team if you are their manager "
+"or a Manager Assistant. See only the requests you are the subject of or "
+"raised."
+msgstr ""
+"تقديم طلبات الموارد البشرية لنفسك، ولفريقك إن كنت مديرهم أو مساعد مدير. لا "
+"ترى إلا الطلبات المقدمة لك أو التي قدمتها."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_document_type__x_raise_renewal_request
+msgid "Raise a Renewal Request"
+msgstr "فتح طلب تجديد"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Raise a new request instead of duplicating one."
+msgstr "قدّم طلبًا جديدًا بدلًا من نسخ طلب قائم."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__raised_by_id
+msgid "Raised By"
+msgstr "قدّمه"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Raised by its approver, %s: approved by raising it."
+msgstr "قدّمه معتمِده %s: يُعدّ تقديمه اعتمادًا."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__kind__renewal
+msgid "Raised by the Register"
+msgstr "يفتحه السجل"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "Rated Great"
+msgstr "تقييم ممتاز"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.js:0
+msgid "Rated requests"
+msgstr "الطلبات المقيَّمة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__satisfaction
+msgid "Rating"
+msgstr "التقييم"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk__rating_ids
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__rating_ids
+msgid "Ratings"
+msgstr "التقييمات"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_assign_wizard__reason
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_refuse_wizard__reason
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_withdraw_wizard__reason
+msgid "Reason"
+msgstr "السبب"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Reason: %s"
+msgstr "السبب: %s"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "Reassign"
+msgstr "إعادة إسناد"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.js:0
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_ticket__state__new
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.hr_ticket_view_list_report
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_search
+msgid "Received"
+msgstr "تم الاستلام"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Received %(since)s, waiting for HR to assign it. Due %(due)s."
+msgstr ""
+"استُلم %(since)s، بانتظار إسناده من الموارد البشرية. الاستحقاق %(due)s."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__channel
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_search
+msgid "Received Through"
+msgstr "ورد عبر"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "Received and resolved, by week"
+msgstr "المستلم والمنجز أسبوعيًا"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "Received through"
+msgstr "وردت عبر"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket_report_wizard__date_basis
+msgid ""
+"Received: what arrived in the period. Solved: what was solved in it, "
+"whenever it arrived."
+msgstr ""
+"المستلمة: ما ورد خلال الفترة. المحلولة: ما حُلّ خلالها، أيًّا كان تاريخ "
+"وروده."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid ""
+"Record that the employee answered by phone or in person? Note the answer in "
+"the messages."
+msgstr "تسجيل أن الموظف ردّ هاتفيًا أو حضوريًا؟ دوّن الرد في الرسائل."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_report_wizard__period_mode
+msgid "Records"
+msgstr "السجلات"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__redirect_action
+msgid "Redirect Action"
+msgstr "الإجراء المفتوح"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__redirect_new_form
+msgid "Redirect New Form"
+msgstr "فتح نموذج جديد"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__f_reference
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__name
+msgid "Reference"
+msgstr "المرجع"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "Refresh"
+msgstr "تحديث"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_refuse_wizard
+msgid "Refuse"
+msgstr "رفض"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+#: model:ir.model,name:KSW_hr_helpdesk.model_ksw_hr_ticket_refuse_wizard
+msgid "Refuse Request"
+msgstr "رفض الطلب"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_ticket__state__refused
+msgid "Refused"
+msgstr "مرفوض"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__refuse_reason
+msgid "Refused Because"
+msgstr "سبب الرفض"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Refused by %(who)s: %(why)s"
+msgstr "رفضه %(who)s: %(why)s"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_gr_wasl
+msgid ""
+"Register a truck's tracking device with the Transport General Authority, or "
+"fix a rejected one."
+msgstr "تسجيل جهاز تتبع شاحنة لدى الهيئة العامة للنقل، أو معالجة تسجيل مرفوض."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket_register.py:0
+msgid "Renew %s"
+msgstr "تجديد %s"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_iqama
+msgid "Renewal, a lost card, a correction."
+msgstr "تجديد، بطاقة مفقودة، تصحيح."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket_register.py:0
+msgid ""
+"Renewed: %(doc)s, valid until %(date)s, confirmed in the register by "
+"%(who)s."
+msgstr "جُدّد: %(doc)s ساري حتى %(date)s، وأكّده في السجل %(who)s."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "Reopen"
+msgstr "إعادة فتح"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.hr_ticket_view_list_report
+msgid "Reopened"
+msgstr "أعيد فتحها"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Reopened by %s."
+msgstr "أعاد فتحه %s."
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.js:0
+msgid "Reopened requests"
+msgstr "الطلبات المعاد فتحها"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket__deadline
+msgid "Replaces the due date from the category target."
+msgstr "يحل محل تاريخ الاستحقاق المحسوب من هدف الفئة."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_misconduct
+msgid "Report Misconduct"
+msgstr "الإبلاغ عن مخالفة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__escalated_date
+msgid "Reported Overdue On"
+msgstr "أُبلغ بتأخره في"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.ui.menu,name:KSW_hr_helpdesk.menu_hr_desk_reporting
+msgid "Reporting"
+msgstr "التقارير"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model,name:KSW_hr_helpdesk.model_ksw_hr_ticket
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_refuse_wizard
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_search
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_withdraw_wizard
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_work_done_wizard
+msgid "Request"
+msgstr "الطلب"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid ""
+"Request <b>%(ref)s</b> (%(cat)s) waits for your approval before HR acts."
+msgstr ""
+"الطلب <b>%(ref)s</b> (%(cat)s) بانتظار اعتمادك قبل أن تتصرف الموارد البشرية."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model,name:KSW_hr_helpdesk.model_ksw_hr_desk_category
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_category_form
+msgid "Request Category"
+msgstr "فئة الطلب"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__kind__ticket
+msgid "Request to HR"
+msgstr "طلب للموارد البشرية"
+
+#. module: KSW_hr_helpdesk
+#: model:mail.template,subject:KSW_hr_helpdesk.mail_template_hr_ticket_refused
+msgid "Request {{ object.name }} refused"
+msgstr "رُفض الطلب {{ object.name }}"
+
+#. module: KSW_hr_helpdesk
+#: model:mail.template,name:KSW_hr_helpdesk.mail_template_hr_ticket_refused
+msgid "Request: Refused"
+msgstr "طلب: مرفوض"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_requester_department_id
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_report_wizard__department_id
+msgid "Requester's Department"
+msgstr "قسم صاحب الطلب"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.actions.act_window,help:KSW_hr_helpdesk.action_hr_ticket_waiting
+msgid ""
+"Requests you handle, requests to assign, and answers you owe HR appear here."
+msgstr ""
+"تظهر هنا الطلبات التي تعالجها، والطلبات بانتظار الإسناد، والردود المطلوبة "
+"منك للموارد البشرية."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__f_amount__required
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__f_attachment__required
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__f_location__required
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__f_needed_by__required
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__f_reference__required
+msgid "Required"
+msgstr "إلزامي"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.hr_ticket_view_list_report
+msgid "Resolution (Days)"
+msgstr "الحل (أيام)"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_resolution_days
+msgid "Resolution Time (Days)"
+msgstr "مدة الحل (أيام)"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__resolution_hours
+msgid "Resolution Time (h)"
+msgstr "مدة المعالجة (ساعة)"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_resolve_wizard
+msgid "Resolve"
+msgstr "إنجاز"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+#: model:ir.model,name:KSW_hr_helpdesk.model_ksw_hr_ticket_resolve_wizard
+msgid "Resolve HR Request"
+msgstr "إنجاز طلب الموارد البشرية"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.js:0
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_ticket__state__resolved
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.hr_ticket_view_list_report
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_search
+msgid "Resolved"
+msgstr "تمت المعالجة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__resolved_by_id
+msgid "Resolved By"
+msgstr "عالجه"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__resolved_date
+msgid "Resolved On"
+msgstr "تاريخ المعالجة"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "Resolved On Time"
+msgstr "حُلّت في الموعد"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_on_time_pct
+msgid "Resolved On Time (%)"
+msgstr "حُلّت في الموعد (%)"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "Resolved This Month"
+msgstr "المنجز هذا الشهر"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.js:0
+msgid "Resolved after a hand-over"
+msgstr "المحلولة بعد إحالة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket__x_on_time_pct
+msgid "Resolved by its due date. Averaged over resolved requests only."
+msgstr "حُلّ قبل موعده. المتوسط على المحلولة فقط."
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.js:0
+msgid "Resolved this month"
+msgstr "المنجز هذا الشهر"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__response
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_resolve_wizard__response
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "Response"
+msgstr "الرد"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_resolve_wizard
+msgid "Response to the Employee"
+msgstr "الرد على الموظف"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__activity_user_id
+msgid "Responsible User"
+msgstr "المستخدم المسؤول"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_gr_sio
+msgid "SIO Well or Irrigation Matter"
+msgstr "بئر أو ري (المؤسسة العامة للري)"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk__message_has_sms_error
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "خطأ في تسليم الرسائل النصية"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_gr_swa_station
+msgid "SWA Filling Station Licence"
+msgstr "ترخيص محطة تعبئة (هيئة المياه)"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_gr_swa_tanker
+msgid "SWA Tanker Licence"
+msgstr "رخصة صهريج (هيئة المياه)"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_gr_civil_defense
+msgid "Safety certificate (Salamah) for a building or station."
+msgstr "شهادة سلامة لمبنى أو محطة."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.actions.report,name:KSW_hr_helpdesk.action_report_salary_certificate
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__letter_type__salary
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_salary_certificate
+msgid "Salary Certificate"
+msgstr "تعريف بالراتب"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.hr_ticket_view_list_report
+msgid "Satisfied %"
+msgstr "الراضون %"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_csat_pct
+msgid "Satisfied (%)"
+msgstr "الراضون (%)"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_gr_sio
+msgid ""
+"Saudi Irrigation Organization matters for the wells in Al-Ahsa and Qatif."
+msgstr "معاملات المؤسسة العامة للري لآبار الأحساء والقطيف."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+msgid "Say why it moves from %s: they will read it."
+msgstr "اذكر سبب نقله من %s، فسيقرؤه."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_desk_category__confidential
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket__x_confidential
+msgid ""
+"Seen only by the HR Desk Manager and the handler; emails carry the number "
+"only."
+msgstr ""
+"لا يراه إلا مدير المكتب والمكلَّف بمعالجته، والرسائل البريدية تحمل الرقم "
+"فقط."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_complaint
+msgid ""
+"Seen only by the HR Desk Manager and the person they choose to handle it. "
+"Your manager does not see it."
+msgstr ""
+"لا يراه إلا مدير مكتب الموارد البشرية ومن يكلّفه بمعالجته. مديرك المباشر لا "
+"يراه."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_work_done_wizard
+msgid "Send Back to HR"
+msgstr "إعادة إلى الموارد البشرية"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_resolve_wizard__send_text
+msgid "Send Text"
+msgstr "نص الإرسال"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_ask_wizard
+msgid "Send the Question"
+msgstr "إرسال السؤال"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+msgid "Sent to %s with the response and the certificate."
+msgstr "يُرسل إلى %s مع الرد والشهادة."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+msgid "Sent to %s with the response."
+msgstr "يُرسل إلى %s مع الرد."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__sequence
+msgid "Sequence"
+msgstr "التسلسل"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "Service by category"
+msgstr "الخدمة حسب الفئة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket__x_csat_pct
+msgid ""
+"Share of rated tickets rated Great (CSAT). Averaged over rated tickets only."
+msgstr "نسبة التقييمات «ممتاز» (رضا العملاء). المتوسط على المقيّمة فقط."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__subject
+msgid "Short Summary"
+msgstr "ملخص قصير"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_report_wizard__layout
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.hr_ticket_report_wizard_view_form
+msgid "Show"
+msgstr "طريقة العرض"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_desk_category__description
+msgid "Shown on the catalogue card: what to include."
+msgstr "يظهر على بطاقة الدليل: ما ينبغي تضمينه."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_kpi_solved
+msgid "Solved"
+msgstr "المحلولة"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "Solved First Time"
+msgstr "حُلّت من المرة الأولى"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_first_time_pct
+msgid "Solved First Time (%)"
+msgstr "حُلّت من المرة الأولى (%)"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket__x_first_time_pct
+msgid ""
+"Solved by the first person who took it: never reassigned, handed over or "
+"reopened. Averaged over solved records only."
+msgstr ""
+"حلّها أول من استلمها: دون إعادة إسناد أو إحالة أو إعادة فتح. المتوسط على "
+"المحلولة فقط."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__group__other
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_something_else
+msgid "Something Else"
+msgstr "شيء آخر"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_ops_station_fault
+msgid "Station Equipment Fault"
+msgstr "عطل في معدات المحطة"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__state
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_search
+msgid "Status"
+msgstr "الحالة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"الحالة حسب الأنشطة\n"
+"متأخر: تجاوز تاريخ الاستحقاق\n"
+"اليوم: تاريخ النشاط هو اليوم\n"
+"مخطط: أنشطة مستقبلية."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "Take Back"
+msgstr "استعادة"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "Take It"
+msgstr "استلامه"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid ""
+"Take the work back? The colleague is told nothing more is needed from them."
+msgstr "استعادة العمل؟ سيُبلَّغ الزميل بأنه لم يعد مطلوبًا منه شيء."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk_category__target_days
+msgid "Target (Working Days)"
+msgstr "المستهدف (أيام عمل)"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__approval__unit_gm
+msgid "The Business Unit's GM"
+msgstr "المدير العام لوحدة الأعمال"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_desk_dashboard.py:0
+msgid "The HR Desk overview is for the HR Desk Team."
+msgstr "النظرة العامة لمكتب الموارد البشرية خاصة بفريق المكتب."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_desk_category__approval__manager
+msgid "The Requester's Manager"
+msgstr "مدير مقدّم الطلب"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket_handover_wizard__partner_id
+msgid "The agent (معقب), contractor or vendor. Add them as a contact if new."
+msgstr "المعقّب أو المقاول أو المورد. أضفه جهة اتصال إن كان جديدًا."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_resolve_wizard
+msgid "The answer, or what HR did..."
+msgstr "الرد، أو ما قامت به الموارد البشرية..."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_desk_category__letter_type
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket__letter_type
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket_resolve_wizard__letter_type
+msgid "The certificate printed when the request is resolved."
+msgstr "الشهادة التي تُطبع عند إنجاز الطلب."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+msgid "The certificate will state"
+msgstr "ستذكر الشهادة"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+msgid "The colleague"
+msgstr "الزميل"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket__x_requester_department_id
+msgid "The department of the person the ticket is for, when it was raised."
+msgstr "قسم صاحب الطلب وقت رفعه."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "The employee rates a request once it is resolved."
+msgstr "يقيّم الموظف الطلب بعد إنجازه."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "The request can be changed while HR waits for it, or by HR."
+msgstr ""
+"يمكن تعديل الطلب ما دامت الموارد البشرية بانتظاره، أو من الموارد البشرية."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_gr_swa_tanker
+msgid ""
+"The tank licence of a water tanker: new, renewal after inspection, or a "
+"problem."
+msgstr "رخصة صهريج نقل المياه: جديدة أو تجديد بعد الفحص أو مشكلة."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_ops_gps_fault
+msgid "The truck does not show on the tracking platform, or reports wrong."
+msgstr "الشاحنة لا تظهر على منصة التتبع، أو تُرسل بيانات خاطئة."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_report_wizard__group_by_2
+msgid "Then By"
+msgstr "ثم حسب"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "This request issues no certificate."
+msgstr "هذا الطلب لا يُصدر شهادة."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_ask_wizard__ticket_id
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_assign_wizard__ticket_id
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_handover_wizard__ticket_id
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_refuse_wizard__ticket_id
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_resolve_wizard__ticket_id
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_withdraw_wizard__ticket_id
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_work_done_wizard__ticket_id
+msgid "Ticket"
+msgstr "التذكرة"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_time_off
+msgid "Time Off"
+msgstr "الإجازات"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_handover_count
+msgid "Times Handed Over"
+msgstr "مرات الإحالة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_reassign_count
+msgid "Times Reassigned"
+msgstr "مرات إعادة الإسناد"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_reopen_count
+msgid "Times Reopened"
+msgstr "مرات إعادة الفتح"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_report_wizard__date_to
+msgid "To"
+msgstr "إلى"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.js:0
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+#: model:ir.actions.act_window,name:KSW_hr_helpdesk.action_hr_ticket_to_assign
+#: model:ir.ui.menu,name:KSW_hr_helpdesk.menu_hr_ticket_to_assign
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_search
+msgid "To Assign"
+msgstr "بانتظار الإسناد"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "To Whom It May Concern"
+msgstr "إلى من يهمه الأمر"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+msgid "Total Monthly Salary"
+msgstr "إجمالي الراتب الشهري"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_gr_wasl
+msgid "Tracking Registration (WASL)"
+msgstr "تسجيل التتبع (وصل)"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+msgid "Transport"
+msgstr "النقل"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "نوع النشاط الاستثنائي في السجل."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_ticket__priority__urgent
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_kanban
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_search
+msgid "Urgent"
+msgstr "عاجل"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid ""
+"Use the buttons on the request to move it: assign, ask, resolve, withdraw."
+msgstr "استخدم أزرار الطلب لتحريكه: إسناد، سؤال، إنجاز، سحب."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__vehicle_id
+msgid "Vehicle"
+msgstr "المركبة"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_ops_vehicle_repair
+msgid "Vehicle Repair"
+msgstr "إصلاح مركبة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_waiting_on
+msgid "Waiting On"
+msgstr "بانتظار"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__waiting_since
+msgid "Waiting Since"
+msgstr "بانتظار منذ"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Waiting for %(who)s to answer HR since %(since)s."
+msgstr "بانتظار رد %(who)s على الموارد البشرية منذ %(since)s."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Waiting for %(who)s to approve it since %(since)s."
+msgstr "بانتظار اعتماد %(who)s منذ %(since)s."
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_ticket__state__approval
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_search
+msgid "Waiting for Approval"
+msgstr "بانتظار الاعتماد"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.actions.act_window,name:KSW_hr_helpdesk.action_hr_ticket_waiting
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_is_pending_my_action
+#: model:ir.ui.menu,name:KSW_hr_helpdesk.menu_hr_ticket_waiting
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_search
+msgid "Waiting for Me"
+msgstr "بانتظاري"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.js:0
+msgid "Waiting for approval"
+msgstr "بانتظار الاعتماد"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_ticket__state__waiting
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_search
+msgid "Waiting for the Employee"
+msgstr "بانتظار الموظف"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.js:0
+msgid "Waiting for the employee"
+msgstr "بانتظار الموظف"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_ticket__channel__walk_in
+msgid "Walk-in"
+msgstr "حضور شخصي"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_ops_water_test
+msgid "Water Quality Test"
+msgstr "فحص جودة المياه"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_gr_mewa_well
+msgid ""
+"Water-use, drilling or deepening permit of a well, or a MEWA inspection."
+msgstr "رخصة استخدام مياه بئر أو حفر أو تعميق، أو زيارة تفتيش من الوزارة."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_desk__website_message_ids
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__website_message_ids
+msgid "Website Messages"
+msgstr "رسائل الموقع"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_desk__website_message_ids
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket__website_message_ids
+msgid "Website communication history"
+msgstr "سجل تواصل الموقع"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,name:KSW_hr_helpdesk.cat_ops_well_fault
+msgid "Well or Pump Fault"
+msgstr "عطل في بئر أو مضخة"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "What HR Asked You to Do"
+msgstr "ما طلبته منك الموارد البشرية"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_ask_wizard
+msgid "What HR needs from the employee: a document, a date, a choice..."
+msgstr "ما تحتاجه الموارد البشرية من الموظف: مستند، تاريخ، اختيار..."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_category_form
+msgid "What It Asks For"
+msgstr "ما يطلبه"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_category_form
+msgid "What It Is"
+msgstr "ما هي"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_work_done_wizard__note
+msgid "What Was Done"
+msgstr "ما تم"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_handover_wizard
+msgid "What exactly to do, and anything they need to know"
+msgstr "ما المطلوب بالضبط، وما يجب أن يعرفه"
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_ops_well_fault
+msgid "What stopped and since when."
+msgstr "ما الذي توقف ومنذ متى."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_fac_supplies
+msgid "What the department needs and how many."
+msgstr "ما يحتاجه القسم وكم."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_category_form
+msgid "What the employee should include"
+msgstr "ما ينبغي أن يضمّنه الموظف"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_desk_category__about
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket__about
+msgid ""
+"What the request is about. The requester picks only from what they answer "
+"for."
+msgstr "ما يخصه الطلب. لا يختار مقدّم الطلب إلا مما هو مسؤول عنه."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__handed_note
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_handover_wizard__note
+msgid "What to Do"
+msgstr "المطلوب"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_work_done_wizard
+msgid "What you did, and anything HR should know"
+msgstr "ما قمت به، وما يجب أن تعرفه الموارد البشرية"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "What you need, with dates, amounts or names that help HR act..."
+msgstr ""
+"ما تحتاجه، مع التواريخ أو المبالغ أو الأسماء التي تساعد الموارد البشرية..."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_ticket__channel__whatsapp
+msgid "WhatsApp"
+msgstr "واتساب"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket_report_wizard__scope
+msgid "Which"
+msgstr "أيّها"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.hr_ticket_report_wizard_view_form
+msgid "Which Requests"
+msgstr "أي الطلبات"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "Which department..."
+msgstr "أي قسم..."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "Which facility..."
+msgstr "أي منشأة..."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "Which vehicle..."
+msgstr "أي مركبة..."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_category_form
+msgid "Who Handles It"
+msgstr "من يعالجه"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_category_form
+msgid "Who Sees It"
+msgstr "من يراه"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket__x_reply_user_id
+msgid ""
+"Who answers HR: the employee, or the manager who raised it when the employee"
+" has no login. Empty: HR calls the employee."
+msgstr ""
+"من يجيب الموارد البشرية: الموظف، أو المدير الذي قدّم الطلب إن لم يكن للموظف "
+"حساب دخول. إن كان فارغًا تتصل الموارد البشرية بالموظف."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_desk_category__approval
+msgid ""
+"Who approves once, before HR acts. For requests that spend money or commit "
+"the company; a renewal of a mandatory licence needs none."
+msgstr ""
+"من يعتمد مرة واحدة قبل أن تتصرف الموارد البشرية. للطلبات التي تصرف مالًا أو "
+"تُلزم الشركة؛ تجديد ترخيص إلزامي لا يحتاج اعتمادًا."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket__addressed_to
+msgid "Who the certificate is for: a bank, an embassy..."
+msgstr "الجهة الموجّهة إليها الشهادة: بنك، سفارة..."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid ""
+"Who the request is for, who raised it and how it came in do not change. "
+"Withdraw it and raise a new one."
+msgstr "صاحب الطلب ومقدّمه وطريقة وروده لا تتغير. اسحبه وقدّم طلبًا جديدًا."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket__employee_id
+msgid "Who the request is for."
+msgstr "الموظف المقدَّم له الطلب."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "Who the request is for..."
+msgstr "الموظف المقدَّم له الطلب..."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_withdraw_wizard
+msgid "Why HR no longer needs to act"
+msgstr "لماذا لم تعد الموارد البشرية بحاجة إلى التصرف"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_ticket_assign_wizard__reason
+msgid "Why it moves to someone else: the previous handler reads it."
+msgstr "سبب نقله إلى شخص آخر: يقرؤه المكلَّف السابق."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_assign_wizard
+msgid "Why it moves: the previous handler reads it"
+msgstr "سبب النقل: يقرؤه المكلَّف السابق"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_refuse_wizard
+msgid "Why: the requester reads it"
+msgstr "السبب: يقرؤه مقدّم الطلب"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid ""
+"With %(agent)s outside since %(since)s, expected back %(exp)s. %(who)s stays"
+" responsible."
+msgstr ""
+"لدى %(agent)s خارجيًا منذ %(since)s، والمتوقع عودته %(exp)s. يبقى %(who)s "
+"مسؤولًا."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "With %(who)s since %(since)s. Due %(due)s."
+msgstr "لدى %(who)s منذ %(since)s. الاستحقاق %(due)s."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "With %(who)s since %(since)s; it comes back when they click Work Done."
+msgstr "لدى %(who)s منذ %(since)s، ويعود عند نقره «تم العمل»."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_ticket__state__progress
+msgid "With Handler"
+msgstr "لدى المكلَّف"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_search
+msgid "With a Colleague"
+msgstr "لدى زميل"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_search
+msgid "With an External Agent"
+msgstr "لدى معقّب خارجي"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_desk_category__audience_department_ids
+msgid "With their sub-departments. Empty: no department limit."
+msgstr "مع أقسامها الفرعية. الفارغ يعني بلا قيد على الأقسام."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_withdraw_wizard
+msgid "Withdraw"
+msgstr "سحب الطلب"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+#: model:ir.model,name:KSW_hr_helpdesk.model_ksw_hr_ticket_withdraw_wizard
+msgid "Withdraw HR Request"
+msgstr "سحب طلب الموارد البشرية"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__withdraw_reason
+msgid "Withdraw Reason"
+msgstr "سبب السحب"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields.selection,name:KSW_hr_helpdesk.selection__ksw_hr_ticket__state__withdrawn
+msgid "Withdrawn"
+msgstr "مسحوب"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Withdrawn by %(who)s: %(why)s"
+msgstr "سحبه %(who)s: %(why)s"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Withdrawn: %s"
+msgstr "مسحوب: %s"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+#: model:ir.model,name:KSW_hr_helpdesk.model_ksw_hr_ticket_work_done_wizard
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "Work Done"
+msgstr "تم العمل"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__caller_work_phone
+msgid "Work Phone"
+msgstr "هاتف العمل"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,help:KSW_hr_helpdesk.field_ksw_hr_desk_category__target_days
+msgid "Working days from receipt to resolution. Urgent requests: one day."
+msgstr "أيام العمل من الاستلام حتى الإنجاز. الطلبات العاجلة: يوم واحد."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_policy_question
+msgid "Working hours, allowances, travel, any company rule."
+msgstr "ساعات العمل، البدلات، السفر، وأي لائحة في الشركة."
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_assign_wizard
+msgid "Workload Before You Choose"
+msgstr "عبء العمل قبل الاختيار"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Write the response before resolving: it is what the employee receives."
+msgstr "اكتب الرد قبل الإنجاز، فهو ما يصل إلى الموظف."
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_allowed_department_ids
+msgid "X Allowed Department"
+msgstr "الأقسام المسموحة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_allowed_facility_ids
+msgid "X Allowed Facility"
+msgstr "المنشآت المسموحة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_allowed_vehicle_ids
+msgid "X Allowed Vehicle"
+msgstr "المركبات المسموحة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_can_approve
+msgid "X Can Approve"
+msgstr "يمكنه الاعتماد"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_can_assign
+msgid "X Can Assign"
+msgstr "يمكنه الإسناد"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_can_edit_request
+msgid "X Can Edit Request"
+msgstr "يمكنه تعديل الطلب"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_can_hand_over
+msgid "X Can Hand Over"
+msgstr "يمكنه الإحالة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_can_reopen
+msgid "X Can Reopen"
+msgstr "يمكنه إعادة الفتح"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_can_take
+msgid "X Can Take"
+msgstr "يمكنه الاستلام"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_can_take_back
+msgid "X Can Take Back"
+msgstr "يمكنه الاستعادة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_can_withdraw
+msgid "X Can Withdraw"
+msgstr "يمكنه السحب"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_can_work
+msgid "X Can Work"
+msgstr "يمكنه المعالجة"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_can_work_done
+msgid "X Can Work Done"
+msgstr "يمكنه إبلاغ الانتهاء"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_employee_has_login
+msgid "X Employee Has Login"
+msgstr "للموظف حساب دخول"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_is_coordinator
+msgid "X Is Coordinator"
+msgstr "منسق"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_is_mine
+msgid "X Is Mine"
+msgstr "يخصني"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_is_team
+msgid "X Is Team"
+msgstr "من الفريق"
+
+#. module: KSW_hr_helpdesk
+#: model:ir.model.fields,field_description:KSW_hr_helpdesk.field_ksw_hr_ticket__x_track_html
+msgid "X Track Html"
+msgstr "مسار المراحل"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "You already handle it: hand it to someone else, or carry on yourself."
+msgstr "أنت تعالجه أصلًا: أحِله لغيرك أو أكمله بنفسك."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid ""
+"You can raise HR requests for yourself, and for your team as their manager "
+"or Manager Assistant."
+msgstr ""
+"يمكنك تقديم طلبات الموارد البشرية لنفسك، ولفريقك بصفتك مديرهم أو مساعد مدير."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "You can raise this only for what you answer for."
+msgstr "لا يمكنك تقديم هذا إلا لما أنت مسؤول عنه."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+msgid "Your certificate is attached. It can also be collected from HR."
+msgstr "شهادتك مرفقة، ويمكن استلامها أيضًا من الموارد البشرية."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_qiwa_contract
+msgid "Your contract on Qiwa: approval, a change, a question."
+msgstr "عقدك على منصة قوى: اعتماد، تعديل، استفسار."
+
+#. module: KSW_hr_helpdesk
+#: model:ksw.hr.desk.category,description:KSW_hr_helpdesk.cat_leave_balance
+msgid "Your leave balance, how it is counted, or a day that looks wrong."
+msgstr "رصيد إجازاتك، طريقة حسابه، أو يوم يبدو خاطئًا."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Your step: HR handed this to you. Click Work Done when it is done."
+msgstr "خطوتك: أحالت إليك الموارد البشرية هذا. انقر «تم العمل» عند الانتهاء."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Your step: approve or refuse it before HR acts."
+msgstr "خطوتك: اعتمده أو ارفضه قبل أن تتصرف الموارد البشرية."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Your step: choose who handles it. Received %(since)s, due %(due)s."
+msgstr "خطوتك: اختر من يعالجه. استُلم %(since)s، والاستحقاق %(due)s."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "Your step: decide how it is done, and resolve it by %(due)s."
+msgstr "خطوتك: حدّد طريقة التنفيذ وأنجزه قبل %(due)s."
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_report_wizard.py:0
+msgid "area"
+msgstr "المجال"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "avg days"
+msgstr "متوسط الأيام"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "before HR acts"
+msgstr "قبل أن تتصرف الموارد البشرية"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_report_wizard.py:0
+msgid "channel"
+msgstr "قناة الورود"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "confidential"
+msgstr "سري"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "days"
+msgstr "أيام"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_report_wizard.py:0
+msgid "department"
+msgstr "القسم"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_desk_category_form
+msgid "e.g. Salary Certificate"
+msgstr "مثال: تعريف بالراتب"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "first time"
+msgstr "من المرة الأولى"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_report_wizard.py:0
+msgid "fulfilment"
+msgstr "المنفّذ"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "government"
+msgstr "حكومية"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "h on average"
+msgstr "ساعة في المتوسط"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "handed over"
+msgstr "أُحيلت"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_report_wizard.py:0
+msgid "handler"
+msgstr "المعالِج"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "last 90 days"
+msgstr "آخر 90 يومًا"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "last eight weeks"
+msgstr "آخر ثمانية أسابيع"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "late"
+msgstr "متأخر"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "no date given"
+msgstr "لا تاريخ محدد"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_ticket_wizards.py:0
+msgid "no phone on record"
+msgstr "لا هاتف مسجل"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "no reassignment, hand-over or reopen"
+msgstr "دون إعادة إسناد أو إحالة أو إعادة فتح"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_desk.py:0
+msgid "not assigned"
+msgstr "غير مسند"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "of"
+msgstr "من"
+
+#. module: KSW_hr_helpdesk
+#: model_terms:ir.ui.view,arch_db:KSW_hr_helpdesk.view_hr_ticket_form
+msgid "on"
+msgstr "في"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "on time"
+msgstr "في الموعد"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "past the category target"
+msgstr "تجاوزت هدف الفئة"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_report_wizard.py:0
+msgid "priority"
+msgstr "الأولوية"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "ratings in 90 days"
+msgstr "تقييمًا خلال 90 يومًا"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "requests not resolved yet"
+msgstr "طلبات لم تُنجز بعد"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "resolved"
+msgstr "محلولة"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "resolved in the last 90 days"
+msgstr "المحلولة خلال آخر 90 يومًا"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "solved"
+msgstr "محلولة"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/wizard/hr_report_wizard.py:0
+msgid "state"
+msgstr "الحالة"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "target"
+msgstr "المستهدف"
+
+#. module: KSW_hr_helpdesk
+#. odoo-python
+#: code:addons/KSW_hr_helpdesk/models/hr_ticket.py:0
+msgid "them"
+msgstr "به"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "this month"
+msgstr "هذا الشهر"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "this month, against each category's target"
+msgstr "هذا الشهر، مقارنةً بمستهدف كل فئة"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "typically in"
+msgstr "عادةً خلال"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "waiting for a coordinator"
+msgstr "بانتظار منسق"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "with external agents"
+msgstr "لدى معقّبين خارجيين"
+
+#. module: KSW_hr_helpdesk
+#. odoo-javascript
+#: code:addons/KSW_hr_helpdesk/static/src/dashboard/hr_desk_dashboard.xml:0
+msgid "· approval took"
+msgstr "· استغرق الاعتماد"

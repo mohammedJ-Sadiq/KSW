@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="desk_main" model="ksw.hr.desk">
+        <field name="name">HR Desk</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+</odoo>

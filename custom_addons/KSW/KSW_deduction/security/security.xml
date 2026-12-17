@@ -439,7 +439,7 @@
     <record id="rule_hr_employee_loan_gm_departments" model="ir.rule">
         <field name="name">Employee: Loan GM sees the departments they sign for</field>
         <field name="model_id" ref="hr.model_hr_employee"/>
-        <field name="domain_force">[('department_id.x_effective_gm_signer_ids.user_id', '=', user.id)]</field>
+        <field name="domain_force">['|', ('department_id.x_effective_gm_signer_ids.user_id', '=', user.id), ('id', 'in', user._ksw_gm_escalation_employee_ids())]</field>
         <field name="groups" eval="[(4, ref('group_loan_gm'))]"/>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>

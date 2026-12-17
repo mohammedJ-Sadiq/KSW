@@ -52,10 +52,11 @@
          which further narrow WHO qualifies as "own or direct report" for
          writes; this rule only grants the row-level visibility they need). -->
     <record id="helpdesk_ticket_rule_user_own" model="ir.rule">
-        <field name="name">Helpdesk Ticket: employees see their own + direct reports' tickets</field>
+        <field name="name">Helpdesk Ticket: the requester, their manager, whoever raised it, its approver and the colleague it was handed to</field>
         <field name="model_id" ref="model_helpdesk_ticket"/>
         <field name="groups" eval="[(4, ref('group_helpdesk_user'))]"/>
-        <field name="domain_force">['|', ('employee_id.user_id', '=', user.id), ('employee_id.parent_id.user_id', '=', user.id)]</field>
+        <field name="domain_force">['|', '|', '|', '|', ('employee_id.user_id', '=', user.id), ('employee_id.parent_id.user_id', '=', user.id),
+            ('raised_by_id', '=', user.id), ('approver_id', '=', user.id), ('executor_user_id', '=', user.id)]</field>
     </record>
 
     <record id="helpdesk_ticket_rule_agent_all" model="ir.rule">

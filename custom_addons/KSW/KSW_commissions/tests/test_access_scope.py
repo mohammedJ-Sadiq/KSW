@@ -45,3 +45,11 @@ class TestCommissionScope(TransactionCase):
         self.assertNotIn(self.prof_outside, self._visible(self.plain, 'ksw.salesperson.profile'))
         self.assertNotIn(self.prof_outside, self._visible(self.supervisor, 'ksw.salesperson.profile'))
         self.assertIn(self.prof_outside, self._visible(self.accountant, 'ksw.salesperson.profile'))
+
+    def test_supervisor_sees_bas_figure_without_bas_access(self):
+        """Raw BAS is finance-only; the profile's collection figure is computed for any reader."""
+        if 'x_bas_collection_target_today' not in self.env['ksw.salesperson.profile']._fields:
+            self.skipTest('no BAS figure on the profile')
+        self.assertFalse(self.env['ksw.bas.invoice'].with_user(self.supervisor).has_access('read'))
+        prof = self.env['ksw.salesperson.profile'].sudo().create({'employee_id': self.team.id})
+        self.assertEqual(prof.with_user(self.supervisor).x_bas_collection_target_today, 0.0)

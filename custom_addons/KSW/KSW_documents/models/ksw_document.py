@@ -183,11 +183,9 @@ class KswDocument(models.Model):
     def _pending_domain(self):
         if not (self.env.su or self.env.user.has_group(OFFICER_GROUP)):
             return Domain([('id', '=', False)])
-        domain = Domain.OR([[('state', '=', 'draft')],
-                            # What is already wrong; what is coming is the Due for Renewal list.
-                            Domain([('state', '=', 'confirmed')]) & Domain(
-                                self._search_expiry_status('in', ['expired', 'unknown']))
-                            & Domain(self._ACTIVE_OWNER)])
+        # A scan to confirm. What is expired, due or missing is the Renewals
+        # list's (ksw.document.requirement): one home per step.
+        domain = Domain([('state', '=', 'draft')])
         # One home: what answers an open document request waits on the request.
         for request in self.env['ksw.document.request'].sudo().search([('state', '=', 'requested')]):
             domain &= ~(Domain(request._owner_field(), '=', request._owner().id)
@@ -455,31 +453,26 @@ class KswDocument(models.Model):
                 'url': '/web/content/%s?download=false' % self.attachment_ids[:1].id}
 
     # ------------------------------------------------------------------
-    # Alerts: a to-do for HR per current document expiring or expired
+    # Alerts: the Renewals list (Dec 2026)
     # ------------------------------------------------------------------
+    # One to-do per document and officer made 1,506 open to-dos on KSWCO for
+    # about 500 problems. What is due is now one row per required document
+    # (ksw.document.requirement), one Home line and a weekly digest.
     @api.model
     def _cron_document_alerts(self):
-        self.search([('state', '=', 'confirmed')])._sync_activities()
-        # Replaced or draft ones keep no expiry to-do.
-        self.search([('state', '!=', 'confirmed'), ('activity_ids', '!=', False)])._sync_activities()
+        todo = self.env.ref('KSW_documents.mail_activity_document')
+        self.env['mail.activity'].sudo().search(
+            [('res_model', '=', self._name), ('activity_type_id', '=', todo.id)]).unlink()
+        self.env['ksw.document.requirement']._cron_refresh()
 
     def _sync_activities(self):
+        """Remove the expiry to-dos older versions gave these documents, and
+        bring their owners' Renewals rows up to date."""
         todo = self.env.ref('KSW_documents.mail_activity_document')
-        technical = self.env.ref('base.user_admin') | self.env.ref('base.user_root')
-        officers = self.env.ref(OFFICER_GROUP).sudo().all_user_ids.filtered(
-            lambda u: u.active and not u.share) - technical
-        for doc in self.sudo().exists():
-            wanted = {}
-            if doc.state == 'confirmed' and doc.expiry_status in ('expiring', 'expired') and doc._owner_active():
-                summary = (_('Expired %(d)s: %(n)s', d=doc.expiry_date, n=doc.name)
-                           if doc.expiry_status == 'expired'
-                           else _('Expires %(d)s: %(n)s', d=doc.expiry_date, n=doc.name))
-                wanted = {u.id: summary for u in officers}
-            for activity in doc.activity_ids.filtered(lambda a: a.activity_type_id == todo):
-                if wanted.get(activity.user_id.id) == activity.summary:
-                    wanted.pop(activity.user_id.id)
-                else:
-                    activity.unlink()
-            for user_id, summary in wanted.items():
-                doc.activity_schedule(activity_type_id=todo.id, user_id=user_id, summary=summary,
-                                      date_deadline=max(doc.expiry_date, fields.Date.context_today(self)))
+        docs = self.sudo().exists()
+        docs.activity_ids.filtered(lambda a: a.activity_type_id == todo).unlink()
+        Requirement = self.env['ksw.document.requirement']
+        owners = {field: docs[field] for kind, field, model in Requirement._ksw_owner_specs()
+                  if field in docs._fields and docs[field]}
+        if owners:
+            Requirement._ksw_sync(**owners)

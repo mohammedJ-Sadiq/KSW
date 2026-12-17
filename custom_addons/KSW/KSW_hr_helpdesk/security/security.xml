@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="privilege_hr_desk" model="res.groups.privilege">
+        <field name="name">HR Desk</field>
+        <field name="sequence">45</field>
+        <field name="category_id" ref="base.module_category_human_resources"/>
+    </record>
+
+    <!-- Everyone raises requests (implied onto Internal User below). -->
+    <record id="group_hr_desk_user" model="res.groups">
+        <field name="name">Employee</field>
+        <field name="sequence">1</field>
+        <field name="privilege_id" ref="privilege_hr_desk"/>
+        <field name="comment">Raise HR requests for yourself, and for your team if you are their manager or a Manager Assistant. See only the requests you are the subject of or raised.</field>
+    </record>
+    <record id="group_hr_desk_team" model="res.groups">
+        <field name="name">HR Desk Team</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_hr_desk"/>
+        <field name="implied_ids" eval="[(4, ref('group_hr_desk_user'))]"/>
+        <field name="comment">Handle HR requests: see every request that is not confidential, work the ones assigned to you, take an unassigned one, log walk-ins and calls. The HR Desk Manager can name you a Coordinator, who assigns requests.</field>
+    </record>
+    <record id="group_hr_desk_manager" model="res.groups">
+        <field name="name">HR Desk Manager</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="privilege_hr_desk"/>
+        <field name="implied_ids" eval="[(4, ref('group_hr_desk_team'))]"/>
+        <field name="comment">Everything on the HR Desk, confidential requests included: categories, default handlers, target days, and the Coordinators who assign requests.</field>
+    </record>
+
+    <!-- Every internal user may raise a request (KSW gotcha #2: <function>, not
+         <record>, so it also applies on upgrade). -->
+    <function model="res.groups" name="write">
+        <value model="res.groups" eval="[ref('base.group_user')]"/>
+        <value eval="{'implied_ids': [(4, ref('KSW_hr_helpdesk.group_hr_desk_user'))]}"/>
+    </function>
+
+    <!-- The request: the employee it is for and whoever raised it. A line
+         manager is NOT added: an HR request is private to the employee
+         (design review finding 5). -->
+    <record id="rule_hr_ticket_own" model="ir.rule">
+        <field name="name">Request: the employee, whoever raised it, its approver and the colleague it was handed to</field>
+        <field name="model_id" ref="model_ksw_hr_ticket"/>
+        <field name="domain_force">['|', '|', '|', ('employee_id.user_id', '=', user.id), ('raised_by_id', '=', user.id),
+            ('approver_id', '=', user.id), ('executor_user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hr_desk_user'))]"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_hr_ticket_team" model="ir.rule">
+        <field name="name">HR request: the desk sees what is not confidential, and what it handles</field>
+        <field name="model_id" ref="model_ksw_hr_ticket"/>
+        <field name="domain_force">['|', ('x_confidential', '=', False), ('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hr_desk_team'))]"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_hr_ticket_manager" model="ir.rule">
+        <field name="name">HR request: the HR Desk Manager sees everything</field>
+        <field name="model_id" ref="model_ksw_hr_ticket"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_hr_desk_manager'))]"/>
+    </record>
+    <record id="rule_hr_ticket_company" model="ir.rule">
+        <field name="name">HR request: company</field>
+        <field name="model_id" ref="model_ksw_hr_ticket"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        <field name="global" eval="True"/>
+    </record>
+    <!-- Government Relations: the desk reads the licences it renews (company,
+         facility, vehicle). Employees' own papers stay with the Documents
+         Officer, who also stays the one who confirms a document. -->
+    <record id="rule_document_desk_read" model="ir.rule">
+        <field name="name">Documents: licences of the company, facilities and vehicles, read by the HR Desk</field>
+        <field name="model_id" ref="KSW_documents.model_ksw_document"/>
+        <field name="domain_force">[('applies_to', 'in', ('company', 'facility', 'vehicle'))]</field>
+        <field name="groups" eval="[(4, ref('group_hr_desk_team'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_hr_desk_company" model="ir.rule">
+        <field name="name">HR desk: company</field>
+        <field name="model_id" ref="model_ksw_hr_desk"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        <field name="global" eval="True"/>
+    </record>
+</odoo>
