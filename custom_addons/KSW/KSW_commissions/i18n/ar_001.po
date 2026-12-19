@@ -16520,3 +16520,15 @@ msgstr "%(n)s بنود أُعيدت إلى %(who)s للتصحيح (%(what)s)"
 #: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
 msgid "%(n)s rows already approved (%(a)s)"
 msgstr "%(n)s بنود معتمدة مسبقاً (%(a)s)"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/ksw_pay_handover_wizards.py:0
+msgid "Already sent on in a sub-batch, without their %(what)s: %(names)s. Their %(what)s can join it only if Accounting or the General Manager returns it to you (then press Import on this component); otherwise it waits for the month end."
+msgstr "أُرسلوا بالفعل ضمن دفعة فرعية بدون %(what)s: %(names)s. لا يمكن إضافة %(what)s إليها إلا إذا أعادتها المحاسبة أو المدير العام إليك (ثم اضغط «استيراد» في هذه القائمة)، وإلا تنتظر نهاية الشهر."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/ksw_pay_handover_wizards.py:0
+msgid "Already in a sub-batch (an employee is in one at a time): %(names)s. Add the rest to that sub-batch while it is being prepared or back with you; if it has gone to Accounting or the General Manager, ask them to return it."
+msgstr "موجودون بالفعل في دفعة فرعية (الموظف في دفعة فرعية واحدة فقط في كل مرة): %(names)s. أضف الباقي إلى تلك الدفعة الفرعية ما دامت قيد الإعداد أو مُعادة إليك؛ وإذا أُرسلت إلى المحاسبة أو المدير العام فاطلب منهم إعادتها."

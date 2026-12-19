@@ -120,7 +120,7 @@ class KswPayBatch(models.Model):
     )
     state = fields.Selection(
         BATCH_STATES, default='draft', required=True, copy=False,
-        tracking=True,
+        tracking=True, readonly=True,
     )
     currency_id = fields.Many2one(
         'res.currency', required=True,
@@ -693,7 +693,7 @@ class KswPayBatch(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        check_workflow_fields(self, vals_list, self._WORKFLOW_FIELDS)
+        check_workflow_fields(self, vals_list, self._WORKFLOW_FIELDS, create=True)
         Seq = self.env['ir.sequence']
         for vals in vals_list:
             if not vals.get('name') or vals['name'] == 'New':
@@ -2353,7 +2353,7 @@ class KswPayEntry(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        check_workflow_fields(self, vals_list, self._WORKFLOW_FIELDS)
+        check_workflow_fields(self, vals_list, self._WORKFLOW_FIELDS, create=True)
         # A row can only reach a submitted or approved batch through
         # sudo() (a data fix, a script) — _check_editable refuses everyone
         # else. It joins the batch as the batch stands, which is what the

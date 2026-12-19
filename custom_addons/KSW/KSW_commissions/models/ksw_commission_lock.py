@@ -140,13 +140,29 @@ def pay_step_methods(cls, *extra):
     return cls
 
 
-def check_workflow_fields(records, vals_list, names):
-    """Refuse a direct write of the workflow fields `names`."""
+def check_workflow_fields(records, vals_list, names, create=False):
+    """Refuse a direct write of the workflow fields `names`.
+
+    With ``create=True`` a field's own starting value (its declared default:
+    draft / open, no stamp) is not a step: the web client sends every default
+    of a new record, the invisible state included, and refusing it stopped
+    every supervisor creating a component (KSWCO, 19 Dec 2026). A
+    ``default_<field>`` in the context is checked too, because create()
+    applies it after this check.
+    """
     if records.env.su or records.env.context.get('ksw_pay_step') is PAY_STEP:
         return
+    ctx = records.env.context
     touched = set()
-    for vals in vals_list:
-        touched |= names & set(vals)
+    for name in names:
+        field = records._fields[name]
+        start = (field.default(records) if field.default else False) or False
+        for vals in vals_list:
+            if name in vals and not (create and (vals[name] or False) == start):
+                touched.add(name)
+        if create and 'default_' + name in ctx \
+                and (ctx['default_' + name] or False) != start:
+            touched.add(name)
     if touched:
         raise UserError(records.env._(
             "%(fields)s: set only by the buttons (Submit, Checked, Approve, Return), "

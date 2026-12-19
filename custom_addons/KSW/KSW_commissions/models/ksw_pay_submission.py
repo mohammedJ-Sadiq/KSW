@@ -74,7 +74,7 @@ class KswPaySubmission(models.Model):
 
     state = fields.Selection(
         SUBMISSION_STATES, default='draft', required=True, copy=False,
-        tracking=True,
+        tracking=True, readonly=True,
     )
     currency_id = fields.Many2one(
         related='run_id.currency_id', readonly=True,

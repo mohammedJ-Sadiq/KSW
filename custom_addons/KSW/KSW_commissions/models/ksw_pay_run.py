@@ -63,6 +63,7 @@ class KswPayRun(models.Model):
     )
     state = fields.Selection(
         RUN_STATES, default='open', required=True, copy=False, tracking=True,
+        readonly=True,
     )
     # Whose month this is. Each General Manager has his own run per month
     # (Oct 2026): his departments are handed over, approved, finalised and
@@ -353,7 +354,7 @@ class KswPayRun(models.Model):
     # ------------------------------------------------------------------
     @api.model_create_multi
     def create(self, vals_list):
-        check_workflow_fields(self, vals_list, self._WORKFLOW_FIELDS)
+        check_workflow_fields(self, vals_list, self._WORKFLOW_FIELDS, create=True)
         Seq = self.env['ir.sequence']
         for vals in vals_list:
             if not vals.get('name') or vals['name'] == 'New':

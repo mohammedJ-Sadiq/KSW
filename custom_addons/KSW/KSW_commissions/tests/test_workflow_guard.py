@@ -53,6 +53,25 @@ class TestWorkflowGuard(SubmissionCommon):
         submission.with_user(self.gm).action_approve()
         self.assertEqual(batch.entry_ids.mapped('state'), ['approved'])
 
+    def test_03b_a_new_component_carries_its_starting_state(self):
+        """The web client sends every default of a new record (KSWCO, 19 Dec 2026)."""
+        Batch = self.env['ksw.pay.batch'].with_user(self.sup_a)
+        vals = {'component_id': self.component.id, 'department_id': self.dept_a.id,
+                'period': self.period}
+        batch = Batch.create(dict(vals, state='draft', submitted_by=False, submitted_date=False))
+        self.assertEqual(batch.state, 'draft')
+        with self.assertRaises(UserError):
+            Batch.create(dict(vals, state='approved'))
+        with self.assertRaises(UserError):
+            Batch.with_context(default_state='approved').create(vals)
+        with self.assertRaises(UserError):
+            Batch.create(dict(vals, submitted_by=self.sup_a.id))
+
+    def test_03c_the_form_does_not_send_the_state(self):
+        for model in ('ksw.pay.batch', 'ksw.pay.submission', 'ksw.pay.run',
+                      'ksw.pay.sub.batch', 'ksw.pay.entry'):
+            self.assertTrue(self.env[model]._fields['state'].readonly, model)
+
     def test_04_a_data_fix_as_superuser_still_works(self):
         batch = self._filled_batch(self.sup_a, self.dept_a, self.emp_a)
         batch.sudo().write({'state': 'submitted'})

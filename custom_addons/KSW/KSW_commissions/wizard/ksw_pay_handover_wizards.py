@@ -19,7 +19,7 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from ..models.ksw_commission_lock import LOCKING_STATES
+from ..models.ksw_commission_lock import HANDED_STATES, LOCKING_STATES
 from ..models.ksw_pay_sub_batch import OPEN_STATES
 
 
@@ -199,9 +199,15 @@ class KswPaySubmitWizard(models.TransientModel):
                 # was made before this batch had rows): Import fills it.
                 in_sub = wiz.batch_id.sudo().entry_ids.filtered(
                     'x_sub_batch_id').employee_id
-                waiting = (sent - in_sub) \
-                    if wiz.batch_id.component_id.importer else sent.browse()
-                sent -= waiting
+                importer = wiz.batch_id.component_id.importer
+                # Import reaches a sub-batch only while it is being
+                # prepared; once handed over, telling them to press Import
+                # sent a supervisor round in circles (KSWCO SUB00021).
+                handed = (sent - in_sub) & submissions.sudo().sub_batch_ids.filtered(
+                    lambda s: s.state in HANDED_STATES).employee_ids \
+                    if importer else sent.browse()
+                waiting = (sent - in_sub - handed) if importer else sent.browse()
+                sent -= waiting | handed
                 hints = []
                 if sent:
                     hints.append(_(
@@ -216,8 +222,29 @@ class KswPaySubmitWizard(models.TransientModel):
                         "it: %(names)s",
                         what=wiz.batch_id.component_id.name,
                         names=', '.join(waiting.mapped('name'))))
+                if handed:
+                    hints.append(_(
+                        "Already sent on in a sub-batch, without their "
+                        "%(what)s: %(names)s. Their %(what)s can join it only "
+                        "if Accounting or the General Manager returns it to "
+                        "you (then press Import on this component); otherwise "
+                        "it waits for the month end.",
+                        what=wiz.batch_id.component_id.name,
+                        names=wiz._busy_names(handed, submissions)))
                 wiz.batch_hint = '\n'.join(hints) or False
             wiz.allowed_employee_ids = pool
+
+    @api.model
+    def _busy_names(self, employees, submissions):
+        """'NAME (SUB00021, With Accounting)' for each of ``employees``."""
+        subs = submissions.sudo().sub_batch_ids.filtered(
+            lambda s: s.state in OPEN_STATES)
+        state = dict(subs._fields['state']._description_selection(self.env))
+        return ', '.join(
+            '%s (%s)' % (emp.name, ', '.join(
+                '%s, %s' % (s.name, state[s.state])
+                for s in subs if emp in s.employee_ids))
+            for emp in employees.sudo())
 
     # ------------------------------------------------------------------
     # Buttons
@@ -281,6 +308,20 @@ class KswPaySubmitWizard(models.TransientModel):
         subs = subs.filtered('employee_ids')
         if not subs:
             date_from, date_to = self._days()
+            # Say who is already in a handover: an employee is in one
+            # sub-batch at a time, and a bare "nothing was sent" left the
+            # supervisor guessing (KSWCO SUB00021, 19 Dec 2026).
+            busy = self.employee_ids.sudo() & self._busy(
+                self.sub_batch_id.submission_id or self.submission_ids)
+            if busy:
+                skipped.append(_(
+                    "Already in a sub-batch (an employee is in one at a "
+                    "time): %(names)s. Add the rest to that sub-batch while "
+                    "it is being prepared or back with you; if it has gone to "
+                    "Accounting or the General Manager, ask them to return it.",
+                    names=self._busy_names(
+                        busy, self.sub_batch_id.submission_id
+                        or self.submission_ids)))
             raise UserError(_(
                 "Nothing was sent — none of the picked employees has an "
                 "open entry in %(start)s – %(end)s.%(why)s",

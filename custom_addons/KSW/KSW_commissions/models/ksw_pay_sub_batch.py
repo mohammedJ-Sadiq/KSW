@@ -273,7 +273,7 @@ class KswPaySubBatch(models.Model):
     # ------------------------------------------------------------------
     @api.model_create_multi
     def create(self, vals_list):
-        check_workflow_fields(self, vals_list, self._WORKFLOW_FIELDS)
+        check_workflow_fields(self, vals_list, self._WORKFLOW_FIELDS, create=True)
         Seq = self.env['ir.sequence']
         employees = []
         for vals in vals_list:

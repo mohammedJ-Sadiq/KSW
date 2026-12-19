@@ -15343,3 +15343,15 @@ msgstr ""
 #: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
 msgid "%(n)s rows already approved (%(a)s)"
 msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/ksw_pay_handover_wizards.py:0
+msgid "Already sent on in a sub-batch, without their %(what)s: %(names)s. Their %(what)s can join it only if Accounting or the General Manager returns it to you (then press Import on this component); otherwise it waits for the month end."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/ksw_pay_handover_wizards.py:0
+msgid "Already in a sub-batch (an employee is in one at a time): %(names)s. Add the rest to that sub-batch while it is being prepared or back with you; if it has gone to Accounting or the General Manager, ask them to return it."
+msgstr ""
