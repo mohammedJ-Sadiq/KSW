@@ -4063,3 +4063,105 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_form
 msgid "Why it was rejected: the driver recorded it as delivered, so the reason is the record"
 msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_dispatch.py:0
+msgid "Site closed"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_dispatch.py:0
+msgid "No access to the tank"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_dispatch.py:0
+msgid "Client refused the water"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_dispatch.py:0
+msgid "Tank already full"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_dispatch.py:0
+msgid "Other"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_dispatch.py:0
+msgid "%s was given to another driver."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_dispatch.py:0
+msgid "%s is no longer waiting for delivery."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_dispatch.py:0
+msgid "Could not deliver:"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_capture.py:0
+msgid "Delivered less than dispatched:"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_capture.py:0
+msgid "Accept"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_capture.py:0
+msgid "trips"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/controllers/water_app.py:0
+msgid "This job no longer exists."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_form
+msgid "The driver could not deliver:"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_form
+msgid "Choose another driver and dispatch again, or cancel."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_returned_reason
+msgid "Driver Could Not Deliver"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_returned_on
+msgid "Returned On"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_search
+msgid "Returned by the Driver"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_search
+msgid "Open or Today"
+msgstr ""

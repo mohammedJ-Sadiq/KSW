@@ -167,7 +167,7 @@
                         <td><div class="wo-l">Exit<span class="ar">الخروج</span></div>
                             <div class="wo-v" t-out="ts(r.exit_datetime) or '&#160;'"/></td>
                         <td><div class="wo-l">Odometer (km)<span class="ar">عداد الكيلومترات</span></div>
-                            <div class="wo-v" t-out="'{:,}'.format(r.odometer_reading) if r.odometer_reading else '&#160;'"/></td>
+                            <div class="wo-v" t-out="'{:,}'.format(r.odometer_reading) if r.odometer_reading else ('—' if r.vehicle_type == 'tank' else '&#160;')"/></td>
                         <td><div class="wo-l">Tire Pressure<span class="ar">ضغط الإطارات</span></div>
                             <div class="wo-v" t-out="r.tire_pressure or '&#160;'"/></td>
                         <td><div class="wo-l">Tire Bolts<span class="ar">صواميل الإطارات</span></div>

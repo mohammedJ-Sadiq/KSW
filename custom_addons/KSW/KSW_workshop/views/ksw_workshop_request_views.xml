@@ -171,13 +171,21 @@
                         <field name="x_request_type_derived" invisible="1"/>
                     </group>
                     <notebook>
-                        <page string="Repair Report" name="repair_report" invisible="state in ('new', 'returned')"
+                        <!-- Always shown, its contents hidden until Start (Dec 2026).
+                             A tab that appears on Start was never selected: the
+                             notebook keeps the tab it was on (History), so the
+                             report only showed after F5 (KSWCO WS20210). -->
+                        <page string="Repair Report" name="repair_report"
                               groups="KSW_workshop.group_workshop_technician,KSW_workshop.group_workshop_reviewer,KSW_workshop.group_workshop_manager">
-                            <group>
+                            <div class="text-muted" invisible="state not in ('new', 'returned')">
+                                The repair report opens when the workshop presses Start.
+                            </div>
+                            <group invisible="state in ('new', 'returned')">
                                 <group>
                                     <field name="entry_datetime" readonly="state != 'in_progress'"/>
                                     <field name="exit_datetime" readonly="state != 'in_progress'"/>
-                                    <field name="odometer_reading" readonly="state != 'in_progress'"/>
+                                    <field name="odometer_reading" readonly="state != 'in_progress'"
+                                           invisible="vehicle_type == 'tank' and not odometer_reading"/>
                                 </group>
                                 <group>
                                     <field name="tire_pressure" readonly="state != 'in_progress'"/>
@@ -196,7 +204,7 @@
                             <!-- Pass-through parts: listing an item here IS
                                  issuing it. No stock balance is kept, by
                                  design. -->
-                            <group string="Spare Parts Used">
+                            <group string="Spare Parts Used" invisible="state in ('new', 'returned')">
                                 <field name="part_line_ids" nolabel="1" colspan="2"
                                        readonly="state != 'in_progress'">
                                     <list editable="bottom">
@@ -215,7 +223,7 @@
                                  the fee is the single figure above. The Technician
                                  picker offers the employees flagged Workshop
                                  Technician plus External Service Location. -->
-                            <group string="Labor / Service Performed">
+                            <group string="Labor / Service Performed" invisible="state in ('new', 'returned')">
                                 <field name="labor_line_ids" nolabel="1" colspan="2"
                                        readonly="state != 'in_progress'">
                                     <list editable="bottom">
@@ -367,10 +375,15 @@
                 <field name="x_cash_vehicle_number"/>
                 <field name="description"/>
                 <field name="state"/>
+                <field name="create_date"/>
                 <templates>
                     <t t-name="card">
                         <div class="oe_kanban_card oe_kanban_global_click">
-                            <strong><field name="name"/></strong>
+                            <!-- o_ksw_wr_head: selector handle (KSW_vehicle_custody adds the receipt tag after it). -->
+                            <div class="o_ksw_wr_head d-flex justify-content-between align-items-baseline gap-2">
+                                <strong><field name="name"/></strong>
+                                <span class="text-muted small"><field name="create_date" options="{'show_time': false}"/></span>
+                            </div>
                             <div t-if="!record.is_cash_customer.raw_value" class="my-1">
                                 <span t-if="record.vehicle_id.raw_value" class="o_ksw_vehicle_chip"><field name="vehicle_id"/></span>
                             </div>
@@ -378,8 +391,8 @@
                                 <span t-if="record.x_cash_vehicle_number.raw_value" class="o_ksw_vehicle_chip"><field name="x_cash_vehicle_number"/></span>
                                 <field name="x_cash_customer_name"/>
                             </div>
-                            <div class="text-muted"><field name="description"/></div>
-                            <div class="text-muted"><field name="employee_id"/></div>
+                            <div class="text-muted o_ksw_wr_desc"><field name="description"/></div>
+                            <div class="text-muted small"><field name="employee_id"/></div>
                         </div>
                     </t>
                 </templates>

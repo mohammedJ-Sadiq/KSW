@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="KSW_mobile_ui.TabBar">
+        <t t-if="ui.isSmall">
+            <!-- The New sheet: what people ask for, opened by "+" on Home. -->
+            <t t-if="state.sheet">
+                <div class="ksw_m_sheet_shade" t-on-click="closeSheet"/>
+                <div class="ksw_m_sheet" role="dialog" aria-labelledby="ksw_m_sheet_title">
+                    <div class="ksw_m_sheet_grab" aria-hidden="true"/>
+                    <div class="ksw_m_sheet_head">
+                        <span/>
+                        <h2 id="ksw_m_sheet_title">New request</h2>
+                        <button type="button" class="ksw_m_link" t-on-click="closeSheet">Close</button>
+                    </div>
+                    <t t-foreach="launcherGroups" t-as="group" t-key="group.name">
+                        <h3 class="ksw_m_sheet_section" t-esc="group.name"/>
+                        <div class="ksw_m_group">
+                            <button t-foreach="group.launchers" t-as="launcher" t-key="launcher.key" type="button"
+                                    class="ksw_m_row" t-on-click="() => this.launch(launcher)">
+                                <span class="ksw_m_tile"><i t-attf-class="fa {{ launcher.icon }}" aria-hidden="true"/></span>
+                                <span class="ksw_m_row_body">
+                                    <span class="ksw_m_row_title" t-esc="launcher.label"/>
+                                    <i class="fa fa-angle-right ksw_m_chevron" aria-hidden="true"/>
+                                </span>
+                            </button>
+                        </div>
+                    </t>
+                    <p t-if="!state.launchers.length" class="ksw_m_note">Nothing to ask for from here.</p>
+                </div>
+            </t>
+            <nav t-if="visible" class="ksw_m_tabbar" aria-label="Main">
+                <button type="button" t-attf-class="ksw_m_tab {{ state.current === 'home' ? 'is_on' : '' }}"
+                        t-on-click="openHome">
+                    <i class="fa fa-home" aria-hidden="true"/><span>Home</span>
+                </button>
+                <button type="button" class="ksw_m_tab" t-on-click="openSearch">
+                    <i class="fa fa-search" aria-hidden="true"/><span>Search</span>
+                </button>
+                <button type="button" t-attf-class="ksw_m_tab {{ state.current === 'me' ? 'is_on' : '' }}"
+                        t-on-click="openMe">
+                    <i class="fa fa-user-circle-o" aria-hidden="true"/><span>Me</span>
+                    <b t-if="meBadge" class="ksw_m_tab_badge" t-esc="meBadge"/>
+                </button>
+            </nav>
+        </t>
+    </t>
+
+</templates>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="KSW_mobile_ui.MyRequests">
+        <div class="ksw_my ksw_m_screen o_action">
+            <div class="ksw_m_screen_inner" t-if="state.data">
+                <nav class="ksw_m_nav">
+                    <button type="button" class="ksw_m_back" t-on-click="goHome">
+                        <i class="fa fa-angle-left" aria-hidden="true"/><span>Home</span>
+                    </button>
+                </nav>
+                <div class="ksw_m_title_row">
+                    <h1 class="ksw_m_title">My requests</h1>
+                    <button type="button" class="ksw_m_new_btn" aria-label="New request" title="New request"
+                            t-on-click="newRequest">
+                        <i class="fa fa-plus" aria-hidden="true"/>
+                    </button>
+                </div>
+                <div class="ksw_m_chips" role="group">
+                    <button type="button" t-attf-class="ksw_m_chip {{ state.filter === 'all' ? 'is_on' : '' }}"
+                            t-att-aria-pressed="state.filter === 'all' ? 'true' : 'false'"
+                            t-on-click="() => this.state.filter = 'all'">All</button>
+                    <button type="button" t-attf-class="ksw_m_chip {{ state.filter === 'open' ? 'is_on' : '' }}"
+                            t-att-aria-pressed="state.filter === 'open' ? 'true' : 'false'"
+                            t-on-click="() => this.state.filter = 'open'">Open <t t-esc="state.data.open"/></button>
+                </div>
+                <div t-if="kswBalanceLabel" class="ksw_m_group">
+                    <div class="ksw_m_row ksw_m_row_short ksw_m_balance">
+                        <span class="ksw_m_tile ksw_m_tile_time_off"><i class="fa fa-plane" aria-hidden="true"/></span>
+                        <span class="ksw_m_row_body">
+                            <span class="ksw_m_row_title">Annual leave balance</span>
+                            <span class="ksw_m_row_value ksw_m_balance_value" t-esc="kswBalanceLabel"/>
+                        </span>
+                    </div>
+                </div>
+                <p t-if="!rows.length" class="ksw_m_empty">
+                    <i class="fa fa-check-circle" aria-hidden="true"/>
+                    <span>Nothing open. Requests you raise show here, with where each one stands.</span>
+                </p>
+                <div t-else="" class="ksw_m_group">
+                    <t t-foreach="rows" t-as="row" t-key="row.model + row.id">
+                        <t t-call="KSW_mobile_ui.MyRequestRow"/>
+                    </t>
+                </div>
+                <p class="ksw_m_note">Open requests, and those decided in the last 30 days.</p>
+            </div>
+        </div>
+    </t>
+
+</templates>

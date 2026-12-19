@@ -1,6 +1,6 @@
 {
     'name': 'KSW Leave Approval',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'author': 'Mohammed Albadr',
     'category': 'Human Resources',
     'summary': 'Custom 2-step approval for time off (Direct Manager -> HR Manager)',

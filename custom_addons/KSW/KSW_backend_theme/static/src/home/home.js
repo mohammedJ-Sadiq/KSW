@@ -45,6 +45,7 @@ export class KswHome extends Component {
             editing: false,
             draft: null,
             showHidden: false,
+            showAllWaiting: false,
         });
         this.searchRef = useRef("search");
         this.appsRef = useRef("apps");
@@ -96,6 +97,51 @@ export class KswHome extends Component {
         const data = this.state.data;
         const counters = data.counters.reduce((sum, c) => sum + c.count, 0);
         return counters + data.activities.overdue + data.activities.today;
+    }
+
+    // Waiting for you: one compact row per counter, capped so the apps stay
+    // within reach (Dec 2026: the 120 px cards pushed the apps two screens down
+    // on a phone). Each app icon also carries its own count.
+    get waitingRows() {
+        const data = this.state.data;
+        const rows = data.counters.map((c) => ({
+            key: `c${c.id}`, icon: c.icon, count: c.count, label: c.name, alert: false,
+            open: () => this.openCounter(c),
+        }));
+        if (data.activities.overdue) {
+            rows.push({ key: "overdue", icon: "fa-clock-o", count: data.activities.overdue, alert: true,
+                        label: _t("Overdue activities"), open: () => this.openActivities("overdue") });
+        }
+        if (data.activities.today) {
+            rows.push({ key: "today", icon: "fa-calendar-check-o", count: data.activities.today, alert: false,
+                        label: _t("Activities due today"), open: () => this.openActivities("today") });
+        }
+        return rows;
+    }
+
+    get waitingCap() {
+        return this.env.isSmall ? 3 : 6;
+    }
+
+    get shownWaiting() {
+        const rows = this.waitingRows;
+        return this.state.showAllWaiting ? rows : rows.slice(0, this.waitingCap);
+    }
+
+    get moreWaiting() {
+        return this.waitingRows.length - this.waitingCap;
+    }
+
+    toggleWaiting() {
+        this.state.showAllWaiting = !this.state.showAllWaiting;
+    }
+
+    appBadge(app) {
+        const count = this.state.data.counters
+            .filter((c) => c.app_id === app.id)
+            .reduce((sum, c) => sum + c.count, 0);
+        // A phone's badge stops at 99: the exact figure is in the waiting list.
+        return count > 99 ? "99+" : count;
     }
 
     get summary() {

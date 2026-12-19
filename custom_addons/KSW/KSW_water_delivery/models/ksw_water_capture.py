@@ -256,11 +256,28 @@ class KswWaterCapture(models.Model):
             'app_version': payload.get('app_version') or False,
             'sent_live': bool(payload.get('sent_live')),
         }
+        short = False
         if dispatch:
             values.update(dispatch._water_capture_values())
             if not dispatch_problem:
                 values['dispatch_id'] = dispatch.id
+                # The driver may record LESS than dispatched (the client took
+                # one of two trips), never more and never in another unit --
+                # and never on a cash job already paid at the desk: the till
+                # holds the money for the full quantity.
+                asked = float(payload.get('entered_qty') or 0.0)
+                paid = dispatch.x_is_cash and dispatch.x_cash_received
+                if (not paid and 0 < asked < dispatch.entered_qty
+                        and (payload.get('entered_uom') or dispatch.entered_uom) == dispatch.entered_uom):
+                    values['entered_qty'] = asked
+                    short = True
         capture = self.sudo().create(values)
+        if short:
+            dispatch.sudo().message_post(body=Markup('<strong>%(title)s</strong> %(got)s / %(asked)s') % {
+                'title': _('Delivered less than dispatched:'),
+                'got': capture.entered_qty,
+                'asked': dispatch.entered_qty,
+            })
         if dispatch_problem:
             # Recorded, not refused: the driver says he delivered. The office
             # sees it next to the other captures that could not be issued.
@@ -544,6 +561,29 @@ class KswWaterCapture(models.Model):
             if capture.state != 'failed':
                 raise UserError(_('Only a delivery that could not be issued can be retried.'))
         self._try_issue()
+
+    # ------------------------------------------------------------------
+    # The phone's waiting list (KSW_mobile_ui): rows and swipe actions
+    # ------------------------------------------------------------------
+    def _ksw_todo_actions(self):
+        """Accept by swipe. Reject needs a written reason, so it opens the record."""
+        if not self.env.user.has_group('KSW_water_delivery.group_water_dispatcher'):
+            return {}
+        return {c.id: [{'method': 'action_accept', 'label': _('Accept'), 'danger': False}]
+                for c in self if c.state == 'held'}
+
+    def _ksw_todo_row(self):
+        """"Mutlaq Al-Hajri · 1 trip" / "Ahmed Hassan · T-181 · 9:02" / why it is held."""
+        self.ensure_one()
+        unit = _('trips') if self.entered_uom == 'trip' else (self.product_id.uom_id.name or '')
+        qty = ('%g %s' % (self.entered_qty or 0.0, unit)).strip()
+        when = fields.Datetime.context_timestamp(self, self.captured_at).strftime('%H:%M') \
+            if self.captured_at else ''
+        return {
+            'title': ' · '.join(p for p in (self.partner_id.sudo().display_name, qty) if p),
+            'subtitle': ' · '.join(p for p in (self.driver_id.sudo().name, self.vehicle_id.sudo().display_name, when) if p),
+            'chip': self.hold_reason or self.failure_reason or '',
+        }
 
     def action_open_note(self):
         self.ensure_one()

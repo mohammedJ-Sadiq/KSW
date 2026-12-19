@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Phone: the main button and Refuse in the bar, everything else under ⋯. -->
+    <t t-name="KSW_mobile_ui.StatusBarButtons" t-inherit="web.StatusBarButtons" t-inherit-mode="extension">
+        <xpath expr="//t[@t-if='env.isSmall']" position="replace">
+            <t t-if="env.isSmall">
+                <t t-foreach="kswBarSlotNames" t-as="slot" t-key="slot">
+                    <t t-slot="{{ slot }}"/>
+                </t>
+                <Dropdown t-if="kswMoreSlotNames.length">
+                    <button class="btn btn-secondary" title="More">
+                        <i class="oi oi-fw oi-ellipsis-v"/>
+                    </button>
+                    <t t-set-slot="content">
+                        <t t-foreach="kswMoreSlotNames" t-as="slot" t-key="slot">
+                            <DropdownItem class="'o-dropdown-item-unstyled-button'">
+                                <t t-slot="{{ slot }}"/>
+                            </DropdownItem>
+                        </t>
+                    </t>
+                </Dropdown>
+            </t>
+        </xpath>
+    </t>
+
+</templates>

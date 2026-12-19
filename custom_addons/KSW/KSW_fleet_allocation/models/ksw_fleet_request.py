@@ -42,7 +42,8 @@ class KswFleetRequest(models.Model):
         ('submitted', 'Waiting for GM'),
         ('done', 'Closed'),
         ('cancelled', 'Cancelled'),
-    ], default='draft', required=True, tracking=True, copy=False, index=True)
+    ], default='draft', required=True, tracking=True, copy=False, index=True,
+        group_expand='_group_expand_state')
 
     release_line_ids = fields.One2many('ksw.fleet.release.line', 'request_id', string='Vehicles to Release')
     addition_line_ids = fields.One2many('ksw.fleet.addition.line', 'request_id', string='Vehicles Needed')
@@ -58,6 +59,21 @@ class KswFleetRequest(models.Model):
                                             string='Waiting for Me')
 
     @api.model
+    @api.model
+    def _group_expand_state(self, states, domain):
+        """Board columns in the order a request moves (Waiting for GM before
+        Closed); without this they sort by the stored value, alphabetically."""
+        return [key for key, _label in self._fields['state'].selection if key in states]
+
+    def _ksw_has_outcome(self):
+        return True
+
+    def _ksw_outcome(self):
+        """"Release Vehicles · Disouky · IS265, T108" (base hook: KSW_mobile_ui)."""
+        self.ensure_one()
+        kind = dict(self._fields['request_type']._description_selection(self.env)).get(self.request_type, '')
+        return ' · '.join(p for p in (kind, self.department_id.name, self.line_summary) if p)
+
     def _ksw_pending_domain(self):
         """Requests waiting for the current user (a list of OR-ed domains).
         The GM of the request's unit (or whoever signs for him) decides

@@ -6,14 +6,47 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-14 18:15+0000\n"
-"PO-Revision-Date: 2026-10-14 18:15+0000\n"
+"POT-Creation-Date: 2026-12-18 04:14+0000\n"
+"PO-Revision-Date: 2026-12-18 04:14+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/todo.js:0
+msgid "%(action)s %(name)s?"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/request_outcomes.py:0
+msgid "%(n)s × %(each)s from %(month)s"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/hr_leave_todo.py:0
+#: code:addons/KSW_mobile_ui/models/phone_shell.py:0
+msgid "%.2f"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/home_patch.js:0
+#: code:addons/KSW_mobile_ui/static/src/shell/my_requests.js:0
+#: code:addons/KSW_mobile_ui/static/src/shell/todo.js:0
+msgid "%s days"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/phone_shell.py:0
+msgid "%s days left"
+msgstr ""
 
 #. module: KSW_mobile_ui
 #: model_terms:ir.ui.view,arch_db:KSW_mobile_ui.ksw_attendance_sheet_view_kanban_mobile
@@ -102,6 +135,12 @@ msgid "<span>m from the client</span>"
 msgstr ""
 
 #. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/phone_shell.py:0
+msgid "A loan or an advance"
+msgstr ""
+
+#. module: KSW_mobile_ui
 #: model_terms:ir.ui.view,arch_db:KSW_mobile_ui.hr_attendance_view_kanban_mobile
 msgid "Absent"
 msgstr ""
@@ -117,8 +156,20 @@ msgid "Accept this delivery and issue the note?"
 msgstr ""
 
 #. module: KSW_mobile_ui
+#: model:ir.model,name:KSW_mobile_ui.model_ir_actions_act_window
+msgid "Action Window"
+msgstr ""
+
+#. module: KSW_mobile_ui
 #: model_terms:ir.ui.view,arch_db:KSW_mobile_ui.view_water_tanker_form_mobile
 msgid "Add the clients this driver serves"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/my_requests.xml:0
+#: code:addons/KSW_mobile_ui/static/src/shell/todo.xml:0
+msgid "All"
 msgstr ""
 
 #. module: KSW_mobile_ui
@@ -127,6 +178,15 @@ msgid "Amount"
 msgstr ""
 
 #. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/home_patch.xml:0
+#: code:addons/KSW_mobile_ui/static/src/shell/my_requests.xml:0
+msgid "Annual leave balance"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/hr_leave_todo.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_mobile_ui.hr_leave_view_kanban_mobile_steps
 #: model_terms:ir.ui.view,arch_db:KSW_mobile_ui.ksw_payslip_revision_request_view_kanban_mobile
 #: model_terms:ir.ui.view,arch_db:KSW_mobile_ui.view_water_location_request_kanban_mobile
@@ -144,13 +204,35 @@ msgid "Assignment"
 msgstr ""
 
 #. module: KSW_mobile_ui
+#: model:ir.model,name:KSW_mobile_ui.model_base
+msgid "Base"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#: model:ir.model,name:KSW_mobile_ui.model_ksw_pay_submission
+msgid "Batch"
+msgstr ""
+
+#. module: KSW_mobile_ui
 #: model_terms:ir.ui.view,arch_db:KSW_mobile_ui.view_water_tanker_form_mobile
 msgid "Branch"
 msgstr ""
 
 #. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/xml/list_renderer_mobile.xml:0
+msgid "Cards"
+msgstr ""
+
+#. module: KSW_mobile_ui
 #: model_terms:ir.ui.view,arch_db:KSW_mobile_ui.view_water_tanker_form_mobile
 msgid "Clients"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/tab_bar.xml:0
+msgid "Close"
 msgstr ""
 
 #. module: KSW_mobile_ui
@@ -164,6 +246,40 @@ msgid "Covered by Time Off"
 msgstr ""
 
 #. module: KSW_mobile_ui
+#: model:ir.model.fields,field_description:KSW_mobile_ui.field_ksw_push_seen__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#: model:ir.model.fields,field_description:KSW_mobile_ui.field_ksw_push_seen__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#: model:ir.model.fields,field_description:KSW_mobile_ui.field_hr_leave__display_name
+#: model:ir.model.fields,field_description:KSW_mobile_ui.field_ir_actions_act_window__display_name
+#: model:ir.model.fields,field_description:KSW_mobile_ui.field_ksw_deduction__display_name
+#: model:ir.model.fields,field_description:KSW_mobile_ui.field_ksw_home_inbox_source__display_name
+#: model:ir.model.fields,field_description:KSW_mobile_ui.field_ksw_pay_submission__display_name
+#: model:ir.model.fields,field_description:KSW_mobile_ui.field_ksw_push_seen__display_name
+#: model:ir.model.fields,field_description:KSW_mobile_ui.field_mail_thread__display_name
+#: model:ir.model.fields,field_description:KSW_mobile_ui.field_res_users__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/todo.js:0
+msgid "Done. Now: %s"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/todo.js:0
+msgid "Done: %s"
+msgstr ""
+
+#. module: KSW_mobile_ui
 #: model_terms:ir.ui.view,arch_db:KSW_mobile_ui.view_water_tanker_form_mobile
 msgid "Driver"
 msgstr ""
@@ -174,13 +290,161 @@ msgid "Earnings"
 msgstr ""
 
 #. module: KSW_mobile_ui
+#: model:ir.model,name:KSW_mobile_ui.model_mail_thread
+msgid "Email Thread"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/phone_shell.py:0
+msgid "Employees"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/phone_shell.py:0
+msgid "Employees for my department"
+msgstr ""
+
+#. module: KSW_mobile_ui
 #: model_terms:ir.ui.view,arch_db:KSW_mobile_ui.view_water_tanker_form_mobile
 msgid "Groups"
 msgstr ""
 
 #. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/phone_shell.py:0
+msgid "HR request"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/phone_shell.py:0
+msgid "HR: a certificate, a question, a change"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/my_requests.xml:0
+#: code:addons/KSW_mobile_ui/static/src/shell/tab_bar.xml:0
+#: code:addons/KSW_mobile_ui/static/src/shell/todo.xml:0
+msgid "Home"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#: model:ir.model,name:KSW_mobile_ui.model_ksw_home_inbox_source
+msgid "Home: Waiting For Me Counter"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#: model:ir.model.fields,field_description:KSW_mobile_ui.field_hr_leave__id
+#: model:ir.model.fields,field_description:KSW_mobile_ui.field_ir_actions_act_window__id
+#: model:ir.model.fields,field_description:KSW_mobile_ui.field_ksw_deduction__id
+#: model:ir.model.fields,field_description:KSW_mobile_ui.field_ksw_home_inbox_source__id
+#: model:ir.model.fields,field_description:KSW_mobile_ui.field_ksw_pay_submission__id
+#: model:ir.model.fields,field_description:KSW_mobile_ui.field_ksw_push_seen__id
+#: model:ir.model.fields,field_description:KSW_mobile_ui.field_mail_thread__id
+#: model:ir.model.fields,field_description:KSW_mobile_ui.field_res_users__id
+msgid "ID"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/phone_shell.py:0
+msgid "IT"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/phone_shell.py:0
+msgid "IT help"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#: model:ir.model,name:KSW_mobile_ui.model_ksw_deduction
+msgid "KSW Deduction"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/todo.xml:0
+msgid "Keep it"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#: model:ir.model.fields,field_description:KSW_mobile_ui.field_ksw_push_seen__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#: model:ir.model.fields,field_description:KSW_mobile_ui.field_ksw_push_seen__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/phone_shell.py:0
+msgid "Loan"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/tab_bar.xml:0
+msgid "Main"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/me.xml:0
+#: code:addons/KSW_mobile_ui/static/src/shell/tab_bar.xml:0
+#: model:ir.actions.client,name:KSW_mobile_ui.action_ksw_me
+msgid "Me"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/phone_shell.py:0
+msgid "Messages"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/phone_shell.py:0
+msgid "Money"
+msgstr ""
+
+#. module: KSW_mobile_ui
 #: model_terms:ir.ui.view,arch_db:KSW_mobile_ui.ksw_deduction_view_kanban_my_mobile
 msgid "Monthly Installment"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/home_patch.xml:0
+#: code:addons/KSW_mobile_ui/static/src/shell/statusbar_patch.xml:0
+msgid "More"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/home_patch.xml:0
+#: code:addons/KSW_mobile_ui/static/src/shell/my_requests.xml:0
+#: model:ir.actions.client,name:KSW_mobile_ui.action_ksw_my_requests
+msgid "My requests"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/phone_shell.py:0
+msgid "My time off"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/home_patch.xml:0
+#: code:addons/KSW_mobile_ui/static/src/shell/my_requests.xml:0
+#: code:addons/KSW_mobile_ui/static/src/shell/tab_bar.xml:0
+msgid "New request"
 msgstr ""
 
 #. module: KSW_mobile_ui
@@ -194,8 +458,68 @@ msgid "Not Sent"
 msgstr ""
 
 #. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/home_patch.xml:0
+msgid "Not now"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/todo.xml:0
+msgid "Nothing is waiting for you here."
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/todo.xml:0
+msgid "Nothing matches."
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/my_requests.xml:0
+msgid ""
+"Nothing open. Requests you raise show here, with where each one stands."
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/tab_bar.xml:0
+msgid "Nothing to ask for from here."
+msgstr ""
+
+#. module: KSW_mobile_ui
+#: model:ir.model.constraint,message:KSW_mobile_ui.constraint_ksw_push_seen_user_source_unique
+msgid "One record per person and list."
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/my_requests.xml:0
+msgid "Open"
+msgstr ""
+
+#. module: KSW_mobile_ui
 #: model_terms:ir.ui.view,arch_db:KSW_mobile_ui.view_water_location_request_kanban_mobile
 msgid "Open Map"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/my_requests.xml:0
+msgid "Open requests, and those decided in the last 30 days."
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/phone_shell.py:0
+msgid "Open the record to do this."
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/home_patch.xml:0
+msgid "Or a fingerprint. No password to type on this phone."
 msgstr ""
 
 #. module: KSW_mobile_ui
@@ -209,6 +533,11 @@ msgid "Payable"
 msgstr ""
 
 #. module: KSW_mobile_ui
+#: model:ir.actions.server,name:KSW_mobile_ui.cron_ksw_push_arrivals_ir_actions_server
+msgid "Phone: push new waiting items"
+msgstr ""
+
+#. module: KSW_mobile_ui
 #: model_terms:ir.ui.view,arch_db:KSW_mobile_ui.view_water_tanker_form_mobile
 msgid "Pick a driver first: the clients belong to the driver of this tanker."
 msgstr ""
@@ -216,6 +545,17 @@ msgstr ""
 #. module: KSW_mobile_ui
 #: model_terms:ir.ui.view,arch_db:KSW_mobile_ui.hr_attendance_view_kanban_mobile
 msgid "Public Holiday"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#: model:ir.model.fields,field_description:KSW_mobile_ui.field_ksw_home_inbox_source__x_push_arrivals
+msgid "Push New Items"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/hr_leave_todo.py:0
+msgid "Refuse"
 msgstr ""
 
 #. module: KSW_mobile_ui
@@ -234,35 +574,44 @@ msgid "Remaining Balance"
 msgstr ""
 
 #. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/tab_bar.xml:0
+msgid "Search"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/todo.xml:0
+msgid "Search name or number"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/home_patch.xml:0
+msgid "See all"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#: model:ir.model.fields,field_description:KSW_mobile_ui.field_ksw_push_seen__seen_ids
+msgid "Seen"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#: model:ir.model.fields,help:KSW_mobile_ui.field_ksw_home_inbox_source__x_push_arrivals
+msgid ""
+"Send a phone notification when a new item reaches this list. For lists whose"
+" app does not already message the person whose step it is."
+msgstr ""
+
+#. module: KSW_mobile_ui
 #: model_terms:ir.ui.view,arch_db:KSW_mobile_ui.ksw_attendance_sheet_view_kanban_mobile
 msgid "Sent to Payroll"
 msgstr ""
 
 #. module: KSW_mobile_ui
-#: model_terms:ir.ui.view,arch_db:KSW_mobile_ui.view_water_capture_kanban_mobile
-msgid "Try Again"
-msgstr ""
-
-#. module: KSW_mobile_ui
-#: model_terms:ir.ui.view,arch_db:KSW_mobile_ui.hr_attendance_view_kanban_mobile
-msgid "Weekend"
-msgstr ""
-
-#. module: KSW_mobile_ui
-#: model_terms:ir.ui.view,arch_db:KSW_mobile_ui.view_water_tanker_kanban_mobile
-msgid "m³"
-msgstr ""
-
-#. module: KSW_mobile_ui
 #. odoo-javascript
-#: code:addons/KSW_mobile_ui/static/src/xml/list_renderer_mobile.xml:0
-msgid "Table"
-msgstr ""
-
-#. module: KSW_mobile_ui
-#. odoo-javascript
-#: code:addons/KSW_mobile_ui/static/src/xml/list_renderer_mobile.xml:0
-msgid "Cards"
+#: code:addons/KSW_mobile_ui/static/src/shell/home_patch.xml:0
+msgid "Set up"
 msgstr ""
 
 #. module: KSW_mobile_ui
@@ -278,16 +627,165 @@ msgid "Show as cards"
 msgstr ""
 
 #. module: KSW_mobile_ui
-#: model:ir.model,name:KSW_mobile_ui.model_ir_actions_act_window
-msgid "Action Window"
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/todo.js:0
+msgid "Showing %(shown)s of %(total)s. Open the app for the rest."
 msgstr ""
 
 #. module: KSW_mobile_ui
-#: model:ir.model.fields,field_description:KSW_mobile_ui.field_ir_actions_act_window__display_name
-msgid "Display Name"
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/home_patch.xml:0
+msgid "Sign in with Face ID next time"
 msgstr ""
 
 #. module: KSW_mobile_ui
-#: model:ir.model.fields,field_description:KSW_mobile_ui.field_ir_actions_act_window__id
-msgid "ID"
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/me.xml:0
+msgid "Sign out"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#: model:ir.model.fields,field_description:KSW_mobile_ui.field_ksw_push_seen__source_id
+msgid "Source"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/me.js:0
+msgid "Switch to %s"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/xml/list_renderer_mobile.xml:0
+msgid "Table"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/todo.xml:0
+msgid ""
+"Tap a request to read it. Swipe it to approve or refuse without opening it."
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/phone_shell.py:0
+msgid "This is no longer waiting for you."
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/phone_shell.py:0
+msgid "This language is not installed."
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/phone_shell.py:0
+msgid "This record is no longer available."
+msgstr ""
+
+#. module: KSW_mobile_ui
+#: model:ir.model,name:KSW_mobile_ui.model_hr_leave
+msgid "Time Off"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/phone_shell.py:0
+msgid "Time and HR"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/phone_shell.py:0
+msgid "Time off"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/todo.js:0
+msgid "Today"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#: model_terms:ir.ui.view,arch_db:KSW_mobile_ui.view_water_capture_kanban_mobile
+msgid "Try Again"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#: model:ir.model,name:KSW_mobile_ui.model_res_users
+#: model:ir.model.fields,field_description:KSW_mobile_ui.field_ksw_push_seen__user_id
+msgid "User"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/phone_shell.py:0
+msgid "Vehicles"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/phone_shell.py:0
+msgid "Vehicles for my department"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/todo.xml:0
+msgid "Waiting 3+ days"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#: model:ir.model,name:KSW_mobile_ui.model_ksw_push_seen
+msgid "Waiting Items Already Pushed"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/todo.js:0
+#: model:ir.actions.client,name:KSW_mobile_ui.action_ksw_todo
+msgid "Waiting for you"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/push_arrivals.py:0
+msgid "Waiting for you."
+msgstr ""
+
+#. module: KSW_mobile_ui
+#: model_terms:ir.ui.view,arch_db:KSW_mobile_ui.hr_attendance_view_kanban_mobile
+msgid "Weekend"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/phone_shell.py:0
+msgid "Workshop"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/phone_shell.py:0
+msgid "Workshop: a vehicle problem"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-javascript
+#: code:addons/KSW_mobile_ui/static/src/shell/todo.js:0
+msgid "Yesterday"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#. odoo-python
+#: code:addons/KSW_mobile_ui/models/hr_leave_todo.py:0
+msgid "balance after %s days"
+msgstr ""
+
+#. module: KSW_mobile_ui
+#: model_terms:ir.ui.view,arch_db:KSW_mobile_ui.view_water_tanker_kanban_mobile
+msgid "m³"
 msgstr ""

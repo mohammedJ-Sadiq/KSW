@@ -1,0 +1,138 @@
+// Phone standard (Dec 2026): measured on 44 screens against Apple (44 pt),
+// Google (48 dp) and iOS (fields under 16 px zoom the page on tap, in Safari
+// and in Odoo Mobo's WebView). Phone width only; desktop unchanged.
+
+@include media-breakpoint-down(md) {
+
+    // ---- type --------------------------------------------------------------
+    // 16 px in every field: iOS zooms into anything smaller and does not zoom back.
+    .o_web_client,
+    .modal {
+        input.o_input,
+        textarea.o_input,
+        select.o_input,
+        .o_input,
+        .o_field_widget input,
+        .o_field_widget textarea,
+        .o_searchview_input,
+        .o_command_palette input,
+        .o-mail-Composer-input,
+        input.form-control,
+        textarea.form-control,
+        select.form-select {
+            font-size: 16px;
+        }
+    }
+    // Nothing under 12 px: badges, tags and small print.
+    .o_web_client,
+    .modal {
+        .badge,
+        .o_tag,
+        small,
+        .small,
+        .o_form_label,
+        .o_kanban_record .text-muted {
+            font-size: #{unquote("max(12px, 1em)")};
+        }
+        .badge,
+        .o_tag {
+            font-size: 12px;
+        }
+    }
+
+    // ---- touch -------------------------------------------------------------
+    // 44 px buttons and fields (Apple's minimum). The table layout keeps its
+    // 40 px rows: there a row, not its button, is the target.
+    .o_web_client .btn:not(.btn-link):not(.o_dropdown_kanban .btn),
+    .modal .btn:not(.btn-link) {
+        min-height: 44px;
+    }
+    .o_web_client .ksw_m_table .btn {
+        min-height: 0;
+    }
+    .o_control_panel .btn,
+    .o_form_statusbar .btn,
+    .o_pager .btn {
+        min-width: 44px;
+    }
+    .o_form_view .o_field_widget .o_input,
+    .o_form_view .o_field_widget select {
+        min-height: 44px;
+    }
+
+    // ---- chrome ------------------------------------------------------------
+    // One top bar: Activities are on Home, so their icon leaves the phone's
+    // top bar and the page title gets the room.
+    .o_main_navbar .o_menu_systray button:has(> .fa-clock-o) {
+        display: none;
+    }
+
+    // ---- the step's buttons stay on screen ----------------------------------
+    // On a record opened from the main screen, the status bar's buttons sit in
+    // a bar fixed to the bottom (SAP Fiori's footer toolbar), so the approver
+    // reads down to the figures and acts without scrolling back up.
+    // On a phone core shows the step's first button and puts the rest under ⋯,
+    // so the bar holds one action and More, as a record screen should.
+    .o_action_manager .o_form_view:not(.o_field_widget .o_form_view) .o_form_statusbar > .o_statusbar_buttons:has(> .btn, > .o-dropdown) {
+        position: fixed;
+        inset-inline: 0;
+        bottom: 0;
+        z-index: 1020;
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 10px;
+        margin: 0;
+        padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+        background: rgba(249, 250, 251, .96);
+        border-top: 1px solid $ksw-line;
+        backdrop-filter: blur(12px);
+        > .btn,
+        > .o-dropdown > .btn,
+        > .dropdown-toggle {
+            min-height: 50px;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+        }
+        > .btn {
+            flex: 1 1 0;
+            min-width: 0;
+            // The step's main action gets the room; Refuse beside it is shorter.
+            &:first-child {
+                flex-grow: 1.6;
+            }
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        > .btn-secondary,
+        > .o-dropdown > .btn-secondary,
+        > .dropdown-toggle.btn-secondary {
+            border: 1.5px solid #d6dae0;
+            background: $ksw-card;
+            color: $ksw-ink;
+        }
+        // "More actions" stays a narrow button beside them.
+        > .o-dropdown,
+        > .dropdown-toggle,
+        > .dropdown {
+            flex: 0 0 52px;
+            width: 52px;
+        }
+    }
+    .o_action_manager .o_form_view:has(.o_form_statusbar > .o_statusbar_buttons > .btn) .o_content {
+        padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    }
+
+    // ---- one control row --------------------------------------------------------
+    // Cards / Table already switches the layout: Odoo's view switcher beside it
+    // was a second control for the same thing and pushed the pager to a second row.
+    .o_control_panel:has(.ksw_m_layout_toggle) .o_cp_switch_buttons {
+        display: none !important;
+    }
+
+    // ---- space for the notch -------------------------------------------------
+    .o_main_navbar {
+        padding-top: env(safe-area-inset-top, 0px);
+    }
+}

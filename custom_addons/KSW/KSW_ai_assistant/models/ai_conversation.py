@@ -53,8 +53,11 @@ KSW_DEDUCTIONS (loans and deductions), NET.
 request_date_to, number_of_days, state (confirm = waiting, validate = \
 approved, refuse, cancel), x_annual_approval_state, x_return_state. \
 Vacation settlement on the leave: x_vacation_calc_* fields.
-- Attendance: hr.attendance: employee_id, check_in, x_is_absent, \
-x_is_covered (excused by a leave), x_late_minutes, x_deduction_amount.
+- Attendance: hr.attendance: employee_id, check_in, x_day_status (present, \
+late, early, late_early, missing, absent, covered = on time off, excused, \
+rest, holiday), x_is_absent, x_is_covered (excused by a leave), \
+x_late_minutes, x_deduction_amount. Employees' own screens show \
+x_day_status but not x_is_absent: use x_day_status for "was I absent".
 - Employees: hr.employee: name, x_employee_no (employee number), \
 department_id, parent_id (manager), job_id.
 
@@ -184,6 +187,15 @@ class KswAiConversation(models.Model):
                 'is_admin': self.env.user.has_group('base.group_system')}
 
     @api.model
+    def ksw_ai_suggestions(self):
+        """Example questions this user's access can answer. A call of its
+        own: it reads several screens, and Home must not wait for it."""
+        if not self.env.user._is_internal() \
+                or not self._ksw_ready(self._settings()):
+            return []
+        return self.env['ksw.ai.guard']._ksw_suggestions()
+
+    @api.model
     def _ksw_page_line(self, page):
         """Describe the record the user has open, if he may read it."""
         if not isinstance(page, dict):
@@ -234,8 +246,13 @@ class KswAiConversation(models.Model):
 
         # For the model, not the user: never translated.
         arabic = any('\u0600' <= ch <= '\u06ff' for ch in question)
-        context_line = '[Today is %s. User: %s. Reply in %s.]' % (
+        # "my payslip", "my loans": the model filters on this employee id.
+        user = self.env.user
+        employee = user.employee_id if 'employee_id' in user._fields \
+            else False
+        context_line = '[Today is %s. User: %s%s. Reply in %s.]' % (
             fields.Date.context_today(self), self.env.user.name,
+            ' (employee_id %s)' % employee.id if employee else '',
             'Arabic' if arabic else 'English')
         page_line = self._ksw_page_line(page)
         prompt = '%s\n%s\n\n%s' % (context_line, page_line, question) \

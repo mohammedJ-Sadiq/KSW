@@ -1100,6 +1100,12 @@ class KswWorkshopRequest(models.Model):
         return bool(self.vehicle_id) and not self.is_cash_customer \
             and self.vehicle_id.sudo().client_id == self.env.company.partner_id
 
+    def _ksw_needs_odometer(self):
+        """A tedder (the tank trailer) has no odometer: only our own powered
+        vehicles must give a reading."""
+        self.ensure_one()
+        return self._ksw_own_vehicle() and self.vehicle_id.sudo().vehicle_type != 'tank'
+
     def _ksw_last_odometer(self):
         """The reading of this vehicle's last completed visit, and its name."""
         self.ensure_one()
@@ -1118,7 +1124,7 @@ class KswWorkshopRequest(models.Model):
         problems = []
         if not self.labor_line_ids.filtered('technician_id'):
             problems.append(_('what was done: a labour line naming the technician (or External Service Location)'))
-        if self._ksw_own_vehicle():
+        if self._ksw_needs_odometer():
             if not self.odometer_reading:
                 problems.append(_('the odometer reading'))
             else:
@@ -1371,3 +1377,17 @@ class KswWorkshopRequest(models.Model):
         if self.note_to_requester:
             body += Markup('<br/>%(note)s') % {'note': self.note_to_requester}
         self.sudo().message_post(body=body, partner_ids=[partner.id], subtype_xmlid='mail.mt_comment')
+
+    # ------------------------------------------------------------------
+    # Outcome sentence (KSW Mobile Blueprint, Dec 2026): the phone's waiting
+    # row, My requests and the push print it. Base hook: KSW_mobile_ui.
+    # ------------------------------------------------------------------
+    def _ksw_has_outcome(self):
+        return True
+
+    def _ksw_outcome(self):
+        """"T087 — Isuzu NPR · Brakes, Service · 1,450.00"."""
+        self.ensure_one()
+        vehicle = self.x_cash_vehicle_number if self.is_cash_customer else self.vehicle_id.display_name
+        cost = '{:,.2f}'.format(self.total_cost) if self.total_cost else ''
+        return ' · '.join(p for p in (vehicle, ', '.join(self.request_type_ids.mapped('name')), cost) if p)

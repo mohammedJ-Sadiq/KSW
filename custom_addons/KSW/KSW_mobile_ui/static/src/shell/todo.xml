@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="KSW_mobile_ui.Todo">
+        <div class="ksw_todo ksw_m_screen o_action">
+            <div class="ksw_m_screen_inner" t-if="state.groups">
+                <nav class="ksw_m_nav">
+                    <button type="button" class="ksw_m_back" t-on-click="goHome">
+                        <i class="fa fa-angle-left" aria-hidden="true"/><span>Home</span>
+                    </button>
+                </nav>
+                <h1 class="ksw_m_title" t-esc="title"/>
+                <label t-if="items.length > 3" class="ksw_m_search">
+                    <i class="fa fa-search" aria-hidden="true"/>
+                    <input type="search" t-model="state.query" placeholder="Search name or number"
+                           aria-label="Search name or number"/>
+                </label>
+                <div t-if="lateCount" class="ksw_m_chips" role="group">
+                    <button type="button" t-attf-class="ksw_m_chip {{ !state.late ? 'is_on' : '' }}"
+                            t-att-aria-pressed="!state.late ? 'true' : 'false'"
+                            t-on-click="() => this.state.late = false">All <t t-esc="items.length"/></button>
+                    <button type="button" t-attf-class="ksw_m_chip {{ state.late ? 'is_on' : '' }}"
+                            t-att-aria-pressed="state.late ? 'true' : 'false'"
+                            t-on-click="() => this.state.late = true">Waiting 3+ days <t t-esc="lateCount"/></button>
+                </div>
+
+                <p t-if="!items.length" class="ksw_m_empty">
+                    <i class="fa fa-check-circle" aria-hidden="true"/>
+                    <span>Nothing is waiting for you here.</span>
+                </p>
+                <t t-else="">
+                    <div class="ksw_m_group ksw_m_list">
+                        <div t-foreach="shown" t-as="item" t-key="key(item)" class="ksw_m_swipe">
+                            <div t-if="item.actions.length" class="ksw_m_swipe_acts">
+                                <button t-foreach="item.actions" t-as="act" t-key="act.method" type="button"
+                                        t-attf-class="ksw_m_swipe_act {{ act.danger ? 'is_danger' : 'is_ok' }}"
+                                        t-att-tabindex="state.openKey === key(item) ? 0 : -1"
+                                        t-att-disabled="state.busy === key(item)"
+                                        t-on-click="() => this.ask(item, act)">
+                                    <i t-attf-class="fa {{ act.danger ? 'fa-times' : 'fa-check' }}" aria-hidden="true"/>
+                                    <span t-esc="act.label"/>
+                                </button>
+                            </div>
+                            <button type="button" class="ksw_m_row ksw_m_swipe_face" t-att-data-key="key(item)"
+                                    t-on-pointerdown="(ev) => this.onPointerDown(ev, item)"
+                                    t-on-pointermove="onPointerMove" t-on-pointerup="onPointerUp"
+                                    t-on-pointercancel="onPointerUp"
+                                    t-on-click="() => this.onRowClick(item)">
+                                <span class="ksw_m_avatar" t-att-style="'background:' + tint(item)" t-esc="initials(item)"/>
+                                <span class="ksw_m_row_body">
+                                    <span class="ksw_m_row_text">
+                                        <span class="ksw_m_row_title" t-esc="primary(item)"/>
+                                        <span t-if="secondary(item)" class="ksw_m_row_sub" t-esc="secondary(item)"/>
+                                        <span t-if="chip(item)" class="ksw_m_badge" t-esc="chip(item)"/>
+                                    </span>
+                                    <span class="ksw_m_row_end">
+                                        <span t-attf-class="ksw_m_row_age {{ item.days >= 3 ? 'is_late' : '' }}" t-esc="age(item)"/>
+                                    </span>
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                    <p t-if="!shown.length" class="ksw_m_note">Nothing matches.</p>
+                    <p t-if="moreCount > 0" class="ksw_m_note" t-esc="moreLabel"/>
+                    <p t-if="items.some((i) => i.actions.length)" class="ksw_m_note ksw_m_hint">
+                        Tap a request to read it. Swipe it to approve or refuse without opening it.
+                    </p>
+                </t>
+            </div>
+
+            <t t-if="state.confirm">
+                <div class="ksw_m_sheet_shade" t-on-click="cancelConfirm"/>
+                <div class="ksw_m_sheet ksw_m_confirm" role="alertdialog" aria-labelledby="ksw_m_confirm_text">
+                    <p id="ksw_m_confirm_text" class="ksw_m_confirm_text" t-esc="confirmText(state.confirm)"/>
+                    <p t-if="state.confirm.item.subtitle" class="ksw_m_note" t-esc="state.confirm.item.subtitle"/>
+                    <button type="button" class="btn btn-danger ksw_m_wide"
+                            t-on-click="() => this.run(state.confirm.item, state.confirm.act)"
+                            t-esc="state.confirm.act.label"/>
+                    <button type="button" class="btn btn-secondary ksw_m_wide" t-on-click="cancelConfirm">Keep it</button>
+                </div>
+            </t>
+            <div t-if="state.toast" class="ksw_m_toast" role="status">
+                <i class="fa fa-check" aria-hidden="true"/><span t-esc="state.toast"/>
+            </div>
+        </div>
+    </t>
+
+</templates>

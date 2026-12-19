@@ -261,7 +261,7 @@
             <xpath expr="//t[@t-name='card']/div" position="attributes">
                 <attribute name="t-attf-class">{{ record.x_receipt_reason.raw_value ? 'o_ksw_receipt_card' : '' }}</attribute>
             </xpath>
-            <xpath expr="//t[@t-name='card']/div/strong" position="after">
+            <xpath expr="//div[hasclass('o_ksw_wr_head')]" position="after">
                 <div t-if="record.x_receipt_reason.raw_value" class="o_ksw_receipt_tag my-1">
                     <span class="badge text-bg-warning"><i class="fa fa-exchange me-1"/>Vehicle Receipt ·
                         <field name="x_receipt_reason"/></span>

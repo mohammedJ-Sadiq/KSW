@@ -31,3 +31,12 @@
         width: auto !important;
     }
 }
+
+// A request card shows its description in two lines at most: the full text is
+// on the request.
+.o_kanban_renderer .o_ksw_wr_desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}

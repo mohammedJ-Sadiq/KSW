@@ -406,6 +406,18 @@ class HrLeave(models.Model):
              'request dates in place of the core Requested duration.',
     )
 
+    @api.depends('holiday_status_id', 'request_date_from', 'request_date_to', 'employee_id')
+    def _compute_duration_display(self):
+        """Lists and cards read duration_display: on an annual leave it says how
+        long the employee is away ("13 days"), never the balance it draws
+        ("0.81 days" for a 13-day vacation with a short balance). The balance
+        figures stay on the request's balance card."""
+        super()._compute_duration_display()
+        for leave in self.filtered(self._is_annual_leave):
+            cal_days, _hours = self._annual_cal_days(leave)
+            if cal_days:
+                leave.duration_display = '%g %s' % (float_round(cal_days, precision_digits=2), _('days'))
+
     @api.depends('holiday_status_id', 'request_date_from', 'request_date_to',
                  'employee_id', 'duration_display')
     def _compute_requested_days(self):

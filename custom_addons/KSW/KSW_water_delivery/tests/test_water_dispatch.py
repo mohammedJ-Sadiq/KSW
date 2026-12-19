@@ -207,6 +207,58 @@ class TestWaterDispatch(OfflineCaptureCommon):
         self.assertFalse(capture.picking_id)
 
 
+    # -- driver app 2.0 (Dec 2026) ------------------------------------------
+    def test_a_driver_may_deliver_less_than_dispatched(self):
+        """The tank took one of three: the note says one, and the
+        dispatcher is told. More than dispatched is still ignored (above)."""
+        dispatch = self._dispatch()
+        before = len(dispatch.message_ids)
+        capture = self.Capture.with_user(self.driver_user)._receive(
+            self._payload(dispatch_id=dispatch.id, entered_qty=1.0), self.driver)
+        self.assertEqual(capture.state, 'issued')
+        self.assertEqual(capture.picking_id.sudo().x_load_qty, 1.0)
+        self.assertGreater(len(dispatch.message_ids), before)
+
+    def test_another_unit_never_lowers_the_quantity(self):
+        dispatch = self._dispatch()
+        capture = self.Capture.with_user(self.driver_user)._receive(
+            self._payload(dispatch_id=dispatch.id, entered_qty=1.0, entered_uom='trip'),
+            self.driver)
+        self.assertEqual(capture.picking_id.sudo().x_load_qty, 3.0)
+
+    def test_cant_deliver_returns_the_job_to_the_branch_desk(self):
+        desk_two = self.env['res.users'].create({
+            'name': 'Second Desk', 'login': 'desk2@ksw.test',
+            'group_ids': [(6, 0, [self.env.ref('KSW_water_delivery.group_water_dispatch').id])],
+        })
+        self.picking_type.x_dispatcher_user_ids = [(4, desk_two.id)]
+        dispatch = self._dispatch()
+        Pending = self.Dispatch.with_user(desk_two)
+        self.assertNotIn(dispatch, Pending.search([('x_is_pending_my_action', '=', True)]))
+
+        problem = dispatch._water_driver_unable(self.driver, 'closed', 'gate locked')
+        self.assertFalse(problem)
+        self.assertEqual(dispatch.state, 'draft')
+        self.assertIn('gate locked', dispatch.x_returned_reason)
+        self.assertNotIn(dispatch, self.Dispatch._water_open_for_driver(self.driver))
+        # Waiting on every dispatcher of the branch, not only its creator.
+        self.assertIn(dispatch, Pending.search([('x_is_pending_my_action', '=', True)]))
+        self.assertIn(desk_two.partner_id, dispatch.message_ids[:1].partner_ids)
+
+        # Sent again: the reason is cleared and it leaves the desk's list.
+        dispatch.with_user(self.dispatch_user).action_dispatch()
+        self.assertFalse(dispatch.x_returned_reason)
+        self.assertNotIn(dispatch, Pending.search([('x_is_pending_my_action', '=', True)]))
+
+    def test_only_its_driver_can_send_it_back(self):
+        dispatch = self._dispatch()
+        self.assertTrue(dispatch._water_driver_unable(self.other_driver, 'closed'))
+        self.assertEqual(dispatch.state, 'dispatched')
+        self._confirm(dispatch)
+        self.assertTrue(dispatch._water_driver_unable(self.driver, 'closed'))
+        self.assertEqual(dispatch.state, 'delivered')
+
+
 @tagged('post_install', '-at_install')
 class TestDispatchOverTheAppRoutes(HttpCase):
     """The phone's own routes, over HTTP: the reference carries the mode and
@@ -274,3 +326,69 @@ class TestDispatchOverTheAppRoutes(HttpCase):
         self.assertEqual(self.dispatch.state, 'delivered')
         reference = self._rpc('/water/reference')['result']
         self.assertEqual(reference['dispatches'], [])
+
+    def test_cant_deliver_travels_in_the_sync_queue(self):
+        self.authenticate('dsp.driver@ksw.test', 'dsp.driver@ksw.test')
+        result = self._rpc('/water/sync', {'captures': [{
+            'kind': 'unable', 'uuid': 'dsp-unable-1', 'dispatch_id': self.dispatch.id,
+            'reason': 'full', 'note': '',
+        }]})['result']['results'][0]
+        self.assertEqual(result['status'], 'returned', result)
+        self.assertTrue(result['settled'])
+        self.assertEqual(self.dispatch.state, 'draft')
+        self.assertEqual(self.dispatch.x_returned_reason, 'Tank already full')
+        # Resent after a lost answer: settled, nothing changes twice.
+        again = self._rpc('/water/sync', {'captures': [{
+            'kind': 'unable', 'uuid': 'dsp-unable-1', 'dispatch_id': self.dispatch.id,
+            'reason': 'full',
+        }]})['result']['results'][0]
+        self.assertEqual(again['status'], 'returned', again)
+        self.assertEqual(self.dispatch.state, 'draft')
+
+    def test_the_driver_app_in_a_browser(self):
+        """The 2.0 screens, driven in Chrome: the next job is on top, the
+        app switches to Arabic right to left, and "Can't deliver" sends the
+        job back through the queue.
+
+        Needs `websocket-client` (project `.venv` only; with `odoo19env` it
+        silently skips, [[Odoo 19 Pitfalls]] #40)."""
+        code = """
+            (async () => {
+                const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+                const until = async (test, what) => {
+                    for (let i = 0; i < 60; i++) {
+                        const found = test();
+                        if (found) return found;
+                        await wait(250);
+                    }
+                    throw new Error('timed out waiting for ' + what);
+                };
+                const click = (selector) => document.querySelector(selector).click();
+                try {
+                    try { localStorage.removeItem('ksw-water-lang'); } catch (e) {}
+                    const title = await until(() => document.querySelector('.ksw-next-title'), 'the next job');
+                    if (!title.textContent.includes('Dispatch Client')) throw new Error('wrong job: ' + title.textContent);
+                    click('#ksw-lang');
+                    await until(() => document.documentElement.dir === 'rtl', 'right to left');
+                    if (!document.querySelector('.ksw-tabs').textContent.includes('مهامي')) throw new Error('tabs not in Arabic');
+                    click('#ksw-lang');
+                    await until(() => document.documentElement.dir === 'ltr', 'left to right');
+                    click('.ksw-next [data-dispatch]');
+                    await until(() => document.getElementById('ksw-slide'), 'the slide to deliver');
+                    if (!document.querySelector('.ksw-slide-label').textContent.includes('2')) throw new Error('slide without the quantity');
+                    click('#ksw-unable');
+                    await until(() => document.querySelector('[data-reason="closed"]'), 'the reasons');
+                    click('[data-reason="closed"]');
+                    await until(() => !document.getElementById('ksw-sheet-yes').disabled, 'send enabled');
+                    click('#ksw-sheet-yes');
+                    await until(() => document.querySelector('.ksw-hero-plain'), 'no more jobs');
+                    await until(() => document.querySelector('.ksw-status-ok'), 'everything sent');
+                    console.log('test successful');
+                } catch (error) {
+                    console.error(error.message);
+                }
+            })();
+        """
+        self.browser_js('/water/', code, login='dsp.driver@ksw.test', timeout=120)
+        self.assertEqual(self.dispatch.state, 'draft')
+        self.assertEqual(self.dispatch.x_returned_reason, 'Site closed')

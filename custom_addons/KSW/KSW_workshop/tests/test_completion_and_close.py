@@ -69,6 +69,20 @@ class TestCompletionAndClose(TransactionCase):
         with self.assertRaises(UserError):
             second.with_user(self.manager).action_complete()
 
+    def test_tedder_completes_without_an_odometer(self):
+        tedder = self.env['ksw.fleet.vehicle'].create({
+            'name': 'CLOSE-T', 'vehicle_type': 'tank', 'driver_id': self.requester.employee_id.id,
+            'client_id': self.env.company.partner_id.id})
+        request = self.env['ksw.workshop.request'].with_user(self.requester).create({
+            'vehicle_type': 'tank', 'vehicle_id': tedder.id,
+            'driver_id': self.requester.employee_id.id, 'description': 'Valve leaks'})
+        request.with_user(self.manager).action_start()
+        request.with_user(self.manager).write({
+            'labor_line_ids': [(0, 0, {'description': 'Valve seal', 'technician_id': self.external.id})]})
+        self.assertFalse(request.x_completion_missing)
+        request.with_user(self.manager).action_complete()
+        self.assertEqual(request.state, 'completed')
+
     # Close: No Work Needed ----------------------------------------------------
     def test_manager_closes_a_request_that_needs_no_work(self):
         request = self._request()

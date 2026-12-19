@@ -461,7 +461,10 @@ class KswAiTools(models.AbstractModel):
         if value is False or value is None:
             return ''
         if field.type == 'many2one':
-            if not hasattr(value, 'display_name'):
+            # Not hasattr(value, 'display_name'): that reads the name, and a
+            # link to a record the user cannot open (his payslip's batch)
+            # raised outside the try and failed the whole query.
+            if not isinstance(value, models.BaseModel):
                 return value[1] if isinstance(value, (list, tuple)) else value
             try:
                 return value.display_name
@@ -474,7 +477,10 @@ class KswAiTools(models.AbstractModel):
                         value.id).display_name
                 return '…'
         if field.type in ('one2many', 'many2many'):
-            names = value.mapped('display_name')
+            try:
+                names = value.mapped('display_name')
+            except AccessError:
+                return '…'
             return ', '.join(names[:5]) + (' …' if len(names) > 5 else '')
         if field.type == 'selection':
             return dict(field._description_selection(self.env)).get(

@@ -855,3 +855,15 @@ msgstr "أصول تقنية المعلومات بانتظاري"
 #: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_documents
 msgid "Scanned documents to confirm"
 msgstr "وثائق مرفوعة بانتظار الاعتماد"
+
+#. module: KSW_backend_theme
+#. odoo-javascript
+#: code:addons/KSW_backend_theme/static/src/home/home.xml:0
+msgid "Show all"
+msgstr "عرض الكل"
+
+#. module: KSW_backend_theme
+#. odoo-javascript
+#: code:addons/KSW_backend_theme/static/src/home/home.xml:0
+msgid "Show less"
+msgstr "عرض أقل"

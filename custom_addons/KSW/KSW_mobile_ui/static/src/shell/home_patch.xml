@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="KSW_mobile_ui.Home" t-inherit="KSW_backend_theme.Home" t-inherit-mode="extension">
+        <!-- Phones: quick actions under the greeting, then More for the rest. -->
+        <xpath expr="//header[hasclass('ksw_home_head')]" position="after">
+            <div t-if="env.isSmall and kswPhone.launchers.length" class="ksw_m_quick" role="group" aria-label="New request">
+                <button t-foreach="kswQuickActions" t-as="launcher" t-key="launcher.key" type="button"
+                        class="ksw_m_quick_btn" t-on-click="() => this.kswLaunch(launcher)">
+                    <i t-attf-class="fa {{ launcher.icon }}" aria-hidden="true"/>
+                    <span t-esc="launcher.short"/>
+                </button>
+                <button t-if="kswPhone.launchers.length > kswQuickActions.length" type="button"
+                        class="ksw_m_quick_btn ksw_m_quick_more" t-on-click="openNewSheet">
+                    <i class="fa fa-plus" aria-hidden="true"/>
+                    <span>More</span>
+                </button>
+            </div>
+        </xpath>
+        <!-- Phones, once: sign in with Face ID next time. -->
+        <xpath expr="//section[hasclass('ksw_home_waiting_section')]" position="before">
+            <div t-if="env.isSmall and kswPhone.passkey" class="ksw_m_offer" role="note">
+                <i class="fa fa-lock ksw_m_offer_icon" aria-hidden="true"/>
+                <div class="ksw_m_offer_text">
+                    <b>Sign in with Face ID next time</b>
+                    <span>Or a fingerprint. No password to type on this phone.</span>
+                </div>
+                <div class="ksw_m_offer_acts">
+                    <button type="button" class="btn btn-primary" t-on-click="kswSetUpPasskey">Set up</button>
+                    <button type="button" class="ksw_m_link" t-on-click="kswDismissPasskey">Not now</button>
+                </div>
+            </div>
+        </xpath>
+        <!-- Phones: what I asked for, after what waits for me. -->
+        <xpath expr="//section[hasclass('ksw_home_waiting_section')]" position="after">
+            <section t-if="env.isSmall and kswPhone.mine and (kswPhone.mine.rows.length or kswBalanceLabel)"
+                     class="ksw_home_section ksw_m_mine_section" aria-labelledby="ksw_m_mine">
+                <div class="ksw_home_section_head">
+                    <h2 id="ksw_m_mine">My requests</h2>
+                    <button type="button" class="ksw_m_link ksw_m_see_all" t-on-click="kswOpenMyRequests">See all</button>
+                </div>
+                <div class="ksw_m_group">
+                    <div t-if="kswBalanceLabel" class="ksw_m_row ksw_m_row_short ksw_m_balance">
+                        <span class="ksw_m_tile ksw_m_tile_time_off"><i class="fa fa-plane" aria-hidden="true"/></span>
+                        <span class="ksw_m_row_body">
+                            <span class="ksw_m_row_title">Annual leave balance</span>
+                            <span class="ksw_m_row_value ksw_m_balance_value" t-esc="kswBalanceLabel"/>
+                        </span>
+                    </div>
+                    <t t-foreach="kswPhone.mine.rows" t-as="row" t-key="row.model + row.id">
+                        <t t-call="KSW_mobile_ui.MyRequestRow"/>
+                    </t>
+                </div>
+            </section>
+        </xpath>
+    </t>
+
+    <!-- One request of mine: what, when, where it stands, who it waits on. -->
+    <t t-name="KSW_mobile_ui.MyRequestRow">
+        <button type="button" class="ksw_m_row ksw_m_mine_row" t-on-click="() => this.kswOpenRequest(row)">
+            <span t-attf-class="ksw_m_tile ksw_m_tile_req"><i t-attf-class="fa {{ row.icon }}" aria-hidden="true"/></span>
+            <span class="ksw_m_row_body">
+                <span class="ksw_m_row_text">
+                    <span class="ksw_m_row_title" t-esc="row.title"/>
+                    <span class="ksw_m_row_sub">
+                        <t t-esc="row.kind"/>
+                        <t t-if="row.waiting"> · <t t-esc="row.waiting"/></t>
+                    </span>
+                    <span t-attf-class="ksw_m_badge ksw_m_tone_{{ kswTone(row) }}" t-esc="row.status"/>
+                </span>
+                <i class="fa fa-angle-right ksw_m_chevron" aria-hidden="true"/>
+            </span>
+        </button>
+    </t>
+
+</templates>

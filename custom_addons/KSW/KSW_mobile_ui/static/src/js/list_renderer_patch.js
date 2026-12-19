@@ -2,6 +2,7 @@ import { patch } from "@web/core/utils/patch";
 import { ListRenderer } from "@web/views/list/list_renderer";
 
 const MOBILE_HIDE = "ksw_m_hide";
+const PHONE_HINTS = ["ksw_m_title", "ksw_m_status"];
 
 function isMobileHidden(node) {
     return (node.className || "").split(" ").includes(MOBILE_HIDE);
@@ -31,5 +32,19 @@ patch(ListRenderer.prototype, {
             }
         }
         return kept;
+    },
+
+    // ksw_m_title / ksw_m_status (mobile.scss) must reach the cell even when
+    // the column has a widget: core adds a column's class to plain cells only.
+    getCellClass(column, record) {
+        let classNames = super.getCellClass(...arguments);
+        if (this.env.isSmall && column.type === "field") {
+            for (const hint of PHONE_HINTS) {
+                if ((column.attrs?.class || "").split(" ").includes(hint) && !classNames.includes(hint)) {
+                    classNames = `${classNames} ${hint}`;
+                }
+            }
+        }
+        return classNames;
     },
 });

@@ -4311,3 +4311,105 @@ msgstr "المكان"
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_form
 msgid "Why it was rejected: the driver recorded it as delivered, so the reason is the record"
 msgstr "سبب الرفض: سجّله السائق كمُسلَّم، فالسبب هو السجل"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_dispatch.py:0
+msgid "Site closed"
+msgstr "الموقع مغلق"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_dispatch.py:0
+msgid "No access to the tank"
+msgstr "لا يمكن الوصول إلى الخزان"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_dispatch.py:0
+msgid "Client refused the water"
+msgstr "رفض العميل الاستلام"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_dispatch.py:0
+msgid "Tank already full"
+msgstr "الخزان ممتلئ"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_dispatch.py:0
+msgid "Other"
+msgstr "أخرى"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_dispatch.py:0
+msgid "%s was given to another driver."
+msgstr "أُسند %s إلى سائق آخر."
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_dispatch.py:0
+msgid "%s is no longer waiting for delivery."
+msgstr "لم يعد %s بانتظار التوصيل."
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_dispatch.py:0
+msgid "Could not deliver:"
+msgstr "تعذر التوصيل:"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_capture.py:0
+msgid "Delivered less than dispatched:"
+msgstr "سُلّمت كمية أقل من المطلوبة:"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_capture.py:0
+msgid "Accept"
+msgstr "قبول"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_capture.py:0
+msgid "trips"
+msgstr "نقلات"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/controllers/water_app.py:0
+msgid "This job no longer exists."
+msgstr "لم تعد هذه المهمة موجودة."
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_form
+msgid "The driver could not deliver:"
+msgstr "تعذر على السائق التوصيل:"
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_form
+msgid "Choose another driver and dispatch again, or cancel."
+msgstr "اختر سائقاً آخر وأعد التوزيع، أو ألغِ الأمر."
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_returned_reason
+msgid "Driver Could Not Deliver"
+msgstr "سبب تعذر التوصيل"
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_returned_on
+msgid "Returned On"
+msgstr "تاريخ الإرجاع"
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_search
+msgid "Returned by the Driver"
+msgstr "أعادها السائق"
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_search
+msgid "Open or Today"
+msgstr "المفتوحة أو مهام اليوم"

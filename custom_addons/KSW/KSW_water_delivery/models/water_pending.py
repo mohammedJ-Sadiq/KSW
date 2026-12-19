@@ -70,10 +70,16 @@ class KswWaterDispatch(models.Model):
 
     @api.model
     def _pending_domain(self):
-        """A draft dispatch waits on the dispatcher who started it."""
+        """A draft dispatch waits on the dispatcher who started it; one the
+        driver sent back ("Can't deliver") waits on every dispatcher of its
+        branch, since whoever is at the desk re-sends it."""
         if not self.env.user.has_group(DISPATCHER):
             return Domain.FALSE
-        return Domain([('state', '=', 'draft'), ('create_uid', '=', self.env.uid)])
+        uid = self.env.uid
+        return Domain('state', '=', 'draft') & (
+            Domain('create_uid', '=', uid)
+            | (Domain('x_returned_reason', '!=', False)
+               & Domain('picking_type_id.x_dispatcher_user_ids', 'in', [uid])))
 
 
 MAP_URL = 'https://www.google.com/maps/search/?api=1&query=%.7f,%.7f'

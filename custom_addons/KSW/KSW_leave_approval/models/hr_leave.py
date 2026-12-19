@@ -5,6 +5,38 @@ from odoo.fields import Domain
 class HrLeave(models.Model):
     _inherit = 'hr.leave'
 
+    # ==================================================================
+    # Grouped by Kind (Waiting for Me opens so), every group opens: it is the
+    # viewer's own work. Except for the company's HR leave manager, whose
+    # vacations stay folded (Dec 2026): his approvals are the other time off;
+    # a vacation's HR review is a job he opens on purpose. A list folds every
+    # group unless web_read_group returns __fold; pivot and graph never get
+    # the key (web_read_group sets the context, nothing else does).
+    # ==================================================================
+    # Same decorators as the core methods: without @api.model, call_kw takes
+    # the RPC's first argument for record ids and every grouped list fails.
+    @api.model
+    @api.readonly
+    def web_read_group(self, domain, groupby, *args, **kwargs):
+        if groupby and groupby[0] == 'x_request_kind':
+            self = self.with_context(ksw_kind_groups=True,
+                                     ksw_fold_vacations=self._ksw_folds_vacations())
+        return super(HrLeave, self).web_read_group(domain, groupby, *args, **kwargs)
+
+    @api.model
+    @api.readonly
+    def formatted_read_group(self, domain, groupby=(), *args, **kwargs):
+        groups = super().formatted_read_group(domain, groupby, *args, **kwargs)
+        if self.env.context.get('ksw_kind_groups') and groupby and groupby[0] == 'x_request_kind':
+            fold_vacations = self.env.context.get('ksw_fold_vacations')
+            for group in groups:
+                group['__fold'] = bool(fold_vacations and group.get('x_request_kind') == 'vacation')
+        return groups
+
+    def _ksw_folds_vacations(self):
+        user = self.env.user
+        return user in user.company_ids.sudo().x_hr_leave_manager_id
+
     def _is_annual_leave_logic(self):
         """Check if the leave is an annual vacation handled by KSW_annual_leave."""
         return self.holiday_status_id and self.holiday_status_id.is_annual_leave

@@ -75,6 +75,14 @@ class TestReviewerRole(TransactionCase):
         self.assertIn('odometer_reading', arch)
         self.assertIn('name="note"', arch)
 
+    def test_repair_report_tab_is_there_before_start(self):
+        # A tab that only appears on Start is not selected by the open form:
+        # the report stayed out of sight until F5 (KSWCO WS20210, Dec 2026).
+        arch = etree.fromstring(
+            self.env['ksw.workshop.request'].with_user(self.manager).get_view(view_type='form')['arch'])
+        page = arch.xpath("//page[@name='repair_report']")[0]
+        self.assertFalse(page.get('invisible'))
+
     def test_reviewer_is_not_notified_and_admin_is_not_emailed(self):
         admin = self.env.ref('base.user_admin')
         admin.write({'group_ids': [(4, self.env.ref('KSW_workshop.group_workshop_manager').id)]})

@@ -16,7 +16,7 @@ DRIVER_GROUP = 'KSW_water_delivery.group_water_driver'
 # worker keys its cache on it, so a bump is how a driver's phone picks up a new
 # version of the app -- there is no other route in, because the whole point is
 # that it does not go to the network to find out.
-APP_VERSION = '1.0.11'
+APP_VERSION = '2.0.0'
 
 
 class KswWaterApp(http.Controller):
@@ -70,7 +70,7 @@ class KswWaterApp(http.Controller):
             'scope': '/water/',
             'display': 'standalone',
             'background_color': '#ffffff',
-            'theme_color': '#0b5ed7',
+            'theme_color': '#0b7899',
             'orientation': 'portrait',
             'icons': [{
                 'src': '/KSW_water_delivery/static/description/icon.svg',
@@ -173,6 +173,8 @@ class KswWaterApp(http.Controller):
             'credit_hold': partner.id in credit_hold,
             'usual': partner.id in normal_ids,
             'location_pending': partner.id in pending_ids,
+            # The Call button on the job (KSW driver app 2.0).
+            'phone': partner.phone or '',
             'products': by_partner.get(partner.id, []),
         } for partner in rated.sudo() if by_partner.get(partner.id)]
         clients.sort(key=lambda c: (not c['usual'], c['name']))
@@ -196,6 +198,7 @@ class KswWaterApp(http.Controller):
                     'anywhere': partner.id in anywhere,
                     'credit_hold': partner.id in credit_hold,
                     'location_pending': partner.id in pending_ids,
+                    'phone': dispatch.x_buyer_phone or partner.phone or '',
                     'products': [],
                 },
                 # Paid at the desk: the driver must not collect it again.
@@ -219,7 +222,9 @@ class KswWaterApp(http.Controller):
         return {
             'app_version': APP_VERSION,
             'driver': {'id': employee.id, 'name': employee.name},
-            'user': {'id': request.env.user.id, 'name': request.env.user.name},
+            'user': {'id': request.env.user.id, 'name': request.env.user.name,
+                     # The app's own language switch starts from the user's language.
+                     'lang': request.env.user.lang or 'en_US'},
             'vehicle': {
                 'id': vehicle.id,
                 'name': vehicle.display_name,
@@ -265,6 +270,11 @@ class KswWaterApp(http.Controller):
         results = []
         for payload in (captures or []):
             uuid = (payload or {}).get('uuid')
+            if (payload or {}).get('kind') == 'unable':
+                # "Can't deliver" travels in the same queue as deliveries, so it
+                # waits out a dead spot the same way.
+                results.append(self._water_unable(payload, employee))
+                continue
             try:
                 # Each capture in its own savepoint: a failure inside the ORM
                 # would otherwise poison the transaction for the rest of the
@@ -294,6 +304,24 @@ class KswWaterApp(http.Controller):
                 })
         return {'results': results}
 
+    def _water_unable(self, payload, employee):
+        """The driver could not deliver a dispatch: it goes back to the
+        dispatcher with his reason. Settled either way: a reason the server
+        cannot apply (the job was reassigned meanwhile) is answered, not retried."""
+        uuid = payload.get('uuid')
+        try:
+            with request.env.cr.savepoint():
+                dispatch = request.env['ksw.water.dispatch'].sudo().browse(
+                    int(payload.get('dispatch_id') or 0)).exists()
+                message = dispatch._water_driver_unable(
+                    employee, payload.get('reason') or '', payload.get('note') or '') if dispatch \
+                    else _('This job no longer exists.')
+            return {'uuid': uuid, 'status': 'returned' if not message else 'failed',
+                    'note': dispatch.name if dispatch else '', 'message': message or '', 'settled': True}
+        except Exception as error:  # noqa: BLE001 - one bad item, not the batch
+            _logger.exception('KSW_water_delivery: unable report %s failed', uuid)
+            return {'uuid': uuid, 'status': 'error', 'message': str(error), 'settled': False}
+
     @http.route('/water/pin', type='jsonrpc', auth='user')
     def water_pin(self, pins=None, **kwargs):
         """Client locations the driver sent from the site. Each one becomes a
@@ -317,6 +345,11 @@ class KswWaterApp(http.Controller):
             'date': picking.x_captured_at and picking.x_captured_at.isoformat()
             or (picking.create_date and picking.create_date.isoformat()) or '',
             'qty': picking.x_load_qty,
+            # What the driver entered ("2 trips"), beside the product quantity.
+            'entered_qty': picking.x_entered_qty,
+            'entered_uom': picking.x_entered_uom or 'product',
+            'uom': picking.move_ids[:1].product_uom.name or '',
+            'currency': picking.x_currency_id.name or '',
             'total': picking.x_amount_total,
             'offline': picking.x_issued_offline,
             'held': picking.x_location_exception,

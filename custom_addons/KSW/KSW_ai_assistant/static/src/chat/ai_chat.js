@@ -1,4 +1,4 @@
-import { Component, markup, onWillStart, useRef, useState } from "@odoo/owl";
+import { Component, markup, onMounted, onWillStart, useRef, useState } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
@@ -42,9 +42,16 @@ export class KswAiChat extends Component {
             question: "",
             busy: false,
             page: this.props.page || null,
+            suggestions: [],
         });
         onWillStart(async () => {
             this.state.status = await this.orm.call("ksw.ai.conversation", "ksw_ai_status", []);
+        });
+        onMounted(async () => {
+            if (this.state.status?.enabled) {
+                this.state.suggestions = await this.orm.call(
+                    "ksw.ai.conversation", "ksw_ai_suggestions", []);
+            }
         });
     }
 
@@ -56,12 +63,8 @@ export class KswAiChat extends Component {
                 _t("What changed compared with last month?"),
             ];
         }
-        return [
-            _t("Show me all loans above 5,000 SAR"),
-            _t("Who is on annual leave this week?"),
-            _t("Total deductions per department this month"),
-            _t("Employees absent more than 3 days last month"),
-        ];
+        // Chosen on the server: only questions this user's access answers.
+        return this.state.suggestions;
     }
 
     useExample(text) {

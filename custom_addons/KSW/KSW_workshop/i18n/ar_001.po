@@ -3635,3 +3635,8 @@ msgstr "ما أُنجز: سطر عمل يسمّي الفني (أو موقع ال
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_form
 msgid "Withdraw this request? It is closed and the workshop does no work on it."
 msgstr "سحب هذا الطلب؟ يُغلق ولن تعمل عليه الورشة."
+
+#. module: KSW_workshop
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_form
+msgid "The repair report opens when the workshop presses Start."
+msgstr "يُفتح تقرير الإصلاح عندما تضغط الورشة «بدء العمل»."
