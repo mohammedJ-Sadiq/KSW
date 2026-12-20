@@ -19,6 +19,8 @@ MOVING_KMH = 3          # below this a GPS fix is treated as standing still (GPS
 STOP_GAP_S = 180        # standing still this long ends a trip
 MIN_TRIP_KM = 0.2       # shorter "trips" are parking manoeuvres
 MAX_RANGE_DAYS = 31
+LIVE_CACHE_S = 20         # one Eagle read of the live fleet is shared this long
+_LIVE_CACHE = {}          # dbname -> (monotonic time, payload)
 
 # Endpoint catalogue shown on the API Capabilities tab. ``check`` entries are
 # safe read-only GETs the tab can call live; ``module`` says where the data
@@ -126,11 +128,12 @@ class KswEagleLive(models.AbstractModel):
     def get_dashboard_meta(self):
         self._check_user()
         Asset = self.env['ksw.eagle.asset']
+        last = self.env['ksw.eagle.sync.log']._last()
         return {
             'configured': self._is_configured(),
             'is_manager': self.env.user.has_group('KSW_eagle_iot.group_eagle_manager'),
-            'last_sync': self._param('last_sync') or False,
-            'last_sync_message': self._param('last_sync_message') or '',
+            'last_sync': fields.Datetime.to_string(last.started_on) if last else False,
+            'last_sync_message': last.message or '',
             'key_mode': self._key_mode(),
             'assets': [{'eagle_id': a.eagle_id, 'id': a.id, 'name': a.name}
                        for a in Asset.search([('enabled', '=', True)] if self._key_mode() else [], order='name')],
@@ -141,8 +144,23 @@ class KswEagleLive(models.AbstractModel):
 
     @api.model
     def get_live_fleet(self):
-        """Current position and state of every asset in the inventory."""
+        """Current position and state of every asset in the inventory.
+
+        Every open live map asks every 30 s, and the answer is the same for
+        all of them (the group check is the only gate), so one Eagle read is
+        shared for LIVE_CACHE_S per database instead of one per open tab.
+        """
         self._check_user()
+        key = self.env.cr.dbname
+        hit = _LIVE_CACHE.get(key)
+        if hit and time.monotonic() - hit[0] < LIVE_CACHE_S:
+            return hit[1]
+        payload = self._read_live_fleet()
+        _LIVE_CACHE[key] = (time.monotonic(), payload)
+        return payload
+
+    @api.model
+    def _read_live_fleet(self):
         if self._key_mode():
             return self._ext_live_fleet()
         summary, read, track, coords = self._collect_asset_sources()
@@ -302,6 +320,7 @@ class KswEagleLive(models.AbstractModel):
                 'drv': p.get('driverName') or '',
                 'bat': p.get('batteryVoltage'),
                 'geo': ', '.join(g.get('name') or '' for g in p.get('geofenceIds') or [] if g.get('name')),
+                'odo': None,
             })
         return points, {
             'id': info.get('assetId') or int(eagle_id),
@@ -413,7 +432,7 @@ class KswEagleLive(models.AbstractModel):
     # ------------------------------------------------------------------
     @api.model
     def get_capabilities(self):
-        self._check_user()
+        self._check_manager()
         key = self._key_mode()
         return {
             'base_url': self._base_url(),
@@ -427,7 +446,7 @@ class KswEagleLive(models.AbstractModel):
     @api.model
     def check_capability(self, key):
         """Call one read-only endpoint now and report how it answered."""
-        self._check_user()
+        self._check_manager()
         cap = next((c for c in CAPABILITIES + CAPABILITIES_KEY if c[0] == key and c[4]), None)
         if not cap:
             raise UserError(_('This capability cannot be checked live.'))

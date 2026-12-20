@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Daily vehicle records: one row per tracker per day, built nightly. -->
+    <record id="ksw_eagle_asset_day_view_list" model="ir.ui.view">
+        <field name="name">ksw.eagle.asset.day.list</field>
+        <field name="model">ksw.eagle.asset.day</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-muted="not used">
+                <field name="date"/>
+                <field name="asset_id"/>
+                <field name="distance_km" sum="Total"/>
+                <field name="driving_hours" widget="float_time" sum="Total"/>
+                <field name="idle_hours" widget="float_time" sum="Total" optional="show"/>
+                <field name="stopped_hours" widget="float_time" optional="hide"/>
+                <field name="trip_count" sum="Total"/>
+                <field name="first_move" optional="show"/>
+                <field name="last_move" optional="show"/>
+                <field name="max_speed" optional="show"/>
+                <field name="overspeed_count" optional="show" decoration-danger="overspeed_count &gt; 0"/>
+                <field name="drivers" optional="hide"/>
+                <field name="point_count" optional="hide"/>
+                <field name="used" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ksw_eagle_asset_day_view_form" model="ir.ui.view">
+        <field name="name">ksw.eagle.asset.day.form</field>
+        <field name="model">ksw.eagle.asset.day</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <div class="oe_title"><h1><field name="display_name"/></h1></div>
+                    <group>
+                        <group string="Use">
+                            <field name="distance_km"/>
+                            <field name="trip_count"/>
+                            <field name="driving_hours" widget="float_time"/>
+                            <field name="idle_hours" widget="float_time"/>
+                            <field name="stopped_hours" widget="float_time"/>
+                            <field name="first_move"/>
+                            <field name="last_move"/>
+                        </group>
+                        <group string="Behaviour">
+                            <field name="max_speed"/>
+                            <field name="overspeed_count"/>
+                            <field name="drivers"/>
+                            <field name="odometer_start"/>
+                            <field name="odometer_end"/>
+                            <field name="point_count"/>
+                            <field name="built_on"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="ksw_eagle_asset_day_view_search" model="ir.ui.view">
+        <field name="name">ksw.eagle.asset.day.search</field>
+        <field name="model">ksw.eagle.asset.day</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="asset_id"/>
+                <field name="drivers"/>
+                <filter string="Yesterday" name="filter_yesterday"
+                        domain="[('date', '=', (context_today() - relativedelta(days=1)).strftime('%Y-%m-%d'))]"/>
+                <filter string="Last 7 Days" name="filter_week"
+                        domain="[('date', '&gt;=', (context_today() - relativedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                <filter string="Date" name="filter_date" date="date"/>
+                <separator/>
+                <filter string="Used" name="filter_used" domain="[('used', '=', True)]"/>
+                <filter string="Not Used" name="filter_not_used" domain="[('used', '=', False)]"/>
+                <filter string="Over 120 km/h" name="filter_overspeed" domain="[('overspeed_count', '&gt;', 0)]"/>
+                <group>
+                    <filter string="Tracker" name="group_asset" context="{'group_by': 'asset_id'}"/>
+                    <filter string="Day" name="group_day" context="{'group_by': 'date:day'}"/>
+                    <filter string="Month" name="group_month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="ksw_eagle_asset_day_view_pivot" model="ir.ui.view">
+        <field name="name">ksw.eagle.asset.day.pivot</field>
+        <field name="model">ksw.eagle.asset.day</field>
+        <field name="arch" type="xml">
+            <pivot string="Daily Vehicle Report">
+                <field name="asset_id" type="row"/>
+                <field name="date" interval="day" type="col"/>
+                <field name="distance_km" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="ksw_eagle_asset_day_view_graph" model="ir.ui.view">
+        <field name="name">ksw.eagle.asset.day.graph</field>
+        <field name="model">ksw.eagle.asset.day</field>
+        <field name="arch" type="xml">
+            <graph string="Daily Vehicle Report" type="bar">
+                <field name="date" interval="day"/>
+                <field name="distance_km" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="ksw_eagle_asset_day_action" model="ir.actions.act_window">
+        <field name="name">Daily Vehicle Report</field>
+        <field name="res_model">ksw.eagle.asset.day</field>
+        <field name="view_mode">list,pivot,graph,form</field>
+        <field name="context">{'search_default_filter_yesterday': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No daily records yet</p>
+            <p>Every night Eagle IoT records what each tracked vehicle did the day before: distance, driving and
+               idling time, trips and top speed. The first records appear the morning after the connection is set.</p>
+        </field>
+    </record>
+
+    <!-- Integration monitor -->
+    <record id="ksw_eagle_sync_log_view_list" model="ir.ui.view">
+        <field name="name">ksw.eagle.sync.log.list</field>
+        <field name="model">ksw.eagle.sync.log</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-danger="failed">
+                <field name="started_on"/>
+                <field name="kind"/>
+                <field name="duration_s"/>
+                <field name="message"/>
+                <field name="failed" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ksw_eagle_sync_log_view_search" model="ir.ui.view">
+        <field name="name">ksw.eagle.sync.log.search</field>
+        <field name="model">ksw.eagle.sync.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="message"/>
+                <filter string="Failed" name="filter_failed" domain="[('failed', '=', True)]"/>
+                <separator/>
+                <filter string="Master Data Sync" name="filter_sync" domain="[('kind', '=', 'sync')]"/>
+                <filter string="Daily Records" name="filter_days" domain="[('kind', '=', 'days')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="ksw_eagle_sync_log_action" model="ir.actions.act_window">
+        <field name="name">Sync Log</field>
+        <field name="res_model">ksw.eagle.sync.log</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

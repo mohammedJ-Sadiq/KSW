@@ -5,5 +5,7 @@ from . import eagle_report
 from . import eagle_sync
 from . import eagle_external
 from . import eagle_live
+from . import eagle_sync_log
+from . import eagle_day
 from . import res_config_settings
 from . import ir_ui_menu

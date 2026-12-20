@@ -109,3 +109,10 @@
         width: auto;
     }
 }
+
+// Asset photo on the Assets kanban card (a fixed square, so cards line up).
+.o_ksw_eagle_thumb {
+    width: 64px;
+    min-width: 64px;
+    height: 64px;
+}

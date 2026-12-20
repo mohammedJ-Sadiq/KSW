@@ -1,6 +1,6 @@
 {
     'name': 'KSW Eagle IoT',
-    'version': '19.0.2.1.0',
+    'version': '19.0.2.2.0',
     'author': 'KSW - MURTAJA ALBASTI',
     'category': 'Operations/Fleet',
     'summary': 'Live map, assets, trip history, fuel and reports from the Eagle-IoT tracking API',
@@ -26,6 +26,7 @@ The module only reads from Eagle. It never changes anything on the platform.
         'views/eagle_asset_views.xml',
         'views/eagle_master_views.xml',
         'views/eagle_report_views.xml',
+        'views/eagle_day_views.xml',
         'views/res_config_settings_views.xml',
         'views/menus.xml',
     ],

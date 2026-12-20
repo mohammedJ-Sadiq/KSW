@@ -106,6 +106,9 @@ class KswEagleAsset(models.Model):
     odometer_km = fields.Float('Odometer / Distance (km)')
     current_geofence = fields.Char('Current Geofence')
     communicated_3h = fields.Boolean('Reported in Last 3 h')
+    status_since = fields.Datetime('In This State Since',
+                                   help='When the vehicle started moving, idling or stopping (Eagle motion '
+                                        'times); for an offline tracker, its last contact.')
     # Relations
     geofence_ids = fields.Many2many('ksw.eagle.geofence', string='Geofences')
     device_ids = fields.One2many('ksw.eagle.device', 'asset_id', 'GPS Devices')

@@ -13,7 +13,7 @@ import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
 
-import { STATUS, SAUDI_BOUNDS, createSaudiMap, escapeHtml, inSaudi, loadLeaflet } from "@KSW_eagle_iot/map_utils";
+import { ROUTE, STATUS, SAUDI_BOUNDS, createSaudiMap, escapeHtml, inSaudi, loadLeaflet } from "@KSW_eagle_iot/map_utils";
 
 export { STATUS };
 const REFRESH_MS = 30000;
@@ -392,9 +392,9 @@ class EagleTripHistory extends Component {
             return;
         }
         const latlngs = points.map((p) => [p.lat, p.lng]);
-        L.polyline(latlngs, { color: "#94a3b8", weight: 3, opacity: 0.7 }).addTo(this.layer);
+        L.polyline(latlngs, { color: ROUTE.other, weight: 3, opacity: 0.7 }).addTo(this.layer);
         for (const t of trips) {
-            L.polyline(latlngs.slice(t.start_index, t.end_index + 1), { color: "#2563eb", weight: 4 }).addTo(this.layer);
+            L.polyline(latlngs.slice(t.start_index, t.end_index + 1), { color: ROUTE.trip, weight: 4 }).addTo(this.layer);
         }
         for (const s of stops) {
             L.circleMarker([s.lat, s.lng], { radius: 6, color: "#fff", weight: 2, fillColor: "#f59e0b", fillOpacity: 1 })
@@ -405,8 +405,8 @@ class EagleTripHistory extends Component {
             L.circleMarker([p.lat, p.lng], { radius: 8, color: "#fff", weight: 2, fillColor: color, fillOpacity: 1 })
                 .bindTooltip(`<b>${escapeHtml(label)}</b> ${escapeHtml(fmtDateTime(p.t))}<br/>${escapeHtml(p.addr)}`)
                 .addTo(this.layer);
-        mk(points[0], "#16a34a", _t("Start"));
-        mk(points[points.length - 1], "#dc2626", _t("End"));
+        mk(points[0], ROUTE.start, _t("Start"));
+        mk(points[points.length - 1], ROUTE.end, _t("End"));
         this.cursor = L.circleMarker(latlngs[0], { radius: 9, color: "#111827", weight: 3, fillColor: "#fde047", fillOpacity: 1 }).addTo(this.layer);
         this.highlight = null;
         this.map.fitBounds(latlngs, { padding: [30, 30], maxZoom: 15 });
@@ -616,8 +616,11 @@ export class EagleLive extends Component {
     }
 
     get visibleTabs() {
-        // Fuel analytics exists only on the user-login API.
-        return this.tabs.filter((t) => t[0] !== "fuel" || !this.state.meta?.key_mode);
+        // Fuel analytics exists only on the user-login API; the API check is
+        // integration tooling, for the people who own the connection.
+        return this.tabs.filter((t) =>
+            (t[0] !== "fuel" || !this.state.meta?.key_mode) && (t[0] !== "caps" || this.state.meta?.is_manager)
+        );
     }
 
     setTab(tab) {

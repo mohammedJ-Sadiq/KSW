@@ -1,6 +1,6 @@
 {
     'name': 'KSW Vehicle Allocation: Eagle IoT Tracking',
-    'version': '19.0.1.3.0',
+    'version': '19.0.1.4.0',
     'author': 'Mohammed Albadr',
     'category': 'Operations/Fleet',
     'summary': 'Eagle-IoT tracking data and a live map on the Vehicle Allocation vehicles',
@@ -23,6 +23,9 @@ ignition, driver, odometer, battery, geofence.
     'assets': {
         'web.assets_backend': [
             'KSW_fleet_allocation_eagle/static/src/**/*',
+        ],
+        'web.assets_tests': [
+            'KSW_fleet_allocation_eagle/static/tests/tours/*.js',
         ],
     },
     'auto_install': True,

@@ -7,8 +7,10 @@ class KswEagleApi(models.AbstractModel):
     @api.model
     def _sync_all(self):
         result = super()._sync_all()
+        if result.get('skipped'):
+            return result   # the sync that holds the lock links its own vehicles
         linked = self.env['ksw.fleet.vehicle'].sudo()._eagle_auto_link()
         if linked:
             result['message'] = '%s. %s' % (result['message'], _('%s vehicle(s) linked to their tracker', linked))
-            self._set_param('last_sync_message', result['message'])
+            result['log'].message = result['message']
         return result

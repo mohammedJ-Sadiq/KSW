@@ -1,7 +1,13 @@
+from datetime import timedelta
+from unittest.mock import patch
+
+from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
-from odoo.addons.KSW_fleet_allocation_eagle.models.ksw_fleet_vehicle import match_key
+from odoo.addons.KSW_eagle_iot.models.eagle_day import day_stats
+from odoo.addons.KSW_fleet_allocation_eagle.models.ksw_fleet_vehicle import duration_text, match_key
+from odoo.addons.KSW_fleet_allocation_eagle.models.ksw_odometer import odometer_off
 
 
 @tagged('post_install', '-at_install')
@@ -151,3 +157,78 @@ class TestVehicleEagle(TransactionCase):
         new = Asset.create({'eagle_id': 900021, 'name': 'IS9313', 'enabled': True})
         Vehicle._eagle_auto_link()
         self.assertEqual(v.x_eagle_asset_id, new, 'Disabled tracker released, replacement linked.')
+
+    def test_refresh_reuses_a_read_under_a_minute_old(self):
+        """Refresh from Eagle reads the whole fleet; pressing it again right away does not."""
+        Api = type(self.env['ksw.eagle.api'])
+        Asset = self.env['ksw.eagle.asset']
+        Asset.search([]).write({'last_sync': fields.Datetime.now()})
+        with patch.object(Api, '_sync_assets') as sync:
+            self.v_plate.with_user(self.user).action_eagle_refresh()
+        sync.assert_not_called()
+        Asset.search([]).write({'last_sync': fields.Datetime.now() - timedelta(minutes=5)})
+        with patch.object(Api, '_sync_assets') as sync:
+            self.v_plate.with_user(self.user).action_eagle_refresh()
+        sync.assert_called_once()
+
+    # -- daily records, the vehicle's day, the odometer ----------------------------
+    def test_daily_record_carries_vehicle_and_department(self):
+        self.v_plate.sudo().x_eagle_asset_id = self.asset_plate
+        stats = day_stats([], [])
+        vals = self.env['ksw.eagle.api']._day_vals(self.asset_plate, fields.Date.today(), stats)
+        self.assertEqual(vals['vehicle_id'], self.v_plate.id)
+        self.assertEqual(vals['department_id'], self.dept.id)
+
+    def test_allocation_user_reads_the_vehicle_day(self):
+        self.v_plate.sudo().x_eagle_asset_id = self.asset_plate
+        Api = type(self.env['ksw.eagle.api'])
+        with patch.object(Api, '_day_screen', return_value={'stats': {}}) as screen:
+            self.v_plate.with_user(self.user).get_tracking_day('2026-12-19')
+        screen.assert_called_once_with(self.asset_plate.eagle_id, '2026-12-19')
+        outsider = self.env['res.users'].with_context(no_reset_password=True).create(
+            {'name': 'fe_outsider', 'login': 'fe_outsider_user', 'group_ids': [(6, 0, [self.env.ref('base.group_user').id])]})
+        with self.assertRaises(UserError):
+            self.v_plate.with_user(outsider).get_tracking_day(False)
+
+    def test_odometer_estimate_adds_tracker_km_to_the_last_reading(self):
+        self.v_plate.sudo().x_eagle_asset_id = self.asset_plate
+        self.asset_plate.odometer_km = 640000.0          # the tracker's own counter, not the dashboard
+        self.v_plate._eagle_anchor_odometer(98000)
+        self.assertEqual(self.v_plate.x_odometer_estimate, 98000)
+        self.asset_plate.odometer_km = 640350.0          # 350 km driven since
+        self.v_plate.invalidate_recordset(['x_odometer_estimate'])
+        self.assertEqual(self.v_plate.x_odometer_estimate, 98350)
+        self.asset_plate.odometer_km = 10.0               # tracker replaced: no estimate rather than a wrong one
+        self.v_plate.invalidate_recordset(['x_odometer_estimate'])
+        self.assertEqual(self.v_plate.x_odometer_estimate, 0)
+
+    def test_odometer_tolerance(self):
+        self.assertFalse(odometer_off(98400, 98350, 98000), 'within 500 km')
+        self.assertTrue(odometer_off(89350, 98350, 98000), 'a typo of a digit')
+        self.assertFalse(odometer_off(119000, 120000, 100000), 'within 5% of 20,000 km driven')
+        self.assertFalse(odometer_off(98350, 0, 0), 'nothing expected, nothing flagged')
+
+    def test_workshop_reading_is_checked_and_becomes_the_anchor(self):
+        self.v_plate.sudo().x_eagle_asset_id = self.asset_plate
+        self.asset_plate.odometer_km = 640000.0
+        self.v_plate._eagle_anchor_odometer(98000)
+        self.asset_plate.odometer_km = 640400.0
+        employee = self.env['hr.employee'].create({'name': 'FE Requester'})
+        Request = self.env['ksw.workshop.request'].sudo()
+        good = Request.create({'description': 'Brakes', 'employee_id': employee.id, 'vehicle_id': self.v_plate.id,
+                               'x_imported': True})
+        good.write({'odometer_reading': 98390})
+        self.assertEqual(good.x_expected_odometer, 98400)
+        self.assertEqual(good.x_tracker_odometer, 640400.0)
+        self.assertFalse(good.x_odometer_off_tracker)
+        self.assertEqual(self.v_plate.x_odometer_anchor, 98390, 'the reading is the new anchor')
+        good.write({'odometer_reading': 89390})            # corrected into a typo
+        self.assertTrue(good.x_odometer_off_tracker, 'judged against its own expectation, not the anchor it set')
+
+    def test_status_for_reads_at_a_glance(self):
+        self.assertEqual(duration_text(self.env, 25 * 60), '25 min')
+        self.assertEqual(duration_text(self.env, 2 * 3600 + 10 * 60), '2 h 10 min')
+        self.assertEqual(duration_text(self.env, 3 * 86400 + 4 * 3600), '3 d 4 h')
+        self.v_plate.sudo().x_eagle_asset_id = self.asset_plate
+        self.asset_plate.status_since = fields.Datetime.now() - timedelta(minutes=95)
+        self.assertEqual(self.v_plate.x_eagle_status_for, '1 h 35 min')

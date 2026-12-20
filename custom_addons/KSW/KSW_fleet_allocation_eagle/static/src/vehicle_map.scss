@@ -35,9 +35,185 @@
     border-radius: 50%;
     margin-right: 3px;
 }
-.o_ksw_vehicle_form_map {
-    height: 320px;
-    overflow: hidden;
-    z-index: 0;
-    position: relative;
+// Map across the page: the list steps aside.
+.o_ksw_vmap_layout.o_ksw_vmap_wide {
+    .o_ksw_vmap_list {
+        display: none;
+    }
+    .o_ksw_vmap_side {
+        flex-grow: 1;
+    }
+    .o_ksw_vmap_panel {
+        width: 100%;
+        max-width: none;
+    }
+}
+.o_ksw_vmap_card {
+    position: absolute;
+    inset-inline-start: 8px;
+    bottom: 8px;
+    width: 300px;
+    max-width: calc(100% - 16px);
+    z-index: 500;
+}
+// The status dot: the same colour as the map marker and the list badge.
+.o_ksw_live_dot {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, .06);
+}
+.o_ksw_live_line {
+    .o_ksw_live_place {
+        font-weight: 500;
+    }
+}
+// Trip numbers on the map, the same as in the trip list.
+.o_ksw_trip_pin {
+    span {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        background-color: #0f766e;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+    }
+    &.is_selected span {
+        background-color: #111827;
+    }
+}
+// The vehicle's day on its form: bar, figures, timeline, then map 2/3 and trips 1/3.
+.o_ksw_vday {
+    .o_ksw_vday_bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+        .o_ksw_vday_title {
+            font-size: 1.05rem;
+        }
+        .o_ksw_vday_date {
+            width: 150px;
+        }
+    }
+    .o_ksw_vday_facts {
+        margin-bottom: .75rem;
+    }
+    .o_ksw_vday_body {
+        display: flex;
+        gap: 12px;
+        margin-top: 10px;
+        height: 420px;
+    }
+    .o_ksw_vday_map {
+        position: relative;
+        flex: 2 1 0;
+        min-width: 0;
+        border: 1px solid $border-color;
+        border-radius: 8px;
+        overflow: hidden;
+        z-index: 0;
+    }
+    .o_ksw_vday_all {
+        position: absolute;
+        top: 10px;
+        inset-inline-start: 50px;
+        z-index: 500;
+    }
+    .o_ksw_vday_side {
+        flex: 1 1 0;
+        min-width: 260px;
+        max-width: 420px;
+        overflow-y: auto;
+        border: 1px solid $border-color;
+        border-radius: 8px;
+    }
+    .o_ksw_vday_side_title {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 8px 10px;
+        font-weight: 600;
+        background-color: $o-view-background-color;
+        border-bottom: 1px solid $border-color;
+    }
+    .o_ksw_vday_trip {
+        display: flex;
+        gap: 10px;
+        padding: 8px 10px;
+        font-size: .85rem;
+        border-bottom: 1px solid $border-color;
+        cursor: pointer;
+        &:hover {
+            background-color: rgba($o-brand-primary, .05);
+        }
+        &.is_selected {
+            background-color: rgba($o-brand-primary, .1);
+            box-shadow: inset 3px 0 0 $o-brand-primary;
+            [dir="rtl"] & {
+                box-shadow: inset -3px 0 0 $o-brand-primary;
+            }
+        }
+    }
+    .o_ksw_vday_trip_no {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background-color: #0f766e;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+    }
+    .o_ksw_vday_trip_body {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    .o_ksw_vday_empty {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: $text-muted;
+        pointer-events: none;
+        z-index: 400;
+    }
+    @include media-breakpoint-down(md) {
+        .o_ksw_vday_body {
+            flex-direction: column;
+            height: auto;
+        }
+        .o_ksw_vday_map {
+            height: 320px;
+            flex: none;
+        }
+        .o_ksw_vday_side {
+            max-width: none;
+            max-height: 360px;
+        }
+    }
+}
+// Tracker facts and the last 30 days, under the day.
+.o_ksw_vehicle_tracking {
+    .o_ksw_vehicle_tracker_facts {
+        font-size: .85rem;
+    }
+    .o_ksw_vehicle_days > summary {
+        cursor: pointer;
+        color: $text-muted;
+        margin-bottom: 6px;
+    }
 }

@@ -10,3 +10,5 @@ access_ksw_eagle_asset_user,ksw.eagle.asset.user,model_ksw_eagle_asset,group_eag
 access_ksw_eagle_asset_sensor_user,ksw.eagle.asset.sensor.user,model_ksw_eagle_asset_sensor,group_eagle_user,1,0,0,0
 access_ksw_eagle_report_user,ksw.eagle.report.user,model_ksw_eagle_report,group_eagle_user,1,0,0,0
 access_ksw_eagle_report_schedule_user,ksw.eagle.report.schedule.user,model_ksw_eagle_report_schedule,group_eagle_user,1,0,0,0
+access_ksw_eagle_asset_day_user,ksw.eagle.asset.day.user,model_ksw_eagle_asset_day,group_eagle_user,1,0,0,0
+access_ksw_eagle_sync_log_manager,ksw.eagle.sync.log.manager,model_ksw_eagle_sync_log,group_eagle_manager,1,0,0,0

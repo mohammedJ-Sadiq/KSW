@@ -1,8 +1,14 @@
 import time
+from datetime import datetime
 from unittest.mock import patch
 
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, new_test_user, tagged
+
+from odoo.addons.KSW_eagle_iot.models.eagle_day import day_segments, day_stats
+from odoo.addons.KSW_eagle_iot.models.eagle_external import status_since
+from odoo.addons.KSW_eagle_iot.models.eagle_live import _LIVE_CACHE
+from odoo.addons.KSW_eagle_iot.models.eagle_sync import SYNC_LOCK
 
 API = 'odoo.addons.KSW_eagle_iot.models.eagle_api.requests'
 NOW_MS = int(time.time() * 1000)
@@ -127,11 +133,12 @@ class TestEagleIot(TransactionCase):
             cls.env[model].with_context(active_test=False).search([]).unlink()
         cls.Api = cls.env['ksw.eagle.api']
         cls.user = new_test_user(cls.env, login='eagle_user', groups='KSW_eagle_iot.group_eagle_user')
-        cls.manager = new_test_user(cls.env, login='eagle_mgr', groups='KSW_eagle_iot.group_eagle_manager')
+        cls.manager = new_test_user(cls.env, login='eagle_manager', groups='KSW_eagle_iot.group_eagle_manager')
         cls.outsider = new_test_user(cls.env, login='eagle_none', groups='base.group_user')
 
     def _fake(self, **kw):
         fake = FakeEagle(routes(**kw))
+        _LIVE_CACHE.clear()   # the live fleet is cached per database for 20 s
         p = patch(API)
         mocked = p.start()
         self.addCleanup(p.stop)
@@ -268,7 +275,9 @@ class TestEagleIot(TransactionCase):
         self._fake()
         with self.assertRaises(AccessError):
             self.Api.with_user(self.outsider).get_capabilities()
-        self.assertTrue(self.Api.with_user(self.user).get_capabilities()['items'])
+        with self.assertRaises(AccessError):
+            self.Api.with_user(self.user).get_capabilities()   # integration tooling: managers only
+        self.assertTrue(self.Api.with_user(self.manager).get_capabilities()['items'])
         with self.assertRaises(AccessError):
             self.Api.with_user(self.user).action_sync_all()
         res = self.Api.with_user(self.manager).action_sync_all()
@@ -364,6 +373,7 @@ class TestEagleApiKey(TransactionCase):
 
     def _fake(self):
         fake = FakeEagle(ext_routes())
+        _LIVE_CACHE.clear()   # the live fleet is cached per database for 20 s
         p = patch(API)
         mocked = p.start()
         self.addCleanup(p.stop)
@@ -372,6 +382,19 @@ class TestEagleApiKey(TransactionCase):
         import requests
         mocked.RequestException = requests.RequestException
         return fake
+
+    def test_second_sync_skips_while_one_runs(self):
+        """Cron, Sync Now and Refresh from Eagle never upsert at the same time
+        (both would create the same new eagle_id and one dies on the constraint)."""
+        self._fake()
+        Asset = self.env['ksw.eagle.asset'].with_context(active_test=False)
+        with self.env.registry.cursor() as other:
+            other.execute('SELECT pg_try_advisory_xact_lock(%s)', [SYNC_LOCK])
+            result = self.Api._sync_all()
+        self.assertTrue(result.get('skipped'))
+        self.assertFalse(Asset.search_count([]), 'Nothing upserted while the other sync held the lock.')
+        self.assertFalse(self.Api._sync_all().get('skipped'), 'The lock ends with the other transaction.')
+        self.assertTrue(Asset.search_count([]))
 
     def test_key_header_and_no_login(self):
         fake = self._fake()
@@ -441,9 +464,9 @@ class TestEagleApiKey(TransactionCase):
         self._fake()
         with self.assertRaises(UserError):
             self.Api.with_user(self.user).get_fuel_overview('2026-12-01T00:00:00Z', '2026-12-15T00:00:00Z')
-        caps = self.Api.with_user(self.user).get_capabilities()
+        caps = self.Api.get_capabilities()
         self.assertTrue(all(c['path'].startswith('/external') for c in caps['items']))
-        self.assertTrue(self.Api.with_user(self.user).check_capability('k_geo')['ok'])
+        self.assertTrue(self.Api.check_capability('k_geo')['ok'])
         hidden = self.env.ref('KSW_eagle_iot.menu_ksw_eagle_geofences')
         self.assertIn(hidden.id, self.env['ir.ui.menu']._load_menus_blacklist())
 
@@ -455,3 +478,86 @@ class TestEagleApiKey(TransactionCase):
         Asset = self.env['ksw.eagle.asset'].with_context(active_test=False)
         self.assertTrue(Asset.search([('eagle_id', '=', 66)]).enabled)
         self.assertFalse(Asset.search([('eagle_id', '=', 88)]).enabled)
+
+    # -- daily vehicle records, sync log, shared live read ----------------------
+
+    def test_day_stats_split_driving_idle_stopped(self):
+        def pt(minute, spd, ign, odo=None, drv='Hassam'):
+            return {'t': '2026-12-19T%02d:%02d:00Z' % (6 + minute // 60, minute % 60), 'spd': spd, 'ign': ign,
+                    'km': 0.5 if spd else 0.0, 'odo': odo, 'drv': drv}
+        points = [pt(0, 0, False, 1000.0), pt(10, 50, True, 1000.0), pt(40, 0, True, 1025.0),
+                  pt(50, 0, False, 1025.0), pt(140, 0, False, 1025.0, 'NO DRIVER')]   # 90 min silent gap
+        trips = [{'max_speed': 130.0}]
+        stats = day_stats(points, trips)
+        self.assertEqual(stats['distance_km'], 25.0, 'odometer delta, not the GPS hops')
+        self.assertAlmostEqual(stats['driving_hours'], 0.5, places=3)
+        self.assertAlmostEqual(stats['idle_hours'], 10 / 60, places=3)
+        self.assertAlmostEqual(stats['stopped_hours'], 10 / 60, places=3, msg='the silent 90 min count nowhere')
+        self.assertEqual(stats['overspeed_count'], 1)
+        self.assertEqual(stats['drivers'], 'Hassam')
+        self.assertEqual(stats['first_move'], datetime(2026, 12, 19, 6, 10))
+
+    def test_odometer_reset_falls_back_to_gps(self):
+        points = [{'t': '2026-12-19T06:00:00Z', 'spd': 40, 'ign': True, 'km': 0.0, 'odo': 999990.0},
+                  {'t': '2026-12-19T06:05:00Z', 'spd': 40, 'ign': True, 'km': 3.0, 'odo': 4.0}]
+        self.assertEqual(day_stats(points, [])['distance_km'], 3.0)
+
+    def test_nightly_build_once_per_day(self):
+        self._fake()
+        self.Api._sync_all()
+        Day = self.env['ksw.eagle.asset.day']
+        built = self.Api._build_missing_days(back=2)
+        enabled = self.env['ksw.eagle.asset'].search_count([('enabled', '=', True)])
+        self.assertEqual(built, 2 * enabled)
+        truck = Day.search([('asset_id.eagle_id', '=', 66)], limit=1)
+        self.assertEqual(truck.trip_count, 1)
+        self.assertGreater(truck.distance_km, 4)
+        self.assertTrue(truck.used)
+        self.assertIn(str(built), self.env['ksw.eagle.sync.log']._last('days').message)
+        self.assertEqual(self.Api._build_missing_days(back=2), 0, 'built days are not read again')
+        self.assertEqual(Day.search_count([]), 2 * enabled)
+
+    def test_day_screen_for_a_user(self):
+        self._fake()
+        self.Api._sync_all()
+        day = self.Api.with_user(self.user).get_day(66, False)
+        self.assertTrue(day['today'])
+        self.assertEqual(day['stats']['trip_count'], len(day['trips']))
+        self.assertTrue(day['points'])
+        with self.assertRaises(UserError):
+            self.Api.with_user(self.user).get_day(66, '2099-01-01')
+
+    def test_sync_writes_the_log_not_parameters(self):
+        self._fake()
+        ICP = self.env['ir.config_parameter'].sudo()
+        ICP.set_param('KSW_eagle_iot.last_sync', False)
+        result = self.Api._sync_all()
+        self.assertEqual(result['log'], self.env['ksw.eagle.sync.log']._last())
+        self.assertFalse(ICP.get_param('KSW_eagle_iot.last_sync'))
+        self.assertTrue(self.Api.with_user(self.user).get_dashboard_meta()['last_sync'])
+
+    def test_live_fleet_read_is_shared(self):
+        fake = self._fake()
+        self.Api.with_user(self.user).get_live_fleet()
+        self.Api.get_live_fleet()
+        geo_calls = [c for c in fake.calls if c[1] == '/external/tracking/geo']
+        self.assertEqual(len(geo_calls), 1, 'a second map within 20 s reuses the first read')
+
+    def test_day_segments_cover_the_day(self):
+        def pt(minute, spd, ign, km=0.0):
+            return {'t': '2026-12-19T%02d:%02d:00Z' % (6 + minute // 60, minute % 60), 'spd': spd, 'ign': ign, 'km': km}
+        points = [pt(0, 50, True), pt(10, 50, True, 8.0), pt(20, 0, True, 1.0), pt(30, 0, False), pt(50, 0, False),
+                  pt(120, 0, False)]   # 50 -> 120: silent for 70 min
+        segs = day_segments(points, datetime(2026, 12, 19, 0, 0), datetime(2026, 12, 20, 0, 0))
+        self.assertEqual([s['state'] for s in segs], ['silent', 'moving', 'idle', 'stopped', 'silent'])
+        self.assertEqual(segs[1]['start'], '2026-12-19T06:00:00Z')
+        self.assertEqual(segs[1]['km'], 9.0, 'merged moving intervals add their km')
+        self.assertEqual(segs[-1]['end'], '2026-12-20T00:00:00Z')
+        self.assertEqual(sum(s['duration_s'] for s in segs), 24 * 3600, 'the strip covers the whole day')
+        self.assertEqual(day_segments([], datetime(2026, 12, 19), datetime(2026, 12, 20))[0]['state'], 'silent')
+
+    def test_status_since_from_eagle_motion_times(self):
+        motion = {'lastMoving': '1797737657000', 'lastStop': '1797700000000', 'lastIdle': None}
+        self.assertEqual(status_since('stopped', motion, None), datetime(2026, 12, 19, 17, 6, 40))
+        self.assertFalse(status_since('idle', motion, None))
+        self.assertEqual(status_since('offline', motion, 1797737657000), datetime(2026, 12, 20, 3, 34, 17))

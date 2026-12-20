@@ -54,6 +54,23 @@ def geo_latlng(geometry):
     return (a, b) if a <= b else (b, a)
 
 
+def clean_driver(name):
+    """Eagle writes "NO DRIVER" where no driver is assigned: that is not a name."""
+    name = (name or '').strip()
+    return '' if name.upper() == 'NO DRIVER' else name
+
+
+def status_since(status, motion, last_contact_ms):
+    """When the current state began. Eagle's ``motion_status`` holds, per
+    state, the epoch ms it last started (lastMoving / lastIdle / lastStop)."""
+    key = {'moving': 'lastMoving', 'idle': 'lastIdle', 'stopped': 'lastStop'}.get(status)
+    if key:
+        return ms_to_dt((motion or {}).get(key)) or False
+    if status == 'offline':
+        return ms_to_dt(last_contact_ms) or False
+    return False
+
+
 def haversine_km(lat1, lng1, lat2, lng2):
     r = 6371.0
     p1, p2 = math.radians(lat1), math.radians(lat2)
@@ -135,7 +152,7 @@ class KswEagleExternal(models.AbstractModel):
             last_log = _int(v.get('last_log')) or None
             last_contact = max(_int(v.get('last_communication')), _int(v.get('last_log'))) or None
             status = Asset._derive_status(v.get('asset_status'), last_log)
-            driver = (v.get('driver_name') or '').strip()
+            driver = clean_driver(v.get('driver_name'))
             plate_type = (v.get('read') or {}).get('plate_type')
             rows.append({
                 'eagle_id': _int(v['asset_id']),
@@ -163,6 +180,7 @@ class KswEagleExternal(models.AbstractModel):
                 'ignition': _sensor(v.get('ign')).get('val') == 1,
                 'battery_voltage': _float(_sensor(v.get('exbtv')).get('val')),
                 'odometer_km': _float(v.get('odometer_reading')),
+                'status_since': status_since(status, v.get('motion_status'), last_contact),
             })
         return self._upsert('ksw.eagle.asset', rows)
 
@@ -255,6 +273,7 @@ class KswEagleExternal(models.AbstractModel):
                 'drv': g.get('driver_name') or '',
                 'bat': _sensor(g.get('exbtv')).get('val'),
                 'geo': '',
+                'odo': _float(_sensor(g.get('tlodm')).get('val')) or None,   # the tracker's total odometer
             })
         asset = self.env['ksw.eagle.asset'].search([('eagle_id', '=', int(eagle_id))], limit=1)
         return points, {

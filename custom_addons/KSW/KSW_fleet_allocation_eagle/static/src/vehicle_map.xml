@@ -4,7 +4,7 @@
     <!-- The list view with the map panel on its right. -->
     <t t-name="KSW_fleet_allocation_eagle.VehicleMapListView" t-inherit="web.ListView" t-inherit-mode="primary">
         <xpath expr="//t[@t-component='props.Renderer']" position="replace">
-            <div class="o_ksw_vmap_layout d-flex align-items-start" t-if="model.isReady">
+            <div class="o_ksw_vmap_layout d-flex align-items-start" t-att-class="{'o_ksw_vmap_wide': mapState.show and mapState.wide}" t-if="model.isReady">
                 <div class="o_ksw_vmap_list flex-grow-1" t-on-mouseover="onListMouseOver" t-on-mouseleave="onListMouseLeave">
                     <t t-component="props.Renderer"
                         list="model.root"
@@ -32,7 +32,10 @@
                         hoveredId="mapState.hoveredId"
                         onOpen.bind="onMarkerOpen"
                         onHover.bind="onMarkerHover"
-                        onRefreshed.bind="onMapRefreshed"/>
+                        onRefreshed.bind="onMapRefreshed"
+                        onStatusFilter.bind="onStatusFilter"
+                        onToggleWide.bind="toggleWide"
+                        wide="mapState.wide"/>
                 </div>
             </div>
         </xpath>
@@ -43,16 +46,61 @@
             <div class="d-flex align-items-center flex-wrap gap-2 px-2 py-1 border-bottom small">
                 <b><i class="fa fa-crosshairs text-primary me-1"/>Live position</b>
                 <t t-foreach="counts" t-as="c" t-key="c.key">
-                    <span class="text-nowrap" t-att-title="c.label">
-                        <span class="o_ksw_vmap_dot" t-attf-style="background: {{c.color}}"/><t t-esc="c.count"/>
-                    </span>
+                    <button class="btn btn-light btn-sm py-0 px-1 text-nowrap" t-att-title="c.label"
+                            t-on-click="() => props.onStatusFilter(c.key, c.label)">
+                        <span class="o_ksw_vmap_dot" t-attf-style="background: {{c.color}}"/><t t-esc="c.label"/> <b t-esc="c.count"/>
+                    </button>
                 </t>
-                <button class="btn btn-link btn-sm p-0 ms-auto" t-on-click="refresh" t-att-disabled="state.refreshing" title="Read the trackers from Eagle now">
-                    <i class="fa fa-refresh" t-att-class="{'fa-spin': state.refreshing or state.loading}"/>
-                </button>
+                <span class="ms-auto d-flex gap-1">
+                    <button t-if="props.wide" class="btn btn-link btn-sm p-0" t-on-click="props.onToggleWide" title="Show the list">
+                        <i class="fa fa-compress"/>
+                    </button>
+                    <button t-else="" class="btn btn-link btn-sm p-0" t-on-click="props.onToggleWide" title="Map across the page">
+                        <i class="fa fa-expand"/>
+                    </button>
+                    <button class="btn btn-link btn-sm p-0" t-on-click="refresh" t-att-disabled="state.refreshing" title="Read the trackers from Eagle now">
+                        <i class="fa fa-refresh" t-att-class="{'fa-spin': state.refreshing or state.loading}"/>
+                    </button>
+                </span>
             </div>
             <div class="flex-grow-1 position-relative">
                 <div t-ref="map" class="o_ksw_vmap_map h-100 w-100"/>
+                <div t-if="selected" class="o_ksw_vmap_card card shadow-sm">
+                    <t t-set="v" t-value="selected"/>
+                    <div class="card-body p-2 small">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="o_ksw_live_dot" t-attf-style="background-color: {{selectedStatus(v).color}};"/>
+                            <b class="fs-6" t-esc="v.name"/>
+                            <button class="btn btn-link btn-sm p-0 ms-auto text-muted" t-on-click="() => this.select(false)" title="Close">
+                                <i class="fa fa-times"/>
+                            </button>
+                        </div>
+                        <div>
+                            <b t-esc="selectedStatus(v).label"/>
+                            <t t-if="v.x_eagle_status === 'moving'"> · <t t-esc="Math.round(v.x_eagle_speed || 0)"/> km/h</t>
+                            <t t-if="v.x_eagle_status_for"> · for <t t-esc="v.x_eagle_status_for"/></t>
+                        </div>
+                        <div t-if="v.x_eagle_location" class="text-truncate text-muted"><bdi t-esc="shortPlace(v.x_eagle_location)"/></div>
+                        <div t-if="v.x_eagle_driver or v.x_department_id" class="text-muted text-truncate">
+                            <bdi t-if="v.x_eagle_driver" t-esc="v.x_eagle_driver"/>
+                            <t t-if="v.x_eagle_driver and v.x_department_id"> · </t>
+                            <t t-if="v.x_department_id" t-esc="v.x_department_id[1]"/>
+                        </div>
+                        <t t-if="state.cardDay">
+                            <div class="mt-2 mb-1 d-flex gap-3">
+                                <span><b><t t-esc="(state.cardDay.stats.distance_km || 0).toFixed(0)"/> km</b> today</span>
+                                <span><b t-esc="state.cardDay.stats.trip_count"/> trips</span>
+                                <span><b t-esc="fmtSpan(state.cardDay.stats.driving_hours * 3600)"/> driving</span>
+                            </div>
+                            <ActivityTimeline segments="state.cardDay.segments" dayStart="state.cardDay.day_start"
+                                              dayEnd="state.cardDay.day_end" now="state.cardDay.now" compact="true"/>
+                        </t>
+                        <div t-else="" class="text-muted mt-2"><i class="fa fa-spinner fa-spin me-1" title="Reading Eagle"/>Today so far…</div>
+                        <button class="btn btn-primary btn-sm mt-2 w-100" t-on-click="() => props.onOpen(v.id)">
+                            Open the vehicle and its day
+                        </button>
+                    </div>
+                </div>
             </div>
             <div class="px-2 py-1 border-top small text-muted" t-if="state.untracked or state.outside">
                 <t t-if="state.untracked"><t t-esc="state.untracked"/> vehicle(s) have no tracker linked. </t>
@@ -61,10 +109,85 @@
         </div>
     </t>
 
-    <t t-name="KSW_fleet_allocation_eagle.VehicleTrackingMap">
-        <div class="o_ksw_vehicle_form_map border rounded mb-2">
-            <div t-ref="map" class="h-100 w-100"/>
+    <!-- One line at the top of the record: where the vehicle is and what it does now. -->
+    <t t-name="KSW_fleet_allocation_eagle.VehicleLiveLine">
+        <div class="o_ksw_next o_ksw_live_line">
+            <span class="o_ksw_live_dot" t-attf-style="background-color: {{status.color}};"/>
+            <span class="o_ksw_next_text">
+                <b t-esc="status.label"/>
+                <t t-if="d.x_eagle_status === 'moving'"> · <t t-esc="Math.round(d.x_eagle_speed || 0)"/> km/h</t>
+                <t t-if="d.x_eagle_status_for"> · for <t t-esc="d.x_eagle_status_for"/></t>
+                <span t-if="place" class="o_ksw_live_place"> · <bdi t-esc="place"/></span>
+                <span t-if="d.x_eagle_geofence" class="text-muted"> · <i class="fa fa-map-o me-1" title="Geofence"/><bdi t-esc="d.x_eagle_geofence"/></span>
+                <span t-if="driver" class="text-muted"> · <i class="fa fa-user me-1" title="Driver"/><bdi t-esc="driver"/></span>
+                <span t-if="seen" class="text-muted"> · seen <t t-esc="seen"/></span>
+            </span>
+            <button class="btn btn-link btn-sm p-0 text-nowrap" t-on-click="showDay">Today's activity</button>
         </div>
-        <div t-if="outside" class="small text-warning mb-2">The tracker reports a position outside Saudi Arabia.</div>
+    </t>
+
+    <t t-name="KSW_fleet_allocation_eagle.VehicleTrackingDay">
+        <div class="o_ksw_vday">
+            <div class="o_ksw_vday_bar">
+                <div class="btn-group">
+                    <button class="btn btn-light btn-sm" t-on-click="() => this.shift(-1)" title="Previous day"><i class="fa fa-chevron-left"/></button>
+                    <button class="btn btn-light btn-sm" t-on-click="() => this.shift(1)" t-att-disabled="isToday" title="Next day"><i class="fa fa-chevron-right"/></button>
+                </div>
+                <b class="o_ksw_vday_title" t-esc="dateLabel"/>
+                <span t-if="state.data and state.data.today" class="badge text-bg-light">So far today</span>
+                <span class="ms-auto d-flex align-items-center gap-2">
+                    <i t-if="state.loading" class="fa fa-spinner fa-spin text-muted" title="Reading Eagle"/>
+                    <button class="btn btn-light btn-sm" t-on-click="goToday" t-att-disabled="isToday">Today</button>
+                    <input type="date" class="form-control form-control-sm o_ksw_vday_date" t-att-value="state.date" t-on-change="onDate"/>
+                </span>
+            </div>
+            <div t-if="state.error" class="alert alert-danger py-1 small my-2" t-esc="state.error"/>
+            <t t-if="state.data">
+                <div class="o_ksw_facts o_ksw_vday_facts">
+                    <div class="o_ksw_fact"><span class="o_ksw_fact_label">Distance</span><span class="o_ksw_fact_strong"><t t-esc="(stats.distance_km || 0).toFixed(1)"/> km</span></div>
+                    <div class="o_ksw_fact"><span class="o_ksw_fact_label">Driving</span><span class="o_ksw_fact_strong" t-esc="fmtSpan(stats.driving_hours * 3600)"/></div>
+                    <div class="o_ksw_fact"><span class="o_ksw_fact_label">Idling</span><span class="o_ksw_fact_strong" t-esc="fmtSpan(stats.idle_hours * 3600)"/></div>
+                    <div class="o_ksw_fact"><span class="o_ksw_fact_label">Trips</span><span class="o_ksw_fact_strong" t-esc="stats.trip_count"/></div>
+                    <div class="o_ksw_fact"><span class="o_ksw_fact_label">Top speed</span>
+                        <span class="o_ksw_fact_strong" t-att-class="{'text-danger': stats.overspeed_count}"><t t-esc="Math.round(stats.max_speed || 0)"/> km/h</span></div>
+                    <div class="o_ksw_fact"><span class="o_ksw_fact_label">On the road</span>
+                        <span t-if="stats.first_move"><t t-esc="fmtClock(stats.first_move)"/> - <t t-esc="fmtClock(stats.last_move)"/></span>
+                        <span t-else="" class="text-muted">Did not move</span></div>
+                    <div t-if="stats.drivers" class="o_ksw_fact"><span class="o_ksw_fact_label">Drivers</span><bdi t-esc="stats.drivers"/></div>
+                </div>
+                <ActivityTimeline segments="state.data.segments" dayStart="state.data.day_start" dayEnd="state.data.day_end"
+                                  now="state.data.today ? state.data.now : ''" selected="state.segIndex"
+                                  onSelect.bind="focusSegment"/>
+            </t>
+            <div class="o_ksw_vday_body">
+                <div class="o_ksw_vday_map">
+                    <div t-ref="map" class="h-100 w-100"/>
+                    <button t-if="state.tripIndex !== null or state.segIndex !== null" class="btn btn-light btn-sm o_ksw_vday_all shadow-sm"
+                            t-on-click="showAll">Whole day</button>
+                    <div t-if="state.data and !state.data.points.length" class="o_ksw_vday_empty">No GPS points on this day.</div>
+                </div>
+                <div class="o_ksw_vday_side">
+                    <div class="o_ksw_vday_side_title">Trips <span t-if="state.data" class="text-muted" t-esc="state.data.trips.length"/></div>
+                    <div t-if="state.data and !state.data.trips.length" class="small text-muted px-2">The vehicle did not move.</div>
+                    <t t-if="state.data">
+                        <t t-foreach="state.data.trips" t-as="trip" t-key="trip_index">
+                            <div class="o_ksw_vday_trip" t-att-class="{'is_selected': state.tripIndex === trip_index}"
+                                 t-on-click="() => this.focusTrip(trip_index)">
+                                <span class="o_ksw_vday_trip_no" t-esc="trip_index + 1"/>
+                                <div class="o_ksw_vday_trip_body">
+                                    <div class="d-flex">
+                                        <b><t t-esc="fmtClock(trip.start)"/> - <t t-esc="fmtClock(trip.end)"/></b>
+                                        <span class="ms-auto text-nowrap"><t t-esc="trip.distance_km.toFixed(1)"/> km · <t t-esc="fmtSpan(trip.duration_s)"/></span>
+                                    </div>
+                                    <div class="text-truncate text-muted"><bdi t-esc="shortPlace(trip.from, 2)"/></div>
+                                    <div class="text-truncate"><i class="fa fa-long-arrow-down text-muted me-1" title="To"/><bdi t-esc="shortPlace(trip.to, 2)"/></div>
+                                    <span t-if="trip.max_speed > 120" class="badge text-bg-danger">Over 120 km/h · <t t-esc="Math.round(trip.max_speed)"/></span>
+                                </div>
+                            </div>
+                        </t>
+                    </t>
+                </div>
+            </div>
+        </div>
     </t>
 </templates>

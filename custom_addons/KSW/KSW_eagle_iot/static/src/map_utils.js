@@ -16,14 +16,27 @@ const LEAFLET = "/KSW_eagle_iot/static/lib/leaflet/";
 export const SAUDI_BOUNDS = [[15.6, 33.8], [32.6, 56.0]];
 export const SAUDI_CENTER = [24.0, 45.0];
 
+// One colour per state everywhere: list badge (decoration-*), map marker,
+// status chip and the activity timeline. A parked vehicle is not an alarm,
+// so "stopped" is blue (badge decoration-info); red stays for real problems
+// (over 120 km/h).
 export const STATUS = {
     moving: { label: _t("Moving"), color: "#16a34a" },
     idle: { label: _t("Idle"), color: "#f59e0b" },
-    stopped: { label: _t("Stopped"), color: "#dc2626" },
-    offline: { label: _t("Offline"), color: "#64748b" },
+    stopped: { label: _t("Stopped"), color: "#3b82f6" },
+    offline: { label: _t("Offline"), color: "#94a3b8" },
     never: { label: _t("No position yet"), color: "#a855f7" },
-    unknown: { label: _t("Unknown"), color: "#94a3b8" },
+    unknown: { label: _t("Unknown"), color: "#cbd5e1" },
 };
+
+// The activity timeline's states (a day's strip), and the route colours.
+export const SEGMENT = {
+    moving: { label: _t("Driving"), color: STATUS.moving.color },
+    idle: { label: _t("Idling"), color: STATUS.idle.color },
+    stopped: { label: _t("Stopped"), color: STATUS.stopped.color },
+    silent: { label: _t("No data"), color: "#e2e8f0" },
+};
+export const ROUTE = { trip: "#0f766e", other: "#94a3b8", selected: "#111827", start: "#16a34a", end: "#111827" };
 
 export async function loadLeaflet() {
     await loadCSS(LEAFLET + "leaflet.css");

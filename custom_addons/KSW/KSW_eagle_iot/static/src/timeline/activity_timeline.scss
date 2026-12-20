@@ -1,0 +1,89 @@
+// The activity timeline (activity_timeline.js). Colours come from the
+// component (SEGMENT in map_utils.js), so the strip and the map agree.
+.o_ksw_timeline {
+    padding: 2px 0 4px;
+    .o_ksw_timeline_track {
+        position: relative;
+        height: 22px;
+        border-radius: 6px;
+        overflow: hidden;
+        background-color: $gray-200;
+    }
+    .o_ksw_timeline_seg {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        &.is_silent {
+            background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgba(0, 0, 0, .06) 4px 8px);
+        }
+        &.is_clickable {
+            cursor: pointer;
+            &:hover {
+                filter: brightness(.9);
+            }
+        }
+        &.is_selected {
+            box-shadow: inset 0 0 0 2px $o-main-text-color;
+            z-index: 1;
+        }
+    }
+    .o_ksw_timeline_now {
+        position: absolute;
+        top: -2px;
+        bottom: -2px;
+        width: 2px;
+        background-color: $o-main-text-color;
+        z-index: 2;
+    }
+    .o_ksw_timeline_ticks {
+        position: relative;
+        height: 16px;
+        font-size: .72rem;
+        color: $text-muted;
+        font-variant-numeric: tabular-nums;
+        > span {
+            position: absolute;
+            transform: translateX(-50%);
+            [dir="rtl"] & {
+                transform: translateX(50%);
+            }
+        }
+        > span:first-child {
+            transform: none;
+        }
+        > span:last-child {
+            transform: translateX(-100%);
+            [dir="rtl"] & {
+                transform: translateX(100%);
+            }
+        }
+    }
+    .o_ksw_timeline_legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        font-size: .78rem;
+        color: $text-muted;
+        i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            margin-inline-end: 5px;
+            vertical-align: -1px;
+            &.is_silent {
+                background-image: repeating-linear-gradient(135deg, transparent 0 2px, rgba(0, 0, 0, .15) 2px 4px);
+            }
+        }
+    }
+    &.o_ksw_timeline_compact {
+        .o_ksw_timeline_track {
+            height: 12px;
+            border-radius: 4px;
+        }
+        .o_ksw_timeline_ticks {
+            height: 14px;
+            font-size: .68rem;
+        }
+    }
+}

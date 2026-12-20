@@ -8,7 +8,7 @@
                 <field name="name"/>
                 <field name="status" widget="badge"
                        decoration-success="status == 'moving'" decoration-warning="status == 'idle'"
-                       decoration-danger="status == 'stopped'" decoration-muted="status in ('offline', 'never', 'unknown')"/>
+                       decoration-info="status == 'stopped'" decoration-muted="status in ('offline', 'never', 'unknown')"/>
                 <field name="asset_class"/>
                 <field name="plate_num" optional="show"/>
                 <field name="driver_name" optional="show"/>
@@ -42,9 +42,9 @@
                 <field name="speed"/>
                 <templates>
                     <t t-name="card" class="flex-row">
-                        <aside class="d-flex align-items-center me-2" style="width: 64px;">
+                        <aside class="o_ksw_eagle_thumb d-flex align-items-center me-2">
                             <img t-if="record.image_url.raw_value" t-att-src="record.image_url.raw_value"
-                                 class="img-fluid rounded object-fit-cover" style="width: 64px; height: 64px;" alt="Asset"/>
+                                 class="o_ksw_eagle_thumb rounded object-fit-cover" alt="Asset"/>
                             <span t-else="" class="fa fa-truck fa-3x text-muted" role="img" aria-label="Asset" title="Asset"/>
                         </aside>
                         <main>
@@ -62,7 +62,7 @@
                             <footer class="pt-1 mt-0">
                                 <field name="status" widget="badge"
                                        decoration-success="status == 'moving'" decoration-warning="status == 'idle'"
-                                       decoration-danger="status == 'stopped'" decoration-muted="status in ('offline', 'never', 'unknown')"/>
+                                       decoration-info="status == 'stopped'" decoration-muted="status in ('offline', 'never', 'unknown')"/>
                                 <span class="small text-muted ms-auto"><field name="last_communication"/></span>
                             </footer>
                         </main>

@@ -33,6 +33,8 @@
               action="ksw_eagle_geofence_action" sequence="5"/>
 
     <menuitem id="menu_ksw_eagle_reports" name="Reports" parent="menu_ksw_eagle_root" sequence="20"/>
+    <menuitem id="menu_ksw_eagle_reports_daily" name="Daily Vehicle Report" parent="menu_ksw_eagle_reports"
+              action="ksw_eagle_asset_day_action" sequence="0"/>
     <menuitem id="menu_ksw_eagle_reports_generated" name="Generated Reports" parent="menu_ksw_eagle_reports"
               action="ksw_eagle_report_action" sequence="1"/>
     <menuitem id="menu_ksw_eagle_reports_scheduled" name="Scheduled Reports" parent="menu_ksw_eagle_reports"
@@ -47,6 +49,8 @@
               action="ksw_eagle_fuel_type_action" sequence="3"/>
     <menuitem id="menu_ksw_eagle_sync" name="Sync Now" parent="menu_ksw_eagle_config"
               action="ksw_eagle_sync_server_action" sequence="50" groups="group_eagle_manager"/>
+    <menuitem id="menu_ksw_eagle_sync_log" name="Sync Log" parent="menu_ksw_eagle_config"
+              action="ksw_eagle_sync_log_action" sequence="55" groups="group_eagle_manager"/>
     <menuitem id="menu_ksw_eagle_settings" name="Settings" parent="menu_ksw_eagle_config"
               action="ksw_eagle_config_settings_action" sequence="60" groups="base.group_system"/>
 </odoo>

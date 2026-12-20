@@ -1,0 +1,2423 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* KSW_eagle_iot
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-20 00:00+0000\n"
+"PO-Revision-Date: 2026-12-20 00:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/timeline/activity_timeline.js:0
+msgid "%(h)s h %(m)s min"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/timeline/activity_timeline.js:0
+msgid "%(m)s min"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_day.py:0
+msgid "%(n)s daily record(s) built"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_live.py:0
+msgid "%(n)s record(s) on Eagle"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/res_config_settings.py:0
+msgid "%(total)s assets on the account, %(enabled)s enabled."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_live.py:0
+msgid "%s row(s) returned"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "(last:"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "), and where this module shows it. Lists are paged with the"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_form
+msgid ". Read-only: Eagle is the system of record."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_kanban
+msgid "<i class=\"fa fa-map-marker me-1\" title=\"Location\"/>"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_kanban
+msgid "<i class=\"fa fa-user me-1\" title=\"Driver\"/>"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.res_config_settings_view_form
+msgid "<span class=\"col-lg-4 o_light_label\">Last sync</span>"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.res_config_settings_view_form
+msgid "<span class=\"col-lg-4 o_light_label\">Result</span>"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_form
+msgid "<span>,</span>"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.res_config_settings_view_form
+msgid "API Account"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.js:0
+msgid "API Capabilities"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_live.py:0
+#: model:ir.model.fields.selection,name:KSW_eagle_iot.selection__res_config_settings__eagle_auth_mode__api_key
+msgid "API key (machine to machine)"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__active
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_category__active
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_device__active
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_driver__active
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_fuel_type__active
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_geofence__active
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_mixin__active
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report__active
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report_schedule__active
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_site__active
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_trailer__active
+msgid "Active"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/timeline/activity_timeline.xml:0
+msgid "Activity timeline"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_category__email
+msgid "Alert E-mail"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "All reports"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Also on the API, deliberately not used"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid ""
+"An administrator pastes the Eagle API key (x-api-key) in Settings > Eagle "
+"IoT."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_sync.py:0
+msgid "Another Eagle sync is running. Its data appears when it finishes."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_live.py:0
+msgid "Answered"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report_schedule__condition
+msgid "Applies To"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_sensor__asset_id
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_kanban
+msgid "Asset"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_external.py:0
+#: code:addons/KSW_eagle_iot/models/eagle_sync.py:0
+msgid "Asset %s"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.actions.act_window,name:KSW_eagle_iot.ksw_eagle_category_action
+#: model:ir.ui.menu,name:KSW_eagle_iot.menu_ksw_eagle_categories
+msgid "Asset Categories"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_category__asset_count
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_site__asset_count
+msgid "Asset Count"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+#: model:ir.actions.act_window,name:KSW_eagle_iot.ksw_eagle_asset_action
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_category__asset_ids
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_geofence__asset_ids
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report_schedule__asset_count
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_site__asset_ids
+#: model:ir.ui.menu,name:KSW_eagle_iot.menu_ksw_eagle_assets
+msgid "Assets"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_geofence__asset_count
+msgid "Assets Count"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.res_config_settings_view_form
+msgid ""
+"Assets, drivers, devices, geofences and reports are refreshed every 30 "
+"minutes. The live map and trip history always read Eagle directly."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_driver__asset_ids
+msgid "Assigned Assets"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_sync_log__failed
+msgid "At least one step failed; the message names it."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Auto-refresh 30 s"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.js:0
+msgid "Average"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Avg km/h"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Battery"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__battery_voltage
+msgid "Battery (V)"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_trailer__beacon
+msgid "Beacon"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_day_view_form
+msgid "Behaviour"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "By type"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.js:0
+msgid "CO₂ emitted"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "CSV"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_api.py:0
+msgid "Cannot reach the Eagle-IoT API: %s"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_asset__asset_class
+msgid "Car, Truck, Crane, Showel, Trailer..."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__category_id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_driver__category_name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_trailer__category_name
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_search
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_driver_view_search
+msgid "Category"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_sync.py:0
+msgid "Category %s"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Check"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Check all live"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields.selection,name:KSW_eagle_iot.selection__ksw_eagle_geofence__shape_type__circle
+msgid "Circle"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__asset_class
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_search
+msgid "Class"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Close"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_sensor__code
+msgid "Code"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__color
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_geofence__color
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_site__color
+msgid "Color"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model,name:KSW_eagle_iot.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.ui.menu,name:KSW_eagle_iot.menu_ksw_eagle_config
+msgid "Configuration"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/res_config_settings.py:0
+msgid "Connected to Eagle-IoT"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_category__continuous_driving_minutes
+msgid "Continuous Driving Limit (min)"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.js:0
+msgid "Cost per km"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_site__country_name
+msgid "Country"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_geofence__created_by
+msgid "Created By"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__create_uid
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__create_uid
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_sensor__create_uid
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_category__create_uid
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_device__create_uid
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_driver__create_uid
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_fuel_type__create_uid
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_geofence__create_uid
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report__create_uid
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report_schedule__create_uid
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_site__create_uid
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_sync_log__create_uid
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_trailer__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__create_date
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__create_date
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_sensor__create_date
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_category__create_date
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_device__create_date
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_driver__create_date
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_fuel_type__create_date
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_geofence__create_date
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report__create_date
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report_schedule__create_date
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_site__create_date
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_sync_log__create_date
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_trailer__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_geofence__remote_create_date
+msgid "Created on Eagle"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__current_geofence
+msgid "Current Geofence"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_sync_log_view_search
+msgid "Daily Records"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model,name:KSW_eagle_iot.model_ksw_eagle_asset_day
+msgid "Daily Vehicle Record (Eagle-IoT)"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.actions.act_window,name:KSW_eagle_iot.ksw_eagle_asset_day_action
+#: model:ir.ui.menu,name:KSW_eagle_iot.menu_ksw_eagle_reports_daily
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_day_view_graph
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_day_view_pivot
+msgid "Daily Vehicle Report"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields.selection,name:KSW_eagle_iot.selection__ksw_eagle_sync_log__kind__days
+msgid "Daily records"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__date
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_day_view_search
+msgid "Date"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_day_view_search
+msgid "Day"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__description
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_fuel_type__description
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report_schedule__description
+msgid "Description"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_sync.py:0
+msgid "Device %s"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__device_type
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_search
+msgid "Device Model"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__direction
+msgid "Direction"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_search
+msgid "Disabled"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_form
+msgid "Disabled on Eagle"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ir_ui_menu__display_name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_api__display_name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__display_name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__display_name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_sensor__display_name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_category__display_name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_device__display_name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_driver__display_name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_fuel_type__display_name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_geofence__display_name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_mixin__display_name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report__display_name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report_schedule__display_name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_site__display_name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_sync_log__display_name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_trailer__display_name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Distance"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__distance_km
+msgid "Distance (km)"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_report_view_list
+msgid "Download"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_report_view_form
+msgid "Download Report"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_report_view_form
+msgid "Download Summary"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__driver_id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_driver__is_driver
+msgid "Driver"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_external.py:0
+msgid "Driver %s"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_driver__driver_code
+msgid "Driver Code"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__driver_name
+msgid "Driver Name"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__driver_phone
+msgid "Driver Phone"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_driver_view_search
+msgid "Drivers"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.actions.act_window,name:KSW_eagle_iot.ksw_eagle_driver_action
+#: model:ir.ui.menu,name:KSW_eagle_iot.menu_ksw_eagle_drivers
+msgid "Drivers & Employees"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__drivers
+msgid "Drivers Seen"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+#: code:addons/KSW_eagle_iot/static/src/map_utils.js:0
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__driving_hours
+msgid "Driving"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_sync_log__duration_s
+msgid "Duration (s)"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_res_config_settings__eagle_api_key
+msgid "Eagle API Key"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_res_config_settings__eagle_api_url
+msgid "Eagle API URL"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_res_config_settings__eagle_auth_mode
+msgid "Eagle Connection"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__eagle_id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_category__eagle_id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_device__eagle_id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_driver__eagle_id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_fuel_type__eagle_id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_geofence__eagle_id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_mixin__eagle_id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report__eagle_id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report_schedule__eagle_id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_site__eagle_id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_trailer__eagle_id
+msgid "Eagle ID"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.module.category,name:KSW_eagle_iot.module_category_ksw_eagle_iot
+#: model:ir.ui.menu,name:KSW_eagle_iot.menu_ksw_eagle_root
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.res_config_settings_view_form
+msgid "Eagle IoT"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:res.groups.privilege,name:KSW_eagle_iot.privilege_eagle_iot
+msgid "Eagle IoT Tracking"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.actions.server,name:KSW_eagle_iot.ir_cron_eagle_days_ir_actions_server
+msgid "Eagle IoT: build the daily vehicle records"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.actions.server,name:KSW_eagle_iot.ir_cron_eagle_sync_ir_actions_server
+msgid "Eagle IoT: sync assets, drivers, geofences and reports"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+#: model:ir.actions.client,name:KSW_eagle_iot.ksw_eagle_live_action
+msgid "Eagle Live"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_asset.py:0
+msgid "Eagle Live: %s"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_res_config_settings__eagle_email
+msgid "Eagle Login E-mail"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_res_config_settings__eagle_password
+msgid "Eagle Password"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_res_config_settings__eagle_short_name
+msgid "Eagle Tenant Short Name"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_report__ready
+msgid "Eagle has finished building the file."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_report.py:0
+msgid "Eagle has not produced this file yet."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model,name:KSW_eagle_iot.model_ksw_eagle_api
+msgid "Eagle-IoT API client"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model,name:KSW_eagle_iot.model_ksw_eagle_asset
+msgid "Eagle-IoT Asset / Vehicle"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model,name:KSW_eagle_iot.model_ksw_eagle_category
+msgid "Eagle-IoT Asset Category"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model,name:KSW_eagle_iot.model_ksw_eagle_asset_sensor
+msgid "Eagle-IoT Asset Sensor Reading"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.res_config_settings_view_form
+msgid "Eagle-IoT Connection"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model,name:KSW_eagle_iot.model_ksw_eagle_driver
+msgid "Eagle-IoT Driver / Employee"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model,name:KSW_eagle_iot.model_ksw_eagle_fuel_type
+msgid "Eagle-IoT Fuel Type"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model,name:KSW_eagle_iot.model_ksw_eagle_device
+msgid "Eagle-IoT GPS Device"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model,name:KSW_eagle_iot.model_ksw_eagle_report
+msgid "Eagle-IoT Generated Report"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model,name:KSW_eagle_iot.model_ksw_eagle_geofence
+msgid "Eagle-IoT Geofence"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model,name:KSW_eagle_iot.model_ksw_eagle_report_schedule
+msgid "Eagle-IoT Scheduled Report"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model,name:KSW_eagle_iot.model_ksw_eagle_site
+msgid "Eagle-IoT Site"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model,name:KSW_eagle_iot.model_ksw_eagle_sync_log
+msgid "Eagle-IoT Sync Log"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model,name:KSW_eagle_iot.model_ksw_eagle_trailer
+msgid "Eagle-IoT Trailer"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_api.py:0
+msgid "Eagle-IoT error on %(path)s (HTTP %(code)s): %(msg)s"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_api.py:0
+msgid "Eagle-IoT is not configured. Set the API key in Settings > Eagle IoT."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_api.py:0
+msgid ""
+"Eagle-IoT is not configured. Set the e-mail, password and tenant short name "
+"in Settings > Eagle IoT."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Eagle-IoT is not connected yet"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_api.py:0
+msgid "Eagle-IoT login failed: no token in the answer."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model,name:KSW_eagle_iot.model_ksw_eagle_mixin
+msgid "Eagle-IoT mirrored record"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_api.py:0
+msgid "Eagle-IoT refused %(path)s: %(msg)s"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_api.py:0
+msgid "Eagle-IoT returned a non-JSON answer for %(path)s (HTTP %(code)s)."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_sync.py:0
+msgid "Eagle-IoT sync"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_driver__email
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_site__email
+msgid "Email"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_sync.py:0
+msgid "Employee %s"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_category__enabled
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_site__enabled
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_search
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_geofence_view_search
+msgid "Enabled"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__enabled
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_geofence__enabled
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report_schedule__enabled
+msgid "Enabled on Eagle"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.js:0
+msgid "End"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report_schedule__date_end
+msgid "Ends"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.actions.act_window,help:KSW_eagle_iot.ksw_eagle_asset_day_action
+msgid ""
+"Every night Eagle IoT records what each tracked vehicle did the day before: distance, driving and\n"
+"               idling time, trips and top speed. The first records appear the morning after the connection is set."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_sync_log__failed
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_sync_log_view_search
+msgid "Failed"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_day.py:0
+#: code:addons/KSW_eagle_iot/models/eagle_sync.py:0
+msgid "Failed: %s"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "File"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report__download_url
+msgid "File URL"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__firmware_version
+msgid "Firmware"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__first_move
+msgid "First Movement"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.ui.menu,name:KSW_eagle_iot.menu_ksw_eagle_fleet
+msgid "Fleet"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report_schedule__download_format
+msgid "Format"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report_schedule__schedule_type
+msgid "Frequency"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report__date_from
+msgid "From"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.js:0
+msgid "Fuel"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_sync.py:0
+msgid "Fuel %s"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.actions.act_window,name:KSW_eagle_iot.ksw_eagle_fuel_type_action
+#: model:ir.ui.menu,name:KSW_eagle_iot.menu_ksw_eagle_fuel_types
+msgid "Fuel Types"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_live.py:0
+msgid ""
+"Fuel analytics is not part of the Eagle API key; it needs the user login "
+"(Settings > Eagle IoT). Fuel purchase logs are on the API key but the "
+"account has none recorded yet."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.js:0
+msgid "Fuel consumed"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.js:0
+msgid "Fuel cost"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Fuel prices on Eagle"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.actions.act_window,name:KSW_eagle_iot.ksw_eagle_device_action
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__device_ids
+#: model:ir.ui.menu,name:KSW_eagle_iot.menu_ksw_eagle_devices
+msgid "GPS Devices"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__point_count
+msgid "GPS Points"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "GPS points"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Generated"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report__requested_on
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_report_view_search
+msgid "Generated On"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.actions.act_window,name:KSW_eagle_iot.ksw_eagle_report_action
+#: model:ir.ui.menu,name:KSW_eagle_iot.menu_ksw_eagle_reports_generated
+msgid "Generated Reports"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Geofence"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_sync.py:0
+msgid "Geofence %s"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+#: model:ir.actions.act_window,name:KSW_eagle_iot.ksw_eagle_geofence_action
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__geofence_ids
+#: model:ir.ui.menu,name:KSW_eagle_iot.menu_ksw_eagle_geofences
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_form
+msgid "Geofences"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_driver__hire_date
+msgid "Hire Date"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_device__iccid
+msgid "ICCID"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ir_ui_menu__id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_api__id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_sensor__id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_category__id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_device__id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_driver__id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_fuel_type__id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_geofence__id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_mixin__id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report__id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report_schedule__id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_site__id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_sync_log__id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_trailer__id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_res_config_settings__id
+msgid "ID"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_driver__id_number
+msgid "ID Number"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__imei
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_device__imei
+msgid "IMEI"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/map_utils.js:0
+#: model:ir.model.fields.selection,name:KSW_eagle_iot.selection__ksw_eagle_asset__status__idle
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_search
+msgid "Idle"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/map_utils.js:0
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__idle_hours
+msgid "Idling"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__ignition
+msgid "Ignition"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_search
+msgid "Ignition On"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_asset_day__idle_hours
+msgid "Ignition on while standing still."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__image_url
+msgid "Image URL"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__status_since
+msgid "In This State Since"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__installation_date
+msgid "Installation Date"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_device__asset_id
+msgid "Installed On"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_device_view_search
+msgid "Installed on an Asset"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.js:0
+msgid "Invoiced cost"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_sync_log__kind
+msgid "Kind"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.js:0
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Last 24 h"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_day_view_search
+msgid "Last 7 Days"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.js:0
+msgid "Last 7 days"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__last_communication
+msgid "Last Contact"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_form
+msgid "Last Known State"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__last_move
+msgid "Last Movement"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_res_config_settings__eagle_last_sync
+msgid "Last Sync"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_res_config_settings__eagle_last_sync_message
+msgid "Last Sync Result"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__last_sync
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_category__last_sync
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_device__last_sync
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_driver__last_sync
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_fuel_type__last_sync
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_geofence__last_sync
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_mixin__last_sync
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report__last_sync
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report_schedule__last_sync
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_site__last_sync
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_trailer__last_sync
+msgid "Last Synced"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__write_uid
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__write_uid
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_sensor__write_uid
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_category__write_uid
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_device__write_uid
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_driver__write_uid
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_fuel_type__write_uid
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_geofence__write_uid
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report__write_uid
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report_schedule__write_uid
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_site__write_uid
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_sync_log__write_uid
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_trailer__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__write_date
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__write_date
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_sensor__write_date
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_category__write_date
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_device__write_date
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_driver__write_date
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_fuel_type__write_date
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_geofence__write_date
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report__write_date
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report_schedule__write_date
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_site__write_date
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_sync_log__write_date
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_trailer__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Last report"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_asset__last_communication
+msgid "Last time the tracker contacted Eagle, with or without a position."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Latest"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__latitude
+msgid "Latitude"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.ui.menu,name:KSW_eagle_iot.menu_ksw_eagle_live
+msgid "Live"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.js:0
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_form
+msgid "Live Map"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__location_name
+msgid "Location"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__longitude
+msgid "Longitude"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__make
+msgid "Make"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:res.groups,name:KSW_eagle_iot.group_eagle_manager
+msgid "Manager"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_sync_log_view_search
+msgid "Master Data Sync"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields.selection,name:KSW_eagle_iot.selection__ksw_eagle_sync_log__kind__sync
+msgid "Master data sync"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_device__asset_id
+msgid "Matched by IMEI at every sync."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Max"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_category__max_assets
+msgid "Max Assets"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Max km/h"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model,name:KSW_eagle_iot.model_ir_ui_menu
+msgid "Menu"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_category__mileage_alert_km
+msgid "Mileage Alert (km)"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__model
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_device__device_type
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_device_view_search
+msgid "Model"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_day_view_search
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_report_view_search
+msgid "Month"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/map_utils.js:0
+#: model:ir.model.fields.selection,name:KSW_eagle_iot.selection__ksw_eagle_asset__status__moving
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_search
+msgid "Moving"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Moving, idle and stopped assets over the last 24 hours"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_asset__status
+msgid ""
+"Moving, idle and stopped only when the tracker reported in the last 3 hours;"
+" otherwise Offline. No position yet: it never sent a GPS position."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_category__name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_driver__name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_fuel_type__name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report__name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report_schedule__name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_site__name
+msgid "Name"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields.selection,name:KSW_eagle_iot.selection__ksw_eagle_asset__status__never
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_search
+msgid "Never Sent a Position"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report_schedule__next_run
+msgid "Next Run"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "No GPS points in this period."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.actions.act_window,help:KSW_eagle_iot.ksw_eagle_asset_action
+msgid "No assets synced yet"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.actions.act_window,help:KSW_eagle_iot.ksw_eagle_asset_day_action
+msgid "No daily records yet"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/map_utils.js:0
+msgid "No data"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_form
+msgid "No description on Eagle."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/map_utils.js:0
+msgid "No position yet"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.actions.act_window,help:KSW_eagle_iot.ksw_eagle_report_action
+msgid "No reports yet"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "No trips: the asset did not move in this period."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_geofence__shape_json
+msgid "Normalised shape used by the live map."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_device_view_search
+msgid "Not Installed"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_report_view_search
+msgid "Not Ready"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_day_view_search
+msgid "Not Used"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Not ready"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_sync.py:0
+msgid "Nothing synced"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/timeline/activity_timeline.xml:0
+msgid "Now"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__odometer_km
+msgid "Odometer / Distance (km)"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/map_utils.js:0
+#: model:ir.model.fields.selection,name:KSW_eagle_iot.selection__ksw_eagle_asset__status__offline
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_search
+msgid "Offline"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.constraint,message:KSW_eagle_iot.constraint_ksw_eagle_asset_day_asset_date_uniq
+msgid "One daily record per tracker and day."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_api.py:0
+msgid "Only an Eagle IoT Manager can do this."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Open Settings"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Open asset"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_form
+msgid "Organisation"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Over 120"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_day_view_search
+msgid "Over 120 km/h"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report_schedule__periodical
+msgid "Period"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_driver__phone
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_site__contact_phone
+msgid "Phone"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_driver__image_url
+msgid "Photo URL"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_day.py:0
+msgid "Pick a day that has started."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_live.py:0
+msgid "Pick a period of %s days or less."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_live.py:0
+msgid "Pick a valid period."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_live.py:0
+msgid "Pick a valid start and end time."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__plate_num
+msgid "Plate"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_external.py:0
+msgid "Plate type: %s"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields.selection,name:KSW_eagle_iot.selection__ksw_eagle_geofence__shape_type__polygon
+msgid "Polygon"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_form
+msgid "Position"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_form
+msgid ""
+"Press <b>Read Sensors Now</b> to read every sensor of this asset from Eagle."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_fuel_type__fuel_price
+msgid "Price per Litre"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_driver__rfid
+msgid "RFID / iButton"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_sensor__reading_time
+msgid "Read At"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_form
+msgid "Read Sensors Now"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__built_on
+msgid "Read from Eagle"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_form
+msgid "Read on"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Reading sensors…"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report__ready
+msgid "Ready"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_report_view_search
+msgid "Ready to Download"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields.selection,name:KSW_eagle_iot.selection__ksw_eagle_geofence__shape_type__rectangle
+msgid "Rectangle"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_device__name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_trailer__name
+msgid "Reference"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Refresh now"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__register_with_wasl
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_driver__register_with_wasl
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_driver_view_search
+msgid "Registered with WASL"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_search
+msgid "Removed from Eagle"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report__report_label
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report_schedule__report_label
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_report_view_search
+msgid "Report"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report__report_type
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report_schedule__report_type
+msgid "Report Code"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Reported in 3 h"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__communicated_3h
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_search
+msgid "Reported in Last 3 h"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.js:0
+#: model:ir.ui.menu,name:KSW_eagle_iot.menu_ksw_eagle_reports
+msgid "Reports"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid ""
+"Reports are requested on the Eagle-IoT platform (or by its schedules); this "
+"page lists them and links the files. Trip, stop and speed figures for any "
+"asset and period are on the Trip History tab."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.actions.act_window,help:KSW_eagle_iot.ksw_eagle_report_action
+msgid ""
+"Reports requested on the Eagle-IoT platform appear here after the next sync,"
+" with their CSV/PDF downloads."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_sync_log__message
+msgid "Result"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields.selection,name:KSW_eagle_iot.selection__ksw_eagle_geofence__shape_type__polyline
+msgid "Route (polyline)"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "SAR / L"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__gsm_num
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_device__msisdn
+msgid "SIM Number"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__gsm_provider
+msgid "SIM Provider"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/map_utils.js:0
+msgid "Satellite"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__satellite_count
+msgid "Satellites"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_sync.py:0
+msgid "Schedule %s"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.actions.act_window,name:KSW_eagle_iot.ksw_eagle_report_schedule_action
+#: model:ir.ui.menu,name:KSW_eagle_iot.menu_ksw_eagle_reports_scheduled
+msgid "Scheduled Reports"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Search asset, driver, site, IMEI…"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_sensor__name
+msgid "Sensor"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__sensor_ids
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_form
+msgid "Sensors"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__sensors_read_on
+msgid "Sensors Read On"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report_schedule__emails
+msgid "Sent To"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.actions.act_window,help:KSW_eagle_iot.ksw_eagle_asset_action
+msgid ""
+"Set the Eagle-IoT credentials in Settings, then use <b>Configuration &gt; "
+"Sync Now</b>."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.actions.act_window,name:KSW_eagle_iot.ksw_eagle_config_settings_action
+#: model:ir.ui.menu,name:KSW_eagle_iot.menu_ksw_eagle_settings
+msgid "Settings"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_geofence__severity
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_geofence_view_search
+msgid "Severity"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_geofence__shape_json
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_geofence_view_search
+msgid "Shape"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_geofence__shape_type
+msgid "Shape Type"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Show"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_list
+msgid "Show on live map"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__site_id
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_category__site_name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_driver__site_name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_trailer__site_name
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_search
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_driver_view_search
+msgid "Site"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_sync.py:0
+msgid "Site %s"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.actions.act_window,name:KSW_eagle_iot.ksw_eagle_site_action
+#: model:ir.ui.menu,name:KSW_eagle_iot.menu_ksw_eagle_sites
+msgid "Sites"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Speed"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__speed
+msgid "Speed (km/h)"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_geofence__speed_limit
+msgid "Speed Limit (km/h)"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.js:0
+msgid "Start"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_sync_log__started_on
+msgid "Started"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report_schedule__date_start
+msgid "Starts"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__status
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_search
+msgid "Status"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.js:0
+msgid "Stop"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/map_utils.js:0
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__stopped_hours
+#: model:ir.model.fields.selection,name:KSW_eagle_iot.selection__ksw_eagle_asset__status__stopped
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_search
+msgid "Stopped"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Stops"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/map_utils.js:0
+msgid "Streets"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__expiry_date
+msgid "Subscription Expiry"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_report_view_list
+msgid "Summary"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report__summary_url
+msgid "Summary URL"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.actions.act_window,name:KSW_eagle_iot.ksw_eagle_sync_log_action
+#: model:ir.ui.menu,name:KSW_eagle_iot.menu_ksw_eagle_sync_log
+msgid "Sync Log"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.actions.server,name:KSW_eagle_iot.ksw_eagle_sync_server_action
+#: model:ir.ui.menu,name:KSW_eagle_iot.menu_ksw_eagle_sync
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.res_config_settings_view_form
+msgid "Sync Now"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Sync now"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Synced"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_form
+msgid "Synced from Eagle-IoT on"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.res_config_settings_view_form
+msgid "Synchronisation"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_geofence__tag_names
+msgid "Tags"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.res_config_settings_view_form
+msgid "Test Connection"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.res_config_settings_view_form
+msgid ""
+"The API key gives vehicles, live positions, trip history, drivers and reports.\n"
+"                                    Geofences, sites, devices, trailers, report schedules and fuel analytics need the user login."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.res_config_settings_view_form
+msgid ""
+"The Eagle-IoT login used for every call. The password and token never reach "
+"the browser of other users."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_driver__driver_code
+msgid "The driver code Eagle uses (API key mode)."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_live.py:0
+msgid "The start must be before the end."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_asset_day__used
+msgid "The vehicle drove that day (at least one trip)."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid ""
+"These endpoints change data on Eagle. This module is read-only, so it never "
+"calls them; changes are made on the Eagle platform."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.constraint,message:KSW_eagle_iot.constraint_ksw_eagle_asset_eagle_id_uniq
+msgid "This Eagle asset is already synced."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.constraint,message:KSW_eagle_iot.constraint_ksw_eagle_category_eagle_id_uniq
+msgid "This Eagle category is already synced."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.constraint,message:KSW_eagle_iot.constraint_ksw_eagle_device_eagle_id_uniq
+msgid "This Eagle device is already synced."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.constraint,message:KSW_eagle_iot.constraint_ksw_eagle_driver_eagle_id_uniq
+msgid "This Eagle employee is already synced."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.constraint,message:KSW_eagle_iot.constraint_ksw_eagle_fuel_type_eagle_id_uniq
+msgid "This Eagle fuel type is already synced."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.constraint,message:KSW_eagle_iot.constraint_ksw_eagle_geofence_eagle_id_uniq
+msgid "This Eagle geofence is already synced."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.constraint,message:KSW_eagle_iot.constraint_ksw_eagle_report_eagle_id_uniq
+msgid "This Eagle report is already synced."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.constraint,message:KSW_eagle_iot.constraint_ksw_eagle_report_schedule_eagle_id_uniq
+msgid "This Eagle schedule is already synced."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.constraint,message:KSW_eagle_iot.constraint_ksw_eagle_site_eagle_id_uniq
+msgid "This Eagle site is already synced."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.constraint,message:KSW_eagle_iot.constraint_ksw_eagle_trailer_eagle_id_uniq
+msgid "This Eagle trailer is already synced."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_live.py:0
+msgid "This capability cannot be checked live."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report_schedule__run_time
+msgid "Time"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_geofence__name
+msgid "Title"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_report__date_to
+msgid "To"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.js:0
+msgid "Today"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__max_speed
+msgid "Top Speed (km/h)"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_day_view_list
+msgid "Total"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__asset_id
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_day_view_search
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_form
+msgid "Tracker"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__odometer_end
+msgid "Tracker Odometer at End"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__odometer_start
+msgid "Tracker Odometer at Start"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_sync.py:0
+msgid "Trailer %s"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.actions.act_window,name:KSW_eagle_iot.ksw_eagle_trailer_action
+#: model:ir.ui.menu,name:KSW_eagle_iot.menu_ksw_eagle_trailers
+msgid "Trailers"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.js:0
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_form
+msgid "Trip History"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_list
+msgid "Trip history"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Trip log"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__trip_count
+msgid "Trips"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__overspeed_count
+msgid "Trips over 120 km/h"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_geofence__geofence_type
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_trailer__trailer_type
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_geofence_view_search
+msgid "Type"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_sensor__unit
+msgid "Unit"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/map_utils.js:0
+#: model:ir.model.fields.selection,name:KSW_eagle_iot.selection__ksw_eagle_asset__status__unknown
+msgid "Unknown"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_asset__active
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_category__active
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_device__active
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_driver__active
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_fuel_type__active
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_geofence__active
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_mixin__active
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_report__active
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_report_schedule__active
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_site__active
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_trailer__active
+msgid "Unticked when the record disappears from Eagle."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_day_view_form
+msgid "Use"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__used
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_day_view_search
+msgid "Used"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "Used with parameters on its tab."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:res.groups,name:KSW_eagle_iot.group_eagle_user
+msgid "User"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_live.py:0
+msgid "User login"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields.selection,name:KSW_eagle_iot.selection__res_config_settings__eagle_auth_mode__login
+msgid "User login (e-mail and password)"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_category__utilization
+msgid "Utilisation window per weekday, as defined on Eagle."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__vin
+msgid "VIN"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_sensor__value
+msgid "Value"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_form
+msgid "Vehicle"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "What the Eagle-IoT API at"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_asset__status_since
+msgid ""
+"When the vehicle started moving, idling or stopping (Eagle motion times); "
+"for an offline tracker, its last contact."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_geofence_view_search
+msgid "With Assets"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_category__utilization
+msgid "Working Hours"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__year
+msgid "Year"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.js:0
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_day_view_search
+msgid "Yesterday"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_api.py:0
+msgid ""
+"You need the Eagle IoT / User access right to use the Eagle-IoT integration."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_report_schedule__condition
+msgid "asset, smartsense..."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "from"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "headers."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "km"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "km ·"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "km/h"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "km/h · Avg"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "ms"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.js:0
+msgid "never"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "offers (connection:"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "reports generated on Eagle"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "scheduled"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "shown"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "x-page"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "x-size"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_report_schedule__periodical
+msgid "yesterday, last30days..."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_form
+msgid "· Eagle #"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "· Ignition"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#. odoo-javascript
+#: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
+msgid "· Odometer"
+msgstr ""

@@ -1,0 +1,837 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* KSW_fleet_allocation_eagle
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-20 00:00+0000\n"
+"PO-Revision-Date: 2026-12-20 00:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar_001\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
+msgid "%(d)s d %(h)s h"
+msgstr "%(d)s ي %(h)s س"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
+msgid "%(h)s h %(m)s min"
+msgstr "%(h)s س %(m)s د"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
+msgid "%(m)s min"
+msgstr "%(m)s د"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
+msgid "%s vehicle(s) created and linked to their tracker."
+msgstr "تم إنشاء %s مركبة وربطها بجهاز التتبع."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/eagle_sync.py:0
+msgid "%s vehicle(s) linked to their tracker"
+msgstr "تم ربط %s مركبة بجهاز التتبع"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_workshop_request_form_eagle_odometer
+msgid ""
+"<i class=\"fa fa-exclamation-triangle me-1\" title=\"Check\"/>\n"
+"                    The reading is far from what the tracker expected. Check it against the dashboard."
+msgstr ""
+"<i class=\"fa fa-exclamation-triangle me-1\" title=\"تحقق\"/>القراءة بعيدة "
+"عما يتوقعه جهاز التتبع. طابقها مع عداد المركبة."
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "<span class=\"o_ksw_fact_label\">Battery (V)</span>"
+msgstr "<span class=\"o_ksw_fact_label\">البطارية (فولت)</span>"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "<span class=\"o_ksw_fact_label\">Last Recorded Odometer</span>"
+msgstr "<span class=\"o_ksw_fact_label\">آخر قراءة مسجّلة للعداد</span>"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "<span class=\"o_ksw_fact_label\">Odometer (estimated)</span>"
+msgstr "<span class=\"o_ksw_fact_label\">عداد المسافة (تقديري)</span>"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "<span class=\"o_ksw_fact_label\">Plate on Eagle</span>"
+msgstr "<span class=\"o_ksw_fact_label\">اللوحة في Eagle</span>"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "<span class=\"o_ksw_fact_label\">Synced from Eagle</span>"
+msgstr "<span class=\"o_ksw_fact_label\">آخر مزامنة من Eagle</span>"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "<span class=\"o_ksw_fact_label\">Tracker Model</span>"
+msgstr "<span class=\"o_ksw_fact_label\">طراز جهاز التتبع</span>"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "<span class=\"o_ksw_fact_label\">Tracker</span>"
+msgstr "<span class=\"o_ksw_fact_label\">جهاز التتبع</span>"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "<span>Activity</span>"
+msgstr "<span>النشاط</span>"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle_eagle_link__linked_vehicle_id
+msgid "Already Linked To"
+msgstr "مربوط مسبقاً بـ"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_battery
+msgid "Battery (V)"
+msgstr "البطارية (فولت)"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "Change Tracker"
+msgstr "تغيير جهاز التتبع"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Close"
+msgstr "إغلاق"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model,name:KSW_fleet_allocation_eagle.model_ksw_fleet_receive_wizard_line
+msgid "Confirm Vehicle Arrival: Vehicle"
+msgstr "تأكيد استلام المركبة: المركبة"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_list_allocation_eagle
+msgid ""
+"Create a vehicle for every active Eagle tracker that no vehicle is linked to"
+" yet? Link existing vehicles first (open a vehicle, Tracking, Link), or you "
+"will get duplicates under Eagle's names."
+msgstr ""
+"إنشاء مركبة لكل جهاز تتبع فعّال في Eagle غير مربوط بأي مركبة؟ اربط المركبات "
+"الموجودة أولاً (افتح المركبة، التتبع، ربط)، وإلا ستظهر مركبات مكررة بأسماء "
+"Eagle."
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle_eagle_link__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle_eagle_link__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_geofence
+msgid "Current Geofence"
+msgstr "النطاق الجغرافي الحالي"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_day_ids
+msgid "Daily Records"
+msgstr "السجلات اليومية"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model,name:KSW_fleet_allocation_eagle.model_ksw_eagle_asset_day
+msgid "Daily Vehicle Record (Eagle-IoT)"
+msgstr "السجل اليومي للمركبة (Eagle-IoT)"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.actions.act_window,name:KSW_fleet_allocation_eagle.ksw_eagle_asset_day_action_allocation
+#: model:ir.ui.menu,name:KSW_fleet_allocation_eagle.menu_ksw_fleet_allocation_daily_report
+msgid "Daily Vehicle Report"
+msgstr "التقرير اليومي للمركبات"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_eagle_asset_day__department_id
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_eagle_asset_day_view_search_vehicle
+msgid "Department"
+msgstr "القسم"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Did not move"
+msgstr "لم تتحرك"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_direction
+msgid "Direction"
+msgstr "الاتجاه"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_eagle_link_form
+msgid "Discard"
+msgstr "تجاهل"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_eagle_api__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_eagle_asset_day__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_move__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_receive_wizard_line__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle_eagle_link__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_workshop_request__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Distance"
+msgstr "المسافة"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Driver"
+msgstr "السائق"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Drivers"
+msgstr "السائقين"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Driving"
+msgstr "قيادة"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "Eagle Live"
+msgstr "Eagle المباشر"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_asset_id
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle_eagle_link__asset_id
+msgid "Eagle Tracker"
+msgstr "جهاز تتبع Eagle"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model,name:KSW_fleet_allocation_eagle.model_ksw_eagle_api
+msgid "Eagle-IoT API client"
+msgstr "عميل ربط Eagle-IoT"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.actions.act_window,help:KSW_fleet_allocation_eagle.ksw_eagle_asset_day_action_allocation
+msgid ""
+"Every night the tracker of each vehicle is read for the day before: distance, driving and idling\n"
+"               time, trips and top speed, under the department that had the vehicle that day."
+msgstr ""
+"يُقرأ جهاز تتبع كل مركبة كل ليلة عن اليوم السابق: المسافة ومدة القيادة "
+"والتشغيل دون حركة والرحلات وأعلى سرعة، تحت القسم الذي كانت المركبة لديه في "
+"ذلك اليوم."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
+msgid "Every tracked Eagle asset already has a vehicle."
+msgstr "كل أصل متتبَّع في Eagle له مركبة مسبقاً."
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_receive_wizard_line__expected_odometer
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_workshop_request__x_expected_odometer
+msgid "Expected from Tracker"
+msgstr "المتوقع حسب جهاز التتبع"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_status_for
+msgid "For"
+msgstr "المدة"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Geofence"
+msgstr "النطاق الجغرافي"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_status_for
+msgid "How long the vehicle has been in its current state."
+msgstr "منذ متى والمركبة على حالتها الحالية."
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_eagle_api__id
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_eagle_asset_day__id
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_move__id
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_receive_wizard_line__id
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__id
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle_eagle_link__id
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_workshop_request__id
+msgid "ID"
+msgstr "المعرف"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Idling"
+msgstr "تشغيل دون حركة"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_ignition
+msgid "Ignition On"
+msgstr "المحرك يعمل"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_list_allocation_eagle
+msgid "Import from Eagle"
+msgstr "استيراد من Eagle"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_status_since
+msgid "In This State Since"
+msgstr "على هذه الحالة منذ"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "Last 30 Days"
+msgstr "آخر 30 يوماً"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_last_contact
+msgid "Last Contact"
+msgstr "آخر اتصال"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_odometer_anchor
+msgid "Last Recorded Odometer"
+msgstr "آخر قراءة مسجّلة للعداد"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle_eagle_link__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle_eagle_link__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_last_contact
+msgid "Last time the tracker contacted Eagle, with or without a position."
+msgstr "آخر مرة اتصل فيها جهاز التتبع بـ Eagle، مع إرسال موقع أو بدونه."
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_latitude
+msgid "Latitude"
+msgstr "خط العرض الجغرافي"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle_eagle_link__asset_id
+msgid "Leave empty to unlink the tracker."
+msgstr "اتركه فارغاً لفك ربط جهاز التتبع."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
+msgid "Link Eagle Tracker"
+msgstr "ربط جهاز تتبع Eagle"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "Link Tracker"
+msgstr "ربط جهاز تتبع"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model,name:KSW_fleet_allocation_eagle.model_ksw_fleet_vehicle_eagle_link
+msgid "Link a vehicle to its Eagle tracker"
+msgstr "ربط مركبة بجهاز تتبع Eagle"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Live position"
+msgstr "الموقع المباشر"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_location
+msgid "Location"
+msgstr "الموقع"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_longitude
+msgid "Longitude"
+msgstr "خط الطول الجغرافي"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Map across the page"
+msgstr "الخريطة بعرض الصفحة"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_search_allocation_eagle
+msgid "Moving"
+msgstr "متحركة"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_status
+msgid ""
+"Moving, idle and stopped only when the tracker reported in the last 3 hours;"
+" otherwise Offline. No position yet: it never sent a GPS position."
+msgstr ""
+"متحركة أو خاملة أو متوقفة فقط إذا أرسل جهاز التتبع خلال آخر 3 ساعات، وإلا "
+"فهي غير متصلة. «لا يوجد موقع بعد»: لم يرسل الجهاز أي موقع GPS."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Next day"
+msgstr "اليوم التالي"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid ""
+"No Eagle tracker is linked to this vehicle. Trackers are matched by plate or VIN at every\n"
+"                        Eagle sync; the GM or an administrator can link one with Link Tracker."
+msgstr ""
+"لا يوجد جهاز تتبع Eagle مربوط بهذه المركبة. تُطابَق أجهزة التتبع برقم اللوحة"
+" أو رقم الهيكل في كل مزامنة مع Eagle، ويمكن للمدير العام أو مسؤول النظام ربط"
+" جهاز من «ربط جهاز تتبع»."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "No GPS points on this day."
+msgstr "لا توجد نقاط GPS في هذا اليوم."
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_search_allocation_eagle
+msgid "No Tracker"
+msgstr "بدون جهاز تتبع"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.actions.act_window,help:KSW_fleet_allocation_eagle.ksw_eagle_asset_day_action_allocation
+msgid "No daily records yet"
+msgstr "لا توجد سجلات يومية بعد"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_odometer_estimate
+msgid "Odometer (estimated)"
+msgstr "عداد المسافة (تقديري)"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_odometer
+msgid "Odometer (km)"
+msgstr "عداد المسافة (كم)"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_workshop_request__x_odometer_off_tracker
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_workshop_request_search_eagle_odometer
+msgid "Odometer Differs from Tracker"
+msgstr "العداد يختلف عن جهاز التتبع"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "On the road"
+msgstr "على الطريق"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
+msgid "Only the GM or an administrator can import vehicles from Eagle."
+msgstr "استيراد المركبات من Eagle للمدير العام أو مسؤول النظام فقط."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
+#: code:addons/KSW_fleet_allocation_eagle/wizard/eagle_link_wizard.py:0
+msgid ""
+"Only the GM or an administrator can link a vehicle to an Eagle tracker."
+msgstr "ربط المركبة بجهاز تتبع Eagle للمدير العام أو مسؤول النظام فقط."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Open the vehicle and its day"
+msgstr "فتح المركبة ويومها"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Over 120 km/h ·"
+msgstr "فوق 120 كم/س ·"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_plate
+msgid "Plate on Eagle"
+msgstr "اللوحة في Eagle"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Previous day"
+msgstr "اليوم السابق"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Read the trackers from Eagle now"
+msgstr "قراءة أجهزة التتبع من Eagle الآن"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Reading Eagle"
+msgstr "جارٍ القراءة من Eagle"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_odometer_anchor_date
+msgid "Recorded On"
+msgstr "تاريخ التسجيل"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "Refresh from Eagle"
+msgstr "تحديث من Eagle"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_reported_3h
+msgid "Reported in Last 3 h"
+msgstr "أرسل خلال آخر 3 ساعات"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_eagle_link_form
+msgid "Save"
+msgstr "حفظ"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_eagle_link_form
+msgid "Search by reference, plate, IMEI..."
+msgstr "ابحث بالمرجع أو اللوحة أو IMEI..."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Show the list"
+msgstr "عرض القائمة"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "So far today"
+msgstr "حتى الآن اليوم"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_speed
+msgid "Speed (km/h)"
+msgstr "السرعة (كم/س)"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_synced
+msgid "Synced from Eagle"
+msgstr "آخر مزامنة من Eagle"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_asset_id
+msgid ""
+"The Eagle-IoT asset that tracks this vehicle. Matched by plate or VIN at "
+"every Eagle sync; the GM or an administrator can set it by hand."
+msgstr ""
+"أصل Eagle-IoT الذي يتتبع هذه المركبة. يُطابَق برقم اللوحة أو رقم الهيكل في "
+"كل مزامنة مع Eagle، ويمكن للمدير العام أو مسؤول النظام تحديده يدوياً."
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_odometer_anchor
+msgid ""
+"The last dashboard odometer a person recorded (workshop visit or vehicle "
+"receipt)."
+msgstr "آخر قراءة لعداد المركبة سجّلها شخص (زيارة ورشة أو استلام مركبة)."
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_odometer_estimate
+msgid ""
+"The last recorded dashboard odometer plus the km the tracker counted since."
+msgstr ""
+"آخر قراءة مسجّلة لعداد المركبة مضافاً إليها الكيلومترات التي احتسبها جهاز "
+"التتبع منذ ذلك الحين."
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_workshop_request__x_expected_odometer
+msgid ""
+"The last recorded dashboard reading plus the km the tracker counted since."
+msgstr ""
+"آخر قراءة مسجّلة لعداد المركبة مضافاً إليها الكيلومترات التي احتسبها جهاز "
+"التتبع منذ ذلك الحين."
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_workshop_request__x_odometer_off_tracker
+msgid ""
+"The reading is far from what the tracker expected: check it against the "
+"dashboard."
+msgstr "القراءة بعيدة عما يتوقعه جهاز التتبع: طابقها مع عداد المركبة."
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_workshop_request__x_tracker_odometer
+msgid "The tracker's own counter when the reading was recorded."
+msgstr "عداد جهاز التتبع نفسه وقت تسجيل القراءة."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "The vehicle did not move."
+msgstr "لم تتحرك المركبة."
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.constraint,message:KSW_fleet_allocation_eagle.constraint_ksw_fleet_vehicle_eagle_asset_uniq
+msgid "This Eagle tracker is already linked to another vehicle."
+msgstr "جهاز تتبع Eagle هذا مربوط بمركبة أخرى."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/wizard/eagle_link_wizard.py:0
+msgid "This tracker is already linked to %s. Unlink it there first."
+msgstr "جهاز التتبع هذا مربوط بـ %s. فك الربط هناك أولاً."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
+msgid "This vehicle is not linked to an Eagle tracker."
+msgstr "هذه المركبة غير مربوطة بجهاز تتبع Eagle."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "To"
+msgstr "إلى"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Today"
+msgstr "اليوم"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Today so far…"
+msgstr "اليوم حتى الآن…"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Today's activity"
+msgstr "نشاط اليوم"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Top speed"
+msgstr "أعلى سرعة"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "Total"
+msgstr "الإجمالي"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_search_allocation_eagle
+msgid "Tracked"
+msgstr "مُتتبَّعة"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_driver
+msgid "Tracker Driver"
+msgstr "السائق في جهاز التتبع"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_imei
+msgid "Tracker IMEI"
+msgstr "رقم IMEI لجهاز التتبع"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_device_type
+msgid "Tracker Model"
+msgstr "طراز جهاز التتبع"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_workshop_request__x_tracker_odometer
+msgid "Tracker Odometer"
+msgstr "عداد جهاز التتبع"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_odometer_anchor_tracker
+msgid "Tracker Odometer at That Reading"
+msgstr "عداد جهاز التتبع عند تلك القراءة"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_search_allocation_eagle
+msgid "Tracker Offline"
+msgstr "جهاز التتبع غير متصل"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_image_url
+msgid "Tracker Photo"
+msgstr "صورة جهاز التتبع"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_list_allocation_eagle
+msgid "Tracking"
+msgstr "التتبع"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_status
+msgid "Tracking Status"
+msgstr "حالة التتبع"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.js:0
+msgid "Tracking data refreshed from Eagle."
+msgstr "تم تحديث بيانات التتبع من Eagle."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.js:0
+msgid "Tracking: %s"
+msgstr "التتبع: %s"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Trips"
+msgstr "الرحلات"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model,name:KSW_fleet_allocation_eagle.model_ksw_fleet_vehicle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_eagle_asset_day__vehicle_id
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle_eagle_link__vehicle_id
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_eagle_asset_day_view_search_vehicle
+msgid "Vehicle"
+msgstr "المركبة"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model,name:KSW_fleet_allocation_eagle.model_ksw_fleet_move
+msgid "Vehicle Movement"
+msgstr "حركة المركبة"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
+msgid "Vehicles from Eagle"
+msgstr "المركبات من Eagle"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_status_since
+msgid ""
+"When the vehicle started moving, idling or stopping (Eagle motion times); "
+"for an offline tracker, its last contact."
+msgstr ""
+"وقت بدء الحركة أو التشغيل دون حركة أو التوقف (أوقات الحركة في Eagle)؛ ولجهاز"
+" غير متصل، آخر اتصال له."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Whole day"
+msgstr "اليوم كاملاً"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model,name:KSW_fleet_allocation_eagle.model_ksw_workshop_request
+msgid "Workshop Service Request"
+msgstr "طلب خدمة الورشة"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_can_link
+msgid "X Eagle Can Link"
+msgstr "يمكنه الربط بـ Eagle"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
+msgid "You cannot refresh tracking data."
+msgstr "لا يمكنك تحديث بيانات التتبع."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
+msgid "You cannot see tracking data."
+msgstr "لا يمكنك الاطلاع على بيانات التتبع."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "driving"
+msgstr "قيادة"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "km"
+msgstr "كم"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "km ·"
+msgstr "كم ·"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "km/h"
+msgstr "كم/س"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "today"
+msgstr "اليوم"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "tracker(s) report a position outside Saudi Arabia."
+msgstr "جهاز تتبع يُرسل موقعاً خارج المملكة."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "trips"
+msgstr "رحلة"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "vehicle(s) have no tracker linked."
+msgstr "مركبة بدون جهاز تتبع مربوط."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "· for"
+msgstr "· منذ"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "· seen"
+msgstr "· آخر اتصال"

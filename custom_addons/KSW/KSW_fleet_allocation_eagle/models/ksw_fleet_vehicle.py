@@ -1,9 +1,14 @@
 import re
+from datetime import timedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 LINK_GROUPS = ('KSW_fleet_allocation.group_fleet_allocation_gm', 'base.group_system')
+VIEW_GROUPS = ('KSW_fleet_allocation.group_fleet_allocation_user', 'KSW_eagle_iot.group_eagle_user',
+               'base.group_system')
+# Refresh from Eagle reads the whole fleet; a second press within this window reuses that read.
+REFRESH_MIN_SECONDS = 60
 
 
 def match_key(value):
@@ -24,6 +29,17 @@ def fleet_keys(value):
     """Fleet numbers inside a name, zero-padding ignored: 'T048' and 'T48'
     both give 'FLEET:T48'; 'IS344 - 3938 JXA' gives 'FLEET:IS344'."""
     return {'FLEET:%s%d' % (p, int(n)) for p, n in FLEET_NO.findall((value or '').upper())}
+
+
+def duration_text(env, seconds):
+    """3 days 4 h / 2 h 10 min / 25 min: how long, read at a glance in a list."""
+    minutes = max(int(seconds // 60), 0)
+    days, hours, mins = minutes // 1440, minutes % 1440 // 60, minutes % 60
+    if days:
+        return env._('%(d)s d %(h)s h', d=days, h=hours)
+    if hours:
+        return env._('%(h)s h %(m)s min', h=hours, m=mins)
+    return env._('%(m)s min', m=mins)
 
 
 class KswFleetVehicle(models.Model):
@@ -54,8 +70,25 @@ class KswFleetVehicle(models.Model):
     x_eagle_image_url = fields.Char(related='x_eagle_asset_id.image_url', string='Tracker Photo')
     x_eagle_plate = fields.Char(related='x_eagle_asset_id.plate_num', string='Plate on Eagle')
     x_eagle_synced = fields.Datetime(related='x_eagle_asset_id.last_sync', string='Synced from Eagle')
+    x_eagle_status_since = fields.Datetime(related='x_eagle_asset_id.status_since', string='In This State Since')
+    x_eagle_status_for = fields.Char('For', compute='_compute_eagle_status_for',
+                                     help='How long the vehicle has been in its current state.')
 
     x_eagle_can_link = fields.Boolean(compute='_compute_eagle_can_link')
+    x_eagle_day_ids = fields.One2many('ksw.eagle.asset.day', 'vehicle_id', string='Daily Records')
+
+    # The tracker counts km from wherever it was installed, so its odometer is
+    # not the dashboard's (95 KSWCO vehicles, Dec 2026: 3 within 2,000 km).
+    # The dashboard reading a person last recorded is the anchor; the tracker
+    # only adds the km driven since.
+    x_odometer_anchor = fields.Integer('Last Recorded Odometer', readonly=True, copy=False,
+                                       help='The last dashboard odometer a person recorded '
+                                            '(workshop visit or vehicle receipt).')
+    x_odometer_anchor_tracker = fields.Float('Tracker Odometer at That Reading', readonly=True, copy=False)
+    x_odometer_anchor_date = fields.Datetime('Recorded On', readonly=True, copy=False)
+    x_odometer_estimate = fields.Integer(
+        'Odometer (estimated)', compute='_compute_odometer_estimate',
+        help='The last recorded dashboard odometer plus the km the tracker counted since.')
 
     _eagle_asset_uniq = models.Constraint(
         'unique(x_eagle_asset_id)', 'This Eagle tracker is already linked to another vehicle.')
@@ -65,6 +98,50 @@ class KswFleetVehicle(models.Model):
         can = any(self.env.user.has_group(g) for g in LINK_GROUPS)
         for vehicle in self:
             vehicle.x_eagle_can_link = can
+
+    @api.depends('x_eagle_asset_id.status_since', 'x_eagle_asset_id.status')
+    def _compute_eagle_status_for(self):
+        now = fields.Datetime.now()
+        for vehicle in self:
+            since = vehicle.sudo().x_eagle_asset_id.status_since
+            vehicle.x_eagle_status_for = duration_text(self.env, (now - since).total_seconds()) if since else False
+
+    @api.depends('x_odometer_anchor', 'x_odometer_anchor_tracker', 'x_eagle_asset_id.odometer_km')
+    def _compute_odometer_estimate(self):
+        for vehicle in self:
+            vehicle.x_odometer_estimate = vehicle._eagle_expected_odometer()
+
+    def _eagle_expected_odometer(self):
+        """Dashboard odometer now, or 0 when it cannot be told (no anchor, or
+        the tracker's counter went backwards: replaced or reset)."""
+        self.ensure_one()
+        tracker = self.sudo().x_eagle_asset_id.odometer_km
+        if not (self.x_odometer_anchor and self.x_odometer_anchor_tracker and tracker) \
+                or tracker < self.x_odometer_anchor_tracker:
+            return 0
+        return round(self.x_odometer_anchor + tracker - self.x_odometer_anchor_tracker)
+
+    def _eagle_anchor_odometer(self, reading):
+        """A person read the dashboard: that reading becomes the anchor."""
+        for vehicle in self.sudo():
+            tracker = vehicle.x_eagle_asset_id.odometer_km
+            if reading and tracker:
+                vehicle.write({'x_odometer_anchor': reading, 'x_odometer_anchor_tracker': tracker,
+                               'x_odometer_anchor_date': fields.Datetime.now()})
+
+    def get_tracking_day(self, date_str=False):
+        """The vehicle's day (figures, trips, stops, route) for its form.
+
+        For Vehicle Allocation users, who do not have the Eagle app: the rights
+        are checked here, the Eagle read runs as superuser.
+        """
+        self.ensure_one()
+        if not any(self.env.user.has_group(g) for g in VIEW_GROUPS):
+            raise UserError(_('You cannot see tracking data.'))
+        asset = self.sudo().x_eagle_asset_id
+        if not asset:
+            raise UserError(_('This vehicle is not linked to an Eagle tracker.'))
+        return self.env['ksw.eagle.api'].sudo()._day_screen(asset.eagle_id, date_str)
 
     # ------------------------------------------------------------------
     def write(self, vals):
@@ -167,10 +244,15 @@ class KswFleetVehicle(models.Model):
 
     def action_eagle_refresh(self):
         """Read the trackers' current state from Eagle now (instead of waiting for the sync)."""
-        if not (self.env.user.has_group('KSW_fleet_allocation.group_fleet_allocation_user')
-                or self.env.user.has_group('KSW_eagle_iot.group_eagle_user')):
+        if not any(self.env.user.has_group(g) for g in VIEW_GROUPS):
             raise UserError(_('You cannot refresh tracking data.'))
-        self.env['ksw.eagle.api'].sudo()._sync_assets()
+        Api = self.env['ksw.eagle.api'].sudo()
+        last = self.env['ksw.eagle.asset'].sudo().search([], order='last_sync desc', limit=1).last_sync
+        if last and fields.Datetime.now() - last < timedelta(seconds=REFRESH_MIN_SECONDS):
+            return True     # read less than a minute ago: Eagle has nothing newer to say
+        if Api._try_sync_lock():
+            Api._sync_assets()
+        # else: a sync is running now and brings the same data.
         return True
 
     def action_eagle_link(self):

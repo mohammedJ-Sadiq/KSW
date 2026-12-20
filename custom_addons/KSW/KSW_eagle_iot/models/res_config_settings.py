@@ -18,10 +18,10 @@ class ResConfigSettings(models.TransientModel):
     eagle_last_sync_message = fields.Char('Last Sync Result', compute='_compute_eagle_last_sync')
 
     def _compute_eagle_last_sync(self):
-        Api = self.env['ksw.eagle.api']
+        last = self.env['ksw.eagle.sync.log']._last()
         for rec in self:
-            rec.eagle_last_sync = Api._param('last_sync') or False
-            rec.eagle_last_sync_message = Api._param('last_sync_message') or ''
+            rec.eagle_last_sync = last.started_on
+            rec.eagle_last_sync_message = last.message or ''
 
     def set_values(self):
         Api = self.env['ksw.eagle.api']

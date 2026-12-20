@@ -18,10 +18,11 @@
             <field name="driver_name" position="after">
                 <field name="x_eagle_status" string="Tracking" widget="badge" optional="show"
                        decoration-success="x_eagle_status == 'moving'" decoration-warning="x_eagle_status == 'idle'"
-                       decoration-danger="x_eagle_status == 'stopped'"
+                       decoration-info="x_eagle_status == 'stopped'"
                        decoration-muted="x_eagle_status in ('offline', 'never', 'unknown')"/>
-                <field name="x_eagle_last_contact" optional="show"/>
+                <field name="x_eagle_status_for" optional="show"/>
                 <field name="x_eagle_location" optional="show"/>
+                <field name="x_eagle_last_contact" optional="hide"/>
                 <field name="x_eagle_speed" optional="hide"/>
                 <field name="x_eagle_driver" optional="hide"/>
                 <field name="x_eagle_odometer" optional="hide"/>
@@ -47,64 +48,92 @@
         </field>
     </record>
 
-    <!-- Vehicle form: what the tracker says, with the vehicle on a map. -->
+    <!-- Vehicle form: where the vehicle is now (one line at the top of the
+         record) and its day (the second block, right under Identification),
+         the way fleet products lead a vehicle page. -->
     <record id="view_ksw_fleet_vehicle_form_allocation_eagle" model="ir.ui.view">
         <field name="name">ksw.fleet.vehicle.form.allocation.eagle</field>
         <field name="model">ksw.fleet.vehicle</field>
         <field name="inherit_id" ref="KSW_fleet.view_ksw_fleet_vehicle_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//sheet" position="inside">
-                <div class="o_ksw_vehicle_tracking mt-3"
+            <xpath expr="//field[@name='name']/ancestor::group[last()]" position="before">
+                <div groups="KSW_fleet_allocation.group_fleet_allocation_user,KSW_eagle_iot.group_eagle_user,base.group_system"
+                     invisible="not x_eagle_asset_id">
+                    <widget name="ksw_vehicle_live_line"/>
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='name']/ancestor::group[last()]" position="after">
+                <div class="o_ksw_section o_ksw_vehicle_tracking mb-4"
                      groups="KSW_fleet_allocation.group_fleet_allocation_user,KSW_eagle_iot.group_eagle_user,base.group_system">
-                    <div class="o_horizontal_separator mb-2">
-                        <i class="fa fa-crosshairs me-1"/>Tracking (Eagle IoT)
-                    </div>
-                    <group>
-                        <group>
+                    <div class="o_horizontal_separator d-flex align-items-center gap-2 mb-2">
+                        <span>Activity</span>
+                        <span class="ms-auto d-flex gap-2">
                             <field name="x_eagle_can_link" invisible="1"/>
-                            <label for="x_eagle_asset_id"/>
-                            <div class="o_row">
-                                <field name="x_eagle_asset_id" options="{'no_open': True}" readonly="1"/>
-                                <button name="action_eagle_link" type="object" icon="fa-link" class="btn-link p-0"
-                                        string="Link" invisible="not x_eagle_can_link or x_eagle_asset_id"/>
-                                <button name="action_eagle_link" type="object" icon="fa-pencil" class="btn-link p-0"
-                                        string="Change" invisible="not x_eagle_can_link or not x_eagle_asset_id"/>
-                            </div>
-                            <field name="x_eagle_status" widget="badge" invisible="not x_eagle_asset_id"
-                                   decoration-success="x_eagle_status == 'moving'" decoration-warning="x_eagle_status == 'idle'"
-                                   decoration-danger="x_eagle_status == 'stopped'"
-                                   decoration-muted="x_eagle_status in ('offline', 'never', 'unknown')"/>
-                            <field name="x_eagle_last_contact" invisible="not x_eagle_asset_id"/>
-                            <field name="x_eagle_location" invisible="not x_eagle_asset_id"/>
-                            <field name="x_eagle_geofence" invisible="not x_eagle_geofence"/>
-                            <field name="x_eagle_speed" invisible="not x_eagle_asset_id"/>
-                            <field name="x_eagle_direction" invisible="not x_eagle_direction"/>
-                            <field name="x_eagle_ignition" invisible="not x_eagle_asset_id"/>
-                        </group>
-                        <group invisible="not x_eagle_asset_id">
-                            <field name="x_eagle_driver"/>
-                            <field name="x_eagle_odometer"/>
-                            <field name="x_eagle_battery"/>
-                            <field name="x_eagle_plate"/>
-                            <field name="x_eagle_imei"/>
-                            <field name="x_eagle_device_type"/>
-                            <field name="x_eagle_synced"/>
-                            <field name="x_eagle_latitude" invisible="1"/>
-                            <field name="x_eagle_longitude" invisible="1"/>
-                            <field name="x_eagle_reported_3h" invisible="1"/>
-                        </group>
-                    </group>
-                    <div invisible="not x_eagle_asset_id" class="d-flex gap-2 mb-2">
-                        <button name="action_eagle_refresh" type="object" string="Refresh from Eagle" icon="fa-refresh"
-                                class="btn-secondary"/>
-                        <button name="action_eagle_open_live" type="object" string="Trip History" icon="fa-road"
-                                class="btn-secondary" groups="KSW_eagle_iot.group_eagle_user"/>
+                            <button name="action_eagle_refresh" type="object" string="Refresh from Eagle" icon="fa-refresh"
+                                    class="btn-link btn-sm p-0" invisible="not x_eagle_asset_id"/>
+                            <button name="action_eagle_open_live" type="object" string="Eagle Live" icon="fa-crosshairs"
+                                    class="btn-link btn-sm p-0" invisible="not x_eagle_asset_id"
+                                    groups="KSW_eagle_iot.group_eagle_user"/>
+                            <button name="action_eagle_link" type="object" icon="fa-link" class="btn-link btn-sm p-0"
+                                    string="Link Tracker" invisible="not x_eagle_can_link or x_eagle_asset_id"/>
+                            <button name="action_eagle_link" type="object" icon="fa-pencil" class="btn-link btn-sm p-0"
+                                    string="Change Tracker" invisible="not x_eagle_can_link or not x_eagle_asset_id"/>
+                        </span>
                     </div>
-                    <widget name="ksw_vehicle_tracking_map" invisible="not x_eagle_asset_id"/>
                     <p class="text-muted" invisible="x_eagle_asset_id">
                         No Eagle tracker is linked to this vehicle. Trackers are matched by plate or VIN at every
-                        Eagle sync; the GM or an administrator can pick one above.
+                        Eagle sync; the GM or an administrator can link one with Link Tracker.
                     </p>
+                    <widget name="ksw_vehicle_tracking_day" invisible="not x_eagle_asset_id"/>
+                    <div class="o_ksw_facts o_ksw_vehicle_tracker_facts mt-2" invisible="not x_eagle_asset_id">
+                        <div class="o_ksw_fact">
+                            <span class="o_ksw_fact_label">Tracker</span>
+                            <field name="x_eagle_asset_id" options="{'no_open': True}" readonly="1"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not x_odometer_estimate">
+                            <span class="o_ksw_fact_label">Odometer (estimated)</span>
+                            <span><field name="x_odometer_estimate"/> km</span>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not x_odometer_anchor">
+                            <span class="o_ksw_fact_label">Last Recorded Odometer</span>
+                            <span><field name="x_odometer_anchor"/> km · <field name="x_odometer_anchor_date" widget="date"/></span>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not x_eagle_device_type" groups="KSW_eagle_iot.group_eagle_user">
+                            <span class="o_ksw_fact_label">Tracker Model</span>
+                            <field name="x_eagle_device_type"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not x_eagle_battery" groups="KSW_eagle_iot.group_eagle_user">
+                            <span class="o_ksw_fact_label">Battery (V)</span>
+                            <field name="x_eagle_battery"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not x_eagle_plate" groups="KSW_eagle_iot.group_eagle_user">
+                            <span class="o_ksw_fact_label">Plate on Eagle</span>
+                            <field name="x_eagle_plate"/>
+                        </div>
+                        <div class="o_ksw_fact">
+                            <span class="o_ksw_fact_label">Synced from Eagle</span>
+                            <field name="x_eagle_synced"/>
+                        </div>
+                    </div>
+                    <details class="o_ksw_vehicle_days mt-2" invisible="not x_eagle_day_ids">
+                        <summary class="fw-semibold">Last 30 Days</summary>
+                        <field name="x_eagle_day_ids" readonly="1" nolabel="1">
+                            <list limit="31" decoration-muted="not used">
+                                <field name="date"/>
+                                <field name="distance_km" sum="Total"/>
+                                <field name="driving_hours" widget="float_time" sum="Total"/>
+                                <field name="idle_hours" widget="float_time" sum="Total"/>
+                                <field name="trip_count" sum="Total"/>
+                                <field name="first_move"/>
+                                <field name="last_move"/>
+                                <field name="max_speed"/>
+                                <field name="overspeed_count" decoration-danger="overspeed_count &gt; 0"/>
+                                <field name="drivers" optional="hide"/>
+                                <field name="department_id" optional="hide"/>
+                                <field name="used" column_invisible="1"/>
+                            </list>
+                        </field>
+                    </details>
                 </div>
             </xpath>
         </field>
@@ -122,9 +151,121 @@
                 </group>
                 <footer>
                     <button name="action_confirm" type="object" string="Save" class="btn-primary"/>
-                    <button special="cancel" string="Cancel"/>
+                    <button special="cancel" string="Discard"/>
                 </footer>
             </form>
+        </field>
+    </record>
+
+    <!-- Daily records: the vehicle and the department that used it that day. -->
+    <record id="ksw_eagle_asset_day_view_list_vehicle" model="ir.ui.view">
+        <field name="name">ksw.eagle.asset.day.list.vehicle</field>
+        <field name="model">ksw.eagle.asset.day</field>
+        <field name="inherit_id" ref="KSW_eagle_iot.ksw_eagle_asset_day_view_list"/>
+        <field name="arch" type="xml">
+            <field name="asset_id" position="before">
+                <field name="vehicle_id"/>
+                <field name="department_id" optional="show"/>
+            </field>
+            <field name="asset_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="ksw_eagle_asset_day_view_form_vehicle" model="ir.ui.view">
+        <field name="name">ksw.eagle.asset.day.form.vehicle</field>
+        <field name="model">ksw.eagle.asset.day</field>
+        <field name="inherit_id" ref="KSW_eagle_iot.ksw_eagle_asset_day_view_form"/>
+        <field name="arch" type="xml">
+            <field name="distance_km" position="before">
+                <field name="vehicle_id"/>
+                <field name="department_id"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="ksw_eagle_asset_day_view_search_vehicle" model="ir.ui.view">
+        <field name="name">ksw.eagle.asset.day.search.vehicle</field>
+        <field name="model">ksw.eagle.asset.day</field>
+        <field name="inherit_id" ref="KSW_eagle_iot.ksw_eagle_asset_day_view_search"/>
+        <field name="arch" type="xml">
+            <field name="asset_id" position="before">
+                <field name="vehicle_id"/>
+                <field name="department_id"/>
+            </field>
+            <filter name="group_asset" position="before">
+                <filter string="Department" name="group_department" context="{'group_by': 'department_id'}"/>
+                <filter string="Vehicle" name="group_vehicle" context="{'group_by': 'vehicle_id'}"/>
+            </filter>
+        </field>
+    </record>
+
+    <record id="ksw_eagle_asset_day_view_pivot_vehicle" model="ir.ui.view">
+        <field name="name">ksw.eagle.asset.day.pivot.vehicle</field>
+        <field name="model">ksw.eagle.asset.day</field>
+        <field name="inherit_id" ref="KSW_eagle_iot.ksw_eagle_asset_day_view_pivot"/>
+        <field name="arch" type="xml">
+            <field name="asset_id" position="replace">
+                <field name="department_id" type="row"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="ksw_eagle_asset_day_action_allocation" model="ir.actions.act_window">
+        <field name="name">Daily Vehicle Report</field>
+        <field name="res_model">ksw.eagle.asset.day</field>
+        <field name="view_mode">list,pivot,graph,form</field>
+        <field name="context">{'search_default_filter_yesterday': 1, 'search_default_group_department': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No daily records yet</p>
+            <p>Every night the tracker of each vehicle is read for the day before: distance, driving and idling
+               time, trips and top speed, under the department that had the vehicle that day.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_ksw_fleet_allocation_daily_report" name="Daily Vehicle Report"
+              parent="KSW_fleet_allocation.menu_ksw_fleet_allocation_reporting"
+              action="ksw_eagle_asset_day_action_allocation" sequence="5"/>
+
+    <!-- Workshop: the reading next to what the tracker expected. -->
+    <record id="view_ksw_workshop_request_form_eagle_odometer" model="ir.ui.view">
+        <field name="name">ksw.workshop.request.form.eagle.odometer</field>
+        <field name="model">ksw.workshop.request</field>
+        <field name="inherit_id" ref="KSW_workshop.view_ksw_workshop_request_form"/>
+        <field name="arch" type="xml">
+            <field name="odometer_reading" position="after">
+                <field name="x_expected_odometer" invisible="not x_expected_odometer"/>
+                <field name="x_odometer_off_tracker" invisible="1"/>
+                <div colspan="2" class="alert alert-warning py-1 mb-2" role="status" invisible="not x_odometer_off_tracker">
+                    <i class="fa fa-exclamation-triangle me-1" title="Check"/>
+                    The reading is far from what the tracker expected. Check it against the dashboard.
+                </div>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_ksw_workshop_request_search_eagle_odometer" model="ir.ui.view">
+        <field name="name">ksw.workshop.request.search.eagle.odometer</field>
+        <field name="model">ksw.workshop.request</field>
+        <field name="inherit_id" ref="KSW_workshop.view_ksw_workshop_request_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <filter string="Odometer Differs from Tracker" name="filter_odometer_off_tracker"
+                        domain="[('x_odometer_off_tracker', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Vehicle receipt: the odometer the tracker expects. -->
+    <record id="view_ksw_fleet_receive_wizard_form_eagle" model="ir.ui.view">
+        <field name="name">ksw.fleet.receive.wizard.form.eagle</field>
+        <field name="model">ksw.fleet.receive.wizard</field>
+        <field name="inherit_id" ref="KSW_fleet_allocation.view_ksw_fleet_receive_wizard_form"/>
+        <field name="arch" type="xml">
+            <field name="odometer" position="after">
+                <field name="expected_odometer" optional="show"/>
+            </field>
         </field>
     </record>
 </odoo>

@@ -1,5 +1,6 @@
 import json
 import logging
+import time
 
 from odoo import _, api, fields, models
 
@@ -7,6 +8,11 @@ from .eagle_api import EagleApiError
 from .eagle_asset import last_comm_ms, last_log_ms, ms_to_dt
 
 _logger = logging.getLogger(__name__)
+
+# Postgres advisory lock taken by every Eagle sync (cron, Sync Now, Refresh
+# from Eagle): two syncs upserting at once both create the same new eagle_id
+# and one dies on the unique constraint.
+SYNC_LOCK = 0x4541474C   # "EAGL"
 
 
 def _int(value):
@@ -95,7 +101,18 @@ class KswEagleSync(models.AbstractModel):
         self.sudo()._sync_all()
 
     @api.model
+    def _try_sync_lock(self):
+        """True when this transaction may sync; held until it commits or rolls back."""
+        self.env.cr.execute('SELECT pg_try_advisory_xact_lock(%s)', [SYNC_LOCK])
+        return self.env.cr.fetchone()[0]
+
+    @api.model
     def _sync_all(self):
+        if not self._try_sync_lock():
+            _logger.info('Eagle-IoT sync skipped: another sync is running.')
+            message = _('Another Eagle sync is running. Its data appears when it finishes.')
+            return {'counts': {}, 'errors': [message], 'message': message, 'skipped': True}
+        started, clock = fields.Datetime.now(), time.monotonic()
         counts, errors = {}, []
         for label, method in self._sync_steps():
             try:
@@ -112,9 +129,9 @@ class KswEagleSync(models.AbstractModel):
         message = ', '.join('%s %s' % (n, label) for label, n in counts.items())
         if errors:
             message = '%s. %s' % (message or _('Nothing synced'), _('Failed: %s', '; '.join(errors)))
-        self._set_param('last_sync', fields.Datetime.to_string(fields.Datetime.now()))
-        self._set_param('last_sync_message', message)
-        return {'counts': counts, 'errors': errors, 'message': message}
+        log = self.env['ksw.eagle.sync.log']._record(
+            'sync', started, time.monotonic() - clock, message, bool(errors))
+        return {'counts': counts, 'errors': errors, 'message': message, 'log': log}
 
     # ------------------------------------------------------------------
     # Generic upsert
@@ -237,7 +254,9 @@ class KswEagleSync(models.AbstractModel):
         # driver *identified* by iButton/RFID, which can be months old and a
         # different person (asset 7378 DAA: assigned VASEEM, dvr Ahmad 2024).
         # Link the employee record only when it is the assigned driver.
-        driver_name = a.get('driver') or s.get('currentDriver') or t.get('driver_name') or c.get('driver_name')
+        driver_name = (a.get('driver') or s.get('currentDriver') or t.get('driver_name') or c.get('driver_name') or '').strip()
+        if driver_name.upper() == 'NO DRIVER':
+            driver_name = ''
         key = (driver_name or '').strip().lower()
         driver_id = drivers_by_name.get(key)
         if not driver_id and key and (dvr.get('name') or '').strip().lower() == key:
