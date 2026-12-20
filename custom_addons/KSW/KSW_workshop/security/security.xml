@@ -190,6 +190,46 @@
         <field name="perm_unlink" eval="False"/>
     </record>
     <!--
+        A supervisor reads the whole workshop history of the trucks he answers
+        for, and a Manager Assistant his supervisors' (Dec 2026, for the
+        Reporting menu): whoever raised the request, and from before the truck
+        was his. Read only. A Requester Assistant is not here: he reports on
+        the requests he raised himself (the own-records rule). Which trucks is
+        ksw.fleet.vehicle.x_workshop_report_mine, resolved per query, so a
+        custody change needs no restart.
+    -->
+    <record id="rule_ksw_workshop_request_supervisor_vehicles" model="ir.rule">
+        <field name="name">Workshop Request: supervisor reads his vehicles' history</field>
+        <field name="model_id" ref="model_ksw_workshop_request"/>
+        <field name="domain_force">[('vehicle_id.x_workshop_report_mine', '=', True)]</field>
+        <field name="groups" eval="[(4, ref('group_workshop_requester')), (4, ref('KSW_base_security.group_manager_assistant'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_ksw_workshop_part_line_supervisor_vehicles" model="ir.rule">
+        <field name="name">Workshop Part Line: supervisor reads his vehicles' history</field>
+        <field name="model_id" ref="model_ksw_workshop_part_line"/>
+        <field name="domain_force">[('request_id.vehicle_id.x_workshop_report_mine', '=', True)]</field>
+        <field name="groups" eval="[(4, ref('group_workshop_requester')), (4, ref('KSW_base_security.group_manager_assistant'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_ksw_workshop_labor_line_supervisor_vehicles" model="ir.rule">
+        <field name="name">Workshop Labor Line: supervisor reads his vehicles' history</field>
+        <field name="model_id" ref="model_ksw_workshop_labor_line"/>
+        <field name="domain_force">[('request_id.vehicle_id.x_workshop_report_mine', '=', True)]</field>
+        <field name="groups" eval="[(4, ref('group_workshop_requester')), (4, ref('KSW_base_security.group_manager_assistant'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!--
         Spare-part issue lines mirror the three request rules exactly, one
         level down. A line is part of its request: whoever can see the
         request can see what was fitted to it, and nobody else.

@@ -11,6 +11,10 @@
             <form string="Workshop Report">
                 <sheet>
                     <field name="report_type" invisible="1"/>
+                    <!-- Read by vehicle_id's domain: a requester picks among the
+                         vehicles his report can show. -->
+                    <field name="reads_whole_workshop" invisible="1"/>
+                    <field name="allowed_vehicle_ids" invisible="1"/>
                     <group>
                         <group string="Which Records">
                             <field name="vehicle_id" options="{'no_create': True}"
@@ -64,6 +68,8 @@
                             class="btn-primary" icon="fa-list"/>
                     <button name="action_print" type="object" string="Print PDF"
                             class="btn-secondary" icon="fa-print"/>
+                    <button name="action_export_xlsx" type="object" string="Export Excel"
+                            class="btn-secondary" icon="fa-file-excel-o"/>
                     <button string="Close" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>

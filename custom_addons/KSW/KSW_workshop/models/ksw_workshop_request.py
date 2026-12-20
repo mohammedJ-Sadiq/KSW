@@ -62,7 +62,7 @@ class KswWorkshopRequest(models.Model):
                      'x_close_reason', 'x_returned_date'}
     _INTERNAL_NOTE_FIELDS = {'note', 'note_to_requester'}
     _REPORT_FIELDS = {
-        'entry_datetime', 'exit_datetime', 'odometer_reading', 'tire_pressure',
+        'entry_datetime', 'exit_datetime', 'odometer_reading', 'x_odometer_restarted', 'tire_pressure',
         'tire_bolts', 'work_statement', 'repairs_parts', 'technician_id',
         'parts_cost', 'labor_cost', 'part_line_ids', 'labor_line_ids',
     }
@@ -274,6 +274,13 @@ class KswWorkshopRequest(models.Model):
     exit_datetime = fields.Datetime(string='Exit Date/Time')
     # max: on a vehicle's group header the highest reading is its latest one.
     odometer_reading = fields.Integer(string='Odometer Reading', aggregator='max')
+    # A six-digit odometer starts again from 0 after 999,999 (KSWCO WS20218,
+    # T128: 964,833 in Sep 2024, 201,565 in Dec 2026). The workshop says so
+    # here; Complete then accepts a reading below the last visit's.
+    x_odometer_restarted = fields.Boolean(
+        string='Odometer Restarted', tracking=True,
+        help='The odometer passed 999,999 and started again from 0 since the last visit.')
+    x_odometer_below_last = fields.Boolean(compute='_compute_odometer_below_last')
     tire_pressure = fields.Char(string='Tire Pressure')
     tire_bolts = fields.Char(string='Tire Bolts')
     work_statement = fields.Text(string='Statement of Required Work')
@@ -1129,10 +1136,23 @@ class KswWorkshopRequest(models.Model):
                 problems.append(_('the odometer reading'))
             else:
                 last, last_name = self._ksw_last_odometer()
-                if last and self.odometer_reading < last:
-                    problems.append(_('an odometer reading not below %(last)s, the reading of %(name)s',
+                if last and self.odometer_reading < last and not (
+                        self.x_odometer_restarted and last <= self._ODOMETER_MAX):
+                    problems.append(_('an odometer reading not below %(last)s, the reading of %(name)s '
+                                      '(tick Odometer Restarted if it passed 999,999)',
                                       last=last, name=last_name))
         return problems
+
+    _ODOMETER_MAX = 999999
+
+    @api.depends('state', 'odometer_reading', 'vehicle_id', 'is_cash_customer')
+    def _compute_odometer_below_last(self):
+        for request in self:
+            below = False
+            if request.state == 'in_progress' and request.odometer_reading and request._ksw_needs_odometer():
+                last = request._ksw_last_odometer()[0]
+                below = bool(last) and request.odometer_reading < last <= self._ODOMETER_MAX
+            request.x_odometer_below_last = below
 
     # ------------------------------------------------------------------
     # Same vehicle again (Dec 2026): 858 KSWCO requests in 90 days came
@@ -1171,7 +1191,8 @@ class KswWorkshopRequest(models.Model):
                              list=', '.join('%s (%s)' % (o.name, labels[o.state]) for o in others)),
             }}
 
-    @api.depends('state', 'labor_line_ids.technician_id', 'odometer_reading', 'vehicle_id', 'is_cash_customer')
+    @api.depends('state', 'labor_line_ids.technician_id', 'odometer_reading', 'x_odometer_restarted',
+                 'vehicle_id', 'is_cash_customer')
     def _compute_completion_missing(self):
         for request in self:
             problems = request._ksw_completion_problems() if request.state == 'in_progress' else []

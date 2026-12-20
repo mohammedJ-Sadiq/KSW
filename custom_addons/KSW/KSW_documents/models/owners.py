@@ -197,6 +197,10 @@ class KswFleetVehicle(models.Model):
         self.ensure_one()
         return self.env['ksw.document.upload.wizard']._open_for(vehicle=self)
 
+    def action_add_document(self):
+        self.ensure_one()
+        return self.env['ksw.document.renew.wizard']._open_new(vehicle=self)
+
 
 class HrEmployee(models.Model):
     _name = 'hr.employee'
@@ -273,3 +277,7 @@ class HrEmployee(models.Model):
     def action_upload_documents(self):
         self.ensure_one()
         return self.env['ksw.document.upload.wizard']._open_for(employee=self)
+
+    def action_add_document(self):
+        self.ensure_one()
+        return self.env['ksw.document.renew.wizard']._open_new(employee=self)

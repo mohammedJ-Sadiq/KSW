@@ -939,6 +939,7 @@ class KswPayBatch(models.Model):
             check_period_unlocked(self.env, rec.period, _("Submitting"),
                                   gm=rec._lock_gm())
             rec._check_no_held_entries()
+            rec._check_no_returned_sub_batch_rows()
             rec._ensure_submission()
             # A Submit inside a department already with Accounting or the
             # GM puts the rows straight back in front of them — that is a
@@ -1000,6 +1001,28 @@ class KswPayBatch(models.Model):
         if send_on and not self.env.context.get('ksw_no_hand_over'):
             send_on.action_hand_over()
         return True
+
+    def _check_no_returned_sub_batch_rows(self):
+        """Rows of a sub-batch that is back with the supervisor are resent
+        from that sub-batch, never by its components' Submit: one home per
+        decision. KSWCO SUB00021 (19 Dec 2026): returned to add the driver's
+        trips, it went straight back to Accounting without them when the
+        assistant submitted the Location Allowance component."""
+        self.ensure_one()
+        if self.env.su:
+            return
+        rows = self.sudo().entry_ids.filtered(
+            lambda e: e.state == 'draft' and e.x_sub_batch_id.submitted_date
+            and e.x_sub_batch_id.state in ('draft', 'returned'))
+        if not rows:
+            return
+        raise UserError(_(
+            "%(names)s: these entries are in %(subs)s, which is back with "
+            "the supervisor. Correct them and resend %(subs)s from the "
+            "sub-batch; submitting this component would send them to "
+            "Accounting on their own.",
+            names=', '.join(rows.employee_id.mapped('name')),
+            subs=', '.join(rows.x_sub_batch_id.mapped('name'))))
 
     def _notify_supervisor_prepared(self):
         """Tell the supervisor his assistant has finished a component. On
@@ -1360,7 +1383,9 @@ class KswPayBatch(models.Model):
         self.ensure_one()
         self._check_editable_batch(_("Sending employees early"))
         self._ensure_submission()
-        self.submission_id._check_can_hand_over()
+        # A Manager Assistant opens it too: the dialog prepares the
+        # sub-batch for his supervisor, whose Submit is the handover.
+        self.submission_id._check_mine()
         return self.env['ksw.pay.submit.wizard']._open_for(
             self.submission_id, batch=self)
 
@@ -2699,10 +2724,45 @@ class KswPayEntry(models.Model):
 
     def _wf_submit(self):
         todo = self.filtered(lambda e: e.state == 'draft')
+        todo._check_two_keys()
         todo._check_no_duplicate(_("Submitting"))
         todo.sudo().write(dict(self._UNCHECKED, **self._NOT_RETURNED,
                                state='submitted'))
         return todo
+
+    def _check_two_keys(self):
+        """Every route that submits a row passes here, so this is where
+        "the assistant prepares, the supervisor sends" holds, whatever the
+        button. A row submitted into something already handed over (a sent
+        sub-batch, a component sent on its own, a department with Accounting
+        or the GM) lands in front of Accounting at once: that is a handover.
+        KSWCO SUB00021 (19 Dec 2026): the assistant's component Submit resent
+        a returned sub-batch row, because the button's own check only asked
+        about the department."""
+        if self.env.su:
+            return
+        user = self.env.user
+        Submission = self.env['ksw.pay.submission']
+        for row in self.sudo():
+            handed = row.x_sub_batch_id.submitted_date \
+                or row.batch_id.handed_over_date \
+                or row.batch_id.submission_id.state not in (False, 'draft')
+            if not handed:
+                continue
+            submission = row.batch_id.submission_id
+            if Submission._ksw_may_hand_over(
+                    user, row.batch_id.department_id,
+                    submission.batch_ids.create_uid or row.batch_id.create_uid):
+                continue
+            who = row.batch_id.department_id.manager_id.name \
+                or _('its supervisor')
+            raise UserError(_(
+                "%(employee)s's entry would go straight to Accounting "
+                "(%(where)s), so sending it is %(who)s's. Fix it and ask "
+                "%(who)s to send it.",
+                employee=row.employee_id.name,
+                where=row.x_sub_batch_id.name or submission.display_name,
+                who=who))
 
     def _wf_acc_check(self):
         """Accounting has looked: the row goes on to the General Manager."""

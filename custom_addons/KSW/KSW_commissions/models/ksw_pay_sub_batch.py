@@ -152,6 +152,21 @@ class KswPaySubBatch(models.Model):
     # The system administrator's read-only look at the GM's review.
     x_can_view_review = fields.Boolean(compute='_compute_permissions')
     x_can_reopen = fields.Boolean(compute='_compute_permissions')
+    # Pulled back from Accounting or the GM before either has decided, to
+    # add what was missing (KSWCO SUB00021, Dec 2026: the driver's trips).
+    # The supervisor's and his assistant's: withdrawing sends nothing on.
+    x_can_take_back = fields.Boolean(compute='_compute_permissions')
+    # The Manager Assistant prepares a sub-batch; his supervisor sends it.
+    # The stamp is "ready for the supervisor": it puts the sub-batch on the
+    # supervisor's Home until he submits it.
+    x_prepared_by = fields.Many2one(
+        'res.users', string='Prepared By', readonly=True, copy=False)
+    x_prepared_date = fields.Datetime(
+        string='Prepared On', readonly=True, copy=False)
+    x_can_submit_for_review = fields.Boolean(
+        compute='_compute_permissions')
+    x_hand_over_user_id = fields.Many2one(
+        'res.users', compute='_compute_permissions', string='Sends It On')
     # Accounting's check, before the GM (Nov 2026).
     acc_pending_count = fields.Integer(
         compute='_compute_totals', string='Entries with Accounting')
@@ -203,7 +218,8 @@ class KswPaySubBatch(models.Model):
 
     @api.depends_context('uid')
     @api.depends('state', 'gm_id', 'run_id.state', 'entry_ids.state',
-                 'entry_ids.x_acc_checked_by', 'submitted_date', 'create_uid')
+                 'entry_ids.x_acc_checked_by', 'submitted_date', 'create_uid',
+                 'x_prepared_date', 'submission_id.state')
     def _compute_permissions(self):
         user = self.env.user
         is_supervisor = user.has_group(
@@ -213,9 +229,16 @@ class KswPaySubBatch(models.Model):
             month_open = rec.run_id.state not in LOCKING_STATES
             is_my_gm = bool(rec.gm_id) and rec.gm_id == user
             open_ = rec.state in ('draft', 'returned')
+            signs = rec.submission_id._may_hand_over(user)
+            rec.x_hand_over_user_id = \
+                rec.sudo().department_id.manager_id.user_id
             rec.x_can_edit = is_supervisor and month_open and open_
-            rec.x_can_submit = rec.x_can_edit \
-                and rec.submission_id._may_hand_over(user)
+            rec.x_can_submit = rec.x_can_edit and signs
+            rec.x_can_submit_for_review = rec.x_can_edit and not signs \
+                and rec.state == 'draft' and not rec.x_prepared_date
+            rec.x_can_take_back = is_supervisor and month_open \
+                and rec._take_back_blocker() is None \
+                and rec._is_preparer(user)
             rec.x_can_edit_dates = month_open and open_ and (
                 is_admin or rec.sudo().create_uid == user)
             rec.x_can_review = is_my_gm and month_open and bool(
@@ -239,14 +262,54 @@ class KswPaySubBatch(models.Model):
             and user in rec.submission_id._accountant_users()
 
     def _is_pending_for(self, user):
-        """A step here waits on ``user``: his check, or his decision as
-        the department's General Manager on the rows Accounting checked."""
+        """A step here waits on ``user``: his check, his decision as the
+        department's General Manager on the rows Accounting checked, or —
+        as the supervisor — sending on what his assistant prepared."""
         self.ensure_one()
         rec = self.sudo()
         if rec.run_id.state in LOCKING_STATES:
             return False
         return bool(rec.pending_count and rec.gm_id == user) \
-            or rec._is_accounting_pending_for(user)
+            or rec._is_accounting_pending_for(user) \
+            or rec._is_send_on_pending_for(user)
+
+    def _is_send_on_pending_for(self, user):
+        """Prepared by the assistant, waiting on his supervisor's Submit."""
+        self.ensure_one()
+        rec = self.sudo()
+        return rec.state == 'draft' and bool(rec.x_prepared_date) \
+            and bool(rec.entry_ids.filtered(lambda e: e.state == 'draft')) \
+            and rec.department_id.manager_id.user_id == user
+
+    def _is_preparer(self, user):
+        """The department's supervisor or his Manager Assistant: the two
+        people who prepare its handovers (an officer for any department)."""
+        self.ensure_one()
+        if user.has_group('KSW_commissions.group_commission_officer'):
+            return True
+        manager = self.sudo().department_id.manager_id.user_id
+        return bool(manager) and (
+            manager == user or manager.id in user._ksw_assisted_manager_ids())
+
+    def _take_back_blocker(self):
+        """Why this sub-batch cannot be taken back, or None.
+
+        Only before anyone has decided: every row it handed over still waits
+        on Accounting or the GM. A row the GM approved is his to return."""
+        self.ensure_one()
+        rec = self.sudo()
+        if rec.state not in HANDED_STATES:
+            return _("%(name)s is not with Accounting or the General "
+                     "Manager.", name=rec.name)
+        if rec.submission_id.state in HANDED_STATES + ('approved',):
+            return _("%(scope)s has been handed over as a whole; take the "
+                     "department back instead.",
+                     scope=rec.submission_id.display_name)
+        if rec.entry_ids.filtered(lambda e: e.state == 'approved'):
+            return _("The General Manager has already approved part of "
+                     "%(name)s. Ask him to return the rows to correct.",
+                     name=rec.name)
+        return None
 
     def _pending_domain(self):
         """Sub-batches with a step waiting on the current user."""
@@ -254,6 +317,8 @@ class KswPaySubBatch(models.Model):
         candidates = self.env['ksw.pay.entry'].sudo().search([
             ('state', '=', 'submitted'),
             ('x_sub_batch_id', '!=', False)]).x_sub_batch_id
+        candidates |= self.sudo().search([
+            ('state', '=', 'draft'), ('x_prepared_date', '!=', False)])
         return [('id', 'in', candidates.filtered(
             lambda r: r._is_pending_for(user)).ids)]
 
@@ -674,6 +739,8 @@ class KswPaySubBatch(models.Model):
                 'submitted_by': self.env.uid,
                 'submitted_date': fields.Datetime.now(),
                 'return_reason': False,
+                'x_prepared_by': False,
+                'x_prepared_date': False,
             })
             rows._sync_containers()
             rec.sudo().message_post(
@@ -704,6 +771,105 @@ class KswPaySubBatch(models.Model):
                     else self.env['res.partner'])).ids,
                 subtype_xmlid='mail.mt_comment',
             )
+        self.mapped('run_id')._refresh_register()
+        return True
+
+    def action_submit_for_review(self):
+        """The assistant's Submit: ready for his supervisor to send on."""
+        for rec in self:
+            rec._check_can_prepare(_("Submitting it for review"))
+            if rec.state != 'draft':
+                raise UserError(_(
+                    "%(name)s is not being prepared.", name=rec.name))
+            if not rec.sudo().employee_ids:
+                raise UserError(_(
+                    "%(name)s has nobody in it yet: press Add Employees….",
+                    name=rec.name))
+            if rec.x_prepared_date:
+                continue
+            rec._collect_entries()
+            # An empty one would reach the supervisor only to be refused on
+            # Submit (KSWCO SUB00021: allowance left out, trips not imported).
+            if not rec.sudo().entry_ids.filtered(lambda e: e.state == 'draft'):
+                raise UserError(_(
+                    "%(name)s has nothing to send yet: none of its employees "
+                    "has an entry in its days. Press Import on the Driver "
+                    "Trips component, or Put Back what was left out.",
+                    name=rec.name))
+            supervisor = rec.sudo().department_id.manager_id.user_id
+            rec.sudo().write({'x_prepared_by': self.env.uid,
+                              'x_prepared_date': fields.Datetime.now()})
+            rec.sudo().message_post(
+                body=Markup(
+                    '<strong>%(title)s</strong><br/>'
+                    '<b>%(l_by)s</b> %(user)s<br/>'
+                    '<b>%(l_emp)s</b> %(emp)s<br/><i>%(note)s</i>'
+                ) % {
+                    'title': _('📝 Prepared for the supervisor'),
+                    'l_by': _('By:'), 'user': self.env.user.name,
+                    'l_emp': _('Employees:'), 'emp': rec.employee_names,
+                    'note': _('%(who)s checks it and presses Submit to send '
+                              'it to Accounting.',
+                              who=supervisor.name or _('The supervisor')),
+                },
+                partner_ids=supervisor.partner_id.ids,
+                subtype_xmlid='mail.mt_comment')
+        return True
+
+    def action_take_back(self):
+        """Take Back: pull the sub-batch out of Accounting / the GM before
+        either has decided, so more can be added (KSWCO SUB00021, Dec 2026:
+        the driver's trips for the same days). It comes back Being
+        Prepared: Add Employees…, Import and typed rows join it again, and
+        the supervisor submits it when it is complete."""
+        for rec in self:
+            if not self.env.su:
+                if not self.env.user.has_group(
+                        'KSW_commissions.group_commission_supervisor') \
+                        or not rec._is_preparer(self.env.user):
+                    raise UserError(_(
+                        "Only the supervisor of %(scope)s or his assistant "
+                        "can take %(name)s back.",
+                        scope=rec.submission_id.display_name, name=rec.name))
+                rec.submission_id._check_mine()
+            rec._check_month_open(_("Taking it back"))
+            check_period_unlocked(self.env, rec.period, _("Taking it back"),
+                                  gm=rec.submission_id.sudo().run_id.gm_id)
+            blocker = rec._take_back_blocker()
+            if blocker:
+                raise UserError(blocker)
+            rows = rec.sudo().entry_ids.filtered(
+                lambda e: e.state == 'submitted')
+            told = rec.submission_id._accountant_users().partner_id
+            if rows.filtered('x_acc_checked_by'):
+                told |= rec._gm_partners()
+            rows._wf_return()
+            # Clearing submitted_date matters: _sync_state_from_entries reads
+            # it as "handed over" and would flip it straight back.
+            rec.sudo().write({
+                'state': 'draft', 'submitted_by': False,
+                'submitted_date': False, 'return_reason': False,
+                'x_prepared_by': False, 'x_prepared_date': False,
+            })
+            rec._collect_entries()
+            rows._sync_containers()
+            rec.sudo().message_post(
+                body=Markup(
+                    '<strong>%(title)s</strong><br/>'
+                    '<b>%(l_by)s</b> %(user)s<br/>'
+                    '<b>%(l_rows)s</b> %(rows)s · <b>%(l_total)s</b> '
+                    '%(total).2f<br/><i>%(note)s</i>'
+                ) % {
+                    'title': _('↩ Taken back to add more'),
+                    'l_by': _('By:'), 'user': self.env.user.name,
+                    'l_rows': _('Entries:'), 'rows': len(rows),
+                    'l_total': _('Total:'),
+                    'total': sum(rows.mapped('amount')),
+                    'note': _('Nothing to check or approve here until it is '
+                              'submitted again.'),
+                },
+                partner_ids=told.ids,
+                subtype_xmlid='mail.mt_comment')
         self.mapped('run_id')._refresh_register()
         return True
 

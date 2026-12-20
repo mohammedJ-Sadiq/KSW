@@ -121,7 +121,7 @@ class KswDocumentRequest(models.Model):
                                    ('state', '=', 'requested')], limit=1)
 
     def action_register(self):
-        """HR: the draft to fill in, already pointing at the employee."""
+        """HR: the dialog to type the document in, or the scan waiting to be confirmed."""
         self.ensure_one()
         if not self.x_can_register:
             raise UserError(_('Only HR registers the document of %s.', self.name))
@@ -129,10 +129,11 @@ class KswDocumentRequest(models.Model):
         doc = self.env['ksw.document'].search([
             (field, '=', owner.id), ('type_id', '=', self.type_id.id), ('state', '=', 'draft')], limit=1)
         if not doc:
-            doc = self.env['ksw.document'].create({'type_id': self.type_id.id, 'applies_to': self.type_id.applies_to,
-                                                   field: owner.id})
-            doc.message_post(body=_('Requested by %(u)s (%(r)s): %(n)s', u=self.requested_by_id.name,
-                                    r=self.name, n=self.reason), subtype_xmlid='mail.mt_note')
+            # Typed in from the card or Absher: the Add Document dialog,
+            # owner and type filled; saving it closes this request.
+            return self.env['ksw.document.renew.wizard']._open_new(
+                employee=self.employee_id, vehicle=self.vehicle_id, doc_type=self.type_id, request=self)
+        # A scan already waits: HR checks it against the card and confirms.
         return {'type': 'ir.actions.act_window', 'res_model': 'ksw.document', 'res_id': doc.id,
                 'view_mode': 'form', 'target': 'current'}
 

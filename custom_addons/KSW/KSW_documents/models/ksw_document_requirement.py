@@ -251,6 +251,11 @@ class KswDocumentRequirement(models.Model):
         self.ensure_one()
         return self.env['ksw.document.renew.wizard']._open_for_requirement(self)
 
+    @api.model
+    def action_add_document(self):
+        """A document no Renewals row asks for yet (a new driver's licence)."""
+        return self.env['ksw.document.renew.wizard']._open_new()
+
     def action_open_owner(self):
         self.ensure_one()
         owner = self._owner()

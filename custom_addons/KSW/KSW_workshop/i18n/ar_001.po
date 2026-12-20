@@ -508,6 +508,8 @@ msgid "Completed"
 msgstr "مكتمل"
 
 #. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/wizard/ksw_workshop_report_wizard.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_form
 msgid "Completed On"
 msgstr "تاريخ الإنجاز"
@@ -607,6 +609,8 @@ msgid "Customer Name (Cash)"
 msgstr "اسم العميل (نقدي)"
 
 #. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/wizard/ksw_workshop_report_wizard.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.report_workshop
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.report_workshop_request_rows
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_form
@@ -631,6 +635,8 @@ msgid "Day"
 msgstr "اليوم"
 
 #. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/wizard/ksw_workshop_report_wizard.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_list_report
 msgid "Days"
 msgstr "الأيام"
@@ -704,6 +710,8 @@ msgid "Display Name"
 msgstr "اسم العرض"
 
 #. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/wizard/ksw_workshop_report_wizard.py:0
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_request__driver_id
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_search
 msgid "Driver"
@@ -987,6 +995,8 @@ msgid "Is Follower"
 msgstr "متابع"
 
 #. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/wizard/ksw_workshop_report_wizard.py:0
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_part_line__issue_date
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_part_line_search
 msgid "Issue Date"
@@ -1435,6 +1445,8 @@ msgid "Number of messages with delivery error"
 msgstr "عدد الرسائل الحادث بها خطأ في التسليم"
 
 #. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/wizard/ksw_workshop_report_wizard.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.report_workshop_request_rows
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_list_report
 msgid "Odometer"
@@ -1743,6 +1755,8 @@ msgid "Records"
 msgstr "السجلات"
 
 #. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/wizard/ksw_workshop_report_wizard.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_list_report
 msgid "Ref."
 msgstr "المرجع"
@@ -1778,6 +1792,8 @@ msgid "Rejection Reason"
 msgstr "سبب الرفض"
 
 #. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/wizard/ksw_workshop_report_wizard.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_part_line_list_report
 msgid "Repair"
 msgstr "الإصلاح"
@@ -1885,6 +1901,8 @@ msgid "Reports"
 msgstr "التقارير"
 
 #. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/wizard/ksw_workshop_report_wizard.py:0
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_labor_line__request_id
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_part_line__request_id
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_return_wizard__request_id
@@ -1920,6 +1938,8 @@ msgid "Request Types"
 msgstr "أنواع الطلبات"
 
 #. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/wizard/ksw_workshop_report_wizard.py:0
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_request__employee_id
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_search
 msgid "Requested By"
@@ -2074,6 +2094,8 @@ msgid "Spare Part — %s"
 msgstr "قطعة الغيار — %s"
 
 #. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/wizard/ksw_workshop_report_wizard.py:0
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_request__x_parts_summary
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.report_workshop_request_rows
 msgid "Spare Parts"
@@ -2126,6 +2148,8 @@ msgid "Statement of Required Work"
 msgstr "بيان الأعمال المطلوبة"
 
 #. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/wizard/ksw_workshop_report_wizard.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.report_workshop
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.report_workshop_request_rows
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_search
@@ -2224,6 +2248,8 @@ msgid "Tank Number (Cash)"
 msgstr "رقم الصهريج (نقدي)"
 
 #. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/wizard/ksw_workshop_report_wizard.py:0
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_labor_line__technician_id
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_part_line__technician_id
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_request__technician_id
@@ -2484,6 +2510,8 @@ msgid "Unclassified Type"
 msgstr "نوع غير مصنّف"
 
 #. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/wizard/ksw_workshop_report_wizard.py:0
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_part__standard_cost
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_part_line__unit_cost
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.report_workshop
@@ -2687,6 +2715,8 @@ msgstr ""
 "لتُقترح من جديد."
 
 #. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/wizard/ksw_workshop_report_wizard.py:0
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_request__x_work_summary
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.report_workshop_request_rows
 msgid "Work Done"
@@ -2698,6 +2728,8 @@ msgid "Work Done / Spare Parts"
 msgstr "الأعمال المنفذة / قطع الغيار"
 
 #. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/wizard/ksw_workshop_report_wizard.py:0
 #: model:ir.ui.menu,name:KSW_workshop.menu_ksw_workshop_root
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_employee_form_workshop_technician
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_users_form_ksw_workshop_assistant
@@ -2778,6 +2810,8 @@ msgid "Workshop Request Type"
 msgstr "نوع طلب الورشة"
 
 #. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/wizard/ksw_workshop_report_wizard.py:0
 #: model:res.groups.privilege,name:KSW_workshop.privilege_workshop_requests
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_list
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_search
@@ -3640,3 +3674,97 @@ msgstr "سحب هذا الطلب؟ يُغلق ولن تعمل عليه الور�
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_form
 msgid "The repair report opens when the workshop presses Start."
 msgstr "يُفتح تقرير الإصلاح عندما تضغط الورشة «بدء العمل»."
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/wizard/ksw_workshop_report_wizard.py:0
+msgid "Covers"
+msgstr "النطاق"
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/wizard/ksw_workshop_report_wizard.py:0
+msgid "Your supervisors' vehicles and departments"
+msgstr "مركبات المشرفين الذين تساعدهم وأقسامهم"
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/wizard/ksw_workshop_report_wizard.py:0
+msgid "Your vehicles and your requests"
+msgstr "مركباتك وطلباتك"
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/wizard/ksw_workshop_report_wizard.py:0
+msgid "The requests you raised"
+msgstr "الطلبات التي رفعتها"
+
+#. module: KSW_workshop
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_fleet_vehicle__x_workshop_report_mine
+msgid "My Vehicle (Workshop Reports)"
+msgstr "مركبتي (تقارير الورشة)"
+
+#. module: KSW_workshop
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_report_wizard__reads_whole_workshop
+msgid "Reads Whole Workshop"
+msgstr "يطّلع على الورشة كاملة"
+
+#. module: KSW_workshop
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_report_wizard__allowed_vehicle_ids
+msgid "Allowed Vehicle"
+msgstr "المركبات المتاحة"
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/wizard/ksw_workshop_report_wizard.py:0
+msgid "Only the workshop roles with the Reports menu can export a workshop report."
+msgstr "تصدير تقارير الورشة متاح فقط لأدوار الورشة التي لديها قائمة التقارير."
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/wizard/ksw_workshop_report_wizard.py:0
+msgid "Only workshop requests and issued spare parts export here."
+msgstr "يُصدَّر هنا طلبات الورشة وقطع الغيار المصروفة فقط."
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/wizard/ksw_workshop_report_wizard.py:0
+msgid "Rows"
+msgstr "السجلات"
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/wizard/ksw_workshop_report_wizard.py:0
+msgid "%s ticked in the list"
+msgstr "%s محددة في القائمة"
+
+#. module: KSW_workshop
+#: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_report_wizard_form
+msgid "Export Excel"
+msgstr "تصدير إلى Excel"
+
+#. module: KSW_workshop
+#: model:ir.actions.server,name:KSW_workshop.action_server_ksw_workshop_request_export_xlsx
+#: model:ir.actions.server,name:KSW_workshop.action_server_ksw_workshop_part_line_export_xlsx
+msgid "Export to Excel"
+msgstr "تصدير إلى Excel"
+
+#. module: KSW_workshop
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_request__x_odometer_restarted
+msgid "Odometer Restarted"
+msgstr "العداد بدأ من الصفر"
+
+#. module: KSW_workshop
+#: model:ir.model.fields,help:KSW_workshop.field_ksw_workshop_request__x_odometer_restarted
+msgid "The odometer passed 999,999 and started again from 0 since the last visit."
+msgstr "تجاوز العداد 999,999 وبدأ من الصفر منذ الزيارة السابقة."
+
+#. module: KSW_workshop
+#. odoo-python
+#: code:addons/KSW_workshop/models/ksw_workshop_request.py:0
+msgid ""
+"an odometer reading not below %(last)s, the reading of %(name)s (tick "
+"Odometer Restarted if it passed 999,999)"
+msgstr ""
+"قراءة عداد لا تقل عن %(last)s، قراءة %(name)s (حدد «العداد بدأ من الصفر» "
+"إذا تجاوز 999,999)"

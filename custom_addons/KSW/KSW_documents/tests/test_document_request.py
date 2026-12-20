@@ -41,14 +41,13 @@ class TestDocumentRequest(TransactionCase):
         self.assertFalse(self.Request.with_user(self.other).search([]))
         with self.assertRaises(UserError):
             request.with_user(self.supervisor).action_register()
+        # Register opens the Add Document dialog, owner and type filled (Dec 2026).
         action = request.with_user(self.officer).action_register()
-        doc = self.env['ksw.document'].browse(action['res_id'])
-        self.assertEqual((doc.state, doc.employee_id, doc.type_id), ('draft', self.driver, self.licence))
-        # One home: the draft does not wait on Home a second time.
-        Doc = self.env['ksw.document'].with_user(self.officer)
-        self.assertNotIn(doc, Doc.search([('x_is_pending_my_action', '=', True)]))
-        doc.with_user(self.officer).write({'number': 'L1', 'expiry_date': fields.Date.today() + timedelta(days=300)})
-        doc.with_user(self.officer).action_confirm()
+        wizard = self.env[action['res_model']].with_user(self.officer).with_context(action['context']).create({
+            'number': 'L1', 'license_class': 'نقل ثقيل', 'expiry_date': fields.Date.today() + timedelta(days=300)})
+        self.assertEqual((wizard.employee_id, wizard.type_id), (self.driver, self.licence))
+        wizard.action_renew()
+        doc = self.env['ksw.document'].search([('employee_id', '=', self.driver.id), ('state', '=', 'confirmed')])
         self.assertEqual((request.state, request.document_id), ('done', doc))
         self.assertNotIn(request, self._waiting(self.officer))
         told = request.message_ids.filtered(lambda m: self.supervisor.partner_id in m.partner_ids)

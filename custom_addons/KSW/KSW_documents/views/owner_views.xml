@@ -13,9 +13,12 @@
                 <div>
                     <separator string="Documents"/>
                     <field name="x_requirement_ids" readonly="1" context="{'list_view_ref': 'KSW_documents.view_ksw_document_requirement_owner_list'}"/>
-                    <button name="action_upload_documents" type="object" string="Upload Scans"
-                            icon="fa-upload" class="btn-secondary mb-2"
-                            groups="KSW_documents.group_document_officer,base.group_system"/>
+                    <div class="d-flex gap-2 mb-2" groups="KSW_documents.group_document_officer,base.group_system">
+                        <button name="action_add_document" type="object" string="Add Document"
+                                icon="fa-plus" class="btn-primary"/>
+                        <button name="action_upload_documents" type="object" string="Upload Scans"
+                                icon="fa-upload" class="btn-secondary"/>
+                    </div>
                     <field name="x_document_ids" readonly="1" string="Documents on File">
                         <list>
                             <field name="type_id"/>
@@ -44,9 +47,12 @@
                     </group>
                     <separator string="Required Documents"/>
                     <field name="x_requirement_ids" readonly="1" context="{'list_view_ref': 'KSW_documents.view_ksw_document_requirement_owner_list'}"/>
-                    <button name="action_upload_documents" type="object" string="Upload Scans"
-                            icon="fa-upload" class="btn-secondary mb-2"
-                            groups="KSW_documents.group_document_officer,base.group_system"/>
+                    <div class="d-flex gap-2 mb-2" groups="KSW_documents.group_document_officer,base.group_system">
+                        <button name="action_add_document" type="object" string="Add Document"
+                                icon="fa-plus" class="btn-primary"/>
+                        <button name="action_upload_documents" type="object" string="Upload Scans"
+                                icon="fa-upload" class="btn-secondary"/>
+                    </div>
                     <field name="x_document_ids" readonly="1" string="Documents on File">
                         <list>
                             <field name="type_id"/>

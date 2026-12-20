@@ -1,6 +1,6 @@
 {
     'name': 'KSW Workshop Tankers',
-    'version': '19.0.1.7.2',
+    'version': '19.0.1.8.0',
     'author': 'Mohammed Albadr',
     'category': 'Human Resources/Fleet',
     'summary': "Workshop vehicle picker follows the supervisor's tanker groups "

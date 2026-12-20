@@ -438,6 +438,11 @@ class KswDocument(models.Model):
         return self.env['ksw.document.renew.wizard']._open_for(self)
 
     @api.model
+    def action_add_document(self):
+        """HR types a document in: whose, which, number and dates; it counts at once."""
+        return self.env['ksw.document.renew.wizard']._open_new()
+
+    @api.model
     def action_open_government_import(self):
         """Many renewed at once (a month of iqamas, the inspections): the
         government export records them all."""

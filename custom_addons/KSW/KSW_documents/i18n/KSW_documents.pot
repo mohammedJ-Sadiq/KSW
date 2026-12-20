@@ -3196,3 +3196,136 @@ msgid ""
 "Which documents each kind of employee and vehicle must hold is set on the "
 "Document Types."
 msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "%(n)s recorded. It expired on %(e)s: it still needs renewing."
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "%(o)s already holds %(d)s valid to %(e)s: a new one must expire later."
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+msgid ""
+",\n"
+"                    valid to"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+msgid ""
+"A driving licence and an iqama carry the holder's ID number: it is filled in"
+" from the employee."
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_employee_form_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_fleet_vehicle_form_documents
+msgid "Add Document"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model,name:KSW_documents.model_ksw_document_renew_wizard
+msgid "Add or Renew a Document"
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "Choose the class of the licence."
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "Choose whose document it is."
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+msgid "Details"
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "Fill in the expiry date."
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_renew_wizard__license_class__نقل_ثقيل
+msgid "Heavy Transport"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_renew_wizard__license_class__نقل_خفيف
+msgid "Light Transport"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__number_from_id
+msgid "Number From"
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "Only HR records a document."
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__owner_locked
+msgid "Owner Locked"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+msgid "Printed on the document"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_renew_wizard__license_class__خاصة
+msgid "Private"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__current_id
+msgid "Replaces"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+msgid "Replaces the current one,"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__request_id
+msgid "Request"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+msgid ""
+"Saved, it counts at once: it replaces the current one, and closes any request waiting for it.\n"
+"                    Next month's government export confirms it."
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__current_expiry
+msgid "Valid To"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+msgid "Whose"
+msgstr ""

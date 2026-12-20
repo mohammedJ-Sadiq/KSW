@@ -19,6 +19,9 @@
                 <field name="acc_pending_count" invisible="1"/>
                 <field name="x_can_acc_check" invisible="1"/>
                 <field name="x_can_reimport" invisible="1"/>
+                <field name="x_can_take_back" invisible="1"/>
+                <field name="x_can_submit_for_review" invisible="1"/>
+                <field name="x_prepared_date" invisible="1"/>
                 <header>
                     <button name="action_add_employees"
                             string="Add Employees…" type="object"
@@ -28,6 +31,19 @@
                             type="object" class="btn-primary"
                             invisible="not x_can_submit or not id"
                             confirm="Hand these employees' entries over? Accounting checks them first, then the General Manager approves. Only their rows are locked and your components stay open, but nobody more can be added to this sub-batch."/>
+                    <!-- The Manager Assistant's Submit: to his supervisor,
+                         who sends it on. -->
+                    <button name="action_submit_for_review"
+                            string="Submit for Review" type="object"
+                            class="btn-primary"
+                            invisible="not x_can_submit_for_review or not id"/>
+                    <!-- Before Accounting or the GM has decided: back to
+                         Being Prepared to add what was missing (SUB00021). -->
+                    <button name="action_take_back" string="Take Back"
+                            type="object" class="btn-secondary"
+                            icon="fa-undo"
+                            invisible="not x_can_take_back"
+                            confirm="Take this sub-batch back to add more? Accounting and the General Manager stop seeing it until it is submitted again."/>
                     <!-- Accounting's check, before the GM (Nov 2026). No
                          groups=: x_can_acc_check already answers "am I one
                          of this department's accountants". -->
@@ -106,7 +122,21 @@
                         <b>Submit</b>.
                     </div>
                     <div class="alert alert-info" role="status"
-                         invisible="state != 'draft'">
+                         invisible="state != 'draft' or not x_prepared_date">
+                        <div>
+                            Prepared by
+                            <field name="x_prepared_by" class="d-inline"
+                                   readonly="1" options="{'no_open': True}"/>
+                        </div>
+                        <div>
+                            Waiting for
+                            <field name="x_hand_over_user_id" class="d-inline"
+                                   readonly="1" options="{'no_open': True}"/>
+                            to check it and press <b>Submit</b>, which sends it to Accounting.
+                        </div>
+                    </div>
+                    <div class="alert alert-info" role="status"
+                         invisible="state != 'draft' or x_prepared_date">
                         Being prepared: press <b>Add Employees…</b> to add
                         more people for these days, or <b>Submit</b>
                         when it is complete: Accounting checks it, then the
@@ -326,8 +356,18 @@
                 <field name="allowed_employee_ids" invisible="1"/>
                 <field name="has_returned_sub_batch" invisible="1"/>
                 <field name="batch_id" invisible="1"/>
-                <p>What are you sending to the General Manager?</p>
-                <group>
+                <field name="may_send" invisible="1"/>
+                <p invisible="not may_send">What are you sending to the General Manager?</p>
+                <!-- The Manager Assistant prepares; his supervisor sends
+                     (two keys, Dec 2026). -->
+                <div class="alert alert-info" role="status"
+                     invisible="may_send">
+                    Prepare the employees to send early.
+                    <field name="hand_over_user_id" class="d-inline"
+                           readonly="1" options="{'no_open': True}"/>
+                    checks the sub-batch and sends it to Accounting.
+                </div>
+                <group invisible="not may_send">
                     <field name="mode" widget="radio" nolabel="1" colspan="2"/>
                 </group>
                 <div invisible="mode != 'early'">
@@ -413,14 +453,18 @@
                 <footer>
                     <button name="action_confirm" string="Send to GM"
                             type="object" class="btn-primary"
-                            invisible="mode != 'early'"/>
+                            invisible="mode != 'early' or not may_send"/>
+                    <button name="action_submit_for_review"
+                            string="Submit for Review"
+                            type="object" class="btn-primary"
+                            invisible="may_send"/>
                     <button name="action_add" string="Add, Keep Open"
                             type="object" class="btn-secondary"
                             invisible="mode != 'early'"/>
                     <button name="action_confirm"
                             string="Confirm Month Complete"
                             type="object" class="btn-danger"
-                            invisible="mode != 'month'"/>
+                            invisible="mode != 'month' or not may_send"/>
                     <button string="Discard" special="cancel"
                             class="btn-secondary"/>
                 </footer>

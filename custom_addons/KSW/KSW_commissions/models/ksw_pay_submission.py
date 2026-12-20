@@ -182,6 +182,8 @@ class KswPaySubmission(models.Model):
     # supervisor is the one who sends it on — a notice in place of Submit.
     x_waits_on_supervisor = fields.Boolean(compute='_compute_permissions')
     x_may_hand_over = fields.Boolean(compute='_compute_permissions')
+    # Send Early…: the supervisor sends, his assistant prepares.
+    x_can_send_early = fields.Boolean(compute='_compute_permissions')
     # His month has ended and he has not pressed Confirm Month Complete.
     # Components sent on their own are with Accounting, but only this tells
     # the GM the department is finished (Dec 2026, user's decision: an
@@ -332,6 +334,9 @@ class KswPaySubmission(models.Model):
             own = (is_officer or rec.sudo().department_id.manager_id.user_id == user
                    or user in rec.sudo().batch_ids.create_uid)
             rec.x_can_submit = preparing and signs and own
+            # Only an assistant is held back by _may_hand_over.
+            rec.x_can_send_early = rec.x_can_submit or (
+                preparing and is_supervisor and not signs)
             rec.x_waits_on_supervisor = preparing and not signs
             waiting = bool(rec.pending_entry_count)
             rec.x_can_return = is_my_gm and not locked and waiting
@@ -1018,8 +1023,9 @@ class KswPaySubmission(models.Model):
             subtype_xmlid='mail.mt_comment')
 
     def action_submit_prompt(self):
-        """Submit to GM — some employees early, or the whole month?"""
-        self._check_can_hand_over()
+        """Submit to GM — some employees early, or the whole month? A
+        Manager Assistant gets the early half only, to prepare."""
+        self._check_mine()
         return self.env['ksw.pay.submit.wizard']._open_for(self)
 
     def _drop_empty_batches(self):

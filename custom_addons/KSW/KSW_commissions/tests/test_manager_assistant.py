@@ -111,8 +111,10 @@ class TestManagerAssistantCommissions(SubmissionCommon):
         self.assertTrue(submission.x_waits_on_supervisor)
         with self.assertRaises(UserError):
             submission.action_submit()
-        with self.assertRaises(UserError):
-            submission.action_submit_prompt()
+        # Send Early… opens for him, to prepare only (Dec 2026, SUB00021).
+        wizard = self.env['ksw.pay.submit.wizard'].with_user(
+            self.assistant).browse(submission.action_submit_prompt()['res_id'])
+        self.assertFalse(wizard.may_send)
 
     def test_21_submit_my_entries_refused(self):
         batch = self._prepared()
@@ -125,8 +127,10 @@ class TestManagerAssistantCommissions(SubmissionCommon):
         batch = self._filled_batch(self.assistant, self.dept_a, self.emp_a)
         with self.assertRaises(UserError):
             batch.with_user(self.assistant).action_hand_over()
-        with self.assertRaises(UserError):
-            batch.with_user(self.assistant).action_send_early()
+        # Send Early… opens to prepare; sending stays the supervisor's.
+        action = batch.with_user(self.assistant).action_send_early()
+        self.assertFalse(self.env['ksw.pay.submit.wizard'].browse(
+            action['res_id']).may_send)
         self.assertEqual(batch.state, 'draft')
 
     def test_23_sub_batch_submit_refused(self):

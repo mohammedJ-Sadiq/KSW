@@ -86,8 +86,13 @@
         <field name="name">ksw.document.list</field>
         <field name="model">ksw.document</field>
         <field name="arch" type="xml">
-            <list string="Documents" decoration-muted="state == 'replaced'" decoration-info="state == 'draft'">
+            <!-- New goes through Add Document: typed in, it counts at once (a
+                 draft is only for a scan HR checks). -->
+            <list string="Documents" create="0" decoration-muted="state == 'replaced'" decoration-info="state == 'draft'">
                 <header>
+                    <button name="action_add_document" type="object" string="Add Document" icon="fa-plus"
+                            class="btn-primary" display="always"
+                            groups="KSW_documents.group_document_officer,base.group_system"/>
                     <button name="action_open_government_import" type="object" string="Import Government Export"
                             icon="fa-cloud-download" display="always"
                             groups="KSW_documents.group_document_officer,base.group_system"/>

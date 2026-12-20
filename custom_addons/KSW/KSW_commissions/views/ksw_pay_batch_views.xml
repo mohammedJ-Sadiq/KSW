@@ -74,7 +74,7 @@
                             type="object" class="btn-secondary"
                             icon="fa-paper-plane"
                             groups="KSW_commissions.group_commission_supervisor"
-                            invisible="state != 'draft' or not id or not x_can_hand_over"
+                            invisible="state != 'draft' or not id"
                             title="Send some employees of this component to the General Manager now, without locking this component"/>
                     <!-- Available in every state, not just Draft:
                          the reason to export an approved batch (file it,

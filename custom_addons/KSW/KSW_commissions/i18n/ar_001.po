@@ -11177,12 +11177,14 @@ msgstr "لا يمكن إلغاء إلا قيد في حالة مسودة."
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_settlement_form
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_settlement_list
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_settlement_new_wizard_form
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_sub_batch__x_prepared_by
 msgid "Prepared By"
 msgstr "أعدّه"
 
 #. module: KSW_commissions
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_settlement_form
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_settlement_list
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_sub_batch__x_prepared_date
 msgid "Prepared On"
 msgstr "تاريخ الإعداد"
 
@@ -16532,3 +16534,142 @@ msgstr "أُرسلوا بالفعل ضمن دفعة فرعية بدون %(what)s
 #: code:addons/KSW_commissions/wizard/ksw_pay_handover_wizards.py:0
 msgid "Already in a sub-batch (an employee is in one at a time): %(names)s. Add the rest to that sub-batch while it is being prepared or back with you; if it has gone to Accounting or the General Manager, ask them to return it."
 msgstr "موجودون بالفعل في دفعة فرعية (الموظف في دفعة فرعية واحدة فقط في كل مرة): %(names)s. أضف الباقي إلى تلك الدفعة الفرعية ما دامت قيد الإعداد أو مُعادة إليك؛ وإذا أُرسلت إلى المحاسبة أو المدير العام فاطلب منهم إعادتها."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_sub_batch.py:0
+msgid "%(name)s is not with Accounting or the General Manager."
+msgstr "%(name)s ليست لدى المحاسبة أو المدير العام."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_sub_batch.py:0
+msgid "%(scope)s has been handed over as a whole; take the department back instead."
+msgstr "سُلّم %(scope)s بالكامل؛ اسحب تسليم القسم بدلاً من ذلك."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_sub_batch.py:0
+msgid "The General Manager has already approved part of %(name)s. Ask him to return the rows to correct."
+msgstr "اعتمد المدير العام جزءاً من %(name)s. اطلب منه إعادة البنود المطلوب تصحيحها."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_sub_batch.py:0
+msgid "Submitting it for review"
+msgstr "إرسالها للمراجعة"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_sub_batch.py:0
+msgid "%(name)s is not being prepared."
+msgstr "%(name)s ليست قيد الإعداد."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_sub_batch.py:0
+msgid "%(name)s has nobody in it yet: press Add Employees…."
+msgstr "لا يوجد أحد في %(name)s بعد: اضغط «إضافة موظفين…»."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_sub_batch.py:0
+msgid "📝 Prepared for the supervisor"
+msgstr "📝 أُعدّت للمشرف"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_sub_batch.py:0
+msgid "%(who)s checks it and presses Submit to send it to Accounting."
+msgstr "يراجعها %(who)s ويضغط «إرسال» لإرسالها إلى المحاسبة."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_sub_batch.py:0
+msgid "The supervisor"
+msgstr "المشرف"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_sub_batch.py:0
+msgid "Only the supervisor of %(scope)s or his assistant can take %(name)s back."
+msgstr "لا يسحب تسليم %(name)s إلا مشرف %(scope)s أو مساعده."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_sub_batch.py:0
+msgid "Taking it back"
+msgstr "سحب التسليم"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_sub_batch.py:0
+msgid "↩ Taken back to add more"
+msgstr "↩ سُحب التسليم لإضافة المزيد"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_sub_batch.py:0
+msgid "Nothing to check or approve here until it is submitted again."
+msgstr "لا شيء للتدقيق أو الاعتماد هنا حتى تُرسل من جديد."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/ksw_pay_handover_wizards.py:0
+msgid "%(subs)s is ready for %(who)s, who sends it to Accounting."
+msgstr "%(subs)s جاهزة لدى %(who)s ليرسلها إلى المحاسبة."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/ksw_pay_handover_wizards.py:0
+msgid "your supervisor"
+msgstr "مشرفك"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/ksw_pay_handover_wizards.py:0
+msgid "Submitted for Review"
+msgstr "أُرسلت للمراجعة"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "%(names)s: these entries are in %(subs)s, which is back with the supervisor. Correct them and resend %(subs)s from the sub-batch; submitting this component would send them to Accounting on their own."
+msgstr "%(names)s: هذه البنود ضمن %(subs)s وهي لدى المشرف للتصحيح. صحّحها ثم أعد إرسال %(subs)s من الدفعة الفرعية؛ فإرسال هذا المكوّن يرسلها إلى المحاسبة وحدها."
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_sub_batch__x_hand_over_user_id
+msgid "Sends It On"
+msgstr "يرسلها"
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submit_wizard_form
+msgid "Prepare the employees to send early."
+msgstr "جهّز الموظفين المطلوب إرسالهم مبكراً."
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submit_wizard_form
+msgid "checks the sub-batch and sends it to Accounting."
+msgstr "يراجع الدفعة الفرعية ويرسلها إلى المحاسبة."
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_sub_batch_form
+msgid "to check it and press <b>Submit</b>, which sends it to Accounting."
+msgstr "ليراجعها ويضغط <b>إرسال</b> فتُرسل إلى المحاسبة."
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_sub_batch_form
+msgid "Take this sub-batch back to add more? Accounting and the General Manager stop seeing it until it is submitted again."
+msgstr "سحب تسليم هذه الدفعة الفرعية لإضافة المزيد؟ لن تظهر للمحاسبة والمدير العام حتى تُرسل من جديد."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid "%(employee)s's entry would go straight to Accounting (%(where)s), so sending it is %(who)s's. Fix it and ask %(who)s to send it."
+msgstr "«%(employee)s»: قيده سيذهب مباشرة إلى المحاسبة (%(where)s)، لذا الإرسال من صلاحية %(who)s. صحّحه واطلب من %(who)s إرساله."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_sub_batch.py:0
+msgid "%(name)s has nothing to send yet: none of its employees has an entry in its days. Press Import on the Driver Trips component, or Put Back what was left out."
+msgstr "لا شيء في %(name)s للإرسال بعد: لا يوجد قيد لأي من موظفيها ضمن أيامها. اضغط «استيراد» في مكوّن رحلات السائقين، أو «إعادة» ما تم استبعاده."

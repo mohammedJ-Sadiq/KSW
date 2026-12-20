@@ -189,8 +189,8 @@
                                                 <th style="width: 9%">Vehicle</th>
                                                 <th t-if="rd['show_part']">Spare Part</th>
                                                 <th class="text-end" style="width: 7%">Quantity</th>
-                                                <th class="text-end" style="width: 9%">Unit Cost</th>
-                                                <th class="text-end" style="width: 9%">Value</th>
+                                                <th t-if="rd.get('show_value', True)" class="text-end" style="width: 9%">Unit Cost</th>
+                                                <th t-if="rd.get('show_value', True)" class="text-end" style="width: 9%">Value</th>
                                                 <th style="width: 10%">Technician</th>
                                                 <th style="width: 8%">Status</th>
                                             </tr>
@@ -202,8 +202,8 @@
                                                 <td t-out="r['vehicle']"/>
                                                 <td t-if="rd['show_part']" t-out="r['part']"/>
                                                 <td class="text-end" t-out="r['qty']"/>
-                                                <td class="text-end" t-out="r['unit_cost']"/>
-                                                <td class="text-end" t-out="r['subtotal']"/>
+                                                <td t-if="rd.get('show_value', True)" class="text-end" t-out="r['unit_cost']"/>
+                                                <td t-if="rd.get('show_value', True)" class="text-end" t-out="r['subtotal']"/>
                                                 <td t-out="r['technician']"/>
                                                 <td t-out="r['state']"/>
                                             </tr>

@@ -186,6 +186,9 @@
                                     <field name="exit_datetime" readonly="state != 'in_progress'"/>
                                     <field name="odometer_reading" readonly="state != 'in_progress'"
                                            invisible="vehicle_type == 'tank' and not odometer_reading"/>
+                                    <field name="x_odometer_below_last" invisible="1"/>
+                                    <field name="x_odometer_restarted" readonly="state != 'in_progress'"
+                                           invisible="not x_odometer_below_last and not x_odometer_restarted"/>
                                 </group>
                                 <group>
                                     <field name="tire_pressure" readonly="state != 'in_progress'"/>
@@ -626,22 +629,23 @@
     <menuitem id="menu_ksw_workshop_all" name="All Requests"
               parent="menu_ksw_workshop_root" action="action_ksw_workshop_request_all" sequence="20"
               groups="KSW_workshop.group_workshop_technician,KSW_workshop.group_workshop_reviewer,KSW_workshop.group_workshop_manager"/>
-    <!-- Manager and Reviewer only, on purpose (both read every request).
-         The technician record rule is
-         ['|', ('state','=','in_progress'), ('technician_id.user_id','=',user.id)]
-         so a technician cannot see completed requests unless they were the
-         assigned technician — their pivot would be a silently partial
-         aggregate that looks complete. Managers have [(1,'=',1)]. -->
+    <!-- Not for technicians: their record rule shows in-progress work and
+         their own assignments only, so a report would be a silently partial
+         aggregate that looks complete. Requesters and their assistants get
+         the readable Reports (Dec 2026), each over a scope the list title
+         states: a supervisor his vehicles, a Manager Assistant his
+         supervisors' vehicles, a Requester Assistant the requests he raised.
+         Analysis (pivots with cost measures) stays Reviewer and Manager. -->
     <menuitem id="menu_ksw_workshop_reporting" name="Reporting"
               parent="menu_ksw_workshop_root" sequence="30"
-              groups="KSW_workshop.group_workshop_reviewer,KSW_workshop.group_workshop_manager"/>
+              groups="KSW_workshop.group_workshop_reviewer,KSW_workshop.group_workshop_manager,KSW_workshop.group_workshop_requester,KSW_workshop.group_workshop_requester_assistant"/>
     <!-- Two sections. "Reports" are the readable pages (wizard, then a
          printed or on-screen report); "Analysis" keeps the pivots for
          slicing the numbers. A menu with children renders as a section
          header in the dropdown. -->
     <menuitem id="menu_ksw_workshop_reports" name="Reports"
               parent="menu_ksw_workshop_reporting" sequence="5"
-              groups="KSW_workshop.group_workshop_reviewer,KSW_workshop.group_workshop_manager"/>
+              groups="KSW_workshop.group_workshop_reviewer,KSW_workshop.group_workshop_manager,KSW_workshop.group_workshop_requester,KSW_workshop.group_workshop_requester_assistant"/>
 
     <menuitem id="menu_ksw_workshop_analysis" name="Analysis"
               parent="menu_ksw_workshop_reporting" sequence="50"

@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.fields import Domain
 
 
 class KswFleetVehicle(models.Model):
@@ -24,6 +25,39 @@ class KswFleetVehicle(models.Model):
     workshop_request_count = fields.Integer(
         string='Workshop Visits', compute='_compute_workshop_request_count',
     )
+    # The vehicles whose whole workshop history the current user reads (Dec
+    # 2026): a supervisor's trucks, and his Manager Assistant's. Named by the
+    # supervisor-vehicles record rules. A search method is resolved when the
+    # query is built, so a custody change applies at once; a list of ids in the
+    # rule would sit in the per-user rule cache until a restart. KSW_workshop
+    # knows nobody's trucks: KSW_workshop_tanker fills the hook.
+    x_workshop_report_mine = fields.Boolean(
+        string='My Vehicle (Workshop Reports)',
+        compute='_compute_workshop_report_mine', search='_search_workshop_report_mine')
+
+    def _workshop_report_vehicle_ids(self):
+        """Ids of the vehicles whose workshop history the current user reads.
+
+        Must not look at env.su: the record rule runs this search sudo'd, so
+        su says nothing about who is asking (gotcha #42). Reads env.user."""
+        return set()
+
+    @api.depends_context('uid')
+    def _compute_workshop_report_mine(self):
+        mine = self._workshop_report_vehicle_ids()
+        for vehicle in self:
+            vehicle.x_workshop_report_mine = vehicle.id in mine
+
+    def _search_workshop_report_mine(self, operator, value):
+        # Odoo 19 hands a boolean condition over as in/not in (gotcha #24).
+        if operator in ('in', 'not in'):
+            wanted = (operator == 'in') == any(value)
+        elif operator in ('=', '!='):
+            wanted = (operator == '=') == bool(value)
+        else:
+            return NotImplemented
+        domain = Domain('id', 'in', list(self._workshop_report_vehicle_ids()))
+        return domain if wanted else ~domain
 
     def _ksw_check_no_workshop(self):
         super()._ksw_check_no_workshop()

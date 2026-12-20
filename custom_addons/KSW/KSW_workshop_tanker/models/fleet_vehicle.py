@@ -159,6 +159,29 @@ class KswFleetVehicle(models.Model):
             allowed |= scope - set(employee.x_workshop_vehicle_removed_ids.ids)
         return allowed
 
+    def _workshop_report_vehicle_ids(self):
+        """The trucks whose whole workshop history this user reads: a
+        supervisor's own (Requester), and a Manager Assistant's supervisors'.
+        Whoever raised the request, and from before he had the truck: it is
+        the truck's history. A Requester Assistant gets none: he reports on
+        the requests he raised himself (the own-records rule), nothing more.
+
+        His own trucks, never "no narrowing": a main-workshop manager who is
+        also a Requester reads the fleet through his manager rule, not here.
+        No env.su check (the rule runs this sudo'd): env.user is the reader.
+        active_test forced on: the rule's subquery runs with active_test=False,
+        and the tanker group's vehicle_ids then included its archived trucks
+        (KSWCO 2026-12-20: Mishal read 1,888 requests of 35 retired heads)."""
+        self = self.with_context(active_test=True)
+        user = self.env.user
+        supervisors = self.env['hr.employee']
+        if user.has_group('KSW_workshop.group_workshop_requester'):
+            supervisors |= user.sudo().employee_id
+        if user.has_group('KSW_base_security.group_manager_assistant'):
+            supervisors |= self.env['res.users'].sudo().browse(
+                user._ksw_workshop_assisted_manager_ids()).employee_id
+        return super()._workshop_report_vehicle_ids() | self._workshop_scope_for_employees(supervisors)
+
     @api.depends_context('uid')
     def _compute_workshop_in_scope(self):
         allowed = self._workshop_scope_vehicle_ids()

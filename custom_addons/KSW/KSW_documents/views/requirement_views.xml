@@ -9,6 +9,11 @@
             <list string="Renewals" create="0" edit="0" delete="0"
                   decoration-danger="status == 'overdue'" decoration-warning="status == 'due_soon'"
                   decoration-muted="status == 'valid'">
+                <header>
+                    <button name="action_add_document" type="object" string="Add Document" icon="fa-plus"
+                            class="btn-primary" display="always"
+                            groups="KSW_documents.group_document_officer,base.group_system"/>
+                </header>
                 <field name="status" column_invisible="1"/>
                 <field name="request_id" column_invisible="1"/>
                 <field name="document_id" column_invisible="1"/>

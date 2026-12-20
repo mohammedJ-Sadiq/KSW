@@ -91,6 +91,12 @@ class KswPaySubmitWizard(models.TransientModel):
     batch_id = fields.Many2one('ksw.pay.batch', string='Component', readonly=True)
     batch_hint = fields.Char(compute='_compute_allowed_employees',
                              compute_sudo=True)
+    # False for a Manager Assistant: he prepares the sub-batch, his
+    # supervisor sends it (two keys, Dec 2026). The dialog then offers
+    # Submit for Review in place of Send to GM, and no month close.
+    may_send = fields.Boolean(readonly=True, default=True)
+    hand_over_user_id = fields.Many2one(
+        'res.users', string='Supervisor', readonly=True)
 
     @api.model
     def _open_for(self, submissions, sub_batch=None, batch=None):
@@ -110,6 +116,11 @@ class KswPaySubmitWizard(models.TransientModel):
                 subs.filtered(lambda s: s.state == 'returned')),
             'batch_id': batch.id if batch else False,
         }
+        if not all(s._may_hand_over(self.env.user) for s in submissions):
+            vals.update(
+                may_send=False, mode='early',
+                hand_over_user_id=submissions[:1].sudo()
+                .department_id.manager_id.user_id.id)
         if period:
             start = period.replace(day=1)
             end = start.replace(
@@ -262,6 +273,20 @@ class KswPaySubmitWizard(models.TransientModel):
         self.ensure_one()
         return self._send_early(send=False)
 
+    def action_submit_for_review(self):
+        """The assistant's Send to GM: add, then hand the sub-batch to his
+        supervisor, who sends it to Accounting."""
+        self.ensure_one()
+        if self.target == 'append' and self.sub_batch_id \
+                and not self.employee_ids:
+            subs = self.sub_batch_id
+        else:
+            result = self._send_early(send=False)
+            subs = self.env['ksw.pay.sub.batch'].browse(
+                result['params']['next']['res_id'])
+        subs.action_submit_for_review()
+        return self._sent_notification(subs, send=False, review=True)
+
     def _send_early(self, send):
         # Send to GM on the open sub-batch with nobody new: it is complete,
         # send it as it is. Its employees are no longer in the picker, so
@@ -332,14 +357,22 @@ class KswPaySubmitWizard(models.TransientModel):
             subs.action_submit()
         return self._sent_notification(subs, send, skipped)
 
-    def _sent_notification(self, subs, send, skipped=()):
+    def _sent_notification(self, subs, send, skipped=(), review=False):
         missed = self.employee_ids.sudo() - subs.sudo().employee_ids
         names = ', '.join(subs.mapped('name'))
-        message = (_(
-            "%(subs)s sent to the General Manager. Everything else in the "
-            "month stays open.", subs=names) if send else _(
-            "Added to %(subs)s. Add more people or press Submit to GM on it "
-            "when it is complete.", subs=names))
+        if review:
+            message = _(
+                "%(subs)s is ready for %(who)s, who sends it to Accounting.",
+                subs=names, who=self.hand_over_user_id.name
+                or _('your supervisor'))
+        elif send:
+            message = _(
+                "%(subs)s sent to the General Manager. Everything else in "
+                "the month stays open.", subs=names)
+        else:
+            message = _(
+                "Added to %(subs)s. Add more people or press Submit to GM on "
+                "it when it is complete.", subs=names)
         if missed:
             message += '\n\n' + _(
                 "Nothing to send for: %(names)s",
@@ -350,7 +383,8 @@ class KswPaySubmitWizard(models.TransientModel):
             'type': 'ir.actions.client',
             'tag': 'display_notification',
             'params': {
-                'title': _('Sent Early') if send else _('Added'),
+                'title': _('Submitted for Review') if review
+                else _('Sent Early') if send else _('Added'),
                 'message': message,
                 'type': 'warning' if (missed or skipped) else 'success',
                 'sticky': bool(missed or skipped),

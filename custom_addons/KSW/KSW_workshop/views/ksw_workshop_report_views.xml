@@ -44,7 +44,10 @@
                 <field name="odometer_reading" string="Odometer" optional="hide"/>
                 <field name="completion_date" options="{'show_time': false}" optional="hide"/>
                 <field name="duration_days" string="Days" optional="show"/>
-                <field name="total_cost" string="Cost" optional="show" sum="Total"/>
+                <!-- Cost is the workshop's figure, as on the Work Order print: a
+                     supervisor reading his trucks' history sees what was done. -->
+                <field name="total_cost" string="Cost" optional="show" sum="Total"
+                       groups="KSW_workshop.group_workshop_reviewer"/>
                 <field name="state" widget="badge" optional="show"
                        decoration-success="state == 'completed'" decoration-info="state == 'in_progress'"
                        decoration-warning="state in ('new', 'returned')"/>
@@ -68,8 +71,8 @@
                 <field name="client_id" optional="hide"/>
                 <field name="technician_id" optional="show"/>
                 <field name="quantity" sum="Quantity"/>
-                <field name="unit_cost" string="Unit Cost (avg)"/>
-                <field name="subtotal" string="Value" sum="Value"/>
+                <field name="unit_cost" string="Unit Cost (avg)" groups="KSW_workshop.group_workshop_reviewer"/>
+                <field name="subtotal" string="Value" sum="Value" groups="KSW_workshop.group_workshop_reviewer"/>
                 <field name="state" widget="badge" optional="hide"/>
             </list>
         </field>
@@ -174,20 +177,43 @@
         <field name="act_window_id" ref="action_ksw_workshop_report_parts"/>
     </record>
 
+    <!-- Action > Export to Excel on any workshop list: the ticked rows, read
+         again as the user, in the report's fixed columns (cost for Reviewer and
+         Manager only). In place of Odoo's Export, which would open every model
+         and every field to these roles. -->
+    <record id="action_server_ksw_workshop_request_export_xlsx" model="ir.actions.server">
+        <field name="name">Export to Excel</field>
+        <field name="model_id" ref="model_ksw_workshop_request"/>
+        <field name="binding_model_id" ref="model_ksw_workshop_request"/>
+        <field name="binding_view_types">list</field>
+        <field name="group_ids" eval="[(6, 0, [ref('group_workshop_reviewer'), ref('group_workshop_requester'), ref('group_workshop_requester_assistant')])]"/>
+        <field name="state">code</field>
+        <field name="code">action = env['ksw.workshop.report.wizard'].action_export_records(records)</field>
+    </record>
+    <record id="action_server_ksw_workshop_part_line_export_xlsx" model="ir.actions.server">
+        <field name="name">Export to Excel</field>
+        <field name="model_id" ref="model_ksw_workshop_part_line"/>
+        <field name="binding_model_id" ref="model_ksw_workshop_part_line"/>
+        <field name="binding_view_types">list</field>
+        <field name="group_ids" eval="[(6, 0, [ref('group_workshop_reviewer'), ref('group_workshop_requester'), ref('group_workshop_requester_assistant')])]"/>
+        <field name="state">code</field>
+        <field name="code">action = env['ksw.workshop.report.wizard'].action_export_records(records)</field>
+    </record>
+
     <!-- ================================================================ -->
     <!-- Menus                                                             -->
     <!-- ================================================================ -->
     <menuitem id="menu_ksw_workshop_report_wizard_date" name="Repairs by Date"
               parent="menu_ksw_workshop_reports" action="action_ksw_workshop_report_wizard_date" sequence="10"
-              groups="KSW_workshop.group_workshop_reviewer,KSW_workshop.group_workshop_manager"/>
+              groups="KSW_workshop.group_workshop_reviewer,KSW_workshop.group_workshop_manager,KSW_workshop.group_workshop_requester,KSW_workshop.group_workshop_requester_assistant"/>
     <menuitem id="menu_ksw_workshop_report_wizard_vehicle" name="Vehicle History"
               parent="menu_ksw_workshop_reports" action="action_ksw_workshop_report_wizard_vehicle" sequence="20"
-              groups="KSW_workshop.group_workshop_reviewer,KSW_workshop.group_workshop_manager"/>
+              groups="KSW_workshop.group_workshop_reviewer,KSW_workshop.group_workshop_manager,KSW_workshop.group_workshop_requester,KSW_workshop.group_workshop_requester_assistant"/>
     <menuitem id="menu_ksw_workshop_report_wizard_type" name="Repairs by Type"
               parent="menu_ksw_workshop_reports" action="action_ksw_workshop_report_wizard_type" sequence="30"
-              groups="KSW_workshop.group_workshop_reviewer,KSW_workshop.group_workshop_manager"/>
+              groups="KSW_workshop.group_workshop_reviewer,KSW_workshop.group_workshop_manager,KSW_workshop.group_workshop_requester,KSW_workshop.group_workshop_requester_assistant"/>
     <menuitem id="menu_ksw_workshop_report_wizard_part" name="Spare Parts History"
               parent="menu_ksw_workshop_reports" action="action_ksw_workshop_report_wizard_part" sequence="40"
-              groups="KSW_workshop.group_workshop_reviewer,KSW_workshop.group_workshop_manager"/>
+              groups="KSW_workshop.group_workshop_reviewer,KSW_workshop.group_workshop_manager,KSW_workshop.group_workshop_requester,KSW_workshop.group_workshop_requester_assistant"/>
 
 </odoo>

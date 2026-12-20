@@ -9,14 +9,21 @@ the same selection as a page to hand someone.
 
 Nothing is stored. Every run reads the requests (and the issued part lines)
 with the caller's own rights, so a report can never show a job its reader
-could not open — and the Reporting menu is already limited to the two roles
-that read every request (Reviewer, Manager), which is what keeps the figures
-complete rather than a silently partial aggregate.
+could not open. Reviewer and Manager read their whole workshop. Since Dec 2026
+requesters report too, each over a scope the title and the filter lines state,
+so a partial set never reads as the whole: a supervisor his vehicles' history,
+a Manager Assistant his supervisors' vehicles and departments, a Requester
+Assistant the requests he raised. They see no cost or prices (the workshop's
+figures, as on the Work Order print; BAS prices are finance-only) and no
+pivot or graph, whose measures would offer the cost back.
 """
+import base64
+import io
 from collections import defaultdict
 from datetime import datetime, time, timedelta
 
 import pytz
+import xlsxwriter
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
@@ -30,6 +37,15 @@ DETAIL_LIMIT = 2000
 TEXT_LIMIT = 160
 
 _TIME_GROUPS = ('day', 'week', 'month', 'year')
+
+# Who may export a workshop report to Excel: the roles that have the Reports
+# menu. Odoo's own Export (base.group_allow_export) is not given to them: it
+# opens every model they can read, and lets them tick any field, cost included.
+EXPORT_GROUPS = ('KSW_workshop.group_workshop_reviewer', 'KSW_workshop.group_workshop_requester',
+                 'KSW_workshop.group_workshop_requester_assistant')
+# A spreadsheet has no use for a cap the way a printed page does; this one only
+# stops a runaway export from holding a worker.
+EXPORT_LIMIT = 50000
 
 
 class KswWorkshopReportWizard(models.TransientModel):
@@ -61,7 +77,13 @@ class KswWorkshopReportWizard(models.TransientModel):
         ('all', 'All'),
     ], string='Requests', required=True, default='completed')
 
-    vehicle_id = fields.Many2one('ksw.fleet.vehicle', string='Vehicle')
+    vehicle_id = fields.Many2one(
+        'ksw.fleet.vehicle', string='Vehicle',
+        domain="[] if reads_whole_workshop else [('id', 'in', allowed_vehicle_ids)]")
+    # A requester picks among the vehicles his report can show: those of the
+    # requests he may read. Relational, not a context: see gotcha #39.
+    reads_whole_workshop = fields.Boolean(compute='_compute_reader_scope')
+    allowed_vehicle_ids = fields.Many2many('ksw.fleet.vehicle', compute='_compute_reader_scope')
     vehicle_type = fields.Selection(
         lambda self: self.env['ksw.workshop.request']._fields['vehicle_type'].selection,
         string='Vehicle Type')
@@ -108,6 +130,38 @@ class KswWorkshopReportWizard(models.TransientModel):
     show_details = fields.Boolean(
         string='List Each Request', default=True,
         help="Untick for the summary tables only — useful over long periods.")
+
+    # ------------------------------------------------------------------
+    # Whose report: the reader's scope
+    # ------------------------------------------------------------------
+    def _reads_whole_workshop(self):
+        """Reviewer and Manager (who implies Reviewer) read their workshops
+        whole, with costs. Everyone else reports on his own scope."""
+        return self.env.user.has_group('KSW_workshop.group_workshop_reviewer')
+
+    def _scope_label(self):
+        """What a requester's report covers, stated on the list and the page;
+        empty for a whole-workshop reader."""
+        user = self.env.user
+        if self._reads_whole_workshop():
+            return ''
+        if user.has_group('KSW_base_security.group_manager_assistant'):
+            return _("Your supervisors' vehicles and departments")
+        if user.has_group('KSW_workshop.group_workshop_requester'):
+            return _('Your vehicles and your requests')
+        return _('The requests you raised')
+
+    @api.depends_context('uid')
+    def _compute_reader_scope(self):
+        whole = self._reads_whole_workshop()
+        vehicles = self.env['ksw.fleet.vehicle']
+        if not whole:
+            groups = self.env['ksw.workshop.request']._read_group(
+                [('vehicle_id', '!=', False)], ['vehicle_id'])
+            vehicles = vehicles.union(*(vehicle for vehicle, in groups))
+        for wizard in self:
+            wizard.reads_whole_workshop = whole
+            wizard.allowed_vehicle_ids = vehicles
 
     # ------------------------------------------------------------------
     # Defaults and form behaviour
@@ -211,21 +265,28 @@ class KswWorkshopReportWizard(models.TransientModel):
     # ------------------------------------------------------------------
     # Actions
     # ------------------------------------------------------------------
-    def action_show(self):
-        """Open the interactive list the answers describe."""
-        self.ensure_one()
-        self._check_inputs()
+    def _selection_domain(self):
+        """(on_lines, domain): the records the answers describe."""
         on_lines = self._shows_part_lines()
         domain = self._part_line_domain() if on_lines else self._request_domain()
         if self.report_type == 'spare_part' and not on_lines:
             domain += self._notes_domain()
+        return on_lines, domain
+
+    def action_show(self):
+        """Open the interactive list the answers describe."""
+        self.ensure_one()
+        self._check_inputs()
+        on_lines, domain = self._selection_domain()
         group_by = [] if self.layout == 'flat' else [
             self._group_spec(key, on_lines) for key in (self.group_by, self.group_by_2) if key != 'none']
         prefix = 'view_ksw_workshop_part_line_list_report' if on_lines else 'view_ksw_workshop_request_list_report'
         list_view = self.env.ref('KSW_workshop.%s%s' % (prefix, '_expanded' if self.layout == 'expanded' else ''))
         search_view = self.env.ref('KSW_workshop.view_ksw_workshop_part_line_search' if on_lines
                                    else 'KSW_workshop.view_ksw_workshop_request_search')
-        views = [(list_view.id, 'list'), (False, 'pivot'), (False, 'graph')]
+        views = [(list_view.id, 'list')]
+        if self._reads_whole_workshop():
+            views += [(False, 'pivot'), (False, 'graph')]
         if not on_lines:
             views.append((False, 'form'))
         return {
@@ -253,6 +314,152 @@ class KswWorkshopReportWizard(models.TransientModel):
             raise UserError(_('Choose the vehicle whose history you want to print.'))
         self._check_inputs()
         return self.env.ref('KSW_workshop.action_report_workshop_pdf').report_action(self)
+
+    # ------------------------------------------------------------------
+    # Excel
+    # ------------------------------------------------------------------
+    # Two ways in, one workbook: Export Excel on the prompt (the selection),
+    # and Action > Export to Excel on a workshop list (the ticked rows). Both
+    # read as the user, so the record rules decide which rows, and the columns
+    # are fixed here, so nobody can add a field the report does not show: the
+    # cost columns only for a whole-workshop reader.
+    def _check_export_rights(self):
+        if not self.env.su and not any(self.env.user.has_group(g) for g in EXPORT_GROUPS):
+            raise UserError(_('Only the workshop roles with the Reports menu can export a workshop report.'))
+
+    def action_export_xlsx(self):
+        self.ensure_one()
+        self._check_export_rights()
+        self._check_inputs()
+        on_lines, domain = self._selection_domain()
+        model = 'ksw.workshop.part.line' if on_lines else 'ksw.workshop.request'
+        order = 'issue_date asc, id asc' if on_lines else 'create_date asc, id asc'
+        records = self.env[model].search(domain, order=order, limit=EXPORT_LIMIT)
+        return self._xlsx_download(records, self._action_title(), self._filter_lines())
+
+    @api.model
+    def action_export_records(self, records):
+        """Action > Export to Excel on a workshop list: the ticked rows."""
+        self._check_export_rights()
+        if records._name not in ('ksw.workshop.request', 'ksw.workshop.part.line'):
+            raise UserError(_('Only workshop requests and issued spare parts export here.'))
+        # Searched again as the user: ids sent over RPC prove nothing, the
+        # record rules decide what leaves.
+        order = 'issue_date asc, id asc' if records._name == 'ksw.workshop.part.line' else 'create_date asc, id asc'
+        records = records.browse().search([('id', 'in', records.ids)], order=order, limit=EXPORT_LIMIT)
+        wizard = self.create({})
+        lines = [(_('Covers'), wizard._scope_label())] if wizard._scope_label() else []
+        lines.append((_('Rows'), _('%s ticked in the list', len(records))))
+        title = _('Spare Parts Issued') if records._name == 'ksw.workshop.part.line' else _('Workshop Requests')
+        return wizard._xlsx_download(records, title, lines)
+
+    def _xlsx_columns(self, model):
+        """(header, value getter, kind) per column. Names of linked records are
+        read as superuser, as the web client's list does
+        (Many2one.convert_to_read): the same label, nothing more."""
+        def name(field):
+            return lambda r: r[field].sudo().display_name or ''
+
+        def label(model_name, field):
+            return lambda r: self._selection_label(model_name, field, r[field]) if r[field] else ''
+        with_cost = self._reads_whole_workshop()
+        if model == 'ksw.workshop.part.line':
+            cols = [
+                (_('Issue Date'), lambda r: r.issue_date, 'date'),
+                (_('Repair'), lambda r: r.request_id.name or '', 'text'),
+                (_('Vehicle'), lambda r: self._vehicle_label(r.request_id), 'text'),
+                (_('Item No.'), lambda r: self._line_part(r)[1], 'text'),
+                (_('Description'), lambda r: r.description or self._line_part(r)[2], 'text'),
+                (_('Client'), name('client_id'), 'text'),
+                (_('Technician'), lambda r: r.request_id.technician_label or '', 'text'),
+                (_('Quantity'), lambda r: r.quantity, 'qty'),
+            ]
+            if with_cost:
+                cols += [(_('Unit Cost'), lambda r: r.unit_cost, 'money'),
+                         (_('Value'), lambda r: r.subtotal, 'money')]
+            cols.append((_('Status'), lambda r: self._selection_label(
+                'ksw.workshop.request', 'state', r.request_id.state), 'text'))
+            return cols
+        req = 'ksw.workshop.request'
+        cols = [
+            (_('Date'), lambda r: self._local_date(r.create_date), 'date'),
+            (_('Ref.'), lambda r: r.name or '', 'text'),
+            (_('Vehicle'), lambda r: self._vehicle_label(r), 'text'),
+            (_('Vehicle Type'), label(req, 'vehicle_type'), 'text'),
+            (_('Workshop'), name('workshop_id'), 'text'),
+            (_('Client'), name('client_id'), 'text'),
+            (_('Driver'), name('driver_id'), 'text'),
+            (_('Requested By'), name('employee_id'), 'text'),
+            (_('Repair Types'), lambda r: ', '.join(r.request_type_ids.sudo().mapped('name')), 'text'),
+            (_('Request'), lambda r: r.description or '', 'text'),
+            (_('Work Done'), lambda r: r.x_work_summary or '', 'text'),
+            (_('Spare Parts'), lambda r: r.x_parts_summary or '', 'text'),
+            (_('Technician'), lambda r: r.technician_label or '', 'text'),
+            (_('Odometer'), lambda r: r.odometer_reading or None, 'qty'),
+            (_('Completed On'), lambda r: self._local_date(r.completion_date) if r.completion_date else None, 'date'),
+            (_('Days'), lambda r: r.duration_days or None, 'qty'),
+            (_('Status'), label(req, 'state'), 'text'),
+        ]
+        if with_cost:
+            cols.insert(-1, (_('Cost'), lambda r: r.total_cost, 'money'))
+        return cols
+
+    def _xlsx_download(self, records, title, filter_lines):
+        self.ensure_one()
+        columns = self._xlsx_columns(records._name)
+        buf = io.BytesIO()
+        book = xlsxwriter.Workbook(buf, {'in_memory': True})
+        sheet = book.add_worksheet(_('Workshop')[:31])
+        if (self.env.lang or '').startswith('ar'):
+            sheet.right_to_left()
+        fmt = {
+            'title': book.add_format({'bold': True, 'font_size': 14}),
+            'sub': book.add_format({'font_color': '#555555'}),
+            'head': book.add_format({'bold': True, 'bg_color': '#EDEDED', 'bottom': 1, 'text_wrap': True}),
+            'text': book.add_format({'text_wrap': True, 'valign': 'top'}),
+            'date': book.add_format({'num_format': 'yyyy-mm-dd', 'valign': 'top'}),
+            'qty': book.add_format({'num_format': '#,##0.##', 'valign': 'top'}),
+            'money': book.add_format({'num_format': '#,##0.00', 'valign': 'top'}),
+        }
+        sheet.write(0, 0, title, fmt['title'])
+        row = 1
+        for key, value in filter_lines:
+            sheet.write(row, 0, '%s: %s' % (key, value), fmt['sub'])
+            row += 1
+        row += 1
+        head_row = row
+        widths = {'date': 12, 'qty': 10, 'money': 12, 'text': 18}
+        for col, (header, _getter, kind) in enumerate(columns):
+            sheet.write(row, col, header, fmt['head'])
+            sheet.set_column(col, col, 40 if header in (_('Request'), _('Work Done'), _('Spare Parts'))
+                             else widths[kind])
+        for record in records:
+            row += 1
+            for col, (_header, getter, kind) in enumerate(columns):
+                value = getter(record)
+                if value is None or value is False or value == '':
+                    continue
+                if kind == 'date':
+                    sheet.write_datetime(row, col, datetime.combine(value, time()), fmt['date'])
+                elif kind == 'text':
+                    sheet.write_string(row, col, str(value), fmt['text'])
+                else:
+                    sheet.write_number(row, col, value, fmt[kind])
+        sheet.freeze_panes(head_row + 1, 0)
+        sheet.autofilter(head_row, 0, max(row, head_row), len(columns) - 1)
+        book.close()
+        filename = '%s.xlsx' % (title.replace('/', '-').replace('·', '-')[:120])
+        attachment = self.env['ir.attachment'].create({
+            'name': filename,
+            'datas': base64.b64encode(buf.getvalue()),
+            'mimetype': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            # No res_id: ir.attachment then lets only its creator (and a
+            # system user) read it. Tied to the wizard record, it would be
+            # readable by anyone who can read wizards, i.e. every requester.
+            'res_model': self._name,
+        })
+        return {'type': 'ir.actions.act_url', 'url': '/web/content/%s?download=true' % attachment.id,
+                'target': 'self'}
 
     def _check_inputs(self):
         for wizard in self:
@@ -318,7 +525,7 @@ class KswWorkshopReportWizard(models.TransientModel):
             subject = _('Repair notes mentioning “%s”', self.text_search)
         else:
             subject = self._title()
-        return '%s · %s' % (subject, period)
+        return ' · '.join(part for part in (subject, self._scope_label(), period) if part)
 
     # ------------------------------------------------------------------
     # Small helpers
@@ -558,6 +765,8 @@ class KswWorkshopReportWizard(models.TransientModel):
 
     def _filter_lines(self):
         lines = []
+        if self._scope_label():
+            lines.append((_('Covers'), self._scope_label()))
         if self.date_from or self.date_to:
             period = '%s → %s' % (self._fmt_date(self.date_from) or _('the beginning'),
                                   self._fmt_date(self.date_to) or _('today'))
@@ -592,7 +801,7 @@ class KswWorkshopReportWizard(models.TransientModel):
         if self.date_basis == 'completion':
             requests = requests.sorted(lambda r: (r.completion_date or r.create_date, r.id))
         totals = self._summarise(requests)
-        show_cost = bool(totals['cost'])
+        show_cost = bool(totals['cost']) and self._reads_whole_workshop()
 
         kpis = [
             (_('Requests'), totals['count']),
@@ -819,18 +1028,22 @@ class KswWorkshopReportWizard(models.TransientModel):
         lines = Line.search(self._part_line_domain(), order='issue_date asc, id asc')
         qty = sum(lines.mapped('quantity'))
         value = sum(lines.mapped('subtotal'))
+        show_value = self._reads_whole_workshop()
         kpis = [
             (_('Quantity Issued'), '%g' % qty),
             (_('Value Issued'), self._num(value)),
             (_('Repairs'), len(lines.request_id)),
             (_('Vehicles'), len(lines.vehicle_id)),
         ]
+        if not show_value:
+            del kpis[1]
         if self.part_id:
-            if qty:
+            if qty and show_value:
                 kpis.append((_('Avg. Unit Cost'), self._num(value / qty)))
             if lines:
                 kpis.append((_('Last Issued'), self._fmt_date(lines[-1].issue_date)))
-            kpis += self._part_reference_kpis()
+            if show_value:
+                kpis += self._part_reference_kpis()
 
         tables = []
         if not self.part_id and lines:
@@ -853,9 +1066,14 @@ class KswWorkshopReportWizard(models.TransientModel):
                 'rows': rows,
                 'total': [_('Total'), '%g' % qty, self._num(value), len(lines.request_id), len(lines.vehicle_id)],
                 'numeric_from': 1,
+                'value_cols': [2],
             })
         if self.part_id and self.group_by != 'vehicle' and lines:
             tables.append(self._part_by_vehicle_table(lines))
+
+        if not show_value:
+            for table in tables:
+                self._drop_value_columns(table)
 
         part_groups, shown = [], 0
         if self.show_details:
@@ -889,11 +1107,25 @@ class KswWorkshopReportWizard(models.TransientModel):
             'part_groups': part_groups,
             'grouped': self.group_by != 'none',
             'show_part': not self.part_id,
+            'show_value': show_value,
             'truncated': len(lines) - shown if self.show_details and shown < len(lines) else 0,
             'mentions': mentions,
             'empty': not lines and not (mentions and mentions['count']),
             'no_lines': not lines,
         }
+
+    @staticmethod
+    def _drop_value_columns(table):
+        """Take the money out of a spare-part table, in place, for a reader
+        who sees no cost: the columns its builder listed in value_cols."""
+        money = set(table.pop('value_cols', ()))
+        if not money:
+            return
+        keep = [i for i in range(len(table['header'])) if i not in money]
+        table['header'] = [table['header'][i] for i in keep]
+        table['rows'] = [[row[i] for i in keep] for row in table['rows']]
+        if table.get('total'):
+            table['total'] = [table['total'][i] for i in keep]
 
     def _part_ranking_table(self, lines, limit=50):
         stats = {}
@@ -915,7 +1147,7 @@ class KswWorkshopReportWizard(models.TransientModel):
         return {'title': title,
                 'header': [_('Item No.'), _('Description'), _('Quantity'), _('Value'), _('Avg. Unit Cost'),
                            _('Repairs'), _('Vehicles'), _('Last Issued')],
-                'rows': rows, 'total': None, 'numeric_from': 2}
+                'rows': rows, 'total': None, 'numeric_from': 2, 'value_cols': [3, 4]}
 
     def _part_by_vehicle_table(self, lines, limit=20):
         by_vehicle = {label: b['requests'] for (_k, label), b in
@@ -925,7 +1157,7 @@ class KswWorkshopReportWizard(models.TransientModel):
                  self._fmt_date(max(recs.mapped('issue_date')))] for label, recs in ranked]
         return {'title': _('By Vehicle (top %s)', limit),
                 'header': [_('Vehicle'), _('Quantity'), _('Value'), _('Last Issued')],
-                'rows': rows, 'total': None, 'numeric_from': 1}
+                'rows': rows, 'total': None, 'numeric_from': 1, 'value_cols': [2]}
 
     def _text_mentions(self):
         """Requests whose repair notes mention text_search — the pre-Odoo history.

@@ -69,6 +69,47 @@ class TestCompletionAndClose(TransactionCase):
         with self.assertRaises(UserError):
             second.with_user(self.manager).action_complete()
 
+    def test_odometer_restarted_after_999999(self):
+        first = self._request()
+        first.with_user(self.manager).action_start()
+        first.with_user(self.manager).write({
+            'labor_line_ids': [(0, 0, {'description': 'Oil', 'technician_id': self.external.id})],
+            'odometer_reading': 964833})
+        first.with_user(self.manager).action_complete()
+        second = self._request('Brakes')
+        second.with_user(self.manager).action_start()
+        second.with_user(self.manager).write({
+            'labor_line_ids': [(0, 0, {'description': 'Brakes', 'technician_id': self.external.id})],
+            'odometer_reading': 201565})
+        self.assertTrue(second.x_odometer_below_last, 'the Odometer Restarted tick is offered')
+        self.assertIn(first.name, second.x_completion_missing)
+        second.with_user(self.manager).write({'x_odometer_restarted': True})
+        self.assertFalse(second.x_completion_missing)
+        second.with_user(self.manager).action_complete()
+        self.assertEqual(second.state, 'completed')
+        # The restarted reading is the next visit's baseline.
+        third = self._request('Tyres')
+        third.with_user(self.manager).action_start()
+        third.with_user(self.manager).write({
+            'labor_line_ids': [(0, 0, {'description': 'Tyres', 'technician_id': self.external.id})],
+            'odometer_reading': 150000})
+        self.assertIn(second.name, third.x_completion_missing)
+
+    def test_odometer_restart_needs_a_six_digit_last_reading(self):
+        first = self._request()
+        first.with_user(self.manager).action_start()
+        first.with_user(self.manager).write({
+            'labor_line_ids': [(0, 0, {'description': 'Oil', 'technician_id': self.external.id})],
+            'odometer_reading': 8227718})
+        first.with_user(self.manager).action_complete()
+        second = self._request('Tyres')
+        second.with_user(self.manager).action_start()
+        second.with_user(self.manager).write({
+            'labor_line_ids': [(0, 0, {'description': 'Tyres', 'technician_id': self.external.id})],
+            'odometer_reading': 840725, 'x_odometer_restarted': True})
+        self.assertFalse(second.x_odometer_below_last)
+        self.assertIn(first.name, second.x_completion_missing)
+
     def test_tedder_completes_without_an_odometer(self):
         tedder = self.env['ksw.fleet.vehicle'].create({
             'name': 'CLOSE-T', 'vehicle_type': 'tank', 'driver_id': self.requester.employee_id.id,
