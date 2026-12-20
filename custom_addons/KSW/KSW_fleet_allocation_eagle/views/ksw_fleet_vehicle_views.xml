@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vehicles list: tracking columns, and the map panel (js_class). -->
+    <record id="view_ksw_fleet_vehicle_list_allocation_eagle" model="ir.ui.view">
+        <field name="name">ksw.fleet.vehicle.list.allocation.eagle</field>
+        <field name="model">ksw.fleet.vehicle</field>
+        <field name="inherit_id" ref="KSW_fleet_allocation.view_ksw_fleet_vehicle_list_allocation"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="js_class">ksw_vehicle_map_list</attribute>
+            </xpath>
+            <xpath expr="//header" position="inside">
+                <button name="action_eagle_import_vehicles" type="object" string="Import from Eagle"
+                        icon="fa-download" display="always"
+                        confirm="Create a vehicle for every active Eagle tracker that no vehicle is linked to yet? Link existing vehicles first (open a vehicle, Tracking, Link), or you will get duplicates under Eagle's names."
+                        groups="KSW_fleet_allocation.group_fleet_allocation_gm,base.group_system"/>
+            </xpath>
+            <field name="driver_name" position="after">
+                <field name="x_eagle_status" string="Tracking" widget="badge" optional="show"
+                       decoration-success="x_eagle_status == 'moving'" decoration-warning="x_eagle_status == 'idle'"
+                       decoration-danger="x_eagle_status == 'stopped'"
+                       decoration-muted="x_eagle_status in ('offline', 'never', 'unknown')"/>
+                <field name="x_eagle_last_contact" optional="show"/>
+                <field name="x_eagle_location" optional="show"/>
+                <field name="x_eagle_speed" optional="hide"/>
+                <field name="x_eagle_driver" optional="hide"/>
+                <field name="x_eagle_odometer" optional="hide"/>
+                <field name="x_eagle_asset_id" optional="hide"/>
+                <field name="x_eagle_latitude" column_invisible="True"/>
+                <field name="x_eagle_longitude" column_invisible="True"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_ksw_fleet_vehicle_search_allocation_eagle" model="ir.ui.view">
+        <field name="name">ksw.fleet.vehicle.search.allocation.eagle</field>
+        <field name="model">ksw.fleet.vehicle</field>
+        <field name="inherit_id" ref="KSW_fleet_allocation.view_ksw_fleet_vehicle_search_allocation"/>
+        <field name="arch" type="xml">
+            <filter name="filter_working" position="after">
+                <separator/>
+                <filter string="Tracked" name="filter_tracked" domain="[('x_eagle_asset_id', '!=', False)]"/>
+                <filter string="No Tracker" name="filter_untracked" domain="[('x_eagle_asset_id', '=', False)]"/>
+                <filter string="Moving" name="filter_eagle_moving" domain="[('x_eagle_status', '=', 'moving')]"/>
+                <filter string="Tracker Offline" name="filter_eagle_offline" domain="[('x_eagle_status', 'in', ('offline', 'never'))]"/>
+            </filter>
+        </field>
+    </record>
+
+    <!-- Vehicle form: what the tracker says, with the vehicle on a map. -->
+    <record id="view_ksw_fleet_vehicle_form_allocation_eagle" model="ir.ui.view">
+        <field name="name">ksw.fleet.vehicle.form.allocation.eagle</field>
+        <field name="model">ksw.fleet.vehicle</field>
+        <field name="inherit_id" ref="KSW_fleet.view_ksw_fleet_vehicle_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <div class="o_ksw_vehicle_tracking mt-3"
+                     groups="KSW_fleet_allocation.group_fleet_allocation_user,KSW_eagle_iot.group_eagle_user,base.group_system">
+                    <div class="o_horizontal_separator mb-2">
+                        <i class="fa fa-crosshairs me-1"/>Tracking (Eagle IoT)
+                    </div>
+                    <group>
+                        <group>
+                            <field name="x_eagle_can_link" invisible="1"/>
+                            <label for="x_eagle_asset_id"/>
+                            <div class="o_row">
+                                <field name="x_eagle_asset_id" options="{'no_open': True}" readonly="1"/>
+                                <button name="action_eagle_link" type="object" icon="fa-link" class="btn-link p-0"
+                                        string="Link" invisible="not x_eagle_can_link or x_eagle_asset_id"/>
+                                <button name="action_eagle_link" type="object" icon="fa-pencil" class="btn-link p-0"
+                                        string="Change" invisible="not x_eagle_can_link or not x_eagle_asset_id"/>
+                            </div>
+                            <field name="x_eagle_status" widget="badge" invisible="not x_eagle_asset_id"
+                                   decoration-success="x_eagle_status == 'moving'" decoration-warning="x_eagle_status == 'idle'"
+                                   decoration-danger="x_eagle_status == 'stopped'"
+                                   decoration-muted="x_eagle_status in ('offline', 'never', 'unknown')"/>
+                            <field name="x_eagle_last_contact" invisible="not x_eagle_asset_id"/>
+                            <field name="x_eagle_location" invisible="not x_eagle_asset_id"/>
+                            <field name="x_eagle_geofence" invisible="not x_eagle_geofence"/>
+                            <field name="x_eagle_speed" invisible="not x_eagle_asset_id"/>
+                            <field name="x_eagle_direction" invisible="not x_eagle_direction"/>
+                            <field name="x_eagle_ignition" invisible="not x_eagle_asset_id"/>
+                        </group>
+                        <group invisible="not x_eagle_asset_id">
+                            <field name="x_eagle_driver"/>
+                            <field name="x_eagle_odometer"/>
+                            <field name="x_eagle_battery"/>
+                            <field name="x_eagle_plate"/>
+                            <field name="x_eagle_imei"/>
+                            <field name="x_eagle_device_type"/>
+                            <field name="x_eagle_synced"/>
+                            <field name="x_eagle_latitude" invisible="1"/>
+                            <field name="x_eagle_longitude" invisible="1"/>
+                            <field name="x_eagle_reported_3h" invisible="1"/>
+                        </group>
+                    </group>
+                    <div invisible="not x_eagle_asset_id" class="d-flex gap-2 mb-2">
+                        <button name="action_eagle_refresh" type="object" string="Refresh from Eagle" icon="fa-refresh"
+                                class="btn-secondary"/>
+                        <button name="action_eagle_open_live" type="object" string="Trip History" icon="fa-road"
+                                class="btn-secondary" groups="KSW_eagle_iot.group_eagle_user"/>
+                    </div>
+                    <widget name="ksw_vehicle_tracking_map" invisible="not x_eagle_asset_id"/>
+                    <p class="text-muted" invisible="x_eagle_asset_id">
+                        No Eagle tracker is linked to this vehicle. Trackers are matched by plate or VIN at every
+                        Eagle sync; the GM or an administrator can pick one above.
+                    </p>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_ksw_fleet_vehicle_eagle_link_form" model="ir.ui.view">
+        <field name="name">ksw.fleet.vehicle.eagle.link.form</field>
+        <field name="model">ksw.fleet.vehicle.eagle.link</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="vehicle_id"/>
+                    <field name="asset_id" options="{'no_create': True}" placeholder="Search by reference, plate, IMEI..."/>
+                    <field name="linked_vehicle_id" invisible="not linked_vehicle_id" class="text-danger"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Save" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

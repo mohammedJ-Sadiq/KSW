@@ -1,6 +1,6 @@
 {
     'name': 'KSW Purchase Request Step',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'author': 'Mohammed Albadr',
     'category': 'Inventory/Purchase',
     'summary': 'Purchase Request (PR) before RFQ, switchable per company from the Purchase settings',

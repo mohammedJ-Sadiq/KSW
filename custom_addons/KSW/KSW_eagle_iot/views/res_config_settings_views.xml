@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.ksw.eagle.iot</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="95"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Eagle IoT" id="KSW_eagle_iot" string="Eagle IoT" name="KSW_eagle_iot" groups="base.group_system">
+                    <block title="Eagle-IoT Connection" id="eagle_connection">
+                        <setting string="API Account" help="The Eagle-IoT login used for every call. The password and token never reach the browser of other users.">
+                            <div class="content-group mt16">
+                                <div class="row mt8">
+                                    <label for="eagle_auth_mode" class="col-lg-4 o_light_label"/>
+                                    <field name="eagle_auth_mode" class="col-lg-8" widget="radio"/>
+                                </div>
+                                <div class="row mt8">
+                                    <label for="eagle_api_url" class="col-lg-4 o_light_label"/>
+                                    <field name="eagle_api_url" class="col-lg-8"/>
+                                </div>
+                                <div class="row mt8" invisible="eagle_auth_mode != 'api_key'">
+                                    <label for="eagle_api_key" class="col-lg-4 o_light_label"/>
+                                    <field name="eagle_api_key" password="True" class="col-lg-8"/>
+                                </div>
+                                <div class="row mt8" invisible="eagle_auth_mode != 'login'">
+                                    <label for="eagle_email" class="col-lg-4 o_light_label"/>
+                                    <field name="eagle_email" class="col-lg-8"/>
+                                </div>
+                                <div class="row mt8" invisible="eagle_auth_mode != 'login'">
+                                    <label for="eagle_password" class="col-lg-4 o_light_label"/>
+                                    <field name="eagle_password" password="True" class="col-lg-8"/>
+                                </div>
+                                <div class="row mt8" invisible="eagle_auth_mode != 'login'">
+                                    <label for="eagle_short_name" class="col-lg-4 o_light_label"/>
+                                    <field name="eagle_short_name" class="col-lg-8"/>
+                                </div>
+                                <div class="text-muted small mt8" invisible="eagle_auth_mode != 'api_key'">
+                                    The API key gives vehicles, live positions, trip history, drivers and reports.
+                                    Geofences, sites, devices, trailers, report schedules and fuel analytics need the user login.
+                                </div>
+                                <div class="mt16 d-flex gap-2">
+                                    <button name="action_eagle_test_connection" type="object" string="Test Connection" icon="fa-plug" class="btn-secondary"/>
+                                    <button name="action_eagle_sync_now" type="object" string="Sync Now" icon="fa-refresh" class="btn-secondary"/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="Synchronisation" help="Assets, drivers, devices, geofences and reports are refreshed every 30 minutes. The live map and trip history always read Eagle directly.">
+                            <div class="content-group mt16">
+                                <div class="row"><span class="col-lg-4 o_light_label">Last sync</span><field name="eagle_last_sync" class="col-lg-8"/></div>
+                                <div class="row"><span class="col-lg-4 o_light_label">Result</span><field name="eagle_last_sync_message" class="col-lg-8"/></div>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="ksw_eagle_config_settings_action" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'KSW_eagle_iot', 'bin_size': False}</field>
+    </record>
+</odoo>

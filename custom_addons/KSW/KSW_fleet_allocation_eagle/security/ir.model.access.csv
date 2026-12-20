@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ksw_eagle_asset_allocation_user,ksw.eagle.asset.allocation.user,KSW_eagle_iot.model_ksw_eagle_asset,KSW_fleet_allocation.group_fleet_allocation_user,1,0,0,0
+access_ksw_fleet_vehicle_eagle_link_gm,ksw.fleet.vehicle.eagle.link.gm,model_ksw_fleet_vehicle_eagle_link,KSW_fleet_allocation.group_fleet_allocation_gm,1,1,1,0
+access_ksw_fleet_vehicle_eagle_link_system,ksw.fleet.vehicle.eagle.link.system,model_ksw_fleet_vehicle_eagle_link,base.group_system,1,1,1,0

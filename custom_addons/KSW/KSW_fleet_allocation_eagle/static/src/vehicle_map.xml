@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- The list view with the map panel on its right. -->
+    <t t-name="KSW_fleet_allocation_eagle.VehicleMapListView" t-inherit="web.ListView" t-inherit-mode="primary">
+        <xpath expr="//t[@t-component='props.Renderer']" position="replace">
+            <div class="o_ksw_vmap_layout d-flex align-items-start" t-if="model.isReady">
+                <div class="o_ksw_vmap_list flex-grow-1" t-on-mouseover="onListMouseOver" t-on-mouseleave="onListMouseLeave">
+                    <t t-component="props.Renderer"
+                        list="model.root"
+                        activeActions="activeActions"
+                        archInfo="archInfo"
+                        allowSelectors="props.allowSelectors"
+                        editable="editable"
+                        onOpenFormView="onOpenFormView"
+                        hasOpenFormViewButton="hasOpenFormViewButton"
+                        openRecord.bind="openRecord"
+                        noContentHelp="props.info.noContentHelp"
+                        onAdd.bind="createRecord"
+                        optionalActiveFields="optionalActiveFields"
+                        readonly="props.readonly"
+                    />
+                </div>
+                <div class="o_ksw_vmap_side d-none d-md-flex">
+                    <button class="o_ksw_vmap_toggle btn btn-light btn-sm" t-on-click="toggleMap"
+                            t-att-title="mapState.show ? 'Hide map' : 'Show map'">
+                        <i t-att-class="mapState.show ? 'fa fa-chevron-right' : 'fa fa-map-o'"/>
+                    </button>
+                    <VehicleMapPanel t-if="mapState.show"
+                        domain="model.root.domain"
+                        context="model.root.context"
+                        hoveredId="mapState.hoveredId"
+                        onOpen.bind="onMarkerOpen"
+                        onHover.bind="onMarkerHover"
+                        onRefreshed.bind="onMapRefreshed"/>
+                </div>
+            </div>
+        </xpath>
+    </t>
+
+    <t t-name="KSW_fleet_allocation_eagle.VehicleMapPanel">
+        <div class="o_ksw_vmap_panel d-flex flex-column">
+            <div class="d-flex align-items-center flex-wrap gap-2 px-2 py-1 border-bottom small">
+                <b><i class="fa fa-crosshairs text-primary me-1"/>Live position</b>
+                <t t-foreach="counts" t-as="c" t-key="c.key">
+                    <span class="text-nowrap" t-att-title="c.label">
+                        <span class="o_ksw_vmap_dot" t-attf-style="background: {{c.color}}"/><t t-esc="c.count"/>
+                    </span>
+                </t>
+                <button class="btn btn-link btn-sm p-0 ms-auto" t-on-click="refresh" t-att-disabled="state.refreshing" title="Read the trackers from Eagle now">
+                    <i class="fa fa-refresh" t-att-class="{'fa-spin': state.refreshing or state.loading}"/>
+                </button>
+            </div>
+            <div class="flex-grow-1 position-relative">
+                <div t-ref="map" class="o_ksw_vmap_map h-100 w-100"/>
+            </div>
+            <div class="px-2 py-1 border-top small text-muted" t-if="state.untracked or state.outside">
+                <t t-if="state.untracked"><t t-esc="state.untracked"/> vehicle(s) have no tracker linked. </t>
+                <t t-if="state.outside"><t t-esc="state.outside"/> tracker(s) report a position outside Saudi Arabia.</t>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="KSW_fleet_allocation_eagle.VehicleTrackingMap">
+        <div class="o_ksw_vehicle_form_map border rounded mb-2">
+            <div t-ref="map" class="h-100 w-100"/>
+        </div>
+        <div t-if="outside" class="small text-warning mb-2">The tracker reports a position outside Saudi Arabia.</div>
+    </t>
+</templates>

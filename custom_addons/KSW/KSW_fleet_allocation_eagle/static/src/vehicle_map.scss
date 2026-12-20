@@ -1,0 +1,43 @@
+.o_ksw_vmap_layout {
+    min-height: 100%;
+    .o_ksw_vmap_list {
+        min-width: 0;
+    }
+    .o_ksw_vmap_side {
+        position: sticky;
+        top: 0;
+        align-self: flex-start;
+        height: calc(100vh - 140px);
+        border-left: 1px solid $border-color;
+        background: $o-view-background-color;
+    }
+    .o_ksw_vmap_toggle {
+        align-self: flex-start;
+        margin: 4px 2px;
+    }
+    .o_ksw_vmap_panel {
+        width: 38vw;
+        min-width: 320px;
+        max-width: 640px;
+        height: 100%;
+    }
+    .o_ksw_vmap_map {
+        z-index: 0;
+    }
+    tr.o_ksw_vmap_row_hover > td {
+        background-color: rgba($primary, 0.12) !important;
+    }
+}
+.o_ksw_vmap_dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 3px;
+}
+.o_ksw_vehicle_form_map {
+    height: 320px;
+    overflow: hidden;
+    z-index: 0;
+    position: relative;
+}

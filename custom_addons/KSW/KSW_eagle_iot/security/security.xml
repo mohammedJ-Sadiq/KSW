@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_ksw_eagle_iot" model="ir.module.category">
+        <field name="name">Eagle IoT</field>
+        <field name="sequence">210</field>
+    </record>
+    <record id="privilege_eagle_iot" model="res.groups.privilege">
+        <field name="name">Eagle IoT Tracking</field>
+        <field name="sequence">10</field>
+        <field name="category_id" ref="module_category_ksw_eagle_iot"/>
+    </record>
+    <!-- Sees the live map, trip history, fuel, reports and the synced lists. -->
+    <record id="group_eagle_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="privilege_id" ref="privilege_eagle_iot"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="sequence">10</field>
+    </record>
+    <!-- Also starts a sync by hand. Credentials stay with Settings (admin). -->
+    <record id="group_eagle_manager" model="res.groups">
+        <field name="name">Manager</field>
+        <field name="privilege_id" ref="privilege_eagle_iot"/>
+        <field name="implied_ids" eval="[(4, ref('group_eagle_user'))]"/>
+        <field name="sequence">20</field>
+    </record>
+    <!-- Administrators own the connection settings, so they hold the role.
+         An implication, not a user list, so every future admin has it too
+         (see CLAUDE.md gotcha 38). function/write, not a record override,
+         because base.group_system is noupdate (gotcha 2). -->
+    <function model="res.groups" name="write">
+        <value eval="[ref('base.group_system')]"/>
+        <value eval="{'implied_ids': [(4, ref('KSW_eagle_iot.group_eagle_manager'))]}"/>
+    </function>
+</odoo>

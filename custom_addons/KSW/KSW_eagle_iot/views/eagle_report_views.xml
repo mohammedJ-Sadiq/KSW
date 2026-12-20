@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ksw_eagle_report_view_list" model="ir.ui.view">
+        <field name="name">ksw.eagle.report.list</field>
+        <field name="model">ksw.eagle.report</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-muted="not ready">
+                <field name="report_label"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="requested_on"/>
+                <field name="ready" widget="boolean_toggle" readonly="1"/>
+                <field name="report_type" optional="hide"/>
+                <field name="download_url" column_invisible="1"/>
+                <field name="summary_url" column_invisible="1"/>
+                <button name="action_download" type="object" string="Download" icon="fa-download" invisible="not download_url"/>
+                <button name="action_download_summary" type="object" string="Summary" icon="fa-file-text-o" invisible="not summary_url"/>
+            </list>
+        </field>
+    </record>
+    <record id="ksw_eagle_report_view_form" model="ir.ui.view">
+        <field name="name">ksw.eagle.report.form</field>
+        <field name="model">ksw.eagle.report</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_download" type="object" string="Download Report" class="btn-primary" icon="fa-download" invisible="not download_url"/>
+                    <button name="action_download_summary" type="object" string="Download Summary" icon="fa-file-text-o" invisible="not summary_url"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="report_label"/>
+                            <field name="report_type"/>
+                            <field name="ready"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="requested_on"/>
+                        </group>
+                    </group>
+                    <field name="download_url" invisible="1"/>
+                    <field name="summary_url" invisible="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="ksw_eagle_report_view_search" model="ir.ui.view">
+        <field name="name">ksw.eagle.report.search</field>
+        <field name="model">ksw.eagle.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="report_label"/>
+                <filter name="ready" string="Ready to Download" domain="[('ready', '=', True)]"/>
+                <filter name="pending" string="Not Ready" domain="[('ready', '=', False)]"/>
+                <separator/>
+                <filter name="requested_on" string="Generated On" date="requested_on"/>
+                <group>
+                    <filter name="group_type" string="Report" context="{'group_by': 'report_label'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'requested_on:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="ksw_eagle_report_view_pivot" model="ir.ui.view">
+        <field name="name">ksw.eagle.report.pivot</field>
+        <field name="model">ksw.eagle.report</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="report_label" type="row"/>
+                <field name="requested_on" interval="month" type="col"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="ksw_eagle_report_action" model="ir.actions.act_window">
+        <field name="name">Generated Reports</field>
+        <field name="res_model">ksw.eagle.report</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No reports yet</p>
+            <p>Reports requested on the Eagle-IoT platform appear here after the next sync, with their CSV/PDF downloads.</p>
+        </field>
+    </record>
+
+    <record id="ksw_eagle_report_schedule_view_list" model="ir.ui.view">
+        <field name="name">ksw.eagle.report.schedule.list</field>
+        <field name="model">ksw.eagle.report.schedule</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-muted="not enabled">
+                <field name="name"/>
+                <field name="report_label"/>
+                <field name="schedule_type"/>
+                <field name="run_time"/>
+                <field name="periodical"/>
+                <field name="download_format"/>
+                <field name="asset_count"/>
+                <field name="emails" optional="show"/>
+                <field name="next_run" optional="show"/>
+                <field name="enabled"/>
+            </list>
+        </field>
+    </record>
+    <record id="ksw_eagle_report_schedule_action" model="ir.actions.act_window">
+        <field name="name">Scheduled Reports</field>
+        <field name="res_model">ksw.eagle.report.schedule</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

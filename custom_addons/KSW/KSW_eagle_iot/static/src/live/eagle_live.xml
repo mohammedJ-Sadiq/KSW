@@ -1,0 +1,369 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="KSW_eagle_iot.Live">
+        <div class="o_ksw_eagle o_action h-100 d-flex flex-column">
+            <div class="o_ksw_eagle_bar d-flex flex-wrap align-items-center gap-2 px-3 py-2 border-bottom bg-view">
+                <h4 class="m-0 me-3"><i class="fa fa-crosshairs text-primary me-2"/>Eagle Live</h4>
+                <div class="btn-group flex-wrap" role="tablist">
+                    <t t-foreach="visibleTabs" t-as="tab" t-key="tab[0]">
+                        <button class="btn btn-sm" t-att-class="state.tab === tab[0] ? 'btn-primary' : 'btn-outline-secondary'"
+                                t-on-click="() => this.setTab(tab[0])">
+                            <i t-att-class="'fa me-1 ' + tab[2]"/><t t-esc="tab[1]"/>
+                        </button>
+                    </t>
+                </div>
+                <div class="ms-auto d-flex align-items-center gap-2 small text-muted" t-if="state.meta">
+                    <span t-if="state.meta.last_sync">Synced <t t-esc="fmtDateTime(state.meta.last_sync)"/></span>
+                    <button t-if="state.meta.is_manager" class="btn btn-sm btn-outline-secondary" t-on-click="sync" t-att-disabled="state.syncing">
+                        <i class="fa fa-refresh" t-att-class="{'fa-spin': state.syncing}"/> Sync now
+                    </button>
+                </div>
+            </div>
+            <div class="flex-grow-1 overflow-hidden position-relative">
+                <t t-if="!state.meta"/>
+                <div t-elif="!state.meta.configured" class="p-5 text-center">
+                    <h3>Eagle-IoT is not connected yet</h3>
+                    <p class="text-muted">An administrator pastes the Eagle API key (x-api-key) in Settings &gt; Eagle IoT.</p>
+                    <button t-if="state.meta.is_manager" class="btn btn-primary" t-on-click="openSettings">Open Settings</button>
+                </div>
+                <t t-else="">
+                    <EagleLiveMap t-if="state.tab === 'map'" meta="state.meta" focusId="state.assetId"
+                                  openHistory.bind="openHistory" openRecord.bind="openRecord"/>
+                    <EagleTripHistory t-elif="state.tab === 'history'" meta="state.meta" assetId="state.assetId"/>
+                    <EagleFuel t-elif="state.tab === 'fuel'"/>
+                    <EagleReports t-elif="state.tab === 'reports'"/>
+                    <EagleCapabilities t-elif="state.tab === 'caps'"/>
+                </t>
+            </div>
+        </div>
+    </t>
+
+    <!-- Live map -->
+    <t t-name="KSW_eagle_iot.LiveMap">
+        <div class="h-100 d-flex flex-column">
+            <div class="o_ksw_eagle_kpis d-flex flex-wrap gap-2 px-3 py-2 border-bottom bg-view">
+                <t t-set="stats" t-value="state.data?.stats or {}"/>
+                <div class="o_ksw_kpi"><span class="o_ksw_kpi_value" t-esc="stats.totalRecords !== undefined ? stats.totalRecords : '…'"/><span class="o_ksw_kpi_label">Assets</span></div>
+                <div class="o_ksw_kpi"><span class="o_ksw_kpi_value" t-esc="stats.totalEnabled !== undefined ? stats.totalEnabled : '…'"/><span class="o_ksw_kpi_label">Enabled</span></div>
+                <div class="o_ksw_kpi"><span class="o_ksw_kpi_value" t-esc="stats.last3hCommunicated !== undefined ? stats.last3hCommunicated : '…'"/><span class="o_ksw_kpi_label">Reported in 3 h</span></div>
+                <t t-foreach="STATUS_ORDER" t-as="s" t-key="s">
+                    <button class="o_ksw_kpi o_ksw_kpi_status" t-att-class="{'active': state.filter.has(s)}"
+                            t-on-click="() => this.toggleFilter(s)" t-att-title="'Show only: ' + STATUS[s].label">
+                        <span class="o_ksw_kpi_value"><span class="o_ksw_dot" t-attf-style="background: {{STATUS[s].color}}"/><t t-esc="(state.data ? state.data.counts[s] : 0) or 0"/></span>
+                        <span class="o_ksw_kpi_label" t-esc="STATUS[s].label"/>
+                    </button>
+                </t>
+                <div t-if="motionSeries.some((s) => s.data.length)" class="o_ksw_kpi o_ksw_spark d-none d-lg-flex" title="Moving, idle and stopped assets over the last 24 hours">
+                    <svg width="160" height="32" class="d-block">
+                        <t t-foreach="motionSeries" t-as="serie" t-key="serie.key">
+                            <path t-att-d="sparkPath(serie.data)" fill="none" t-att-stroke="serie.color" stroke-width="1.5"/>
+                        </t>
+                    </svg>
+                    <span class="o_ksw_kpi_label">Last 24 h</span>
+                </div>
+                <div class="ms-auto d-flex align-items-center gap-3 small">
+                    <label t-if="props.meta.geofences.length" class="d-flex align-items-center gap-1 m-0"><input type="checkbox" t-att-checked="state.geofences" t-on-change="toggleGeofences"/> Geofences</label>
+                    <label class="d-flex align-items-center gap-1 m-0"><input type="checkbox" t-model="state.autoRefresh"/> Auto-refresh 30 s</label>
+                    <button class="btn btn-sm btn-light" t-on-click="() => this.load(false)" title="Refresh now">
+                        <i class="fa fa-refresh" t-att-class="{'fa-spin': state.loading}"/>
+                    </button>
+                </div>
+            </div>
+            <div t-if="state.error" class="alert alert-danger m-2 py-2" t-esc="state.error"/>
+            <div class="flex-grow-1 d-flex overflow-hidden">
+                <div class="o_ksw_eagle_side d-flex flex-column border-end bg-view">
+                    <div class="p-2 border-bottom">
+                        <input type="search" class="form-control form-control-sm" placeholder="Search asset, driver, site, IMEI…"
+                               t-att-value="state.search" t-on-input="onSearch"/>
+                        <div class="small text-muted mt-1"><t t-esc="filtered.length"/> shown</div>
+                    </div>
+                    <div class="overflow-auto flex-grow-1">
+                        <t t-foreach="filtered" t-as="a" t-key="a.id">
+                            <div class="o_ksw_asset_row px-2 py-2 border-bottom" t-att-class="{'selected': a.id === state.selectedId, 'opacity-50': a.lat === null}"
+                                 t-on-click="() => this.select(a.id)">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="o_ksw_dot" t-attf-style="background: {{STATUS[a.status].color}}"/>
+                                    <bdi class="fw-bold text-truncate" t-esc="a.name"/>
+                                    <span class="ms-auto small text-muted text-nowrap" t-esc="fmtAgo(a.last_comm)"/>
+                                </div>
+                                <div class="small text-muted text-truncate">
+                                    <t t-esc="a.cls"/><t t-if="a.driver"> · <bdi t-esc="a.driver"/></t>
+                                    <t t-if="a.status === 'moving'"> · <t t-esc="num(a.speed)"/> km/h</t>
+                                </div>
+                                <div class="small text-truncate" t-if="a.address"><bdi t-esc="a.address"/></div>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+                <div class="flex-grow-1 position-relative">
+                    <div t-ref="map" class="o_ksw_eagle_map h-100 w-100"/>
+                    <div t-if="selected" class="o_ksw_eagle_detail card shadow">
+                        <t t-set="a" t-value="selected"/>
+                        <div class="card-header d-flex align-items-center gap-2 py-2">
+                            <span class="o_ksw_dot" t-attf-style="background: {{STATUS[a.status].color}}"/>
+                            <b class="text-truncate" t-esc="a.name"/>
+                            <button class="btn btn-sm btn-link ms-auto p-0" t-on-click="closeDetail" title="Close"><i class="fa fa-times"/></button>
+                        </div>
+                        <div class="card-body small overflow-auto py-2">
+                            <img t-if="a.image" t-att-src="a.image" class="o_ksw_detail_img mb-2 rounded" alt=""/>
+                            <table class="table table-sm mb-2">
+                                <tr><th>Status</th><td>
+                                    <t t-esc="STATUS[a.status].label"/>
+                                    <span t-if="a.status === 'offline' and a.last_motion" class="text-muted"> (last: <t t-esc="a.last_motion"/>)</span>
+                                </td></tr>
+                                <tr><th>Last report</th><td><t t-esc="fmtDateTime(a.last_comm)"/> <span class="text-muted">(<t t-esc="fmtAgo(a.last_comm)"/>)</span></td></tr>
+                                <tr><th>Speed</th><td><t t-esc="num(a.speed)"/> km/h <t t-esc="a.direction"/></td></tr>
+                                <tr t-if="a.ignition"><th>Ignition</th><td t-esc="a.ignition"/></tr>
+                                <tr t-if="a.driver"><th>Driver</th><td><bdi t-esc="a.driver"/> <a t-if="a.phone" t-attf-href="tel:{{a.phone}}" t-esc="a.phone"/></td></tr>
+                                <tr><th>Site</th><td><t t-esc="a.site"/><t t-if="a.category"> / <t t-esc="a.category"/></t></td></tr>
+                                <tr t-if="a.geofence"><th>Geofence</th><td t-esc="a.geofence"/></tr>
+                                <tr t-if="a.address"><th>Location</th><td t-esc="a.address"/></tr>
+                                <tr t-if="a.battery"><th>Battery</th><td><t t-esc="num(a.battery, 2)"/> V</td></tr>
+                                <tr t-if="a.imei"><th>IMEI</th><td t-esc="a.imei"/></tr>
+                            </table>
+                            <div class="d-flex gap-2 mb-2">
+                                <button class="btn btn-sm btn-primary" t-on-click="() => props.openHistory(a.id)"><i class="fa fa-road me-1"/>Trip history</button>
+                                <button class="btn btn-sm btn-secondary" t-if="a.odoo_id" t-on-click="() => props.openRecord(a.odoo_id)"><i class="fa fa-external-link me-1"/>Open asset</button>
+                                <a class="btn btn-sm btn-light" t-if="a.lat !== null" target="_blank" t-attf-href="https://www.google.com/maps?q={{a.lat}},{{a.lng}}"><i class="fa fa-map"/></a>
+                            </div>
+                            <div t-if="state.detailLoading" class="text-muted"><i class="fa fa-spinner fa-spin"/> Reading sensors…</div>
+                            <t t-elif="state.detail">
+                                <div class="fw-bold mb-1">Sensors</div>
+                                <table class="table table-sm table-striped mb-0">
+                                    <t t-foreach="state.detail.sensors" t-as="s" t-key="s.code">
+                                        <tr><td t-esc="s.label"/><td class="text-end" t-esc="s.value"/></tr>
+                                    </t>
+                                </table>
+                            </t>
+                        </div>
+                    </div>
+                    <div class="o_ksw_eagle_legend small">
+                        <t t-foreach="STATUS_ORDER" t-as="s" t-key="s">
+                            <span class="me-2 text-nowrap"><span class="o_ksw_dot" t-attf-style="background: {{STATUS[s].color}}"/> <t t-esc="STATUS[s].label"/></span>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <!-- Trip history -->
+    <t t-name="KSW_eagle_iot.TripHistory">
+        <div class="h-100 d-flex flex-column">
+            <div class="d-flex flex-wrap align-items-end gap-2 px-3 py-2 border-bottom bg-view">
+                <div>
+                    <label class="small text-muted d-block">Asset</label>
+                    <select class="form-select form-select-sm" t-on-change="onAsset" style="min-width: 220px;">
+                        <t t-foreach="props.meta.assets" t-as="a" t-key="a.eagle_id">
+                            <option t-att-value="a.eagle_id" t-att-selected="a.eagle_id === state.assetId" t-esc="a.name"/>
+                        </t>
+                    </select>
+                </div>
+                <div class="btn-group">
+                    <t t-foreach="PRESETS" t-as="p" t-key="p[0]">
+                        <button class="btn btn-sm" t-att-class="state.preset === p[0] ? 'btn-primary' : 'btn-outline-secondary'"
+                                t-on-click="() => this.setPreset(p[0])" t-esc="p[1]"/>
+                    </t>
+                </div>
+                <div>
+                    <label class="small text-muted d-block">From</label>
+                    <input type="datetime-local" class="form-control form-control-sm" t-att-value="state.start" t-on-change="(ev) => this.onDate('start', ev)"/>
+                </div>
+                <div>
+                    <label class="small text-muted d-block">To</label>
+                    <input type="datetime-local" class="form-control form-control-sm" t-att-value="state.end" t-on-change="(ev) => this.onDate('end', ev)"/>
+                </div>
+                <button class="btn btn-sm btn-primary" t-on-click="load" t-att-disabled="state.loading">
+                    <i class="fa" t-att-class="state.loading ? 'fa-spinner fa-spin' : 'fa-search'"/> Show
+                </button>
+                <button class="btn btn-sm btn-outline-secondary" t-if="state.data?.points.length" t-on-click="downloadCsv">
+                    <i class="fa fa-download"/> CSV
+                </button>
+            </div>
+            <div t-if="state.error" class="alert alert-danger m-2 py-2" t-esc="state.error"/>
+            <div class="flex-grow-1 d-flex overflow-hidden">
+                <div class="flex-grow-1 d-flex flex-column">
+                    <div class="flex-grow-1 position-relative">
+                        <div t-ref="map" class="o_ksw_eagle_map h-100 w-100"/>
+                        <div t-if="state.data and !state.data.points.length" class="o_ksw_eagle_empty">No GPS points in this period.</div>
+                    </div>
+                    <div class="px-3 py-2 border-top bg-view" t-if="state.data?.points.length">
+                        <div class="d-flex align-items-center gap-2">
+                            <button class="btn btn-sm btn-primary" t-on-click="togglePlay"><i class="fa" t-att-class="state.playing ? 'fa-pause' : 'fa-play'"/></button>
+                            <input type="range" class="form-range flex-grow-1" min="0" t-att-max="state.data.points.length - 1"
+                                   t-att-value="state.index" t-on-input="onSlider"/>
+                            <span class="small text-nowrap" t-esc="fmtDateTime(current?.t)"/>
+                        </div>
+                        <div class="small text-muted text-truncate" t-if="current">
+                            <b><t t-esc="num(current.spd)"/> km/h</b> · Ignition <t t-esc="current.ign ? 'on' : 'off'"/> · <t t-esc="current.info"/>
+                            <t t-if="current.geo"> · <bdi t-esc="current.geo"/></t> · <bdi t-esc="current.addr"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="o_ksw_eagle_side o_ksw_eagle_side_wide border-start bg-view overflow-auto" t-if="state.data">
+                    <t t-set="tt" t-value="state.data.totals"/>
+                    <div class="p-2 border-bottom">
+                        <div class="fw-bold" t-esc="state.data.asset.name"/>
+                        <div class="small text-muted"><t t-esc="state.data.asset.class"/> · <t t-esc="state.data.asset.site"/> · Odometer <t t-esc="state.data.asset.odometer"/></div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 p-2 border-bottom">
+                        <div class="o_ksw_kpi"><span class="o_ksw_kpi_value"><t t-esc="num(tt.distance_km, 1)"/> km</span><span class="o_ksw_kpi_label">Distance</span></div>
+                        <div class="o_ksw_kpi"><span class="o_ksw_kpi_value" t-esc="tt.trips"/><span class="o_ksw_kpi_label">Trips</span></div>
+                        <div class="o_ksw_kpi"><span class="o_ksw_kpi_value" t-esc="fmtDuration(tt.driving_s)"/><span class="o_ksw_kpi_label">Driving</span></div>
+                        <div class="o_ksw_kpi"><span class="o_ksw_kpi_value"><t t-esc="num(tt.max_speed)"/></span><span class="o_ksw_kpi_label">Max km/h</span></div>
+                        <div class="o_ksw_kpi"><span class="o_ksw_kpi_value"><t t-esc="num(tt.avg_speed)"/></span><span class="o_ksw_kpi_label">Avg km/h</span></div>
+                        <div class="o_ksw_kpi"><span class="o_ksw_kpi_value" t-esc="tt.points"/><span class="o_ksw_kpi_label">GPS points</span></div>
+                    </div>
+                    <div class="p-2">
+                        <div class="fw-bold mb-1">Trip log</div>
+                        <div t-if="!state.data.trips.length" class="small text-muted">No trips: the asset did not move in this period.</div>
+                        <t t-foreach="state.data.trips" t-as="trip" t-key="trip_index">
+                            <div class="o_ksw_asset_row border rounded p-2 mb-2 small" t-att-class="{'selected': state.tripIndex === trip_index}" t-on-click="() => this.focusTrip(trip_index)">
+                                <div class="d-flex">
+                                    <b><t t-esc="fmtDateTime(trip.start)"/></b>
+                                    <span class="ms-auto"><t t-esc="num(trip.distance_km, 1)"/> km · <t t-esc="fmtDuration(trip.duration_s)"/></span>
+                                </div>
+                                <div class="text-truncate"><i class="fa fa-circle text-success me-1"/><bdi t-esc="trip.from"/></div>
+                                <div class="text-truncate"><i class="fa fa-circle text-danger me-1"/><bdi t-esc="trip.to"/></div>
+                                <div class="text-muted">Max <t t-esc="num(trip.max_speed)"/> km/h · Avg <t t-esc="num(trip.avg_speed)"/> km/h<t t-if="trip.driver"> · <bdi t-esc="trip.driver"/></t>
+                                    <span t-if="trip.max_speed > 120" class="badge text-bg-danger ms-1">Over 120</span></div>
+                            </div>
+                        </t>
+                        <div class="fw-bold mt-3 mb-1" t-if="state.data.stops.length">Stops</div>
+                        <t t-foreach="state.data.stops" t-as="s" t-key="s_index">
+                            <div class="small border-bottom py-1">
+                                <b t-esc="fmtDuration(s.duration_s)"/> from <t t-esc="fmtDateTime(s.start)"/>
+                                <div class="text-muted text-truncate" t-esc="s.addr"/>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <!-- Fuel -->
+    <t t-name="KSW_eagle_iot.Fuel">
+        <div class="h-100 overflow-auto p-3">
+            <div class="d-flex flex-wrap align-items-end gap-2 mb-3">
+                <div><label class="small text-muted d-block">From</label><input type="date" class="form-control form-control-sm" t-model="state.start"/></div>
+                <div><label class="small text-muted d-block">To</label><input type="date" class="form-control form-control-sm" t-model="state.end"/></div>
+                <button class="btn btn-sm btn-primary" t-on-click="load" t-att-disabled="state.loading"><i class="fa fa-search"/> Show</button>
+            </div>
+            <div t-if="state.error" class="alert alert-danger py-2" t-esc="state.error"/>
+            <div class="row g-3" t-if="state.data">
+                <t t-foreach="kpis" t-as="k" t-key="k_index">
+                    <div class="col-6 col-md-4 col-xl-2">
+                        <div class="card h-100"><div class="card-body">
+                            <div class="text-muted small" t-esc="k.label"/>
+                            <div class="fs-3 fw-bold"><t t-esc="k.value"/> <small class="fs-6 text-muted" t-esc="k.unit"/></div>
+                        </div></div>
+                    </div>
+                </t>
+            </div>
+            <div class="card mt-3" t-if="state.data?.fuel_types.length" style="max-width: 480px;">
+                <div class="card-header fw-bold">Fuel prices on Eagle</div>
+                <table class="table table-sm mb-0">
+                    <t t-foreach="state.data.fuel_types" t-as="f" t-key="f_index">
+                        <tr><td t-esc="f.name"/><td class="text-end"><t t-esc="num(f.price, 2)"/> SAR / L</td></tr>
+                    </t>
+                </table>
+            </div>
+        </div>
+    </t>
+
+    <!-- Reports -->
+    <t t-name="KSW_eagle_iot.Reports">
+        <div class="h-100 overflow-auto p-3" t-if="state.data">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <h5 class="m-0"><t t-esc="state.data.total"/> reports generated on Eagle</h5>
+                <button class="btn btn-sm btn-primary ms-auto" t-on-click="() => this.openAll(false)">All reports</button>
+                <button class="btn btn-sm btn-outline-secondary" t-on-click="openSchedules"><t t-esc="state.data.schedules"/> scheduled</button>
+            </div>
+            <div class="row g-3">
+                <div class="col-lg-4">
+                    <div class="card"><div class="card-header fw-bold">By type</div>
+                        <div class="card-body">
+                            <t t-foreach="state.data.by_type" t-as="r" t-key="r[1]">
+                                <div class="o_ksw_bar_row mb-2" t-on-click="() => this.openAll(r[1], r[0])" role="button">
+                                    <div class="d-flex small"><span t-esc="r[0]"/><b class="ms-auto" t-esc="r[2]"/></div>
+                                    <div class="progress" style="height: 6px;"><div class="progress-bar" t-attf-style="width: {{100 * r[2] / maxCount}}%"/></div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="card"><div class="card-header fw-bold">Latest</div>
+                        <table class="table table-sm table-hover mb-0">
+                            <thead><tr><th>Report</th><th>Period</th><th>Generated</th><th/></tr></thead>
+                            <tbody>
+                                <t t-foreach="state.data.recent" t-as="r" t-key="r.id">
+                                    <tr>
+                                        <td t-esc="r.name"/>
+                                        <td class="small"><t t-esc="fmtDateTime(r.from)"/> → <t t-esc="fmtDateTime(r.to)"/></td>
+                                        <td class="small" t-esc="fmtDateTime(r.created)"/>
+                                        <td class="text-end text-nowrap">
+                                            <a t-if="r.url" class="btn btn-sm btn-link p-0 me-2" t-att-href="r.url" target="_blank"><i class="fa fa-download"/> File</a>
+                                            <a t-if="r.summary_url" class="btn btn-sm btn-link p-0" t-att-href="r.summary_url" target="_blank">Summary</a>
+                                            <span t-if="!r.ready" class="badge text-bg-light">Not ready</span>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <p class="text-muted small mt-3">Reports are requested on the Eagle-IoT platform (or by its schedules); this page lists them and links the files. Trip, stop and speed figures for any asset and period are on the Trip History tab.</p>
+        </div>
+    </t>
+
+    <!-- Capabilities -->
+    <t t-name="KSW_eagle_iot.Capabilities">
+        <div class="h-100 overflow-auto p-3" t-if="state.data">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <p class="m-0 text-muted">What the Eagle-IoT API at <code t-esc="state.data.base_url"/> offers (connection: <b t-esc="state.data.mode"/>), and where this module shows it. Lists are paged with the <code>x-page</code> / <code>x-size</code> headers.</p>
+                <button class="btn btn-sm btn-primary ms-auto text-nowrap" t-on-click="checkAll"><i class="fa fa-heartbeat"/> Check all live</button>
+            </div>
+            <div class="row g-3">
+                <t t-foreach="state.data.items" t-as="c" t-key="c.key">
+                    <div class="col-md-6 col-xl-4 col-xxl-3">
+                        <div class="card h-100">
+                            <div class="card-body d-flex flex-column">
+                                <div class="d-flex align-items-center gap-2">
+                                    <b t-esc="c.title"/>
+                                    <span class="badge text-bg-light ms-auto" t-esc="c.used_in"/>
+                                </div>
+                                <p class="small text-muted my-2 flex-grow-1" t-esc="c.description"/>
+                                <code class="small d-block text-truncate mb-2"><t t-esc="c.method"/> <t t-esc="c.path"/></code>
+                                <t t-set="chk" t-value="state.checks[c.key]"/>
+                                <div class="d-flex align-items-center gap-2 small" t-if="c.checkable">
+                                    <button class="btn btn-sm btn-outline-secondary" t-on-click="() => this.check(c.key)">Check</button>
+                                    <span t-if="chk?.loading"><i class="fa fa-spinner fa-spin"/></span>
+                                    <span t-elif="chk" t-att-class="chk.ok ? 'text-success' : 'text-danger'">
+                                        <i t-att-class="chk.ok ? 'fa fa-check-circle' : 'fa fa-times-circle'"/>
+                                        <t t-esc="chk.message"/><t t-if="chk.ms"> · <t t-esc="chk.ms"/> ms</t>
+                                    </span>
+                                </div>
+                                <div class="small text-muted" t-else="">Used with parameters on its tab.</div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </div>
+            <div class="card mt-4">
+                <div class="card-header fw-bold">Also on the API, deliberately not used</div>
+                <div class="card-body small">
+                    <p class="text-muted">These endpoints change data on Eagle. This module is read-only, so it never calls them; changes are made on the Eagle platform.</p>
+                    <table class="table table-sm mb-0">
+                        <t t-foreach="state.data.not_used" t-as="n" t-key="n_index">
+                            <tr><th class="text-nowrap" t-esc="n.area"/><td><code t-esc="n.paths"/></td></tr>
+                        </t>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

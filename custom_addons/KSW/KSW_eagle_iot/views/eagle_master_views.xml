@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Drivers -->
+    <record id="ksw_eagle_driver_view_list" model="ir.ui.view">
+        <field name="name">ksw.eagle.driver.list</field>
+        <field name="model">ksw.eagle.driver</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="name"/>
+                <field name="is_driver"/>
+                <field name="phone" widget="phone"/>
+                <field name="email" optional="hide"/>
+                <field name="rfid" optional="show"/>
+                <field name="site_name"/>
+                <field name="category_name" optional="show"/>
+                <field name="hire_date" optional="hide"/>
+                <field name="register_with_wasl" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="ksw_eagle_driver_view_form" model="ir.ui.view">
+        <field name="name">ksw.eagle.driver.form</field>
+        <field name="model">ksw.eagle.driver</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <div class="d-flex gap-3">
+                        <field name="image_url" widget="image_url" options="{'size': [96, 96]}" invisible="not image_url" nolabel="1"/>
+                        <div class="oe_title"><h1><field name="name"/></h1></div>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="is_driver"/>
+                            <field name="phone" widget="phone"/>
+                            <field name="email" widget="email"/>
+                            <field name="rfid"/>
+                            <field name="id_number"/>
+                        </group>
+                        <group>
+                            <field name="site_name"/>
+                            <field name="category_name"/>
+                            <field name="hire_date"/>
+                            <field name="register_with_wasl"/>
+                        </group>
+                    </group>
+                    <field name="asset_ids">
+                        <list>
+                            <field name="name"/>
+                            <field name="asset_class"/>
+                            <field name="status"/>
+                            <field name="last_communication"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="ksw_eagle_driver_view_search" model="ir.ui.view">
+        <field name="name">ksw.eagle.driver.search</field>
+        <field name="model">ksw.eagle.driver</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', '|', ('name', 'ilike', self), ('phone', 'ilike', self), ('rfid', 'ilike', self)]"/>
+                <filter name="drivers" string="Drivers" domain="[('is_driver', '=', True)]"/>
+                <filter name="wasl" string="Registered with WASL" domain="[('register_with_wasl', '=', True)]"/>
+                <group>
+                    <filter name="group_site" string="Site" context="{'group_by': 'site_name'}"/>
+                    <filter name="group_category" string="Category" context="{'group_by': 'category_name'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="ksw_eagle_driver_action" model="ir.actions.act_window">
+        <field name="name">Drivers &amp; Employees</field>
+        <field name="res_model">ksw.eagle.driver</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_drivers': 1}</field>
+    </record>
+
+    <!-- Devices -->
+    <record id="ksw_eagle_device_view_list" model="ir.ui.view">
+        <field name="name">ksw.eagle.device.list</field>
+        <field name="model">ksw.eagle.device</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="name"/>
+                <field name="imei"/>
+                <field name="device_type"/>
+                <field name="msisdn"/>
+                <field name="iccid" optional="hide"/>
+                <field name="asset_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="ksw_eagle_device_view_search" model="ir.ui.view">
+        <field name="name">ksw.eagle.device.search</field>
+        <field name="model">ksw.eagle.device</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', '|', ('name', 'ilike', self), ('imei', 'ilike', self), ('msisdn', 'ilike', self)]"/>
+                <field name="device_type"/>
+                <filter name="installed" string="Installed on an Asset" domain="[('asset_id', '!=', False)]"/>
+                <filter name="spare" string="Not Installed" domain="[('asset_id', '=', False)]"/>
+                <group>
+                    <filter name="group_type" string="Model" context="{'group_by': 'device_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="ksw_eagle_device_action" model="ir.actions.act_window">
+        <field name="name">GPS Devices</field>
+        <field name="res_model">ksw.eagle.device</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Trailers -->
+    <record id="ksw_eagle_trailer_view_list" model="ir.ui.view">
+        <field name="name">ksw.eagle.trailer.list</field>
+        <field name="model">ksw.eagle.trailer</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="name"/>
+                <field name="trailer_type"/>
+                <field name="beacon"/>
+                <field name="category_name"/>
+                <field name="site_name"/>
+            </list>
+        </field>
+    </record>
+    <record id="ksw_eagle_trailer_action" model="ir.actions.act_window">
+        <field name="name">Trailers</field>
+        <field name="res_model">ksw.eagle.trailer</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Geofences -->
+    <record id="ksw_eagle_geofence_view_list" model="ir.ui.view">
+        <field name="name">ksw.eagle.geofence.list</field>
+        <field name="model">ksw.eagle.geofence</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="color" widget="color" nolabel="1" width="30px"/>
+                <field name="name"/>
+                <field name="shape_type"/>
+                <field name="geofence_type"/>
+                <field name="speed_limit"/>
+                <field name="severity" optional="show"/>
+                <field name="asset_count"/>
+                <field name="tag_names" optional="show"/>
+                <field name="enabled" optional="hide"/>
+                <field name="created_by" optional="hide"/>
+                <field name="remote_create_date" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="ksw_eagle_geofence_view_form" model="ir.ui.view">
+        <field name="name">ksw.eagle.geofence.form</field>
+        <field name="model">ksw.eagle.geofence</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="shape_type"/>
+                            <field name="geofence_type"/>
+                            <field name="speed_limit"/>
+                            <field name="severity"/>
+                            <field name="color" widget="color"/>
+                        </group>
+                        <group>
+                            <field name="enabled"/>
+                            <field name="tag_names"/>
+                            <field name="created_by"/>
+                            <field name="remote_create_date"/>
+                        </group>
+                    </group>
+                    <field name="asset_ids">
+                        <list>
+                            <field name="name"/>
+                            <field name="asset_class"/>
+                            <field name="status"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="ksw_eagle_geofence_view_search" model="ir.ui.view">
+        <field name="name">ksw.eagle.geofence.search</field>
+        <field name="model">ksw.eagle.geofence</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="tag_names"/>
+                <filter name="enabled" string="Enabled" domain="[('enabled', '=', True)]"/>
+                <filter name="with_assets" string="With Assets" domain="[('asset_count', '>', 0)]"/>
+                <group>
+                    <filter name="group_shape" string="Shape" context="{'group_by': 'shape_type'}"/>
+                    <filter name="group_type" string="Type" context="{'group_by': 'geofence_type'}"/>
+                    <filter name="group_severity" string="Severity" context="{'group_by': 'severity'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="ksw_eagle_geofence_action" model="ir.actions.act_window">
+        <field name="name">Geofences</field>
+        <field name="res_model">ksw.eagle.geofence</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Sites, categories, fuel types -->
+    <record id="ksw_eagle_site_view_list" model="ir.ui.view">
+        <field name="name">ksw.eagle.site.list</field>
+        <field name="model">ksw.eagle.site</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="name"/>
+                <field name="asset_count"/>
+                <field name="country_name" optional="show"/>
+                <field name="contact_phone" optional="show"/>
+                <field name="email" optional="hide"/>
+                <field name="enabled"/>
+            </list>
+        </field>
+    </record>
+    <record id="ksw_eagle_site_action" model="ir.actions.act_window">
+        <field name="name">Sites</field>
+        <field name="res_model">ksw.eagle.site</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="ksw_eagle_category_view_list" model="ir.ui.view">
+        <field name="name">ksw.eagle.category.list</field>
+        <field name="model">ksw.eagle.category</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="name"/>
+                <field name="site_name"/>
+                <field name="asset_count"/>
+                <field name="mileage_alert_km" optional="show"/>
+                <field name="continuous_driving_minutes" optional="show"/>
+                <field name="email" optional="hide"/>
+                <field name="enabled"/>
+            </list>
+        </field>
+    </record>
+    <record id="ksw_eagle_category_view_form" model="ir.ui.view">
+        <field name="name">ksw.eagle.category.form</field>
+        <field name="model">ksw.eagle.category</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="site_name"/>
+                            <field name="email"/>
+                            <field name="enabled"/>
+                            <field name="max_assets"/>
+                        </group>
+                        <group>
+                            <field name="mileage_alert_km"/>
+                            <field name="continuous_driving_minutes"/>
+                            <field name="utilization"/>
+                        </group>
+                    </group>
+                    <field name="asset_ids">
+                        <list>
+                            <field name="name"/>
+                            <field name="asset_class"/>
+                            <field name="status"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="ksw_eagle_category_action" model="ir.actions.act_window">
+        <field name="name">Asset Categories</field>
+        <field name="res_model">ksw.eagle.category</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="ksw_eagle_fuel_type_view_list" model="ir.ui.view">
+        <field name="name">ksw.eagle.fuel.type.list</field>
+        <field name="model">ksw.eagle.fuel.type</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="name"/>
+                <field name="description"/>
+                <field name="fuel_price"/>
+            </list>
+        </field>
+    </record>
+    <record id="ksw_eagle_fuel_type_action" model="ir.actions.act_window">
+        <field name="name">Fuel Types</field>
+        <field name="res_model">ksw.eagle.fuel.type</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

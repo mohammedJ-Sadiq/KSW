@@ -21,3 +21,16 @@ class IrUiMenu(models.Model):
                 if menu:
                     res += self.sudo().search([('id', 'child_of', menu.id)]).ids
         return res
+
+    def get_user_roots(self):
+        """Apply the blacklist to app roots too.
+
+        Core's get_user_roots() ignores _load_menus_blacklist(), while
+        load_menus() honours it. website.load_menus_root() looks every root up
+        in load_web_menus(), so a blacklisted app root (the Purchase Requests
+        app when the company does not use requests) raised KeyError and broke
+        every website page for logged-in users.
+        """
+        roots = super().get_user_roots()
+        blacklist = set(self._load_menus_blacklist())
+        return roots.filtered(lambda m: m.id not in blacklist) if blacklist else roots

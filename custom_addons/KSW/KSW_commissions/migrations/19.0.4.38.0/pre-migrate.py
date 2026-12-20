@@ -14,6 +14,11 @@ _logger = logging.getLogger(__name__)
 def migrate(cr, version):
     if not version:
         return
+    # Upgrading from before ksw.pay.run existed: the table is created fresh
+    # (with gm_id and the new constraint) when the module loads.
+    cr.execute("SELECT to_regclass('ksw_pay_run')")
+    if not cr.fetchone()[0]:
+        return
     cr.execute("ALTER TABLE ksw_pay_run "
                "DROP CONSTRAINT IF EXISTS ksw_pay_run_unique_period")
     cr.execute("ALTER TABLE ksw_pay_run "

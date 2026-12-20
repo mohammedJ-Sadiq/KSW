@@ -1,0 +1,12 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ksw_eagle_site_user,ksw.eagle.site.user,model_ksw_eagle_site,group_eagle_user,1,0,0,0
+access_ksw_eagle_category_user,ksw.eagle.category.user,model_ksw_eagle_category,group_eagle_user,1,0,0,0
+access_ksw_eagle_driver_user,ksw.eagle.driver.user,model_ksw_eagle_driver,group_eagle_user,1,0,0,0
+access_ksw_eagle_device_user,ksw.eagle.device.user,model_ksw_eagle_device,group_eagle_user,1,0,0,0
+access_ksw_eagle_trailer_user,ksw.eagle.trailer.user,model_ksw_eagle_trailer,group_eagle_user,1,0,0,0
+access_ksw_eagle_fuel_type_user,ksw.eagle.fuel.type.user,model_ksw_eagle_fuel_type,group_eagle_user,1,0,0,0
+access_ksw_eagle_geofence_user,ksw.eagle.geofence.user,model_ksw_eagle_geofence,group_eagle_user,1,0,0,0
+access_ksw_eagle_asset_user,ksw.eagle.asset.user,model_ksw_eagle_asset,group_eagle_user,1,0,0,0
+access_ksw_eagle_asset_sensor_user,ksw.eagle.asset.sensor.user,model_ksw_eagle_asset_sensor,group_eagle_user,1,0,0,0
+access_ksw_eagle_report_user,ksw.eagle.report.user,model_ksw_eagle_report,group_eagle_user,1,0,0,0
+access_ksw_eagle_report_schedule_user,ksw.eagle.report.schedule.user,model_ksw_eagle_report_schedule,group_eagle_user,1,0,0,0

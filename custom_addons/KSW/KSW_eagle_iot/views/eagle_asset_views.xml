@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ksw_eagle_asset_view_list" model="ir.ui.view">
+        <field name="name">ksw.eagle.asset.list</field>
+        <field name="model">ksw.eagle.asset</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-muted="not enabled">
+                <field name="name"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'moving'" decoration-warning="status == 'idle'"
+                       decoration-danger="status == 'stopped'" decoration-muted="status in ('offline', 'never', 'unknown')"/>
+                <field name="asset_class"/>
+                <field name="plate_num" optional="show"/>
+                <field name="driver_name" optional="show"/>
+                <field name="site_id" optional="show"/>
+                <field name="category_id" optional="show"/>
+                <field name="last_communication" optional="show"/>
+                <field name="speed" optional="hide"/>
+                <field name="ignition" optional="hide"/>
+                <field name="location_name" optional="show"/>
+                <field name="current_geofence" optional="hide"/>
+                <field name="odometer_km" optional="hide"/>
+                <field name="battery_voltage" optional="hide"/>
+                <field name="imei" optional="hide"/>
+                <field name="device_type" optional="hide"/>
+                <field name="gsm_num" optional="hide"/>
+                <field name="expiry_date" optional="hide"/>
+                <field name="enabled" column_invisible="1"/>
+                <button name="action_open_live_map" type="object" icon="fa-map-marker" title="Show on live map"/>
+                <button name="action_open_trip_history" type="object" icon="fa-road" title="Trip history"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ksw_eagle_asset_view_kanban" model="ir.ui.view">
+        <field name="name">ksw.eagle.asset.kanban</field>
+        <field name="model">ksw.eagle.asset</field>
+        <field name="arch" type="xml">
+            <kanban create="0" default_group_by="status" group_create="0" group_delete="0" group_edit="0" records_draggable="0">
+                <field name="image_url"/>
+                <field name="status"/>
+                <field name="speed"/>
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <aside class="d-flex align-items-center me-2" style="width: 64px;">
+                            <img t-if="record.image_url.raw_value" t-att-src="record.image_url.raw_value"
+                                 class="img-fluid rounded object-fit-cover" style="width: 64px; height: 64px;" alt="Asset"/>
+                            <span t-else="" class="fa fa-truck fa-3x text-muted" role="img" aria-label="Asset" title="Asset"/>
+                        </aside>
+                        <main>
+                            <field class="fw-bolder fs-5" name="name"/>
+                            <div class="small text-muted">
+                                <field name="asset_class"/>
+                                <t t-if="record.plate_num.raw_value"> · <field name="plate_num"/></t>
+                            </div>
+                            <div class="small" t-if="record.driver_name.raw_value">
+                                <i class="fa fa-user me-1" title="Driver"/><field name="driver_name"/>
+                            </div>
+                            <div class="small text-truncate" t-if="record.location_name.raw_value">
+                                <i class="fa fa-map-marker me-1" title="Location"/><field name="location_name"/>
+                            </div>
+                            <footer class="pt-1 mt-0">
+                                <field name="status" widget="badge"
+                                       decoration-success="status == 'moving'" decoration-warning="status == 'idle'"
+                                       decoration-danger="status == 'stopped'" decoration-muted="status in ('offline', 'never', 'unknown')"/>
+                                <span class="small text-muted ms-auto"><field name="last_communication"/></span>
+                            </footer>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="ksw_eagle_asset_view_form" model="ir.ui.view">
+        <field name="name">ksw.eagle.asset.form</field>
+        <field name="model">ksw.eagle.asset</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_open_live_map" type="object" string="Live Map" class="btn-primary" icon="fa-map-marker"/>
+                    <button name="action_open_trip_history" type="object" string="Trip History" icon="fa-road"/>
+                    <button name="action_refresh_sensors" type="object" string="Read Sensors Now" icon="fa-refresh"/>
+                    <field name="status" widget="statusbar" statusbar_visible="moving,idle,stopped,offline"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Disabled on Eagle" bg_color="text-bg-secondary" invisible="enabled"/>
+                    <div class="d-flex gap-3 mb-3">
+                        <field name="image_url" widget="image_url" options="{'size': [96, 96]}" invisible="not image_url" nolabel="1"/>
+                        <div class="oe_title">
+                            <h1><field name="name"/></h1>
+                            <div class="text-muted"><field name="asset_class"/> · Eagle #<field name="eagle_id" class="d-inline"/></div>
+                        </div>
+                    </div>
+                    <group>
+                        <group string="Last Known State">
+                            <field name="last_communication"/>
+                            <field name="communicated_3h"/>
+                            <field name="speed"/>
+                            <field name="direction"/>
+                            <field name="ignition"/>
+                            <field name="location_name"/>
+                            <field name="current_geofence"/>
+                            <label for="latitude" string="Position"/>
+                            <div class="o_row">
+                                <field name="latitude"/><span>,</span><field name="longitude"/>
+                            </div>
+                        </group>
+                        <group string="Organisation">
+                            <field name="site_id"/>
+                            <field name="category_id"/>
+                            <field name="driver_id"/>
+                            <field name="driver_name" invisible="driver_id"/>
+                            <field name="driver_phone" widget="phone"/>
+                            <field name="enabled"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Vehicle" name="vehicle">
+                            <group>
+                                <group>
+                                    <field name="plate_num"/>
+                                    <field name="vin"/>
+                                    <field name="make"/>
+                                    <field name="model"/>
+                                </group>
+                                <group>
+                                    <field name="year"/>
+                                    <field name="color"/>
+                                    <field name="odometer_km"/>
+                                    <field name="register_with_wasl"/>
+                                </group>
+                            </group>
+                            <field name="description" placeholder="No description on Eagle."/>
+                        </page>
+                        <page string="Tracker" name="tracker">
+                            <group>
+                                <group>
+                                    <field name="imei"/>
+                                    <field name="device_type"/>
+                                    <field name="firmware_version"/>
+                                    <field name="satellite_count"/>
+                                    <field name="battery_voltage"/>
+                                </group>
+                                <group>
+                                    <field name="gsm_num"/>
+                                    <field name="gsm_provider"/>
+                                    <field name="installation_date"/>
+                                    <field name="expiry_date"/>
+                                </group>
+                            </group>
+                            <field name="device_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="imei"/>
+                                    <field name="device_type"/>
+                                    <field name="msisdn"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Sensors" name="sensors">
+                            <p class="text-muted" invisible="sensor_ids">
+                                Press <b>Read Sensors Now</b> to read every sensor of this asset from Eagle.
+                            </p>
+                            <div class="text-muted small mb-2" invisible="not sensors_read_on">
+                                Read on <field name="sensors_read_on" class="d-inline"/>
+                            </div>
+                            <field name="sensor_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="value"/>
+                                    <field name="unit"/>
+                                    <field name="reading_time"/>
+                                    <field name="code" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Geofences" name="geofences">
+                            <field name="geofence_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="shape_type"/>
+                                    <field name="speed_limit"/>
+                                    <field name="severity"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                    <div class="text-muted small">Synced from Eagle-IoT on <field name="last_sync" class="d-inline"/>. Read-only: Eagle is the system of record.</div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="ksw_eagle_asset_view_search" model="ir.ui.view">
+        <field name="name">ksw.eagle.asset.search</field>
+        <field name="model">ksw.eagle.asset</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', '|', '|', ('name', 'ilike', self), ('plate_num', 'ilike', self), ('imei', 'ilike', self), ('vin', 'ilike', self)]"/>
+                <field name="driver_name"/>
+                <field name="site_id"/>
+                <field name="category_id"/>
+                <field name="location_name"/>
+                <filter name="moving" string="Moving" domain="[('status', '=', 'moving')]"/>
+                <filter name="idle" string="Idle" domain="[('status', '=', 'idle')]"/>
+                <filter name="stopped" string="Stopped" domain="[('status', '=', 'stopped')]"/>
+                <filter name="offline" string="Offline" domain="[('status', '=', 'offline')]"/>
+                <filter name="never" string="Never Sent a Position" domain="[('status', '=', 'never')]"/>
+                <separator/>
+                <filter name="reported_3h" string="Reported in Last 3 h" domain="[('communicated_3h', '=', True)]"/>
+                <filter name="ignition_on" string="Ignition On" domain="[('ignition', '=', True)]"/>
+                <separator/>
+                <filter name="enabled" string="Enabled" domain="[('enabled', '=', True)]"/>
+                <filter name="disabled" string="Disabled" domain="[('enabled', '=', False)]"/>
+                <separator/>
+                <filter name="inactive" string="Removed from Eagle" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                    <filter name="group_class" string="Class" context="{'group_by': 'asset_class'}"/>
+                    <filter name="group_site" string="Site" context="{'group_by': 'site_id'}"/>
+                    <filter name="group_category" string="Category" context="{'group_by': 'category_id'}"/>
+                    <filter name="group_device" string="Device Model" context="{'group_by': 'device_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="ksw_eagle_asset_action" model="ir.actions.act_window">
+        <field name="name">Assets</field>
+        <field name="res_model">ksw.eagle.asset</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No assets synced yet</p>
+            <p>Set the Eagle-IoT credentials in Settings, then use <b>Configuration &gt; Sync Now</b>.</p>
+        </field>
+    </record>
+</odoo>

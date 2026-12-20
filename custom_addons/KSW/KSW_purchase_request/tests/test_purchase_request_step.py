@@ -77,3 +77,27 @@ class TestPurchaseRequestStep(TransactionCase):
         settings = self.env['res.config.settings'].create({'x_purchase_request_required': True})
         settings.execute()
         self.assertTrue(self.company.x_purchase_request_required)
+
+
+@tagged('post_install', '-at_install')
+class TestPurchaseRequestMenuHidden(TransactionCase):
+
+    def test_hidden_app_root_matches_menu_data(self):
+        """Every app root must exist in load_web_menus, or website pages crash (KeyError)."""
+        self.env.company.x_purchase_request_required = False
+        app = self.env.ref('purchase_request.parent_menu_purchase_request')
+        Menu = self.env['ir.ui.menu']
+        roots = Menu.get_user_roots()
+        self.assertNotIn(app, roots)
+        web_menus = Menu.load_web_menus(False)
+        for root in roots:
+            self.assertIn(root.id, web_menus)
+        if 'website' in self.env.registry._init_modules:
+            Menu.with_context(force_action=True).load_menus_root()
+
+    def test_app_root_shown_when_required(self):
+        self.env.company.x_purchase_request_required = True
+        admin = self.env.ref('base.user_admin')
+        admin.group_ids = [(4, self.env.ref('purchase_request.group_purchase_request_manager').id)]
+        app = self.env.ref('purchase_request.parent_menu_purchase_request')
+        self.assertIn(app, self.env['ir.ui.menu'].with_user(admin).get_user_roots())
