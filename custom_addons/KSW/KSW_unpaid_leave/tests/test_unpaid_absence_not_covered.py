@@ -153,3 +153,28 @@ class TestUnpaidAbsenceNotCovered(TransactionCase):
 
         self.assertEqual(leave.state, 'confirm')
         self.assertFalse(absence.x_is_covered)
+
+    def test_auto_link_by_a_validator_without_attendance_access(self):
+        """KSWCO 2026-11-30: the GM's final approval of an unpaid leave
+        validates it as the GM, whose attendance rules don't reach this
+        employee. The m2m write checked read access on each absence and
+        rolled the whole approval back."""
+        from odoo.exceptions import AccessError
+        gm = self.env['res.users'].create({
+            'name': 'Unpaid Link GM', 'login': 'unpaid_link_gm',
+            'group_ids': [(6, 0, [
+                self.env.ref('base.group_user').id,
+                self.env.ref('KSW_annual_leave.group_leave_officer').id,
+                self.env.ref('KSW_annual_leave.group_annual_leave_gm').id,
+            ])],
+        })
+        leave = self._leave(self.unpaid_type)
+        leave.with_context(leave_skip_state_check=True).write(
+            {'state': 'validate'})
+        absence = self._absence(self.date_from)
+        with self.assertRaises(AccessError):
+            absence.with_user(gm).check_access('read')  # the premise
+
+        leave.with_user(gm)._auto_link_absence_attendance()
+
+        self.assertIn(absence, leave.x_attendance_ids)

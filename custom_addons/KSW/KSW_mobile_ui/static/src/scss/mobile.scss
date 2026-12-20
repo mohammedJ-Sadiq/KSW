@@ -175,25 +175,56 @@
         }
     }
 
-    // Every card board looks like the list cards: rounded cards with the
-    // same spacing, so card screens and list screens read as one app.
-    .o_kanban_renderer {
-        .o_kanban_record:not(.o_kanban_ghost) {
-            margin: 0.4rem 0.75rem !important;
-            padding: 0.75rem 0.85rem !important;
-            border: 1px solid $border-color !important;
-            border-radius: 0.75rem !important;
-            background: $o-view-background-color;
-            box-shadow: none !important;
-        }
-        &.o_kanban_ungrouped .o_kanban_record:not(.o_kanban_ghost) {
+    // A card list is grouped rows on the page grey (second phone design, Dec
+    // 2026): one white card, rows split by a hairline, as in Apple's and
+    // ServiceNow's lists. A board grouped in columns keeps separate cards.
+    .o_kanban_renderer.o_kanban_grouped .o_kanban_record:not(.o_kanban_ghost) {
+        margin: 0.4rem 0.75rem !important;
+        padding: 0.75rem 0.85rem !important;
+        border: 1px solid $border-color !important;
+        border-radius: 0.75rem !important;
+        background: $o-view-background-color;
+        box-shadow: none !important;
+    }
+    .o_kanban_renderer.o_kanban_ungrouped {
+        gap: 0 !important;
+        padding: 12px 16px 24px !important;
+        background: #f2f3f6;
+        > .o_kanban_record:not(.o_kanban_ghost) {
             width: auto !important;
             flex: 1 1 100% !important;
+            margin: 0 !important;
+            padding: 12px 16px !important;
+            border: 0 !important;
+            border-bottom: 1px solid #e9ebef !important;
+            border-radius: 0 !important;
+            background: $o-view-background-color;
+            box-shadow: none !important;
+            &:first-child {
+                border-start-start-radius: 12px !important;
+                border-start-end-radius: 12px !important;
+            }
+            &:not(:has(~ .o_kanban_record:not(.o_kanban_ghost))) {
+                border-bottom: 0 !important;
+                border-end-start-radius: 12px !important;
+                border-end-end-radius: 12px !important;
+            }
+            &:active {
+                background: #f3f4f6;
+            }
+        }
+        > .o_kanban_ghost {
+            display: none !important;
         }
     }
     .o_kanban_renderer.o_kanban_grouped > .o_kanban_group {
         .o_kanban_header {
             margin: 0.25rem 0.75rem 0 !important;
+        }
+        // A group heading is a section title on a phone: its gear (fold,
+        // rename) and quick "+" leave; New sits in the top bar.
+        .o_kanban_header_title > :not(.o_column_title):not(.o_column_unfold) {
+            display: none !important;
         }
         .o_kanban_record:not(.o_kanban_ghost) {
             width: auto !important;
@@ -246,12 +277,18 @@
     }
 
     // EVERY list screen (.o_list_view: menus, "Search More" dialogs) on a
-    // phone: each record is a card. The first column is the card's title;
-    // the others are small "label / value" pairs in two columns, so nothing
-    // runs off the screen and nothing is hidden. Columns a view marks
-    // ksw_m_hide are dropped first (list_renderer_patch.js). Screens that
-    // have their own kanban cards never reach this: Odoo opens those.
-    // A list switched to Table (layout_toggle.js) skips all of this.
+    // phone: each record is a row of one grouped list (rules below). Columns
+    // a view marks ksw_m_hide are dropped first (list_renderer_patch.js);
+    // ksw_m_title / ksw_m_status pick the title and the status chip when the
+    // first column and the last badge are not them. Screens that have their
+    // own kanban cards never reach this: Odoo opens those. A list switched
+    // to Table (layout_toggle.js) skips all of this.
+    .o_list_view .o_content:has(> .o_list_renderer:not(.ksw_m_table)) {
+        background: #f2f3f6;
+    }
+    .o_rtl .o_list_view .o_list_renderer:not(.ksw_m_table) tr.o_data_row {
+        clip-path: inset(0 14px 0 0);
+    }
     .o_list_view .o_list_renderer:not(.ksw_m_table) {
         overflow: visible !important;
         .o_list_table {
@@ -267,56 +304,198 @@
         tbody, tfoot {
             display: block;
         }
-        tr.o_data_row {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 0.35rem 0.9rem;
-            margin: 0.5rem 0.75rem;
-            padding: 0.7rem 0.85rem;
-            border: 1px solid $border-color;
-            border-radius: 0.75rem;
+        // A record is a row of a grouped list (second phone design, Dec 2026),
+        // the way ServiceNow and Apple Mail draw one: what it is and where it
+        // stands on the first line, its key facts flowing on the next, labels
+        // only where a bare value means nothing (numbers, flags). The rows of
+        // a screen share one white card, split by hairlines.
+        tbody:not(:has(tr.o_data_row, tr.o_group_header)),
+        .o_list_table:not(:has(tr.o_data_row, tr.o_group_header)) tfoot,
+        tfoot tr:not(:has(td span)) {
+            display: none !important;
+        }
+        tbody {
+            margin: 12px 16px 0;
+            border-radius: 12px;
             background: $o-view-background-color;
+            overflow: hidden;
+        }
+        tr.o_data_row {
+            position: relative;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 4px 0;
+            margin: 0;
+            padding: 12px 16px;
+            padding-inline-start: 2px;
+            border: 0;
+            border-bottom: 1px solid #e9ebef;
+            border-radius: 0;
+            background: transparent;
+            color: $ksw-ink;
+            font-size: 14px;
+            line-height: 1.35;
+            // Each fact draws its dot in a 14px gutter before it. A fact that
+            // begins a line has its gutter at the row's start, which the row
+            // clips, so no line starts with a dot. The clip also insets the
+            // hairline, as in Apple's lists.
+            clip-path: inset(0 0 0 14px);
+            &:last-child {
+                border-bottom: 0;
+            }
+            &:active {
+                background: #f3f4f6;
+            }
+            // The line break after the title and the status.
+            &::before {
+                content: "";
+                order: 2;
+                flex: 0 0 100%;
+                height: 0;
+            }
+            // A flagged record (decoration-danger / -warning ...) keeps its
+            // words readable; its status chip carries the colour.
+            &.text-danger,
+            &.text-warning,
+            &.text-info,
+            &.text-success {
+                color: $ksw-ink !important;
+                > td {
+                    color: inherit !important;
+                }
+            }
+            &.text-danger > td.o_data_cell:first-child {
+                color: #b42318 !important;
+            }
+            &.text-muted {
+                opacity: .7;
+            }
         }
         tr.o_data_row > td {
-            display: block !important;
+            order: 3;
+            display: inline-flex !important;
+            align-items: baseline;
+            flex: 0 1 auto;
             width: auto !important;
+            max-width: 100%;
             min-width: 0;
+            overflow: visible !important;
             padding: 0 !important;
             border: 0 !important;
             white-space: normal !important;
             text-align: start !important;
+            color: $ksw-muted;
             overflow-wrap: anywhere;
             .text-truncate {
                 white-space: normal !important;
             }
+            &::before {
+                content: "";
+                flex: none;
+                align-self: center;
+                padding-inline-start: 14px;
+                height: 14px;
+                background: radial-gradient(circle, #b8bec7 0 1.6px, transparent 2px) no-repeat 0 50% / 14px 14px;
+                color: #9aa1ab;
+            }
             &:empty,
             &.o_list_record_selector,
-            &.o_handle_cell {
+            &.o_handle_cell,
+            &.o_list_activity_cell,
+            // A flag shows only when it is set, as its own word.
+            &:has(input[type="checkbox"]:not(:checked)) {
                 display: none !important;
             }
         }
-        tr.o_data_row > td.o_data_cell::before {
-            content: attr(data-label);
-            display: block;
-            font-size: 0.72rem;
-            line-height: 1.3;
-            color: $text-muted;
+        // Numbers say what they count: "Days 11", "Amount 1,500.00".
+        tr.o_data_row > td.o_list_number,
+        tr.o_data_row > td.o_progressbar_cell {
+            color: $ksw-ink;
+            font-variant-numeric: tabular-nums;
+            &::before {
+                content: attr(data-label);
+                height: auto;
+                align-self: baseline;
+                margin-inline-end: 4px;
+            }
         }
-        // The first column is what the record IS: full width, no label.
-        tr.o_data_row > td.o_data_cell:first-child {
-            grid-column: 1 / -1;
-            font-size: 1.02rem;
+        tr.o_data_row > td:has(input[type="checkbox"]:checked) {
+            color: $ksw-ink;
+            font-weight: 500;
+            .o-checkbox,
+            .o_field_boolean,
+            .o_boolean_toggle,
+            .form-check {
+                display: none !important;
+            }
+            &::before {
+                content: attr(data-label);
+                height: auto;
+                align-self: baseline;
+                color: inherit;
+            }
+        }
+        // The title: the first column, or the column a view marks ksw_m_title,
+        // or the next one when the first is a badge (a type, not a name).
+        tr.o_data_row:not(:has(> .ksw_m_title)) > td.o_data_cell:first-child:not(.o_badge_cell),
+        tr.o_data_row:not(:has(> .ksw_m_title)) > td.o_data_cell.o_badge_cell:first-child + td,
+        tr.o_data_row > td.ksw_m_title {
+            order: 0;
+            flex: 1 1 0;
+            min-width: 50%;
+            margin-inline-start: 14px;
+            color: $ksw-ink;
+            font-size: 16px;
             font-weight: 600;
             &::before {
                 display: none;
             }
         }
-        // Row buttons and badges that need room take the whole line.
+        // Where it stands: the last badge (or the column a view marks
+        // ksw_m_status), at the end of the title line.
+        tr.o_data_row:not(:has(> .ksw_m_status)) > td.o_badge_cell:not(:empty):not(:has(~ td.o_badge_cell:not(:empty))):not(:first-child),
+        tr.o_data_row > td.ksw_m_status {
+            order: 1;
+            flex: 0 1 auto;
+            max-width: calc(50% - 22px);
+            margin-inline-start: 8px;
+            align-self: flex-start;
+            &::before {
+                display: none;
+            }
+            overflow: hidden !important;
+            .o_field_widget,
+            .badge {
+                min-width: 0;
+                max-width: 100%;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+        }
+        // Row buttons sit on their own line at the end.
         tr.o_data_row > td.o_list_button,
         tr.o_data_row > td.o_list_record_remove,
         tr.o_data_row > td.o_list_record_open_form_view {
-            grid-column: 1 / -1;
-            text-align: end !important;
+            order: 4;
+            flex: 0 0 100%;
+            margin-inline-start: 14px;
+            justify-content: flex-end;
+            padding-top: 6px !important;
+            &::before {
+                display: none;
+            }
+            .btn {
+                min-height: 36px;
+                padding: 4px 8px;
+                border: 0;
+                background: transparent;
+                color: $ksw-teal;
+                font-size: 14px;
+                font-weight: 600;
+                box-shadow: none;
+            }
         }
         // Group headings ("May 2026 (12)  3,603 SAR"): one full-width bar.
         tr.o_group_header {
@@ -324,10 +503,11 @@
             flex-wrap: wrap;
             align-items: center;
             gap: 0.25rem 0.75rem;
-            margin: 0.5rem 0.75rem 0;
-            padding: 0.6rem 0.75rem;
-            border-radius: 0.6rem;
-            background: $gray-100;
+            margin: 0;
+            padding: 10px 16px;
+            border-bottom: 1px solid #e9ebef;
+            background: #f7f8fa;
+            font-weight: 600;
             > th, > td {
                 display: block !important;
                 width: auto !important;

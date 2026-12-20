@@ -282,6 +282,10 @@
         <field name="res_model">ksw.pay.settlement.item</field>
         <field name="view_mode">list</field>
         <field name="context">{'search_default_by_voucher': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No voucher lines yet</p>
+            <p>Each line of a BAS settlement voucher: the account, the employee and the amount booked.</p>
+        </field>
     </record>
 
     <!-- The BAS bank account a commission transfer is credited to. -->

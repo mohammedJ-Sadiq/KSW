@@ -19,7 +19,7 @@ class KswFleetMove(models.Model):
         ('initial', 'Starting Assignment'),
         ('manual', 'Set by Administrator'),
         ('transfer', 'Transfer'),
-        ('holding', 'Sent to Workshop (Holding)'),
+        ('holding', 'Sent to Workshop: Check then Hold'),
     ], required=True, string='Type')
     from_department_id = fields.Many2one('hr.department', string='From', index=True)
     # Empty on a holding move: the vehicle belongs to no department meanwhile.
@@ -177,7 +177,11 @@ class KswFleetMove(models.Model):
                 parts.append(Markup(_('Taken from <b>%(d)s</b> by the GM\'s decision: <b>%(v)s</b>.'))
                              % {'d': source.name, 'v': ', '.join(taken.vehicle_id.mapped('name'))})
                 partners |= source._ksw_fleet_users().partner_id
-            held = moves.filtered(lambda m: m.kind == 'holding')
+            unchecked = moves.filtered(lambda m: m.kind == 'holding' and not m.workshop_request_id)
+            if unchecked:
+                parts.append(Markup(_('<b>%s</b> now in the Holding pool (not serviced by the workshop: no '
+                                      'checkup).')) % ', '.join(unchecked.vehicle_id.mapped('name')))
+            held = moves.filtered(lambda m: m.kind == 'holding') - unchecked
             if held:
                 parts.append(Markup(_('<b>%(v)s</b> sent to the workshop for a checkup (%(w)s), now in '
                                     'the Holding pool.'))
@@ -227,8 +231,10 @@ class KswFleetMove(models.Model):
         for a vehicle that moves together with its driver."""
         now = fields.Datetime.now()
         conditions = dict(self._fields['received_condition']._description_selection(self.env))
-        gm_partners = self.env.ref('KSW_fleet_allocation.group_fleet_allocation_gm').sudo().all_user_ids.partner_id
+        Request = self.env['ksw.fleet.request']
         for move in self.sudo():
+            gm_partners = (Request._ksw_fleet_gm_users(move.to_department_id)
+                           | Request._ksw_fleet_gm_users(move.from_department_id)).partner_id
             vals = details.get(move.id, {})
             move.write(dict(vals, state='done', received_by_id=self.env.user.id, received_date=now))
             move.vehicle_id.with_context(ksw_fleet_allocation=True).write({
@@ -247,8 +253,10 @@ class KswFleetMove(models.Model):
         return True
 
     def action_cancel(self):
-        if not self.env['ksw.fleet.request']._ksw_fleet_is_gm():
-            raise UserError(_('Only the GM cancels a transfer.'))
+        Request = self.env['ksw.fleet.request']
+        if not all(Request._ksw_fleet_is_gm(m.from_department_id) or Request._ksw_fleet_is_gm(m.to_department_id)
+                   for m in self):
+            raise UserError(_('Only the GM of the giving or receiving unit cancels a transfer.'))
         for move in self:
             if move.state != 'in_transfer':
                 raise UserError(_('Only a transfer still on its way can be cancelled.'))

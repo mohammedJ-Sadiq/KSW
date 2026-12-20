@@ -53,7 +53,7 @@ class KswPayBatchSkipLine(models.Model):
     _order = 'outcome, employee_id'
 
     batch_id = fields.Many2one(
-        'ksw.pay.batch', string='Batch',
+        'ksw.pay.batch', string='Component',
         required=True, ondelete='cascade', index=True,
     )
     employee_id = fields.Many2one(

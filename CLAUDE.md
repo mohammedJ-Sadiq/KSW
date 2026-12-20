@@ -47,7 +47,7 @@ open (VA/2026/0512).
 
 ## Project Identity
 - **Product**: Odoo 19 Community Edition, customised for Al-Kawthar Software (KSW)
-- **Active branch**: `KSWDev` → merges into `19.0`
+- **Branches**: `KSWDev` and `ksw-deploy-19.0` (the working tree in Dec 2026) → merge into `19.0`
 - **Author**: Mohammed Albadr / Mohammed Sadiq (`m.sadiq@alkawthersw.com`)
 
 ## Which environment to use — READ THIS FIRST
@@ -87,37 +87,49 @@ Everything else is read-only reference:
 - `custom_addons/Odoo Mates - hr_payroll_community-19.0.1.0.1/om_hr_payroll/` — base payroll that KSW_payroll extends
 
 ## KSW Module Map
-| Module | Purpose |
-|--------|---------|
-| `KSW_base_security` | Security groups & record rules for HR/Attendance |
-| `KSW_working_schedule` | Work schedule fields on `hr.employee` |
-| `KSW_attendance_leave` | Attendance-based leave tracking |
-| `KSW_attendance_sheet` | Monthly attendance sheet for non-biometric employees |
-| `KSW_attendance_report` | PDF monthly attendance report |
-| `KSW_annual_leave` | Saudi-law annual leave: 21 days/yr (<5 yrs), 30 days/yr (≥5 yrs), auto-allocated daily; 6-step multi-approval chain with GM return-to-approver feature |
-| `KSW_unpaid_leave` | Unpaid leave with 2-step approval + attendance integration |
-| `KSW_leave_approval` | 2-step time-off approval: Direct Manager → HR Manager |
-| `KSW_deduction` | Employee deductions (loans, penalties, advances) |
-| `KSW_commissions` | Monthly commissions & allowances for non-biometric employees |
-| `KSW_payroll` | Full payroll: extends `om_hr_payroll`, biometric attendance deduction, payslip runs, bank export; `ksw.payslip.run.bank.total` stores per-bank NET totals on the batch |
+62 modules in `custom_addons/KSW/` (Dec 2026). Each has a note in `~/KSW-Brain/Modules/<module>.md`;
+read it before touching the module.
+
+| Area | Modules |
+|------|---------|
+| Security and employees | `KSW_base_security` (groups, record rules, business units and per-unit approval steps `ksw.unit.steps.mixin`, employee form organiser, Iqama uniqueness), `KSW_working_schedule` (schedules on the employee), `KSW_audit_trail` (permanent log of user / employee / contract / salary-bank changes), `KSW_employee_transfer` (+ `_eos` bridge: release / request employees, GM decides), `KSW_documents` (vehicle and employee documents with expiry, AI read) |
+| Time off | `KSW_annual_leave` (Saudi annual leave, 6-step chain, approved at GM final, return confirmation), `KSW_leave_approval` (2-step DM → HR for other types), `KSW_leave_types` (Saudi leave types + accrual), `KSW_unpaid_leave`, `KSW_leave_extension`, `KSW_eos_leave` (end-of-service request + EOS payslip), `KSW_leave_dashboard` |
+| Attendance | `KSW_attendance_leave` (biometric absences, coverage by time off, weekend / holiday grants), `KSW_attendance_sheet` (monthly sheet for non-biometric staff), `KSW_attendance_report`, `KSW_attendance_dashboard` |
+| Payroll | `KSW_payroll` (extends `om_hr_payroll`: attendance deduction, GOSI, vacation / EOS payslips, revisions, bank export), `KSW_payroll_analyst` (pre-payment checks, payslip explanation), `KSW_payroll_ledger` (journal entries booked the BAS way), `KSW_hr_dashboard` |
+| Deductions | `KSW_deduction` (loans, advances, penalties; loan chain), `KSW_deduction_dashboard`, `KSW_vehicle_custody_deduction` (inspection damage → spare-parts deduction) |
+| Commissions | `KSW_commissions` (pay-component catalog, department Batch → GM-approved monthly run), `KSW_commissions_multiplier`, `KSW_client_multiplier` («الرد المضاعف»), `KSW_customer_reps` |
+| Fleet and vehicles | `KSW_fleet` (vehicle master), `KSW_fleet_allocation` (+ `_workshop` bridge), `KSW_fleet_package` (vehicles with their drivers), `KSW_vehicle_custody` (+ `_ledger`), `KSW_tamm` (TAMM actual driver), `KSW_water_delivery` |
+| Workshop | `KSW_workshop`, `KSW_workshop_stock` (parts from stock), `KSW_workshop_tanker`, `KSW_workshop_dashboard` |
+| BAS and accounting | `KSW_ext_sync` (read-only BAS sync), `KSW_bas_gl_import`, `KSW_bas_item_movement`, `KSW_bas_sales_dimensions`, `KSW_employee_ledger`, `KSW_accounting_ux`, `KSW_fixed_assets`, `KSW_credit_risk`, `KSW_erp_dashboard` |
+| Inventory and purchasing | `KSW_inventory`, `KSW_purchase_request`, `KSW_stock_movement` (+ `_multiplier`, `_water`) |
+| IT and signatures | `KSW_helpdesk`, `KSW_asset_handover`, `KSW_wacom_signature` |
+| UI and platform | `KSW_backend_theme` (look, Home "Waiting for you", record kit, view lint `test_view_conventions`), `KSW_mobile_ui`, `KSW_mobile_db_list`, `KSW_ai_assistant` |
 
 ## Dependency Chain
+Core HR / payroll spine (full tree, bridges and the reasons behind each edge:
+`~/KSW-Brain/Architecture/Dependency Chain.md`):
 ```
 KSW_base_security
-KSW_working_schedule
-KSW_attendance_leave  ←  KSW_annual_leave
-                      ←  KSW_unpaid_leave
-                      ←  KSW_attendance_sheet  ←  KSW_attendance_report
-                                               ←  KSW_commissions
-KSW_leave_approval
-KSW_deduction
-om_hr_payroll  ←  KSW_payroll (depends on all above)
+  └── KSW_working_schedule
+        ├── KSW_attendance_sheet  ←  KSW_attendance_report, KSW_commissions
+        └── KSW_attendance_leave
+              ├── KSW_annual_leave  ←  KSW_leave_approval ← KSW_leave_types
+              │                     ←  KSW_unpaid_leave ← KSW_leave_extension
+              │                     ←  KSW_eos_leave
+              └── om_hr_payroll  ←  KSW_payroll  ←  KSW_deduction
+KSW_fleet  ←  KSW_workshop  ←  KSW_fleet_allocation  ←  KSW_vehicle_custody
 ```
 
 ## Key Domain Rules (Saudi Labour Law)
 - Annual leave: **21 days/year** for first 5 years, **30 days/year** after 5 years
 - Leave duration counts **calendar days including weekends**
-- Payslip computation is **blocked** if an employee has an unconfirmed annual leave return
+- Payslip computation is **blocked** if an employee has an unconfirmed return from any leave that uses
+  the return system (`x_return_state`, gotcha #46)
+- **GOSI** is deducted only when `hr.employee.x_gosi_applies` (Saudi **and** `x_gosi_subscribed`, KSW_payroll,
+  Dec 2026). Picking Saudi on the form ticks GOSI Subscribed (onchange; HR may untick); a `write()` does not.
+  Never leave a nationality empty to stop the deduction (gotcha #51)
+- **Iqama / National ID is stored in `ssnid`** (on `hr.version`, labelled "Iqama / National ID No."), unique
+  among active employees; `identification_id` is unused and hidden. Employee No. (`x_employee_no`) is unique too
 - Attendance deduction rule: `ATTDED` worked-day line feeds into salary rule
 
 ## Coding Conventions
@@ -337,7 +349,7 @@ KSW_payroll access-tier feature. Know them before doing similar work again.
 
 17. **In Odoo 19, `hr.leave` is created directly in `confirm` state — `action_confirm()` does not exist on the base model.** The field has `default='confirm'`. Any test or override that calls `leave.action_confirm()` or `super().action_confirm()` will raise `AttributeError: 'super' object has no attribute 'action_confirm'`. Move post-create side effects (DM notifications, etc.) into the `create()` override directly.
 
-18. **`action_gm_final_approve` does NOT directly validate the leave (state → validate). It moves to `pending_employee_signature`.** The Odoo `_action_validate` call only happens after `action_employee_confirm_signature()` — now called by HR only (changed July 2026). Tests that assert `leave.state == 'validate'` after `action_gm_final_approve` will fail. Add the HR confirmation step with a stub attachment and `with_user(user_hr).sudo()` (see KSW_annual_leave architecture section below).
+18. **`action_gm_final_approve` validates the leave (`state → 'validate'`) AND moves the chain to `pending_employee_signature` ("Approved, Form to File").** Changed Dec 2026 (Time Off revision): the employee is already away once the GM signs, so the request is approved there, and Step 6 (`action_employee_confirm_signature`, HR only, needs an attachment) only files the signed form (`x_annual_approval_state → 'approved'`). Its `_action_validate` call now only catches up requests that reached Step 6 before the change. Tests should assert `state == 'validate'` right after GM final; older tests that ran Step 6 to reach `validate` still pass but no longer need to. Unpaid leave, EOS and extensions validate at GM final too. (Before Dec 2026 validation waited for Step 6; that is why older brain notes say otherwise.)
 
 19. **`_generate_weekend_records` (cybrosys) crashes for night-shift employees.**
     The upstream code extracts only `.hour`/`.minute` from `ref_schedule['end']`
@@ -557,9 +569,21 @@ Field: `x_annual_approval_state` (Selection) on `hr.leave`.
 | `pending_gm_final` | `action_gm_final_approve` | `group_annual_leave_gm` |
 | `pending_employee_signature` | `action_employee_confirm_signature` | **HR only** (`group_annual_leave_hr`) |
 
-Step 6 changed in July 2026: it was previously confirmed by the employee/DM. It is
-now HR-only. The notification after GM final approval goes to the HR group (not the
-employee or DM). The state label is "Pending HR Confirmation".
+Step 6 changed in July 2026 (HR only, was the employee/DM) and again in Dec 2026:
+the request is **approved at GM final** (`_action_validate` runs there) and Step 6 only
+files the signed form. The notification after GM final goes to the HR group. The state
+label is "Approved, Form to File".
+
+**Chain fields are written only by the chain's own methods (Dec 2026).**
+`hr.leave._check_chain_write` (called from `write()`) refuses a change of
+`x_annual_approval_state` or any stamp in `LEAVE_STEP_STAMPS` unless the context
+carries the module-level `LEAVE_STEP` sentinel (`object()`, compared with `is`, so
+an RPC caller cannot forge it: the client's context arrives as sent) or the env is
+superuser. Request terms (`LEAVE_REQUEST_TERMS`) freeze past the DM step; HR-only
+and Accounting-only figures move only at their own step. Tests that move a leave
+by `write({'x_annual_approval_state': ...})` must do it through `sudo()`. Same
+pattern in Deductions (`WORKFLOW_STEP`) and Commissions (`PAY_STEP`, with the
+`pay_step` / `pay_step_methods` decorators in `ksw_commission_lock.py`).
 
 `_check_group(xmlid, message)` raises `UserError` when the calling user lacks the
 group. **It does NOT check `self.env.su`.** So `record.sudo()` alone is not enough
@@ -572,12 +596,13 @@ The KSW `create()` override calls `_notify_pending_approvers(leave, 'pending_dm'
 directly after writing `x_annual_approval_state = 'pending_dm'`.
 Do **not** add `action_confirm()` overrides or test code that calls it.
 
-### HR confirmation step (Step 6)
-`action_gm_final_approve` moves the leave to `pending_employee_signature`
-(NOT directly to `validate`). The Odoo `state → 'validate'` only happens after
-`action_employee_confirm_signature()` is called **by an HR user**. That method
-requires at least one attachment on `x_attachment_ids`. In tests, create a stub
-attachment and call via `with_user(user_hr).sudo()`:
+### HR filing step (Step 6)
+`action_gm_final_approve` validates the leave (`state = 'validate'`, `x_return_state
+= 'on_vacation'`) and moves the chain to `pending_employee_signature`.
+`action_employee_confirm_signature()`, called **by an HR user**, only files the signed
+form (`x_annual_approval_state = 'approved'`). It requires at least one attachment on
+`x_attachment_ids`. In tests, create a stub attachment and call via
+`with_user(user_hr).sudo()`:
 ```python
 att = self.env['ir.attachment'].sudo().create({
     'name': 'test_signed_form.pdf',
@@ -935,8 +960,9 @@ allocation is needed. All test leave types that do not require allocation must u
     `_force_cancel` writes the state through `sudo()`, so a `write()` guard
     that exempts `env.su` (as it must, or crons break) never sees the Cancel
     wizard — it needs its own override; and the KSW chains keep
-    `state == 'confirm'` all the way past GM final approval, so any
-    `state`-based check waves a fully-approved request straight through.
+    `state == 'confirm'` through every step before GM final (until Dec 2026
+    also past it), so any `state`-based check waves an approved-in-substance
+    request straight through.
     Pattern: **one predicate, one guard, called from every route** —
     `hr.leave._is_finalised()` (extended by KSW_payroll / KSW_eos_leave to
     cover a `done` payslip) + `_check_final_reversal_rights(what)` gating on
@@ -1201,7 +1227,9 @@ allocation is needed. All test leave types that do not require allocation must u
     whole gap — so for days nothing flagged the employee as away: no ribbon, no
     punch alert, and `attendance_sheet._leave_coverage_end` saw an ordinary
     month. The two moments coincide on stock Odoo flows and never on a
-    multi-step chain. Two traps when fixing it:
+    multi-step chain. (Since Dec 2026 GM final also validates, so they coincide
+    again; `_sync_gm_final_state()` stays the one place that re-derives the
+    marker.) Two traps when fixing it:
     ```python
     def _is_past_gm_final(self):
         if self.state in ('refuse', 'cancel', 'draft'):
@@ -1301,3 +1329,114 @@ allocation is needed. All test leave types that do not require allocation must u
     issuing the transfer, so `done` implies the stored NET matches what
     left the bank; that ordering is what makes the repair safe rather than
     a second, silent discrepancy.
+
+51. **A blank master-data field used as a payroll switch.** HR left a Saudi's
+    nationality empty so the GOSI rule (`country_id.code == 'SA'`) would not
+    deduct when he had no subscription. It worked, and made the gap look like
+    missing data: completeness filters and nationality counts were wrong, and
+    anyone "completing" the record silently started a deduction. A statutory
+    switch gets its own field next to the rule that reads it
+    (`hr.employee.x_gosi_subscribed`; rule and vacation advance read
+    `x_gosi_applies`), and the migration sets the switch from the gap first
+    (`KSW_payroll/migrations/19.0.1.36.0`), so payroll is unchanged the day it
+    ships. Ask why a field is empty before treating it as a data-quality gap.
+    Brain pitfall 388.
+
+52. **Two definitions of the same field in one class body: the later one wins,
+    silently.** `ssnid` was redefined twice in `KSW_base_security/models/
+    hr_version.py` (once for `groups=`, once for the label); Python keeps only
+    the last class attribute, so the first one's `string=` never applied and no
+    warning is logged. Merge every attribute into one definition; grep the class
+    for the field name before adding a second. Brain pitfall 387.
+
+53. **Per-unit approval steps: hide a switched-off step, never just skip it.**
+    Approval chains that run per business unit inherit `ksw.unit.steps.mixin`
+    (KSW_base_security): `_ksw_unit_chain` lists the steps, `_ksw_step_runs`
+    says whether one runs for this record's unit, `_ksw_unit_redirect_write`
+    jumps over the off ones, and `x_skipped_steps` feeds the statusbar
+    (`options="{'skip_field': 'x_skipped_steps'}"`) so a skipped step is not
+    drawn at all. A new chain must use the mixin (and add its steps to the
+    grouped Approval Steps screen) rather than hard-code its states.
+
+
+54. **Access policy (KSW_base_security 19.0.1.14.0, Dec 2026): four rules that
+    change what a test or script can do with users.** (1) Nobody changes their
+    own access rights, and only a Settings administrator grants Settings /
+    Access Rights or edits a group's `implied_ids` (default template
+    included); superuser and module loading are exempt, so a test that needs
+    it runs as su or as *another* system user. (2) Archiving an employee, by
+    any route, closes their login (`x_closed_with_employee`); restoring the
+    employee reopens it; Settings administrators and logins shared by another
+    active employee stay open. A test that archives an employee and then logs
+    in as them needs to expect this. (3) Granting two rights named in a
+    `ksw.access.conflict` rule needs `x_access_reason` in the same `write()`,
+    or it raises `UserError`. (4) A new login never inherits an `*_manager`
+    / Settings / Access Rights group from `base.default_user_group`
+    (`res.users._default_groups` filters it; Odoo demo data puts Accountant,
+    HR / Sales / Time Off / Attendance Administrator there). All of it is
+    enforced in `ksw.user.group.log._record`, which every route (user form,
+    group form, user creation) already calls. Roles: `ksw.access.role`
+    (`res.users.x_role_ids`); giving a role adds its groups, removing it takes
+    away what no other role gives. Brain: [[Settings and Access Rights Revision (2026-12-15)]].
+
+55. **Workshop completion and closing (KSW_workshop 19.0.13.6.0, Dec 2026).**
+    `action_complete` refuses (non-su) until the repair report holds a labour
+    line naming a technician (or External Service Location) and, for our own
+    vehicles, an odometer not below the last completed visit's; receipts and
+    imported history are exempt (`_ksw_completion_exempt`). A test that
+    completes a repair as a manager must fill that minimum first (see the
+    `_fill_report` helper in the workshop / custody / stock tests). "Close: No
+    Work Needed" is the `rejected` state with `x_close_reason`: count it as
+    closed, never as a refusal. The workshop's `x_is_pending_my_action` lives
+    in KSW_workshop; KSW_vehicle_custody only narrows `_pending_domain`.
+
+56. **Water Delivery: an issued note's proof is locked.** On a done water
+    note, `stock.picking.write()` refuses (non-su, non-system) the driver,
+    tanker, GPS, entered quantity and signature origin, and the signature
+    fields once signed. Issuing paths run under sudo; the Sign button on an
+    unsigned note still works.
+
+57. **The view-conventions lint checks a primary view on its own.** A model
+    that gains `x_is_pending_my_action` makes every primary search view need a
+    Waiting for Me filter and every primary list a badge, in the module that
+    owns the view. When the flag comes from a module above the view's owner,
+    put an empty base flag in the lowest module (`_pending_domain` returning
+    `Domain.FALSE`) and extend the domain upward, as `ksw.fleet.vehicle` does
+    (KSW_fleet → KSW_fleet_allocation → KSW_vehicle_custody).
+
+58. **Every KSW model needs a title, and the lint now fails for every module (Dec 2026).**
+    A model with no `name` field and no `_compute_display_name` shows
+    "ksw.payroll.finding,35812" as its page heading, breadcrumb, chatter link and
+    picker entry. `KSW_backend_theme/tests/test_view_conventions.py` has
+    `test_every_record_has_a_title`, and `STANDARD_MODULES` is gone: every KSW view
+    must pass the standard (no Arabic typed in views, no emoji in button labels,
+    dialog exits say Discard, no inline `style=`, Waiting for Me filter and status
+    badge on models with `x_is_pending_my_action`). A new model or screen off the
+    standard fails the tests in the same change.
+
+59. **A closing transition is guarded in `write()`, not on the button.** Helpdesk's
+    Close Ticket asked for resolution notes and emailed the requester; the clickable
+    status bar and the kanban drag went straight into the Closed stage and did
+    neither (KSWCO: 7 of 60 closed with no notes). `helpdesk_ticket_flow.write()`
+    now checks the notes and sends the email for every move into a closed stage.
+    Same family as #37: find every route into the state before trusting a button.
+
+60. **Scope: never trust `hr.group_hr_user` / `hr_holidays.group_hr_holidays_user` as "company-wide".**
+    Scoped tiers imply them: the Time Off GM / accountant and Workshop Manager tiers. Rules
+    that mean "everyone" must use `[(1, '=', 1)] if user._ksw_company_wide_hr() else
+    [(0, '=', 1)]` (KSW_base_security) or `_ksw_company_wide_time_off()` (KSW_annual_leave).
+    Both helpers count a company-wide role, or the officer group granted *directly*
+    (`group_ids`, not `all_group_ids`).
+    - Rules of a user's groups are OR'ed, so an all-records rule on a low tier cancels a
+      higher tier's scope; give every tier its own scoped rule.
+    - "All employees" rules for pickers are read-only.
+    - Audit with `~/KSW-Brain/Architecture/access_audit_scripts/scope_probe2.py`, which runs
+      on a scratch copy with production group memberships.
+    - Brain: [[Access Scope Audit (2026-12-16)]].
+
+61. **BAS data is finance-only (Dec 2026).** `ksw.bas.invoice / payment / ledger.line / customer /
+    customer.month / account / document.type` are read by `account.group_account_readonly` /
+    `account.group_account_invoice` and `base.group_system` only. A screen outside Accounting that needs a BAS
+    figure computes it with `sudo()`; never add a `base.group_user` read row to a BAS model
+    (`KSW_ext_sync/tests/test_bas_confidential.py` fails if you do). Menus are not access (brain pitfall 415).
+

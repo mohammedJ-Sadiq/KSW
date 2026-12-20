@@ -15,6 +15,9 @@
                 <field name="employee_id" options="{'no_create': True}"
                        readonly="is_house"/>
                 <field name="is_house"/>
+                <field name="x_is_defaulted" optional="show"
+                       invisible="not is_house"/>
+                <field name="x_target_from_payment" optional="show"/>
                 <field name="sales_customer_count"/>
                 <field name="collection_customer_count"/>
                 <field name="state" widget="badge"

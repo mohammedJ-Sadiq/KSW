@@ -4,6 +4,7 @@ from markupsafe import Markup
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_annual_leave.models.hr_leave import LEAVE_STEP
 
 
 class HrLeaveUnpaid(models.Model):
@@ -44,6 +45,13 @@ class HrLeaveUnpaid(models.Model):
     # ------------------------------------------------------------------
     # Helpers
     # ------------------------------------------------------------------
+
+    def _ksw_chain_process(self):
+        """Unpaid leave has its own steps per business unit (a type flagged
+        both annual and unpaid keeps the vacation's, as it keeps its path)."""
+        if self._is_unpaid_leave(self) and not self.holiday_status_id.is_annual_leave:
+            return 'unpaid_leave'
+        return super()._ksw_chain_process()
 
     def _is_unpaid_leave(self, leave):
         """Check if the leave type is flagged as unpaid leave."""
@@ -316,6 +324,7 @@ class HrLeaveUnpaid(models.Model):
     def action_acc_approve(self):
         """Override: for unpaid leaves, log the unpaid accounting fields.
         For combined annual+unpaid leaves, also log unpaid fields."""
+        self = self.with_context(ksw_leave_step=LEAVE_STEP)
         unpaid = self.filtered(self._is_unpaid_leave)
         remaining = self - unpaid
 
@@ -408,6 +417,9 @@ class HrLeaveUnpaid(models.Model):
                 body=body,
                 subtype_xmlid='mail.mt_note',
             )
+            # The GM's final step: without it he was never told (KSWCO
+            # leave 5396, Dec 2026; gotcha #28 for a forked chain step).
+            self._notify_pending_approvers(leave, 'pending_gm_final')
 
     # ------------------------------------------------------------------
     # Override GM Final → settle and validate at once (no Step 6)
@@ -422,6 +434,7 @@ class HrLeaveUnpaid(models.Model):
         It is created before _action_validate for the same reason as on
         annual leave: x_return_state is the payslip guard.
         """
+        self = self.with_context(ksw_leave_step=LEAVE_STEP)
         unpaid = self.filtered(self._is_unpaid_leave)
         remaining = self - unpaid
 
@@ -661,8 +674,20 @@ class HrLeaveUnpaid(models.Model):
                 sheet._sync_line_attendance(
                     lines.filtered(lambda l: l.sheet_id == sheet))
 
-
-
-
-
+    def _ksw_request_print_data(self):
+        """The excess-days figures Accounting enters on an unpaid / combined
+        leave, on the Time Off Request print (deducted on the payslip)."""
+        data = super()._ksw_request_print_data()
+        rec = self.sudo()
+        if rec.x_financial_consideration_excess:
+            data['items'].append({
+                'label': 'Excess days consideration · مقابل الأيام الزائدة',
+                'note': rec.x_financial_consideration_excess_description,
+                'amount': -rec.x_financial_consideration_excess})
+        if rec.x_visa_cost_recovery:
+            data['items'].append({
+                'label': 'Visa cost recovery · استرداد تكلفة التأشيرة',
+                'note': rec.x_visa_cost_recovery_description,
+                'amount': -rec.x_visa_cost_recovery})
+        return data
 

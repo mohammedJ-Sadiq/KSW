@@ -1,6 +1,6 @@
 {
     'name': 'KSW - Backend Theme',
-    'version': '19.0.4.3.0',
+    'version': '19.0.4.5.0',
     'author': 'Mohammed Albadr',
     'summary': 'KSW look for the MuK backend: company colours, light top bar, Arabic font',
     'description': """
@@ -61,6 +61,7 @@ static/src/scss/primary_variables.scss. Uninstall to get MuK back as it was.
         'web.assets_backend': [
             'KSW_backend_theme/static/src/appearance/appearance.js',
             'KSW_backend_theme/static/src/scss/theme.scss',
+            'KSW_backend_theme/static/src/scss/record_kit.scss',
             'KSW_backend_theme/static/src/home/shell.js',
             'KSW_backend_theme/static/src/home/home.js',
             'KSW_backend_theme/static/src/home/home.xml',
@@ -68,6 +69,9 @@ static/src/scss/primary_variables.scss. Uninstall to get MuK back as it was.
             'KSW_backend_theme/static/src/tour/quick_tour.js',
             'KSW_backend_theme/static/src/tour/quick_tour.xml',
             'KSW_backend_theme/static/src/tour/quick_tour.scss',
+        ],
+        'web.assets_tests': [
+            'KSW_backend_theme/static/tests/tours/*.js',
         ],
     },
     'installable': True,

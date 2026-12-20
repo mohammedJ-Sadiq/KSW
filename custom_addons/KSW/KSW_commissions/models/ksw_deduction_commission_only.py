@@ -525,7 +525,7 @@ class KswDeduction(models.Model):
                     % self.name,
                     'before': before, 'after': after,
                     'hint': _('Re-export the bank file if it was already '
-                              'generated for this batch.'),
+                              'generated for this component.'),
                 }, subtype_xmlid='mail.mt_note')
 
     def action_open_commission_only_wizard(self):

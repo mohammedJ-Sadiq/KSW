@@ -1023,3 +1023,22 @@ class HrLeaveExtension(models.Model):
             self.env['ksw.annual.leave']._refresh_accrual_for_employees(
                 emp_ids)
         return result
+
+    def _ksw_request_print_data(self):
+        """An extension's fees due from the employee, on the Time Off Request
+        print. They are not payslip inputs, so they stay out of its net."""
+        data = super()._ksw_request_print_data()
+        rec = self.sudo()
+        if not rec.x_is_leave_extension:
+            return data
+        for field, label in (('x_ext_work_permit_fee', 'Work permit fee · رسوم رخصة العمل'),
+                             ('x_ext_iqama_fee', 'Iqama fee · رسوم الإقامة'),
+                             ('x_ext_bank_fee', 'Bank fee · رسوم بنكية'),
+                             ('x_ext_passport_fee', 'Passport fee · رسوم الجوازات'),
+                             ('x_ext_violations_fee', 'Violations · مخالفات'),
+                             ('x_ext_extra_fee', 'Other fees · رسوم أخرى')):
+            if rec[field]:
+                data['items'].append({'label': label, 'note': rec.x_ext_acc_note if field == 'x_ext_extra_fee' else '',
+                                      'amount': -rec[field], 'off_slip': True})
+        return data
+

@@ -337,6 +337,14 @@ class KswBasPurchasePart(models.Model):
     _description = 'Purchase History Item'
     _order = 'date desc, id desc'
 
+    @api.depends('bill_ref', 'product_id', 'text')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.bill_ref,
+                rec.product_id.display_name or rec.text,
+            ])) or str(rec.id)
+
     review_id = fields.Many2one('ksw.bas.purchase.review', required=True, ondelete='cascade',
                                 index=True)
     move_id = fields.Many2one(related='review_id.move_id', store=True, string='Vendor Bill')
@@ -397,6 +405,14 @@ class KswProductPurchaseHistory(models.Model):
         'account.move.line': ['move_id', 'product_id', 'quantity', 'price_subtotal', 'price_unit',
                               'display_type', 'name'],
     }
+
+    @api.depends('document', 'product_id')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.document,
+                rec.product_id.display_name,
+            ])) or str(rec.id)
 
     kind = fields.Selection([
         ('bas', 'BAS Purchase'),

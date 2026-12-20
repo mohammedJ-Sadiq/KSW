@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 12:20+0000\n"
-"PO-Revision-Date: 2026-11-23 12:20+0000\n"
+"POT-Creation-Date: 2026-11-26 12:35+0000\n"
+"PO-Revision-Date: 2026-11-26 12:35+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -17,7 +17,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document.py:0
 #: code:addons/KSW_documents/models/ksw_document.py:0
 msgid ""
 "%(e)s already has %(f)s %(c)s; this document says %(n)s. Not changed: check "
@@ -26,63 +25,54 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ai_reader.py:0
 #: code:addons/KSW_documents/models/ai_reader.py:0
 msgid "%(f)s could not be read as a date: %(v)s"
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_batch.py:0
 #: code:addons/KSW_documents/models/ksw_document_batch.py:0
 msgid "%(f)s: %(t)s %(n)s is already listed (%(d)s), not added again."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "%(l)s not a date: %(t)s"
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/owners.py:0
 #: code:addons/KSW_documents/models/owners.py:0
 msgid "%s (expired)"
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/owners.py:0
 #: code:addons/KSW_documents/models/owners.py:0
 msgid "%s (expiry not entered)"
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_request.py:0
 #: code:addons/KSW_documents/models/ksw_document_request.py:0
 msgid "%s can be cancelled by its requester or HR while it waits."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document.py:0
 #: code:addons/KSW_documents/models/ksw_document.py:0
 msgid "%s is already confirmed."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document.py:0
 #: code:addons/KSW_documents/models/ksw_document.py:0
 msgid "%s is not a document of this kind of owner."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ai_reader.py:0
 #: code:addons/KSW_documents/models/ai_reader.py:0
 msgid "%s is not a photo or a PDF."
 msgstr ""
@@ -94,7 +84,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document.py:0
 #: code:addons/KSW_documents/models/ksw_document.py:0
 msgid ""
 "A confirmed document is not edited: upload the renewed one, which replaces "
@@ -103,14 +92,12 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document.py:0
 #: code:addons/KSW_documents/models/ksw_document.py:0
 msgid "A document belongs to one owner."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_request.py:0
 #: code:addons/KSW_documents/models/ksw_document_request.py:0
 msgid ""
 "A document request is for one employee or one vehicle, as its document is."
@@ -118,7 +105,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_company_registration.py:0
 #: code:addons/KSW_documents/models/ksw_company_registration.py:0
 msgid "A unified number has 10 digits and starts with 7 (%s)."
 msgstr ""
@@ -140,7 +126,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid ""
 "Absher actual user %(a)s, custodian in Odoo %(o)s: update Absher after the "
@@ -149,21 +134,18 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Absher hold: %s"
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Absher: %s"
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Absher: licence %s."
 msgstr ""
@@ -189,7 +171,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid ""
 "Active in Odoo but no active contract in Qiwa: left, or contract not yet "
@@ -198,7 +179,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid ""
 "Active in Odoo but not in Muqeem: final exit, transferred, or a wrong iqama "
@@ -242,14 +222,12 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Actual user %s is not an employee in Odoo."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/wizard/upload_wizard.py:0
 #: code:addons/KSW_documents/wizard/upload_wizard.py:0
 msgid "Add at least one scan or photo."
 msgstr ""
@@ -321,21 +299,18 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Archived in Odoo, but still in this export."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Archived in Odoo."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Attach the export file first."
 msgstr ""
@@ -376,7 +351,6 @@ msgstr ""
 #. module: KSW_documents
 #: model:ir.actions.act_window,name:KSW_documents.action_ksw_document_batch
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__batch_id
-#: model:ir.ui.menu,name:KSW_documents.menu_documents_bulk
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_batch_form
 msgid "Bulk Upload"
 msgstr ""
@@ -388,7 +362,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_batch.py:0
 #: code:addons/KSW_documents/models/ksw_document_batch.py:0
 msgid "Bulk upload %s"
 msgstr ""
@@ -414,8 +387,28 @@ msgid "Cancelled"
 msgstr ""
 
 #. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_import_form
+msgid "Card Expiry"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__card_status
+msgid "Card Status"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__card_type
+msgid "Card Type"
+msgstr ""
+
+#. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
+#: code:addons/KSW_documents/models/ksw_document_import.py:0
+msgid "Card expiry"
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__vin
 msgid "Chassis No."
@@ -428,14 +421,12 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Chassis in Odoo %(o)s ≠ Absher %(a)s"
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_batch.py:0
 #: code:addons/KSW_documents/models/ksw_document_batch.py:0
 msgid "Chassis number"
 msgstr ""
@@ -452,21 +443,18 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/wizard/upload_wizard.py:0
 #: code:addons/KSW_documents/wizard/upload_wizard.py:0
 msgid "Choose the document type (or read it with AI)."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document.py:0
 #: code:addons/KSW_documents/models/ksw_document.py:0
 msgid "Choose which registration (main CR or branch) %s is for."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document.py:0
 #: code:addons/KSW_documents/models/ksw_document.py:0
 msgid "Choose whose document %s is."
 msgstr ""
@@ -478,6 +466,7 @@ msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__license_class
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__license_class
 msgid "Class"
 msgstr ""
 
@@ -615,7 +604,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_batch__create_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import__create_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__create_uid
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__create_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__create_uid
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__create_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__create_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__create_uid
 msgid "Created by"
@@ -627,20 +618,23 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_batch__create_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import__create_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__create_date
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__create_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__create_date
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__create_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__create_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__create_date
 msgid "Created on"
 msgstr ""
 
 #. module: KSW_documents
-#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__state__confirmed
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
 msgid "Current"
 msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__days_left
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__days_left
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_list
 msgid "Days Left"
 msgstr ""
 
@@ -651,13 +645,13 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document.py:0
 #: code:addons/KSW_documents/models/ksw_document.py:0
 msgid "Differs from %(o)s (not changed): %(d)s"
 msgstr ""
 
 #. module: KSW_documents
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_upload_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
 msgid "Discard"
 msgstr ""
 
@@ -670,7 +664,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import__display_name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__display_name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_owner_mixin__display_name
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__display_name
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__display_name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__display_name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_fleet_vehicle__display_name
@@ -681,10 +677,15 @@ msgstr ""
 #. module: KSW_documents
 #: model:ir.model,name:KSW_documents.model_ksw_document
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__type_id
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__type_id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__type_id
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__type_id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__type_id
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_request_search
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_owner_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
 msgid "Document"
 msgstr ""
@@ -728,7 +729,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ai_reader.py:0
 #: code:addons/KSW_documents/models/ai_reader.py:0
 msgid "Document type not recognised: choose it."
 msgstr ""
@@ -738,6 +738,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_documents.field_hr_employee__x_document_ids
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_company_registration__document_ids
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_fleet_vehicle__x_document_ids
+#: model:ir.ui.menu,name:KSW_documents.menu_documents_all
 #: model:ir.ui.menu,name:KSW_documents.menu_documents_root
 #: model:res.groups.privilege,name:KSW_documents.privilege_documents
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_employee_form_documents
@@ -773,21 +774,18 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Documents recorded"
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Documents renewed"
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Documents unchanged"
 msgstr ""
@@ -823,6 +821,11 @@ msgid "Driver Card"
 msgstr ""
 
 #. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_import_form
+msgid "Driver Card No."
+msgstr ""
+
+#. module: KSW_documents
 #: model:ksw.document.type,name:KSW_documents.type_driving_licence
 msgid "Driving Licence"
 msgstr ""
@@ -838,8 +841,10 @@ msgstr ""
 #: model:ir.model,name:KSW_documents.model_hr_employee
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__employee_id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__employee_id
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__employee_id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__employee_id
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__applies_to__employee
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_requirement__owner_type__employee
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_type__applies_to__employee
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_upload_wizard__applies_to__employee
 msgid "Employee"
@@ -847,14 +852,12 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Employee No."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Employee No. %(n)s is also on %(e)s in Odoo."
 msgstr ""
@@ -866,14 +869,12 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Employee No. in Odoo %(o)s, in Qiwa %(q)s."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Employee details filled"
 msgstr ""
@@ -884,9 +885,14 @@ msgid "Employee in Odoo"
 msgstr ""
 
 #. module: KSW_documents
-#: model:ir.ui.menu,name:KSW_documents.menu_documents_missing_employees
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
 msgid "Employees"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_type__required_for__public_transport_custodians
+msgid "Employees who hold a public-transport vehicle (نقل عام)"
 msgstr ""
 
 #. module: KSW_documents
@@ -907,7 +913,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Employer no. %s is not one of the registrations."
 msgstr ""
@@ -954,20 +959,19 @@ msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__expiry_status__expired
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__x_status__expired
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
 msgid "Expired"
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document.py:0
 #: code:addons/KSW_documents/models/ksw_document.py:0
 msgid "Expired %(d)s: %(n)s"
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document.py:0
 #: code:addons/KSW_documents/models/ksw_document.py:0
 msgid "Expires %(d)s: %(n)s"
 msgstr ""
@@ -986,16 +990,21 @@ msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__expiry_date
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
 msgid "Expiry Date"
 msgstr ""
 
 #. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
 msgid "Expiry Month"
 msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__expiry_status__unknown
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__x_status__unknown
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_requirement__status__unknown
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 msgid "Expiry Not Entered"
 msgstr ""
 
@@ -1006,7 +1015,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ai_reader.py:0
 #: code:addons/KSW_documents/models/ai_reader.py:0
 msgid "Expiry as printed: %s (converted to Gregorian; check it)."
 msgstr ""
@@ -1023,7 +1031,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Failed the tank inspection: %s"
 msgstr ""
@@ -1035,35 +1042,30 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document.py:0
 #: code:addons/KSW_documents/models/ksw_document.py:0
 msgid "Filed as history: %(d)s (valid to %(e)s) is newer."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document.py:0
 #: code:addons/KSW_documents/models/ksw_document.py:0
 msgid "Fill in the document number of %s."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document.py:0
 #: code:addons/KSW_documents/models/ksw_document.py:0
 msgid "Fill in the expiry date of %s."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document.py:0
 #: code:addons/KSW_documents/models/ksw_document.py:0
 msgid "Filled on %(o)s: %(f)s"
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Fleet No."
 msgstr ""
@@ -1157,20 +1159,19 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_request.py:0
 #: code:addons/KSW_documents/models/ksw_document_request.py:0
 msgid "HR already has a request for the %(t)s of %(e)s."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_request.py:0
 #: code:addons/KSW_documents/models/ksw_document_request.py:0
 msgid "HR registered %(d)s. %(n)s can go ahead."
 msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__has_expiry
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__has_expiry
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__has_expiry
 msgid "Has Expiry"
 msgstr ""
@@ -1196,14 +1197,18 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Holds %(v)s with a %(c)s licence."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
+#: code:addons/KSW_documents/models/ksw_document_import.py:0
+msgid "Holds %s in custody but has no driver card in this export."
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Holds %s in custody but has no driving licence in this export."
 msgstr ""
@@ -1222,7 +1227,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import__id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_owner_mixin__id
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__id
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_fleet_vehicle__id
@@ -1268,6 +1275,7 @@ msgstr ""
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__import_id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__import_id
+#: model:ir.ui.menu,name:KSW_documents.menu_documents_import
 msgid "Import"
 msgstr ""
 
@@ -1308,14 +1316,12 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Inspection expiry"
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Inspection request %s"
 msgstr ""
@@ -1338,8 +1344,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_batch.py:0
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_batch.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Iqama / ID number"
@@ -1357,7 +1361,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Iqama expiry"
 msgstr ""
@@ -1373,12 +1376,12 @@ msgstr ""
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_company_registration__issue_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__issue_date
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__issue_date
 msgid "Issue Date"
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_batch.py:0
 #: code:addons/KSW_documents/models/ksw_document_batch.py:0
 msgid ""
 "Issued to %(n)s (%(r)s): no registration in Odoo has this number. Add it "
@@ -1403,7 +1406,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Istimara expiry"
 msgstr ""
@@ -1420,7 +1422,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid ""
 "Joining date in Odoo %(o)s, in Qiwa %(q)s: annual leave and end of service "
@@ -1445,7 +1446,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_batch__write_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import__write_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__write_uid
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__write_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__write_uid
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__write_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__write_uid
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__write_uid
 msgid "Last Updated by"
@@ -1457,7 +1460,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_batch__write_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import__write_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__write_date
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__write_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__write_date
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__write_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__write_date
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__write_date
 msgid "Last Updated on"
@@ -1490,14 +1495,12 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Licence expiry"
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Licence expiry not a date: %s"
 msgstr ""
@@ -1510,7 +1513,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_batch.py:0
 #: code:addons/KSW_documents/models/ksw_document_batch.py:0
 msgid "Main CR %s"
 msgstr ""
@@ -1557,7 +1559,8 @@ msgid "Messages"
 msgstr ""
 
 #. module: KSW_documents
-#: model:ir.ui.menu,name:KSW_documents.menu_documents_missing
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_requirement__status__missing
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 msgid "Missing"
 msgstr ""
 
@@ -1627,13 +1630,13 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_batch.py:0
 #: code:addons/KSW_documents/models/ksw_document_batch.py:0
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_batch__name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import__name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__person_name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__name
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__name
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__name
 msgid "Name"
 msgstr ""
@@ -1645,7 +1648,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/wizard/upload_wizard.py:0
 #: code:addons/KSW_documents/wizard/upload_wizard.py:0
 msgid "Name on the document (%(d)s) does not look like %(e)s."
 msgstr ""
@@ -1653,6 +1655,29 @@ msgstr ""
 #. module: KSW_documents
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__source__naql
 msgid "Naql"
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/models/ksw_document_import.py:0
+msgid "Naql: %s"
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/models/ksw_document_import.py:0
+msgid "Naql: %s card"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_import__source__naql_driver_cards
+msgid "Naql: Driver Cards"
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/models/ksw_document_import.py:0
+msgid "Naql: card %s."
 msgstr ""
 
 #. module: KSW_documents
@@ -1667,7 +1692,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/owners.py:0
 #: code:addons/KSW_documents/models/owners.py:0
 msgid "Nationality not recorded"
 msgstr ""
@@ -1694,6 +1718,7 @@ msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__expiry_status__none
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__x_status__no_expiry
 msgid "No Expiry"
 msgstr ""
 
@@ -1706,7 +1731,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid ""
 "No longer in the Absher export: sold, scrapped or transferred? Archive it in"
@@ -1715,28 +1739,24 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document.py:0
 #: code:addons/KSW_documents/models/ksw_document.py:0
 msgid "No scan attached."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "No tank licence yet: %s"
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "No valid insurance on Absher."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "No vehicle in Odoo with this chassis no."
 msgstr ""
@@ -1758,7 +1778,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Not an employee in Odoo: add the employee, then preview again."
 msgstr ""
@@ -1771,7 +1790,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Not required yet (new vehicle), per Absher."
 msgstr ""
@@ -1783,6 +1801,8 @@ msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__number
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__number
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
 msgid "Number"
 msgstr ""
 
@@ -1830,36 +1850,30 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Older than the register (ignored)"
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document.py:0
 #: code:addons/KSW_documents/models/ksw_document.py:0
 msgid "Only HR confirms a document."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Only HR imports government exports."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_request.py:0
 #: code:addons/KSW_documents/models/ksw_document_request.py:0
 msgid "Only HR registers the document of %s."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_batch.py:0
-#: code:addons/KSW/KSW_documents/wizard/upload_wizard.py:0
 #: code:addons/KSW_documents/models/ksw_document_batch.py:0
 #: code:addons/KSW_documents/wizard/upload_wizard.py:0
 msgid "Only HR uploads documents."
@@ -1906,7 +1920,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Outside the Kingdom now (Muqeem)."
 msgstr ""
@@ -1938,7 +1951,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Passport expiry"
 msgstr ""
@@ -1950,8 +1962,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_batch.py:0
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_batch.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import_line__plate
@@ -1965,21 +1975,18 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Plate digits"
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Plate in Odoo %(o)s ≠ Absher %(a)s"
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/wizard/upload_wizard.py:0
 #: code:addons/KSW_documents/wizard/upload_wizard.py:0
 msgid "Plate on the document (%(d)s) differs from the vehicle's (%(v)s)."
 msgstr ""
@@ -1996,7 +2003,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Preview the export first."
 msgstr ""
@@ -2018,14 +2024,12 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Qiwa contract: %s"
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Qiwa: %s"
 msgstr ""
@@ -2065,8 +2069,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ai_reader.py:0
-#: code:addons/KSW/KSW_documents/models/ksw_document_batch.py:0
 #: code:addons/KSW_documents/models/ai_reader.py:0
 #: code:addons/KSW_documents/models/ksw_document_batch.py:0
 msgid ""
@@ -2119,14 +2121,12 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Registered under %(o)s in Odoo, %(g)s here: check which is right."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_batch.py:0
 #: code:addons/KSW_documents/models/ksw_document_batch.py:0
 msgid "Registration %s"
 msgstr ""
@@ -2143,6 +2143,7 @@ msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__state__replaced
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__x_status__replaced
 msgid "Replaced"
 msgstr ""
 
@@ -2160,7 +2161,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_request.py:0
 #: code:addons/KSW_documents/models/ksw_document_request.py:0
 msgid "Requested by %(u)s (%(r)s): %(n)s"
 msgstr ""
@@ -2207,14 +2207,12 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_batch.py:0
 #: code:addons/KSW_documents/models/ksw_document_batch.py:0
 msgid "Same person as another document"
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_batch.py:0
 #: code:addons/KSW_documents/models/ksw_document_batch.py:0
 msgid "Same vehicle as another document"
 msgstr ""
@@ -2310,28 +2308,24 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_request.py:0
 #: code:addons/KSW_documents/models/ksw_document_request.py:0
 msgid "The %(t)s of %(e)s is already registered and valid."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ai_reader.py:0
 #: code:addons/KSW_documents/models/ai_reader.py:0
 msgid "The AI reader could not be reached (%s). Fill the document by hand."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ai_reader.py:0
 #: code:addons/KSW_documents/models/ai_reader.py:0
 msgid "The AI reader found no document: fill it by hand."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ai_reader.py:0
 #: code:addons/KSW_documents/models/ai_reader.py:0
 msgid "The AI reader gave no usable answer: fill the document by hand."
 msgstr ""
@@ -2357,21 +2351,18 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ai_reader.py:0
 #: code:addons/KSW_documents/models/ai_reader.py:0
 msgid "The reader was only %s confident: check every field."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "This is not the %(s)s export: no «%(c)s» column found."
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid ""
 "This is the Absher driving licence export: choose \"Absher Business: Driving"
@@ -2391,7 +2382,7 @@ msgstr ""
 #. module: KSW_documents
 #: model:ir.actions.act_window,name:KSW_documents.action_ksw_document_to_confirm
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__state__draft
-#: model:ir.ui.menu,name:KSW_documents.menu_documents_to_confirm
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__x_status__to_confirm
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_batch_list
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
 msgid "To Confirm"
@@ -2419,7 +2410,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Total loss (accident) per the report."
 msgstr ""
@@ -2431,7 +2421,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/wizard/upload_wizard.py:0
 #: code:addons/KSW_documents/wizard/upload_wizard.py:0
 msgid "Type guessed as the first possible one: check it."
 msgstr ""
@@ -2462,20 +2451,15 @@ msgid "Update"
 msgstr ""
 
 #. module: KSW_documents
-#: model_terms:ir.ui.view,arch_db:KSW_documents.view_employee_list_documents
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_upload_wizard_form
-#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_fleet_vehicle_list_documents
 msgid "Upload"
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/wizard/upload_wizard.py:0
 #: code:addons/KSW_documents/wizard/upload_wizard.py:0
 #: model:ir.model,name:KSW_documents.model_ksw_document_upload_wizard
-#: model_terms:ir.ui.view,arch_db:KSW_documents.view_employee_form_documents
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_upload_wizard_form
-#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_fleet_vehicle_form_documents
 msgid "Upload Documents"
 msgstr ""
 
@@ -2486,6 +2470,9 @@ msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__expiry_status__valid
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__x_status__valid
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_requirement__status__valid
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 msgid "Valid"
 msgstr ""
 
@@ -2498,8 +2485,10 @@ msgstr ""
 #: model:ir.model,name:KSW_documents.model_ksw_fleet_vehicle
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__vehicle_id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__vehicle_id
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__vehicle_id
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__vehicle_id
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__applies_to__vehicle
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_requirement__owner_type__vehicle
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_type__applies_to__vehicle
 #: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_upload_wizard__applies_to__vehicle
 msgid "Vehicle"
@@ -2517,7 +2506,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Vehicle details filled"
 msgstr ""
@@ -2528,14 +2516,13 @@ msgid "Vehicle in Odoo"
 msgstr ""
 
 #. module: KSW_documents
-#: model:ir.ui.menu,name:KSW_documents.menu_documents_missing_vehicles
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
 msgid "Vehicles"
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "Vehicles created"
 msgstr ""
@@ -2563,11 +2550,14 @@ msgid "Waiting for HR"
 msgstr ""
 
 #. module: KSW_documents
+#: model:ir.actions.act_window,name:KSW_documents.action_ksw_document_waiting
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__x_is_pending_my_action
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_import__x_is_pending_my_action
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__x_is_pending_my_action
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__x_is_pending_my_action
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_import_search
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_request_search
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
 msgid "Waiting for Me"
 msgstr ""
@@ -2632,7 +2622,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_batch.py:0
 #: code:addons/KSW_documents/models/ksw_document_batch.py:0
 msgid "Whose document this is was not found: choose it."
 msgstr ""
@@ -2688,14 +2677,12 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_batch.py:0
 #: code:addons/KSW_documents/models/ksw_document_batch.py:0
 msgid "in the register"
 msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_import.py:0
 #: code:addons/KSW_documents/models/ksw_document_import.py:0
 msgid "not inspected"
 msgstr ""
@@ -2709,7 +2696,6 @@ msgstr ""
 
 #. module: KSW_documents
 #. odoo-python
-#: code:addons/KSW/KSW_documents/models/ksw_document_batch.py:0
 #: code:addons/KSW_documents/models/ksw_document_batch.py:0
 msgid "this upload"
 msgstr ""
@@ -2727,4 +2713,486 @@ msgstr ""
 #. module: KSW_documents
 #: model:ir.model.fields,help:KSW_documents.field_ksw_company_registration__cr_number
 msgid "رقم السجل التجاري"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_owner_list
+msgid "Renew"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
+msgid "Expired. Renewed already? Record it here: the new one replaces this."
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
+msgid "Expires in"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
+msgid "days."
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
+msgid "Replaced. The current one is"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_list
+msgid "Import Government Export"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.actions.act_window,help:KSW_documents.action_ksw_document_expiring
+msgid ""
+"Nothing expiring. Renew a document from its row; many renewed at once\n"
+"            arrive with the monthly government export."
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+#: model:ir.model,name:KSW_documents.model_ksw_document_renew_wizard
+msgid "Renew a Document"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+msgid "Now"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+msgid "Renewed"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+msgid ""
+"Renewed in Absher, Muqeem or Naql? Type the new date from there: it replaces the current\n"
+"                    document at once. Next month's government export confirms it."
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+msgid "Save Renewal"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__old_number
+msgid "Current Number"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__old_expiry
+msgid "Current Expiry"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__number_required
+msgid "Number Required"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__expiry_date
+msgid "New Expiry Date"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__attachment_ids
+msgid "Scan (optional)"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__current_document_id
+msgid "Replaced By"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__source__manual
+msgid "Entered by HR"
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "Renew %s"
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "Only HR renews a document."
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "%s is no longer the current document."
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "Fill in the new expiry date."
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "%s has already passed: a renewal is valid after today."
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "The new expiry must be later than the current one (%s)."
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "Fill in the document number."
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "%s was not recorded as current: a newer one is already there."
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "Renewed by %(u)s: %(n)s, valid to %(e)s."
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "(no expiry)"
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "%(n)s renewed, valid to %(e)s."
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__document_id
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__document_id
+msgid "Current Document"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
+msgid ""
+"<span class=\"flex-grow-1\">Expired. Renewed already? Press Renew: the new "
+"one replaces this.</span>"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__state__confirmed
+msgid "Confirmed"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.actions.act_window,name:KSW_documents.action_ksw_document_expiring
+msgid "Due for Renewal"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document__x_status__expiring
+msgid "Expiring"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.actions.act_window,help:KSW_documents.action_ksw_document_expiring
+msgid ""
+"Nothing due for renewal. Renew a document from its row; many renewed at\n"
+"            once arrive with the monthly government export. Expired ones are under Waiting for Me."
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.actions.act_window,help:KSW_documents.action_ksw_document_waiting
+msgid "Nothing is waiting on you"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.actions.act_window,help:KSW_documents.action_ksw_document_waiting
+msgid ""
+"Scans to confirm, expired documents and documents with no expiry date show here.\n"
+"               What expires soon is under Due for Renewal."
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__x_status
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__status
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__status_text
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_owner_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
+msgid "Status"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_form
+msgid "days. Press Renew once the new one is issued."
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "%(n)s recorded, valid to %(e)s."
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "Choose the document to record."
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,help:KSW_documents.field_ksw_document_requirement__days_left
+msgid "Days until the expiry date; negative once it has passed."
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__department_id
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
+msgid "Department"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model,name:KSW_documents.model_ksw_document_requirement
+msgid "Document to Renew"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_graph
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_pivot
+msgid "Documents Overview"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_employee_form_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_fleet_vehicle_form_documents
+msgid "Documents on File"
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/models/ksw_document_requirement.py:0
+msgid "Documents to renew: %s"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.actions.server,name:KSW_documents.cron_document_alerts_ir_actions_server
+msgid "Documents: refresh the Renewals list"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.actions.server,name:KSW_documents.cron_weekly_digest_ir_actions_server
+msgid "Documents: weekly digest to the Documents officers"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_requirement__status__due_soon
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
+msgid "Due Soon"
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/models/ksw_document_requirement.py:0
+msgid "Due in %s days"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__owner_name
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
+msgid "Employee / Vehicle"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.actions.act_window,help:KSW_documents.action_ksw_document_requirement
+msgid "Every required document is valid"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__expiry_date
+msgid "Expires"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
+msgid "Expiring in 30 Days"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
+msgid "Expiring in 90 Days"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__owner_name
+msgid "For"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__has_class
+msgid "Has Class"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_requirement__status__info
+msgid "Information Needed"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__is_new
+msgid "Is New"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__note
+msgid "Note"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.actions.act_window,help:KSW_documents.action_ksw_document_overview
+msgid "Nothing is required yet"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.actions.act_window,help:KSW_documents.action_ksw_document_requirement
+msgid ""
+"One row per document an employee or a vehicle must hold: overdue first, then"
+" missing, then due soon."
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__request_id
+msgid "Open Request"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_list
+msgid "Open the employee or vehicle"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_requirement__status__overdue
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
+msgid "Overdue"
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/models/ksw_document_requirement.py:0
+msgid "Overdue %s days"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.actions.act_window,name:KSW_documents.action_ksw_document_overview
+#: model:ir.ui.menu,name:KSW_documents.menu_documents_overview
+msgid "Overview"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__owner_type
+msgid "Owner Type"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_owner_list
+msgid "Record"
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/wizard/renew_wizard.py:0
+msgid "Record %s"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.ui.menu,name:KSW_documents.menu_documents_register
+msgid "Register"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.actions.act_window,name:KSW_documents.action_ksw_document_requirement
+#: model:ir.ui.menu,name:KSW_documents.menu_documents_renewals
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_list
+msgid "Renewals"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_list
+msgid "Requested"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
+msgid "Requested by Someone"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_hr_employee__x_requirement_ids
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_fleet_vehicle__x_requirement_ids
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_employee_form_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_owner_list
+msgid "Required Documents"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_renew_wizard__requirement_id
+msgid "Requirement"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
+msgid "Save"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.ui.menu,name:KSW_documents.menu_documents_bulk
+msgid "Scan Documents"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_requirement__status_rank
+msgid "Status Rank"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_owner_list
+msgid "To Know First"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_employee_form_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_fleet_vehicle_form_documents
+msgid "Upload Scans"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,help:KSW_documents.field_ksw_document_requirement__note
+msgid "What must be known before the documents can be asked for."
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.actions.act_window,help:KSW_documents.action_ksw_document_overview
+msgid ""
+"Which documents each kind of employee and vehicle must hold is set on the "
+"Document Types."
 msgstr ""

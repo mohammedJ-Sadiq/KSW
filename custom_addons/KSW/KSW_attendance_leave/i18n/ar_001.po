@@ -115,9 +115,13 @@ msgid "Absence records created: %d"
 msgstr "سجلات الغياب المنشأة: %d"
 
 #. module: KSW_attendance_leave
+#. odoo-python
 #. odoo-javascript
 #: code:addons/KSW_attendance_leave/static/src/leave_stats/leave_stats.xml:0
 #: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_list_inherit_coverage
+#: code:addons/KSW_attendance_leave/wizard/ksw_attendance_correction.py:0
+#: model:ir.model.fields.selection,name:KSW_attendance_leave.selection__hr_attendance__x_day_status__absent
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_search_daily
 msgid "Absent"
 msgstr "غائب"
 
@@ -184,6 +188,8 @@ msgstr "أيقونة السهم"
 
 #. module: KSW_attendance_leave
 #: model:ir.model,name:KSW_attendance_leave.model_hr_attendance
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_ksw_attendance_correction__attendance_id
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
 msgid "Attendance"
 msgstr "الحضور والانصراف"
 
@@ -346,6 +352,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_attendance_leave.field_hr_leave_attendance_line__create_uid
 #: model:ir.model.fields,field_description:KSW_attendance_leave.field_ksw_attendance_download_wizard__create_uid
 #: model:ir.model.fields,field_description:KSW_attendance_leave.field_ksw_weekend_grant_wizard__create_uid
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_ksw_attendance_correction__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
@@ -353,6 +360,7 @@ msgstr "أنشئ بواسطة"
 #: model:ir.model.fields,field_description:KSW_attendance_leave.field_hr_leave_attendance_line__create_date
 #: model:ir.model.fields,field_description:KSW_attendance_leave.field_ksw_attendance_download_wizard__create_date
 #: model:ir.model.fields,field_description:KSW_attendance_leave.field_ksw_weekend_grant_wizard__create_date
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_ksw_attendance_correction__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
@@ -419,6 +427,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_attendance_leave.field_ksw_biometric_scope_mixin__display_name
 #: model:ir.model.fields,field_description:KSW_attendance_leave.field_ksw_weekend_grant_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_attendance_leave.field_resource_calendar_leaves__display_name
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_ksw_attendance_correction__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -467,6 +476,8 @@ msgstr "دقائق الخروج المبكر المتبقية بعد خصم ال
 
 #. module: KSW_attendance_leave
 #: model:ir.model,name:KSW_attendance_leave.model_hr_employee
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_ksw_attendance_correction__employee_id
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_search_daily
 msgid "Employee"
 msgstr "الموظف"
 
@@ -562,6 +573,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_attendance_leave.field_ksw_biometric_scope_mixin__id
 #: model:ir.model.fields,field_description:KSW_attendance_leave.field_ksw_weekend_grant_wizard__id
 #: model:ir.model.fields,field_description:KSW_attendance_leave.field_resource_calendar_leaves__id
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_ksw_attendance_correction__id
 msgid "ID"
 msgstr "المعرف"
 
@@ -603,6 +615,7 @@ msgstr "نوع المشكلة"
 #: model:ir.model.fields,field_description:KSW_attendance_leave.field_hr_leave_attendance_line__write_uid
 #: model:ir.model.fields,field_description:KSW_attendance_leave.field_ksw_attendance_download_wizard__write_uid
 #: model:ir.model.fields,field_description:KSW_attendance_leave.field_ksw_weekend_grant_wizard__write_uid
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_ksw_attendance_correction__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
@@ -610,11 +623,14 @@ msgstr "آخر تحديث بواسطة"
 #: model:ir.model.fields,field_description:KSW_attendance_leave.field_hr_leave_attendance_line__write_date
 #: model:ir.model.fields,field_description:KSW_attendance_leave.field_ksw_attendance_download_wizard__write_date
 #: model:ir.model.fields,field_description:KSW_attendance_leave.field_ksw_weekend_grant_wizard__write_date
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_ksw_attendance_correction__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
 #. module: KSW_attendance_leave
 #: model:ir.model.fields.selection,name:KSW_attendance_leave.selection__hr_leave_attendance_line__issue_type__late
+#: model:ir.model.fields.selection,name:KSW_attendance_leave.selection__hr_attendance__x_day_status__late
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_list_daily
 msgid "Late"
 msgstr "متأخر"
 
@@ -898,6 +914,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_attendance_leave/models/hr_leave.py:0
 #: model:ir.model,name:KSW_attendance_leave.model_hr_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_list_daily
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_search_daily
+#: code:addons/KSW_attendance_leave/models/hr_attendance.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_hr_attendance__x_leave_count
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
 msgid "Time Off"
 msgstr "الإجازات"
 
@@ -1026,8 +1047,8 @@ msgstr "لم تتم المزامنة قط"
 
 #. module: KSW_attendance_leave
 #: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_leave_view_form_inherit_attendance_issue
-msgid "✅ Submit"
-msgstr "✅ إرسال"
+msgid "Submit"
+msgstr "إرسال"
 
 #. module: KSW_attendance_leave
 #: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_leave_view_form_inherit_attendance_issue
@@ -1049,5 +1070,770 @@ msgstr "إعادة قراءة الحضور من جهاز البصمة متاحة
 #. module: KSW_attendance_leave
 #. odoo-python
 #: code:addons/KSW_attendance_leave/models/biometric_device_details.py:0
-msgid "Only the Settings administrator can change or operate the biometric devices. To re-read a period from a device, use Attendances ▸ Re-read from Device."
-msgstr "تعديل أجهزة البصمة وتشغيلها من صلاحية مسؤول الإعدادات فقط. لإعادة قراءة فترة من الجهاز استخدم: الحضور ▸ إعادة القراءة من جهاز البصمة."
+msgid ""
+"Only the Settings administrator can change or operate the biometric devices."
+" To re-read a period from a device, use Attendances ▸ Re-read from Device."
+msgstr ""
+"تعديل أجهزة البصمة وتشغيلها من صلاحية مسؤول الإعدادات فقط. لإعادة قراءة فترة"
+" من الجهاز استخدم: الحضور ▸ إعادة القراءة من جهاز البصمة."
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/models/hr_leave.py:0
+msgid ""
+"Another full-day time off already covers %(dates)s. Two full-day requests "
+"cannot share a day:"
+msgstr ""
+"توجد إجازة أخرى ليوم كامل تغطي %(dates)s مسبقاً. لا يجوز أن يجتمع طلبا إجازة"
+" ليوم كامل في يوم واحد:"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/models/hr_leave.py:0
+msgid ""
+"This request overlaps other time off on %(dates)s. It can still be saved; "
+"check it is not a duplicate:"
+msgstr ""
+"يتداخل هذا الطلب مع إجازة أخرى في %(dates)s. يمكن حفظه، لكن تأكد من أنه ليس "
+"طلباً مكرراً:"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/models/hr_leave.py:0
+msgid "%(type)s: %(date_from)s → %(date_to)s (%(state)s)"
+msgstr "%(type)s: %(date_from)s ← %(date_to)s (%(state)s)"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/models/hr_leave.py:0
+msgid "%(date)s: checked in %(check_in)s, checked out %(check_out)s"
+msgstr "%(date)s: بصمة حضور %(check_in)s، بصمة انصراف %(check_out)s"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/models/hr_leave.py:0
+msgid ""
+"%(type)s is a full-day time off, but you worked on:\n"
+"%(days)s\n"
+"\n"
+"A full-day time off cannot cover a day you checked in and out. If you were away for part of that day, request an Early/Late Minutes excuse for it instead."
+msgstr ""
+"%(type)s إجازة ليوم كامل، لكنك عملت في:\n"
+"%(days)s\n"
+"\n"
+"لا يمكن أن تغطي إجازة اليوم الكامل يوماً سجلت فيه بصمة حضور وانصراف. إذا تغيبت عن جزء من ذلك اليوم، فقدّم بدلاً من ذلك طلب عذر تأخير أو خروج مبكر عنه."
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_hr_leave__x_worked_day_notified_att_ids
+msgid "Worked Days Already Notified"
+msgstr "أيام عمل سبق الإشعار بها"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_hr_leave__x_is_worked_day_fix_mine
+msgid "Worked Day to Fix"
+msgstr "يوم عمل يلزم تصحيحه"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields,help:KSW_attendance_leave.field_hr_leave__x_worked_day_notified_att_ids
+msgid ""
+"Punches the employee was already told about, so each one is notified once."
+msgstr "البصمات التي سبق إشعار الموظف بها، حتى يُشعَر بكل بصمة مرة واحدة فقط."
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields,help:KSW_attendance_leave.field_hr_leave__x_is_worked_day_fix_mine
+msgid "My own pending full-day time off that covers a day I worked."
+msgstr "إجازتي ليوم كامل التي لم تُعتمد بعد وتغطي يوماً عملت فيه."
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_leave_view_search_worked_day
+msgid "Waiting for Me: Worked Day"
+msgstr "بانتظاري: يوم عمل"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/models/hr_attendance.py:0
+msgid ""
+"%(times)s · late %(late)s min · early %(early)s min · deduction %(ded)s"
+msgstr "%(times)s · تأخير %(late)s د · خروج مبكر %(early)s د · خصم %(ded)s"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.view_ksw_attendance_correction_form
+msgid "<span class=\"o_ksw_fact_label\">Employee</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الموظف</span>"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.view_ksw_attendance_correction_form
+msgid "<span class=\"o_ksw_fact_label\">Now</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الآن</span>"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.view_ksw_attendance_correction_form
+msgid "Add"
+msgstr "إضافة"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_list_correct
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_list_daily
+msgid "Add Attendance"
+msgstr "إضافة حضور"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields.selection,name:KSW_attendance_leave.selection__ksw_attendance_correction__mode__add
+msgid "Add a missing day"
+msgstr "إضافة يوم ناقص"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/wizard/ksw_attendance_correction.py:0
+msgid "After"
+msgstr "بعد"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/wizard/ksw_attendance_correction.py:0
+msgid "Attendance added"
+msgstr "أُضيف الحضور"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/wizard/ksw_attendance_correction.py:0
+msgid "Attendance corrected"
+msgstr "صُحح الحضور"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/models/hr_attendance.py:0
+msgid ""
+"Attendance is recorded by the system. To change it, use Correct Attendance: "
+"it asks for the reason and keeps the old times."
+msgstr ""
+"يسجل النظام الحضور. لتغييره استخدم تصحيح الحضور: يطلب السبب ويحتفظ بالأوقات "
+"السابقة."
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/wizard/ksw_attendance_correction.py:0
+msgid "Attendance row removed"
+msgstr "حُذف سجل الحضور"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/wizard/ksw_attendance_correction.py:0
+msgid "By:"
+msgstr "بواسطة:"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_ksw_attendance_correction__mode
+msgid "Change"
+msgstr "التغيير"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_hr_attendance__check_in
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_ksw_attendance_correction__check_in
+msgid "Check In"
+msgstr "الدخول"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_hr_attendance__check_out
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_ksw_attendance_correction__check_out
+msgid "Check Out"
+msgstr "الخروج"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/wizard/ksw_attendance_correction.py:0
+msgid "Choose the attendance to change."
+msgstr "اختر سجل الحضور المراد تغييره."
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_correct
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.view_ksw_attendance_correction_form
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid "Correct"
+msgstr "تصحيح"
+
+#. module: KSW_attendance_leave
+#: model:ir.actions.act_window,name:KSW_attendance_leave.action_ksw_attendance_correction
+#: model:ir.model,name:KSW_attendance_leave.model_ksw_attendance_correction
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.view_ksw_attendance_correction_form
+msgid "Correct Attendance"
+msgstr "تصحيح الحضور"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields.selection,name:KSW_attendance_leave.selection__ksw_attendance_correction__mode__correct
+msgid "Correct the times"
+msgstr "تصحيح الأوقات"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/wizard/ksw_attendance_correction.py:0
+msgid "Day:"
+msgstr "اليوم:"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.view_ksw_attendance_correction_form
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.ksw_weekend_grant_wizard_view_form
+msgid "Discard"
+msgstr "تجاهل"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/wizard/ksw_attendance_correction.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_list_daily
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_pivot_daily
+msgid "Early (min)"
+msgstr "الخروج المبكر (د)"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.view_ksw_attendance_correction_form
+msgid "Effect"
+msgstr "الأثر"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_ksw_attendance_correction__effect_html
+msgid "Effect Html"
+msgstr "معاينة الأثر"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/wizard/ksw_attendance_correction.py:0
+msgid "Enter a check-in and a later check-out."
+msgstr "أدخل وقت الدخول ووقت خروج بعده."
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/wizard/ksw_attendance_correction.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_list_daily
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_pivot_daily
+msgid "Late (min)"
+msgstr "التأخير (د)"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/wizard/ksw_attendance_correction.py:0
+msgid "No"
+msgstr "لا"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/wizard/ksw_attendance_correction.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_ksw_attendance_correction__current_summary
+msgid "Now"
+msgstr "الآن"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/wizard/ksw_attendance_correction.py:0
+msgid "Now:"
+msgstr "الآن:"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/models/hr_attendance.py:0
+msgid "Only an Attendance Administrator corrects attendance."
+msgstr "تصحيح الحضور لمسؤول الحضور فقط."
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_ksw_attendance_correction__reason
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.view_ksw_attendance_correction_form
+msgid "Reason"
+msgstr "السبب"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/wizard/ksw_attendance_correction.py:0
+msgid "Reason:"
+msgstr "السبب:"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.view_ksw_attendance_correction_form
+msgid "Remove"
+msgstr "حذف"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields.selection,name:KSW_attendance_leave.selection__ksw_attendance_correction__mode__remove
+msgid "Remove a duplicate row"
+msgstr "حذف سجل مكرر"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_hr_leave__duration_display
+msgid "Requested"
+msgstr "مطلوب"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/wizard/ksw_attendance_correction.py:0
+msgid "The deduction follows these minutes when the change is saved."
+msgstr "يتبع الخصم هذه الدقائق عند حفظ التغيير."
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/models/hr_attendance.py:0
+msgid ""
+"This is your own attendance: another Attendance Administrator approves it."
+msgstr "هذا حضورك أنت: يعتمده مسؤول حضور آخر."
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/models/hr_attendance.py:0
+msgid ""
+"This is your own attendance: another Attendance Administrator corrects it."
+msgstr "هذا حضورك أنت: يصححه مسؤول حضور آخر."
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/wizard/ksw_attendance_correction.py:0
+msgid "Was:"
+msgstr "كان:"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields,help:KSW_attendance_leave.field_ksw_attendance_correction__reason
+msgid "Why the attendance is changed. Kept on the record."
+msgstr "سبب تغيير الحضور. يُحفظ على السجل."
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/wizard/ksw_attendance_correction.py:0
+msgid "Write why the attendance is changed: it stays on the record."
+msgstr "اكتب سبب تغيير الحضور: يبقى على السجل."
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_hr_attendance__x_can_correct
+msgid "X Can Correct"
+msgstr "يمكنه التصحيح"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/wizard/ksw_attendance_correction.py:0
+msgid "Yes"
+msgstr "نعم"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/models/hr_attendance.py:0
+msgid "absent"
+msgstr "غائب"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.view_ksw_attendance_correction_form
+msgid ""
+"e.g. Missed check-out, confirmed by the supervisor; device clock 90 min "
+"behind"
+msgstr "مثال: لم يسجل الخروج، وأكده المشرف؛ ساعة الجهاز متأخرة 90 دقيقة"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/wizard/ksw_attendance_correction.py:0
+msgid "no attendance"
+msgstr "لا يوجد حضور"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/wizard/ksw_attendance_correction.py:0
+msgid "removed"
+msgstr "محذوف"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid ""
+"<i class=\"fa fa-check-circle\" role=\"img\" aria-label=\"Covered\" title=\"Covered\"/>\n"
+"                        <span class=\"o_ksw_next_text\">Nothing is deducted for this day.</span>"
+msgstr ""
+"<i class=\"fa fa-check-circle\" role=\"img\" aria-label=\"&#x645;&#x63A;&#x637;&#x649;\" title=\"&#x645;&#x63A;&#x637;&#x649;\"/>\n"
+"                        <span class=\"o_ksw_next_text\">لا يُخصم شيء عن هذا اليوم.</span>"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid ""
+"<i class=\"fa fa-clock-o\" role=\"img\" aria-label=\"Late or early\" title=\"Late or early\"/>\n"
+"                        <span class=\"o_ksw_next_text\"><b class=\"me-1\">Late or left early.</b>The minutes are deducted unless\n"
+"                            an excuse is approved in Time Off.</span>"
+msgstr ""
+"<i class=\"fa fa-clock-o\" role=\"img\" aria-label=\"&#x62A;&#x623;&#x62E;&#x64A;&#x631; &#x623;&#x648; &#x62E;&#x631;&#x648;&#x62C; &#x645;&#x628;&#x643;&#x631;\" title=\"&#x62A;&#x623;&#x62E;&#x64A;&#x631; &#x623;&#x648; &#x62E;&#x631;&#x648;&#x62C; &#x645;&#x628;&#x643;&#x631;\"/>\n"
+"                        <span class=\"o_ksw_next_text\"><b class=\"me-1\">متأخر أو خرج مبكراً.</b>تُخصم الدقائق ما لم يُعتمد عذر في الإجازات.</span>"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid ""
+"<i class=\"fa fa-exclamation-triangle\" role=\"img\" aria-label=\"Missing punch\" title=\"Missing punch\"/>\n"
+"                        <span class=\"o_ksw_next_text\"><b class=\"me-1\">One punch only.</b>The day counts the missing time as\n"
+"                            late or early. If the employee was there, an Attendance Administrator corrects it with the reason.</span>"
+msgstr ""
+"<i class=\"fa fa-exclamation-triangle\" role=\"img\" aria-label=\"&#x628;&#x635;&#x645;&#x629; &#x646;&#x627;&#x642;&#x635;&#x629;\" title=\"&#x628;&#x635;&#x645;&#x629; &#x646;&#x627;&#x642;&#x635;&#x629;\"/>\n"
+"                        <span class=\"o_ksw_next_text\"><b class=\"me-1\">بصمة واحدة فقط.</b>يُحتسب الوقت الناقص تأخيراً أو خروجاً مبكراً. إن كان الموظف حاضراً فيصححه مسؤول الحضور مع ذكر السبب.</span>"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid ""
+"<i class=\"fa fa-user-times\" role=\"img\" aria-label=\"Absent\" title=\"Absent\"/>\n"
+"                        <span class=\"o_ksw_next_text\"><b class=\"me-1\">Absent, no time off.</b>Deducted unless a time off\n"
+"                            request covers the day.</span>"
+msgstr ""
+"<i class=\"fa fa-user-times\" role=\"img\" aria-label=\"&#x63A;&#x627;&#x626;&#x628;\" title=\"&#x63A;&#x627;&#x626;&#x628;\"/>\n"
+"                        <span class=\"o_ksw_next_text\"><b class=\"me-1\">غياب بدون إجازة.</b>يُخصم ما لم يغطِّ اليومَ طلبُ إجازة.</span>"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid "<span class=\"o_ksw_fact_label\">Early (min)</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الخروج المبكر (د)</span>"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid "<span class=\"o_ksw_fact_label\">In</span>"
+msgstr "<span class=\"o_ksw_fact_label\">دخول</span>"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid "<span class=\"o_ksw_fact_label\">Late (min)</span>"
+msgstr "<span class=\"o_ksw_fact_label\">التأخير (د)</span>"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid "<span class=\"o_ksw_fact_label\">Out</span>"
+msgstr "<span class=\"o_ksw_fact_label\">خروج</span>"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid "<span class=\"o_ksw_fact_label\">Public Holiday</span>"
+msgstr "<span class=\"o_ksw_fact_label\">عطلة رسمية</span>"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid "<span class=\"o_ksw_fact_label\">Worked</span>"
+msgstr "<span class=\"o_ksw_fact_label\">العمل</span>"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid "As Read from the Device"
+msgstr "كما قُرئ من الجهاز"
+
+#. module: KSW_attendance_leave
+#: model:ir.actions.act_window,name:KSW_attendance_leave.action_ksw_attendance_analysis
+#: model:ir.ui.menu,name:KSW_attendance_leave.menu_ksw_attendance_analysis
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_graph_daily
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_pivot_daily
+msgid "Attendance Analysis"
+msgstr "تحليل الحضور"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid "Attendance ·"
+msgstr "الحضور ·"
+
+#. module: KSW_attendance_leave
+#: model:ir.actions.act_window,name:KSW_attendance_leave.action_ksw_attendance_daily
+#: model:ir.ui.menu,name:KSW_attendance_leave.menu_ksw_attendance_daily
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_list_daily
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_search_daily
+msgid "Daily Attendance"
+msgstr "الحضور اليومي"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_hr_attendance__x_day_label
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_list_daily
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_search_daily
+msgid "Day"
+msgstr "اليوم"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_search_daily
+msgid "Department"
+msgstr "القسم"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_list_daily
+msgid "Early"
+msgstr "خروج مبكر"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields.selection,name:KSW_attendance_leave.selection__hr_attendance__x_day_status__excused
+msgid "Excused"
+msgstr "معذور"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_hr_attendance__x_in_label
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_list_daily
+msgid "In"
+msgstr "دخول"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_search_daily
+msgid "Last Month"
+msgstr "الشهر الماضي"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields.selection,name:KSW_attendance_leave.selection__hr_attendance__x_day_status__late_early
+msgid "Late and left early"
+msgstr "متأخر وخرج مبكراً"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_search_daily
+msgid "Late or Left Early"
+msgstr "متأخر أو خرج مبكراً"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields,help:KSW_attendance_leave.field_hr_attendance__x_is_exception
+msgid "Late, left early, missing punch or absent without time off."
+msgstr "متأخر، أو خرج مبكراً، أو بصمة ناقصة، أو غائب بدون إجازة."
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields.selection,name:KSW_attendance_leave.selection__hr_attendance__x_day_status__early
+msgid "Left early"
+msgstr "خرج مبكراً"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_search_daily
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_hr_attendance__x_missing_decision
+msgid "Missing Punch"
+msgstr "بصمة ناقصة"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields.selection,name:KSW_attendance_leave.selection__hr_attendance__x_day_status__missing
+msgid "Missing punch"
+msgstr "بصمة ناقصة"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_hr_attendance__x_is_exception
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_search_daily
+msgid "Needs a Look"
+msgstr "يحتاج مراجعة"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.actions.act_window,help:KSW_attendance_leave.action_ksw_attendance_daily
+msgid "No attendance for this selection"
+msgstr "لا يوجد حضور لهذا الاختيار"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_search_daily
+msgid "On Time Off or Excused"
+msgstr "في إجازة أو معذور"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields.selection,name:KSW_attendance_leave.selection__hr_attendance__x_day_status__covered
+msgid "On time off"
+msgstr "في إجازة"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_hr_attendance__x_out_label
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_list_daily
+msgid "Out"
+msgstr "خروج"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields.selection,name:KSW_attendance_leave.selection__hr_attendance__x_day_status__present
+msgid "Present"
+msgstr "حاضر"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields,help:KSW_attendance_leave.field_hr_attendance__x_day_status
+msgid ""
+"Present, late, left early, missing punch, absent, on time off, excused, paid"
+" rest day or public holiday."
+msgstr ""
+"حاضر، متأخر، خرج مبكراً، بصمة ناقصة، غائب، في إجازة، معذور، راحة مدفوعة أو "
+"عطلة رسمية."
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields.selection,name:KSW_attendance_leave.selection__hr_attendance__x_day_status__holiday
+msgid "Public holiday"
+msgstr "عطلة رسمية"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_search_daily
+msgid "Rest Days and Holidays"
+msgstr "أيام الراحة والعطل"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields.selection,name:KSW_attendance_leave.selection__hr_attendance__x_day_status__rest
+msgid "Rest day (paid)"
+msgstr "راحة مدفوعة"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_hr_attendance__x_day_status
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_search_daily
+msgid "Status"
+msgstr "الحالة"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.actions.act_window,help:KSW_attendance_leave.action_ksw_attendance_daily
+msgid ""
+"The devices and the attendance sheets write a row for every employee-day."
+msgstr "تسجل الأجهزة وكشوف الحضور سطراً لكل موظف عن كل يوم."
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_search_daily
+msgid "This Month"
+msgstr "هذا الشهر"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid "Time Off Covering the Day"
+msgstr "الإجازة التي تغطي اليوم"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_search_daily
+msgid "Today"
+msgstr "اليوم"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_list_daily
+msgid "Worked"
+msgstr "العمل"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid ""
+"min ·\n"
+"                            early"
+msgstr "د · مبكر"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid ""
+"min,\n"
+"                            before time off was applied."
+msgstr "د، قبل تطبيق الإجازة."
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid ""
+"·\n"
+"                            late"
+msgstr "· تأخير"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid ""
+"<i class=\"fa fa-check-circle\" role=\"img\" aria-label=\"Missing punch\" title=\"Missing punch\"/>\n"
+"                        <span class=\"o_ksw_next_text\"><b class=\"me-1\">One punch only, paid without deduction.</b>Nobody\n"
+"                            decided it before the month's payslip was confirmed.</span>"
+msgstr ""
+"<i class=\"fa fa-check-circle\" role=\"img\" aria-label=\"&#x628;&#x635;&#x645;&#x629; &#x646;&#x627;&#x642;&#x635;&#x629;\" title=\"&#x628;&#x635;&#x645;&#x629; &#x646;&#x627;&#x642;&#x635;&#x629;\"/>\n"
+"                        <span class=\"o_ksw_next_text\"><b class=\"me-1\">بصمة واحدة فقط، صُرفت دون خصم.</b>لم يُبتّ فيها قبل تأكيد كشف راتب الشهر.</span>"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid ""
+"<i class=\"fa fa-exclamation-triangle\" role=\"img\" aria-label=\"Missing punch\" title=\"Missing punch\"/>\n"
+"                        <span class=\"o_ksw_next_text\"><b class=\"me-1\">One punch only, deducted as recorded.</b>The missing\n"
+"                            time counts as late or early.</span>"
+msgstr ""
+"<i class=\"fa fa-exclamation-triangle\" role=\"img\" aria-label=\"&#x628;&#x635;&#x645;&#x629; &#x646;&#x627;&#x642;&#x635;&#x629;\" title=\"&#x628;&#x635;&#x645;&#x629; &#x646;&#x627;&#x642;&#x635;&#x629;\"/>\n"
+"                        <span class=\"o_ksw_next_text\"><b class=\"me-1\">بصمة واحدة فقط، خُصمت كما سُجّلت.</b>يُحتسب الوقت الناقص تأخيرًا أو خروجًا مبكرًا.</span>"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid ""
+"<i class=\"fa fa-exclamation-triangle\" role=\"img\" aria-label=\"Missing punch\" title=\"Missing punch\"/>\n"
+"                        <span class=\"o_ksw_next_text\"><b class=\"me-1\">One punch only, not deducted yet.</b>An Attendance\n"
+"                            Administrator corrects the times if the employee was there, or deducts the day as recorded.\n"
+"                            Undecided when the month's payslip is confirmed, it is paid without deduction.</span>"
+msgstr ""
+"<i class=\"fa fa-exclamation-triangle\" role=\"img\" aria-label=\"&#x628;&#x635;&#x645;&#x629; &#x646;&#x627;&#x642;&#x635;&#x629;\" title=\"&#x628;&#x635;&#x645;&#x629; &#x646;&#x627;&#x642;&#x635;&#x629;\"/>\n"
+"                        <span class=\"o_ksw_next_text\"><b class=\"me-1\">بصمة واحدة فقط، لم تُخصم بعد.</b>يصحح مسؤول الحضور الأوقات إن كان الموظف حاضرًا، أو يخصم اليوم كما سُجّل. وإن لم يُبتّ فيه عند تأكيد كشف راتب الشهر يُصرف دون خصم.</span>"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_list_daily
+msgid "Deduct as Recorded"
+msgstr "خصم كما سُجّل"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_list_daily
+msgid ""
+"Deduct the selected missing punches as recorded? Correct the ones where the "
+"employee was there instead."
+msgstr ""
+"خصم البصمات الناقصة المحددة كما سُجّلت؟ صحّح بدلًا من ذلك الأيام التي كان "
+"الموظف فيها حاضرًا."
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid ""
+"Deduct this day as recorded? If the employee was there, correct the times "
+"instead."
+msgstr ""
+"خصم هذا اليوم كما سُجّل؟ إن كان الموظف حاضرًا فصحّح الأوقات بدلًا من ذلك."
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields.selection,name:KSW_attendance_leave.selection__hr_attendance__x_missing_decision__deduct
+msgid "Deducted as recorded"
+msgstr "خُصم كما سُجّل"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_hr_attendance__x_is_missing_held
+msgid "Missing Punch to Decide"
+msgstr "بصمة ناقصة بانتظار القرار"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_search_daily
+msgid "Missing Punch, to Decide"
+msgstr "بصمة ناقصة، بانتظار القرار"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/models/hr_attendance.py:0
+msgid "Missing punch deducted as recorded by %(user)s."
+msgstr "خُصمت البصمة الناقصة كما سُجّلت بواسطة %(user)s."
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/models/hr_attendance.py:0
+msgid "None of these days is a missing punch waiting for a decision."
+msgstr "لا يوجد بين هذه الأيام بصمة ناقصة بانتظار القرار."
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields.selection,name:KSW_attendance_leave.selection__hr_attendance__x_missing_decision__lapsed
+msgid "Paid without deduction"
+msgstr "صُرف دون خصم"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields,field_description:KSW_attendance_leave.field_hr_attendance__x_is_pending_my_action
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_search_daily
+msgid "Waiting for Me"
+msgstr "بانتظاري"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid ""
+"<i class=\"fa fa-check-circle\" role=\"img\" aria-label=\"Excused\" title=\"Excused\"/>\n"
+"                        <span class=\"o_ksw_next_text\"><b class=\"me-1\">Came to work, late or early excused.</b>An approved\n"
+"                            late or early excuse covers the minutes: nothing is deducted.</span>"
+msgstr ""
+"<i class=\"fa fa-check-circle\" role=\"img\" aria-label=\"&#x645;&#x639;&#x630;&#x648;&#x631;\" title=\"&#x645;&#x639;&#x630;&#x648;&#x631;\"/>\n"
+"                        <span class=\"o_ksw_next_text\"><b class=\"me-1\">حضر للعمل، والتأخير أو الخروج المبكر بعذر.</b>عذر تأخير أو خروج مبكر معتمد يغطي الدقائق: لا يُخصم شيء.</span>"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid ""
+"<i class=\"fa fa-check-circle\" role=\"img\" aria-label=\"On time off\" title=\"On time off\"/>\n"
+"                        <span class=\"o_ksw_next_text\"><b class=\"me-1\">On time off.</b>Away the whole day on approved\n"
+"                            time off: nothing is deducted.</span>"
+msgstr ""
+"<i class=\"fa fa-check-circle\" role=\"img\" aria-label=\"&#x641;&#x64A; &#x625;&#x62C;&#x627;&#x632;&#x629;\" title=\"&#x641;&#x64A; &#x625;&#x62C;&#x627;&#x632;&#x629;\"/>\n"
+"                        <span class=\"o_ksw_next_text\"><b class=\"me-1\">في إجازة.</b>غائب طوال اليوم بإجازة معتمدة: لا يُخصم شيء.</span>"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid ""
+"<i class=\"fa fa-check-circle\" role=\"img\" aria-label=\"Paid day off\" title=\"Paid day off\"/>\n"
+"                        <span class=\"o_ksw_next_text\">Nothing is deducted for this day.</span>"
+msgstr ""
+"<i class=\"fa fa-check-circle\" role=\"img\" aria-label=\"&#x64A;&#x648;&#x645; &#x631;&#x627;&#x62D;&#x629; &#x645;&#x62F;&#x641;&#x648;&#x639;\" title=\"&#x64A;&#x648;&#x645; &#x631;&#x627;&#x62D;&#x629; &#x645;&#x62F;&#x641;&#x648;&#x639;\"/>\n"
+"                        <span class=\"o_ksw_next_text\">لا يُخصم شيء عن هذا اليوم.</span>"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid ""
+"<i class=\"fa fa-plane\" role=\"img\" aria-label=\"Unpaid time off\" title=\"Unpaid time off\"/>\n"
+"                        <span class=\"o_ksw_next_text\"><b class=\"me-1\">On unpaid time off.</b>The time off covers the day,\n"
+"                            but its type is unpaid, so the day is deducted.</span>"
+msgstr ""
+"<i class=\"fa fa-plane\" role=\"img\" aria-label=\"&#x625;&#x62C;&#x627;&#x632;&#x629; &#x628;&#x62F;&#x648;&#x646; &#x623;&#x62C;&#x631;\" title=\"&#x625;&#x62C;&#x627;&#x632;&#x629; &#x628;&#x62F;&#x648;&#x646; &#x623;&#x62C;&#x631;\"/>\n"
+"                        <span class=\"o_ksw_next_text\"><b class=\"me-1\">في إجازة بدون أجر.</b>الإجازة تغطي اليوم، لكن نوعها بدون أجر، لذا يُخصم اليوم.</span>"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields.selection,name:KSW_attendance_leave.selection__hr_attendance__x_day_status__excused
+msgid "Late/early excused"
+msgstr "تأخير/خروج مبكر بعذر"

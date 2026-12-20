@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List: net book value first, a status that reads as a status -->
+    <record id="account_asset_view_tree_ksw" model="ir.ui.view">
+        <field name="name">account.asset.list.ksw</field>
+        <field name="model">account.asset</field>
+        <field name="inherit_id" ref="account_asset_management.account_asset_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="decoration-muted">x_status == 'disposed'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='depreciation_base']" position="before">
+                <field name="purchase_value" string="Cost" sum="Total" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='depreciation_base']" position="attributes">
+                <attribute name="optional">hide</attribute>
+                <attribute name="string">Depreciable Amount</attribute>
+            </xpath>
+            <xpath expr="//field[@name='value_depreciated']" position="attributes">
+                <attribute name="string">Accumulated Depreciation</attribute>
+                <attribute name="sum">Total</attribute>
+            </xpath>
+            <xpath expr="//field[@name='value_residual']" position="replace">
+                <field name="x_book_value" sum="Total" optional="show"/>
+                <field name="value_residual" string="Remaining to Depreciate" optional="hide"/>
+                <field name="x_bas_annual_rate" string="Rate %" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='date_start']" position="attributes">
+                <attribute name="string">Depreciation Start</attribute>
+            </xpath>
+            <xpath expr="//field[@name='profile_id']" position="attributes">
+                <attribute name="string">Class</attribute>
+            </xpath>
+            <xpath expr="//field[@name='state']" position="replace">
+                <field name="state" column_invisible="1"/>
+                <field name="x_status" widget="badge"
+                       decoration-success="x_status == 'running'"
+                       decoration-info="x_status == 'fully'"
+                       decoration-warning="x_status == 'draft'"
+                       decoration-muted="x_status == 'disposed'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Search: the questions people ask of a register -->
+    <record id="account_asset_view_search_ksw" model="ir.ui.view">
+        <field name="name">account.asset.search.ksw</field>
+        <field name="model">account.asset</field>
+        <field name="inherit_id" ref="account_asset_management.account_asset_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='close']" position="attributes">
+                <attribute name="string">Fully Depreciated (1 SAR)</attribute>
+            </xpath>
+            <xpath expr="//filter[@name='removed']" position="attributes">
+                <attribute name="string">Disposed</attribute>
+            </xpath>
+            <xpath expr="//filter[@name='removed']" position="after">
+                <separator/>
+                <filter string="Started This Year" name="started_this_year"
+                        domain="[('date_start', '&gt;=', context_today().strftime('%Y-01-01'))]"/>
+                <group>
+                    <filter string="Class" name="group_class" context="{'group_by': 'profile_id'}"/>
+                    <filter string="Status" name="group_status" context="{'group_by': 'x_status'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Form: the figures that matter on top, plain-language labels -->
+    <record id="account_asset_view_form_ksw" model="ir.ui.view">
+        <field name="name">account.asset.form.ksw</field>
+        <field name="model">account.asset</field>
+        <field name="inherit_id" ref="account_asset_management.account_asset_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//widget[@name='web_ribbon']" position="after">
+                <widget name="web_ribbon" title="Fully depreciated · 1 SAR" bg_color="bg-info"
+                        invisible="x_status != 'fully'"/>
+                <widget name="web_ribbon" title="Disposed" bg_color="bg-secondary"
+                        invisible="x_status != 'disposed'"/>
+                <field name="x_status" invisible="1"/>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]" position="after">
+                <div class="o_ksw_fa_strip d-flex flex-wrap gap-2 mb-3">
+                    <div class="o_ksw_fa_tile">
+                        <div class="text-muted small">Cost</div>
+                        <div class="fs-5 fw-semibold"><field name="purchase_value" readonly="1" widget="monetary"/></div>
+                    </div>
+                    <div class="o_ksw_fa_tile">
+                        <div class="text-muted small">Accumulated Depreciation</div>
+                        <div class="fs-5 fw-semibold"><field name="value_depreciated" readonly="1" widget="monetary"/></div>
+                    </div>
+                    <div class="o_ksw_fa_tile o_ksw_fa_tile_main">
+                        <div class="text-muted small">Net Book Value</div>
+                        <div class="fs-4 fw-bold"><field name="x_book_value" readonly="1" widget="monetary"/></div>
+                    </div>
+                    <div class="o_ksw_fa_tile">
+                        <div class="text-muted small">Monthly Charge</div>
+                        <div class="fs-5 fw-semibold"><field name="x_monthly_charge" readonly="1" widget="monetary"/></div>
+                    </div>
+                    <div class="o_ksw_fa_tile">
+                        <div class="text-muted small">Remaining</div>
+                        <div class="fs-5 fw-semibold"><field name="x_remaining_months" readonly="1"/> <span class="small text-muted">months</span></div>
+                    </div>
+                    <div class="o_ksw_fa_tile">
+                        <div class="text-muted small">Depreciation Ends</div>
+                        <div class="fs-5 fw-semibold"><field name="x_end_date" readonly="1"/></div>
+                    </div>
+                    <div class="o_ksw_fa_tile">
+                        <div class="text-muted small">This Year</div>
+                        <div class="fs-5 fw-semibold"><field name="x_posted_this_year" readonly="1" widget="monetary"/></div>
+                    </div>
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='depreciation_base']" position="attributes">
+                <attribute name="string">Depreciable Amount</attribute>
+                <attribute name="help">Cost less the symbolic value (1 SAR): what will be depreciated over the asset's life.</attribute>
+            </xpath>
+            <xpath expr="//field[@name='value_depreciated']" position="attributes">
+                <attribute name="string">Accumulated Depreciation</attribute>
+            </xpath>
+            <xpath expr="//field[@name='value_residual']" position="attributes">
+                <attribute name="string">Remaining to Depreciate</attribute>
+                <attribute name="help">Depreciable amount not depreciated yet. 0 on a fully depreciated asset, whose book value stays at its 1 SAR symbolic value.</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

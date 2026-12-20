@@ -19,7 +19,8 @@ _DRAFT_FIELDS = {'request_type', 'department_id', 'reason', 'release_line_ids', 
 class KswFleetRequest(models.Model):
     _name = 'ksw.fleet.request'
     _description = 'Vehicle Allocation Request'
-    _inherit = ['mail.thread', 'mail.activity.mixin']
+    # The Manager Assistant prepares, his supervisor confirms (Dec 2026).
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'ksw.assistant.review.mixin']
     _order = 'id desc'
 
     name = fields.Char(default='New', copy=False, readonly=True)
@@ -41,7 +42,8 @@ class KswFleetRequest(models.Model):
         ('submitted', 'Waiting for GM'),
         ('done', 'Closed'),
         ('cancelled', 'Cancelled'),
-    ], default='draft', required=True, tracking=True, copy=False, index=True)
+    ], default='draft', required=True, tracking=True, copy=False, index=True,
+        group_expand='_group_expand_state')
 
     release_line_ids = fields.One2many('ksw.fleet.release.line', 'request_id', string='Vehicles to Release')
     addition_line_ids = fields.One2many('ksw.fleet.addition.line', 'request_id', string='Vehicles Needed')
@@ -57,14 +59,35 @@ class KswFleetRequest(models.Model):
                                             string='Waiting for Me')
 
     @api.model
+    @api.model
+    def _group_expand_state(self, states, domain):
+        """Board columns in the order a request moves (Waiting for GM before
+        Closed); without this they sort by the stored value, alphabetically."""
+        return [key for key, _label in self._fields['state'].selection if key in states]
+
+    def _ksw_has_outcome(self):
+        return True
+
+    def _ksw_outcome(self):
+        """"Release Vehicles · Disouky · IS265, T108" (base hook: KSW_mobile_ui)."""
+        self.ensure_one()
+        kind = dict(self._fields['request_type']._description_selection(self.env)).get(self.request_type, '')
+        return ' · '.join(p for p in (kind, self.department_id.name, self.line_summary) if p)
+
     def _ksw_pending_domain(self):
         """Requests waiting for the current user (a list of OR-ed domains).
-        The GM decides submitted requests that still have something open."""
+        The GM of the request's unit (or whoever signs for him) decides
+        submitted requests that still have something open (Dec 2026)."""
+        open_request = ['&', ('state', '=', 'submitted'), '|',
+                        ('release_line_ids.decision', '=', 'pending'),
+                        ('addition_line_ids.open_quantity', '>', 0)]
+        if self.env.su:
+            return [open_request]
+        # A request his assistant prepared, or one he sent back to him.
+        mine = [list(self._ksw_review_pending_domain())]
         if not self._ksw_fleet_is_gm():
-            return []
-        return [['&', ('state', '=', 'submitted'), '|',
-                 ('release_line_ids.decision', '=', 'pending'),
-                 ('addition_line_ids.open_quantity', '>', 0)]]
+            return mine
+        return mine + [['&', ('department_id.x_effective_gm_signer_ids.user_id', '=', self.env.uid)] + open_request]
 
     @api.depends_context('uid')
     def _compute_is_pending_my_action(self):
@@ -88,12 +111,30 @@ class KswFleetRequest(models.Model):
         return domain if wanted else ~domain
 
     @api.model
-    def _ksw_fleet_is_gm(self):
-        return self.env.su or self.env.user.has_group('KSW_fleet_allocation.group_fleet_allocation_gm')
+    def _ksw_fleet_is_gm(self, department=None):
+        """With a department: does the user sign its unit's GM step (the
+        unit's GM, or whoever signs for him)? Without: may he use the GM
+        screens at all (the capability group)."""
+        if self.env.su:
+            return True
+        if department is not None:
+            return self.env.user in department.sudo().x_effective_gm_signer_ids.sudo().user_id
+        return self.env.user.has_group('KSW_fleet_allocation.group_fleet_allocation_gm')
+
+    @api.model
+    def _ksw_fleet_gm_users(self, department):
+        return department.sudo().x_effective_gm_signer_ids.sudo().user_id.filtered(
+            lambda u: u.active and not u.share)
+
+    @api.model
+    def _ksw_fleet_gm_department_ids(self):
+        """The departments whose unit GM step the current user signs."""
+        return self.env['hr.department'].sudo().search(
+            [('x_effective_gm_signer_ids.user_id', '=', self.env.uid)]).ids
 
     @api.model
     def _default_department_id(self):
-        ids = self.env.user._ksw_fleet_department_ids()
+        ids = self.env.user._ksw_fleet_department_ids() + self.env.user._ksw_fleet_assisted_department_ids()
         holders = self.env['hr.department'].sudo().search([('id', 'in', ids), ('x_fleet_holder', '=', True)])
         return holders[:1].id
 
@@ -101,17 +142,18 @@ class KswFleetRequest(models.Model):
     def _compute_allowed_department_ids(self):
         Department = self.env['hr.department']
         domain = [('x_fleet_holder', '=', True)]
-        if not self._ksw_fleet_is_gm():
-            domain.append(('id', 'in', self.env.user._ksw_fleet_department_ids()))
+        if not self.env.su:
+            domain.append(('id', 'in', self.env.user._ksw_fleet_department_ids()
+                           + self.env.user._ksw_fleet_assisted_department_ids()
+                           + self._ksw_fleet_gm_department_ids()))
         allowed = Department.search(domain)
         for request in self:
             request.allowed_department_ids = allowed
 
     @api.depends_context('uid')
     def _compute_is_gm(self):
-        is_gm = self._ksw_fleet_is_gm()
         for request in self:
-            request.x_is_gm = is_gm
+            request.x_is_gm = self._ksw_fleet_is_gm(request.department_id)
 
     @api.depends('request_type', 'release_line_ids.status', 'addition_line_ids.status',
                  'addition_line_ids.quantity')
@@ -153,12 +195,22 @@ class KswFleetRequest(models.Model):
             self._check_department_scope()
         return res
 
+    # ------------------------------------------------------------------
+    # Prepared by an assistant (ksw.assistant.review.mixin)
+    # ------------------------------------------------------------------
+    def _ksw_review_covers(self, user, department):
+        """He raises it himself: named on the department, or its unit GM."""
+        if department.id in user._ksw_fleet_department_ids():
+            return True
+        return user in department.sudo().x_effective_gm_signer_ids.sudo().user_id
+
     def _check_department_scope(self):
-        if self.env.su or self._ksw_fleet_is_gm():
+        if self.env.su:
             return
-        scope = set(self.env.user._ksw_fleet_department_ids())
+        scope = set(self.env.user._ksw_fleet_department_ids()) \
+            | set(self.env.user._ksw_fleet_assisted_department_ids())
         for request in self:
-            if request.department_id.id not in scope:
+            if request.department_id.id not in scope and not self._ksw_fleet_is_gm(request.department_id):
                 raise UserError(_('You do not answer for the vehicles of %s.', request.department_id.name))
 
     def unlink(self):
@@ -185,6 +237,11 @@ class KswFleetRequest(models.Model):
                     raise UserError(_('Add the type and number of vehicles you need.'))
                 if request.release_line_ids:
                     raise UserError(_('An additional vehicles request lists vehicles needed only.'))
+        # Prepared by an assistant: it waits for his supervisor, who
+        # confirms it by pressing Submit himself.
+        self = self - self._ksw_review_hold()
+        if not self:
+            return True
         self.sudo().write({'state': 'submitted', 'submitted_date': fields.Datetime.now()})
         for request in self:
             request.sudo().message_post(body=Markup(
@@ -199,7 +256,7 @@ class KswFleetRequest(models.Model):
         for request in self:
             if request.state not in ('draft', 'submitted'):
                 raise UserError(_('%s is already closed.', request.name))
-            if not self._ksw_fleet_is_gm():
+            if not self._ksw_fleet_is_gm(request.department_id):
                 request._check_department_scope()
             decided = request.release_line_ids.filtered(lambda l: l.decision != 'pending') \
                 or request.addition_line_ids.filtered(
@@ -263,13 +320,11 @@ class KswFleetRequest(models.Model):
         receiver's own request)."""
         decide = self.env.ref('KSW_fleet_allocation.mail_activity_fleet_decide')
         receive = self.env.ref('KSW_fleet_allocation.mail_activity_fleet_receive')
-        gm_users = self.env.ref('KSW_fleet_allocation.group_fleet_allocation_gm').sudo() \
-            .all_user_ids.filtered(lambda u: u.active and not u.share)
         Move = self.env['ksw.fleet.move'].sudo()
         for request in self.sudo().exists():
             wanted = {}
             if request.state == 'submitted' and request.open_line_count:
-                for user in gm_users:
+                for user in self._ksw_fleet_gm_users(request.department_id):
                     wanted[(decide.id, user.id)] = _('Decide: %(d)s, %(s)s',
                                                      d=request.department_id.name, s=request.line_summary)
             moving = Move.search([('request_id', '=', request.id), ('state', '=', 'in_transfer')]) \
@@ -293,6 +348,14 @@ class KswFleetReleaseLine(models.Model):
     _description = 'Vehicle to Release'
     _order = 'request_id desc, id'
 
+    @api.depends('vehicle_id', 'plate_number', 'request_id')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.vehicle_id.display_name or rec.plate_number,
+                rec.request_id.display_name,
+            ])) or str(rec.id)
+
     request_id = fields.Many2one('ksw.fleet.request', required=True, index=True, ondelete='cascade')
     request_state = fields.Selection(related='request_id.state', string='Request Status')
     department_id = fields.Many2one(related='request_id.department_id', store=True, string='Department')
@@ -301,7 +364,8 @@ class KswFleetReleaseLine(models.Model):
         domain="[('x_department_id', 'child_of', department_id), ('x_allocation_state', '=', 'assigned')]")
     vehicle_type = fields.Selection(related='vehicle_id.vehicle_type', store=True)
     plate_number = fields.Char(related='vehicle_id.plate_number')
-    driver_name = fields.Char(related='vehicle_id.driver_name', string='Driver')
+    # Who answers for it (custody), not the default driver: see the vehicle list.
+    driver_name = fields.Char(related='vehicle_id.x_custodian_id.name', string='Driver')
     note = fields.Char(string='Why')
     # Part of the intent: the vehicle goes with the employee who answers for
     # it. It can only fill a need that accepts a driver; executed by the
@@ -313,7 +377,7 @@ class KswFleetReleaseLine(models.Model):
     decision = fields.Selection([
         ('pending', 'Waiting for GM'),
         ('transfer', 'Transfer'),
-        ('holding', 'To Workshop / Holding'),
+        ('holding', 'Send to Workshop: Check then Hold'),
         ('keep', 'Kept by Department'),
     ], default='pending', required=True, index=True, copy=False)
     target_department_id = fields.Many2one('hr.department', string='Transfer To', copy=False)
@@ -374,6 +438,11 @@ class KswFleetReleaseLine(models.Model):
             return
         if self.filtered(lambda l: l.request_id.state != 'draft'):
             raise UserError(_('A submitted request cannot be changed.'))
+        held = self.request_id.filtered(
+            lambda r: r.x_review_supervisor_id and r.x_review_supervisor_id != self.env.user)
+        if held:
+            raise UserError(_('%(name)s is waiting for %(who)s to confirm it.',
+                              name=held[0].name, who=held[0].x_review_supervisor_id.name))
 
     def _check_vehicles(self):
         for line in self:
@@ -430,8 +499,8 @@ class KswFleetReleaseLine(models.Model):
         """The decision dialog for these lines: one row's Decide button, or
         every vehicle ticked in Released Vehicles. Already-decided ones are
         left out rather than refused, so a mixed selection still works."""
-        if not self.env['ksw.fleet.request']._ksw_fleet_is_gm():
-            raise UserError(_('Only the GM decides a release.'))
+        if not self.env['ksw.fleet.request']._ksw_fleet_is_gm(self.request_id.department_id):
+            raise UserError(_('Only the GM of the requesting unit decides a release.'))
         pending = self.filtered(lambda l: l.status == 'pending' and l.request_id.state == 'submitted')
         if not pending:
             raise UserError(_('None of these vehicles is waiting for a decision.'))
@@ -450,6 +519,14 @@ class KswFleetAdditionLine(models.Model):
     _name = 'ksw.fleet.addition.line'
     _description = 'Vehicles Needed'
     _order = 'request_id desc, id'
+
+    @api.depends('request_id', 'vehicle_type')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.request_id.display_name,
+                dict(rec._fields['vehicle_type']._description_selection(rec.env)).get(rec.vehicle_type),
+            ])) or str(rec.id)
 
     request_id = fields.Many2one('ksw.fleet.request', required=True, index=True, ondelete='cascade')
     request_state = fields.Selection(related='request_id.state', string='Request Status')
@@ -554,6 +631,11 @@ class KswFleetAdditionLine(models.Model):
             return
         if self.filtered(lambda l: l.request_id.state != 'draft'):
             raise UserError(_('A submitted request cannot be changed.'))
+        held = self.request_id.filtered(
+            lambda r: r.x_review_supervisor_id and r.x_review_supervisor_id != self.env.user)
+        if held:
+            raise UserError(_('%(name)s is waiting for %(who)s to confirm it.',
+                              name=held[0].name, who=held[0].x_review_supervisor_id.name))
 
     @api.constrains('quantity', 'external_quantity', 'refused_quantity')
     def _check_quantities(self):
@@ -565,8 +647,12 @@ class KswFleetAdditionLine(models.Model):
 
     def action_open_decision(self):
         self.ensure_one()
-        if not self.env['ksw.fleet.request']._ksw_fleet_is_gm():
-            raise UserError(_('Only the GM decides an addition.'))
+        Request = self.env['ksw.fleet.request']
+        # The requesting unit's GM decides it; another unit's GM may choose it
+        # and give his own unit's vehicles (Dec 2026, business units).
+        if not (Request._ksw_fleet_is_gm(self.request_id.department_id)
+                or (Request._ksw_fleet_is_gm() and Request._ksw_fleet_gm_department_ids())):
+            raise UserError(_('Only a unit GM decides an additional vehicles request.'))
         return {
             'type': 'ir.actions.act_window',
             'name': _('Decide: %(q)s × %(t)s for %(d)s', q=self.quantity,

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- HR Desk report (Dec 2026): a prompt, then these lists. Every group
+         header carries the KPI averages over the requests they apply to. -->
+    <record id="hr_ticket_view_list_report" model="ir.ui.view">
+        <field name="name">ksw.hr.ticket.list.report</field>
+        <field name="model">ksw.hr.ticket</field>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-muted="state in ('withdrawn', 'refused')">
+                <field name="x_is_pending_my_action" column_invisible="1"/>
+                <field name="name"/>
+                <field name="category_id"/>
+                <field name="employee_id" widget="many2one_avatar_employee" optional="hide"/>
+                <field name="x_requester_department_id" optional="hide"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="channel" optional="hide"/>
+                <field name="create_date" string="Received" options="{'show_time': false}"/>
+                <field name="resolved_date" string="Resolved" options="{'show_time': false}" optional="hide"/>
+                <field name="x_resolution_days" string="Resolution (Days)"/>
+                <field name="x_on_time_pct" string="On Time %"/>
+                <field name="x_first_time_pct" string="First Time %"/>
+                <field name="x_handover_count" string="Handed Over" sum="Handed Over" optional="show"/>
+                <field name="x_reopen_count" sum="Reopened" optional="hide"/>
+                <field name="x_approval_hours" optional="hide"/>
+                <field name="x_csat_pct" string="Satisfied %" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="fee_amount" sum="Government Fees" optional="show" groups="KSW_hr_helpdesk.group_hr_desk_team"/>
+                <field name="agent_fee" sum="Agent Fees" optional="hide" groups="KSW_hr_helpdesk.group_hr_desk_team"/>
+                <field name="state" widget="badge" decoration-info="state in ('new', 'approval')"
+                       decoration-warning="state in ('waiting', 'handed')" decoration-success="state == 'resolved'"/>
+            </list>
+        </field>
+    </record>
+    <record id="hr_ticket_view_list_report_expanded" model="ir.ui.view">
+        <field name="name">ksw.hr.ticket.list.report.expanded</field>
+        <field name="model">ksw.hr.ticket</field>
+        <field name="mode">primary</field>
+        <field name="priority">41</field>
+        <field name="inherit_id" ref="hr_ticket_view_list_report"/>
+        <field name="arch" type="xml">
+            <list position="attributes"><attribute name="expand">1</attribute></list>
+        </field>
+    </record>
+    <record id="hr_ticket_view_pivot_report" model="ir.ui.view">
+        <field name="name">ksw.hr.ticket.pivot.report</field>
+        <field name="model">ksw.hr.ticket</field>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <pivot string="HR Request KPIs" sample="1">
+                <field name="category_id" type="row"/>
+                <field name="x_resolution_days" type="measure"/>
+                <field name="x_on_time_pct" type="measure"/>
+                <field name="x_first_time_pct" type="measure"/>
+                <field name="x_csat_pct" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="hr_ticket_view_graph_report" model="ir.ui.view">
+        <field name="name">ksw.hr.ticket.graph.report</field>
+        <field name="model">ksw.hr.ticket</field>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <graph string="HR Requests" type="bar" sample="1">
+                <field name="category_id"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="hr_ticket_report_wizard_view_form" model="ir.ui.view">
+        <field name="name">ksw.hr.ticket.report.wizard.form</field>
+        <field name="model">ksw.hr.ticket.report.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <div class="o_ksw_next" role="status">
+                    <i class="fa fa-info-circle" title="About" role="img" aria-label="About"/>
+                    <span class="o_ksw_next_text">Each group shows the requests, resolution in days, resolved on time, solved first time, handed over, satisfied and fees. Click a group or a request to open it.</span>
+                </div>
+                <group>
+                    <group string="Which Requests">
+                        <field name="period_mode" widget="radio" options="{'horizontal': true}"/>
+                        <field name="date_basis" widget="radio" options="{'horizontal': true}" invisible="period_mode != 'period'"/>
+                        <field name="date_from" invisible="period_mode != 'period'" required="period_mode == 'period'"/>
+                        <field name="date_to" invisible="period_mode != 'period'" required="period_mode == 'period'"/>
+                        <field name="scope" widget="radio" options="{'horizontal': true}"/>
+                    </group>
+                    <group string="Only">
+                        <field name="area"/>
+                        <field name="category_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="user_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="department_id" options="{'no_create': True}"/>
+                    </group>
+                </group>
+                <group string="How to Show It">
+                    <field name="group_by"/>
+                    <field name="group_by_2"/>
+                    <field name="layout" widget="radio"/>
+                </group>
+                <footer>
+                    <button name="action_show" type="object" string="Show" class="btn-primary"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_hr_ticket_report_wizard" model="ir.actions.act_window">
+        <field name="name">HR Request Report</field>
+        <field name="res_model">ksw.hr.ticket.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

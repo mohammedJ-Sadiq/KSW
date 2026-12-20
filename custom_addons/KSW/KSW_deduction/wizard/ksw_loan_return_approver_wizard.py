@@ -147,7 +147,7 @@ class KswLoanReturnApproverWizard(models.TransientModel):
         """
         current = deduction.approval_state
         if current == _GM_RETURN_STATE:
-            return deduction._department_gm_user() == self.env.user
+            return deduction._ksw_is_gm_signer(self.env.user)
         group = _STEP_HOLDER_GROUP.get(current)
         return bool(group) and self.env.user.has_group(group)
 

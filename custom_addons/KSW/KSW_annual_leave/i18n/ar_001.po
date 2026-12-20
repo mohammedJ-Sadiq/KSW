@@ -132,8 +132,11 @@ msgid "Accept Excess as Unpaid"
 msgstr "قبول الزيادة كإجازة بدون أجر"
 
 #. module: KSW_annual_leave
+#. odoo-python
 #: model:ksw.leave.return.step,name:KSW_annual_leave.return_step_pending_acc
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_ksw_standard
 msgid "Accounting"
 msgstr "المحاسبة"
 
@@ -276,6 +279,7 @@ msgstr "تقدم الاعتماد"
 
 #. module: KSW_annual_leave
 #: model:ir.model.fields.selection,name:KSW_annual_leave.selection__hr_leave__x_annual_approval_state__approved
+#: model:ir.model.fields.selection,name:KSW_annual_leave.selection__hr_leave__x_stage__approved
 msgid "Approved"
 msgstr "معتمد"
 
@@ -420,6 +424,7 @@ msgstr "فعل هذا الخيار إذا كان نوع الإجازة هذا ي
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.view_absent_days_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.view_ksw_leave_return_prompt_form
 msgid "Close"
 msgstr "إغلاق"
 
@@ -578,6 +583,7 @@ msgstr "المدير المباشر"
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_hr_leave_type__display_name
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_hr_version__display_name
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_ksw_annual_leave__display_name
+#: model:ir.model.fields,field_description:KSW_annual_leave.field_ksw_business_unit__display_name
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_ksw_gm_return_approver_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_ksw_hr_confirm_signature_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_ksw_leave_return_step__display_name
@@ -621,6 +627,7 @@ msgstr "تاريخ بدء السريان"
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.view_absent_days_wizard_form
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.view_gm_return_approver_wizard_form
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.view_ksw_hr_confirm_signature_wizard_form
+#: model:ir.model.fields,field_description:KSW_annual_leave.field_ksw_leave_return_prompt__employee_name
 msgid "Employee"
 msgstr "الموظف"
 
@@ -837,7 +844,9 @@ msgstr ""
 "الإضافية. لا تخصم الإجازات المأخوذة هنا — انظر الرصيد المتبقي للرقم الصافي."
 
 #. module: KSW_annual_leave
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
 msgid "HR"
 msgstr "الموارد البشرية"
 
@@ -906,6 +915,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_hr_leave_type__id
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_hr_version__id
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_ksw_annual_leave__id
+#: model:ir.model.fields,field_description:KSW_annual_leave.field_ksw_business_unit__id
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_ksw_gm_return_approver_wizard__id
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_ksw_hr_confirm_signature_wizard__id
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_ksw_leave_return_step__id
@@ -1034,6 +1044,7 @@ msgstr "الأجر الأخير (ريال)"
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_hr_leave_commission_line__leave_id
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_hr_leave_deduction_line__leave_id
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_ksw_hr_confirm_signature_wizard__leave_id
+#: model:ir.model.fields,field_description:KSW_annual_leave.field_ksw_leave_return_prompt__leave_id
 msgid "Leave"
 msgstr "إجازة"
 
@@ -1483,6 +1494,7 @@ msgstr "تأكيد المباشرة"
 
 #. module: KSW_annual_leave
 #: model:ir.model.fields.selection,name:KSW_annual_leave.selection__hr_leave__x_return_state__hr_confirmed
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_search_inherit_annual_return
 msgid "Return Confirmed"
 msgstr "تمت المباشرة"
 
@@ -1535,6 +1547,8 @@ msgstr "إعادة للمراجعة"
 
 #. module: KSW_annual_leave
 #: model:ir.actions.act_window,name:KSW_annual_leave.action_gm_return_approver_wizard
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_ksw_standard
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
 msgid "Return to Approver"
 msgstr "إعادة إلى المعتمد"
 
@@ -1751,7 +1765,10 @@ msgstr ""
 "ذلك."
 
 #. module: KSW_annual_leave
+#. odoo-python
 #: model:ir.model,name:KSW_annual_leave.model_hr_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_list_worklist
+#: code:addons/KSW_annual_leave/models/ksw_business_unit.py:0
 msgid "Time Off"
 msgstr "الإجازات"
 
@@ -2185,11 +2202,6 @@ msgid "your direct manager"
 msgstr "مديرك المباشر"
 
 #. module: KSW_annual_leave
-#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
-msgid "↩ Return to Approver"
-msgstr "↩ إعادة إلى المعتمد"
-
-#. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_search_inherit_annual_return
 msgid "⏳ Pending Approval"
 msgstr "⏳ بانتظار الاعتماد"
@@ -2206,49 +2218,39 @@ msgstr "⚠ تصفية رصيد كاملة"
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_search_inherit_annual_return
-msgid "✅ Annual — Fully Approved"
-msgstr "✅ سنوية — معتمدة بالكامل"
+msgid "Annual: Fully Approved"
+msgstr "سنوية: معتمدة بالكامل"
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
-msgid "✅ Approve (Accounting)"
-msgstr "✅ اعتماد المحاسبة"
+msgid "Approve (Accounting)"
+msgstr "اعتماد المحاسبة"
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
-msgid "✅ Approve (DM)"
-msgstr "✅ اعتماد المدير المباشر"
+msgid "Approve (DM)"
+msgstr "اعتماد المدير المباشر"
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
-msgid "✅ Approve (HR)"
-msgstr "✅ اعتماد الموارد البشرية"
+msgid "Approve (HR)"
+msgstr "اعتماد الموارد البشرية"
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.view_ksw_hr_confirm_signature_wizard_form
-msgid "✅ Confirm & Finalise"
-msgstr "✅ تأكيد وإنهاء"
+msgid "Confirm & Finalise"
+msgstr "تأكيد وإنهاء"
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
-msgid "✅ Confirm Return"
-msgstr "✅ تأكيد المباشرة"
+msgid "Final Approve (GM)"
+msgstr "الاعتماد النهائية (المدير العام)"
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
-msgid "✅ Final Approve (GM)"
-msgstr "✅ الاعتماد النهائية (المدير العام)"
-
-#. module: KSW_annual_leave
-#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
-msgid "✅ Initial Approve (GM)"
-msgstr "✅ الاعتماد الأولي (المدير العام)"
-
-#. module: KSW_annual_leave
-#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_search_inherit_annual_return
-msgid "✅ Return Confirmed"
-msgstr "✅ تمت المباشرة"
+msgid "Initial Approve (GM)"
+msgstr "الاعتماد الأولي (المدير العام)"
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_search_inherit_annual_return
@@ -2297,13 +2299,13 @@ msgstr "📝 مراجعة الموارد البشرية"
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
-msgid "🔄 Refresh Balance"
-msgstr "🔄 تحديث الرصيد"
+msgid "Refresh Balance"
+msgstr "تحديث الرصيد"
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
-msgid "🔎 Open Balance Record"
-msgstr "🔎 فتح سجل الرصيد"
+msgid "Open Balance Record"
+msgstr "فتح سجل الرصيد"
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
@@ -2520,3 +2522,877 @@ msgstr "إعادة طلب الإجازة إلى معتمد سابق"
 #: model:ir.model.fields,field_description:KSW_annual_leave.field_hr_leave__x_can_step_return
 msgid "X Can Step Return"
 msgstr "يمكنه الإعادة من مرحلته"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid ""
+"This is your own leave request: another approver of this step acts on it."
+msgstr "هذا طلب إجازتك أنت: يعتمده معتمد آخر لهذه المرحلة."
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid ""
+"%(name)s is past the manager's step: only the General Manager changes the "
+"dates or the type, at his step. Return the request with a note instead."
+msgstr ""
+"تجاوز %(name)s مرحلة المدير المباشر: لا يغير التواريخ أو النوع إلا المدير "
+"العام في مرحلته. أعد الطلب مع ملاحظة بدلاً من ذلك."
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "%(who)s · %(when)s"
+msgstr "%(who)s · %(when)s"
+
+#. module: KSW_annual_leave
+#: model:ir.actions.report,print_report_name:KSW_annual_leave.action_report_leave_request
+msgid ""
+"'Time Off - %s - %s' % (object.employee_id.name or '', "
+"object.request_date_from or '')"
+msgstr ""
+"'Time Off - %s - %s' % (object.employee_id.name or '', "
+"object.request_date_from or '')"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_ksw_standard
+msgid "<b class=\"me-1\">Your step.</b>"
+msgstr "<b class=\"me-1\">مرحلتك.</b>"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_ksw_standard
+msgid "<i class=\"fa fa-clock-o\" role=\"img\" aria-label=\"Waiting\" title=\"Waiting\"/>"
+msgstr ""
+"<i class=\"fa fa-clock-o\" role=\"img\" aria-"
+"label=\"&#x628;&#x627;&#x644;&#x627;&#x646;&#x62A;&#x638;&#x627;&#x631;\" "
+"title=\"&#x628;&#x627;&#x644;&#x627;&#x646;&#x62A;&#x638;&#x627;&#x631;\"/>"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_ksw_standard
+msgid ""
+"<i class=\"fa fa-hand-o-right\" role=\"img\" aria-label=\"Your step\" "
+"title=\"Your step\"/>"
+msgstr ""
+"<i class=\"fa fa-hand-o-right\" role=\"img\" aria-"
+"label=\"&#x645;&#x631;&#x62D;&#x644;&#x62A;&#x643;\" "
+"title=\"&#x645;&#x631;&#x62D;&#x644;&#x62A;&#x643;\"/>"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "A request moves to its next step only through that step's button."
+msgstr "لا ينتقل الطلب إلى مرحلته التالية إلا عبر زر تلك المرحلة."
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Accounting's figures change only at the Accounting step."
+msgstr "لا تتغير أرقام المحاسبة إلا في مرحلة المحاسبة."
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields,field_description:KSW_annual_leave.field_hr_leave__x_steps_html
+msgid "Approvals"
+msgstr "الاعتمادات"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_ksw_standard
+msgid "Approve (GM, first)"
+msgstr "اعتماد (المدير العام، أولي)"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_ksw_standard
+msgid "Approve as Manager"
+msgstr "اعتماد كمدير مباشر"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_ksw_standard
+msgid "Approve for Accounting"
+msgstr "اعتماد المحاسبة"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_ksw_standard
+msgid "Approve for HR"
+msgstr "اعتماد الموارد البشرية"
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields,field_description:KSW_annual_leave.field_hr_leave__x_step_since
+msgid "At This Step Since"
+msgstr "في هذه المرحلة منذ"
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields.selection,name:KSW_annual_leave.selection__hr_leave__x_stage__cancelled
+msgid "Cancelled"
+msgstr "ملغى"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_ksw_standard
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.view_ksw_leave_return_prompt_form
+msgid "Confirm Return"
+msgstr "تأكيد العودة"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_list_worklist
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Days"
+msgstr "الأيام"
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields,field_description:KSW_annual_leave.field_hr_leave__x_step_days
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_list_worklist
+msgid "Days at Step"
+msgstr "أيام في المرحلة"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Direct manager"
+msgstr "المدير المباشر"
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields.selection,name:KSW_annual_leave.selection__hr_leave__x_stage__draft
+msgid "Draft"
+msgstr "مسودة"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_ksw_standard
+msgid "File the Signed Form"
+msgstr "حفظ النموذج الموقع"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_ksw_standard
+msgid "Final Approval (GM)"
+msgstr "الاعتماد النهائي (المدير العام)"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_list_worklist
+msgid "From"
+msgstr "من"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "General Manager"
+msgstr "المدير العام"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "General Manager, final"
+msgstr "المدير العام، نهائي"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "HR (%(n)s approvers)"
+msgstr "الموارد البشرية (%(n)s معتمدين)"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_ksw_standard
+msgid "HR Review"
+msgstr "مراجعة الموارد البشرية"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "HR's figures change only at the HR step."
+msgstr "لا تتغير أرقام الموارد البشرية إلا في مرحلتها."
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Human Resources"
+msgstr "الموارد البشرية"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "No one set"
+msgstr "لم يُحدد أحد"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.actions.act_window,help:KSW_annual_leave.action_ksw_leave_waiting
+msgid "Nothing waits for you"
+msgstr "لا يوجد ما ينتظرك"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_ksw_standard
+msgid "Print Request"
+msgstr "طباعة الطلب"
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields.selection,name:KSW_annual_leave.selection__hr_leave__x_stage__refused
+msgid "Refused"
+msgstr "مرفوض"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Signed form filed (HR)"
+msgstr "حُفظ النموذج الموقع (الموارد البشرية)"
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields.selection,name:KSW_annual_leave.selection__hr_leave__x_stage__file
+msgid "Signed form to file"
+msgstr "نموذج موقع بانتظار الحفظ"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_list_worklist
+msgid "Status"
+msgstr "الحالة"
+
+#. module: KSW_annual_leave
+#: model:ir.actions.report,name:KSW_annual_leave.action_report_leave_request
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.report_leave_request
+msgid "Time Off Request"
+msgstr "طلب إجازة"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.actions.act_window,help:KSW_annual_leave.action_ksw_leave_waiting
+msgid ""
+"Time off requests appear here when it is your step: as the manager, HR, the "
+"GM or Accounting."
+msgstr ""
+"تظهر هنا طلبات الإجازة عندما تكون مرحلتك: كمدير مباشر أو موارد بشرية أو مدير"
+" عام أو محاسبة."
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_list_worklist
+msgid "To"
+msgstr "إلى"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_list_worklist
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Type"
+msgstr "النوع"
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields,field_description:KSW_annual_leave.field_hr_leave__x_waiting_on
+msgid "Waiting On"
+msgstr "بانتظار"
+
+#. module: KSW_annual_leave
+#: model:ir.actions.act_window,name:KSW_annual_leave.action_ksw_leave_waiting
+#: model:ir.ui.menu,name:KSW_annual_leave.menu_ksw_leave_waiting
+msgid "Waiting for Me"
+msgstr "بانتظاري"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Waiting on %(who)s · %(n)s day(s)"
+msgstr "بانتظار %(who)s · %(n)s يوم"
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields,help:KSW_annual_leave.field_hr_leave__x_step_since
+msgid "When the request reached its current step."
+msgstr "متى وصل الطلب إلى مرحلته الحالية."
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields.selection,name:KSW_annual_leave.selection__hr_leave__x_stage__acc
+msgid "With Accounting"
+msgstr "لدى المحاسبة"
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields.selection,name:KSW_annual_leave.selection__hr_leave__x_stage__hr
+msgid "With HR"
+msgstr "لدى الموارد البشرية"
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields.selection,name:KSW_annual_leave.selection__hr_leave__x_stage__gm
+msgid "With the GM"
+msgstr "لدى المدير العام"
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields.selection,name:KSW_annual_leave.selection__hr_leave__x_stage__gm_final
+msgid "With the GM (final)"
+msgstr "لدى المدير العام (نهائي)"
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields.selection,name:KSW_annual_leave.selection__hr_leave__x_stage__manager
+msgid "With the manager"
+msgstr "لدى المدير المباشر"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "You"
+msgstr "أنت"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid ""
+"You approved this request as its manager: another HR approver checks it."
+msgstr "اعتمدتَ هذا الطلب كمدير مباشر: يراجعه معتمد آخر من الموارد البشرية."
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_ksw_standard
+msgid "day(s)"
+msgstr "يوم"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_ksw_standard
+msgid "day(s) at this step."
+msgstr "يوم في هذه المرحلة."
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_ksw_standard
+msgid ""
+"·\n"
+"                        <span class=\"me-1\">waiting on</span>"
+msgstr ""
+"·\n"
+"                        <span class=\"me-1\">بانتظار</span>"
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields,field_description:KSW_annual_leave.field_hr_leave__x_stage
+msgid "Approval Step"
+msgstr "خطوة الاعتماد"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "%(action)s. %(n)s day(s) at this step."
+msgstr "%(action)s. %(n)s يوم في هذه المرحلة."
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "%(stage)s: waiting on %(who)s · %(n)s day(s)."
+msgstr "%(stage)s: بانتظار %(who)s · %(n)s يوم."
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "%(who)s · %(n)s d"
+msgstr "%(who)s · %(n)s يوم"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "%(y)s years"
+msgstr "%(y)s سنة"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
+msgid "<span class=\"o_ksw_fact_label\">If He Resigns (Art. 85)</span>"
+msgstr "<span class=\"o_ksw_fact_label\">عند الاستقالة (م 85)</span>"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
+msgid "<span class=\"o_ksw_fact_label\">If Terminated (Art. 84)</span>"
+msgstr "<span class=\"o_ksw_fact_label\">عند إنهاء الخدمة (م 84)</span>"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
+msgid "<span class=\"o_ksw_fact_label\">Last Wage</span>"
+msgstr "<span class=\"o_ksw_fact_label\">آخر أجر</span>"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
+msgid "<span class=\"o_ksw_fact_label\">Service (Years)</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الخدمة (سنوات)</span>"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid ""
+"Accrues %(rate)s a day since %(start)s: %(acc)s accrued, %(taken)s taken."
+msgstr ""
+"يُستحق %(rate)s يوميًا منذ %(start)s: المستحق %(acc)s، والمستخدم %(taken)s."
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Annual leave balance (days)"
+msgstr "رصيد الإجازة السنوية (أيام)"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid ""
+"Approved by the GM on %(date)s. HR files the signed form (%(n)s day(s))."
+msgstr ""
+"اعتمدها المدير العام في %(date)s. تحفظ الموارد البشرية النموذج الموقع (%(n)s"
+" يوم)."
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields.selection,name:KSW_annual_leave.selection__hr_leave__x_annual_approval_state__pending_employee_signature
+msgid "Approved, Form to File"
+msgstr "معتمدة، النموذج بانتظار الحفظ"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Approved."
+msgstr "معتمدة."
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Back at work on %(date)s, confirmed by %(who)s."
+msgstr "عاد إلى العمل في %(date)s، وأكد ذلك %(who)s."
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields,field_description:KSW_annual_leave.field_hr_leave__x_balance_html
+msgid "Balance"
+msgstr "الرصيد"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_ksw_standard
+msgid "Balance Record"
+msgstr "سجل الرصيد"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Balance after"
+msgstr "الرصيد بعد الطلب"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Balance when requested"
+msgstr "الرصيد عند الطلب"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Cancelled."
+msgstr "ملغاة."
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Confirm the return"
+msgstr "تأكيد العودة"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Custom consumption: %(c)s days charged to the balance."
+msgstr "استهلاك مخصص: %(c)s يوم يُخصم من الرصيد."
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Days away"
+msgstr "أيام الغياب"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_ksw_standard
+msgid "Documents"
+msgstr "المستندات"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_ksw_standard
+msgid "End of Service, for Reference"
+msgstr "نهاية الخدمة، للاطلاع"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Form filed"
+msgstr "حفظ النموذج"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid ""
+"Full balance clearance: %(c)s days charged to the balance for %(a)s days "
+"away."
+msgstr "تصفية كامل الرصيد: %(c)s يوم تُخصم من الرصيد مقابل %(a)s يوم غياب."
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "GM"
+msgstr "المدير العام"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "GM, final"
+msgstr "المدير العام، نهائي"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Joined"
+msgstr "تاريخ الالتحاق"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Last return"
+msgstr "آخر عودة"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Manager"
+msgstr "المدير"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "More than the balance: %(a)s days annual, %(u)s days unpaid."
+msgstr "تتجاوز الرصيد: %(a)s يوم سنوية و%(u)s يوم بدون أجر."
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields,field_description:KSW_annual_leave.field_hr_leave__x_next_html
+msgid "Next"
+msgstr "التالي"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "On vacation until %(to)s; back at work on %(back)s."
+msgstr "في إجازة حتى %(to)s؛ يعود إلى العمل في %(back)s."
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_ksw_standard
+msgid "Print"
+msgstr "طباعة"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_ksw_standard
+msgid "Refresh"
+msgstr "تحديث"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Refused."
+msgstr "مرفوضة."
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_ksw_standard
+msgid "Return"
+msgstr "العودة"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid ""
+"Return not confirmed: the vacation ended on %(date)s, waiting on %(who)s. "
+"Payroll skips the employee until then."
+msgstr ""
+"العودة غير مؤكدة: انتهت الإجازة في %(date)s، بانتظار %(who)s. يُستثنى الموظف"
+" من الرواتب حتى ذلك الحين."
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "This request takes"
+msgstr "يُخصم لهذا الطلب"
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields,field_description:KSW_annual_leave.field_hr_leave__x_todo
+msgid "To Do"
+msgstr "المطلوب"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Unpaid days"
+msgstr "أيام بدون أجر"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Your step:"
+msgstr "مرحلتك:"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "approve as the manager"
+msgstr "الاعتماد بصفتك المدير المباشر"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid ""
+"confirm the return. The vacation ended on %(date)s: set the day the employee"
+" came back, then press Confirm Return."
+msgstr ""
+"تأكيد العودة. انتهت الإجازة في %(date)s: حدّد يوم عودة الموظف ثم اضغط تأكيد "
+"العودة."
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "enter the vacation's figures and approve for Accounting"
+msgstr "إدخال أرقام الإجازة والاعتماد عن المحاسبة"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "file the signed form"
+msgstr "حفظ النموذج الموقع"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "give the GM's first approval"
+msgstr "الاعتماد الأولي للمدير العام"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "give the final approval"
+msgstr "الاعتماد النهائي"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "review the request and approve for HR"
+msgstr "مراجعة الطلب والاعتماد عن الموارد البشرية"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "the manager"
+msgstr "المدير المباشر"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
+msgid "<span>)</span>"
+msgstr "<span>)</span>"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Back at Work"
+msgstr "العودة للعمل"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Balance After"
+msgstr "الرصيد بعد الطلب"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "First Day"
+msgstr "أول يوم"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Last Day"
+msgstr "آخر يوم"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "No. %(no)s"
+msgstr "رقم %(no)s"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Nationality: %(country)s"
+msgstr "الجنسية: %(country)s"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Reason:"
+msgstr "السبب:"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Returned On"
+msgstr "عاد في"
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields,field_description:KSW_annual_leave.field_hr_leave__x_summary_html
+msgid "Summary"
+msgstr "الملخص"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Termination Date"
+msgstr "تاريخ انتهاء الخدمة"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "Unpaid Days"
+msgstr "أيام بدون أجر"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "%(head)s decides this step on paper: HR records his signed approval."
+msgstr ""
+"يبتّ %(head)s في هذه المرحلة ورقيًا: تسجّل الموارد البشرية موافقته الموقّعة."
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "%(user)s for %(gm)s"
+msgstr "%(user)s نيابةً عن %(gm)s"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "%(user)s for %(head)s, signed on paper"
+msgstr "%(user)s نيابةً عن %(head)s، موقّعة ورقيًا"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "%(who)s for %(gm)s"
+msgstr "%(who)s نيابةً عن %(gm)s"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid ""
+"Attach %(head)s's signed approval to the request first: HR records it for "
+"him."
+msgstr ""
+"أرفق موافقة %(head)s الموقّعة بالطلب أولًا: تسجّلها الموارد البشرية نيابةً "
+"عنه."
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid ""
+"Only %(who)s can approve this step for the General Manager of %(dept)s."
+msgstr "لا يعتمد هذه المرحلة عن المدير العام لـ %(dept)s إلا %(who)s."
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/ksw_business_unit.py:0
+msgid "Accounting enters the settlement"
+msgstr "تُدخل المحاسبة التسوية"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/ksw_business_unit.py:0
+msgid "Annual vacation"
+msgstr "الإجازة السنوية"
+
+#. module: KSW_annual_leave
+#: model:ir.model,name:KSW_annual_leave.model_ksw_business_unit
+msgid "Business Unit"
+msgstr "وحدة الأعمال"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/ksw_business_unit.py:0
+msgid "Direct manager approves"
+msgstr "يعتمد المدير المباشر"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/ksw_business_unit.py:0
+msgid "GM's final approval"
+msgstr "الاعتماد النهائي للمدير العام"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/ksw_business_unit.py:0
+msgid "GM's first approval"
+msgstr "الاعتماد الأول للمدير العام"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/ksw_business_unit.py:0
+msgid "HR files the signed form"
+msgstr "تحفظ الموارد البشرية النموذج الموقّع"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/ksw_business_unit.py:0
+msgid "HR reviews the balance and figures"
+msgstr "تراجع الموارد البشرية الرصيد والمبالغ"
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields,help:KSW_annual_leave.field_hr_leave__x_skipped_steps
+msgid "Status values of the steps the employee's business unit switched off."
+msgstr "حالات الخطوات التي أوقفتها وحدة أعمال الموظف."
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields,field_description:KSW_annual_leave.field_hr_leave__x_skipped_steps
+msgid "Steps Switched Off"
+msgstr "الخطوات الموقوفة"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.opening_balance_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.view_gm_return_approver_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.view_ksw_hr_confirm_signature_wizard_form
+msgid "Discard"
+msgstr "تجاهل"
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields,field_description:KSW_annual_leave.field_ksw_leave_return_prompt__return_date
+msgid "Came Back On"
+msgstr "تاريخ العودة الفعلي"
+
+#. module: KSW_annual_leave
+#: model:ir.actions.act_window,name:KSW_annual_leave.action_ksw_leave_return_prompt
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.view_ksw_leave_return_prompt_form
+msgid "Confirm the Return"
+msgstr "تأكيد العودة"
+
+#. module: KSW_annual_leave
+#: model:ir.model,name:KSW_annual_leave.model_ksw_leave_return_prompt
+msgid "Confirm the Return from Vacation"
+msgstr "تأكيد العودة من الإجازة"
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields,field_description:KSW_annual_leave.field_ksw_leave_return_prompt__expected_back
+msgid "Expected Back"
+msgstr "تاريخ العودة المتوقع"
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields,help:KSW_annual_leave.field_ksw_leave_return_prompt__return_date
+msgid "The day the employee resumed work. It may be earlier than the expected day."
+msgstr "اليوم الذي باشر فيه الموظف عمله، وقد يكون قبل اليوم المتوقع."
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.view_ksw_leave_return_prompt_form
+msgid "The vacation has ended. Set the day the employee came back and confirm the return: the monthly payslip waits for it."
+msgstr "انتهت الإجازة. حدّد يوم عودة الموظف إلى العمل ثم أكّد العودة: كشف الراتب الشهري ينتظر هذا التأكيد."
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields,field_description:KSW_annual_leave.field_ksw_leave_return_prompt__vacation
+#: model:ir.model.fields.selection,name:KSW_annual_leave.selection__hr_leave__x_request_kind__vacation
+msgid "Vacation"
+msgstr "الإجازة"
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields,field_description:KSW_annual_leave.field_hr_leave__x_request_kind
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_search_inherit_annual_return
+msgid "Kind"
+msgstr "نوع الطلب"
+
+#. module: KSW_annual_leave
+#: model:ir.model.fields.selection,name:KSW_annual_leave.selection__hr_leave__x_request_kind__time_off
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_search_inherit_annual_return
+msgid "Other Time Off"
+msgstr "إجازة أخرى أو إذن"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_search_inherit_annual_return
+msgid "Vacations"
+msgstr "الإجازات ونهاية الخدمة"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave.py:0
+msgid "check the penalty and the iqama renewal, then approve for HR"
+msgstr "تحقّق من الجزاءات وتجديد الإقامة، ثم اعتمد عن الموارد البشرية"

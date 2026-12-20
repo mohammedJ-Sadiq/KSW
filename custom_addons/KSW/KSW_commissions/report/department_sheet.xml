@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Department Commission Sheet (Dec 2026 UI review, KSW print kit): the
+         department's month on paper, what the supervisor, Accounting and the
+         General Manager sign. One section per component, one line per
+         employee; rows still being entered are not on it. Bilingual labels,
+         so the page is t-translation="off". -->
+    <record id="action_report_department_sheet" model="ir.actions.report">
+        <field name="name">Department Commission Sheet</field>
+        <field name="model">ksw.pay.submission</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">KSW_commissions.report_department_sheet</field>
+        <field name="report_file">KSW_commissions.report_department_sheet</field>
+        <field name="print_report_name">'Commissions - %s' % (object.display_name or '')</field>
+        <field name="binding_model_id" ref="model_ksw_pay_submission"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_department_sheet">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="d" t-value="o._ksw_sheet_print_data()"/>
+                <t t-set="layout_document_title">Department Commission Sheet</t>
+                <t t-set="ksw_qr_inline" t-value="True"/>
+                <t t-call="web.external_layout">
+                    <div class="page o_ksw_doc" dir="ltr" t-translation="off">
+                        <t t-call="KSW_base_security.ksw_doc_style"/>
+                        <t t-call="KSW_base_security.ksw_doc_head">
+                            <t t-set="doc_title_ar">كشف عمولات القسم</t>
+                            <t t-set="doc_number" t-value="'%s · %s' % (d['department'], d['month_en'])"/>
+                            <t t-set="doc_status" t-value="'%s · %s' % (d['stage_en'], d['stage_ar'])"/>
+                            <t t-set="doc_tone" t-value="d['tone']"/>
+                        </t>
+
+                        <table class="o_ignore_layout_styling kd-grid"><tr>
+                            <td><div class="kd-l">Department<span class="ar">القسم</span></div><div class="kd-v" t-out="d['department']"/></td>
+                            <td><div class="kd-l">Month<span class="ar">الشهر</span></div><div class="kd-v"><t t-out="d['month_en']"/> · <span class="rtl" t-out="d['month_ar']"/></div></td>
+                            <td><div class="kd-l">General Manager<span class="ar">المدير العام</span></div><div class="kd-v" t-out="d['gm']"/></td>
+                            <td><div class="kd-l">Employees · Rows<span class="ar">الموظفون · البنود</span></div><div class="kd-v"><t t-out="d['employees']"/> · <t t-out="d['rows']"/></div></td>
+                        </tr></table>
+                        <div t-if="d['left_out']" class="kd-warn">
+                            <t t-out="d['left_out']"/> rows are still being entered and are not on this sheet.
+                            <span class="ar"><t t-out="d['left_out']"/> بنود ما زالت قيد الإدخال وليست في هذا الكشف.</span>
+                        </div>
+
+                        <t t-foreach="d['sections']" t-as="s">
+                            <h6 class="kd-sec"><t t-out="s['en']"/><span class="ar" t-out="s['ar']"/></h6>
+                            <table class="o_ignore_layout_styling kd-list">
+                                <thead><tr>
+                                    <th style="width: 24%;">Employee · الموظف</th>
+                                    <th style="width: 12%;">Quantity · الكمية</th>
+                                    <th>What for · البيان</th>
+                                    <th style="width: 18%;">Status · الحالة</th>
+                                    <th class="num" style="width: 12%;">Amount · المبلغ</th>
+                                </tr></thead>
+                                <tbody>
+                                    <tr t-foreach="s['lines']" t-as="l" class="avoid">
+                                        <td><t t-out="l['employee']"/><span t-if="l['no']" class="kd-muted"> · <t t-out="l['no']"/></span></td>
+                                        <td t-out="l['qty']"/>
+                                        <td><t t-out="l['what']"/><div t-if="l['check']" class="kd-sub neg" t-out="l['check']"/></td>
+                                        <td><t t-out="l['status_en']"/> · <span class="rtl" t-out="l['status_ar']"/></td>
+                                        <td class="num" t-out="'{:,.2f}'.format(l['amount'])"/>
+                                    </tr>
+                                    <tr><td colspan="4" class="num"><b>Total · المجموع</b></td>
+                                        <td class="num"><b t-out="'{:,.2f}'.format(s['total'])"/></td></tr>
+                                </tbody>
+                            </table>
+                        </t>
+
+                        <!-- The total, the statement and the signatures never split. -->
+                        <div class="o_ksw_sign_block" style="page-break-inside: avoid;">
+                            <table class="o_ignore_layout_styling kd-list" style="margin-top: 8px;">
+                                <tr><td><b>Department total · مجموع القسم</b></td>
+                                    <td class="num" style="width: 22%;"><b><t t-out="'{:,.2f}'.format(d['total'])"/> SAR</b></td></tr>
+                            </table>
+                            <h6 class="kd-sec">Statement<span class="ar">إقرار</span></h6>
+                            <div class="kd-sub" style="font-size: 10.5px; color: #222;">
+                                The rows above were recorded for work done in <b t-out="d['month_en']"/>, checked against
+                                their evidence and approved for payment with the month's commissions.
+                                <div class="rtl" style="margin-top: 3px;">البنود أعلاه مسجلة عن عمل تم في <b t-out="d['month_ar']"/>،
+                                    ودُققت مقابل مستنداتها، واعتُمدت للصرف مع عمولات الشهر.</div>
+                            </div>
+                            <table class="o_ignore_layout_styling kd-sign avoid"><tr>
+                                <td t-foreach="d['signatures']" t-as="sg" style="width: 33%;">
+                                    <div class="kd-l" t-out="sg['en']"/>
+                                    <div class="kd-l rtl" style="text-transform: none; font-size: 10px;" t-out="sg['ar']"/>
+                                    <div class="kd-v" style="font-size: 10px; height: 26px; overflow: hidden;" t-out="sg['name'] or '&#160;'"/>
+                                    <div class="kd-sign-line"/>
+                                    <div class="kd-sub" style="font-size: 9px;">Signature · التوقيع</div>
+                                    <div class="kd-sub" style="font-size: 9px;">Date · التاريخ: &#160;&#160;&#160;/&#160;&#160;&#160;/</div></td>
+                            </tr></table>
+                            <t t-call="KSW_base_security.report_record_qr">
+                                <t t-set="ksw_qr_inline" t-value="False"/>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

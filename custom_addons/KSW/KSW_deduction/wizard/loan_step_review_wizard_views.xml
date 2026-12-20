@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- HR's or Accounting's approval of a loan (user, Dec 2026): the step's
+         checks, each one needing attention ticked as seen, the step's own
+         statement, then Approve. All of it goes to the loan's chatter. -->
+    <record id="view_ksw_loan_step_review_form" model="ir.ui.view">
+        <field name="name">ksw.loan.step.review.form</field>
+        <field name="model">ksw.loan.step.review</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="deduction_id" invisible="1"/>
+                    <field name="step" invisible="1"/>
+                    <field name="unseen_count" invisible="1"/>
+                    <div class="o_ksw_next" role="status">
+                        <i class="fa fa-list-ul" title="Checks" role="img" aria-label="Checks"/>
+                        <span class="o_ksw_next_text">Read every check. Tick <b>Seen</b> on each one that needs
+                            attention, confirm the last statement, then approve. What you saw and ticked is
+                            recorded on the loan under your name.</span>
+                    </div>
+                    <field name="line_ids" nolabel="1" class="o_ksw_review_lines">
+                        <list editable="bottom" create="0" delete="0" no_open="1"
+                              decoration-warning="status == 'warn'" decoration-danger="status == 'missing'"
+                              decoration-muted="status == 'info'">
+                            <field name="sequence" column_invisible="1"/>
+                            <field name="needs_ack" column_invisible="1"/>
+                            <field name="status" widget="badge" readonly="1" width="100px"
+                                   decoration-success="status == 'ok'" decoration-warning="status == 'warn'"
+                                   decoration-danger="status == 'missing'" decoration-muted="status == 'info'"/>
+                            <field name="label" string="Check" readonly="1" width="200px"/>
+                            <field name="detail" string="Details" readonly="1"/>
+                            <field name="acknowledged" widget="boolean_toggle" readonly="not needs_ack" width="70px"
+                                   invisible="not needs_ack"/>
+                        </list>
+                    </field>
+                    <div class="o_ksw_next o_ksw_next_warn mt-3" role="status" invisible="not unseen_count">
+                        <i class="fa fa-hand-o-up" title="To tick" role="img" aria-label="To tick"/>
+                        <span class="o_ksw_next_text"><field name="unseen_count" readonly="1"/> check(s) still to tick as seen.</span>
+                    </div>
+                    <div class="o_ksw_section mt-3">
+                        <div class="d-flex align-items-start gap-2">
+                            <field name="attested" nolabel="1"/>
+                            <b><field name="attest_label" readonly="1"/></b>
+                        </div>
+                    </div>
+                    <div class="o_ksw_section">
+                        <div class="o_ksw_section_title">Note for the next approver</div>
+                        <field name="note" placeholder="Optional: what you noticed, what you agreed with the employee..."/>
+                    </div>
+                </sheet>
+                <footer>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary"/>
+                    <button string="Discard" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

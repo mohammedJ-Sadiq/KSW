@@ -6,6 +6,14 @@ from odoo.tests.common import TransactionCase
 from odoo.addons.KSW_workshop.models.ksw_workshop_request import REQUEST_TYPE_KEYWORDS
 
 
+def _fill_report(env, request, odometer=1000):
+    """The minimum repair report Complete asks for (Dec 2026): a labour line
+    naming a technician, and an odometer reading."""
+    ext = env.ref('KSW_workshop.technician_external_service_location')
+    request.sudo().write({'labor_line_ids': [(0, 0, {'description': 'Work done (test)', 'technician_id': ext.id})],
+                          'odometer_reading': request.sudo().odometer_reading or odometer})
+
+
 class TestWorkshopReporting(TransactionCase):
 
     @classmethod
@@ -117,6 +125,7 @@ class TestWorkshopReporting(TransactionCase):
         # and let the arithmetic be the thing under test.
         request = self._make()
         request.action_start()
+        _fill_report(self.env, request)
         request.action_complete()
         request.sudo().write({'completion_date': '2026-03-10 08:00:00'})
         self.env.cr.execute(

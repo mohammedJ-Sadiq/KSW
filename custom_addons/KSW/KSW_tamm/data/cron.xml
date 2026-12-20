@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Removals need no code from anyone: sent within minutes of the
+         custody change, after it is committed. -->
+    <record id="cron_tamm_send_removals" model="ir.cron">
+        <field name="name">TAMM: send actual driver removals</field>
+        <field name="model_id" ref="model_ksw_tamm_request"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_send_removals(commit=True)</field>
+        <field name="interval_number">10</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

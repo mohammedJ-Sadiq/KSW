@@ -114,6 +114,31 @@ class TestWorkshopTanker(TransactionCase):
     def test_workshop_manager_keeps_full_list(self):
         self.assertIn(self.other_truck, self._pickable(self.mgr_user))
 
+    def test_branch_workshop_manager_gets_only_his_trucks(self):
+        # KSWCO 2026-11-30: the Tabuk manager could book any truck in the fleet.
+        branch = self.env['ksw.workshop'].create({'name': 'WST Branch'})
+        user = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'wst_branch_mgr', 'login': 'wst_branch_mgr',
+            'x_workshop_ids': [(6, 0, branch.ids)],
+            'group_ids': [(6, 0, [self.env.ref(g).id for g in (
+                'base.group_user', 'KSW_workshop.group_workshop_requester',
+                'KSW_workshop.group_workshop_manager')])]})
+        boss = self.env['hr.employee'].create({'name': 'WST Branch Mgr', 'user_id': user.id})
+        self.driver_b.parent_id = boss
+        mine = self.env['ksw.fleet.vehicle'].create({
+            'name': 'IS9106', 'vehicle_type': 'isuzu', 'driver_id': self.driver_b.id})
+        picked = self._pickable(user)
+        self.assertIn(mine, picked)
+        self.assertNotIn(self.other_truck, picked)
+        self.assertNotIn(self.team_truck, picked)
+        Request = self.env['ksw.workshop.request'].with_user(user)
+        self.assertNotIn(self.outsider.id, Request._workshop_driver_ids())
+        with self.assertRaises(UserError):
+            Request.create({'vehicle_type': 'isuzu', 'vehicle_id': self.other_truck.id,
+                            'description': 'Oil change'})
+        Request.create({'vehicle_type': 'isuzu', 'vehicle_id': mine.id,
+                        'driver_id': self.driver_b.id, 'description': 'Oil change'})
+
     def test_unscoped_requester_sees_no_own_truck(self):
         # No tanker groups, no team, no hand edits: an empty list, not the fleet.
         picked = self._pickable(self.loner_user)
@@ -200,6 +225,18 @@ class TestWorkshopTanker(TransactionCase):
         self.assertFalse(self.client_truck.x_bas_driver_label)
         self.assertIn('9199', result['params']['message'])
         self.assertIn('Nobody Known 5555', result['params']['message'])
+
+    def test_bas_only_seeds_and_odoo_custody_wins(self):
+        """User, 2026-12-06: a BAS change is not necessarily the real one. BAS
+        fills a truck's driver once; later pulls never replace it, and the
+        custodian Odoo records is the attached driver."""
+        self._sync([('ايسوزو 9101', 'WST Driver A9001', 40, 1)])
+        self.assertEqual(self.in_group.x_bas_driver_id, self.driver_a)
+        result = self._sync([('ايسوزو 9101', 'Bas Spelling 9002', 60, 0)])
+        self.assertEqual(self.in_group.x_bas_driver_id, self.driver_a)  # not replaced
+        self.assertIn('already had one', result['params']['message'])
+        self.in_group._ksw_set_custodian(self.driver_b)
+        self.assertEqual(self.in_group.x_attached_driver_id, self.driver_b)
 
     def test_bas_sync_is_admin_only(self):
         with self.assertRaises(UserError):

@@ -33,13 +33,14 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 from .ksw_commission_lock import (
-    HANDED_STATES, LOCKING_STATES, check_period_unlocked)
+    HANDED_STATES, LOCKING_STATES, check_period_unlocked, check_workflow_fields,
+    pay_step_methods)
 
 SUB_BATCH_STATES = [
     ('draft', 'Being Prepared'),
     ('checking', 'With Accounting'),
     ('submitted', 'Submitted to GM'),
-    ('returned', 'Returned for Correction'),
+    ('returned', 'Back with Supervisor'),
     ('approved', 'Approved'),
 ]
 
@@ -50,7 +51,8 @@ OPEN_STATES = ('draft', 'returned') + HANDED_STATES
 
 class KswPaySubBatch(models.Model):
     _name = 'ksw.pay.sub.batch'
-    _description = 'KSW Pay Sub-Batch (early handover of some employees)'
+    _WORKFLOW_FIELDS = frozenset({'state', 'submitted_by', 'submitted_date', 'approved_by', 'approved_date'})
+    _description = 'Commission Sub-Batch'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'period desc, id desc'
 
@@ -78,11 +80,11 @@ class KswPaySubBatch(models.Model):
     # only on the per-component sub-batches of 19.0.4.26.0 – 4.38.0, which
     # keep drawing from that one batch.
     batch_id = fields.Many2one(
-        'ksw.pay.batch', string='Component Batch', readonly=True,
+        'ksw.pay.batch', string='Component', readonly=True,
         index=True, ondelete='restrict')
     component_id = fields.Many2one(
         related='batch_id.component_id', store=True, readonly=True,
-        string='Component')
+        string='Pay Component')
     employee_ids = fields.Many2many(
         'hr.employee', 'ksw_pay_sub_batch_employee_rel', 'sub_batch_id',
         'employee_id', string='Employees',
@@ -147,6 +149,8 @@ class KswPaySubBatch(models.Model):
     x_can_edit_dates = fields.Boolean(compute='_compute_permissions')
     x_can_submit = fields.Boolean(compute='_compute_permissions')
     x_can_review = fields.Boolean(compute='_compute_permissions')
+    # The system administrator's read-only look at the GM's review.
+    x_can_view_review = fields.Boolean(compute='_compute_permissions')
     x_can_reopen = fields.Boolean(compute='_compute_permissions')
     # Accounting's check, before the GM (Nov 2026).
     acc_pending_count = fields.Integer(
@@ -210,11 +214,14 @@ class KswPaySubBatch(models.Model):
             is_my_gm = bool(rec.gm_id) and rec.gm_id == user
             open_ = rec.state in ('draft', 'returned')
             rec.x_can_edit = is_supervisor and month_open and open_
-            rec.x_can_submit = rec.x_can_edit
+            rec.x_can_submit = rec.x_can_edit \
+                and rec.submission_id._may_hand_over(user)
             rec.x_can_edit_dates = month_open and open_ and (
                 is_admin or rec.sudo().create_uid == user)
             rec.x_can_review = is_my_gm and month_open and bool(
                 rec.pending_count)
+            rec.x_can_view_review = is_admin and not is_my_gm \
+                and month_open and bool(rec.pending_count)
             rec.x_can_reopen = is_my_gm and month_open and bool(
                 rec.approved_count)
             rec.x_can_reimport = rec.x_can_edit and rec.state == 'returned' \
@@ -266,6 +273,7 @@ class KswPaySubBatch(models.Model):
     # ------------------------------------------------------------------
     @api.model_create_multi
     def create(self, vals_list):
+        check_workflow_fields(self, vals_list, self._WORKFLOW_FIELDS, create=True)
         Seq = self.env['ir.sequence']
         employees = []
         for vals in vals_list:
@@ -282,7 +290,7 @@ class KswPaySubBatch(models.Model):
                 raise UserError(_(
                     "A sub-batch belongs to a department's month: press "
                     "Submit to GM on it, or Send Early… on one of its "
-                    "batches."))
+                    "components."))
             self._default_range(vals)
         records = super().create(vals_list)
         for rec, commands in zip(records, employees):
@@ -293,6 +301,7 @@ class KswPaySubBatch(models.Model):
         return records
 
     def write(self, vals):
+        check_workflow_fields(self, [vals], self._WORKFLOW_FIELDS)
         if self.env.context.get('ksw_sub_batch_employees'):
             return super().write(vals)
         commands = vals.pop('employee_ids', None)
@@ -636,6 +645,8 @@ class KswPaySubBatch(models.Model):
         """
         for rec in self:
             rec._check_can_prepare(_("Submitting it"))
+            # Preparing is the assistant's too; sending is the supervisor's.
+            rec.submission_id._check_can_hand_over()
             rec._collect_entries()
             rows = rec.sudo().entry_ids.filtered(lambda e: e.state == 'draft')
             if not rows:
@@ -806,6 +817,13 @@ class KswPaySubBatch(models.Model):
         return self.env['ksw.pay.gm.review.wizard']._open_for(
             self, mode='review')
 
+    def action_open_review_readonly(self):
+        """System administrator: the GM's review screen, view only."""
+        self.ensure_one()
+        self.env['ksw.pay.gm.review.wizard']._check_is_system_admin()
+        return self.env['ksw.pay.gm.review.wizard']._open_for(
+            self, mode='view')
+
     def action_open_reopen(self):
         """Send approved rows back to the supervisor, while unpaid."""
         self.ensure_one()
@@ -839,7 +857,7 @@ class KswPaySubBatch(models.Model):
         if not self._importer_batches():
             raise UserError(_(
                 "%(name)s has no imported component — correct its rows in "
-                "their batches.", name=self.name))
+                "their components.", name=self.name))
         skipped = self._import_trips(self.sudo().employee_ids)
         self._collect_entries()
         return {
@@ -866,3 +884,5 @@ class KswPaySubBatch(models.Model):
             'domain': [('x_sub_batch_id', '=', self.id)],
             'context': {'search_default_grp_employee': 1},
         }
+
+pay_step_methods(KswPaySubBatch, '_sync_state_from_entries')

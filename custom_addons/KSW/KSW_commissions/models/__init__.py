@@ -21,6 +21,7 @@ from . import ksw_pay_run_journal        # the month as a BAS journal entry
 from . import ksw_pay_run_bas_compare    # the month beside its voucher in BAS
 from . import ksw_pay_settlement        # what happened to it afterwards, posted once
 from . import ksw_pay_settlement_bas_check  # each posted file read back from BAS
+from . import ksw_pay_bank_file          # each bank file, and what became of every transfer
 from . import res_partner_bank           # the BAS bank account behind a paying account
 from . import ksw_pay_run_line_review    # Who Gets Paid, one employee at a time
 from . import ksw_pay_import_bas          # the one importer: driver trips from BAS
@@ -30,6 +31,7 @@ from . import ksw_salesperson_profile     # sales: yearly target + client splits
 from . import ksw_sales_commission_rule   # sales: rule + tier catalog
 from . import ksw_sales_commission_bas    # sales: one month read from the BAS ledger
 from . import ksw_sales_commission_bas_line  # sales: what a pull read, per customer
+from . import ksw_sales_commission_person   # sales: the month per person (summary)
 from . import ksw_sales_commission_settings # sales: the BAS conventions, as settings
 from . import ksw_sales_commission_sheet  # sales: paid separately, not an entry type
 from . import ksw_sales_commission_addition_line   # accountant manual bonus/reward lines
@@ -44,3 +46,4 @@ from . import hr_payslip                  # filters parked KSW_DED_* inputs out 
 from . import hr_salary_rule              # attaches KSW_COMMISSIONS to the structures
 from . import ksw_leave_commission_entry  # what a vacation request latched
 from . import hr_leave                    # commission entries paid on the vacation payslip
+from . import ksw_pay_object_page

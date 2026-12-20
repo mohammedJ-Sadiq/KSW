@@ -56,13 +56,90 @@ class TestWorkshopSites(TransactionCase):
         self.assertEqual(self.r_tabuk.workshop_id, self.tabuk, 'sub-department inherits its parent')
         self.assertEqual(self.r_nabiya.workshop_id, self.nabiya, 'no home workshop: the main one')
 
+    def test_branch_manager_request_goes_to_his_workshop(self):
+        """The form never sends Requested By (readonly), so create() routed a
+        manager's own request as if he had no department: the Tabuk manager's
+        went to Nabiya (KSWCO WS19901-19903). Created without employee_id,
+        exactly as the form does."""
+        self.mgr_tabuk.employee_id.department_id = self.dept_tabuk
+        vehicle = self.env['ksw.fleet.vehicle'].create({
+            'name': 'SITE-T9', 'vehicle_type': 'isuzu', 'driver_id': self.mgr_tabuk.employee_id.id})
+        request = self.env['ksw.workshop.request'].with_user(self.mgr_tabuk).create({
+            'vehicle_type': 'isuzu', 'vehicle_id': vehicle.id,
+            'driver_id': self.mgr_tabuk.employee_id.id, 'description': 'Brakes'})
+        self.assertEqual(request.employee_id, self.mgr_tabuk.employee_id)
+        self.assertEqual(request.workshop_id, self.tabuk)
+
     def test_requester_cannot_send_it_elsewhere(self):
         with self.assertRaises(UserError):
             self.r_tabuk.with_user(self.req_tabuk).write({'workshop_id': self.nabiya.id})
 
-    def test_manager_can_send_his_request_to_another_workshop(self):
-        self.r_tabuk.with_user(self.mgr_tabuk).write({'workshop_id': self.nabiya.id})
+    def test_only_an_administrator_sends_a_request_to_another_workshop(self):
+        # User, 2026-11-30: the request shows its own workshop only.
+        with self.assertRaises(UserError):
+            self.r_tabuk.with_user(self.mgr_tabuk).write({'workshop_id': self.nabiya.id})
+        self.assertFalse(self.r_tabuk.with_user(self.mgr_tabuk).x_can_move_workshop)
+        admin = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'site_admin', 'login': 'site_admin',
+            'group_ids': [(6, 0, [self.env.ref('base.group_system').id])]})
+        self.assertTrue(self.r_tabuk.with_user(admin).x_can_move_workshop)
+        self.r_tabuk.with_user(admin).write({'workshop_id': self.nabiya.id})
         self.assertEqual(self.r_tabuk.workshop_id, self.nabiya)
+
+    def test_manager_cannot_route_his_own_request_elsewhere(self):
+        vehicle = self.env['ksw.fleet.vehicle'].create({'name': 'SITE-M1', 'vehicle_type': 'isuzu'})
+        request = self.env['ksw.workshop.request'].with_user(self.mgr_nabiya).create({
+            'vehicle_type': 'isuzu', 'vehicle_id': vehicle.id, 'workshop_id': self.tabuk.id,
+            'driver_id': self.mgr_nabiya.employee_id.id, 'description': 'Oil change'})
+        self.assertEqual(request.sudo().workshop_id, self.nabiya)
+
+    # Delete ----------------------------------------------------------------
+    def test_only_an_administrator_deletes_a_request(self):
+        for user in (self.mgr_tabuk, self.req_tabuk):
+            with self.assertRaises(AccessError):
+                self.r_tabuk.with_user(user).unlink()
+        admin = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'site_admin2', 'login': 'site_admin2',
+            'group_ids': [(6, 0, [self.env.ref('base.group_system').id])]})
+        self.r_tabuk.with_user(admin).unlink()
+        self.assertFalse(self.r_tabuk.exists())
+
+    # Configuration per workshop -------------------------------------------
+    def test_manager_keeps_only_his_workshops_technicians(self):
+        Tech = self.env['ksw.workshop.technician'].with_user(self.mgr_tabuk)
+        seen = Tech.search([])
+        self.assertIn(self.tech_tabuk_reg, seen)
+        self.assertNotIn(self.tech_nabiya_reg, seen)
+        external = self.env['ksw.workshop.technician'].search([('is_external', '=', True)])
+        self.assertIn(external, seen, 'External Service Location is shared')
+        new = Tech.create({'name': 'Tabuk hand (test)'})
+        self.assertEqual(new.workshop_id, self.tabuk)
+        with self.assertRaises(UserError):
+            Tech.create({'name': 'Planted (test)', 'workshop_id': self.nabiya.id})
+        with self.assertRaises(UserError):
+            external.with_user(self.mgr_tabuk).write({'note': 'mine now'})
+        with self.assertRaises(AccessError):
+            self.tech_nabiya_reg.with_user(self.mgr_tabuk).write({'note': 'x'})
+
+    def test_manager_keeps_only_his_workshops_clients(self):
+        Partner = self.env['res.partner']
+        Client = self.env['ksw.workshop.client']
+        shared = Client.create({'partner_id': Partner.create({'name': 'Shared (test)', 'customer_rank': 1}).id,
+                                'workshop_id': False})
+        nabiya_only = Client.create({'partner_id': Partner.create({'name': 'Nab (test)', 'customer_rank': 1}).id,
+                                     'workshop_id': self.nabiya.id})
+        mine = Client.with_user(self.mgr_tabuk).create({
+            'partner_id': Partner.create({'name': 'Tbk (test)', 'customer_rank': 1}).id})
+        self.assertEqual(mine.workshop_id, self.tabuk)
+        seen = Client.with_user(self.mgr_tabuk).search([])
+        self.assertIn(shared, seen)
+        self.assertIn(mine, seen)
+        self.assertNotIn(nabiya_only, seen)
+        with self.assertRaises(UserError):
+            shared.with_user(self.mgr_tabuk).write({'active': False})
+        mine.with_user(self.mgr_tabuk).write({'note': 'ours'})
+        # The same client may be registered with another workshop too.
+        Client.with_user(self.mgr_tabuk).create({'partner_id': nabiya_only.partner_id.id})
 
     # Scope -----------------------------------------------------------------
     def test_each_manager_sees_only_his_workshop(self):
@@ -113,3 +190,32 @@ class TestWorkshopSites(TransactionCase):
         message = self.r_nabiya.message_ids.filtered(lambda m: 'New workshop request' in (m.body or ''))
         self.assertIn(self.mgr_nabiya.partner_id, message.partner_ids)
         self.assertNotIn(self.mgr_tabuk.partner_id, message.partner_ids)
+
+    # History panel -----------------------------------------------------------
+    def test_history_panel_lists_only_what_the_manager_may_open(self):
+        """A tedder is booked from every workshop. The Tabuk manager picking
+        one with Nabiya visits got an AccessError from the onchange, because
+        the panel listed Nabiya rows he may not read (KSWCO 2026-12-01)."""
+        vehicle = self.r_nabiya.vehicle_id
+        ours = self.env['ksw.workshop.request'].create({
+            'employee_id': self.req_tabuk.employee_id.id, 'workshop_id': self.tabuk.id,
+            'vehicle_type': 'isuzu', 'vehicle_id': vehicle.id,
+            'driver_id': self.req_nabiya.employee_id.id, 'description': 'Tyres'})
+        Request = self.env['ksw.workshop.request'].with_user(self.mgr_tabuk)
+        result = Request.onchange(
+            {'vehicle_id': vehicle.id, 'client_id': self.r_nabiya.client_id.id},
+            ['vehicle_id'],
+            {'vehicle_id': {}, 'client_id': {},
+             'x_vehicle_history_count': {}, 'x_vehicle_history_hidden': {},
+             'x_vehicle_history_ids': {'fields': {'name': {}, 'total_cost': {}}}},
+        )
+        values = result['value']
+        self.assertEqual(values['x_vehicle_history_count'], 2, 'the count stays complete')
+        self.assertEqual(values['x_vehicle_history_hidden'], 1, 'and says one is not listed')
+        listed = [cmd[1] for cmd in values['x_vehicle_history_ids'] if cmd[0] in (1, 4)]
+        self.assertEqual(listed, ours.ids)
+        # The GM reviews every workshop and still sees both rows.
+        draft = self.env['ksw.workshop.request'].with_user(self.gm).new({
+            'vehicle_id': vehicle.id, 'client_id': self.r_nabiya.client_id.id})
+        self.assertEqual(draft.x_vehicle_history_ids._origin, self.r_nabiya | ours)
+        self.assertEqual(draft.x_vehicle_history_hidden, 0)

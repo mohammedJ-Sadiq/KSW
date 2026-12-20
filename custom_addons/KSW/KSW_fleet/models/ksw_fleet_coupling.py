@@ -13,6 +13,15 @@ class KswFleetCoupling(models.Model):
     _description = 'Tedder Coupling History'
     _order = 'date_from desc, id desc'
 
+    @api.depends('tedder_id', 'head_id', 'date_from')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.tedder_id.display_name,
+                rec.head_id.display_name,
+                rec.date_from and str(rec.date_from.date()),
+            ])) or str(rec.id)
+
     tedder_id = fields.Many2one('ksw.fleet.vehicle', string='Tedder', required=True, index=True,
                                 ondelete='cascade')
     head_id = fields.Many2one('ksw.fleet.vehicle', string='Head', required=True, index=True, ondelete='cascade')

@@ -42,7 +42,7 @@
             departments' vehicles and employees; HR keeps the register.</p></field>
     </record>
     <menuitem id="menu_vehicle_custody_documents" name="Documents"
-              parent="menu_vehicle_custody_root" action="action_ksw_document_readonly" sequence="45"
+              parent="menu_vehicle_custody_vehicles" action="action_ksw_document_readonly" sequence="20"
               groups="KSW_fleet_allocation.group_fleet_allocation_user,KSW_fleet_allocation.group_fleet_allocation_gm,group_custody_hr,base.group_system"/>
 
     <!-- The employee form's Documents tab, for the GM and supervisors who can

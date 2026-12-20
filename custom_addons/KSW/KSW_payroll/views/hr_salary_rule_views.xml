@@ -22,7 +22,7 @@
                                    placeholder="3201010006"
                                    required="x_bas_posting not in ('none', 'loan')"/>
                             <field name="x_bas_account_name"
-                                   placeholder="مصروفات اضافي العاملين"/>
+                                   placeholder="Employee overtime expense"/>
                         </group>
                     </group>
                     <div class="text-muted"

@@ -8,8 +8,13 @@ class KswWorkshopRequest(models.Model):
 
     def action_complete(self):
         res = super().action_complete()
-        # A transfer decided while the vehicle was in use waited for this
-        # checkup: it starts now.
+        self._ksw_fleet_start_reserved_transfer()
+        return res
+
+    def _ksw_fleet_start_reserved_transfer(self):
+        """A transfer decided while the vehicle was in use waited for this
+        checkup: it starts now (when the request completes, or earlier when
+        the custody module's receipt is done with the vehicle)."""
         Vehicle = self.env['ksw.fleet.vehicle'].sudo()
         for request in self.sudo():
             vehicle = request.vehicle_id
@@ -25,4 +30,3 @@ class KswWorkshopRequest(models.Model):
                     'Checkup %(w)s completed: <b>%(v)s</b> is now on its way to <b>%(d)s</b>.'))
                     % {'w': request.name, 'v': vehicle.name, 'd': target.name})
                 fleet_request._ksw_fleet_sync_state()
-        return res

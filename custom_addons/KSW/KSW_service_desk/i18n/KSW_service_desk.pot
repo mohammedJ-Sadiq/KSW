@@ -1,0 +1,308 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* KSW_service_desk
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-17 03:55+0000\n"
+"PO-Revision-Date: 2026-12-17 03:55+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: KSW_service_desk
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__helpdesk_ticket_report_wizard__period_mode__period
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__ksw_hr_ticket_report_wizard__period_mode__period
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__ksw_service_report_mixin__period_mode__period
+msgid "A period"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__helpdesk_ticket_report_wizard__scope__all
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__ksw_hr_ticket_report_wizard__scope__all
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__ksw_service_report_mixin__scope__all
+msgid "All"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__helpdesk_ticket_report_wizard__period_mode__all
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__ksw_hr_ticket_report_wizard__period_mode__all
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__ksw_service_report_mixin__period_mode__all
+msgid "All history"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__helpdesk_ticket_report_wizard__layout__flat
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__ksw_hr_ticket_report_wizard__layout__flat
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__ksw_service_report_mixin__layout__flat
+msgid "All records, no grouping"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_ticket_mixin__x_approval_hours
+msgid "Approval Time (h)"
+msgstr ""
+
+#. module: KSW_service_desk
+#. odoo-python
+#: code:addons/KSW_service_desk/models/service_report_mixin.py:0
+msgid "Day"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_ticket_mixin__x_days_open
+msgid "Days Open"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_ticket_mixin__caller_department_id
+msgid "Department"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_report_mixin__display_name
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_ticket_mixin__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_ticket_mixin__caller_email
+msgid "Email"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_report_mixin__date_from
+msgid "From"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,help:KSW_service_desk.field_ksw_service_ticket_mixin__x_approval_hours
+msgid "From receipt to approval. Averaged over approved records only."
+msgstr ""
+
+#. module: KSW_service_desk
+#. odoo-python
+#: code:addons/KSW_service_desk/models/service_report_mixin.py:0
+msgid "Give the period: from and to."
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_report_mixin__group_by
+msgid "Group By"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__helpdesk_ticket_report_wizard__layout__collapsed
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__ksw_hr_ticket_report_wizard__layout__collapsed
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__ksw_service_report_mixin__layout__collapsed
+msgid "Grouped, collapsed (totals per group)"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__helpdesk_ticket_report_wizard__layout__expanded
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__ksw_hr_ticket_report_wizard__layout__expanded
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__ksw_service_report_mixin__layout__expanded
+msgid "Grouped, expanded (every record under its group)"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_report_mixin__id
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_ticket_mixin__id
+msgid "ID"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_ticket_mixin__caller_job_title
+msgid "Job Position"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_ticket_mixin__caller_mobile_phone
+msgid "Mobile"
+msgstr ""
+
+#. module: KSW_service_desk
+#. odoo-python
+#: code:addons/KSW_service_desk/models/service_report_mixin.py:0
+msgid "Month"
+msgstr ""
+
+#. module: KSW_service_desk
+#. odoo-python
+#: code:addons/KSW_service_desk/models/service_report_mixin.py:0
+msgid "Nothing"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__helpdesk_ticket_report_wizard__scope__open
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__ksw_hr_ticket_report_wizard__scope__open
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__ksw_service_report_mixin__scope__open
+msgid "Open only"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_ticket_mixin__is_overdue
+msgid "Overdue"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_report_mixin__date_basis
+msgid "Period Applies To"
+msgstr ""
+
+#. module: KSW_service_desk
+#. odoo-python
+#: code:addons/KSW_service_desk/models/service_report_mixin.py:0
+msgid "Quarter"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__helpdesk_ticket_report_wizard__date_basis__received
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__ksw_hr_ticket_report_wizard__date_basis__received
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__ksw_service_report_mixin__date_basis__received
+msgid "Received"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,help:KSW_service_desk.field_ksw_service_report_mixin__date_basis
+msgid ""
+"Received: what arrived in the period. Solved: what was solved in it, "
+"whenever it arrived."
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_report_mixin__period_mode
+msgid "Records"
+msgstr ""
+
+#. module: KSW_service_desk
+#. odoo-python
+#: code:addons/KSW_service_desk/models/service_report_mixin.py:0
+msgid "Report"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_ticket_mixin__x_requester_department_id
+msgid "Requester's Department"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_ticket_mixin__x_csat_pct
+msgid "Satisfied (%)"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model,name:KSW_service_desk.model_ksw_service_report_mixin
+msgid "Service Desk Report"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model,name:KSW_service_desk.model_ksw_service_ticket_mixin
+msgid "Service Desk Ticket"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,help:KSW_service_desk.field_ksw_service_ticket_mixin__x_csat_pct
+msgid ""
+"Share of rated tickets rated Great (CSAT). Averaged over rated tickets only."
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_report_mixin__layout
+msgid "Show"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_ticket_mixin__x_kpi_solved
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__helpdesk_ticket_report_wizard__date_basis__solved
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__ksw_hr_ticket_report_wizard__date_basis__solved
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__ksw_service_report_mixin__date_basis__solved
+msgid "Solved"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_ticket_mixin__x_first_time_pct
+msgid "Solved First Time (%)"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,help:KSW_service_desk.field_ksw_service_ticket_mixin__x_first_time_pct
+msgid ""
+"Solved by the first person who took it: never reassigned, handed over or "
+"reopened. Averaged over solved records only."
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__helpdesk_ticket_report_wizard__scope__solved
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__ksw_hr_ticket_report_wizard__scope__solved
+#: model:ir.model.fields.selection,name:KSW_service_desk.selection__ksw_service_report_mixin__scope__solved
+msgid "Solved only"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,help:KSW_service_desk.field_ksw_service_ticket_mixin__x_requester_department_id
+msgid "The department of the person the ticket is for, when it was raised."
+msgstr ""
+
+#. module: KSW_service_desk
+#. odoo-python
+#: code:addons/KSW_service_desk/models/service_report_mixin.py:0
+msgid "The period starts after it ends."
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_report_mixin__group_by_2
+msgid "Then By"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_ticket_mixin__x_handover_count
+msgid "Times Handed Over"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_ticket_mixin__x_reassign_count
+msgid "Times Reassigned"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_ticket_mixin__x_reopen_count
+msgid "Times Reopened"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_report_mixin__date_to
+msgid "To"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_ticket_mixin__x_is_pending_my_action
+msgid "Waiting for Me"
+msgstr ""
+
+#. module: KSW_service_desk
+#. odoo-python
+#: code:addons/KSW_service_desk/models/service_report_mixin.py:0
+msgid "Week"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_report_mixin__scope
+msgid "Which"
+msgstr ""
+
+#. module: KSW_service_desk
+#: model:ir.model.fields,field_description:KSW_service_desk.field_ksw_service_ticket_mixin__caller_work_phone
+msgid "Work Phone"
+msgstr ""
+
+#. module: KSW_service_desk
+#. odoo-python
+#: code:addons/KSW_service_desk/models/service_report_mixin.py:0
+msgid "Year"
+msgstr ""

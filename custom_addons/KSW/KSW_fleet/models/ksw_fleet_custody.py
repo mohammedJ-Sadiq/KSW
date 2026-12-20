@@ -14,6 +14,15 @@ class KswFleetVehicleCustody(models.Model):
     _description = 'Vehicle Custody History'
     _order = 'date_from desc, id desc'
 
+    @api.depends('vehicle_id', 'employee_id', 'date_from')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.vehicle_id.display_name,
+                rec.employee_id.name,
+                rec.date_from and str(rec.date_from),
+            ])) or str(rec.id)
+
     vehicle_id = fields.Many2one('ksw.fleet.vehicle', string='Vehicle', required=True, index=True,
                                  ondelete='cascade')
     employee_id = fields.Many2one('hr.employee', string='Custodian', required=True, index=True,
@@ -112,7 +121,13 @@ class KswFleetVehicle(models.Model):
             if employee:
                 History.create({'vehicle_id': vehicle.id, 'employee_id': employee.id, 'date_from': date,
                                 'source': source, 'note': note})
-            vehicle.with_context(ksw_custody_change=True).write({'x_custodian_id': employee.id})
+            vals = {'x_custodian_id': employee.id}
+            # A default driver who was only the custodian leaves with him (T134
+            # kept naming Asim after he moved to T138); one set apart, from
+            # Water Delivery, stays.
+            if vehicle.driver_id and vehicle.driver_id == vehicle.x_custodian_id:
+                vals['driver_id'] = employee.id
+            vehicle.with_context(ksw_custody_change=True).write(vals)
         return True
 
     @api.model
@@ -134,9 +149,9 @@ class HrEmployee(models.Model):
 
     # One driver, one vehicle, unless HR records why this one keeps more
     # (Nov 2026: the Azmi brothers each run two Isuzus).
-    x_vehicle_limit = fields.Integer(string='Vehicles He May Hold', default=1, groups='hr.group_hr_user',
+    x_vehicle_limit = fields.Integer(string='Vehicle Limit', default=1, groups='hr.group_hr_user',
                                      help='Driven vehicles (not Tedders) this employee may have in custody at once.')
-    x_vehicle_limit_reason = fields.Char(string='Why More Than One', groups='hr.group_hr_user')
+    x_vehicle_limit_reason = fields.Char(string='Reason for More Than One', groups='hr.group_hr_user')
 
     @api.constrains('x_vehicle_limit', 'x_vehicle_limit_reason')
     def _check_vehicle_limit(self):

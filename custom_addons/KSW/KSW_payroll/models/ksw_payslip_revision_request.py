@@ -59,7 +59,7 @@ class KswPayslipRevisionRequest(models.Model):
 
     _name = 'ksw.payslip.revision.request'
     _description = 'Payslip Revision Request'
-    _inherit = ['mail.thread', 'mail.activity.mixin']
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'ksw.unit.steps.mixin']
     _order = 'id desc'
 
     _STATES = [
@@ -377,12 +377,14 @@ class KswPayslipRevisionRequest(models.Model):
                          & Domain('employee_id', 'in', reports.ids))
 
         if user.has_group(GM_GROUP):
-            parts.append(Domain('state', '=', 'pending_gm') & (
-                Domain('employee_id.department_id.x_effective_gm_id.user_id',
-                       '=', user.id)
-                | (Domain('employee_id.department_id', '=', False)
-                   & Domain('company_id.x_default_gm_id.user_id',
-                            '=', user.id))))
+            # Business units (Dec 2026): the unit's GM or whoever signs for
+            # him; a GM's own request goes to the Group Head's signers.
+            # Narrowed in SQL, decided by the same predicate as the button.
+            candidates = self.sudo().search(Domain('state', '=', 'pending_gm') & (
+                Domain('employee_id.department_id.x_effective_gm_signer_ids.user_id', '=', user.id)
+                | Domain('employee_id', 'in', user._ksw_gm_escalation_employee_ids())
+                | Domain('employee_id.department_id', '=', False)))
+            parts.append(Domain('id', 'in', candidates.filtered(lambda r: r._is_department_gm(user)).ids))
 
         # Nothing can ever be pending this user's action.  `[]` would mean
         # "match everything" (pitfall #24); Domain.OR([]) is FALSE.
@@ -402,11 +404,13 @@ class KswPayslipRevisionRequest(models.Model):
         is an identity read, not a scope one.
         """
         self.ensure_one()
-        employee = self.employee_id.sudo()
-        gm = employee.department_id.x_effective_gm_id
-        if not gm:
-            gm = (self.company_id or self.env.company).sudo().x_default_gm_id
-        return gm.sudo().user_id
+        return self.employee_id.sudo()._ksw_gm_step()[1].sudo().user_id
+
+    def _department_gm_signer_users(self):
+        """Who may clear the GM step: the unit's GM and whoever signs for him
+        (the Group Head's signers for a GM's own request)."""
+        self.ensure_one()
+        return self.employee_id.sudo()._ksw_gm_signer_users()
 
     def _direct_manager_user(self):
         """The user who must clear this request's DM step, or an empty
@@ -443,7 +447,7 @@ class KswPayslipRevisionRequest(models.Model):
         self.ensure_one()
         if not user.has_group(GM_GROUP):
             return False
-        return self._department_gm_user() == user
+        return user in self._department_gm_signer_users()
 
     # ==================================================================
     # Create / write guards
@@ -702,6 +706,13 @@ class KswPayslipRevisionRequest(models.Model):
                     'Describe what is wrong with the payslip before '
                     'submitting.'))
             manager_user = req._direct_manager_user()
+            if not req._ksw_step_runs('pending_dm'):
+                # The employee's business unit has no manager step here.
+                req.sudo().write({'state': 'pending_hr'})
+                req._post_step_note('📨 Submitted', _(
+                    "This unit's revisions skip the direct manager. Sent to HR for review."))
+                req._notify_pending_approvers('pending_hr')
+                continue
             if manager_user and manager_user != self.env.user:
                 req.sudo().write({'state': 'pending_dm'})
                 req._post_step_note(
@@ -735,6 +746,13 @@ class KswPayslipRevisionRequest(models.Model):
     # ==================================================================
     # Step 1 — the direct manager approves the complaint going forward
     # ==================================================================
+
+    def _ksw_unit_chain(self):
+        """The revision's steps per business unit: only the manager's may be
+        switched off (HR issues the revision, the GM approves paying it)."""
+        return 'payslip_revision', [
+            ('pending_dm', 'manager'), ('pending_hr', 'hr'), ('pending_gm', 'gm'), ('pending_acc', 'acc'),
+            ('pending_disbursement', False), ('pending_bank_file', False), ('paid', False)]
 
     def action_dm_approve(self):
         for req in self:
@@ -1426,8 +1444,8 @@ class KswPayslipRevisionRequest(models.Model):
         self.ensure_one()
         if self.env.su:
             return
-        gm_user = self._department_gm_user()
-        if not gm_user:
+        signers = self._department_gm_signer_users()
+        if not signers:
             raise UserError(_(
                 'No General Manager is set for %(dept)s, so this request '
                 "cannot be approved. Ask HR to set the department's "
@@ -1435,11 +1453,11 @@ class KswPayslipRevisionRequest(models.Model):
                 dept=(self.employee_id.sudo().department_id.display_name
                       or _('this employee')),
             ))
-        if self.env.user != gm_user:
+        if self.env.user not in signers:
             raise UserError(_(
                 'Only %(gm)s, the General Manager for %(dept)s, may approve '
                 'this request.',
-                gm=gm_user.name,
+                gm=', '.join(signers.mapped('name')),
                 dept=(self.employee_id.sudo().department_id.display_name
                       or _('employees with no department')),
             ))
@@ -1472,10 +1490,7 @@ class KswPayslipRevisionRequest(models.Model):
                 [manager_user.partner_id.id]
                 if manager_user and manager_user.partner_id else [])
         elif config.get('department_gm'):
-            gm_user = self._department_gm_user()
-            partner_ids = (
-                [gm_user.partner_id.id]
-                if gm_user and gm_user.partner_id else [])
+            partner_ids = self._department_gm_signer_users().partner_id.ids
         else:
             partners = self.env['res.partner']
             for xmlid in config.get('groups', ()):

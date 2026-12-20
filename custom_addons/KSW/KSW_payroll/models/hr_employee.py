@@ -1,6 +1,7 @@
 from markupsafe import Markup
 
 from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 from odoo.fields import Domain
 
 def _ksw_readable_name_search_domain(model, operator, value):
@@ -120,6 +121,35 @@ class HrEmployee(models.Model):
         help='If enabled, this employee is hidden from payslip batch generation '
              'and the skip log for all non-administrator users.',
     )
+    # GOSI (Dec 2026): a Saudi may have no GOSI subscription. HR used to leave
+    # his nationality empty so the deduction would not fire, which hid him from
+    # Saudization counts and reports. The nationality now stays true and this
+    # says whether GOSI is deducted; x_gosi_applies is the one predicate the
+    # salary rule and the vacation advance read.
+    x_gosi_subscribed = fields.Boolean(
+        string='GOSI Subscribed', default=True, groups='hr.group_hr_user', tracking=True,
+        help="Untick for a Saudi employee who has no GOSI subscription: no GOSI is deducted from "
+             "the salary. The nationality stays as it is.")
+    x_is_saudi = fields.Boolean(string='Saudi', compute='_compute_gosi_applies', compute_sudo=True)
+    x_gosi_applies = fields.Boolean(
+        string='GOSI Deducted', compute='_compute_gosi_applies', compute_sudo=True,
+        help="Saudi and subscribed: the GOSI salary rule deducts the employee's share.")
+
+    @api.depends('country_id', 'x_gosi_subscribed')
+    def _compute_gosi_applies(self):
+        for emp in self:
+            emp.x_is_saudi = emp.country_id.code == 'SA'
+            emp.x_gosi_applies = emp.x_is_saudi and emp.x_gosi_subscribed
+
+    @api.onchange('country_id')
+    def _onchange_country_gosi(self):
+        """Picking Saudi ticks GOSI Subscribed; HR may untick it before saving.
+        A form onchange, not write(): a script setting the nationality (the
+        19.0.1.36.0 migration) must not re-tick an unsubscribed Saudi."""
+        for emp in self:
+            if emp.country_id.code == 'SA':
+                emp.x_gosi_subscribed = True
+
     company_partner_id = fields.Many2one(
         related='company_id.partner_id',
         store=False,
@@ -185,6 +215,15 @@ class HrEmployee(models.Model):
         'x_is_attendance_sheet', 'main_calendar_id', 'parent_id', 'struct_id')
 
 
+
+    @api.constrains('x_employee_no')
+    def _check_unique_employee_no(self):
+        """One person, one Employee No. (KSWCO had 611 on two people)."""
+        for emp in self.filtered(lambda e: e.active and e.x_employee_no):
+            if self.sudo().search_count([('x_employee_no', '=', emp.x_employee_no), ('id', '!=', emp.id),
+                                         ('active', '=', True)]):
+                raise ValidationError(self.env._('Employee No. %(no)s is already used by another employee.',
+                                                 no=emp.x_employee_no))
 
 class HrEmployeePublic(models.Model):
     """Same identifier search, on the model non-HR users actually reach.

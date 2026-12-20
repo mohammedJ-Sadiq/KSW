@@ -1,0 +1,75 @@
+// Sales Target: shares the Collection Target page's classes (.o_ksw_ct_*);
+// only the month strips are its own. Actual = accent bar, target = ink tick,
+// a month that met its target keeps the accent and gains a darker step.
+.o_ksw_st {
+    .o_ksw_st_kpis {
+        grid-template-columns: minmax(280px, 2fr) repeat(auto-fit, minmax(150px, 1fr));
+    }
+    .o_ksw_st_trend_col {
+        width: 190px;
+    }
+    .o_ksw_st_strip {
+        display: flex;
+        align-items: flex-end;
+        gap: 2px;
+        height: 30px;
+    }
+    .o_ksw_st_strip_big {
+        height: 120px;
+        gap: 6px;
+        padding: 4px 0 18px;
+    }
+    .o_ksw_st_col {
+        flex: 1 1 0;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+    .o_ksw_st_plot {
+        position: relative;
+        flex: 1 1 auto;
+        border-bottom: 1px solid $border-color;
+    }
+    .o_ksw_st_bar {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: #86b6ef;
+        border-radius: 3px 3px 0 0;
+    }
+    .o_ksw_st_bar_hit {
+        background: #2a78d6;
+    }
+    .o_ksw_st_tick {
+        position: absolute;
+        left: -1px;
+        right: -1px;
+        height: 2px;
+        background: $body-color;
+    }
+    .o_ksw_st_col_now .o_ksw_st_plot {
+        background: rgba(#2a78d6, 0.07);
+    }
+    .o_ksw_st_mlabel {
+        font-size: 0.7rem;
+        color: $text-muted;
+        text-align: center;
+        margin-top: 2px;
+        white-space: nowrap;
+    }
+    .o_ksw_st_key_bar {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        background: #2a78d6;
+    }
+    .o_ksw_st_key_tick {
+        display: inline-block;
+        width: 12px;
+        height: 2px;
+        background: $body-color;
+    }
+}

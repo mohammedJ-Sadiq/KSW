@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="KSW_fixed_assets.Overview">
+        <div class="o_action o_ksw_fa d-flex flex-column h-100 overflow-auto">
+            <div class="o_ksw_fa_head border-bottom px-3 pt-3 pb-2 d-flex flex-wrap align-items-center gap-3">
+                <h4 class="mb-0 me-2" t-esc="labels.title"/>
+                <label class="d-flex align-items-center gap-2 mb-0">
+                    <span class="text-muted small" t-esc="labels.from"/>
+                    <input type="date" class="form-control form-control-sm o_ksw_fa_from" t-att-value="state.options.date_from" t-on-change="(ev) => this.setDate('date_from', ev)"/>
+                </label>
+                <label class="d-flex align-items-center gap-2 mb-0">
+                    <span class="text-muted small" t-esc="labels.to"/>
+                    <input type="date" class="form-control form-control-sm" t-att-value="state.options.date_to" t-on-change="(ev) => this.setDate('date_to', ev)"/>
+                </label>
+                <i t-if="state.loading" class="fa fa-circle-o-notch fa-spin text-muted"/>
+                <div class="ms-auto d-flex gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary o_ksw_fa_register" t-on-click="() => this.openAssets()">
+                        <i class="fa fa-list me-1"/><t t-esc="labels.register"/>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-primary o_ksw_fa_run" t-on-click="runDepreciation">
+                        <i class="fa fa-play me-1"/><t t-esc="labels.run"/>
+                    </button>
+                </div>
+            </div>
+
+            <t t-if="d">
+                <!-- Headline -->
+                <div class="o_ksw_fa_kpis px-3 pt-3">
+                    <div class="o_ksw_fa_kpi">
+                        <div class="o_ksw_fa_label" t-esc="labels.cost"/>
+                        <div class="o_ksw_fa_value" t-att-title="amount(d.totals.cost)" t-esc="compact(d.totals.cost)"/>
+                        <div class="o_ksw_fa_sub"><t t-esc="d.totals.count"/> <t t-esc="labels.assets"/></div>
+                    </div>
+                    <div class="o_ksw_fa_kpi">
+                        <div class="o_ksw_fa_label" t-esc="labels.accum"/>
+                        <div class="o_ksw_fa_value" t-att-title="amount(d.totals.accum)" t-esc="compact(d.totals.accum)"/>
+                        <div class="o_ksw_fa_sub" t-esc="pct(d.totals.cost ? d.totals.accum / d.totals.cost * 100 : 0)"/>
+                    </div>
+                    <div class="o_ksw_fa_kpi o_ksw_fa_kpi_main">
+                        <div class="o_ksw_fa_label" t-esc="labels.nbv"/>
+                        <div class="o_ksw_fa_value o_ksw_fa_hero" t-att-title="amount(d.totals.nbv)" t-esc="compact(d.totals.nbv)"/>
+                        <div class="o_ksw_fa_meter"><div class="o_ksw_fa_meter_fill" t-att-style="'width:' + (d.totals.cost ? Math.min(100, d.totals.nbv / d.totals.cost * 100) : 0) + '%'"/></div>
+                    </div>
+                    <div class="o_ksw_fa_kpi">
+                        <div class="o_ksw_fa_label"><t t-esc="labels.postedYear"/> <t t-esc="d.year"/></div>
+                        <div class="o_ksw_fa_value" t-att-title="amount(d.posted_year)" t-esc="compact(d.posted_year)"/>
+                        <div class="o_ksw_fa_sub">+ <t t-esc="compact(d.planned_year)"/> <t t-esc="labels.plannedYear"/></div>
+                    </div>
+                    <div class="o_ksw_fa_kpi">
+                        <div class="o_ksw_fa_label" t-esc="labels.lastPosted"/>
+                        <div class="o_ksw_fa_value fs-5" t-esc="date(d.last_posted)"/>
+                        <div class="o_ksw_fa_sub">
+                            <t t-if="d.due_lines"><span class="text-warning-emphasis"><t t-esc="d.due_lines"/> <t t-esc="labels.due"/> · <t t-esc="compact(d.due_amount)"/></span></t>
+                            <t t-else="" t-esc="labels.upToDate"/>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status -->
+                <div class="d-flex flex-wrap gap-2 px-3 pt-3">
+                    <t t-foreach="['running', 'fully', 'disposed', 'draft']" t-as="s" t-key="s">
+                        <button type="button" class="o_ksw_fa_chip" t-att-class="'o_ksw_fa_chip_' + s" t-on-click="() => this.openStatus(s)">
+                            <span class="o_ksw_fa_dot"/>
+                            <span t-esc="labels[s]"/>
+                            <span class="fw-semibold" t-esc="statusCount(s)"/>
+                            <span t-if="s !== 'draft'" class="text-muted small">· <t t-esc="compact(statusNbv(s))"/></span>
+                        </button>
+                    </t>
+                </div>
+
+                <div class="o_ksw_fa_grid px-3 py-3">
+                    <!-- By class -->
+                    <div class="o_ksw_fa_card">
+                        <div class="o_ksw_fa_card_title" t-esc="labels.byClass"/>
+                        <table class="table table-sm mb-0 o_ksw_fa_table">
+                            <thead><tr>
+                                <th t-esc="labels.klass"/><th class="text-end" t-esc="labels.count"/>
+                                <th class="text-end" t-esc="labels.cost"/><th class="text-end" t-esc="labels.accum"/>
+                                <th class="text-end" t-esc="labels.nbv"/><th class="o_ksw_fa_share_col" t-esc="labels.share"/>
+                            </tr></thead>
+                            <tbody>
+                                <tr t-foreach="d.classes" t-as="c" t-key="c.id" class="o_ksw_fa_click" t-on-click="() => this.openClass(c)">
+                                    <td t-esc="c.name"/>
+                                    <td class="text-end o_ksw_fa_num" t-esc="c.count"/>
+                                    <td class="text-end o_ksw_fa_num" t-esc="amount(c.cost)"/>
+                                    <td class="text-end o_ksw_fa_num" t-esc="amount(c.accum)"/>
+                                    <td class="text-end o_ksw_fa_num fw-semibold" t-esc="amount(c.nbv)"/>
+                                    <td class="o_ksw_fa_share_col">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="o_ksw_fa_meter flex-grow-1"><div class="o_ksw_fa_meter_fill" t-att-style="'width:' + share(c) + '%'"/></div>
+                                            <span class="small o_ksw_fa_num" t-esc="pct(share(c))"/>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot><tr>
+                                <td t-esc="labels.total"/><td class="text-end o_ksw_fa_num" t-esc="d.totals.count"/>
+                                <td class="text-end o_ksw_fa_num" t-esc="amount(d.totals.cost)"/>
+                                <td class="text-end o_ksw_fa_num" t-esc="amount(d.totals.accum)"/>
+                                <td class="text-end o_ksw_fa_num" t-esc="amount(d.totals.nbv)"/><td/>
+                            </tr></tfoot>
+                        </table>
+                    </div>
+
+                    <!-- Posted vs planned by month -->
+                    <div class="o_ksw_fa_card">
+                        <div class="o_ksw_fa_card_title d-flex align-items-center gap-3">
+                            <span><t t-esc="labels.byMonth"/> <t t-esc="d.year"/></span>
+                            <span class="small text-muted d-inline-flex align-items-center gap-1"><span class="o_ksw_fa_key o_ksw_fa_key_posted"/><t t-esc="labels.posted"/></span>
+                            <span class="small text-muted d-inline-flex align-items-center gap-1"><span class="o_ksw_fa_key o_ksw_fa_key_planned"/><t t-esc="labels.planned"/></span>
+                        </div>
+                        <div class="o_ksw_fa_chart">
+                            <t t-foreach="monthCols" t-as="m" t-key="m.i">
+                                <div class="o_ksw_fa_col" t-att-title="m.title">
+                                    <div class="o_ksw_fa_plot">
+                                        <div class="o_ksw_fa_bar_planned" t-att-style="'height:' + m.planned + '%; bottom:' + m.posted + '%'"/>
+                                        <div class="o_ksw_fa_bar_posted" t-att-style="'height:' + m.posted + '%'"/>
+                                    </div>
+                                    <div class="o_ksw_fa_mlabel" t-esc="m.label"/>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Roll-forward -->
+                <div class="px-3 pb-3">
+                    <div class="o_ksw_fa_card">
+                        <div class="o_ksw_fa_card_title" t-att-title="labels.rollHelp">
+                            <t t-esc="labels.rollForward"/>
+                            <span class="small text-muted fw-normal ms-2"><t t-esc="date(d.options.date_from)"/> – <t t-esc="date(d.options.date_to)"/></span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-sm mb-0 o_ksw_fa_table o_ksw_fa_roll">
+                                <thead>
+                                    <tr>
+                                        <th rowspan="2" t-esc="labels.klass"/>
+                                        <th colspan="4" class="text-center border-start" t-esc="labels.cost"/>
+                                        <th colspan="4" class="text-center border-start" t-esc="labels.accum"/>
+                                        <th colspan="2" class="text-center border-start" t-esc="labels.nbv"/>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-end border-start" t-esc="labels.opening"/><th class="text-end" t-esc="labels.additions"/>
+                                        <th class="text-end" t-esc="labels.disposals"/><th class="text-end" t-esc="labels.closing"/>
+                                        <th class="text-end border-start" t-esc="labels.opening"/><th class="text-end" t-esc="labels.charge"/>
+                                        <th class="text-end" t-esc="labels.disposals"/><th class="text-end" t-esc="labels.closing"/>
+                                        <th class="text-end border-start" t-esc="labels.opening"/><th class="text-end" t-esc="labels.closing"/>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="d.classes" t-as="c" t-key="c.id">
+                                        <td t-esc="c.name"/>
+                                        <td class="text-end o_ksw_fa_num border-start" t-esc="amount(c.open_cost)"/>
+                                        <td class="text-end o_ksw_fa_num" t-esc="amount(c.additions)"/>
+                                        <td class="text-end o_ksw_fa_num" t-esc="amount(c.disposals_cost)"/>
+                                        <td class="text-end o_ksw_fa_num fw-semibold" t-esc="amount(c.close_cost)"/>
+                                        <td class="text-end o_ksw_fa_num border-start" t-esc="amount(c.open_accum)"/>
+                                        <td class="text-end o_ksw_fa_num" t-esc="amount(c.charge)"/>
+                                        <td class="text-end o_ksw_fa_num" t-esc="amount(c.disposals_accum)"/>
+                                        <td class="text-end o_ksw_fa_num fw-semibold" t-esc="amount(c.close_accum)"/>
+                                        <td class="text-end o_ksw_fa_num border-start" t-esc="amount(c.open_cost - c.open_accum)"/>
+                                        <td class="text-end o_ksw_fa_num fw-semibold" t-esc="amount(c.close_cost - c.close_accum)"/>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td t-esc="labels.total"/>
+                                        <td class="text-end o_ksw_fa_num border-start" t-esc="amount(d.totals.open_cost)"/>
+                                        <td class="text-end o_ksw_fa_num" t-esc="amount(d.totals.additions)"/>
+                                        <td class="text-end o_ksw_fa_num" t-esc="amount(d.totals.disposals_cost)"/>
+                                        <td class="text-end o_ksw_fa_num" t-esc="amount(d.totals.close_cost)"/>
+                                        <td class="text-end o_ksw_fa_num border-start" t-esc="amount(d.totals.open_accum)"/>
+                                        <td class="text-end o_ksw_fa_num" t-esc="amount(d.totals.charge)"/>
+                                        <td class="text-end o_ksw_fa_num" t-esc="amount(d.totals.disposals_accum)"/>
+                                        <td class="text-end o_ksw_fa_num" t-esc="amount(d.totals.close_accum)"/>
+                                        <td class="text-end o_ksw_fa_num border-start" t-esc="amount(d.totals.open_cost - d.totals.open_accum)"/>
+                                        <td class="text-end o_ksw_fa_num" t-esc="amount(d.totals.close_cost - d.totals.close_accum)"/>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        <div t-if="d.gl_diff" class="small mt-2">
+                            <span t-if="d.gl_diff.ok" class="text-muted">
+                                <i class="fa fa-check-circle me-1" role="img" aria-label="OK"/><t t-esc="labels.reconciled"/>
+                            </span>
+                            <span t-else="" class="text-warning-emphasis">
+                                <i class="fa fa-exclamation-triangle me-1" role="img" aria-label="Warning"/>
+                                <t t-esc="labels.glDiff"/>
+                                <t t-if="Math.abs(d.gl_diff.cost) &gt;= 0.005"> · <t t-esc="labels.cost"/> <t t-esc="amount(d.gl_diff.cost)"/></t>
+                                <t t-if="Math.abs(d.gl_diff.accum) &gt;= 0.005"> · <t t-esc="labels.accum"/> <t t-esc="amount(d.gl_diff.accum)"/></t>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </t>
+            <div t-else="" class="d-flex flex-grow-1 align-items-center justify-content-center text-muted">
+                <i class="fa fa-circle-o-notch fa-spin fa-2x"/>
+            </div>
+        </div>
+    </t>
+</templates>

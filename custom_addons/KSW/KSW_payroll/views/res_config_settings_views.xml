@@ -1,6 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
+    <!-- om_hr_payroll builds its settings as a legacy app_settings_block div,
+         which the Odoo 19 settings sidebar does not list: Payroll Entries,
+         GOSI, the ledger, deductions and payslip revisions rendered under
+         Attendances with no entry of their own (Dec 2026). Wrapping the
+         block in an app gives Payroll its sidebar entry and icon; the ids
+         other modules xpath into stay inside it. -->
+    <record id="res_config_settings_view_form_ksw_payroll_app" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.ksw.payroll.app</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="46"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@data-key='om_hr_payroll']" position="replace">
+                <app data-string="Payroll" string="Payroll" name="om_hr_payroll"
+                     groups="om_hr_payroll.group_hr_payroll_manager">$0</app>
+            </xpath>
+        </field>
+    </record>
+
     <record id="res_config_settings_view_form_ksw_payroll" model="ir.ui.view">
         <field name="name">res.config.settings.view.form.inherit.ksw.payroll</field>
         <field name="model">res.config.settings</field>

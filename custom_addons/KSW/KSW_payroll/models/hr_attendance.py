@@ -1,6 +1,6 @@
 from calendar import monthrange
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 
 # 8 hours/day.  The monthly divisor is the actual number of days in the
 # attendance record's month (see _days_in_month), not a fixed 30.
@@ -17,6 +17,23 @@ def _days_in_month(d):
 
 class HrAttendance(models.Model):
     _inherit = 'hr.attendance'
+
+    def _ksw_locked_reason(self):
+        """A month whose payslip is paid is closed: a real error there goes
+        through a Payslip Revision, which pays only the difference (Dec 2026:
+        12 rows changed after their payslip was paid, with nothing linking
+        the two)."""
+        reason = super()._ksw_locked_reason()
+        if reason or not self.check_in or not self.employee_id:
+            return reason
+        day = fields.Datetime.context_timestamp(self, self.check_in).date()
+        slip = self.env['hr.payslip'].sudo().search([
+            ('employee_id', '=', self.employee_id.id), ('state', '=', 'done'),
+            ('date_from', '<=', day), ('date_to', '>=', day)], limit=1)
+        if slip:
+            return _('%(day)s is on payslip %(slip)s, which is paid: correct it with a Payslip Revision.',
+                     day=fields.Date.to_string(day), slip=slip.number or slip.display_name)
+        return ''
 
     x_currency_id = fields.Many2one(
         'res.currency',
@@ -81,6 +98,8 @@ class HrAttendance(models.Model):
         'x_net_early_leave_minutes',
         'x_net_is_absent',
         'check_in',
+        'check_out',
+        'x_missing_decision',
     )
     def _compute_deduction(self):
         for att in self:
@@ -118,6 +137,11 @@ class HrAttendance(models.Model):
             if att.x_net_is_absent:
                 # Full day absence -> deduct one daily rate
                 att.x_deduction_amount = round(daily_rate)
+            elif (att.check_out and att.check_out == att.check_in
+                    and att.x_missing_decision != 'deduct'):
+                # A single punch is held until an Attendance Administrator
+                # corrects it or deducts it as recorded (Dec 2026).
+                pass
             else:
                 # Partial day: late + early leave minutes
                 deductible_minutes = (

@@ -1,0 +1,522 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* KSW_facilities
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 17:05+0000\n"
+"PO-Revision-Date: 2026-12-16 17:05+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar_001\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: KSW_facilities
+#. odoo-python
+#: code:addons/KSW_facilities/models/document.py:0
+msgid "%s is not a document of this kind of owner."
+msgstr "%s ليس مستندًا لهذا النوع من الملاك."
+
+#. module: KSW_facilities
+#: model_terms:ir.ui.view,arch_db:KSW_facilities.view_ksw_facility_form
+msgid ""
+"<i class=\"fa fa-exclamation-triangle\" title=\"Licences\" role=\"img\" "
+"aria-label=\"Licences\"/>"
+msgstr ""
+"<i class=\"fa fa-exclamation-triangle\" title=\"التراخيص\" role=\"img\" "
+"aria-label=\"التراخيص\"/>"
+
+#. module: KSW_facilities
+#: model_terms:ir.ui.view,arch_db:KSW_facilities.view_ksw_facility_form
+msgid "<span invisible=\"id\">Facility</span>"
+msgstr "<span invisible=\"id\">منشأة</span>"
+
+#. module: KSW_facilities
+#. odoo-python
+#: code:addons/KSW_facilities/models/document.py:0
+msgid ""
+"A confirmed document is not edited: upload the renewed one, which replaces "
+"it when confirmed."
+msgstr "المستند المؤكد لا يُعدَّل: ارفع المجدد، فيحل محله عند تأكيده."
+
+#. module: KSW_facilities
+#. odoo-python
+#: code:addons/KSW_facilities/models/document.py:0
+msgid "A document belongs to one owner."
+msgstr "المستند يخص مالكًا واحدًا."
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__message_needaction
+msgid "Action Needed"
+msgstr "إجراء مطلوب"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__active
+msgid "Active"
+msgstr "نشط"
+
+#. module: KSW_facilities
+#: model_terms:ir.ui.view,arch_db:KSW_facilities.view_ksw_facility_form
+msgid "Add a Licence"
+msgstr "إضافة ترخيص"
+
+#. module: KSW_facilities
+#: model_terms:ir.actions.act_window,help:KSW_facilities.action_ksw_facility
+msgid ""
+"Add the wells, filling stations, plants and compound buildings the company runs: their licences\n"
+"                then belong to them, and requests can be about them."
+msgstr ""
+"أضف الآبار ومحطات التعبئة والمصانع ومباني الكامب التي تشغّلها الشركة: فتصبح "
+"تراخيصها تابعة لها، ويمكن أن تخصها الطلبات."
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_document__applies_to
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_document_type__applies_to
+msgid "Applies To"
+msgstr "ينطبق على"
+
+#. module: KSW_facilities
+#: model_terms:ir.ui.view,arch_db:KSW_facilities.view_ksw_facility_form
+#: model_terms:ir.ui.view,arch_db:KSW_facilities.view_ksw_facility_search
+msgid "Archived"
+msgstr "مؤرشف"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__message_attachment_count
+msgid "Attachment Count"
+msgstr "عدد المرفقات"
+
+#. module: KSW_facilities
+#: model:ksw.document.type,name:KSW_facilities.type_balady_licence
+msgid "Balady Municipal Licence"
+msgstr "رخصة بلدي"
+
+#. module: KSW_facilities
+#: model:ir.model.fields.selection,name:KSW_facilities.selection__ksw_facility__kind__branch_premises
+msgid "Branch Premises"
+msgstr "مقر فرع"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__business_unit_id
+#: model_terms:ir.ui.view,arch_db:KSW_facilities.view_ksw_facility_search
+msgid "Business Unit"
+msgstr "وحدة الأعمال"
+
+#. module: KSW_facilities
+#: model:ksw.document.type,name:KSW_facilities.type_chamber_membership
+msgid "Chamber of Commerce Membership"
+msgstr "اشتراك الغرفة التجارية"
+
+#. module: KSW_facilities
+#. odoo-python
+#: code:addons/KSW_facilities/models/document.py:0
+msgid "Choose whose document %s is."
+msgstr "اختر لمن المستند %s."
+
+#. module: KSW_facilities
+#: model:ir.model.fields,help:KSW_facilities.field_ksw_facility__location
+msgid "City and district, or the site name drivers use."
+msgstr "المدينة والحي، أو اسم الموقع الذي يستخدمه السائقون."
+
+#. module: KSW_facilities
+#: model:ksw.document.type,name:KSW_facilities.type_civil_defense_certificate
+msgid "Civil Defense Certificate"
+msgstr "شهادة الدفاع المدني"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__code
+msgid "Code"
+msgstr "الرمز"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: KSW_facilities
+#: model:ir.model.fields.selection,name:KSW_facilities.selection__ksw_facility__kind__compound_building
+msgid "Compound Building"
+msgstr "مبنى في الكامب"
+
+#. module: KSW_facilities
+#: model_terms:ir.ui.view,arch_db:KSW_facilities.view_ksw_facility_search
+msgid "Compound Buildings"
+msgstr "مباني الكامب"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__department_id
+#: model_terms:ir.ui.view,arch_db:KSW_facilities.view_ksw_facility_search
+msgid "Department"
+msgstr "القسم"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_document__display_name
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_document_requirement__display_name
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_document_type__display_name
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: KSW_facilities
+#: model:ir.model,name:KSW_facilities.model_ksw_document
+msgid "Document"
+msgstr "المستند"
+
+#. module: KSW_facilities
+#: model:ir.model,name:KSW_facilities.model_ksw_document_type
+msgid "Document Type"
+msgstr "نوع المستند"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__x_document_issue
+msgid "Documents Missing or Expired"
+msgstr "مستندات ناقصة أو منتهية"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__x_document_pending_my_action
+msgid "Documents Waiting for Me"
+msgstr "مستندات بانتظاري"
+
+#. module: KSW_facilities
+#: model_terms:ir.actions.act_window,help:KSW_facilities.action_ksw_facility_missing
+msgid "Every facility holds its licences."
+msgstr "كل منشأة لديها تراخيصها."
+
+#. module: KSW_facilities
+#: model:ir.model.fields.selection,name:KSW_facilities.selection__ksw_document_type__required_for__facilities
+msgid "Every facility of its kind"
+msgstr "كل منشأة من نوعها"
+
+#. module: KSW_facilities
+#: model:ir.actions.act_window,name:KSW_facilities.action_ksw_facility
+#: model:ir.actions.act_window,name:KSW_facilities.action_ksw_facility_missing
+#: model:ir.ui.menu,name:KSW_facilities.menu_ksw_facility
+#: model_terms:ir.ui.view,arch_db:KSW_facilities.view_ksw_document_requirement_search_facility
+msgid "Facilities"
+msgstr "المنشآت"
+
+#. module: KSW_facilities
+#: model:ir.model,name:KSW_facilities.model_ksw_facility
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_document__facility_id
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_document_requirement__facility_id
+#: model:ir.model.fields.selection,name:KSW_facilities.selection__ksw_document__applies_to__facility
+#: model:ir.model.fields.selection,name:KSW_facilities.selection__ksw_document_requirement__owner_type__facility
+#: model:ir.model.fields.selection,name:KSW_facilities.selection__ksw_document_type__applies_to__facility
+msgid "Facility"
+msgstr "المنشأة"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_document_type__x_facility_kind
+msgid "Facility Kind"
+msgstr "نوع المنشأة"
+
+#. module: KSW_facilities
+#: model:ir.model.fields.selection,name:KSW_facilities.selection__ksw_facility__kind__filling_station
+msgid "Filling Station"
+msgstr "محطة تعبئة"
+
+#. module: KSW_facilities
+#: model_terms:ir.ui.view,arch_db:KSW_facilities.view_ksw_facility_search
+msgid "Filling Stations"
+msgstr "محطات التعبئة"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__message_follower_ids
+msgid "Followers"
+msgstr "المتابعون"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "المتابعون (الشركاء)"
+
+#. module: KSW_facilities
+#: model:ksw.document.type,name:KSW_facilities.type_gosi_company_certificate
+msgid "GOSI Company Certificate"
+msgstr "شهادة التأمينات للمنشأة"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__has_message
+msgid "Has Message"
+msgstr "به رسالة"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_document__id
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_document_requirement__id
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_document_type__id
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__id
+msgid "ID"
+msgstr "المعرف"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,help:KSW_facilities.field_ksw_facility__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "إذا كان محددًا، فهناك رسائل جديدة تحتاج انتباهك."
+
+#. module: KSW_facilities
+#: model:ir.model.fields,help:KSW_facilities.field_ksw_facility__message_has_error
+#: model:ir.model.fields,help:KSW_facilities.field_ksw_facility__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "إذا كان محددًا، فبعض الرسائل بها خطأ في التسليم."
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__message_is_follower
+msgid "Is Follower"
+msgstr "متابع"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__kind
+#: model_terms:ir.ui.view,arch_db:KSW_facilities.view_ksw_facility_search
+msgid "Kind"
+msgstr "النوع"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__x_document_ids
+#: model_terms:ir.ui.view,arch_db:KSW_facilities.view_ksw_facility_form
+msgid "Licences"
+msgstr "التراخيص"
+
+#. module: KSW_facilities
+#: model_terms:ir.ui.view,arch_db:KSW_facilities.view_ksw_facility_search
+msgid "Licences Missing or Expired"
+msgstr "تراخيص ناقصة أو منتهية"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__location
+msgid "Location"
+msgstr "الموقع"
+
+#. module: KSW_facilities
+#: model:ksw.document.type,name:KSW_facilities.type_mewa_well_permit
+msgid "MEWA Well Water-Use Permit"
+msgstr "رخصة استخدام مياه بئر (وزارة البيئة)"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__message_has_error
+msgid "Message Delivery error"
+msgstr "خطأ في تسليم الرسالة"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__message_ids
+msgid "Messages"
+msgstr "الرسائل"
+
+#. module: KSW_facilities
+#: model_terms:ir.ui.view,arch_db:KSW_facilities.view_ksw_facility_list
+msgid "Missing or Expired"
+msgstr "ناقص أو منتهٍ"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__x_documents_missing
+msgid "Missing or Expired Documents"
+msgstr "مستندات ناقصة أو منتهية"
+
+#. module: KSW_facilities
+#: model_terms:ir.ui.view,arch_db:KSW_facilities.view_ksw_facility_form
+msgid "Missing or expired:"
+msgstr "ناقص أو منتهٍ:"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: KSW_facilities
+#. odoo-python
+#: code:addons/KSW_facilities/models/facility.py:0
+msgid "New Licence"
+msgstr "ترخيص جديد"
+
+#. module: KSW_facilities
+#: model_terms:ir.actions.act_window,help:KSW_facilities.action_ksw_facility
+msgid "No facilities yet."
+msgstr "لا منشآت بعد."
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__note
+msgid "Note"
+msgstr "ملاحظة"
+
+#. module: KSW_facilities
+#: model_terms:ir.ui.view,arch_db:KSW_facilities.view_ksw_facility_form
+msgid "Notes"
+msgstr "ملاحظات"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__message_needaction_counter
+msgid "Number of Actions"
+msgstr "عدد الإجراءات"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__message_has_error_counter
+msgid "Number of errors"
+msgstr "عدد الأخطاء"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,help:KSW_facilities.field_ksw_facility__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "عدد الرسائل التي تتطلب إجراء"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,help:KSW_facilities.field_ksw_facility__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "عدد الرسائل التي بها خطأ تسليم"
+
+#. module: KSW_facilities
+#: model:ir.model.fields.selection,name:KSW_facilities.selection__ksw_facility__kind__other
+msgid "Other"
+msgstr "أخرى"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__responsible_id
+msgid "Person in Charge"
+msgstr "المسؤول"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__rating_ids
+msgid "Ratings"
+msgstr "التقييمات"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__registration_id
+msgid "Registration (CR)"
+msgstr "السجل التجاري"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_document_type__required_for
+msgid "Required For"
+msgstr "مطلوب لـ"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "خطأ في تسليم الرسائل النصية"
+
+#. module: KSW_facilities
+#: model:ksw.document.type,name:KSW_facilities.type_swa_station_licence
+msgid "SWA Filling Station Licence"
+msgstr "ترخيص محطة تعبئة (هيئة المياه)"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,help:KSW_facilities.field_ksw_facility__code
+msgid "Short reference used by the people who run it, e.g. W-07."
+msgstr "رمز قصير يستخدمه من يشغّلها، مثل W-07."
+
+#. module: KSW_facilities
+#: model:ir.model.fields,help:KSW_facilities.field_ksw_facility__registration_id
+msgid ""
+"The commercial registration the facility operates under; its licences are "
+"issued to it."
+msgstr "السجل التجاري الذي تعمل المنشأة تحته، وتصدر تراخيصها باسمه."
+
+#. module: KSW_facilities
+#: model:ir.model.fields,help:KSW_facilities.field_ksw_facility__department_id
+msgid ""
+"The department that runs it: its head and their assistant raise requests "
+"about it."
+msgstr "القسم الذي يشغّلها: يقدّم رئيسه ومساعده الطلبات الخاصة بها."
+
+#. module: KSW_facilities
+#: model:ir.model.fields,help:KSW_facilities.field_ksw_document_type__x_facility_kind
+msgid "The kind of facility that must hold it. Empty: any facility."
+msgstr "نوع المنشأة التي يجب أن تحمله. الفارغ يعني أي منشأة."
+
+#. module: KSW_facilities
+#: model:ksw.document.type,name:KSW_facilities.type_tracking_registration
+msgid "Tracking Registration (WASL)"
+msgstr "تسجيل التتبع (وصل)"
+
+#. module: KSW_facilities
+#: model:ir.model.fields.selection,name:KSW_facilities.selection__ksw_facility__kind__warehouse
+msgid "Warehouse"
+msgstr "مستودع"
+
+#. module: KSW_facilities
+#: model:ir.model.fields.selection,name:KSW_facilities.selection__ksw_facility__kind__water_plant
+msgid "Water Plant"
+msgstr "محطة مياه"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__website_message_ids
+msgid "Website Messages"
+msgstr "رسائل الموقع"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,help:KSW_facilities.field_ksw_facility__website_message_ids
+msgid "Website communication history"
+msgstr "سجل تواصل الموقع"
+
+#. module: KSW_facilities
+#: model:ir.model.fields.selection,name:KSW_facilities.selection__ksw_facility__kind__well
+msgid "Well"
+msgstr "بئر"
+
+#. module: KSW_facilities
+#: model_terms:ir.ui.view,arch_db:KSW_facilities.view_ksw_facility_search
+msgid "Wells"
+msgstr "الآبار"
+
+#. module: KSW_facilities
+#: model_terms:ir.ui.view,arch_db:KSW_facilities.view_ksw_facility_form
+msgid "What It Is"
+msgstr "ما هي"
+
+#. module: KSW_facilities
+#: model_terms:ir.ui.view,arch_db:KSW_facilities.view_ksw_facility_form
+msgid "Who Runs It"
+msgstr "من يشغّلها"
+
+#. module: KSW_facilities
+#: model:ir.model.fields.selection,name:KSW_facilities.selection__ksw_facility__kind__workshop
+msgid "Workshop"
+msgstr "ورشة"
+
+#. module: KSW_facilities
+#: model:ksw.document.type,name:KSW_facilities.type_zakat_certificate
+msgid "Zakat Certificate"
+msgstr "شهادة الزكاة"
+
+#. module: KSW_facilities
+#: model_terms:ir.ui.view,arch_db:KSW_facilities.view_ksw_facility_form
+msgid "e.g. Ghurnata Filling Station"
+msgstr "مثال: محطة تعبئة غرناطة"
+
+#. module: KSW_facilities
+#: model:ir.model,name:KSW_facilities.model_ksw_document_requirement
+msgid "Document to Renew"
+msgstr "وثيقة للتجديد"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_document_requirement__owner_type
+msgid "Owner Type"
+msgstr "نوع المالك"
+
+#. module: KSW_facilities
+#: model:ir.model.fields,field_description:KSW_facilities.field_ksw_facility__x_requirement_ids
+msgid "Required Licences"
+msgstr "التراخيص المطلوبة"

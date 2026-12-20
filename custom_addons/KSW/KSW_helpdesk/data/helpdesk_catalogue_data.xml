@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- IT uplift (Dec 2026): cards the catalogue lacked, service levels, and
+         the descriptions of the starting cards (existing databases get them
+         from the 19.0.1.11.0 migration, which calls the same method). -->
+    <record id="ticket_category_odoo" model="helpdesk.ticket.category">
+        <field name="name">Odoo Problem</field>
+        <field name="ticket_type">incident</field>
+    </record>
+    <record id="ticket_category_attendance_device" model="helpdesk.ticket.category">
+        <field name="name">Fingerprint Device</field>
+        <field name="ticket_type">incident</field>
+    </record>
+    <record id="ticket_category_new_email" model="helpdesk.ticket.category">
+        <field name="name">New Email Account</field>
+        <field name="ticket_type">request</field>
+    </record>
+    <function model="helpdesk.ticket.category" name="_ksw_seed_catalogue"/>
+
+    <!-- Hours in each level's working hours (seeded below with the schedule most
+         employees work). Resolution kept as the Dec 2026 due times: urgent 4 h,
+         high one day, medium two days (incident) or five (request), low five. -->
+    <record id="sla_incident_3" model="helpdesk.sla.target"><field name="ticket_type">incident</field><field name="priority">3</field><field name="response_hours">0.5</field><field name="resolution_hours">4</field></record>
+    <record id="sla_incident_2" model="helpdesk.sla.target"><field name="ticket_type">incident</field><field name="priority">2</field><field name="response_hours">1</field><field name="resolution_hours">8</field></record>
+    <record id="sla_incident_1" model="helpdesk.sla.target"><field name="ticket_type">incident</field><field name="priority">1</field><field name="response_hours">4</field><field name="resolution_hours">16</field></record>
+    <record id="sla_incident_0" model="helpdesk.sla.target"><field name="ticket_type">incident</field><field name="priority">0</field><field name="response_hours">8</field><field name="resolution_hours">40</field></record>
+    <record id="sla_request_3" model="helpdesk.sla.target"><field name="ticket_type">request</field><field name="priority">3</field><field name="response_hours">1</field><field name="resolution_hours">8</field></record>
+    <record id="sla_request_2" model="helpdesk.sla.target"><field name="ticket_type">request</field><field name="priority">2</field><field name="response_hours">4</field><field name="resolution_hours">16</field></record>
+    <record id="sla_request_1" model="helpdesk.sla.target"><field name="ticket_type">request</field><field name="priority">1</field><field name="response_hours">8</field><field name="resolution_hours">40</field></record>
+    <record id="sla_request_0" model="helpdesk.sla.target"><field name="ticket_type">request</field><field name="priority">0</field><field name="response_hours">8</field><field name="resolution_hours">40</field></record>
+
+    <function model="helpdesk.sla.target" name="_ksw_seed_calendar"/>
+
+    <record id="cron_helpdesk_service_levels" model="ir.cron">
+        <field name="name">Helpdesk: service levels and auto-close</field>
+        <field name="model_id" ref="model_helpdesk_ticket"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_check_service_levels()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

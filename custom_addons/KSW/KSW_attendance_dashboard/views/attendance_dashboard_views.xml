@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_ksw_attendance_overview" model="ir.actions.client">
+        <field name="name">Attendance Overview</field>
+        <field name="tag">ksw_attendance_dashboard</field>
+    </record>
+
+    <menuitem id="menu_ksw_attendance_overview" name="Overview" parent="hr_attendance.menu_hr_attendance_root"
+              action="action_ksw_attendance_overview" sequence="1"
+              groups="hr.group_hr_user,hr_attendance.group_hr_attendance_officer,hr_attendance.group_hr_attendance_user,hr_attendance.group_hr_attendance_manager,KSW_attendance_sheet.group_attendance_sheet_supervisor,KSW_attendance_sheet.group_attendance_sheet_manager,KSW_base_security.group_hr_attendance_supervisor"/>
+
+    <!-- Supervisors read their team's days too (KSW_attendance_leave cannot
+         name this group: it does not depend on KSW_base_security). -->
+    <record id="KSW_attendance_leave.menu_ksw_attendance_daily" model="ir.ui.menu">
+        <field name="name">Daily Attendance</field>
+        <field name="parent_id" ref="hr_attendance.menu_hr_attendance_root"/>
+        <field name="group_ids" eval="[(4, ref('KSW_base_security.group_hr_attendance_supervisor')),
+                                       (4, ref('KSW_attendance_sheet.group_attendance_sheet_supervisor'))]"/>
+    </record>
+</odoo>

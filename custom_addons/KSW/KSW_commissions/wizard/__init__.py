@@ -7,3 +7,4 @@ from . import ksw_pay_run_paid_wizard   # Mark Paid: one bank account at a time
 from . import ksw_pay_bas_baseline_wizard   # a month already in BAS as its starting point
 from . import ksw_pay_settlement_new_wizard   # New Settlement Voucher: what came before, then confirm
 from . import ksw_pay_run_bas_compare_wizard   # Compare with BAS: which voucher
+from . import ksw_pay_run_return_wizard   # Returned Transfers: the bank sent some back

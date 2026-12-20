@@ -44,9 +44,20 @@ class KswDocument(models.Model):
                                       'attachment_id', string='Scan')
     state = fields.Selection([
         ('draft', 'To Confirm'),
-        ('confirmed', 'Current'),
+        ('confirmed', 'Confirmed'),
         ('replaced', 'Replaced'),
     ], default='draft', required=True, tracking=True, index=True, copy=False)
+    # One status for lists and the form (Dec 2026): "Current" next to "Expired"
+    # read as a contradiction. State and validity stay for logic and filters.
+    x_status = fields.Selection([
+        ('to_confirm', 'To Confirm'),
+        ('valid', 'Valid'),
+        ('expiring', 'Expiring'),
+        ('expired', 'Expired'),
+        ('unknown', 'Expiry Not Entered'),
+        ('no_expiry', 'No Expiry'),
+        ('replaced', 'Replaced'),
+    ], string='Status', compute='_compute_x_status')
     expiry_status = fields.Selection([
         ('valid', 'Valid'),
         ('expiring', 'Expiring Soon'),
@@ -68,7 +79,7 @@ class KswDocument(models.Model):
                                       help='Which of the company\'s registrations (main CR, branch, group company) '
                                            'this document is for.')
     detected_parent_number = fields.Char(string='Main CR No. (as read)')
-    source = fields.Selection([('upload', 'Scan'), ('absher', 'Absher Business'), ('muqeem', 'Muqeem'),
+    source = fields.Selection([('upload', 'Scan'), ('manual', 'Entered by HR'), ('absher', 'Absher Business'), ('muqeem', 'Muqeem'),
                                ('naql', 'Naql'), ('qiwa', 'Qiwa'), ('fahes', 'Fahes (tank inspection)')], default='upload', required=True, readonly=True,
                               string='Source')
     verified_date = fields.Date(readonly=True, help='The day a government export last showed this document as '
@@ -86,6 +97,8 @@ class KswDocument(models.Model):
     detected_year = fields.Integer(string='Year (as read)')
     detected_color = fields.Char(string='Colour (as read)')
     match_note = fields.Char(string='Found By', readonly=True)
+    current_document_id = fields.Many2one('ksw.document', string='Replaced By',
+                                          compute='_compute_current_document_id')
     x_is_pending_my_action = fields.Boolean(compute='_compute_is_pending_my_action',
                                             search='_search_is_pending_my_action', string='Waiting for Me')
 
@@ -94,6 +107,22 @@ class KswDocument(models.Model):
         for doc in self:
             owner = doc.vehicle_id.name or doc.employee_id.name or ''
             doc.name = ' – '.join(p for p in (doc.type_id.name, doc.number, owner) if p)
+
+    @api.depends('state')
+    def _compute_current_document_id(self):
+        for doc in self:
+            doc.current_document_id = doc.state == 'replaced' and doc._owner_documents().filtered(
+                lambda d: d.state == 'confirmed' and d.type_id == doc.type_id)[:1]
+
+    @api.depends('state', 'expiry_date', 'type_id.alert_days', 'type_id.has_expiry')
+    def _compute_x_status(self):
+        for doc in self:
+            if doc.state == 'draft':
+                doc.x_status = 'to_confirm'
+            elif doc.state == 'replaced':
+                doc.x_status = 'replaced'
+            else:
+                doc.x_status = {'none': 'no_expiry'}.get(doc.expiry_status, doc.expiry_status)
 
     @api.depends('expiry_date', 'type_id.alert_days', 'type_id.has_expiry')
     def _compute_expiry_status(self):
@@ -140,13 +169,23 @@ class KswDocument(models.Model):
                     [('verified_date', '<', today - timedelta(days=VERIFIED_DAYS))]]))
         return Domain.OR(parts) if parts else [('id', '=', False)]
 
+    # Nobody renews the papers of an employee who left or a vehicle taken out
+    # of the fleet: their documents stop asking. (Same rule in the
+    # Expiring or Expired menu.)
+    _ACTIVE_OWNER = [('employee_id', 'not any', [('active', '=', False)]),
+                     ('vehicle_id', 'not any', [('active', '=', False)])]
+
+    def _owner_active(self):
+        self.ensure_one()
+        return all(owner.active for owner in (self.employee_id, self.vehicle_id) if owner)
+
     @api.model
     def _pending_domain(self):
         if not (self.env.su or self.env.user.has_group(OFFICER_GROUP)):
             return Domain([('id', '=', False)])
-        domain = Domain.OR([[('state', '=', 'draft')],
-                            Domain([('state', '=', 'confirmed')]) & Domain(
-                                self._search_expiry_status('in', ['expiring', 'expired', 'unknown']))])
+        # A scan to confirm. What is expired, due or missing is the Renewals
+        # list's (ksw.document.requirement): one home per step.
+        domain = Domain([('state', '=', 'draft')])
         # One home: what answers an open document request waits on the request.
         for request in self.env['ksw.document.request'].sudo().search([('state', '=', 'requested')]):
             domain &= ~(Domain(request._owner_field(), '=', request._owner().id)
@@ -212,7 +251,7 @@ class KswDocument(models.Model):
                 raise UserError(_('%s is already confirmed.', doc.name))
             if not (doc.vehicle_id or doc.employee_id or doc.company_id):
                 raise UserError(_('Choose whose document %s is.', doc.name))
-            if not doc.number:
+            if not doc.number and not self.env.context.get('ksw_document_number_optional'):
                 raise UserError(_('Fill in the document number of %s.', doc.name))
             if doc.company_id and not doc.registration_id and doc.type_id.code != 'commercial_registration':
                 raise UserError(_('Choose which registration (main CR or branch) %s is for.', doc.name))
@@ -220,6 +259,7 @@ class KswDocument(models.Model):
                 raise UserError(_('Fill in the expiry date of %s.', doc.name))
             # No scan needed (user decision 2026-11-19): the number and the
             # dates are what the register is for; a copy is optional.
+        replaced = self.browse()
         for doc in self.sudo():
             current = doc._owner_documents().filtered(
                 lambda d: d.state == 'confirmed' and d.type_id == doc.type_id and d != doc)
@@ -233,6 +273,7 @@ class KswDocument(models.Model):
                 doc.attachment_ids.write({'res_model': doc._name, 'res_id': doc.id})
                 continue
             current.write({'state': 'replaced'})
+            replaced |= current
             doc.write({'state': 'confirmed', 'confirmed_by_id': self.env.user.id,
                        'confirmed_date': fields.Datetime.now()})
             doc.attachment_ids.write({'res_model': doc._name, 'res_id': doc.id})
@@ -240,7 +281,8 @@ class KswDocument(models.Model):
             doc._fill_owner_master()
             doc._sync_registration()
             doc._close_document_requests()
-        self._sync_activities()
+        # The replaced one's "Expired" to-do goes now, not at tonight's cron.
+        (self | replaced)._sync_activities()
         return True
 
     def _sync_registration(self):
@@ -391,6 +433,18 @@ class KswDocument(models.Model):
             if vals:
                 doc.employee_id.sudo().write(vals)
 
+    def action_renew(self):
+        self.ensure_one()
+        return self.env['ksw.document.renew.wizard']._open_for(self)
+
+    @api.model
+    def action_open_government_import(self):
+        """Many renewed at once (a month of iqamas, the inspections): the
+        government export records them all."""
+        action = self.env['ir.actions.act_window']._for_xml_id('KSW_documents.action_ksw_document_import')
+        action.update({'view_mode': 'form', 'views': [(False, 'form')], 'target': 'current'})
+        return action
+
     def action_open_scan(self):
         self.ensure_one()
         if not self.attachment_ids:
@@ -399,31 +453,26 @@ class KswDocument(models.Model):
                 'url': '/web/content/%s?download=false' % self.attachment_ids[:1].id}
 
     # ------------------------------------------------------------------
-    # Alerts: a to-do for HR per current document expiring or expired
+    # Alerts: the Renewals list (Dec 2026)
     # ------------------------------------------------------------------
+    # One to-do per document and officer made 1,506 open to-dos on KSWCO for
+    # about 500 problems. What is due is now one row per required document
+    # (ksw.document.requirement), one Home line and a weekly digest.
     @api.model
     def _cron_document_alerts(self):
-        self.search([('state', '=', 'confirmed')])._sync_activities()
-        # Replaced or draft ones keep no expiry to-do.
-        self.search([('state', '!=', 'confirmed'), ('activity_ids', '!=', False)])._sync_activities()
+        todo = self.env.ref('KSW_documents.mail_activity_document')
+        self.env['mail.activity'].sudo().search(
+            [('res_model', '=', self._name), ('activity_type_id', '=', todo.id)]).unlink()
+        self.env['ksw.document.requirement']._cron_refresh()
 
     def _sync_activities(self):
+        """Remove the expiry to-dos older versions gave these documents, and
+        bring their owners' Renewals rows up to date."""
         todo = self.env.ref('KSW_documents.mail_activity_document')
-        technical = self.env.ref('base.user_admin') | self.env.ref('base.user_root')
-        officers = self.env.ref(OFFICER_GROUP).sudo().all_user_ids.filtered(
-            lambda u: u.active and not u.share) - technical
-        for doc in self.sudo().exists():
-            wanted = {}
-            if doc.state == 'confirmed' and doc.expiry_status in ('expiring', 'expired'):
-                summary = (_('Expired %(d)s: %(n)s', d=doc.expiry_date, n=doc.name)
-                           if doc.expiry_status == 'expired'
-                           else _('Expires %(d)s: %(n)s', d=doc.expiry_date, n=doc.name))
-                wanted = {u.id: summary for u in officers}
-            for activity in doc.activity_ids.filtered(lambda a: a.activity_type_id == todo):
-                if wanted.get(activity.user_id.id) == activity.summary:
-                    wanted.pop(activity.user_id.id)
-                else:
-                    activity.unlink()
-            for user_id, summary in wanted.items():
-                doc.activity_schedule(activity_type_id=todo.id, user_id=user_id, summary=summary,
-                                      date_deadline=max(doc.expiry_date, fields.Date.context_today(self)))
+        docs = self.sudo().exists()
+        docs.activity_ids.filtered(lambda a: a.activity_type_id == todo).unlink()
+        Requirement = self.env['ksw.document.requirement']
+        owners = {field: docs[field] for kind, field, model in Requirement._ksw_owner_specs()
+                  if field in docs._fields and docs[field]}
+        if owners:
+            Requirement._ksw_sync(**owners)

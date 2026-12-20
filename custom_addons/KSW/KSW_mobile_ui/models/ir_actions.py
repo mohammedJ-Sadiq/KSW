@@ -21,4 +21,10 @@ class IrActionsActWindow(models.Model):
             and 'list' in (result.get('view_mode') or '').split(',')
         ):
             result['mobile_view_mode'] = 'list'
+        # An overview opens as a pivot or a chart on a desktop; on a phone that
+        # is tiny cells and "+" buttons, so it opens as its list (Dec 2026).
+        modes = (result or {}).get('view_mode', '').split(',') if result else []
+        if modes and modes[0] in ('pivot', 'graph') and 'list' in modes \
+                and result.get('mobile_view_mode', 'kanban') not in modes:
+            result['mobile_view_mode'] = 'list'
         return result

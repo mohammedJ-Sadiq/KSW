@@ -15,6 +15,14 @@ class KswWorkshopLaborLine(models.Model):
     _description = 'Workshop Labor / Service Line'
     _order = 'sequence, id'
 
+    @api.depends('request_id', 'description')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.request_id.display_name,
+                rec.description,
+            ])) or str(rec.id)
+
     request_id = fields.Many2one(
         'ksw.workshop.request', string='Request', required=True,
         ondelete='cascade', index=True)

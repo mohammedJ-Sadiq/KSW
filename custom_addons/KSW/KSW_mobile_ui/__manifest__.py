@@ -1,6 +1,6 @@
 {
     'name': 'KSW - Mobile Layout',
-    'version': '19.0.1.4.0',
+    'version': '19.0.2.2.0',
     'author': 'Mohammed Albadr',
     'summary': 'Phone-only layout for the most-used KSW screens; desktop unchanged',
     'description': """
@@ -29,8 +29,10 @@ Phone layout rules (pattern taken from SAP Fiori / Oracle Redwood / Odoo Enterpr
         'KSW_leave_types',
         'hr_attendance',
         'KSW_water_delivery',
+        'KSW_backend_theme',
     ],
     'data': [
+        'security/ir.model.access.csv',
         'views/attendance_sheet_views.xml',
         'views/hr_leave_views.xml',
         'views/ksw_deduction_views.xml',
@@ -40,6 +42,8 @@ Phone layout rules (pattern taken from SAP Fiori / Oracle Redwood / Odoo Enterpr
         'views/ksw_payroll_views.xml',
         'views/hr_leave_allocation_views.xml',
         'views/water_delivery_views.xml',
+        'views/phone_shell_views.xml',
+        'data/push_arrivals.xml',
     ],
     'assets': {
         'web.assets_backend': [
@@ -47,6 +51,24 @@ Phone layout rules (pattern taken from SAP Fiori / Oracle Redwood / Odoo Enterpr
             'KSW_mobile_ui/static/src/js/layout_toggle.js',
             'KSW_mobile_ui/static/src/scss/mobile.scss',
             'KSW_mobile_ui/static/src/xml/list_renderer_mobile.xml',
+            'KSW_mobile_ui/static/src/shell/phone_standard.scss',
+            'KSW_mobile_ui/static/src/shell/phone_records.scss',
+            'KSW_mobile_ui/static/src/shell/tab_bar.js',
+            'KSW_mobile_ui/static/src/shell/tab_bar.xml',
+            'KSW_mobile_ui/static/src/shell/todo.js',
+            'KSW_mobile_ui/static/src/shell/todo.xml',
+            'KSW_mobile_ui/static/src/shell/my_requests.js',
+            'KSW_mobile_ui/static/src/shell/my_requests.xml',
+            'KSW_mobile_ui/static/src/shell/statusbar_patch.js',
+            'KSW_mobile_ui/static/src/shell/statusbar_patch.xml',
+            'KSW_mobile_ui/static/src/shell/me.js',
+            'KSW_mobile_ui/static/src/shell/me.xml',
+            'KSW_mobile_ui/static/src/shell/home_patch.js',
+            'KSW_mobile_ui/static/src/shell/home_patch.xml',
+            'KSW_mobile_ui/static/src/shell/shell.scss',
+        ],
+        'web.assets_tests': [
+            'KSW_mobile_ui/static/tests/tours/*.js',
         ],
         # Odoo 19 loads the pivot and graph views lazily (web.assets_backend_lazy),
         # so a patch importing @web/views/pivot/pivot_model must ship in that

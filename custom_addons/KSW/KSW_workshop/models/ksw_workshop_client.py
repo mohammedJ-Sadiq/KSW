@@ -1,4 +1,5 @@
 from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 
 class KswWorkshopClient(models.Model):
@@ -27,11 +28,38 @@ class KswWorkshopClient(models.Model):
              "makes it selectable on a workshop request and on a fleet vehicle.")
     active = fields.Boolean(default=True)
     note = fields.Char()
+    # Empty: every workshop's client (the company itself), kept by an
+    # administrator. Otherwise that workshop's own, kept by its manager, who
+    # cannot touch another workshop's list (user, 2026-11-30).
+    workshop_id = fields.Many2one(
+        'ksw.workshop', string='Workshop', ondelete='cascade', index=True,
+        default=lambda self: self._default_workshop_id(),
+        help='The workshop this client is registered with. Empty: every workshop '
+             '(set by an administrator).')
 
     _partner_uniq = models.Constraint(
-        'unique(partner_id)',
-        'This client is already registered with the workshop.',
+        'unique nulls not distinct (partner_id, workshop_id)',
+        'This client is already registered with this workshop.',
     )
+
+    @api.model
+    def _default_workshop_id(self):
+        if self.env.user.has_group('base.group_system'):
+            return False
+        scope = self.env.user._ksw_workshop_scope_ids()
+        return scope[0] if scope else False
+
+    def _check_workshop_rights(self):
+        """A manager keeps his own workshops' clients only; a client of every
+        workshop is the administrator's."""
+        if self.env.su or self.env.user.has_group('base.group_system'):
+            return
+        mine = set(self.env.user._ksw_workshop_scope_ids())
+        for registration in self:
+            if registration.workshop_id.id not in mine:
+                raise UserError(_(
+                    '%s is registered with another workshop, or with every workshop. Only '
+                    'an administrator can change it.', registration.display_name))
 
     @api.depends('partner_id')
     def _compute_display_name(self):
@@ -51,16 +79,32 @@ class KswWorkshopClient(models.Model):
         revived = self.browse()
         remaining = []
         for vals in vals_list:
+            if 'workshop_id' not in vals:
+                vals['workshop_id'] = self._default_workshop_id()
             partner_id = vals.get('partner_id')
             existing = self.with_context(active_test=False).search(
-                [('partner_id', '=', partner_id)], limit=1,
+                [('partner_id', '=', partner_id), ('workshop_id', '=', vals.get('workshop_id') or False)],
+                limit=1,
             ) if partner_id else self.browse()
             if existing:
                 existing.write(dict(vals, active=True))
                 revived |= existing
             else:
                 remaining.append(vals)
-        return revived | super().create(remaining)
+        records = super().create(remaining)
+        records._check_workshop_rights()
+        return revived | records
+
+    def write(self, vals):
+        self._check_workshop_rights()
+        res = super().write(vals)
+        if 'workshop_id' in vals:
+            self._check_workshop_rights()
+        return res
+
+    def unlink(self):
+        self._check_workshop_rights()
+        return super().unlink()
 
 
 def _register_existing_clients(env):

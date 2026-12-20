@@ -26,26 +26,37 @@ The scope of a submission mirrors the scope of the batches it collects
 (department, work site, or company-wide), so every batch belongs to exactly
 one submission and there is never a question of who owns what.
 """
+from datetime import timedelta
+
 from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from .ksw_commission_lock import (
-    HANDED_STATES, LOCKING_STATES, check_period_unlocked, gm_for_department)
+    HANDED_STATES, LOCKING_STATES, check_period_unlocked, gm_for_department, check_workflow_fields,
+    pay_step_methods)
 
 SUBMISSION_STATES = [
     ('draft', 'Being Prepared'),
     ('checking', 'With Accounting'),
     ('submitted', 'Submitted to GM'),
-    ('returned', 'Returned for Correction'),
+    ('returned', 'Back with Supervisor'),
     ('approved', 'Approved'),
 ]
+
+#: The day of the following month a supervisor who has not confirmed his
+#: month is reminded, once (``ir.config_parameter``
+#: ``ksw_commissions.month_confirm_reminder_day``). The GM gets one list of
+#: whoever still has not, CONFIRM_ESCALATION_DAYS later.
+CONFIRM_REMINDER_DAY = 5
+CONFIRM_ESCALATION_DAYS = 3
 
 
 class KswPaySubmission(models.Model):
     _name = 'ksw.pay.submission'
-    _description = 'KSW Department Commission Submission'
+    _WORKFLOW_FIELDS = frozenset({'state', 'submitted_by', 'submitted_date', 'returned_by'})
+    _description = 'Batch'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'period desc, department_id, site_id, id'
 
@@ -63,14 +74,14 @@ class KswPaySubmission(models.Model):
 
     state = fields.Selection(
         SUBMISSION_STATES, default='draft', required=True, copy=False,
-        tracking=True,
+        tracking=True, readonly=True,
     )
     currency_id = fields.Many2one(
         related='run_id.currency_id', readonly=True,
     )
 
     batch_ids = fields.One2many(
-        'ksw.pay.batch', 'submission_id', string='Batches',
+        'ksw.pay.batch', 'submission_id', string='Components',
     )
     sub_batch_ids = fields.One2many(
         'ksw.pay.sub.batch', 'submission_id', string='Sub-Batches',
@@ -107,10 +118,12 @@ class KswPaySubmission(models.Model):
     employee_count = fields.Integer(compute='_compute_totals', store=True)
     total_amount = fields.Monetary(compute='_compute_totals', store=True)
 
-    # What is actually in front of the GM: rows of a department handed over
-    # as a whole, plus rows sent early in a sub-batch. Not the department's
-    # state — a department still being prepared can have a sub-batch
-    # waiting, and a returned one can still have rows to approve.
+    # What is actually in front of the GM *here*: rows of a department
+    # handed over as a whole. Not the department's state — a returned one
+    # can still have rows to approve. Rows sent early in a sub-batch are
+    # decided on that sub-batch only (Dec 2026, one home per decision):
+    # SUB00018's check landed on this page, so the GM's notification opened
+    # the whole month instead of the sub-batch.
     pending_entry_ids = fields.Many2many(
         'ksw.pay.entry', compute='_compute_pending',
         string='Waiting on the GM')
@@ -119,6 +132,11 @@ class KswPaySubmission(models.Model):
     pending_amount = fields.Monetary(compute='_compute_pending')
     approved_entry_count = fields.Integer(compute='_compute_pending')
     sub_batch_count = fields.Integer(compute='_compute_pending')
+    x_sub_batch_waiting_count = fields.Integer(
+        compute='_compute_pending', string='Waiting in Sub-Batches',
+        help='Entries sent early in a sub-batch and still waiting on '
+             'Accounting or the General Manager. They are checked and '
+             'approved on the sub-batch, not here.')
     # Accounting's check, before the GM (Nov 2026): handed-over rows the
     # department's accountants have not checked yet. The pending_* fields
     # above are the GM's — rows they have.
@@ -129,6 +147,23 @@ class KswPaySubmission(models.Model):
         compute='_compute_pending', string='Entries with Accounting')
     acc_amount = fields.Monetary(
         compute='_compute_pending', string='Amount with Accounting')
+    # Returned for correction, per row (Dec 2026): which rows Accounting or
+    # the GM sent back and are still on the supervisor's desk. The state
+    # alone cannot say whether that is one employee or the whole department.
+    x_returned_entry_ids = fields.Many2many(
+        'ksw.pay.entry', compute='_compute_pending',
+        string='Returned for Correction')
+    x_returned_entry_count = fields.Integer(
+        compute='_compute_pending', string='Entries Returned')
+    x_returned_employee_count = fields.Integer(
+        compute='_compute_pending', string='Employees Returned')
+    x_returned_amount = fields.Monetary(
+        compute='_compute_pending', string='Amount Returned')
+    x_return_scope = fields.Selection(
+        [('all', 'Everything Returned'), ('partial', 'Partly Returned')],
+        compute='_compute_pending', string='Return Scope')
+    x_return_summary = fields.Char(
+        compute='_compute_pending', string='Return Summary')
     x_can_acc_check = fields.Boolean(compute='_compute_permissions')
     x_is_pending_my_action = fields.Boolean(
         compute='_compute_permissions', search='_search_is_pending_my_action',
@@ -137,8 +172,24 @@ class KswPaySubmission(models.Model):
     x_can_submit = fields.Boolean(compute='_compute_permissions')
     x_can_return = fields.Boolean(compute='_compute_permissions')
     x_can_approve = fields.Boolean(compute='_compute_permissions')
+    # The system administrator sees what is in front of the GM, read-only
+    # (Dec 2026). Approving stays the GM's: the screen has no buttons for
+    # him and _act refuses its 'view' mode.
+    x_can_view_review = fields.Boolean(compute='_compute_permissions')
     x_can_reopen_rows = fields.Boolean(compute='_compute_permissions')
     x_can_split = fields.Boolean(compute='_compute_permissions')
+    # The viewer prepares this department (a Manager Assistant) but its
+    # supervisor is the one who sends it on — a notice in place of Submit.
+    x_waits_on_supervisor = fields.Boolean(compute='_compute_permissions')
+    x_may_hand_over = fields.Boolean(compute='_compute_permissions')
+    # His month has ended and he has not pressed Confirm Month Complete.
+    # Components sent on their own are with Accounting, but only this tells
+    # the GM the department is finished (Dec 2026, user's decision: an
+    # explicit confirmation, never inferred from every component being sent,
+    # because a supervisor may still add one).
+    x_needs_confirmation = fields.Boolean(compute='_compute_permissions')
+    # The one reminder the cron sends (_cron_month_confirm_reminders).
+    x_confirm_reminded_on = fields.Date(readonly=True, copy=False)
 
     # ------------------------------------------------------------------
     # Computes
@@ -203,15 +254,28 @@ class KswPaySubmission(models.Model):
     @api.depends('state', 'batch_ids.entry_ids.state',
                  'batch_ids.entry_ids.amount',
                  'batch_ids.entry_ids.x_acc_checked_by',
+                 'batch_ids.entry_ids.x_return_reason',
                  'batch_ids.entry_ids.x_sub_batch_id', 'sub_batch_ids.state')
     def _compute_pending(self):
         for rec in self:
             entries = rec.sudo().batch_ids.entry_ids
-            checking = entries._awaiting_accounting()
+            returned = entries._returned_for_correction()
+            rec.x_returned_entry_ids = returned
+            rec.x_returned_entry_count = len(returned)
+            rec.x_returned_employee_count = len(returned.employee_id)
+            rec.x_returned_amount = sum(returned.mapped('amount'))
+            rec.x_return_scope = (
+                False if not returned
+                else 'all' if returned == entries else 'partial')
+            rec.x_return_summary = rec._return_summary(returned, entries)
+            own = rec._department_entries()
+            rec.x_sub_batch_waiting_count = len(
+                (entries - own).filtered(lambda e: e.state == 'submitted'))
+            checking = own._awaiting_accounting()
             rec.acc_entry_ids = checking
             rec.acc_entry_count = len(checking)
             rec.acc_amount = sum(checking.mapped('amount'))
-            pending = entries._awaiting_gm()
+            pending = own._awaiting_gm()
             rec.pending_entry_ids = pending
             rec.pending_entry_count = len(pending)
             rec.pending_employee_count = len(pending.employee_id)
@@ -220,33 +284,66 @@ class KswPaySubmission(models.Model):
                 entries.filtered(lambda e: e.state == 'approved'))
             rec.sub_batch_count = len(rec.sudo().sub_batch_ids)
 
+    def _return_summary(self, returned, entries):
+        """One sentence: how much came back — never just "Returned"."""
+        if not returned:
+            return False
+        args = {
+            'n': len(returned), 'total': len(entries),
+            'emp': len(returned.employee_id),
+            'amount': '%.2f' % sum(returned.mapped('amount')),
+        }
+        if returned == entries:
+            return _("The whole department was returned for correction: "
+                     "all %(n)s entries (%(emp)s employee(s), %(amount)s).",
+                     **args)
+        return _("Part of this department was returned for correction: "
+                 "%(n)s of %(total)s entries (%(emp)s employee(s), "
+                 "%(amount)s). The rest stays with Accounting or the "
+                 "General Manager.", **args)
+
     @api.depends_context('uid')
     @api.depends('state', 'run_id.state', 'gm_id', 'pending_entry_count',
                  'approved_entry_count', 'acc_entry_count',
+                 'x_returned_entry_count', 'responsible_id',
                  'department_id.x_effective_accountant_ids')
     def _compute_permissions(self):
         user = self.env.user
         is_supervisor = user.has_group(
             'KSW_commissions.group_commission_supervisor')
+        is_admin = user.has_group('base.group_system')
+        is_officer = user.has_group('KSW_commissions.group_commission_officer')
         for rec in self:
             locked = rec.run_id.state in LOCKING_STATES
             # Per record, not per user: being a GM somewhere says nothing
             # about whether this department is his.
             is_my_gm = bool(rec.gm_id) and rec.gm_id == user
-            rec.x_can_submit = (
+            preparing = (
                 not locked
                 and rec.state in ('draft', 'returned')
                 and bool(rec.batch_ids)
             )
+            signs = rec._may_hand_over(user)
+            rec.x_may_hand_over = signs
+            # The button is the supervisor's (Dec 2026 UI review: the GM and
+            # the accountant saw "Confirm Month Complete" as their primary
+            # action). The server still lets a GM send rows he added himself,
+            # so the creator of a batch keeps it.
+            own = (is_officer or rec.sudo().department_id.manager_id.user_id == user
+                   or user in rec.sudo().batch_ids.create_uid)
+            rec.x_can_submit = preparing and signs and own
+            rec.x_waits_on_supervisor = preparing and not signs
             waiting = bool(rec.pending_entry_count)
             rec.x_can_return = is_my_gm and not locked and waiting
             rec.x_can_approve = is_my_gm and not locked and waiting
+            rec.x_can_view_review = is_admin and not is_my_gm \
+                and not locked and waiting
             rec.x_can_reopen_rows = is_my_gm and not locked \
                 and bool(rec.approved_entry_count)
-            rec.x_can_split = is_supervisor and not locked \
-                and rec.state in ('draft', 'returned') and bool(rec.batch_ids)
+            rec.x_can_split = is_supervisor and rec.x_can_submit
             rec.x_can_acc_check = rec._is_accounting_pending_for(user)
             rec.x_is_pending_my_action = rec._is_pending_for(user)
+            rec.x_needs_confirmation = rec._is_confirm_pending_for(user)
 
     # ------------------------------------------------------------------
     # Accounting — who checks a department's commissions (Nov 2026)
@@ -286,14 +383,83 @@ class KswPaySubmission(models.Model):
         return bool(self.sudo().acc_entry_count) \
             and user in self._accountant_users()
 
+    def _is_correction_pending_for(self, user):
+        """Rows sent back wait on the supervisor: the department's
+        manager, or whoever typed the batch they sit in."""
+        self.ensure_one()
+        rec = self.sudo()
+        # Never your own return: rows the supervisor sent back to his
+        # assistant wait on the assistant, not on him.
+        returned = rec.x_returned_entry_ids.filtered(
+            lambda e: e.x_returned_by != user)
+        if not returned or rec.run_id.state in LOCKING_STATES:
+            return False
+        # Whoever typed the rows fixes them too — an assistant filling a
+        # batch his supervisor opened.
+        return rec.responsible_id == user \
+            or user in returned.batch_id.create_uid \
+            or user in returned.create_uid
+
+    def _assistant_batches(self):
+        """Batches a Manager Assistant finished and submitted, waiting on
+        the supervisor to send them on (or back)."""
+        self.ensure_one()
+        return self.sudo().batch_ids.filtered(
+            lambda b: b._waiting_on_supervisor())
+
+    def _is_handover_pending_for(self, user):
+        """The supervisor's approval: components his assistant prepared,
+        still in a department being prepared. Sending it on is the
+        approval — there is no separate approve step."""
+        self.ensure_one()
+        rec = self.sudo()
+        if rec.state != 'draft' or rec.run_id.state in LOCKING_STATES:
+            return False
+        return rec.responsible_id == user \
+            and bool(rec._assistant_batches())
+
+    def _month_over(self):
+        """Has this submission's month ended?"""
+        self.ensure_one()
+        today = fields.Date.context_today(self)
+        return bool(self.period) and self.period < today.replace(day=1)
+
+    def _needs_month_confirmation(self):
+        """Still being prepared, with rows in it, after its month ended:
+        nobody has said this department's month is complete."""
+        self.ensure_one()
+        rec = self.sudo()
+        return rec.state == 'draft' \
+            and rec.run_id.state not in LOCKING_STATES \
+            and rec._month_over() and bool(rec.batch_ids.entry_ids)
+
+    def _confirmer_users(self):
+        """Who confirms the month: the department's supervisor; a scope
+        with no department (a work site) has whoever prepared it."""
+        self.ensure_one()
+        rec = self.sudo()
+        if rec.department_id:
+            return rec.responsible_id
+        return rec.batch_ids.create_uid
+
+    def _is_confirm_pending_for(self, user):
+        self.ensure_one()
+        return user in self._confirmer_users() \
+            and self._needs_month_confirmation()
+
     def _is_pending_for(self, user):
         """A step here waits on ``user``: his check as one of the
-        department's accountants, or his decision as its General Manager."""
+        department's accountants, his decision as its General Manager, his
+        correction of rows they sent back, or — as its supervisor — sending
+        on what his assistant prepared and confirming his month."""
         self.ensure_one()
         rec = self.sudo()
         gm_step = rec.run_id.state not in LOCKING_STATES \
             and bool(rec.pending_entry_count) and rec.gm_id == user
-        return gm_step or rec._is_accounting_pending_for(user)
+        return gm_step or rec._is_accounting_pending_for(user) \
+            or rec._is_correction_pending_for(user) \
+            or rec._is_handover_pending_for(user) \
+            or rec._is_confirm_pending_for(user)
 
     def _search_is_pending_my_action(self, operator, value):
         # Odoo 19 hands '=' / '!=' over as 'in' / 'not in' (gotcha #24).
@@ -307,7 +473,13 @@ class KswPaySubmission(models.Model):
         # Whatever has a row waiting on somebody — including a department
         # still being prepared with a sub-batch in it.
         candidates = self.env['ksw.pay.entry'].sudo().search([
-            ('state', '=', 'submitted')]).batch_id.submission_id
+            '|', ('state', '=', 'submitted'),
+            '&', ('state', '=', 'draft'), ('x_return_reason', '!=', False),
+        ]).batch_id.submission_id
+        # …and months over that nobody has confirmed yet.
+        month_start = fields.Date.context_today(self).replace(day=1)
+        candidates |= self.sudo().search([
+            ('state', '=', 'draft'), ('period', '<', month_start)])
         ids = candidates.filtered(lambda r: r._is_pending_for(user)).ids
         return [('id', 'in' if positive else 'not in', ids)]
 
@@ -388,6 +560,7 @@ class KswPaySubmission(models.Model):
     # CRUD
     # ------------------------------------------------------------------
     def write(self, vals):
+        check_workflow_fields(self, [vals], self._WORKFLOW_FIELDS)
         if not self.env.su:
             protected = set(vals) - {
                 'state', 'return_reason', 'returned_by', 'submitted_by',
@@ -441,6 +614,57 @@ class KswPaySubmission(models.Model):
             raise UserError(_(
                 "%(name)s is not yours to submit.", name=rec.display_name))
 
+    @api.model
+    def _ksw_may_hand_over(self, user, department, creators):
+        """May ``user`` send this scope on to Accounting and the GM?
+
+        Preparing and sending are two keys. A Manager Assistant reaches a
+        department through his manager and may type, import and submit its
+        batches — but sending it on is the supervisor's approval, so it is
+        the department's manager's, never his assistant's.
+
+        Only the assistant is held back: everyone else (the supervisor,
+        an Administrator, a GM adding rows to his approved month) sends as
+        before. A scope with no department (a legacy work site) is its
+        creator's.
+        """
+        if user.has_group('KSW_commissions.group_commission_officer'):
+            return True
+        if not department:
+            return user in creators
+        manager = department.sudo().manager_id.user_id
+        if manager == user:
+            return True
+        return not (manager and manager.id in user._ksw_assisted_manager_ids())
+
+    def _may_hand_over(self, user):
+        self.ensure_one()
+        rec = self.sudo()
+        return self._ksw_may_hand_over(
+            user, rec.department_id, rec.batch_ids.create_uid)
+
+    def _check_can_hand_over(self):
+        """The guard on every route that puts a department's rows in front
+        of Accounting: Submit, Submit My Entries, a component sent on its
+        own, Send Early, a sub-batch's Submit — and taking it back."""
+        if self.env.su:
+            return
+        self._check_mine()
+        for rec in self:
+            if rec._may_hand_over(self.env.user):
+                continue
+            supervisor = rec.sudo().department_id.manager_id
+            if not supervisor.user_id:
+                raise UserError(_(
+                    "%(name)s has no manager with a user, so nobody can send "
+                    "it to Accounting. Ask HR to set the department's "
+                    "manager.", name=rec.display_name))
+            raise UserError(_(
+                "You prepare %(name)s; %(who)s sends it on. Submit your "
+                "components and %(who)s will review them and send the "
+                "department to Accounting and the General Manager.",
+                name=rec.display_name, who=supervisor.name))
+
     # ------------------------------------------------------------------
     # Workflow
     # ------------------------------------------------------------------
@@ -452,7 +676,7 @@ class KswPaySubmission(models.Model):
         supervisor has one button to press rather than one per batch — and
         from this moment his batches are frozen until the GM returns them.
         """
-        self._check_mine()
+        self._check_can_hand_over()
         for rec in self:
             check_period_unlocked(
                 self.env, rec.period, _("Submitting this department"),
@@ -498,7 +722,7 @@ class KswPaySubmission(models.Model):
                     'batches': [(b.name, b.return_reason or '') for b in drafts],
                 }
             if drafts:
-                drafts.action_submit()
+                drafts.with_context(ksw_no_hand_over=True).action_submit()
 
             rec.write({
                 'state': 'checking',
@@ -536,8 +760,8 @@ class KswPaySubmission(models.Model):
             check_period_unlocked(
                 self.env, rec.period, _("Approving this department"),
                 gm=rec.sudo().run_id.gm_id)
-            # Everything in front of him: the department's handover, and
-            # any sub-batch sent early. Rows he returned are not in it.
+            # The department's handover. A sub-batch sent early is
+            # approved on the sub-batch. Rows he returned are not in it.
             pending = rec._pending_entries()
             # An approved department can still have rows waiting: the GM
             # may add to a month after approving it (the lock exempts him).
@@ -605,18 +829,24 @@ class KswPaySubmission(models.Model):
                     "know what to fix. Type it in 'Return Reason' first."))
             rec.batch_ids.filtered(
                 lambda b: b.state == 'submitted').action_return(reason)
-            # Sub-batch rows sit in open batches, which action_return does
-            # not reach — they go back the same way.
+            # Rows in batches still open (not submitted whole), which
+            # action_return does not reach, go back the same way. A
+            # sub-batch's rows are returned on the sub-batch.
             rest = rec._pending_entries()
             rest._wf_return(reason)
-            rest.x_sub_batch_id.sudo().write({'return_reason': reason})
             (pending | rest)._sync_containers()
-            rec.write({
-                'state': 'returned',
-                'returned_by': self.env.uid,
-                'submitted_by': False,
-                'submitted_date': False,
-            })
+            # Rows still with Accounting are not the GM's to return, so the
+            # department may stay "With Accounting"; only a department with
+            # nothing left waiting reads Returned, with this reason.
+            if rec.state == 'returned':
+                rec.write({
+                    'returned_by': self.env.uid,
+                    'return_reason': reason,
+                    'submitted_by': False,
+                    'submitted_date': False,
+                })
+            else:
+                rec.write({'return_reason': False})
             partners = rec._supervisor_partners()
             rec.sudo().message_post(
                 body=Markup(
@@ -632,7 +862,7 @@ class KswPaySubmission(models.Model):
 
     def action_reset_to_draft(self):
         """Take a submission back before the GM has acted on it."""
-        self._check_mine()
+        self._check_can_hand_over()
         for rec in self:
             check_period_unlocked(
                 self.env, rec.period, _("Reopening this department"),
@@ -650,14 +880,21 @@ class KswPaySubmission(models.Model):
     # ------------------------------------------------------------------
     # Partial approval
     # ------------------------------------------------------------------
+    def _department_entries(self):
+        """This department's rows, less those a sub-batch handed over:
+        a sub-batch's rows are checked and approved on the sub-batch only,
+        so no step is actionable in two places (Dec 2026)."""
+        entries = self.sudo().batch_ids.entry_ids
+        return entries - entries._sub_batch_controlled()
+
     def _pending_entries(self):
         """The rows in front of the General Manager for this department:
         handed over and checked by Accounting."""
-        return self.sudo().batch_ids.entry_ids._awaiting_gm()
+        return self._department_entries()._awaiting_gm()
 
     def _acc_entries(self):
         """The rows in front of the department's accountants."""
-        return self.sudo().batch_ids.entry_ids._awaiting_accounting()
+        return self._department_entries()._awaiting_accounting()
 
     def _review_entries(self, mode):
         """What the review screen lists: rows to check (Accounting), rows
@@ -695,23 +932,94 @@ class KswPaySubmission(models.Model):
             states = set(rec.batch_ids.entry_ids.mapped('state'))
             if not states:
                 continue
-            if 'draft' in states:
-                target = 'returned'
-            elif rec.batch_ids.entry_ids.filtered(
+            # Rows still waiting decide where the department is. One row
+            # sent back does not make the whole department "Returned" — it
+            # stays with Accounting / the GM and lists the rows that came
+            # back (x_returned_entry_ids). Returned means nothing is left
+            # waiting on anyone but the supervisor. Same order as the
+            # sub-batch's own sync.
+            if rec.batch_ids.entry_ids.filtered(
                     lambda e: e.state == 'submitted'
                     and not e.x_acc_checked_by):
                 target = 'checking'
             elif 'submitted' in states:
                 target = 'submitted'
+            elif 'draft' in states:
+                target = 'returned'
             else:
                 target = 'approved'
-            if target != rec.state:
-                rec.write({'state': target})
+            if target == rec.state:
+                continue
+            vals = {'state': target}
+            if rec.state == 'returned':
+                # Back in front of somebody: the department-wide reason is
+                # history (the chatter keeps it); any row still out carries
+                # its own.
+                vals.update(return_reason=False, returned_by=False)
+                if target in HANDED_STATES:
+                    vals.update(submitted_by=self.env.uid,
+                                submitted_date=fields.Datetime.now())
+            rec.write(vals)
         return True
+
+    # ------------------------------------------------------------------
+    # The month confirmation reminder (Dec 2026)
+    # ------------------------------------------------------------------
+    @api.model
+    def _cron_month_confirm_reminders(self):
+        """Last month, not confirmed: one message to each supervisor on the
+        reminder day, one list to each GM a few days later. Never a daily
+        chase: each is stamped, and Home carries it from then on."""
+        try:
+            day = int(self.env['ir.config_parameter'].sudo().get_param(
+                'ksw_commissions.month_confirm_reminder_day',
+                CONFIRM_REMINDER_DAY))
+        except ValueError:
+            day = CONFIRM_REMINDER_DAY
+        today = fields.Date.context_today(self)
+        period = (today.replace(day=1) - timedelta(days=1)).replace(day=1)
+        if today.day >= day:
+            due = self.sudo().search([
+                ('period', '=', period), ('state', '=', 'draft'),
+                ('x_confirm_reminded_on', '=', False),
+            ]).filtered(lambda s: s._needs_month_confirmation())
+            for sub in due:
+                sub._notify_confirm_reminder()
+            due.write({'x_confirm_reminded_on': today})
+        if today.day >= day + CONFIRM_ESCALATION_DAYS:
+            runs = self.env['ksw.pay.run'].sudo().search([
+                ('period', '=', period),
+                ('state', 'not in', LOCKING_STATES),
+                ('x_unconfirmed_escalated_on', '=', False),
+            ])
+            for run in runs:
+                waiting = run.submission_ids.filtered(
+                    lambda s: s._needs_month_confirmation())
+                if waiting:
+                    run._notify_unconfirmed(waiting)
+                    run.write({'x_unconfirmed_escalated_on': today})
+        return True
+
+    def _notify_confirm_reminder(self):
+        self.ensure_one()
+        body = Markup(
+            '<strong>%(title)s</strong><br/>%(text)s'
+        ) % {
+            'title': _('⏰ Confirm your month'),
+            'text': _(
+                "%(name)s has not been confirmed complete yet. Anything not "
+                "sent is not with Accounting, and the General Manager cannot "
+                "finalise the month until you confirm. Press Confirm Month "
+                "Complete on this department once nothing else is coming.",
+                name=self.display_name),
+        }
+        self.sudo().message_post(
+            body=body, partner_ids=self._confirmer_users().partner_id.ids,
+            subtype_xmlid='mail.mt_comment')
 
     def action_submit_prompt(self):
         """Submit to GM — some employees early, or the whole month?"""
-        self._check_mine()
+        self._check_can_hand_over()
         return self.env['ksw.pay.submit.wizard']._open_for(self)
 
     def _drop_empty_batches(self):
@@ -727,7 +1035,7 @@ class KswPaySubmission(models.Model):
                               for b in empty)
             empty.unlink()
             rec.sudo().message_post(
-                body=_("Empty batches removed on submission: %(names)s",
+                body=_("Empty components removed on submission: %(names)s",
                        names=names),
                 subtype_xmlid='mail.mt_note')
         return True
@@ -769,6 +1077,13 @@ class KswPaySubmission(models.Model):
         return self.env['ksw.pay.gm.review.wizard']._open_for(
             self, mode='review')
 
+    def action_open_review_readonly(self):
+        """System administrator: the GM's review screen, view only."""
+        self.ensure_one()
+        self.env['ksw.pay.gm.review.wizard']._check_is_system_admin()
+        return self.env['ksw.pay.gm.review.wizard']._open_for(
+            self, mode='view')
+
     def action_open_reopen(self):
         """GM: reopen approved rows for correction, while they are unpaid."""
         self.ensure_one()
@@ -778,6 +1093,17 @@ class KswPaySubmission(models.Model):
 
     def action_open_sub_batches(self):
         self.ensure_one()
+        entries = self.sudo().batch_ids.entry_ids
+        waiting = (entries - self._department_entries()).filtered(
+            lambda e: e.state == 'submitted').x_sub_batch_id
+        if len(waiting) == 1:
+            # The one the notice is about: open it, not a list of one.
+            return {
+                'type': 'ir.actions.act_window',
+                'res_model': 'ksw.pay.sub.batch',
+                'res_id': waiting.id,
+                'view_mode': 'form',
+            }
         return {
             'type': 'ir.actions.act_window',
             'name': _('Sub-Batches — %(name)s', name=self.display_name),
@@ -894,11 +1220,29 @@ class KswPaySubmission(models.Model):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            'name': _('Batches — %(name)s', name=self.display_name),
+            'name': _('Components — %(name)s', name=self.display_name),
             'res_model': 'ksw.pay.batch',
             'view_mode': 'list,form',
             'domain': [('submission_id', '=', self.id)],
         }
+
+    def action_open_returned_batches(self):
+        """Where a returned row is fixed and resent: its batch. One batch
+        opens straight on its form."""
+        self.ensure_one()
+        batches = self.x_returned_entry_ids.batch_id
+        action = {
+            'type': 'ir.actions.act_window',
+            'name': _('Returned for Correction — %(name)s',
+                      name=self.display_name),
+            'res_model': 'ksw.pay.batch',
+        }
+        if len(batches) == 1:
+            action.update(view_mode='form', res_id=batches.id)
+        else:
+            action.update(view_mode='list,form',
+                          domain=[('id', 'in', batches.ids)])
+        return action
 
     def action_open_entries(self):
         """Every employee in this department, one review page each.
@@ -916,3 +1260,5 @@ class KswPaySubmission(models.Model):
             'view_mode': 'list,form',
             'domain': [('submission_id', '=', self.id)],
         }
+
+pay_step_methods(KswPaySubmission, '_sync_state_from_entries')

@@ -69,48 +69,62 @@
                         live rate; the phone showed the other one.
                     </div>
 
+                    <!-- Dec 2026: the facts the supervisor decides on first; the
+                         timing and app details in their own tab. -->
                     <group>
                         <group string="Delivery">
                             <field name="driver_id" readonly="1"/>
                             <field name="vehicle_id" readonly="1"/>
                             <field name="product_id" readonly="1"/>
-                            <field name="entered_qty" readonly="1"/>
-                            <field name="entered_uom" readonly="1"/>
-                            <field name="off_route" readonly="1"/>
-                            <field name="note" readonly="1"/>
-                        </group>
-                        <group string="Where and When">
-                            <!-- Three timestamps, deliberately not one: offline
-                                 capture moves the first under the driver's control. -->
+                            <label for="entered_qty"/>
+                            <div class="o_row">
+                                <field name="entered_qty" readonly="1"/>
+                                <field name="entered_uom" readonly="1" nolabel="1"/>
+                            </div>
+                            <field name="off_route" readonly="1" invisible="not off_route"/>
+                            <field name="note" readonly="1" invisible="not note"/>
                             <field name="captured_at" readonly="1"/>
-                            <field name="sent_live" readonly="1"/>
-                            <field name="received_at" readonly="1"/>
-                            <field name="queued_seconds" readonly="1"/>
-                            <field name="clock_skew_s" readonly="1"/>
-                            <field name="gps_latitude" readonly="1"/>
-                            <field name="gps_longitude" readonly="1"/>
-                            <field name="gps_accuracy" readonly="1"/>
+                        </group>
+                        <group string="Where">
                             <field name="distance_m" readonly="1"/>
+                            <field name="gps_accuracy" readonly="1"/>
+                            <field name="map_url" widget="url" text="Open in Google Maps" invisible="not map_url"/>
+                            <field name="cached_price" readonly="1" invisible="not price_changed"/>
+                            <field name="issued_price" readonly="1" invisible="not price_changed"/>
+                            <field name="price_changed" invisible="1"/>
                         </group>
                     </group>
                     <group>
-                        <group string="Price">
-                            <field name="cached_price" readonly="1"/>
-                            <field name="issued_price" readonly="1"/>
-                            <field name="price_changed" readonly="1"/>
-                        </group>
                         <group string="Outcome">
                             <field name="picking_id" readonly="1"/>
-                            <field name="picking_state" readonly="1"/>
+                            <field name="picking_state" readonly="1" invisible="not picking_id"/>
                             <field name="dispatch_id" readonly="1" invisible="not dispatch_id"/>
-                            <field name="reviewed_by" readonly="1"/>
-                            <field name="reviewed_on" readonly="1"/>
-                            <field name="review_note"
-                                   placeholder="Why it was rejected — the driver recorded it as delivered, so the reason is the record"/>
-                            <field name="app_version" readonly="1"/>
-                            <field name="uuid" readonly="1"/>
+                            <field name="reviewed_by" readonly="1" invisible="not reviewed_by"/>
+                            <field name="reviewed_on" readonly="1" invisible="not reviewed_by"/>
+                            <field name="review_note" readonly="state != 'held'" invisible="state != 'held' and not review_note"
+                                   placeholder="Why it was rejected: the driver recorded it as delivered, so the reason is the record"/>
                         </group>
                     </group>
+                    <notebook>
+                        <page string="Timing and App" name="technical">
+                            <group>
+                                <group>
+                                    <!-- Three timestamps, deliberately not one: offline
+                                         capture moves the first under the driver's control. -->
+                                    <field name="sent_live" readonly="1"/>
+                                    <field name="received_at" readonly="1"/>
+                                    <field name="queued_seconds" readonly="1"/>
+                                    <field name="clock_skew_s" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="gps_latitude" readonly="1"/>
+                                    <field name="gps_longitude" readonly="1"/>
+                                    <field name="app_version" readonly="1"/>
+                                    <field name="uuid" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
                     <group string="Signature" invisible="not signature">
                         <field name="signed_by" readonly="1"/>
                         <field name="signature" widget="image" readonly="1" nolabel="1"/>
@@ -129,6 +143,8 @@
                 <field name="partner_id"/>
                 <field name="driver_id"/>
                 <field name="picking_id"/>
+                <filter name="filter_waiting_for_me" string="Waiting for Me" domain="[('x_is_pending_my_action', '=', True)]"/>
+                <separator/>
                 <filter name="held" string="Waiting for Review"
                         domain="[('state', '=', 'held')]"/>
                 <filter name="failed" string="Could Not Be Issued"

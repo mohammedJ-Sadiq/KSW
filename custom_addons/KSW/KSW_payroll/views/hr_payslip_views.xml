@@ -308,7 +308,7 @@
                     <button icon="fa-cogs" string="Generate"
                             name="compute_sheet" type="object"
                             class="btn-primary"/>
-                    <button string="Cancel" class="btn-secondary"
+                    <button string="Discard" class="btn-secondary"
                             special="cancel"/>
                 </footer>
             </xpath>
@@ -323,13 +323,35 @@
         <field name="model">hr.payslip</field>
         <field name="inherit_id" ref="om_hr_payroll.view_hr_payslip_tree"/>
         <field name="arch" type="xml">
+            <!-- Dec 2026 UI review: Reference, Employee, Period, Net, Status badge,
+                 Sent to Bank; the rest under the column picker. -->
+            <xpath expr="//list" position="attributes">
+                <attribute name="decoration-info"/>
+            </xpath>
+            <field name="name" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
             <xpath expr="//list/field[@name='state']" position="before">
                 <field name="x_net_wage" string="Net Salary" digits="[16,0]"/>
+            </xpath>
+            <xpath expr="//list/field[@name='state']" position="attributes">
+                <attribute name="widget">badge</attribute>
+                <attribute name="decoration-success">state == 'done'</attribute>
+                <attribute name="decoration-info">state in ('draft', 'verify')</attribute>
+                <attribute name="decoration-muted">state == 'cancel'</attribute>
             </xpath>
             <xpath expr="//list/field[@name='state']" position="after">
                 <field name="x_email_state" optional="hide"
                        groups="om_hr_payroll.group_hr_payroll_user"/>
             </xpath>
+            <field name="company_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="payslip_run_id" position="attributes">
+                <attribute name="invisible"/>
+                <attribute name="string">Batch</attribute>
+                <attribute name="optional">hide</attribute>
+            </field>
         </field>
     </record>
 

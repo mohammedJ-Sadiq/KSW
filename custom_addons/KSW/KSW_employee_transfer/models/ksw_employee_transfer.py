@@ -4,6 +4,8 @@ from odoo import _, api, fields, models
 from odoo.fields import Domain
 from odoo.exceptions import UserError
 
+from .ksw_employee_request import _is_unit_gm, _unit_gm_users
+
 HR_GROUP = 'KSW_employee_transfer.group_transfer_hr'
 GM_GROUP = 'KSW_employee_transfer.group_transfer_gm'
 # Set by the route only, never by a form or an RPC write.
@@ -13,6 +15,7 @@ ROUTE_FIELDS = {
     'closed_by_id', 'closed_date', 'from_manager_id', 'from_leave_manager_id',
     'from_attendance_manager_id', 'from_hr_responsible_id', 'refuse_reason',
     'release_line_id', 'addition_line_id', 'employee_id', 'to_department_id',
+    'x_waiting_department_id', 'x_unit_gm_user_id', 'x_unit_gm_date',
 }
 
 
@@ -36,12 +39,22 @@ class KswEmployeeTransfer(models.Model):
     effective_date = fields.Date(required=True, default=fields.Date.context_today, tracking=True)
     reason = fields.Text(required=True)
     state = fields.Selection([
+        ('unit_gm', "Waiting for the Other Unit's GM"),
         ('hr', 'With HR'),
         ('approved', 'Waiting for Date'),
         ('applied', 'Applied'),
         ('refused', 'Returned to the GM'),
         ('cancelled', 'Cancelled'),
     ], default='hr', required=True, tracking=True, copy=False, index=True)
+    # Between two business units (Dec 2026): the GM of the side that did not
+    # decide the move accepts it before HR carries it out.
+    x_waiting_department_id = fields.Many2one(
+        'hr.department', string='Waiting for the GM of', readonly=True, copy=False,
+        help="The department whose unit GM must accept this move between units.")
+    x_waiting_unit_id = fields.Many2one(related='x_waiting_department_id.x_effective_business_unit_id',
+                                        string='Waiting for Unit')
+    x_unit_gm_user_id = fields.Many2one('res.users', string='Other Unit GM Accepted', readonly=True, copy=False)
+    x_unit_gm_date = fields.Datetime(string='Other Unit GM Accepted On', readonly=True, copy=False)
     # The GM decision this transfer carries out.
     release_line_id = fields.Many2one('ksw.employee.release.line', string='Released By', readonly=True,
                                       copy=False, index=True)
@@ -100,15 +113,19 @@ class KswEmployeeTransfer(models.Model):
                                             search='_search_is_pending_my_action', string='Waiting for Me')
     x_can_hr = fields.Boolean(compute='_compute_permissions')
     x_can_gm = fields.Boolean(compute='_compute_permissions')
+    x_can_unit_gm = fields.Boolean(string='Can Accept for the Unit', compute='_compute_permissions')
 
     @api.depends_context('uid')
-    @api.depends('state')
+    @api.depends('state', 'from_department_id', 'to_department_id', 'x_waiting_department_id')
     def _compute_permissions(self):
         is_hr = self.env.su or self.env.user.has_group(HR_GROUP)
-        is_gm = self.env.su or self.env.user.has_group(GM_GROUP)
         for transfer in self:
+            either_gm = (_is_unit_gm(self.env, transfer.from_department_id)
+                         or _is_unit_gm(self.env, transfer.to_department_id))
             transfer.x_can_hr = transfer.state == 'hr' and is_hr
-            transfer.x_can_gm = transfer.state in ('hr', 'approved') and is_gm
+            transfer.x_can_gm = transfer.state in ('unit_gm', 'hr', 'approved') and either_gm
+            transfer.x_can_unit_gm = (transfer.state == 'unit_gm'
+                                      and _is_unit_gm(self.env, transfer.x_waiting_department_id))
 
     @api.depends('employee_id', 'to_department_id')
     def _compute_to_manager_id(self):
@@ -188,9 +205,11 @@ class KswEmployeeTransfer(models.Model):
 
     @api.model
     def _pending_domain(self):
+        unit_gm = (Domain('state', '=', 'unit_gm')
+                   & Domain('x_waiting_department_id.x_effective_gm_signer_ids.user_id', '=', self.env.uid))
         if self.env.su or self.env.user.has_group(HR_GROUP):
-            return Domain('state', '=', 'hr')
-        return Domain.FALSE
+            return Domain('state', '=', 'hr') | unit_gm
+        return unit_gm
 
     @api.depends_context('uid')
     def _compute_is_pending_my_action(self):
@@ -264,6 +283,20 @@ class KswEmployeeTransfer(models.Model):
         self._apply_due()
         return True
 
+    def action_unit_gm_accept(self):
+        """The other unit's GM agrees to the move: it goes to HR."""
+        for transfer in self:
+            if not transfer.x_can_unit_gm:
+                raise UserError(_('Only the GM of %(u)s accepts %(t)s.',
+                                  u=transfer.x_waiting_unit_id.name or transfer.x_waiting_department_id.name,
+                                  t=transfer.name))
+        self._advance('hr', x_unit_gm_user_id=self.env.uid, x_unit_gm_date=fields.Datetime.now())
+        for transfer in self.sudo():
+            transfer.message_post(body=Markup(_('Accepted by %(u)s for %(unit)s.')) % {
+                'u': self.env.user.name, 'unit': transfer.x_waiting_unit_id.name or ''},
+                subtype_xmlid='mail.mt_note')
+        return True
+
     def action_open_refuse(self):
         self.ensure_one()
         return {'type': 'ir.actions.act_window', 'name': _('Return %s to the GM', self.name),
@@ -273,13 +306,14 @@ class KswEmployeeTransfer(models.Model):
     def _refuse(self, reason):
         """HR cannot carry it out: the employee goes back to the GM's list."""
         for transfer in self:
-            if not transfer.x_can_hr:
+            if not (transfer.x_can_hr or transfer.x_can_unit_gm):
                 raise UserError(_('%s cannot be returned at this step.', transfer.name))
         self._advance('refused', refuse_reason=reason, closed_by_id=self.env.uid,
                       closed_date=fields.Datetime.now())
         self._release_decision_reopened()
-        gm_users = self.env.ref(GM_GROUP).sudo().all_user_ids.filtered(lambda u: u.active and not u.share)
         for transfer in self.sudo():
+            gm_users = (_unit_gm_users(self.env, transfer.from_department_id)
+                        | _unit_gm_users(self.env, transfer.to_department_id))
             transfer.message_post(body=Markup(_('Returned to the GM: %s')) % reason,
                                   partner_ids=(gm_users.partner_id | transfer.requested_by_id.partner_id).ids,
                                   subtype_xmlid='mail.mt_comment')
@@ -377,6 +411,10 @@ class KswEmployeeTransfer(models.Model):
             lambda u: u.active and not u.share) - not_chosen
         for transfer in self.sudo().exists():
             wanted = {}
+            if transfer.state == 'unit_gm':
+                for user in _unit_gm_users(self.env, transfer.x_waiting_department_id) - not_chosen:
+                    wanted[user.id] = _('Accept %(e)s from %(f)s to %(d)s', e=transfer.employee_id.name,
+                                        f=transfer.from_department_id.name, d=transfer.to_department_id.name)
             if transfer.state == 'hr':
                 for user in hr_users:
                     wanted[user.id] = _('Transfer %(e)s to %(d)s', e=transfer.employee_id.name,

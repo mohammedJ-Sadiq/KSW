@@ -82,9 +82,13 @@ class TestAbsherImport(TransactionCase):
         # A new vehicle is not inspected yet: nothing due.
         mvpi = self.env['ksw.document'].search([('vehicle_id', '=', self.isuzu.id), ('type_id.code', '=', 'mvpi')])
         self.assertEqual(mvpi.expiry_status, 'valid')
-        # The generic-code box truck was created, named by its plate.
-        box = self.env['ksw.fleet.vehicle'].search([('x_vin', '=', 'TST6M133PW000562')])
+        # The generic-code box truck was created, named by its plate, and held
+        # for another entity («عبوات» section): out of every list but Documents.
+        Vehicle = self.env['ksw.fleet.vehicle']
+        self.assertFalse(Vehicle.search([('x_vin', '=', 'TST6M133PW000562')]))
+        box = Vehicle.with_context(ksw_with_documents_only=True).search([('x_vin', '=', 'TST6M133PW000562')])
         self.assertEqual(box.name, 'ق ك ب 9904')
+        self.assertTrue(box.x_documents_only)
 
     def test_next_month_renewal_and_missing_vehicle(self):
         self._import(T196, IS386).action_apply()

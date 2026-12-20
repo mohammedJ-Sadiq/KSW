@@ -11,6 +11,14 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
 
 
+def _fill_report(env, request, odometer=1000):
+    """The minimum repair report Complete asks for (Dec 2026): a labour line
+    naming a technician, and an odometer reading."""
+    ext = env.ref('KSW_workshop.technician_external_service_location')
+    request.sudo().write({'labor_line_ids': [(0, 0, {'description': 'Work done (test)', 'technician_id': ext.id})],
+                          'odometer_reading': request.sudo().odometer_reading or odometer})
+
+
 @tagged('post_install', '-at_install')
 class TestWorkshopParts(TransactionCase):
 
@@ -78,6 +86,7 @@ class TestWorkshopParts(TransactionCase):
 
     def test_no_parts_once_the_request_leaves_in_progress(self):
         request = self._in_progress_request()
+        _fill_report(self.env, request)
         request.with_user(self.user_manager).action_complete()
         with self.assertRaises(UserError):
             self._add_line(request, self.user_technician)
@@ -89,6 +98,7 @@ class TestWorkshopParts(TransactionCase):
         what proves the sharing is real rather than two copies of the rule.
         """
         request = self._in_progress_request()
+        _fill_report(self.env, request)
         request.with_user(self.user_manager).action_complete()
 
         with self.assertRaises(UserError) as direct:
@@ -102,6 +112,7 @@ class TestWorkshopParts(TransactionCase):
     def test_deleting_a_line_obeys_the_same_rule(self):
         request = self._in_progress_request()
         line = self._add_line(request, self.user_technician)
+        _fill_report(self.env, request)
         request.with_user(self.user_manager).action_complete()
         with self.assertRaises(UserError):
             line.with_user(self.user_technician).unlink()

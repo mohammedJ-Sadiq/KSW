@@ -7,6 +7,15 @@ class ItConsumableMove(models.Model):
     _description = 'IT Consumable Stock Move'
     _order = 'date desc, id desc'
 
+    @api.depends('consumable_id', 'move_type', 'date')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.consumable_id.display_name,
+                dict(rec._fields['move_type']._description_selection(rec.env)).get(rec.move_type),
+                rec.date and str(rec.date.date()),
+            ])) or str(rec.id)
+
     consumable_id = fields.Many2one('it.consumable', required=True, ondelete='cascade', index=True)
     category_id = fields.Many2one(related='consumable_id.category_id', store=True, readonly=True)
     move_type = fields.Selection([

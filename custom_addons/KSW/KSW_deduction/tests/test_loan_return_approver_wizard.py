@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Tests for the GM/admin loan "Return to Approver" wizard."""
 from odoo.exceptions import UserError
-from .common import DeductionCommon
+from .common import DeductionCommon, approve_through_review
 
 
 class TestLoanReturnApproverWizard(DeductionCommon):
@@ -62,10 +62,8 @@ class TestLoanReturnApproverWizard(DeductionCommon):
         # real per-role actor so the *_approved_by stamps are meaningful.
         ded.action_submit()
         ded.with_user(self.user_dm).action_dm_approve()
-        ded.with_user(self.user_hr).write({'x_hr_no_penalties_confirmed': True})
-        ded.with_user(self.user_hr).action_hr_approve()
-        ded.with_user(self.user_acc).write({'x_acc_budget_confirmed': True})
-        ded.with_user(self.user_acc).action_acc_approve()
+        approve_through_review(ded, self.user_hr)
+        approve_through_review(ded, self.user_acc)
         self.assertEqual(ded.approval_state, 'pending_gm')
         return ded
 
@@ -240,9 +238,7 @@ class TestLoanReturnApproverWizard(DeductionCommon):
         ded.action_submit()
         ded.with_user(self.user_dm).action_dm_approve()
         if state == 'pending_acc':
-            ded.with_user(self.user_hr).write(
-                {'x_hr_no_penalties_confirmed': True})
-            ded.with_user(self.user_hr).action_hr_approve()
+            approve_through_review(ded, self.user_hr)
         self.assertEqual(ded.approval_state, state)
         return ded
 

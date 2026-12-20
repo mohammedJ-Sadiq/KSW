@@ -20,6 +20,8 @@
                                readonly="x_allocation_state == 'in_transfer'"
                                groups="base.group_system"/>
                         <field name="x_department_id" readonly="1" groups="!base.group_system"/>
+                        <field name="x_department_change_reason" groups="base.group_system"
+                               placeholder="Needed when you move it to another department by hand"/>
                         <field name="x_is_stopped" widget="boolean_toggle" readonly="1"/>
                         <field name="x_stopped_since" invisible="not x_is_stopped"/>
                         <field name="x_stopped_reason" invisible="not x_is_stopped"/>
@@ -65,7 +67,7 @@
         <field name="model">ksw.fleet.vehicle</field>
         <field name="mode">primary</field>
         <field name="arch" type="xml">
-            <list string="Vehicles" create="0" decoration-info="x_allocation_state == 'in_transfer'"
+            <list string="Vehicles" create="0" expand="1" decoration-info="x_allocation_state == 'in_transfer'"
                   decoration-warning="x_allocation_state == 'holding'"
                   decoration-muted="x_allocation_state == 'unassigned'">
                 <header>
@@ -80,7 +82,13 @@
                 <field name="brand" optional="hide"/>
                 <field name="model" optional="hide"/>
                 <field name="year" optional="hide"/>
-                <field name="driver_name" optional="show"/>
+                <!-- The custodian (HR-12 / handover forms) is who drives it;
+                     driver_name is the default driver, set mainly by Water Delivery. -->
+                <field name="x_custodian_id" string="Driver" optional="show"/>
+                <field name="x_holding_days" string="Days Held" optional="show"
+                       invisible="x_allocation_state != 'holding'"
+                       decoration-danger="x_holding_days &gt; 14"/>
+                <field name="driver_name" string="Default Driver" optional="hide"/>
                 <field name="x_tedder_id" optional="show"/>
                 <field name="x_head_id" optional="hide"/>
                 <field name="x_department_id"/>

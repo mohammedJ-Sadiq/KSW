@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from odoo import fields
 from odoo.exceptions import AccessError
-from odoo.tests import HttpCase, TransactionCase, tagged
+from odoo.tests import new_test_user, HttpCase, TransactionCase, tagged
 
 
 @tagged('post_install', '-at_install')
@@ -30,10 +30,10 @@ class TestHelpdeskDashboard(TransactionCase):
         })
         cls.closed_ticket = Ticket.create({
             'name': 'Password reset', 'description': '<p>x</p>', 'employee_id': cls.employee.id,
-            'category_id': cls.category.id, 'user_id': cls.agent.id,
-            'resolution_notes': '<p>Reset it.</p>',
+            'category_id': cls.category.id,
         })
-        cls.closed_ticket.with_user(cls.agent).action_close()
+        cls.closed_ticket.with_user(cls.agent).action_take()
+        cls.closed_ticket.with_user(cls.agent)._do_resolve('<p>Reset it.</p>')
         cls.closed_ticket.satisfaction = 'great'
 
     def test_figures_include_the_tickets(self):
@@ -78,7 +78,8 @@ class TestHelpdeskDashboardUI(HttpCase):
         root = self.env.ref('KSW_helpdesk.menu_helpdesk_root')
         self.browser_js(
             f'/odoo?menu_id={root.id}', "console.log('test successful')",
-            ready="document.querySelectorAll('.o_hd_dashboard .o_hd_chart canvas').length > 0",
+            # Dec 2026: agents land on their queue (Waiting for Me); the Overview is the next menu.
+            ready="document.querySelector('.o_breadcrumb')?.textContent.includes('Waiting for Me')",
             login='hd_ui_agent', timeout=120)
         self.browser_js(
             f'/odoo?menu_id={root.id}', "console.log('test successful')",
@@ -88,21 +89,21 @@ class TestHelpdeskDashboardUI(HttpCase):
 
 
 @tagged('post_install', '-at_install')
-class TestDragCloseStampsDate(TransactionCase):
+class TestResolveStampsDate(TransactionCase):
 
-    def test_drag_to_closed_stage_sets_and_clears_close_date(self):
-        Stage = self.env['helpdesk.ticket.stage']
-        closed = Stage.search([('is_closed', '=', True)], limit=1)
-        open_stage = Stage.search([('is_closed', '=', False)], order='sequence', limit=1)
+    def test_resolve_sets_and_reopen_clears_the_date(self):
         ticket = self.env['helpdesk.ticket'].create({
-            'name': 'Drag me', 'description': '<p>x</p>',
-            'employee_id': self.env['hr.employee'].create({'name': 'Drag Caller'}).id,
+            'name': 'Resolve me', 'description': '<p>x</p>',
+            'employee_id': self.env['hr.employee'].create({'name': 'Resolve Caller'}).id,
             'category_id': self.env['helpdesk.ticket.category'].search(
                 [('ticket_type', '=', 'incident')], limit=1).id,
         })
-        ticket.stage_id = closed
+        agent = new_test_user(self.env, login='hd_resolve_agent', password='hd_resolve_agent_2026',
+                              groups='base.group_user,KSW_helpdesk.group_helpdesk_agent')
+        ticket.with_user(agent).action_take()
+        ticket.with_user(agent)._do_resolve('<p>Done</p>')
         self.assertTrue(ticket.close_date)
-        self.assertEqual(ticket.closed_by, self.env.user)
-        ticket.stage_id = open_stage
+        self.assertEqual(ticket.closed_by, agent)
+        ticket.with_user(agent).action_reopen()
         self.assertFalse(ticket.close_date)
         self.assertFalse(ticket.closed_by)

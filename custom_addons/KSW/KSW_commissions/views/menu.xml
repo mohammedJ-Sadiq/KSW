@@ -18,6 +18,25 @@
               web_icon="KSW_commissions,static/description/icon.png"/>
 
     <!-- ══ 1. Where the supervisor works ════════════════════════════ -->
+    <!-- Waiting for Me first (Dec 2026 UI review, App Revision Playbook). -->
+    <menuitem id="menu_ksw_pay_waiting_section"
+              name="Waiting for Me"
+              parent="menu_ksw_commissions_root"
+              sequence="1"
+              groups="KSW_commissions.group_commission_supervisor,KSW_commissions.group_commission_gm,KSW_commissions.group_commission_accountant"/>
+    <menuitem id="menu_ksw_pay_waiting_departments"
+              name="Batches"
+              parent="menu_ksw_pay_waiting_section"
+              action="action_ksw_pay_submission_waiting"
+              sequence="10"
+              groups="KSW_commissions.group_commission_supervisor,KSW_commissions.group_commission_gm,KSW_commissions.group_commission_accountant"/>
+    <menuitem id="menu_ksw_pay_waiting_sub_batches"
+              name="Sub-Batches"
+              parent="menu_ksw_pay_waiting_section"
+              action="action_ksw_pay_sub_batch_waiting"
+              sequence="20"
+              groups="KSW_commissions.group_commission_supervisor,KSW_commissions.group_commission_gm,KSW_commissions.group_commission_accountant"/>
+
     <menuitem id="menu_ksw_pay_entries_section"
               name="Pay Entries"
               parent="menu_ksw_commissions_root"
@@ -25,7 +44,7 @@
               groups="KSW_commissions.group_commission_supervisor"/>
 
     <menuitem id="menu_ksw_pay_batch"
-              name="My Batches"
+              name="My Components"
               parent="menu_ksw_pay_entries_section"
               action="action_ksw_pay_batch"
               sequence="10"
@@ -102,7 +121,7 @@
               groups="KSW_commissions.group_commission_accountant,KSW_commissions.group_commission_officer"/>
 
     <menuitem id="menu_ksw_pay_submission"
-              name="Department Submissions"
+              name="Batches"
               parent="menu_ksw_pay_month_section"
               action="action_ksw_pay_submission"
               sequence="10"
@@ -171,6 +190,20 @@
               parent="menu_ksw_sales_commission_section"
               action="action_ksw_sales_commission_sheet"
               sequence="10"
+              groups="KSW_commissions.group_entry_sales"/>
+
+    <menuitem id="menu_ksw_bas_customer_commission"
+              name="Commission Customers"
+              parent="menu_ksw_sales_commission_section"
+              action="action_ksw_bas_customer_commission"
+              sequence="24"
+              groups="KSW_commissions.group_entry_sales"/>
+
+    <menuitem id="menu_ksw_bas_customer_month"
+              name="Customer Rep by Month"
+              parent="menu_ksw_sales_commission_section"
+              action="KSW_ext_sync.action_bas_customer_month"
+              sequence="25"
               groups="KSW_commissions.group_entry_sales"/>
 
     <menuitem id="menu_ksw_bas_sales_rep"

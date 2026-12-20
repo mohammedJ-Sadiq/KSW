@@ -9,6 +9,13 @@
                     <button name="action_confirm" type="object" string="Confirm" class="oe_highlight"
                             invisible="state != 'draft'"
                             groups="KSW_documents.group_document_officer,base.group_system"/>
+                    <!-- One home: an expired document is renewed on itself (the owner and the type are known). -->
+                    <button name="action_renew" type="object" string="Renew" icon="fa-refresh" class="oe_highlight"
+                            invisible="state != 'confirmed' or not has_expiry or expiry_status not in ('expiring', 'expired', 'unknown')"
+                            groups="KSW_documents.group_document_officer,base.group_system"/>
+                    <button name="action_renew" type="object" string="Renew" icon="fa-refresh"
+                            invisible="state != 'confirmed' or not has_expiry or expiry_status in ('expiring', 'expired', 'unknown')"
+                            groups="KSW_documents.group_document_officer,base.group_system"/>
                     <button name="action_open_scan" type="object" string="Open Scan" icon="fa-file-image-o"
                             invisible="not attachment_ids"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
@@ -21,12 +28,25 @@
                     <div class="alert alert-info" role="status" invisible="not ai_read or ai_notes or state != 'draft'">
                         Read by AI. Compare every field with the scan, then confirm.
                     </div>
+                    <div class="alert alert-danger d-flex align-items-center gap-2" role="alert"
+                         invisible="state != 'confirmed' or expiry_status != 'expired'"
+                         groups="KSW_documents.group_document_officer,base.group_system">
+                        <span class="flex-grow-1">Expired. Renewed already? Press Renew: the new one replaces this.</span>
+                    </div>
+                    <div class="alert alert-warning d-flex align-items-center gap-2" role="alert"
+                         invisible="state != 'confirmed' or expiry_status != 'expiring'"
+                         groups="KSW_documents.group_document_officer,base.group_system">
+                        <span class="flex-grow-1">Expires in <field name="days_left" class="d-inline fw-bold"/> days. Press Renew once the new one is issued.</span>
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="state != 'replaced' or not current_document_id">
+                        Replaced. The current one is <field name="current_document_id" class="d-inline fw-bold"/>.
+                    </div>
                     <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
                     <group>
                         <group>
                             <field name="applies_to" invisible="1"/>
                             <field name="type_id" options="{'no_create': True}" readonly="state != 'draft'"/>
-                            <field name="vehicle_id" invisible="applies_to != 'vehicle'" readonly="state != 'draft'"
+                            <field name="vehicle_id" context="{'ksw_with_documents_only': True}" invisible="applies_to != 'vehicle'" readonly="state != 'draft'"
                                    required="applies_to == 'vehicle'" options="{'no_create': True}"/>
                             <field name="employee_id" invisible="applies_to != 'employee'" readonly="state != 'draft'"
                                    required="applies_to == 'employee'" options="{'no_create': True}"/>
@@ -44,13 +64,16 @@
                         <group>
                             <field name="issue_date" readonly="state != 'draft'"/>
                             <field name="expiry_date" invisible="not has_expiry" readonly="state != 'draft'"/>
-                            <field name="expiry_status" widget="badge" invisible="not has_expiry"
-                                   decoration-success="expiry_status == 'valid'"
-                                   decoration-warning="expiry_status == 'expiring'"
-                                   decoration-danger="expiry_status == 'expired'"/>
-                            <field name="days_left" invisible="not has_expiry or state != 'confirmed'"/>
-                            <field name="attachment_ids" widget="many2many_binary" readonly="state != 'draft'"/>
-                            <field name="confirmed_by_id" invisible="not confirmed_by_id"/>
+                            <field name="expiry_status" invisible="1"/>
+                            <field name="x_status" widget="badge"
+                                   decoration-success="x_status == 'valid'" decoration-info="x_status == 'to_confirm'"
+                                   decoration-warning="x_status in ('expiring', 'unknown')"
+                                   decoration-danger="x_status == 'expired'" decoration-muted="x_status == 'replaced'"/>
+                            <field name="days_left" invisible="not has_expiry or state != 'confirmed' or not expiry_date"/>
+                            <field name="attachment_ids" widget="many2many_binary" readonly="state != 'draft'"
+                                   invisible="not attachment_ids and state != 'draft'"/>
+                            <!-- Imported documents are confirmed by the import, not a person. -->
+                            <field name="confirmed_by_id" invisible="not confirmed_by_id or source != 'upload'"/>
                         </group>
                     </group>
                 </sheet>
@@ -64,6 +87,12 @@
         <field name="model">ksw.document</field>
         <field name="arch" type="xml">
             <list string="Documents" decoration-muted="state == 'replaced'" decoration-info="state == 'draft'">
+                <header>
+                    <button name="action_open_government_import" type="object" string="Import Government Export"
+                            icon="fa-cloud-download" display="always"
+                            groups="KSW_documents.group_document_officer,base.group_system"/>
+                </header>
+                <field name="has_expiry" column_invisible="1"/>
                 <field name="type_id"/>
                 <field name="vehicle_id" optional="show"/>
                 <field name="employee_id" optional="show"/>
@@ -72,12 +101,19 @@
                 <field name="source" optional="show"/>
                 <field name="license_class" optional="hide"/>
                 <field name="expiry_date"/>
-                <field name="expiry_status" widget="badge" decoration-success="expiry_status == 'valid'"
-                       decoration-warning="expiry_status == 'expiring'" decoration-danger="expiry_status == 'expired'"/>
+                <field name="days_left" string="Days Left" optional="show" invisible="not expiry_date or state != 'confirmed'"/>
+                <field name="x_status" widget="badge"
+                       decoration-success="x_status == 'valid'" decoration-info="x_status == 'to_confirm'"
+                       decoration-warning="x_status in ('expiring', 'unknown')"
+                       decoration-danger="x_status == 'expired'" decoration-muted="x_status == 'replaced'"/>
+                <field name="expiry_status" column_invisible="1"/>
                 <field name="ai_read" optional="hide"/>
-                <field name="state" widget="badge" decoration-info="state == 'draft'"
-                       decoration-success="state == 'confirmed'"/>
-                <button name="action_open_scan" type="object" icon="fa-file-image-o" title="Open Scan"/>
+                <field name="state" column_invisible="1"/>
+                <button name="action_renew" type="object" string="Renew" icon="fa-refresh" class="btn-link"
+                        invisible="state != 'confirmed' or not has_expiry or expiry_status not in ('expiring', 'expired', 'unknown')"
+                        groups="KSW_documents.group_document_officer,base.group_system"/>
+                <button name="action_open_scan" type="object" icon="fa-file-image-o" title="Open Scan"
+                        invisible="not attachment_ids"/>
             </list>
         </field>
     </record>
@@ -124,12 +160,27 @@
         <field name="domain">[('state', '=', 'draft')]</field>
         <field name="help" type="html"><p>Nothing to confirm. Uploaded scans wait here until HR checks them.</p></field>
     </record>
-    <record id="action_ksw_document_expiring" model="ir.actions.act_window">
-        <field name="name">Expiring or Expired</field>
+    <record id="action_ksw_document_waiting" model="ir.actions.act_window">
+        <field name="name">Waiting for Me</field>
         <field name="res_model">ksw.document</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_ksw_document_search"/>
-        <field name="domain">[('state', '=', 'confirmed'), ('expiry_status', 'in', ['expiring', 'expired'])]</field>
+        <field name="context">{'search_default_filter_mine': 1}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Nothing is waiting on you</p>
+            <p>Scans to confirm, expired documents and documents with no expiry date show here.
+               What expires soon is under Due for Renewal.</p></field>
+    </record>
+    <record id="action_ksw_document_expiring" model="ir.actions.act_window">
+        <field name="name">Due for Renewal</field>
+        <field name="res_model">ksw.document</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_ksw_document_search"/>
+        <!-- Owners still with us only: same rule as ksw.document._ACTIVE_OWNER. -->
+        <field name="context">{'group_by': ['type_id', 'expiry_date:month']}</field>
+        <field name="domain">[('state', '=', 'confirmed'), ('expiry_status', '=', 'expiring'),
+            ('employee_id', 'not any', [('active', '=', False)]), ('vehicle_id', 'not any', [('active', '=', False)])]</field>
+        <field name="help" type="html"><p>Nothing due for renewal. Renew a document from its row; many renewed at
+            once arrive with the monthly government export. Expired ones are under Waiting for Me.</p></field>
     </record>
 
     <record id="view_ksw_document_type_list" model="ir.ui.view">

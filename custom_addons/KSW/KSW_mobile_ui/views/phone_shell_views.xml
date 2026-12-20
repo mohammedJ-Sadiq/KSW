@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Phone shell (Dec 2026, second design). A waiting list: the records behind
+         a Home "Waiting for you" row (param source), or every row's. -->
+    <record id="action_ksw_todo" model="ir.actions.client">
+        <field name="name">Waiting for you</field>
+        <field name="tag">ksw_todo</field>
+    </record>
+
+    <!-- My requests: what the user asked for, across apps (after Jisr). -->
+    <record id="action_ksw_my_requests" model="ir.actions.client">
+        <field name="name">My requests</field>
+        <field name="tag">ksw_my_requests</field>
+    </record>
+
+    <!-- Me: profile, messages, my screens, language, sign out. -->
+    <record id="action_ksw_me" model="ir.actions.client">
+        <field name="name">Me</field>
+        <field name="tag">ksw_me</field>
+    </record>
+
+    <!-- The page may run under the iPhone notch and home indicator (Odoo Mobo,
+         an installed web app): the bars pad themselves with env(safe-area-inset-*). -->
+    <template id="webclient_bootstrap_safe_area" inherit_id="web.webclient_bootstrap">
+        <xpath expr="//meta[@name='viewport']" position="attributes">
+            <attribute name="content">width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover</attribute>
+        </xpath>
+    </template>
+</odoo>

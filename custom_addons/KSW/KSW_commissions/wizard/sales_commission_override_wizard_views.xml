@@ -46,7 +46,7 @@
                 <footer>
                     <button name="action_apply" string="Apply Override"
                             type="object" class="btn-primary"/>
-                    <button string="Cancel" class="btn-secondary"
+                    <button string="Discard" class="btn-secondary"
                             special="cancel"/>
                 </footer>
             </form>

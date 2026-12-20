@@ -39,9 +39,10 @@ class TestLayoutToggleUI(HttpCase):
     touch_enabled = True
 
     def test_cards_table_toggle(self):
+        # The welcome tour sends a new user to Home after 1.5 s (KSW_backend_theme).
         self.env['res.users'].create({
             'name': 'KSW Layout', 'login': 'ksw_layout', 'password': 'ksw_layout',
-            'group_ids': [(6, 0, [self.env.ref('base.group_user').id])],
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id])], 'ksw_tour_done': True,
         })
         self.env['res.partner'].create([{'name': 'Layout %s' % i} for i in range(30)])
         action = self.env.ref('base.action_partner_form')

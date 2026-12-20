@@ -33,8 +33,10 @@
         </field>
     </record>
 
+    <!-- Configuration, not a user list: under Technical ▸ User Interface
+         (debug mode), next to Menu Items (Settings revision, Dec 2026). -->
     <menuitem id="menu_ksw_home_inbox_source" name="Home: Waiting For Me"
-              parent="base.menu_users" action="action_ksw_home_inbox_source"
+              parent="base.next_id_2" action="action_ksw_home_inbox_source"
               groups="base.group_system" sequence="90"/>
 
     <!-- Home is the one app switcher, so MuK's sidebar is hidden and its option

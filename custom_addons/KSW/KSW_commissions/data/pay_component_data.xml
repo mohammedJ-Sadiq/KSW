@@ -17,6 +17,8 @@
         <record id="pay_component_overtime" model="ksw.pay.component">
             <field name="name">Overtime</field>
             <field name="code">OT</field>
+            <field name="x_check_attendance" eval="True"/>
+            <field name="x_monthly_warn_qty">60</field>
             <field name="kind">earning</field>
             <field name="calculation">wage_rate</field>
             <field name="divisor">240.0</field>

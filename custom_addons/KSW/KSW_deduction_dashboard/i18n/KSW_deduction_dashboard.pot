@@ -1,0 +1,289 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* KSW_deduction_dashboard
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 23:22+0000\n"
+"PO-Revision-Date: 2026-12-11 23:22+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.js:0
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "Added this month"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "Added this month, by type"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "All Deductions"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.js:0
+msgid "Collected"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "Collected and to collect, by month"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.js:0
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "Collected last month"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "Count, and days the oldest has waited at the step."
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+#: model:ir.actions.client,name:KSW_deduction_dashboard.action_ksw_deduction_overview
+#: model:ir.model,name:KSW_deduction_dashboard.model_ksw_deduction_dashboard
+msgid "Deductions Overview"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#: model:ir.model.fields,field_description:KSW_deduction_dashboard.field_ksw_deduction_dashboard__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.js:0
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "Due in this payroll"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#: model:ir.model.fields,field_description:KSW_deduction_dashboard.field_ksw_deduction_dashboard__id
+msgid "ID"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "Labour Law, Art. 92"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "Loading…"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "Loan approvals"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "Loans in approval"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.js:0
+msgid "Loans without the signed consent"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-python
+#: code:addons/KSW_deduction_dashboard/models/deduction_dashboard.py:0
+msgid "No department"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "No employee is above half his salary."
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.js:0
+msgid "Not collected last month"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "Nothing added this month."
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "Nothing outstanding."
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "Nothing overdue."
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "Outstanding"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "Outstanding by type"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.js:0
+msgid "Outstanding installments"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "Over half the salary this payroll"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "Overdue"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "Overdue by department"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.js:0
+msgid "Overdue installments"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "Refresh"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-python
+#: code:addons/KSW_deduction_dashboard/models/deduction_dashboard.py:0
+msgid "The deductions overview is for the deduction and loan roles."
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.js:0
+msgid "To collect"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "Who owes most"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "due in"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "employees"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "from earlier months ·"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "loans, penalties and charges"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "now"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "of"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "owed by"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "six months back, six ahead"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "without the signed consent"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "Labour Law, Art. 92 · due, and the share of salary payroll can take"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "days"
+msgstr ""
+
+#. module: KSW_deduction_dashboard
+#. odoo-javascript
+#: code:addons/KSW_deduction_dashboard/static/src/deduction_dashboard.xml:0
+msgid "new records"
+msgstr ""

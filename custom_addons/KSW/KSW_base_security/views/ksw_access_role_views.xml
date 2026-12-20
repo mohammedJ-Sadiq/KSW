@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Access Roles (Settings revision, Dec 2026): named bundles of rights. -->
+    <record id="view_ksw_access_role_list" model="ir.ui.view">
+        <field name="name">ksw.access.role.list</field>
+        <field name="model">ksw.access.role</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="description" optional="show"/>
+                <field name="job_ids" widget="many2many_tags" optional="show"/>
+                <field name="user_count" string="Users"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ksw_access_role_form" model="ir.ui.view">
+        <field name="name">ksw.access.role.form</field>
+        <field name="model">ksw.access.role</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_users" type="object" class="oe_stat_button" icon="fa-users">
+                            <field name="user_count" widget="statinfo" string="Users"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Department Supervisor"/></h1>
+                    </div>
+                    <group>
+                        <field name="description" placeholder="Who holds this role and what it lets them do"/>
+                        <field name="job_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="active" invisible="1"/>
+                    </group>
+                    <notebook>
+                        <page name="rights" string="Access Rights">
+                            <field name="group_ids" options="{'no_create': True}">
+                                <list>
+                                    <field name="privilege_id" string="Area"/>
+                                    <field name="name" string="Level"/>
+                                </list>
+                            </field>
+                            <div class="text-muted">
+                                Changing this list changes the access of everyone who holds the role.
+                            </div>
+                        </page>
+                        <page name="users" string="Users">
+                            <field name="user_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="login"/>
+                                    <field name="x_department_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ksw_access_role" model="ir.actions.act_window">
+        <field name="name">Access Roles</field>
+        <field name="res_model">ksw.access.role</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Conflicting rights: pairs one person should not hold together. -->
+    <record id="view_ksw_access_conflict_list" model="ir.ui.view">
+        <field name="name">ksw.access.conflict.list</field>
+        <field name="model">ksw.access.conflict</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="holder_count">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="group_a_id"/>
+                <field name="group_b_id"/>
+                <field name="holder_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ksw_access_conflict_form" model="ir.ui.view">
+        <field name="name">ksw.access.conflict.form</field>
+        <field name="model">ksw.access.conflict</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="group_a_id" options="{'no_create': True}"/>
+                            <field name="group_b_id" options="{'no_create': True}"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="risk" nolabel="1" colspan="2" placeholder="What one person holding both could do"/>
+                        </group>
+                    </group>
+                    <separator string="Held by"/>
+                    <field name="holder_ids" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="login"/>
+                            <field name="x_department_id"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ksw_access_conflict" model="ir.actions.act_window">
+        <field name="name">Conflicting Rights</field>
+        <field name="res_model">ksw.access.conflict</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_ksw_access_role" name="Access Roles" parent="base.menu_users"
+              action="action_ksw_access_role" groups="base.group_erp_manager" sequence="5"/>
+    <menuitem id="menu_ksw_access_conflict" name="Conflicting Rights" parent="base.menu_users"
+              action="action_ksw_access_conflict" groups="base.group_erp_manager" sequence="6"/>
+
+    <!-- User form: roles first, then what the roles do not cover. -->
+    <record id="view_users_form_ksw_roles" model="ir.ui.view">
+        <field name="name">res.users.form.ksw.roles</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='access_rights']/group[field[@name='role']]" position="before">
+                <div class="alert alert-danger" role="alert" invisible="not x_conflict_ids"
+                     groups="base.group_erp_manager">
+                    Holds rights that conflict:
+                    <field name="x_conflict_ids" widget="many2many_tags" readonly="1" nolabel="1" class="d-inline"/>
+                </div>
+                <group name="ksw_access_roles" string="Access Roles" invisible="share"
+                       groups="base.group_erp_manager">
+                    <field name="x_role_ids" widget="many2many_tags" options="{'no_create': True}"
+                           placeholder="e.g. Department Supervisor"/>
+                    <field name="x_access_exceptions" readonly="1" invisible="not x_access_exceptions"/>
+                    <field name="x_access_reason" placeholder="Needed only when a change gives conflicting rights"/>
+                </group>
+            </xpath>
+            <xpath expr="//page[@name='access_rights']/group[field[@name='role']]" position="attributes">
+                <attribute name="string">Account</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Users list: the questions an administrator asks. -->
+    <record id="view_users_tree_ksw" model="ir.ui.view">
+        <field name="name">res.users.list.ksw</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_tree"/>
+        <field name="arch" type="xml">
+            <field name="role" position="before">
+                <field name="x_department_id" optional="show"/>
+                <!-- The users list is reused (Vehicle Allocation ▸ Department Users):
+                     roles are readable by user administrators only. -->
+                <field name="x_role_ids" widget="many2many_tags" optional="show" groups="base.group_erp_manager"/>
+                <field name="x_signin_status" widget="badge" optional="show"
+                       decoration-danger="x_signin_status == 'never'"
+                       decoration-warning="x_signin_status == 'dormant'"
+                       decoration-success="x_signin_status == 'recent'"/>
+                <field name="x_employee_status" widget="badge" optional="show"
+                       decoration-danger="x_employee_status == 'archived'"
+                       decoration-warning="x_employee_status == 'none'"/>
+                <field name="x_conflict_ids" widget="many2many_tags" optional="show" groups="base.group_erp_manager"/>
+            </field>
+            <field name="login_date" position="attributes">
+                <attribute name="optional">show</attribute>
+                <attribute name="string">Last Sign-in</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_users_search_ksw" model="ir.ui.view">
+        <field name="name">res.users.search.ksw</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='Inactive']" position="after">
+                <separator/>
+                <filter name="never_signed_in" string="Never Signed In"
+                        domain="[('x_signin_status', '=', 'never')]"/>
+                <filter name="dormant" string="Not Signed In for 90 Days"
+                        domain="[('x_signin_status', '=', 'dormant')]"/>
+                <separator/>
+                <filter name="no_employee" string="No Employee"
+                        domain="[('x_employee_status', '=', 'none')]"/>
+                <filter name="employee_archived" string="Employee Archived"
+                        domain="[('x_employee_status', '=', 'archived')]"/>
+                <separator/>
+                <filter name="has_conflict" string="Has a Conflict"
+                        domain="[('x_conflict_ids', '!=', False)]" groups="base.group_erp_manager"/>
+                <filter name="administrators" string="Administrators"
+                        domain="[('x_is_administrator', '=', True)]"/>
+            </xpath>
+            <field name="name" position="after">
+                <field name="x_role_ids" string="Access Role" groups="base.group_erp_manager"/>
+            </field>
+        </field>
+    </record>
+</odoo>

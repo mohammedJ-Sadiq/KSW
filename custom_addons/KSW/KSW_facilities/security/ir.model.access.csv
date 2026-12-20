@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ksw_facility_user,ksw.facility.user,model_ksw_facility,base.group_user,1,0,0,0
+access_ksw_facility_officer,ksw.facility.officer,model_ksw_facility,KSW_documents.group_document_officer,1,1,1,0
+access_ksw_facility_system,ksw.facility.system,model_ksw_facility,base.group_system,1,1,1,1

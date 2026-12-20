@@ -95,7 +95,10 @@ class TestRequestTypeTags(TransactionCase):
         """The point of moving the rules out of Python: no deploy, no upgrade."""
         before = self._make('the flambulator is broken')
         self.assertFalse(before.request_type_ids)
-        self.brakes.with_user(self.user_manager).keywords += ', flambulator'
+        admin = self.env['res.users'].create({
+            'name': 'WST Admin', 'login': 'wstags_admin',
+            'group_ids': [(6, 0, [self.env.ref('base.group_system').id])]})
+        self.brakes.with_user(admin).keywords += ', flambulator'
         after = self._make('the flambulator is broken')
         self.assertEqual(after.request_type_ids, self.brakes)
 

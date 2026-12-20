@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-10 00:00+0000\n"
-"PO-Revision-Date: 2026-11-10 00:00+0000\n"
+"POT-Creation-Date: 2026-12-17 03:55+0000\n"
+"PO-Revision-Date: 2026-12-17 03:55+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar_001\n"
@@ -15,21 +15,6 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
-
-#. module: KSW_asset_handover
-#: model:ir.ui.menu,name:KSW_asset_handover.menu_it_assets_root
-msgid "IT Assets"
-msgstr "الأصول التقنية"
-
-#. module: KSW_asset_handover
-#: model:ir.ui.menu,name:KSW_asset_handover.menu_it_assets_config
-msgid "Configuration"
-msgstr "التهيئة"
-
-#. module: KSW_asset_handover
-#: model:ir.ui.menu,name:KSW_asset_handover.menu_it_assets_consumables
-msgid "Consumables"
-msgstr "المستهلكات"
 
 #. module: KSW_asset_handover
 #: model:ir.actions.report,print_report_name:KSW_asset_handover.action_report_it_asset_handover
@@ -153,6 +138,21 @@ msgid "Clear Signatures"
 msgstr "مسح التواقيع"
 
 #. module: KSW_asset_handover
+#: model:ir.ui.menu,name:KSW_asset_handover.menu_it_assets_config
+msgid "Configuration"
+msgstr "التهيئة"
+
+#. module: KSW_asset_handover
+#: model:ir.ui.menu,name:KSW_asset_handover.menu_it_assets_consumables
+msgid "Consumables"
+msgstr "المستهلكات"
+
+#. module: KSW_asset_handover
+#: model:ir.model.fields,field_description:KSW_asset_handover.field_it_asset_assignment__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: KSW_asset_handover
 #: model_terms:ir.ui.view,arch_db:KSW_asset_handover.it_asset_assignment_view_form_handover
 msgid "Employee (Received By)"
 msgstr "الموظف (المستلم)"
@@ -207,6 +207,21 @@ msgstr ""
 "                            عليها، وإبلاغ فريق تقنية المعلومات فوراً بأي تلف أو فقدان أو سرقة،\n"
 "                            وإعادتها مع جميع ملحقاتها عند الطلب أو\n"
 "                            عند انتهاء خدمتي."
+
+#. module: KSW_asset_handover
+#: model:ir.model.fields,field_description:KSW_asset_handover.field_it_asset_assignment__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: KSW_asset_handover
+#: model:ir.model,name:KSW_asset_handover.model_it_asset_assignment
+msgid "IT Asset Assignment"
+msgstr "عهدة أصل تقني"
+
+#. module: KSW_asset_handover
+#: model:ir.ui.menu,name:KSW_asset_handover.menu_it_assets_root
+msgid "IT Assets"
+msgstr "الأصول التقنية"
 
 #. module: KSW_asset_handover
 #: model:ir.model.fields,field_description:KSW_asset_handover.field_it_asset_assignment__it_signature

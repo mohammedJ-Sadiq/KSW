@@ -14,7 +14,7 @@
                             string="Start"
                             class="oe_highlight"
                             groups="KSW_workshop.group_workshop_manager"
-                            invisible="state != 'new'"/>
+                            invisible="state != 'new' or not id"/>
                     <button name="action_complete" type="object"
                             string="Complete"
                             class="oe_highlight"
@@ -25,10 +25,22 @@
                     <button name="action_open_return_wizard" type="object"
                             string="Return to Requester"
                             groups="KSW_workshop.group_workshop_manager"
-                            invisible="state != 'new'"/>
+                            invisible="state != 'new' or not id"/>
+                    <!-- Dec 2026: the outcome for a request that needs no repair
+                         (duplicate, already done, no fault). Return stays for
+                         "information missing". -->
+                    <button name="action_open_close_wizard" type="object"
+                            string="Close: No Work Needed"
+                            groups="KSW_workshop.group_workshop_manager"
+                            invisible="state not in ('new', 'returned', 'in_progress') or not id"/>
                     <button name="action_resubmit" type="object"
                             string="Resubmit"
                             class="oe_highlight"
+                            groups="KSW_workshop.group_workshop_requester,KSW_workshop.group_workshop_requester_assistant,KSW_workshop.group_workshop_manager"
+                            invisible="state != 'returned'"/>
+                    <button name="action_withdraw" type="object"
+                            string="Withdraw"
+                            confirm="Withdraw this request? It is closed and the workshop does no work on it."
                             groups="KSW_workshop.group_workshop_requester,KSW_workshop.group_workshop_requester_assistant,KSW_workshop.group_workshop_manager"
                             invisible="state != 'returned'"/>
                     <field name="state" widget="statusbar" statusbar_visible="new,in_progress,completed"/>
@@ -36,8 +48,22 @@
                 <sheet>
                     <div class="alert alert-warning" role="alert" invisible="state != 'returned'">
                         <strong>Returned to you by the workshop.</strong>
-                        Correct the request and press Resubmit.
+                        Correct the request and press Resubmit, or Withdraw it if it is no longer needed.
+                        It closes by itself 14 days after it was returned.
                         <field name="return_reason" readonly="1"/>
+                    </div>
+                    <div class="alert alert-warning" role="status" invisible="not x_duplicate_note">
+                        <strong>Same vehicle:</strong> <field name="x_duplicate_note" readonly="1" class="d-inline"/>.
+                        If it is the same job, add to that request instead of raising a new one.
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="state != 'in_progress' or not x_completion_missing">
+                        <strong>Before Complete, record:</strong>
+                        <field name="x_completion_missing" readonly="1" class="d-inline"/>
+                    </div>
+                    <div class="alert alert-secondary" role="status" invisible="state != 'rejected' or not x_close_reason">
+                        <strong>Closed: no work needed.</strong>
+                        <field name="x_close_reason" readonly="1" class="d-inline"/>
+                        <field name="rejection_reason" readonly="1" invisible="not rejection_reason" class="d-block"/>
                     </div>
                     <div class="oe_title">
                         <h1>
@@ -55,10 +81,11 @@
                             <field name="employee_id" readonly="1"/>
                             <field name="x_on_behalf_of_id" invisible="not x_on_behalf_of_id"/>
                             <!-- Set from the requester's department; the requester
-                                 sees where it goes, only the workshop manager
-                                 (x_can_toggle_cash_customer is his flag) moves it. -->
+                                 sees where it goes, only an administrator
+                                 (x_can_move_workshop) moves it. -->
+                            <field name="x_can_move_workshop" invisible="1"/>
                             <field name="workshop_id" options="{'no_create': True, 'no_open': True}"
-                                   readonly="not x_can_toggle_cash_customer or state == 'completed'"/>
+                                   readonly="not x_can_move_workshop or state == 'completed'"/>
                             <!-- Imported requests have no chatter, so the form is
                                  the only place their dates can be read. -->
                             <field name="create_date" string="Requested On"
@@ -100,12 +127,14 @@
                                    invisible="is_cash_customer"
                                    required="not is_cash_customer"
                                    readonly="state not in ('new', 'returned')"/>
+                            <field name="x_driver_from_custody" invisible="1"/>
                             <field name="driver_id"
                                    options="{'no_create': True}"
                                    context="{'ksw_workshop_driver_picker': True}"
                                    invisible="is_cash_customer"
                                    required="not is_cash_customer"
-                                   readonly="state not in ('new', 'returned')"/>
+                                   readonly="x_driver_from_custody or state not in ('new', 'returned')"
+                                   force_save="1"/>
                         </group>
                         <!-- Walk-in work: every field optional on purpose. What
                              the counter gets told varies, and the description
@@ -142,13 +171,21 @@
                         <field name="x_request_type_derived" invisible="1"/>
                     </group>
                     <notebook>
-                        <page string="Repair Report"
+                        <!-- Always shown, its contents hidden until Start (Dec 2026).
+                             A tab that appears on Start was never selected: the
+                             notebook keeps the tab it was on (History), so the
+                             report only showed after F5 (KSWCO WS20210). -->
+                        <page string="Repair Report" name="repair_report"
                               groups="KSW_workshop.group_workshop_technician,KSW_workshop.group_workshop_reviewer,KSW_workshop.group_workshop_manager">
-                            <group>
+                            <div class="text-muted" invisible="state not in ('new', 'returned')">
+                                The repair report opens when the workshop presses Start.
+                            </div>
+                            <group invisible="state in ('new', 'returned')">
                                 <group>
                                     <field name="entry_datetime" readonly="state != 'in_progress'"/>
                                     <field name="exit_datetime" readonly="state != 'in_progress'"/>
-                                    <field name="odometer_reading" readonly="state != 'in_progress'"/>
+                                    <field name="odometer_reading" readonly="state != 'in_progress'"
+                                           invisible="vehicle_type == 'tank' and not odometer_reading"/>
                                 </group>
                                 <group>
                                     <field name="tire_pressure" readonly="state != 'in_progress'"/>
@@ -167,7 +204,7 @@
                             <!-- Pass-through parts: listing an item here IS
                                  issuing it. No stock balance is kept, by
                                  design. -->
-                            <group string="Spare Parts Used">
+                            <group string="Spare Parts Used" invisible="state in ('new', 'returned')">
                                 <field name="part_line_ids" nolabel="1" colspan="2"
                                        readonly="state != 'in_progress'">
                                     <list editable="bottom">
@@ -186,7 +223,7 @@
                                  the fee is the single figure above. The Technician
                                  picker offers the employees flagged Workshop
                                  Technician plus External Service Location. -->
-                            <group string="Labor / Service Performed">
+                            <group string="Labor / Service Performed" invisible="state in ('new', 'returned')">
                                 <field name="labor_line_ids" nolabel="1" colspan="2"
                                        readonly="state != 'in_progress'">
                                     <list editable="bottom">
@@ -220,7 +257,9 @@
                              "<employee>'s summary (2026)" panel. Technician and
                              manager only: a plain requester's record rule is
                              own-records-only, so the same panel would show them
-                             a partial history that looks complete. The compute
+                             a partial history that looks complete. The counts
+                             are sudo'd, the lists only hold what the user may
+                             open (the rest is counted in *_hidden). The compute
                              is sudo'd, which is why none of these fields needs
                              a model-level groups= (that would strip them from
                              fields_get and break the invisible= below). -->
@@ -240,6 +279,10 @@
                                  invisible="vehicle_id or is_cash_customer">
                                 Pick a vehicle to see what it already had done this year.
                             </div>
+                            <div class="text-muted" invisible="not x_vehicle_history_hidden">
+                                <field name="x_vehicle_history_hidden" class="oe_inline"/>
+                                job(s) above were at another workshop (or are not yours to open) and are not listed.
+                            </div>
                             <field name="x_vehicle_history_ids" nolabel="1" readonly="1"
                                    invisible="not x_vehicle_history_ids">
                                 <list>
@@ -254,6 +297,10 @@
                                 </list>
                             </field>
                             <separator string="Past jobs for this driver, under this client"/>
+                            <div class="text-muted" invisible="not x_driver_history_hidden">
+                                <field name="x_driver_history_hidden" class="oe_inline"/>
+                                job(s) above were at another workshop (or are not yours to open) and are not listed.
+                            </div>
                             <field name="x_driver_history_ids" nolabel="1" readonly="1"
                                    invisible="not x_driver_history_ids">
                                 <list>
@@ -271,7 +318,7 @@
                             <group>
                                 <field name="note"/>
                                 <field name="note_to_requester"/>
-                                <field name="rejection_reason" invisible="state not in ('new', 'rejected')"/>
+                                <field name="rejection_reason" invisible="state != 'rejected' or x_close_reason"/>
                                 <field name="duration_days" readonly="1"/>
                             </group>
                             <group string="Legacy Import" invisible="not x_imported">
@@ -328,10 +375,15 @@
                 <field name="x_cash_vehicle_number"/>
                 <field name="description"/>
                 <field name="state"/>
+                <field name="create_date"/>
                 <templates>
                     <t t-name="card">
                         <div class="oe_kanban_card oe_kanban_global_click">
-                            <strong><field name="name"/></strong>
+                            <!-- o_ksw_wr_head: selector handle (KSW_vehicle_custody adds the receipt tag after it). -->
+                            <div class="o_ksw_wr_head d-flex justify-content-between align-items-baseline gap-2">
+                                <strong><field name="name"/></strong>
+                                <span class="text-muted small"><field name="create_date" options="{'show_time': false}"/></span>
+                            </div>
                             <div t-if="!record.is_cash_customer.raw_value" class="my-1">
                                 <span t-if="record.vehicle_id.raw_value" class="o_ksw_vehicle_chip"><field name="vehicle_id"/></span>
                             </div>
@@ -339,8 +391,8 @@
                                 <span t-if="record.x_cash_vehicle_number.raw_value" class="o_ksw_vehicle_chip"><field name="x_cash_vehicle_number"/></span>
                                 <field name="x_cash_customer_name"/>
                             </div>
-                            <div class="text-muted"><field name="description"/></div>
-                            <div class="text-muted"><field name="employee_id"/></div>
+                            <div class="text-muted o_ksw_wr_desc"><field name="description"/></div>
+                            <div class="text-muted small"><field name="employee_id"/></div>
                         </div>
                     </t>
                 </templates>
@@ -371,8 +423,10 @@
                 <filter string="Returned" name="filter_returned" domain="[('state', '=', 'returned')]"/>
                 <filter string="In Progress" name="filter_in_progress" domain="[('state', '=', 'in_progress')]"/>
                 <filter string="Completed" name="filter_completed" domain="[('state', '=', 'completed')]"/>
-                <filter string="Rejected" name="filter_rejected" domain="[('state', '=', 'rejected')]"/>
-                <filter string="Not Rejected" name="filter_not_rejected" domain="[('state', '!=', 'rejected')]"/>
+                <filter string="Closed: No Work Needed" name="filter_rejected" domain="[('state', '=', 'rejected')]"/>
+                <filter string="Not Closed Without Work" name="filter_not_rejected" domain="[('state', '!=', 'rejected')]"/>
+                <separator/>
+                <filter string="Waiting for Me" name="filter_waiting_for_me" domain="[('x_is_pending_my_action', '=', True)]"/>
                 <separator/>
                 <filter string="My Requests" name="filter_mine" domain="['|', ('employee_id.user_id', '=', uid), ('x_on_behalf_of_id', '=', uid)]"/>
                 <filter string="Cash Customer" name="filter_cash_customer" domain="[('is_cash_customer', '=', True)]"/>
@@ -399,7 +453,8 @@
                     <filter string="Workshop" name="groupby_workshop" context="{'group_by': 'workshop_id'}"/>
                     <filter string="Vehicle" name="groupby_vehicle" context="{'group_by': 'vehicle_id'}"/>
                     <filter string="Request Type" name="groupby_request_type" context="{'group_by': 'request_type_ids'}"/>
-                    <filter string="Technician" name="groupby_technician" context="{'group_by': 'technician_label'}"/>
+                    <!-- technician_ids: a request with two technicians counts once for each. -->
+                    <filter string="Technician" name="groupby_technician" context="{'group_by': 'technician_ids'}"/>
                     <filter string="Vehicle Type" name="groupby_vehicle_type" context="{'group_by': 'vehicle_type'}"/>
                     <filter string="Status" name="groupby_state" context="{'group_by': 'state'}"/>
                     <filter string="Client" name="groupby_client" context="{'group_by': 'client_id'}"/>
@@ -465,6 +520,29 @@
         </field>
     </record>
 
+    <record id="action_ksw_workshop_request_team" model="ir.actions.act_window">
+        <field name="name">Department Requests</field>
+        <field name="res_model">ksw.workshop.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_ksw_workshop_request_search"/>
+        <field name="domain">[('x_in_assisted_team', '=', True)]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <!-- Home ▸ Waiting for you, as a list (Dec 2026): the manager's requests
+         to triage and to complete, a requester's returned requests. -->
+    <record id="action_ksw_workshop_request_waiting" model="ir.actions.act_window">
+        <field name="name">Waiting for Me</field>
+        <field name="res_model">ksw.workshop.request</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_ksw_workshop_request_search"/>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing is waiting for you</p>
+        </field>
+    </record>
+
     <record id="action_ksw_workshop_request_all" model="ir.actions.act_window">
         <field name="name">All Requests</field>
         <field name="res_model">ksw.workshop.request</field>
@@ -508,7 +586,27 @@
         <field name="res_model">ksw.workshop.request</field>
         <field name="view_mode">pivot,graph,list,form</field>
         <field name="search_view_id" ref="view_ksw_workshop_request_search"/>
-        <field name="context">{'search_default_groupby_technician': 1, 'search_default_groupby_request_type': 2}</field>
+        <field name="context">{'search_default_groupby_technician': 1}</field>
+    </record>
+    <!-- Jobs per technician for the period in the filter: one row each, one
+         total. The shared pivot's month columns are left out (user, Dec 2026);
+         a click on Total still splits it by month or type. -->
+    <record id="view_ksw_workshop_request_pivot_technician" model="ir.ui.view">
+        <field name="name">ksw.workshop.request.pivot.technician</field>
+        <field name="model">ksw.workshop.request</field>
+        <field name="mode">primary</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <pivot string="Jobs by Technician" sample="1">
+                <field name="technician_ids" type="row"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="action_ksw_workshop_report_by_technician_pivot" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">pivot</field>
+        <field name="view_id" ref="view_ksw_workshop_request_pivot_technician"/>
+        <field name="act_window_id" ref="action_ksw_workshop_report_by_technician"/>
     </record>
 
     <!-- ================================================================ -->
@@ -516,8 +614,15 @@
     <!-- ================================================================ -->
     <menuitem id="menu_ksw_workshop_root" name="Workshop" sequence="60"
               web_icon="KSW_workshop,static/description/icon.png"/>
+    <menuitem id="menu_ksw_workshop_waiting" name="Waiting for Me"
+              parent="menu_ksw_workshop_root" action="action_ksw_workshop_request_waiting" sequence="3"
+              groups="KSW_workshop.group_workshop_manager,KSW_workshop.group_workshop_requester,KSW_workshop.group_workshop_requester_assistant"/>
     <menuitem id="menu_ksw_workshop_my" name="My Requests"
               parent="menu_ksw_workshop_root" action="action_ksw_workshop_request_my" sequence="10"/>
+    <!-- A Manager Assistant follows his managers' departments (read-only). -->
+    <menuitem id="menu_ksw_workshop_team" name="Department Requests"
+              parent="menu_ksw_workshop_root" action="action_ksw_workshop_request_team" sequence="15"
+              groups="KSW_base_security.group_manager_assistant"/>
     <menuitem id="menu_ksw_workshop_all" name="All Requests"
               parent="menu_ksw_workshop_root" action="action_ksw_workshop_request_all" sequence="20"
               groups="KSW_workshop.group_workshop_technician,KSW_workshop.group_workshop_reviewer,KSW_workshop.group_workshop_manager"/>
@@ -556,6 +661,6 @@
 
     <menuitem id="menu_ksw_workshop_configuration" name="Configuration"
               parent="menu_ksw_workshop_root" sequence="90"
-              groups="KSW_workshop.group_workshop_manager"/>
+              groups="KSW_workshop.group_workshop_manager,base.group_system"/>
 
 </odoo>

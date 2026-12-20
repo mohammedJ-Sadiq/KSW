@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ksw_bas_personal_line_list" model="ir.ui.view">
+        <field name="name">ksw.bas.personal.line.list</field>
+        <field name="model">ksw.bas.personal.line</field>
+        <field name="arch" type="xml">
+            <list string="Personal Account Lines" create="0" edit="0" delete="0" default_order="date desc, id desc">
+                <field name="date"/>
+                <field name="family"/>
+                <field name="account_code"/>
+                <field name="account_id" optional="show"/>
+                <field name="employee_id"/>
+                <field name="number" optional="show"/>
+                <field name="label"/>
+                <field name="source_doc" optional="hide"/>
+                <field name="debit" sum="Debit"/>
+                <field name="credit" sum="Credit"/>
+                <field name="is_opening" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ksw_bas_personal_line_search" model="ir.ui.view">
+        <field name="name">ksw.bas.personal.line.search</field>
+        <field name="model">ksw.bas.personal.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="account_code"/>
+                <field name="label"/>
+                <filter string="Debt" name="filter_debt" domain="[('family', '=', 'debt')]"/>
+                <filter string="Deposits" name="filter_amanat" domain="[('family', '=', 'amanat')]"/>
+                <filter string="Not Linked to an Employee" name="filter_unlinked" domain="[('employee_id', '=', False)]"/>
+                <group>
+                    <filter string="Employee" name="groupby_employee" context="{'group_by': 'employee_id'}"/>
+                    <filter string="Account" name="groupby_account" context="{'group_by': 'account_code'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ksw_bas_personal_line" model="ir.actions.act_window">
+        <field name="name">Employees' Personal Accounts</field>
+        <field name="res_model">ksw.bas.personal.line</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_groupby_employee': 1}</field>
+        <field name="help" type="html">
+            <p>Every debt (1207…) and deposit (2110…) line BAS holds this year, with each account's
+               opening balance, read daily and on demand for one employee.</p>
+        </field>
+    </record>
+    <menuitem id="menu_ksw_bas_personal_line" name="Employees' Personal Accounts"
+              parent="account.account_reports_partners_reports_menu" action="action_ksw_bas_personal_line" sequence="60"
+              groups="account.group_account_readonly,hr.group_hr_user"/>
+
+    <!-- Links proposed from BAS's naming, for Accounting to confirm. -->
+    <record id="view_ksw_personal_account_link_list" model="ir.ui.view">
+        <field name="name">ksw.personal.account.link.list</field>
+        <field name="model">ksw.personal.account.link</field>
+        <field name="arch" type="xml">
+            <list string="Personal Account Links" editable="bottom" create="0" delete="0"
+                  decoration-muted="confirmed">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm Links" class="btn-primary"/>
+                </header>
+                <field name="name"/>
+                <field name="employee_no"/>
+                <field name="debt_account_id" options="{'no_create': True}"/>
+                <field name="amanat_account_id" options="{'no_create': True}"/>
+                <field name="confirmed"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_ksw_personal_account_link_search" model="ir.ui.view">
+        <field name="name">ksw.personal.account.link.search</field>
+        <field name="model">ksw.personal.account.link</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="employee_no"/>
+                <filter string="Not Confirmed" name="filter_unconfirmed" domain="[('confirmed', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_employee_personal_links" model="ir.actions.act_window">
+        <field name="name">Personal Account Links to Confirm</field>
+        <field name="res_model">ksw.personal.account.link</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_filter_unconfirmed': 1}</field>
+        <field name="help" type="html">
+            <p>Accounts matched to employees from BAS's naming. The number at the end of a BAS account name is
+               not always the employee number: check each, correct it if needed, then Confirm Links.</p>
+        </field>
+    </record>
+    <!-- A task to confirm, not a report: with the other review queues -->
+    <menuitem id="menu_employee_personal_links" name="Personal Account Links to Confirm"
+              parent="account.account_audit_control_menu" action="action_employee_personal_links" sequence="30"
+              groups="account.group_account_manager,KSW_annual_leave.group_annual_leave_acc,base.group_system"/>
+
+    <!-- The employee: both accounts and their balances. -->
+    <record id="view_employee_form_personal_accounts" model="ir.ui.view">
+        <field name="name">hr.employee.form.personal.accounts</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="KSW_payroll_ledger.view_employee_form_ledger"/>
+        <field name="arch" type="xml">
+            <field name="x_debt_account_id" position="after">
+                <field name="x_amanat_account_id" options="{'no_create': True}"
+                       placeholder="Found by his employee no. or his debt account name"/>
+                <field name="x_debt_balance"/>
+                <field name="x_amanat_balance"/>
+                <field name="x_personal_synced"/>
+                <field name="x_personal_accounts_confirmed"/>
+                <button name="action_refresh_personal_accounts" type="object" string="Read From BAS"
+                        icon="fa-refresh" class="btn-secondary" colspan="2"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- The leave request: Accounting decides the clearance on today's balances. -->
+    <record id="hr_leave_view_form_personal_accounts" model="ir.ui.view">
+        <field name="name">hr.leave.form.personal.accounts</field>
+        <field name="model">hr.leave</field>
+        <field name="inherit_id" ref="KSW_annual_leave.hr_leave_view_form_inherit_annual_return"/>
+        <field name="arch" type="xml">
+            <xpath expr="//separator[@name='commission_lines_section']" position="before">
+                <field name="x_has_personal_accounts" invisible="1"/>
+                <separator string="Personal Accounts (BAS)" name="ksw_personal_accounts_section"
+                           invisible="not x_has_personal_accounts"
+                           groups="KSW_annual_leave.group_annual_leave_acc,om_hr_payroll.group_hr_payroll_user,KSW_annual_leave.group_annual_leave_hr"/>
+                <field name="x_personal_accounts_confirmed" invisible="1"/>
+                <div class="alert alert-warning" role="alert"
+                     invisible="not x_has_personal_accounts or x_personal_accounts_confirmed"
+                     groups="KSW_annual_leave.group_annual_leave_acc,om_hr_payroll.group_hr_payroll_user,KSW_annual_leave.group_annual_leave_hr">
+                    These accounts were matched from BAS's naming and are <b>not confirmed</b> yet: check they are
+                    his before using the balances (Accounting ▸ Reporting ▸ Personal Account Links to Confirm).
+                </div>
+                <group invisible="not x_has_personal_accounts"
+                       groups="KSW_annual_leave.group_annual_leave_acc,om_hr_payroll.group_hr_payroll_user,KSW_annual_leave.group_annual_leave_hr">
+                    <group>
+                        <field name="x_debt_balance" help="Positive: he owes the company. Negative: the company owes him."/>
+                        <field name="x_amanat_balance" help="Positive: held for him (paid with the clearance). Negative: he owes it."/>
+                    </group>
+                    <group>
+                        <field name="x_personal_synced"/>
+                        <button name="action_refresh_personal_accounts" type="object" string="Read From BAS"
+                                icon="fa-refresh" class="btn-secondary" colspan="2"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

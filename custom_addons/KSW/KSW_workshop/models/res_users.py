@@ -125,6 +125,9 @@ class ResUsers(models.Model):
         user = self.sudo()
         candidates = (user.employee_ids.parent_id.user_id - user.x_workshop_excluded_manager_ids) \
             | user.x_workshop_assisted_manager_ids
+        # A Manager Assistant (KSW_base_security) raises them for the managers
+        # he assists too (Dec 2026); the role implies Requester Assistant.
+        candidates |= user.browse(user._ksw_assisted_manager_ids()) - user.x_workshop_excluded_manager_ids
         return [
             manager.id for manager in candidates
             if manager != user and manager.active
@@ -162,6 +165,18 @@ class ResUsers(models.Model):
                               or self.has_group('KSW_workshop.group_workshop_technician')):
             workshops = Workshop._main()
         return workshops.ids
+
+    def _ksw_workshop_whole_fleet(self):
+        """Whether this user's vehicle and driver pickers offer the whole
+        fleet. Only the main workshop serves every branch; a Tabuk or
+        Al-Hayat manager raises requests for his own vehicles, like any
+        requester (KSWCO 2026-11-30: the Tabuk manager could book any of 508)."""
+        self.ensure_one()
+        if self.has_group('base.group_system'):
+            return True
+        if not self.has_group('KSW_workshop.group_workshop_manager'):
+            return False
+        return self.env['ksw.workshop']._main().id in self._ksw_workshop_scope_ids()
 
     def _ksw_workshop_review_ids(self):
         """The workshops this user reads as Reviewer. A pure reviewer (GM) reads

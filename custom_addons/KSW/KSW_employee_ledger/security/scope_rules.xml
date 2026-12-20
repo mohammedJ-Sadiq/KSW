@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Dec 2026 access review. Employees' BAS personal-account lines (debts, deposits)
+         had a read row for hr.group_hr_user and no rule; the Time Off GM / accountant and
+         Workshop Manager tiers imply that group, so unit GMs and a workshop manager read
+         every employee's debts. Company-wide HR, accounting and the administrator see all;
+         anyone else only their own. -->
+    <record id="rule_bas_personal_line_hr" model="ir.rule">
+        <field name="name">BAS personal lines: company-wide HR, else own</field>
+        <field name="model_id" ref="model_ksw_bas_personal_line"/>
+        <field name="domain_force">[(1, '=', 1)] if user._ksw_company_wide_hr() else [('employee_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_bas_personal_line_accounting" model="ir.rule">
+        <field name="name">BAS personal lines: accounting and administrator</field>
+        <field name="model_id" ref="model_ksw_bas_personal_line"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('account.group_account_readonly')), (4, ref('base.group_system'))]"/>
+    </record>
+</odoo>

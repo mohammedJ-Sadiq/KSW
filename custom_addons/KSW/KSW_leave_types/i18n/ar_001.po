@@ -170,3 +170,13 @@ msgid ""
 msgstr ""
 "تظهر هنا تخصيصات الإجازة المُصادَق عليها مع أيامها المُخصَّصة والمُستهلَكة "
 "والمتبقية."
+
+#. module: KSW_leave_types
+#: model:ir.model.fields,field_description:KSW_leave_types.field_hr_leave_type__x_counts_calendar_days
+msgid "Count Weekends and Holidays"
+msgstr "احتساب العطل الأسبوعية والرسمية"
+
+#. module: KSW_leave_types
+#: model:ir.model.fields,help:KSW_leave_types.field_hr_leave_type__x_counts_calendar_days
+msgid "Count every calendar day between the first and last day of the request, Fridays and public holidays included, as for annual leave. Untick for a type that covers specific working days (e.g. a fingerprint correction). Applies to new requests and when a request's dates change."
+msgstr "تُحتسب جميع الأيام التقويمية بين أول يوم وآخر يوم في الطلب، بما فيها أيام الجمعة والعطل الرسمية، كما في الإجازة السنوية. ألغِ التحديد للنوع الذي يغطي أيام عمل محددة (مثل تصحيح البصمة). يُطبَّق على الطلبات الجديدة وعند تغيير تواريخ الطلب."

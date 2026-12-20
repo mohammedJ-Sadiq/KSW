@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Salary and Employment Certificates on the KSW print kit. Issued from
+         the request when HR resolves it (attached and emailed); the HR Desk
+         Team can preview it from the request. Bilingual, so t-translation="off". -->
+    <record id="action_report_salary_certificate" model="ir.actions.report">
+        <field name="name">Salary Certificate</field>
+        <field name="model">ksw.hr.ticket</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">KSW_hr_helpdesk.report_salary_certificate</field>
+        <field name="report_file">KSW_hr_helpdesk.report_salary_certificate</field>
+        <field name="print_report_name">'Salary Certificate - %s' % (object.employee_id.sudo().name or '')</field>
+        <field name="group_ids" eval="[(4, ref('group_hr_desk_team'))]"/>
+    </record>
+    <record id="action_report_employment_certificate" model="ir.actions.report">
+        <field name="name">Employment Certificate</field>
+        <field name="model">ksw.hr.ticket</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">KSW_hr_helpdesk.report_employment_certificate</field>
+        <field name="report_file">KSW_hr_helpdesk.report_employment_certificate</field>
+        <field name="print_report_name">'Employment Certificate - %s' % (object.employee_id.sudo().name or '')</field>
+        <field name="group_ids" eval="[(4, ref('group_hr_desk_team'))]"/>
+    </record>
+
+    <template id="certificate_body">
+        <t t-set="d" t-value="o._ksw_certificate_data()"/>
+        <t t-set="money" t-value="lambda v: '{:,.2f}'.format(v or 0.0)"/>
+        <t t-set="layout_document_title" t-value="title_en"/>
+        <t t-call="web.external_layout">
+            <div class="page o_ksw_doc" dir="ltr" t-translation="off">
+                <t t-call="KSW_base_security.ksw_doc_style"/>
+                <t t-call="KSW_base_security.ksw_doc_head">
+                    <t t-set="doc_title_ar" t-value="title_ar"/>
+                    <t t-set="doc_number" t-value="o.name"/>
+                    <t t-set="doc_sub" t-value="'Issued %s · تاريخ الإصدار' % d['issued']"/>
+                </t>
+
+                <div class="kd-box"><b>To · إلى:</b> <span dir="auto" t-out="d['addressed_to']"/></div>
+
+                <table class="o_ignore_layout_styling kd-grid"><tr>
+                    <td colspan="2"><div class="kd-l">Employee<span class="ar">الموظف</span></div>
+                        <div class="kd-v" t-out="d['emp'].name"/></td>
+                    <td><div class="kd-l">Employee No.<span class="ar">الرقم الوظيفي</span></div>
+                        <div class="kd-v" t-out="d['employee_no'] or '—'"/></td>
+                    <td><div class="kd-l">ID No.<span class="ar">رقم الهوية / الإقامة</span></div>
+                        <div class="kd-v" t-out="d['id_no'] or '—'"/></td>
+                </tr><tr>
+                    <td><div class="kd-l">Nationality<span class="ar">الجنسية</span></div>
+                        <div class="kd-v" t-out="d['nationality_en'] or '—'"/>
+                        <div class="kd-sub rtl" t-out="d['nationality_ar']"/></td>
+                    <td colspan="2"><div class="kd-l">Job<span class="ar">المسمى الوظيفي</span></div>
+                        <div class="kd-v" t-out="d['job'] or '—'"/>
+                        <div class="kd-sub rtl" t-if="d['job_ar'] != d['job']" t-out="d['job_ar']"/></td>
+                    <td><div class="kd-l">Joined<span class="ar">تاريخ الالتحاق</span></div>
+                        <div class="kd-v" t-out="d['joined_txt'] or '—'"/></td>
+                </tr></table>
+
+                <table class="o_ignore_layout_styling kd-grid"><tr>
+                    <td><div class="kd-v" t-out="statement_en"/></td>
+                    <td class="rtl"><div class="kd-v" t-out="statement_ar"/></td>
+                </tr></table>
+
+                <t t-if="with_salary">
+                    <h6 class="kd-sec">Monthly Salary (<t t-out="d['currency'].name"/>)<span class="ar">الراتب الشهري</span></h6>
+                    <table class="o_ignore_layout_styling kd-list avoid">
+                        <tbody>
+                            <tr><td>Basic Salary<span class="ar">الراتب الأساسي</span></td><td class="num" t-out="money(d['basic'])"/></tr>
+                            <tr class="even"><td>Housing Allowance<span class="ar">بدل السكن</span></td><td class="num" t-out="money(d['housing'])"/></tr>
+                            <tr><td>Transport Allowance<span class="ar">بدل النقل</span></td><td class="num" t-out="money(d['transport'])"/></tr>
+                            <tr class="even"><td>Other Allowances<span class="ar">بدلات أخرى</span></td><td class="num" t-out="money(d['other'])"/></tr>
+                            <tr class="kd-total"><td>Total<span class="ar">الإجمالي</span></td><td class="num" t-out="money(d['total'])"/></tr>
+                        </tbody>
+                    </table>
+                </t>
+
+                <div class="avoid">
+                    <table class="o_ignore_layout_styling kd-grid"><tr>
+                        <td>This certificate was issued at the employee's request, without any liability on the company.</td>
+                        <td class="rtl">أعطيت هذه الشهادة بناءً على طلب الموظف دون أدنى مسؤولية على الشركة.</td>
+                    </tr></table>
+                    <table class="o_ignore_layout_styling kd-sign"><tr>
+                        <td><div class="kd-l">Human Resources<span class="ar">الموارد البشرية</span></div>
+                            <div class="kd-v" t-out="o.resolved_by_id.name or o.user_id.name or ''"/>
+                            <div class="kd-sign-line"/><div class="kd-sub">Signature · التوقيع</div></td>
+                        <td><div class="kd-l">Company Stamp<span class="ar">ختم الشركة</span></div>
+                            <div class="kd-sign-line"/><div class="kd-sub" t-out="d['company'].name"/></td>
+                    </tr></table>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_salary_certificate">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="d0" t-value="o._ksw_certificate_data()"/>
+                <t t-call="KSW_hr_helpdesk.certificate_body">
+                    <t t-set="title_en" t-value="'Salary Certificate'"/>
+                    <t t-set="title_ar" t-value="'شهادة تعريف بالراتب'"/>
+                    <t t-set="with_salary" t-value="True"/>
+                    <t t-set="statement_en" t-value="'%s certifies that the employee named above works for it%s, and that the total monthly salary is %s %s, as detailed below.' % (d0['company'].name, (' since %s' % d0['joined_txt']) if d0['joined_txt'] else '', d0['currency'].name, '{:,.2f}'.format(d0['total']))"/>
+                    <t t-set="statement_ar" t-value="'تشهد الشركة بأن الموظف المذكور أعلاه يعمل لديها%s، وأن إجمالي الراتب الشهري %s %s حسب التفصيل أدناه.' % ((' منذ %s' % d0['joined_txt']) if d0['joined_txt'] else '', '{:,.2f}'.format(d0['total']), 'ريال' if d0['currency'].name == 'SAR' else d0['currency'].name)"/>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_employment_certificate">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="d0" t-value="o._ksw_certificate_data()"/>
+                <t t-call="KSW_hr_helpdesk.certificate_body">
+                    <t t-set="title_en" t-value="'Employment Certificate'"/>
+                    <t t-set="title_ar" t-value="'شهادة عمل'"/>
+                    <t t-set="with_salary" t-value="False"/>
+                    <t t-set="statement_en" t-value="'%s certifies that the employee named above works for it%s, in the job stated above, and is still in service on the date of this certificate.' % (d0['company'].name, (' since %s' % d0['joined_txt']) if d0['joined_txt'] else '')"/>
+                    <t t-set="statement_ar" t-value="'تشهد الشركة بأن الموظف المذكور أعلاه يعمل لديها%s بالمسمى الوظيفي المذكور، ولا يزال على رأس العمل بتاريخ هذه الشهادة.' % ((' منذ %s' % d0['joined_txt']) if d0['joined_txt'] else '')"/>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

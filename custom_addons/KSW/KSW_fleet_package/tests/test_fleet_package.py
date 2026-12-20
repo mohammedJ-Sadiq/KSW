@@ -1,6 +1,7 @@
 from datetime import date, timedelta
 
 from odoo.exceptions import RedirectWarning, UserError
+from odoo.addons.KSW_base_security.tests.common import ksw_make_default_gm
 from odoo.tests import TransactionCase, tagged
 
 def _register_papers(env, vehicle):
@@ -35,6 +36,7 @@ class TestFleetPackage(TransactionCase):
         cls.user_a = _user('pk_user_a', 'KSW_fleet_allocation.group_fleet_allocation_user', [cls.dept_a])
         cls.user_b = _user('pk_user_b', 'KSW_fleet_allocation.group_fleet_allocation_user', [cls.dept_b])
         cls.gm = _user('pk_gm', 'KSW_fleet_allocation.group_fleet_allocation_gm')
+        ksw_make_default_gm(cls.env, cls.gm)  # the GM of the (default) unit, not just the group
         cls.hr = _user('pk_hr', 'KSW_vehicle_custody.group_custody_hr')
         cls.accounting = _user('pk_acc', 'KSW_vehicle_custody.group_custody_accounting')
         Employee = cls.env['hr.employee']
@@ -198,28 +200,80 @@ class TestFleetPackage(TransactionCase):
 
     def test_driver_change_when_he_leaves_and_move_waits_for_it(self):
         request = self._release_employee('driver_change', self.driver_3)
-        self.assertFalse(request.x_vehicle_ids.custody_request_id)  # nothing before the GM
+        self.assertFalse(request.x_vehicle_ids.custody_request_id or request.x_vehicle_ids.receipt_id)  # nothing before the GM
         self._gm(request, 'transfer', addition_line_id=self._ask_employee().id)
-        # A driver change is the department's own: done with the GM's decision.
-        form = request.x_vehicle_ids.custody_request_id
-        self.assertEqual((form.kind, form.state, form.new_employee_id), ('driver_change', 'done', self.driver_3))
-        self.assertFalse(form.workshop_request_id)
-        self.assertEqual(self.truck_1.x_custodian_id, self.driver_3)
+        # The GM's decision launches the driver change; like every handover it
+        # is confirmed at the workshop (user, 2026-12-06).
+        # PK-1 comes in to the workshop first (a receipt for the driver
+        # change), then it is handed over to the new driver (user, 2026-12-07).
+        receipt = request.x_vehicle_ids.receipt_id
+        self.assertEqual((receipt.x_receipt_reason, receipt.x_new_employee_id), ('driver_change', self.driver_3))
+        self.assertEqual(self.truck_1.x_custodian_id, self.driver_1)
         transfer = request.release_line_ids.sudo().transfer_id
         transfer.with_user(self.hr).write({'to_manager_id': self.user_b.employee_id.id,
                                            'to_leave_manager_id': self.user_b.id,
                                            'to_hr_responsible_id': self.hr.id})
         transfer.with_user(self.hr).action_hr_approve()
-        self.assertEqual(transfer.state, 'applied')  # he answers for no vehicle any more
+        self.assertEqual(transfer.state, 'approved')  # still answers for PK-1
+        workshop = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'pk_ws', 'login': 'pk_ws', 'group_ids': [(6, 0, [self.env.ref('KSW_workshop.group_workshop_manager').id])]})
+        receipt.with_user(workshop).action_start()
+        inspection = receipt.x_inspection_id  # PK-1 is an Isuzu
+        for line in inspection.line_ids:
+            if line.line_type == 'tank':
+                line.sudo().tank_state = 'sound'
+            elif line.line_type == 'text':
+                line.sudo().text_value = 'OK'
+        inspection.with_user(workshop).action_send_to_accounting()
+        form = receipt.x_custody_request_ids
+        self.assertEqual((form.kind, form.state, form.new_employee_id), ('driver_change', 'workshop', self.driver_3))
+        inspection.with_user(workshop).action_upload_signed_scan(['data:application/pdf;base64,JVBERi0xLjQKJSVFT0Y='])
+        form.with_user(workshop).action_confirm_handover()
+        self.assertEqual(self.truck_1.x_custodian_id, self.driver_3)
+        self.assertEqual(transfer.state, 'applied')  # applied the moment PK-1 changed hands
         self.assertEqual(self.driver_1.department_id, self.dept_b)
 
-    def test_release_to_workshop_on_end_of_service(self):
+    def test_release_to_the_gm_on_end_of_service(self):
+        # Released from the department (user, 2026-12-08): a vehicle release
+        # request in Vehicle Allocation, waiting for the GM; nothing moves yet.
         request = self._release_employee('holding')
         self._gm(request, 'terminate')
         fleet_request = request.x_vehicle_ids.fleet_request_id
-        self.assertEqual((fleet_request.request_type, fleet_request.state), ('release', 'submitted'))
+        self.assertEqual(fleet_request.request_type, 'release')
         self.assertEqual(fleet_request.release_line_ids.vehicle_id, self.truck_1)
         self.assertEqual(fleet_request.department_id, self.dept_a)
+        self.assertEqual((fleet_request.state, fleet_request.release_line_ids.decision), ('submitted', 'pending'))
+        self.assertTrue(fleet_request.with_user(self.gm).x_is_pending_my_action)
+        self.assertEqual((self.truck_1.x_department_id, self.truck_1.x_allocation_state), (self.dept_a, 'assigned'))
+        self.assertFalse(self.truck_1.x_move_ids.filtered(lambda m: m.kind == 'holding'))
+
+    def _approve_transfer(self, request):
+        transfer = request.release_line_ids.sudo().transfer_id
+        transfer.with_user(self.hr).write({'to_manager_id': self.user_b.employee_id.id,
+                                           'to_leave_manager_id': self.user_b.id,
+                                           'to_hr_responsible_id': self.hr.id})
+        transfer.with_user(self.hr).action_hr_approve()
+        return transfer
+
+    def test_transfer_waits_for_the_gm_on_the_vehicle(self):
+        request = self._release_employee('holding')
+        self._gm(request, 'transfer', addition_line_id=self._ask_employee().id)
+        transfer = self._approve_transfer(request)
+        self.assertEqual(transfer.state, 'approved')  # the vehicle release is still the GM's
+        fleet_request = request.x_vehicle_ids.fleet_request_id
+        self.env['ksw.fleet.release.decision.wizard'].with_user(self.gm).create({
+            'release_line_ids': [(6, 0, fleet_request.release_line_ids.ids)], 'decision': 'holding'}).action_confirm()
+        self.assertEqual(self.truck_1.x_allocation_state, 'holding')
+        self.assertEqual(transfer.state, 'applied')  # he only drives it to the workshop
+        self.assertEqual(self.driver_1.department_id, self.dept_b)
+
+    def test_transfer_still_waits_when_the_gm_keeps_the_vehicle(self):
+        request = self._release_employee('holding')
+        self._gm(request, 'transfer', addition_line_id=self._ask_employee().id)
+        fleet_request = request.x_vehicle_ids.fleet_request_id
+        self.env['ksw.fleet.release.decision.wizard'].with_user(self.gm).create({
+            'release_line_ids': [(6, 0, fleet_request.release_line_ids.ids)], 'decision': 'keep', 'note': 'Still needed here'}).action_confirm()
+        self.assertFalse(request.release_line_ids.sudo().transfer_id._is_ready())  # still his vehicle
 
     def test_kept_employee_keeps_his_vehicle(self):
         request = self._release_employee('holding')

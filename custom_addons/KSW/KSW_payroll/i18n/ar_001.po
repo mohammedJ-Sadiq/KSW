@@ -923,7 +923,9 @@ msgid "Attachment Count"
 msgstr "عدد المرفقات"
 
 #. module: KSW_payroll
+#. odoo-python
 #: model:ir.model,name:KSW_payroll.model_hr_attendance
+#: code:addons/KSW_payroll/models/ksw_business_unit.py:0
 msgid "Attendance"
 msgstr "الحضور والانصراف"
 
@@ -1024,6 +1026,7 @@ msgstr "الحسابات البنكية"
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__bank_file_id
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file_leave_line__bank_file_id
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__hr_payslip_run__x_run_step__bank
 msgid "Bank File"
 msgstr "ملف البنك"
 
@@ -1039,7 +1042,7 @@ msgstr "ملف البنك (TXT)"
 
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file__attachment_ids
-#: model:ir.ui.menu,name:KSW_payroll.menu_ksw_revision_bank_files
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_steps
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_revision_bank_file_form
 msgid "Bank Files"
 msgstr "ملفات البنك"
@@ -1058,6 +1061,7 @@ msgstr "تحويل بنكي"
 #. odoo-python
 #: code:addons/KSW_payroll/models/hr_payslip_run.py:0
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_pending_change__run_id
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_hr_payslip_list_inherit_ksw_net
 msgid "Batch"
 msgstr "الدفعة"
 
@@ -1501,7 +1505,6 @@ msgstr "اعتماد المدير المباشر"
 
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__dm_comment
-#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_payslip_revision_request_form
 msgid "DM Comment"
 msgstr "تعليق المدير المباشر"
 
@@ -1539,8 +1542,6 @@ msgstr "التاريخ من"
 
 #. module: KSW_payroll
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.report_payslip_override
-#: model:ir.model.fields,field_description:hr_biometric_attendance.field_hr_attendance__x_day_of_week
-#: model_terms:ir.ui.view,arch_db:hr_biometric_attendance.view_hr_attendance_tree_inherit
 msgid "Day"
 msgstr "اليوم"
 
@@ -1581,6 +1582,7 @@ msgstr "الوعاء الاستقطاعي / 30."
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_attendance__x_deduction_amount
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_attendance_view_list_inherit_deduction
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_hr_payslip_form_inherit_worked_days
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_attendance_view_list_daily_deduction
 msgid "Deduction"
 msgstr "الخصم"
 
@@ -1686,6 +1688,8 @@ msgstr "تاريخ الصرف"
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.ksw_payslip_run_done_wizard_form
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_revision_request_reason_wizard_form
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.ksw_payslip_bank_release_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_bank_file_export_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_hr_payslip_by_employees_inherit
 msgid "Discard"
 msgstr "إهمال"
 
@@ -1714,10 +1718,13 @@ msgstr "متجاهل"
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_worked_days__display_name
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_salary_rule__display_name
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_version__display_name
+#: model:ir.model.fields,field_description:KSW_payroll.field_ir_ui_menu__display_name
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_attendance_sheet__display_name
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_bank_file_export_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_bas_journal__display_name
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_business_unit__display_name
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_kawthar_file_wizard__display_name
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_bank_release_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_pending_change__display_name
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__display_name
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_run_bank_total__display_name
@@ -1725,19 +1732,17 @@ msgstr "متجاهل"
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_run_done_wizard_line__display_name
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_run_skip_line__display_name
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file__display_name
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file_leave_line__display_name
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_request_reason_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_wps_file_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_payroll.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:KSW_payroll.field_res_partner_bank__display_name
-#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_bank_release_wizard__display_name
-#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file_leave_line__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
 #. module: KSW_payroll
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__hr_payslip_run__x_run_step__done
 #: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_payslip_run_bank_total__confirm_state__done
-#: model:ir.model.fields.selection,name:om_hr_payroll.selection__hr_payslip_run__state__done
-#: model:ir.model.fields.selection,name:om_hr_payroll.selection__hr_payslip__state__done
 msgid "Done"
 msgstr "منتهي "
 
@@ -1753,8 +1758,6 @@ msgstr ""
 #. module: KSW_payroll
 #: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_payslip_revision_request__state__draft
 #: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_revision_bank_file__state__draft
-#: model:ir.model.fields.selection,name:om_hr_payroll.selection__hr_payslip_run__state__draft
-#: model:ir.model.fields.selection,name:om_hr_payroll.selection__hr_payslip__state__draft
 msgid "Draft"
 msgstr "مسودة"
 
@@ -1802,6 +1805,7 @@ msgstr "رقم الموظف"
 
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_employees__employee_ids
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__x_slip_count
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_run_bank_total__slip_count
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_inherit_ksw
 msgid "Employees"
@@ -1873,6 +1877,7 @@ msgstr "تصدير"
 #: code:addons/KSW_payroll/models/hr_payslip_run.py:0
 #: model:ir.actions.act_window,name:KSW_payroll.action_bank_file_export_wizard
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_inherit_ksw
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_steps
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_bank_file_export_wizard_form
 msgid "Export Bank File"
 msgstr "تصدير ملف التحويل البنكي"
@@ -1973,13 +1978,12 @@ msgid "Full Refund - أستراد كامل المبلغ"
 msgstr "استرداد كامل المبلغ"
 
 #. module: KSW_payroll
-#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_payslip_revision_request_form
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_revision_request_reason_wizard__return_target__pending_gm
 msgid "GM Approval"
 msgstr "اعتماد المدير العام"
 
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__gm_comment
-#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_payslip_revision_request_form
 msgid "GM Comment"
 msgstr "تعليق المدير العام"
 
@@ -1989,6 +1993,7 @@ msgid "GOSI Rate (%)"
 msgstr "نسبة التأمينات الاجتماعية (٪)"
 
 #. module: KSW_payroll
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__hr_payslip_run__x_run_step__generate
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_hr_payslip_by_employees_inherit
 msgid "Generate"
 msgstr "إنشاء"
@@ -2029,7 +2034,8 @@ msgstr "تاريخ الإنشاء"
 
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_leave__x_vacation_calc_gross
-#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_leave_view_form_inherit_payroll_vacation
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip__x_gross_total
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__x_total_gross
 msgid "Gross"
 msgstr "الإجمالي"
 
@@ -2040,7 +2046,9 @@ msgid "HR Findings"
 msgstr "نتائج الموارد البشرية"
 
 #. module: KSW_payroll
-#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_payslip_revision_request_form
+#. odoo-python
+#: code:addons/KSW_payroll/models/revision_request_page.py:0
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_revision_request_reason_wizard__return_target__pending_hr
 msgid "HR Review"
 msgstr "مراجعة الموارد البشرية"
 
@@ -2110,10 +2118,13 @@ msgstr "كيف سوت المحاسبة الفرق."
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_worked_days__id
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_salary_rule__id
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_version__id
+#: model:ir.model.fields,field_description:KSW_payroll.field_ir_ui_menu__id
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_attendance_sheet__id
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_bank_file_export_wizard__id
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_bas_journal__id
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_business_unit__id
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_kawthar_file_wizard__id
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_bank_release_wizard__id
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_pending_change__id
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__id
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_run_bank_total__id
@@ -2121,12 +2132,11 @@ msgstr "كيف سوت المحاسبة الفرق."
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_run_done_wizard_line__id
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_run_skip_line__id
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file__id
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file_leave_line__id
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_request_reason_wizard__id
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_wps_file_wizard__id
 #: model:ir.model.fields,field_description:KSW_payroll.field_res_config_settings__id
 #: model:ir.model.fields,field_description:KSW_payroll.field_res_partner_bank__id
-#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_bank_release_wizard__id
-#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file_leave_line__id
 msgid "ID"
 msgstr "المعرف"
 
@@ -2345,6 +2355,7 @@ msgstr "معرّف وزارة العمل"
 #. module: KSW_payroll
 #. odoo-python
 #: code:addons/KSW_payroll/models/hr_payslip_run.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_steps
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.ksw_payslip_run_done_wizard_form
 msgid "Mark As Done"
 msgstr "تحديد كمنته"
@@ -2513,7 +2524,6 @@ msgstr "صاف سالب (%.2f) — خصم زائد"
 
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_leave__x_vacation_calc_net
-#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_leave_view_form_inherit_payroll_vacation
 msgid "Net Payable"
 msgstr "صافي المستحق"
 
@@ -3182,11 +3192,10 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_payroll/models/ksw_payslip_revision_request.py:0
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__payslip_id
-#: model_terms:ir.ui.view,arch_db:KSW_payroll.report_payslip_override
-#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_payslip_revision_request_form
-#: model_terms:ir.ui.view,arch_db:om_hr_payroll.payroll_hr_employee_view_form
-#: model_terms:ir.ui.view,arch_db:om_hr_payroll.view_hr_payslip_form
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file_leave_line__payslip_id
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.report_payslip_override
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_hr_payslip_form_page
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_payslip_revision_request_form
 msgid "Payslip"
 msgstr "كشف الراتب"
 
@@ -3661,8 +3670,6 @@ msgstr "طلب تعديل الراتب"
 
 #. module: KSW_payroll
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_hr_payslip_form_inherit_worked_days
-#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_revision_bank_file_form
-#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_revision_bank_file_list
 msgid "Requests"
 msgstr "الطلبات"
 
@@ -3689,7 +3696,6 @@ msgstr ""
 #. module: KSW_payroll
 #. odoo-python
 #: code:addons/KSW_payroll/models/ksw_payslip_revision_request.py:0
-#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_revision_request_reason_wizard__mode__return
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_payslip_revision_request_form
 msgid "Return to HR"
 msgstr "إعادة إلى الموارد البشرية"
@@ -3757,7 +3763,6 @@ msgid "Revision Bank File"
 msgstr "ملف بنك التعديلات"
 
 #. module: KSW_payroll
-#: model:ir.actions.act_window,name:KSW_payroll.action_ksw_revision_bank_files
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_revision_bank_file_list
 msgid "Revision Bank Files"
 msgstr "ملفات بنك التعديلات"
@@ -3847,7 +3852,6 @@ msgstr "خطأ في تسليم الرسائل النصية القصيرة"
 #. module: KSW_payroll
 #. odoo-python
 #: code:addons/KSW_payroll/models/hr_payslip_run_journal.py:0
-#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_leave_view_form_inherit_payroll_vacation
 msgid "Salary"
 msgstr "راتب"
 
@@ -3880,7 +3884,6 @@ msgid "Salary Revision %(ref)s - %(employee)s"
 msgstr "تعديل الراتب %(ref)s - %(employee)s"
 
 #. module: KSW_payroll
-#: model:ir.model,name:KSW_payroll.model_ksw_revision_bank_file
 msgid "Salary Revision Bank File"
 msgstr "ملف بنك تعديلات الرواتب"
 
@@ -3916,8 +3919,6 @@ msgid "Salary deduction amount for this attendance record."
 msgstr "مبلغ الخصم من الراتب لسجل الحضور هذا."
 
 #. module: KSW_payroll
-#. odoo-python
-#: code:addons/KSW_payroll/models/hr_payslip.py:0
 #: model:hr.salary.rule,name:KSW_payroll.hr_rule_saturday_ot_credit
 msgid "Saturday Overtime Credit"
 msgstr "رصيد العمل الإضافي للسبت"
@@ -3949,6 +3950,7 @@ msgid "Sent"
 msgstr "تم الإرسال"
 
 #. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__x_sent_count
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_hr_payslip_list_bank_freeze
 msgid "Sent to Bank"
 msgstr "أرسل إلى البنك"
@@ -4707,7 +4709,6 @@ msgstr ""
 #. module: KSW_payroll
 #. odoo-python
 #: code:addons/KSW_payroll/models/ksw_payslip_revision_request.py:0
-#: code:addons/KSW_payroll/wizard/ksw_revision_request_reason_wizard.py:0
 msgid "This request is not waiting for GM approval."
 msgstr "هذا الطلب ليس بانتظار اعتماد المدير العام."
 
@@ -4834,7 +4835,6 @@ msgstr "إجمالي المدخلات الإضافية"
 
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_leave__x_vacation_calc_deductions
-#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_leave_view_form_inherit_payroll_vacation
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.report_payslip_override
 msgid "Total Deductions"
 msgstr "إجمالي الخصومات"
@@ -4958,7 +4958,6 @@ msgstr "تحديث الهوية الوطنية"
 #. module: KSW_payroll
 #: model:hr.salary.rule,name:KSW_payroll.hr_rule_vacation_balance
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_leave__x_vacation_calc_balance
-#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_leave_view_form_inherit_payroll_vacation
 msgid "Vacation Balance Settlement"
 msgstr "تسوية رصيد الإجازة"
 
@@ -5014,8 +5013,8 @@ msgstr "بانتظاري"
 #. module: KSW_payroll
 #: model:ir.actions.act_window,name:KSW_payroll.action_ksw_revision_requests_todo
 #: model:ir.ui.menu,name:KSW_payroll.menu_ksw_revision_requests_todo
-msgid "Waiting For My Action"
-msgstr "بانتظار إجرائي"
+msgid "Waiting for Me"
+msgstr "بانتظاري"
 
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__website_message_ids
@@ -5396,6 +5395,7 @@ msgstr "مسؤول الإجازات"
 #. module: KSW_payroll
 #. odoo-python
 #: code:addons/KSW_payroll/models/ksw_payslip_revision_request.py:0
+#: code:addons/KSW_payroll/models/revision_request_page.py:0
 msgid "the direct manager"
 msgstr "المدير المباشر"
 
@@ -5407,7 +5407,7 @@ msgstr "هذا الموظف"
 
 #. module: KSW_payroll
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_hr_salary_rule_form_bas
-msgid "مصروفات اضافي العاملين"
+msgid "Employee overtime expense"
 msgstr "مصروفات اضافي العاملين"
 
 #. module: KSW_payroll
@@ -5439,11 +5439,13 @@ msgid "🧮 Vacation Calculation"
 msgstr "🧮 احتساب الإجازة"
 
 #. module: KSW_payroll
+#. odoo-python
 # ---------------------------------------------------------------------------
 # om_hr_payroll terminology overrides — KSW_payroll loads after om_hr_payroll
 # so these entries win on every language load / Settings > Update.
 # ---------------------------------------------------------------------------
-#: model:ir.ui.menu,name:om_hr_payroll.menu_hr_payroll_root
+#: code:addons/KSW_payroll/models/ksw_business_unit.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.res_config_settings_view_form_ksw_payroll_app
 msgid "Payroll"
 msgstr "الرواتب"
 
@@ -5659,6 +5661,7 @@ msgid "Leave Count"
 msgstr "عدد الإجازات"
 
 #. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__x_total_net
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file_leave_line__amount
 msgid "Net"
 msgstr "الصافي"
@@ -5763,6 +5766,7 @@ msgstr ""
 
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file_leave_line__kind
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_leave_view_form_inherit_payroll_vacation
 msgid "Settlement"
 msgstr "التسوية"
 
@@ -5936,8 +5940,8 @@ msgstr "بدل عمولة التحصيل"
 #: model:ir.model.fields,help:KSW_payroll.field_hr_employee__collection_commission_allowance
 #: model:ir.model.fields,help:KSW_payroll.field_hr_version__collection_commission_allowance
 msgid ""
-"Fixed monthly allowance of a collection representative, paid on the payslip"
-" with the salary."
+"Fixed monthly allowance of a collection representative, paid on the payslip "
+"with the salary."
 msgstr "بدل شهري ثابت لمندوب التحصيل، يُصرف في كشف الراتب مع الراتب."
 
 #. module: KSW_payroll
@@ -5971,3 +5975,499 @@ msgstr "إعادة إلى المعتمد"
 #: code:addons/KSW_payroll/models/ksw_payslip_revision_request.py:0
 msgid "Return to an Earlier Step"
 msgstr "إعادة إلى مرحلة سابقة"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_attendance.py:0
+msgid ""
+"%(day)s is on payslip %(slip)s, which is paid: correct it with a Payslip "
+"Revision."
+msgstr "يوم %(day)s ضمن كشف الراتب %(slip)s وقد صُرف: صححه بتعديل كشف الراتب."
+
+#. module: KSW_payroll
+#: model:hr.salary.rule,name:KSW_payroll.hr_rule_departure_days
+msgid "Days Worked Before Departure"
+msgstr "أيام العمل قبل المغادرة"
+
+#. module: KSW_payroll
+#: model:ir.model,name:KSW_payroll.model_ir_ui_menu
+msgid "Menu"
+msgstr "القائمة"
+
+#. module: KSW_payroll
+#: model:ir.model,name:KSW_payroll.model_ksw_revision_bank_file
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_revision_bank_file_form
+msgid "Off-Cycle Bank File"
+msgstr "ملف بنكي خارج الدورة"
+
+#. module: KSW_payroll
+#: model:ir.actions.act_window,name:KSW_payroll.action_ksw_revision_bank_files
+#: model:ir.ui.menu,name:KSW_payroll.menu_ksw_revision_bank_files
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_revision_bank_file_list
+msgid "Off-Cycle Bank Files"
+msgstr "ملفات بنكية خارج الدورة"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_attendance_view_form_daily_deduction
+msgid "<span class=\"o_ksw_fact_label\">Deduction</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الخصم</span>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_leave_view_form_inherit_payroll_vacation
+msgid ""
+"<i class=\"fa fa-exclamation-circle\" role=\"img\" aria-label=\"Provisional\" title=\"Provisional\"/>\n"
+"                        <span class=\"o_ksw_next_text\"><b>Provisional.</b> Calculated before the last approval:\n"
+"                            the penalty, commissions, loans or ticket may still change. The GM's final\n"
+"                            approval replaces it with the definitive payslip.</span>"
+msgstr ""
+"<i class=\"fa fa-exclamation-circle\" role=\"img\" aria-label=\"&#x645;&#x628;&#x62F;&#x626;&#x64A;\" title=\"&#x645;&#x628;&#x62F;&#x626;&#x64A;\"/>\n"
+"                        <span class=\"o_ksw_next_text\"><b>مبدئي.</b> احتُسب قبل الاعتماد الأخير: قد تتغير الجزاءات أو العمولات أو القروض أو التذكرة. يستبدله الاعتماد النهائي للمدير العام بكشف الراتب النهائي.</span>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_leave_view_form_inherit_payroll_vacation
+msgid "<span class=\"o_ksw_fact_label\">Balance Settled</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الرصيد المصروف</span>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_leave_view_form_inherit_payroll_vacation
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_steps
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_hr_payslip_form_page
+msgid "<span class=\"o_ksw_fact_label\">Deductions</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الخصومات</span>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_leave_view_form_inherit_payroll_vacation
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_steps
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_hr_payslip_form_page
+msgid "<span class=\"o_ksw_fact_label\">Gross</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الإجمالي</span>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_leave_view_form_inherit_payroll_vacation
+msgid "<span class=\"o_ksw_fact_label\">Net Payable</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الصافي المستحق</span>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_leave_view_form_inherit_payroll_vacation
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_hr_payslip_form_page
+msgid "<span class=\"o_ksw_fact_label\">Period</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الفترة</span>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_leave_view_form_inherit_payroll_vacation
+msgid "Draft Calculation"
+msgstr "احتساب مبدئي"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_leave_view_form_inherit_payroll_vacation
+msgid ""
+"Not calculated yet. A draft calculation shows the balance and salary figures as\n"
+"                        they stand today."
+msgstr ""
+"لم يُحتسب بعد. يعرض الاحتساب المبدئي أرقام الرصيد والراتب كما هي اليوم."
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_leave_view_form_inherit_payroll_vacation
+msgid "Recompute Payslip"
+msgstr "إعادة احتساب كشف الراتب"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_business_unit.py:0
+msgid "Accounting pays"
+msgstr "تصرف المحاسبة المبلغ"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_business_unit.py:0
+msgid "Attendance administrator decides missing punches"
+msgstr "يقرر مسؤول الحضور في البصمات الناقصة"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_business_unit.py:0
+msgid "Attendance month"
+msgstr "شهر الحضور"
+
+#. module: KSW_payroll
+#: model:ir.model,name:KSW_payroll.model_ksw_business_unit
+msgid "Business Unit"
+msgstr "وحدة الأعمال"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_business_unit.py:0
+msgid "Direct manager approves"
+msgstr "يعتمد المدير المباشر"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_business_unit.py:0
+msgid "GM approves the payment"
+msgstr "يعتمد المدير العام الصرف"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_business_unit.py:0
+msgid "HR reviews and issues the revision"
+msgstr "تراجع الموارد البشرية الطلب وتصدر كشف المراجعة"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_business_unit.py:0
+msgid "Payslip revision"
+msgstr "مراجعة كشف الراتب"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,help:KSW_payroll.field_ksw_payslip_revision_request__x_skipped_steps
+msgid "Status values of the steps the employee's business unit switched off."
+msgstr "حالات الخطوات التي أوقفتها وحدة أعمال الموظف."
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__x_skipped_steps
+msgid "Steps Switched Off"
+msgstr "الخطوات الموقوفة"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_business_unit.py:0
+msgid "Supervisor confirms the month (sent to payroll)"
+msgstr "يعتمد المشرف الشهر (ويُرسل إلى الرواتب)"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_payslip_revision_request.py:0
+msgid "This unit's revisions skip the direct manager. Sent to HR for review."
+msgstr ""
+"طلبات المراجعة في هذه الوحدة لا تمر بالمدير المباشر. أُرسل الطلب إلى الموارد"
+" البشرية للمراجعة."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_business_unit.py:0
+msgid "manager"
+msgstr "manager"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_business_unit.py:0
+msgid "supervisor"
+msgstr "supervisor"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_employee.py:0
+msgid "Employee No. %(no)s is already used by another employee."
+msgstr "الرقم الوظيفي %(no)s مستخدم لموظف آخر."
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_employee__x_gosi_applies
+msgid "GOSI Deducted"
+msgstr "تُخصم التأمينات الاجتماعية"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_employee__x_gosi_subscribed
+msgid "GOSI Subscribed"
+msgstr "مشترك في التأمينات الاجتماعية"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_employee__x_is_saudi
+msgid "Saudi"
+msgstr "سعودي"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,help:KSW_payroll.field_hr_employee__x_gosi_applies
+msgid ""
+"Saudi and subscribed: the GOSI salary rule deducts the employee's share."
+msgstr "سعودي ومشترك: تخصم قاعدة راتب التأمينات الاجتماعية حصة الموظف."
+
+#. module: KSW_payroll
+#: model:ir.model.fields,help:KSW_payroll.field_hr_employee__x_gosi_subscribed
+msgid ""
+"Untick for a Saudi employee who has no GOSI subscription: no GOSI is "
+"deducted from the salary. The nationality stays as it is."
+msgstr ""
+"ألغِ التحديد للموظف السعودي غير المشترك في التأمينات الاجتماعية: لا يُخصم "
+"اشتراك التأمينات من راتبه. وتبقى الجنسية كما هي."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_run_steps.py:0
+msgid "%(n)s payslips recomputed; the net moved on %(m)s."
+msgstr "أُعيد احتساب %(n)s كشف راتب؛ وتغيّر الصافي في %(m)s منها."
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_steps
+msgid "<i class=\"fa fa-check\" title=\"Done\" role=\"img\" aria-label=\"Done\"/>"
+msgstr "<i class=\"fa fa-check\" title=\"منتهية\" role=\"img\" aria-label=\"منتهية\"/>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_payslip_revision_request_form
+msgid "<i class=\"fa fa-clock-o\" title=\"Waiting\" role=\"img\" aria-label=\"Waiting\"/>"
+msgstr ""
+"<i class=\"fa fa-clock-o\" title=\"بالانتظار\" role=\"img\" aria-"
+"label=\"بالانتظار\"/>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_steps
+msgid "<i class=\"fa fa-hand-o-right\" title=\"Next\" role=\"img\" aria-label=\"Next\"/>"
+msgstr "<i class=\"fa fa-hand-o-right\" title=\"التالي\" role=\"img\" aria-label=\"التالي\"/>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_payslip_revision_request_form
+msgid ""
+"<i class=\"fa fa-hand-o-right\" title=\"Your step\" role=\"img\" aria-"
+"label=\"Your step\"/>"
+msgstr "<i class=\"fa fa-hand-o-right\" title=\"دورك\" role=\"img\" aria-label=\"دورك\"/>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_hr_payslip_form_page
+msgid ""
+"<span class=\"o_ksw_fact_label\" invisible=\"x_is_revision\">Net Pay</span>\n"
+"                        <span class=\"o_ksw_fact_label\" invisible=\"not x_is_revision\">Difference Payable</span>"
+msgstr ""
+"<span class=\"o_ksw_fact_label\" invisible=\"x_is_revision\">صافي الراتب</span>\n"
+"                        <span class=\"o_ksw_fact_label\" invisible=\"not x_is_revision\">الفرق المستحق</span>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_steps
+msgid "<span class=\"o_ksw_fact_label\">Employees</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الموظفون</span>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_steps
+msgid "<span class=\"o_ksw_fact_label\">Net</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الصافي</span>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_hr_payslip_form_page
+msgid "<span class=\"o_ksw_fact_label\">Paid From</span>"
+msgstr "<span class=\"o_ksw_fact_label\">صُرف من</span>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_steps
+msgid "<span class=\"o_ksw_fact_label\">Sent to Bank</span>"
+msgstr "<span class=\"o_ksw_fact_label\">أُرسل إلى البنك</span>"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_run_steps.py:0
+msgid ""
+"A batch ends with Mark As Done. Closing it without confirming its payslips "
+"is for the administrator only."
+msgstr "تنتهي الدفعة بزر «تم». إغلاقها دون تأكيد كشوفها لمدير النظام فقط."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_run_steps.py:0
+msgid ""
+"A paid payslip is corrected through a Salary Revision. A refund (credit "
+"note) is for the administrator only."
+msgstr ""
+"يُصحَّح كشف الراتب المصروف عبر طلب تعديل راتب. أما الاسترداد (إشعار دائن) "
+"فلمدير النظام فقط."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/revision_request_page.py:0
+msgid "Accounting"
+msgstr "الحسابات"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/revision_request_page.py:0
+msgid "Accounting Payment"
+msgstr "صرف الحسابات"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_steps
+msgid "Add Employees"
+msgstr "إضافة موظفين"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__x_steps_html
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_payslip_revision_request_form
+msgid "Approval"
+msgstr "الاعتماد"
+
+#. module: KSW_payroll
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__hr_payslip_run__x_run_step__check
+msgid "Check"
+msgstr "التدقيق"
+
+#. module: KSW_payroll
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__hr_payslip_run__x_run_step__paid
+msgid "Confirm Paid"
+msgstr "تأكيد الصرف"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip__x_deduction_total
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__x_total_deductions
+msgid "Deductions"
+msgstr "الاستقطاعات"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/revision_request_page.py:0
+msgid "Direct Manager"
+msgstr "المدير المباشر"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_run_steps.py:0
+msgid ""
+"Export the bank file: %(n)s payslips (%(net)s) are not with the bank yet."
+msgstr "صدّر ملف البنك: %(n)s كشف راتب (%(net)s) لم تُرسل إلى البنك بعد."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/revision_request_page.py:0
+msgid "General Manager"
+msgstr "المدير العام"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_run_steps.py:0
+msgid "Generate the payslips for this period."
+msgstr "أنشئ كشوف الرواتب لهذه الفترة."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/revision_request_page.py:0
+msgid "HR"
+msgstr "الموارد البشرية"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__x_run_next
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__x_next_text
+msgid "Next"
+msgstr "التالي"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/revision_request_page.py:0
+msgid "Now with %s"
+msgstr "الآن لدى %s"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_run_steps.py:0
+msgid "Only a draft batch can be recomputed."
+msgstr "لا يُعاد احتساب إلا الدفعة المسودة."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_run_steps.py:0
+msgid "Only payroll officers can recompute a batch."
+msgstr "إعادة احتساب الدفعة لمسؤولي الرواتب فقط."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_run_steps.py:0
+msgid "Paid and confirmed. Nothing is left to do on this batch."
+msgstr "صُرفت وأُكدت. لم يبقَ شيء على هذه الدفعة."
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_steps
+msgid "Pay Run"
+msgstr "مسير الرواتب"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_run_steps.py:0
+msgid "Payslips recomputed"
+msgstr "أُعيد احتساب كشوف الرواتب"
+
+#. module: KSW_payroll
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__hr_payslip_run__x_run_step__post
+msgid "Post to Ledger"
+msgstr "الترحيل إلى الأستاذ العام"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__x_raised_by_id
+msgid "Raised By"
+msgstr "مقدّم الطلب"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_steps
+msgid "Recompute All"
+msgstr "إعادة احتساب الكل"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_steps
+msgid "Recompute every draft payslip not yet sent to the bank?"
+msgstr "إعادة احتساب كل كشوف الرواتب المسودة التي لم تُرسل إلى البنك بعد؟"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_payslip_revision_request_form
+msgid "Salary Revision"
+msgstr "تعديل راتب"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/revision_request_page.py:0
+msgid ""
+"Say what is wrong and attach any proof, then press Submit. Your direct "
+"manager approves it first."
+msgstr ""
+"اذكر الخطأ وأرفق ما يثبته، ثم اضغط «إرسال». يعتمده مديرك المباشر أولًا."
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_hr_payslip_form_page
+msgid "Setup"
+msgstr "الإعداد"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__x_run_step
+msgid "Step"
+msgstr "المرحلة"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_run_steps.py:0
+msgid ""
+"The bank file is out. Once the bank has paid, press Mark As Done: %(n)s "
+"payslips to confirm."
+msgstr ""
+"أُرسل ملف البنك. بعد أن يصرف البنك اضغط «تم»: %(n)s كشف راتب بانتظار "
+"التأكيد."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/revision_request_page.py:0
+msgid "Waiting for %(who)s since %(since)s."
+msgstr "بانتظار %(who)s منذ %(since)s."
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_payslip_revision_request_form
+msgid "Your Comment (Direct Manager)"
+msgstr "ملاحظتك (المدير المباشر)"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_payslip_revision_request_form
+msgid "Your Comment (General Manager)"
+msgstr "ملاحظتك (المدير العام)"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/revision_request_page.py:0
+msgid "Your step (since %(since)s). Approve, or refuse with a reason."
+msgstr "دورك (منذ %(since)s). اعتمد، أو ارفض مع ذكر السبب."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/revision_request_page.py:0
+msgid "the General Manager"
+msgstr "المدير العام"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/revision_request_page.py:0
+msgid "the Loan Disbursement Officer (cash)"
+msgstr "مسؤول صرف القروض (نقدًا)"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/revision_request_page.py:0
+msgid "the next revision bank file"
+msgstr "ملف بنك التعديلات القادم"

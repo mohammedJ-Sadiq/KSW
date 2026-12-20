@@ -392,7 +392,7 @@
         <field name="groups" eval="[(4, ref('group_loan_gm'))]"/>
         <field name="domain_force">[
             ('is_loan', '=', True),
-            ('employee_id.department_id.x_effective_gm_id.user_id', '=', user.id)]</field>
+            ('employee_id.department_id.x_effective_gm_signer_ids.user_id', '=', user.id)]</field>
     </record>
 
     <record id="ksw_deduction_rule_loan_default_gm" model="ir.rule">
@@ -405,6 +405,17 @@
             ('employee_id.company_id.x_default_gm_id.user_id', '=', user.id)]</field>
     </record>
 
+    <!-- Business units (Dec 2026): a General Manager's own loan is decided by
+         the Group Head and whoever signs for him. -->
+    <record id="ksw_deduction_rule_loan_group_head" model="ir.rule">
+        <field name="name">Deduction: Group Head signers see General Managers' own loans</field>
+        <field name="model_id" ref="model_ksw_deduction"/>
+        <field name="groups" eval="[(4, ref('group_loan_gm'))]"/>
+        <field name="domain_force">[
+            ('is_loan', '=', True),
+            ('employee_id', 'in', user._ksw_gm_escalation_employee_ids())]</field>
+    </record>
+
     <!-- Deduction officers and all loan-workflow groups need to read the full
          hr.employee record for the employees on the deductions they manage.
          Without this, the deduction form crashes with "Access Denied by record
@@ -414,12 +425,25 @@
         <field name="name">Employee: Deduction officers and loan approvers see all employees</field>
         <field name="model_id" ref="hr.model_hr_employee"/>
         <field name="domain_force">[(1, '=', 1)]</field>
-        <field name="groups" eval="[(4, ref('group_deduction_officer')),
-                                    (4, ref('group_acc_data_entry')),
-                                    (4, ref('group_loan_hr')),
-                                    (4, ref('group_loan_acc')),
-                                    (4, ref('group_loan_gm')),
-                                    (4, ref('group_loan_disbursement'))]"/>
+        <!-- (6, 0, ...): the Loan GM is removed on existing databases too. A Loan GM runs one
+             business unit; company-wide access made T. Shakhs see every employee (Dec 2026). -->
+        <field name="groups" eval="[(6, 0, [ref('group_deduction_officer'), ref('group_acc_data_entry'),
+                                            ref('group_loan_hr'), ref('group_loan_acc'),
+                                            ref('group_loan_disbursement')])]"/>
+        <!-- Read only: these roles pick employees, HR edits them. With 1111 an accountant
+             could edit any employee, even change his manager and so his own scope. -->
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_hr_employee_loan_gm_departments" model="ir.rule">
+        <field name="name">Employee: Loan GM sees the departments they sign for</field>
+        <field name="model_id" ref="hr.model_hr_employee"/>
+        <field name="domain_force">['|', ('department_id.x_effective_gm_signer_ids.user_id', '=', user.id), ('id', 'in', user._ksw_gm_escalation_employee_ids())]</field>
+        <field name="groups" eval="[(4, ref('group_loan_gm'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
     </record>
 
     <!-- The accounting data-entry team owns non-loan deductions outright:
@@ -505,7 +529,7 @@
         <field name="model_id" ref="model_ksw_deduction"/>
         <field name="groups" eval="[(4, ref('KSW_base_security.group_manager_assistant'))]"/>
         <field name="domain_force">[('is_loan', '=', True),
-            ('employee_id.parent_id.user_id', 'in', user._ksw_assisted_manager_ids())]</field>
+            '|', ('employee_id.parent_id.user_id', 'in', user._ksw_assisted_manager_ids()), ('employee_id.department_id', 'in', user._ksw_assisted_department_ids())]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>
@@ -519,7 +543,7 @@
         <field name="domain_force">[('is_loan', '=', True),
             ('state', '=', 'draft'),
             ('approval_state', 'in', [False, 'pending_dm']),
-            ('employee_id.parent_id.user_id', 'in', user._ksw_assisted_manager_ids())]</field>
+            '|', ('employee_id.parent_id.user_id', 'in', user._ksw_assisted_manager_ids()), ('employee_id.department_id', 'in', user._ksw_assisted_department_ids())]</field>
         <field name="perm_read" eval="False"/>
         <field name="perm_write" eval="True"/>
         <field name="perm_create" eval="True"/>
@@ -534,7 +558,7 @@
         <field name="name">Employee: manager assistant sees delegated teams' employees</field>
         <field name="model_id" ref="hr.model_hr_employee"/>
         <field name="groups" eval="[(4, ref('KSW_base_security.group_manager_assistant'))]"/>
-        <field name="domain_force">[('parent_id.user_id', 'in', user._ksw_assisted_manager_ids())]</field>
+        <field name="domain_force">['|', ('parent_id.user_id', 'in', user._ksw_assisted_manager_ids()), ('department_id', 'in', user._ksw_assisted_department_ids())]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>

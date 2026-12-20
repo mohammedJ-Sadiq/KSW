@@ -88,18 +88,70 @@ class HrEmployee(models.Model):
     # Sync main_calendar_id → resource_calendar_id (Working Schedule)
     # ------------------------------------------------------------------
 
+    # The two must stay one value: attendance reads main_calendar_id, time off
+    # reads the contract's resource_calendar_id.  When they differ, attendance
+    # charges a day that no time off can cover — a Saturday on the 44 h
+    # schedule counted 0 days on the 40 h one and core refused to validate the
+    # leave (KSWCO leave 5406, Dec 2026).  The server cannot tell a contract
+    # schedule the user chose from the one the form fills in by default, so
+    # the main schedule wins whenever it is given.
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            if vals.get('main_calendar_id') and not vals.get('resource_calendar_id'):
+            if vals.get('main_calendar_id'):
                 vals['resource_calendar_id'] = vals['main_calendar_id']
         employees = super().create(vals_list)
         return employees
 
     def write(self, vals):
-        if 'main_calendar_id' in vals and 'resource_calendar_id' not in vals:
+        if vals.get('main_calendar_id'):
             vals['resource_calendar_id'] = vals['main_calendar_id']
-        return super().write(vals)
+        elif 'main_calendar_id' in vals and 'resource_calendar_id' not in vals:
+            vals['resource_calendar_id'] = False
+        res = super().write(vals)
+        if vals.get('resource_calendar_id') and 'main_calendar_id' not in vals:
+            # The contract schedule edited on its own: carry it to the main
+            # schedule of employees that use one, or the two drift apart.
+            followers = self.sudo().filtered(
+                lambda e: e.main_calendar_id
+                and e.main_calendar_id.id != vals['resource_calendar_id'])
+            if followers:
+                followers.write({'main_calendar_id': vals['resource_calendar_id']})
+        return res
+
+    @api.model
+    def _ksw_repair_contract_schedules(self):
+        """Put the main schedule on every contract that drifted from it, and
+        recount the open time off of those employees on the corrected
+        schedule.  Returns ``(employees, leaves)`` repaired.
+
+        Annual and end-of-service requests are left alone: their duration is
+        stamped from the balance at request time (Odoo 19 Pitfalls #33).
+        Approved requests are left alone too: they are history.
+        """
+        employees = self.sudo().search([('main_calendar_id', '!=', False)]).filtered(
+            lambda e: e.resource_calendar_id != e.main_calendar_id)
+        Leave = self.env.get('hr.leave')
+        leaves = Leave.browse() if Leave is not None else None
+        if not employees:
+            return employees, leaves
+        for employee in employees:
+            employee.write({'resource_calendar_id': employee.main_calendar_id.id})
+        if Leave is not None:
+            leaves = Leave.sudo().search([
+                ('employee_id', 'in', employees.ids),
+                ('state', 'in', ['draft', 'confirm', 'validate1']),
+            ]).filtered(lambda l: not any(
+                flag in l.holiday_status_id._fields and l.holiday_status_id[flag]
+                for flag in ('is_annual_leave', 'is_eos_leave')))
+            if leaves:
+                # A leave's calendar, hours and duration are stored computes
+                # that depend on employee_id, not on the contract; say the
+                # employee changed so the whole chain is recomputed.
+                leaves.modified(['employee_id'])
+                self.env.flush_all()
+        return employees, leaves
 
     def _compute_leave_status(self):
         """Override to fall back to the leave's date_to when

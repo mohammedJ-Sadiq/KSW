@@ -477,6 +477,10 @@ class TestPayEntryUX(PayEntryCommon):
         for dept in (manages or []):
             dept.sudo().write({'manager_id': employee.id})
         if assists:
+            # Delegation is the Manager Assistant right plus the link, as in
+            # time off (_ksw_assisted_manager_ids): the link alone is nothing.
+            user.sudo().write({'group_ids': [(4, self.env.ref(
+                'KSW_base_security.group_manager_assistant').id)]})
             assists.sudo().write({'x_assistant_ids': [(4, user.id)]})
         return user
 

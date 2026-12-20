@@ -52,14 +52,35 @@ class KswAnnualLeave(models.Model):
     @api.depends('allocation_id', 'allocation_id.leaves_taken')
     def _compute_leaves_taken(self):
         for rec in self:
-            try:
-                # Use exists() to avoid MissingError on deleted allocation
-                if rec.allocation_id and rec.allocation_id.exists():
-                    rec.leaves_taken = rec.allocation_id.leaves_taken
-                else:
-                    rec.leaves_taken = 0.0
-            except MissingError:
-                rec.leaves_taken = 0.0
+            rec.leaves_taken = rec._annual_days_taken()
+
+    def _annual_days_taken(self, exclude_leave_ids=()):
+        """Days the approved annual leaves take from this record's
+        allocation, counted from approval rather than from their first day.
+
+        Not ``allocation.leaves_taken``: on KSWCO's Odoo build that field
+        passes ``ignore_future=True`` and leaves out an approved vacation
+        that has not started. A request is approved at GM final, days before
+        the employee leaves, and in that gap the balance still offered the
+        whole vacation again (leave 5436, Dec 2026). ``exclude_leave_ids``
+        leaves a request out, to ask what is available to that request.
+        """
+        self.ensure_one()
+        try:
+            alloc = self.allocation_id.sudo()
+            if not alloc or not alloc.exists():
+                return 0.0
+        except MissingError:
+            return 0.0
+        employee = alloc.employee_id
+        if exclude_leave_ids:
+            employee = employee.with_context(
+                ignored_leave_ids=list(exclude_leave_ids))
+        consumed = employee._get_consumed_leaves(
+            alloc.holiday_status_id, fields.Date.context_today(self),
+            ignore_future=False)[0]
+        return consumed[alloc.employee_id][alloc.holiday_status_id][alloc][
+            'leaves_taken']
     remaining_balance = fields.Float(
         string='Remaining Balance',
         compute='_compute_remaining_balance',
@@ -687,12 +708,7 @@ class KswAnnualLeave(models.Model):
             }] + segments
 
         # Get previously taken vacation days (excluding current leave)
-        taken = 0.0
-        try:
-            if ksw_rec and ksw_rec.allocation_id and ksw_rec.allocation_id.exists():
-                taken = ksw_rec.allocation_id.sudo().leaves_taken or 0.0
-        except MissingError:
-            taken = 0.0
+        taken = ksw_rec._annual_days_taken() if ksw_rec else 0.0
         taken = max(taken - exclude_days, 0.0)
 
         # Deduct previously-taken days FIFO from oldest segments.

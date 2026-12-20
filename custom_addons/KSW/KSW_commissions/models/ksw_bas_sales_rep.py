@@ -23,6 +23,13 @@ _BRANCH_MARKER = re.compile(r'(^\s*K\s*-\s*)|(\s*-\s*K\s*$)', re.IGNORECASE)
 # (March 2026 workbook, row 31) — flagging it was a mistake corrected in
 # 19.0.4.47.0.
 _HOUSE_NAME = re.compile(r'sales\s+manager|عملاء\s+قسم', re.IGNORECASE)
+# Of those, the defaulted accounts (المتعثر) the workbook lists in its
+# company block: "Sales manager" only, not the projects department.
+_DEFAULTED_NAME = re.compile(r'sales\s+manager', re.IGNORECASE)
+
+
+# A Customer Rep by Month code meaning "nobody": not commissionable.
+NOBODY_CODE = '0'
 
 
 def _normalise(name):
@@ -52,6 +59,18 @@ class KswBasSalesRep(models.Model):
         help='This code is a company/house account, not a person (e.g. '
              '"Company collector"). Its customers earn nobody commission '
              'and are not reported as missing a rep.')
+    x_target_from_payment = fields.Boolean(
+        'Payment Is Target When Nothing Due', default=True,
+        help='When a customer of this rep owed nothing yet paid in the '
+             'month, the payment becomes its collection target (as the '
+             'commission workbook does for the reps). Off for the Company '
+             'collector, whose list the workbook builds without it.')
+    x_is_defaulted = fields.Boolean(
+        'Defaulted Accounts',
+        help='This No Commission code holds the defaulted accounts '
+             '(المتعثر). Their target is shown on the sheet as the '
+             'company\'s defaulted target and added to "Company Target '
+             'incl. Defaulted", as the workbook does.')
     state = fields.Selection([
         ('todo', 'Needs an Employee'),
         ('mapped', 'Mapped'),
@@ -138,6 +157,7 @@ class KswBasSalesRep(models.Model):
             vals['code'] = code
             if _HOUSE_NAME.search(name or ''):
                 vals['is_house'] = True
+                vals['x_is_defaulted'] = bool(_DEFAULTED_NAME.search(name))
             else:
                 employee = self._suggest_employee(name)
                 if employee:
@@ -183,4 +203,7 @@ class KswBasSalesRep(models.Model):
 
     @api.model
     def _house_codes(self):
-        return set(self.sudo().search([('is_house', '=', True)]).mapped('code'))
+        # NOBODY_CODE: "credited to no one" in Customer Rep by Month (the
+        # workbook lists the customer with a blank collector).
+        return set(self.sudo().search([('is_house', '=', True)]).mapped(
+            'code')) | {NOBODY_CODE}

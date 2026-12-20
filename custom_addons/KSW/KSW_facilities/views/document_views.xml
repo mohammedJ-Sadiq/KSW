@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ksw_document_form_facility" model="ir.ui.view">
+        <field name="name">ksw.document.form.facility</field>
+        <field name="model">ksw.document</field>
+        <field name="inherit_id" ref="KSW_documents.view_ksw_document_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='registration_id']" position="before">
+                <field name="facility_id" invisible="applies_to != 'facility'" readonly="state != 'draft'"
+                       required="applies_to == 'facility'" options="{'no_create': True}"/>
+            </xpath>
+            <xpath expr="//field[@name='registration_id']" position="attributes">
+                <attribute name="invisible">applies_to not in ('company', 'facility')</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_ksw_document_type_list_facility" model="ir.ui.view">
+        <field name="name">ksw.document.type.list.facility</field>
+        <field name="model">ksw.document.type</field>
+        <field name="inherit_id" ref="KSW_documents.view_ksw_document_type_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='required_for']" position="after">
+                <field name="x_facility_kind" invisible="applies_to != 'facility'" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

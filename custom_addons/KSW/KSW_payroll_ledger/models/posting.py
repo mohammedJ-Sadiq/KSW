@@ -51,6 +51,11 @@ class KswPayrollEntity(models.Model):
     payable_account_id = fields.Many2one(
         'account.account', string='Salaries Payable', required=True,
         help='Credited with the net of every salary this entity pays.')
+    settlement_account_id = fields.Many2one(
+        'account.account', string='Settlements Payable',
+        help="Credited with the net of a vacation / EOS settlement at GM final approval and "
+             "cleared by its payment, so settlements never mix with the month's salaries. "
+             'Empty: the Salaries Payable.')
     default_group_id = fields.Many2one(
         'ksw.payroll.posting.group', string='Default Posting Group', required=True,
         help="For this entity's staff whose department names no posting group.")
@@ -107,6 +112,11 @@ class KswPayrollPostingGroup(models.Model):
     map_ids = fields.One2many('ksw.payroll.posting.map', 'group_id', string='Accounts', copy=True)
     department_ids = fields.One2many('hr.department', 'x_posting_group_id', string='Departments')
     employee_count = fields.Integer(compute='_compute_employee_count')
+    cost_centre_id = fields.Many2one(
+        'account.analytic.account', string='Default Cost Centre',
+        help='Where the pay of its people is charged when the employee has no Work '
+             'Cost Centre of his own (e.g. every Saudi on 3201010010 is «مركز تكلفة '
+             'الموظفين السعوديين» in BAS).')
     note = fields.Text()
 
     def _compute_employee_count(self):
@@ -119,6 +129,14 @@ class KswPayrollPostingMap(models.Model):
     _name = 'ksw.payroll.posting.map'
     _description = 'Payroll Posting Map'
     _order = 'group_id, category_id desc, id'
+
+    @api.depends('group_id', 'category_id')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.group_id.display_name,
+                rec.category_id.display_name,
+            ])) or str(rec.id)
 
     group_id = fields.Many2one('ksw.payroll.posting.group', required=True, ondelete='cascade')
     category_id = fields.Many2one(
@@ -138,6 +156,14 @@ class KswPayrollPostingMap(models.Model):
 class KswPayrollEmployeePosting(models.Model):
     _name = 'ksw.payroll.employee.posting'
     _description = 'Payroll Posting Exception'
+
+    @api.depends('employee_id', 'category_id')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.employee_id.name,
+                rec.category_id.display_name,
+            ])) or str(rec.id)
 
     employee_id = fields.Many2one('hr.employee', required=True, ondelete='cascade')
     category_id = fields.Many2one(
@@ -251,7 +277,7 @@ class HrEmployee(models.Model):
     _inherit = 'hr.employee'
 
     x_posting_preview = fields.Html(
-        string='Where His Salary Goes', compute='_compute_posting_preview', compute_sudo=True,
+        string='Where the Salary Is Posted', compute='_compute_posting_preview', compute_sudo=True,
         sanitize=False, groups='hr.group_hr_user',
         help='Every part of his salary, the account it is booked to and why: his posting '
              'group or one of his exceptions. Paid by his own entity.')

@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Starting catalogue (design review, 16 Dec 2026). noupdate: HR edits it. -->
+    <record id="cat_salary_certificate" model="ksw.hr.desk.category">
+        <field name="name">Salary Certificate</field>
+        <field name="sequence">10</field>
+        <field name="group">letters</field>
+        <field name="icon">fa-file-text-o</field>
+        <field name="target_days">2</field>
+        <field name="letter_type">salary</field>
+        <field name="details_required" eval="False"/>
+        <field name="description">For a bank, an embassy, a landlord or a school. Say who it is addressed to.</field>
+    </record>
+    <record id="cat_employment_certificate" model="ksw.hr.desk.category">
+        <field name="name">Employment Certificate</field>
+        <field name="sequence">20</field>
+        <field name="group">letters</field>
+        <field name="icon">fa-id-card-o</field>
+        <field name="target_days">2</field>
+        <field name="letter_type">employment</field>
+        <field name="details_required" eval="False"/>
+        <field name="description">Confirms that you work here, your job and since when. No salary on it.</field>
+    </record>
+    <record id="cat_experience_certificate" model="ksw.hr.desk.category">
+        <field name="name">Experience Certificate</field>
+        <field name="sequence">30</field>
+        <field name="group">letters</field>
+        <field name="icon">fa-certificate</field>
+        <field name="target_days">3</field>
+        <field name="description">For employees leaving the company: the period and the jobs held.</field>
+    </record>
+    <record id="cat_payslip_question" model="ksw.hr.desk.category">
+        <field name="name">Payslip or Deduction Question</field>
+        <field name="sequence">40</field>
+        <field name="group">questions</field>
+        <field name="icon">fa-money</field>
+        <field name="target_days">2</field>
+        <field name="description">Name the month and the line you are asking about. If you were paid short, use Payslip Paid Short instead.</field>
+    </record>
+    <record id="cat_leave_balance" model="ksw.hr.desk.category">
+        <field name="name">Leave Balance Question</field>
+        <field name="sequence">50</field>
+        <field name="group">questions</field>
+        <field name="icon">fa-calendar</field>
+        <field name="target_days">2</field>
+        <field name="description">Your leave balance, how it is counted, or a day that looks wrong.</field>
+    </record>
+    <record id="cat_policy_question" model="ksw.hr.desk.category">
+        <field name="name">Policy Question</field>
+        <field name="sequence">60</field>
+        <field name="group">questions</field>
+        <field name="icon">fa-book</field>
+        <field name="target_days">3</field>
+        <field name="description">Working hours, allowances, travel, any company rule.</field>
+    </record>
+    <record id="cat_bank_change" model="ksw.hr.desk.category">
+        <field name="name">Bank Account Change</field>
+        <field name="sequence">70</field>
+        <field name="group">personal</field>
+        <field name="icon">fa-university</field>
+        <field name="target_days">3</field>
+        <field name="description">Attach the bank letter or IBAN certificate in your name.</field>
+    </record>
+    <record id="cat_contact_change" model="ksw.hr.desk.category">
+        <field name="name">Address, Phone or Family</field>
+        <field name="sequence">80</field>
+        <field name="group">personal</field>
+        <field name="icon">fa-address-book-o</field>
+        <field name="target_days">3</field>
+        <field name="description">New address, phone number, marriage, a new child.</field>
+    </record>
+    <record id="cat_id_correction" model="ksw.hr.desk.category">
+        <field name="name">Name or ID Correction</field>
+        <field name="sequence">90</field>
+        <field name="group">personal</field>
+        <field name="icon">fa-pencil-square-o</field>
+        <field name="target_days">3</field>
+        <field name="description">Attach the document that shows the correct value.</field>
+    </record>
+    <record id="cat_iqama" model="ksw.hr.desk.category">
+        <field name="name">Iqama</field>
+        <field name="sequence">100</field>
+        <field name="group">government</field>
+        <field name="icon">fa-id-badge</field>
+        <field name="target_days">5</field>
+        <field name="description">Renewal, a lost card, a correction.</field>
+    </record>
+    <record id="cat_exit_reentry" model="ksw.hr.desk.category">
+        <field name="name">Exit and Re-entry Visa</field>
+        <field name="sequence">110</field>
+        <field name="group">government</field>
+        <field name="icon">fa-plane</field>
+        <field name="target_days">5</field>
+        <field name="description">Give the travel dates. A visa for annual leave starts from your time off request.</field>
+    </record>
+    <record id="cat_gosi_certificate" model="ksw.hr.desk.category">
+        <field name="name">GOSI Certificate</field>
+        <field name="sequence">120</field>
+        <field name="group">government</field>
+        <field name="icon">fa-shield</field>
+        <field name="target_days">3</field>
+        <field name="description">A certificate of your GOSI registration and wage.</field>
+    </record>
+    <record id="cat_qiwa_contract" model="ksw.hr.desk.category">
+        <field name="name">Qiwa Contract</field>
+        <field name="sequence">130</field>
+        <field name="group">government</field>
+        <field name="icon">fa-handshake-o</field>
+        <field name="target_days">5</field>
+        <field name="description">Your contract on Qiwa: approval, a change, a question.</field>
+    </record>
+    <record id="cat_insurance_dependant" model="ksw.hr.desk.category">
+        <field name="name">Add a Dependant to Medical Insurance</field>
+        <field name="sequence">140</field>
+        <field name="group">insurance</field>
+        <field name="icon">fa-user-plus</field>
+        <field name="target_days">5</field>
+        <field name="description">Attach the dependant's ID and the family document.</field>
+    </record>
+    <record id="cat_insurance_card" model="ksw.hr.desk.category">
+        <field name="name">Medical Insurance Card</field>
+        <field name="sequence">150</field>
+        <field name="group">insurance</field>
+        <field name="icon">fa-medkit</field>
+        <field name="target_days">3</field>
+        <field name="description">A new or lost card, or the class on it.</field>
+    </record>
+    <record id="cat_insurance_claim" model="ksw.hr.desk.category">
+        <field name="name">Insurance Claim Problem</field>
+        <field name="sequence">160</field>
+        <field name="group">insurance</field>
+        <field name="icon">fa-heartbeat</field>
+        <field name="target_days">5</field>
+        <field name="description">A refused or unpaid claim: attach what the insurer sent.</field>
+    </record>
+    <record id="cat_complaint" model="ksw.hr.desk.category">
+        <field name="name">Complaint or Grievance</field>
+        <field name="sequence">170</field>
+        <field name="group">complaints</field>
+        <field name="icon">fa-comments-o</field>
+        <field name="target_days">5</field>
+        <field name="confidential" eval="True"/>
+        <field name="description">Seen only by the HR Desk Manager and the person they choose to handle it. Your manager does not see it.</field>
+    </record>
+    <record id="cat_misconduct" model="ksw.hr.desk.category">
+        <field name="name">Report Misconduct</field>
+        <field name="sequence">180</field>
+        <field name="group">complaints</field>
+        <field name="icon">fa-exclamation-triangle</field>
+        <field name="target_days">5</field>
+        <field name="confidential" eval="True"/>
+        <field name="description">Harassment, fraud, safety. Seen only by the HR Desk Manager and the handler.</field>
+    </record>
+    <record id="cat_medical_matter" model="ksw.hr.desk.category">
+        <field name="name">Medical Matter</field>
+        <field name="sequence">190</field>
+        <field name="group">complaints</field>
+        <field name="icon">fa-user-md</field>
+        <field name="target_days">3</field>
+        <field name="confidential" eval="True"/>
+        <field name="description">A health matter HR should know about. Kept confidential.</field>
+    </record>
+    <record id="cat_time_off" model="ksw.hr.desk.category">
+        <field name="name">Time Off</field>
+        <field name="sequence">200</field>
+        <field name="group">own_request</field>
+        <field name="kind">redirect</field>
+        <field name="icon">fa-sun-o</field>
+        <field name="redirect_action">hr_holidays.hr_leave_action_my</field>
+        <field name="redirect_new_form" eval="True"/>
+        <field name="details_required" eval="False"/>
+        <field name="description">Annual leave, sick leave and every other leave type: opens a new time off request.</field>
+    </record>
+    <record id="cat_loan" model="ksw.hr.desk.category">
+        <field name="name">Loan or Advance</field>
+        <field name="sequence">210</field>
+        <field name="group">own_request</field>
+        <field name="kind">redirect</field>
+        <field name="icon">fa-credit-card</field>
+        <field name="redirect_action">KSW_deduction.action_ksw_loan_request</field>
+        <field name="redirect_new_form" eval="False"/>
+        <field name="details_required" eval="False"/>
+        <field name="description">Opens the loan request.</field>
+    </record>
+    <record id="cat_paid_short" model="ksw.hr.desk.category">
+        <field name="name">Payslip Paid Short</field>
+        <field name="sequence">220</field>
+        <field name="group">own_request</field>
+        <field name="kind">redirect</field>
+        <field name="icon">fa-exclamation-circle</field>
+        <field name="redirect_action">KSW_payroll.action_ksw_my_revision_requests</field>
+        <field name="redirect_new_form" eval="True"/>
+        <field name="details_required" eval="False"/>
+        <field name="description">A confirmed payslip paid you less than due: opens a salary revision request.</field>
+    </record>
+</odoo>

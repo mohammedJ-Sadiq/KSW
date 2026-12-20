@@ -81,7 +81,7 @@
                 </div>
                 <footer>
                     <button name="action_confirm" type="object" string="Couple Now" class="btn-primary"/>
-                    <button special="cancel" string="Cancel"/>
+                    <button special="cancel" string="Discard"/>
                 </footer>
             </form>
         </field>
@@ -95,6 +95,8 @@
             <list string="Tedders" create="0" decoration-warning="not x_head_id">
                 <field name="x_can_couple" column_invisible="True"/>
                 <field name="name"/>
+                <field name="state" widget="badge" optional="hide"
+                       decoration-success="state == 'confirmed'" decoration-warning="state == 'draft'"/>
                 <field name="plate_number" optional="show"/>
                 <field name="x_head_id"/>
                 <field name="x_head_plate" optional="show"/>

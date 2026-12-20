@@ -44,7 +44,7 @@ class KswPayBatchExport(models.Model):
         """Download this batch's entries as an .xlsx workbook."""
         self.ensure_one()
         if not self.entry_ids:
-            raise UserError(_('There is nothing to export — this batch has '
+            raise UserError(_('There is nothing to export — this component has '
                               'no entries yet.'))
 
         content = self._build_entries_workbook()
@@ -222,7 +222,7 @@ class KswPayBatchExport(models.Model):
         scope = self.department_id.name or self.site_id.name or _('Company')
         states = dict(self._fields['state']._description_selection(self.env))
         lines = [
-            (_('Batch'), self.name or ''),
+            (_('Reference'), self.name or ''),
             (_('Component'), self.component_id.name or ''),
             (_('Scope'), scope),
             (_('Period'),

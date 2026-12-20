@@ -46,7 +46,7 @@
                             <field name="state" column_invisible="True"/>
                             <field name="applies_to" column_invisible="True"/>
                             <field name="type_id" options="{'no_create': True}" readonly="state != 'draft'"/>
-                            <field name="vehicle_id" options="{'no_create': True}" readonly="state != 'draft'"
+                            <field name="vehicle_id" context="{'ksw_with_documents_only': True}" options="{'no_create': True}" readonly="state != 'draft'"
                                    invisible="applies_to != 'vehicle'"/>
                             <field name="employee_id" options="{'no_create': True}" readonly="state != 'draft'"
                                    invisible="applies_to != 'employee'"/>

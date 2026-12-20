@@ -6,3 +6,10 @@ from . import res_company
 from . import res_config_settings
 from . import res_users
 from . import ksw_user_group_log
+from . import ksw_access_policy
+from . import ksw_access_role
+from . import ir_actions_report
+from . import ksw_business_unit
+from . import ksw_unit_steps_mixin
+from . import ksw_assistant_review_mixin
+from . import ir_ui_menu

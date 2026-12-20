@@ -2,6 +2,14 @@ from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
 
+def _fill_report(env, request, odometer=1000):
+    """The minimum repair report Complete asks for (Dec 2026): a labour line
+    naming a technician, and an odometer reading."""
+    ext = env.ref('KSW_workshop.technician_external_service_location')
+    request.sudo().write({'labor_line_ids': [(0, 0, {'description': 'Work done (test)', 'technician_id': ext.id})],
+                          'odometer_reading': request.sudo().odometer_reading or odometer})
+
+
 @tagged('post_install', '-at_install')
 class TestWorkshopIssue(TransactionCase):
     """Buy tyres into the workshop warehouse, fit them on a repair, complete it:
@@ -69,6 +77,7 @@ class TestWorkshopIssue(TransactionCase):
         line = request.part_line_ids
         self.assertEqual(line.x_available_qty, 4.0)
         self.assertAlmostEqual(line.unit_cost, 900.0)          # estimate until issued
+        _fill_report(self.env, request)
         request.with_user(self.user_manager).action_complete()
 
         self.assertEqual(request.state, 'completed')
@@ -88,6 +97,7 @@ class TestWorkshopIssue(TransactionCase):
     def test_short_stock_blocks_completion_and_moves_nothing(self):
         request = self._repair(qty=5.0)
         with self.assertRaises(UserError):
+            _fill_report(self.env, request)
             request.with_user(self.user_manager).action_complete()
         self.assertEqual(request.state, 'in_progress')
         self.assertFalse(request.x_issue_picking_id)
@@ -98,17 +108,20 @@ class TestWorkshopIssue(TransactionCase):
                                                      'driver_id': self.employee.id})
         request = self._repair(vehicle=bare)
         with self.assertRaises(UserError):
+            _fill_report(self.env, request)
             request.with_user(self.user_manager).action_complete()
         self.assertEqual(request.state, 'in_progress')
 
     def test_technician_cannot_complete_and_nothing_is_issued(self):
         request = self._repair()
         with self.assertRaises(UserError):
+            _fill_report(self.env, request)
             request.with_user(self.user_technician).action_complete()
         self.assertFalse(request.x_issue_picking_id)
 
     def test_issued_line_is_locked(self):
         request = self._repair()
+        _fill_report(self.env, request)
         request.with_user(self.user_manager).action_complete()
         with self.assertRaises(UserError):
             request.part_line_ids.sudo().write({'quantity': 1.0})

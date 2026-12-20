@@ -30,6 +30,25 @@ class KswBasCustomer(models.Model):
         help='Same resolution as effective_sales_rep_id, for collection '
              '(x_collection_rep_id override, else collector_name).',
     )
+    # Commission scope per customer: a decision of the business that BAS
+    # does not record (e.g. a sister company, or a customer who always pays
+    # upfront and was never given credit). Read by ksw.sales.commission.bas.
+    x_no_sales_commission = fields.Boolean(
+        'Excluded from Sales Commission',
+        help='Sales to this customer earn nobody sales commission.')
+    x_no_collection_commission = fields.Boolean(
+        'Excluded from Collection Commission',
+        help='Receipts from this customer, and its collection target, count '
+             'for nobody — not for a rep, not in the company totals. E.g. a '
+             'sister company, or a customer who pays upfront with no credit '
+             'limit.')
+    x_no_grace_period = fields.Boolean(
+        'Pays Upfront (No Grace Period)',
+        help='The customer gets no payment term: its whole balance at the '
+             'start of the month is its collection target, and only what it '
+             'pays against that balance counts as collected — a payment for '
+             'the month\'s own goods does not.')
+    x_commission_note = fields.Char('Commission Note')
 
     @api.model
     def sync_from_bas(self, deadline=None, commit=True):

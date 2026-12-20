@@ -202,12 +202,6 @@ msgid "Display Name"
 msgstr ""
 
 #. module: KSW_ai_assistant
-#. odoo-javascript
-#: code:addons/KSW_ai_assistant/static/src/chat/ai_chat.js:0
-msgid "Employees absent more than 3 days last month"
-msgstr ""
-
-#. module: KSW_ai_assistant
 #: model:ir.model.fields,help:KSW_ai_assistant.field_res_config_settings__ksw_ai_model
 msgid ""
 "Empty uses the provider default: openai/gpt-oss-120b on Groq, qwen3:8b on "
@@ -457,12 +451,6 @@ msgstr ""
 #. module: KSW_ai_assistant
 #. odoo-javascript
 #: code:addons/KSW_ai_assistant/static/src/chat/ai_chat.js:0
-msgid "Show me all loans above 5,000 SAR"
-msgstr ""
-
-#. module: KSW_ai_assistant
-#. odoo-javascript
-#: code:addons/KSW_ai_assistant/static/src/chat/ai_chat.js:0
 msgid "Something went wrong."
 msgstr ""
 
@@ -530,12 +518,6 @@ msgstr ""
 
 #. module: KSW_ai_assistant
 #. odoo-javascript
-#: code:addons/KSW_ai_assistant/static/src/chat/ai_chat.js:0
-msgid "Total deductions per department this month"
-msgstr ""
-
-#. module: KSW_ai_assistant
-#. odoo-javascript
 #: code:addons/KSW_ai_assistant/static/src/chat/ai_chat.xml:0
 msgid "Total of all"
 msgstr ""
@@ -567,12 +549,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/KSW_ai_assistant/static/src/chat/ai_chat.js:0
 msgid "What changed compared with last month?"
-msgstr ""
-
-#. module: KSW_ai_assistant
-#. odoo-javascript
-#: code:addons/KSW_ai_assistant/static/src/chat/ai_chat.js:0
-msgid "Who is on annual leave this week?"
 msgstr ""
 
 #. module: KSW_ai_assistant
@@ -625,4 +601,82 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_ai_assistant/models/ai_tools.py:0
 msgid "yes"
+msgstr ""
+
+#. module: KSW_ai_assistant
+#. odoo-python
+#: code:addons/KSW_ai_assistant/models/ai_suggestions.py:0
+msgid "Who is on annual leave this week?"
+msgstr ""
+
+#. module: KSW_ai_assistant
+#. odoo-python
+#: code:addons/KSW_ai_assistant/models/ai_suggestions.py:0
+msgid "Show me all active loans above 5,000 SAR"
+msgstr ""
+
+#. module: KSW_ai_assistant
+#. odoo-python
+#: code:addons/KSW_ai_assistant/models/ai_suggestions.py:0
+msgid "Total net salaries this month compared with last month"
+msgstr ""
+
+#. module: KSW_ai_assistant
+#. odoo-python
+#: code:addons/KSW_ai_assistant/models/ai_suggestions.py:0
+msgid "Which vehicles are in the workshop right now?"
+msgstr ""
+
+#. module: KSW_ai_assistant
+#. odoo-python
+#: code:addons/KSW_ai_assistant/models/ai_suggestions.py:0
+msgid "Open tickets by request type"
+msgstr ""
+
+#. module: KSW_ai_assistant
+#. odoo-python
+#: code:addons/KSW_ai_assistant/models/ai_suggestions.py:0
+msgid "Employees absent more than 3 days last month"
+msgstr ""
+
+#. module: KSW_ai_assistant
+#. odoo-python
+#: code:addons/KSW_ai_assistant/models/ai_suggestions.py:0
+msgid "Total deductions due this month per department"
+msgstr ""
+
+#. module: KSW_ai_assistant
+#. odoo-python
+#: code:addons/KSW_ai_assistant/models/ai_suggestions.py:0
+msgid "Explain my last payslip"
+msgstr ""
+
+#. module: KSW_ai_assistant
+#. odoo-python
+#: code:addons/KSW_ai_assistant/models/ai_suggestions.py:0
+msgid "How much is left on my loans and deductions?"
+msgstr ""
+
+#. module: KSW_ai_assistant
+#. odoo-python
+#: code:addons/KSW_ai_assistant/models/ai_suggestions.py:0
+msgid "My time off this year"
+msgstr ""
+
+#. module: KSW_ai_assistant
+#. odoo-python
+#: code:addons/KSW_ai_assistant/models/ai_suggestions.py:0
+msgid "Was I late or absent this month?"
+msgstr ""
+
+#. module: KSW_ai_assistant
+#. odoo-python
+#: code:addons/KSW_ai_assistant/models/ai_suggestions.py:0
+msgid "Status of my workshop requests"
+msgstr ""
+
+#. module: KSW_ai_assistant
+#. odoo-python
+#: code:addons/KSW_ai_assistant/models/ai_suggestions.py:0
+msgid "Status of my open tickets"
 msgstr ""

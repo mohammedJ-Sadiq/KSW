@@ -85,6 +85,8 @@ msgstr ""
 
 #. module: KSW_leave_approval
 #: model:ir.model,name:KSW_leave_approval.model_hr_leave
+#. odoo-python
+#: code:addons/KSW_leave_approval/models/ksw_business_unit.py:0
 msgid "Time Off"
 msgstr ""
 
@@ -98,4 +100,33 @@ msgstr ""
 #: code:addons/KSW_leave_approval/models/hr_leave.py:0
 msgid ""
 "Time off request must be confirmed (\"To Approve\") in order to approve it."
+msgstr ""
+
+#. module: KSW_leave_approval
+#: model:ir.model,name:KSW_leave_approval.model_ksw_business_unit
+msgid "Business Unit"
+msgstr ""
+
+#. module: KSW_leave_approval
+#. odoo-python
+#: code:addons/KSW_leave_approval/models/ksw_business_unit.py:0
+msgid "Direct manager approves"
+msgstr ""
+
+#. module: KSW_leave_approval
+#. odoo-python
+#: code:addons/KSW_leave_approval/models/ksw_business_unit.py:0
+msgid "HR approves"
+msgstr ""
+
+#. module: KSW_leave_approval
+#. odoo-python
+#: code:addons/KSW_leave_approval/models/ksw_business_unit.py:0
+msgid "Other time off and excuses"
+msgstr ""
+
+#. module: KSW_leave_approval
+#. odoo-python
+#: code:addons/KSW_leave_approval/models/ksw_business_unit.py:0
+msgid "manager"
 msgstr ""

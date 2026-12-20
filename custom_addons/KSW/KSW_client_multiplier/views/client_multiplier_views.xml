@@ -52,7 +52,7 @@
                         </div>
                     </div>
                     <group>
-                        <group string="«الرد المضاعف»">
+                        <group string="Client Multiplier">
                             <field name="current_multiplier"/>
                             <field name="current_since"/>
                             <field name="next_multiplier" invisible="not next_date"/>

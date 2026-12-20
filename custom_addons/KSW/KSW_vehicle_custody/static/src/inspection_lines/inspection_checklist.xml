@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="KSW_vehicle_custody.InspectionChecklist">
+        <div class="o_ksw_checklist w-100">
+            <!-- Progress, as the results-recording apps show it. -->
+            <div class="o_ksw_checklist_head d-flex align-items-center gap-3 mb-3">
+                <div class="fw-bold">Inspection results</div>
+                <div class="flex-grow-1 o_ksw_checklist_bar" t-if="progress.total">
+                    <div class="progress" role="progressbar" t-att-aria-valuenow="progress.percent"
+                         aria-valuemin="0" aria-valuemax="100">
+                        <div t-attf-class="progress-bar {{ progress.done === progress.total ? 'bg-success' : '' }}"
+                             t-attf-style="width: {{ progress.percent }}%"/>
+                    </div>
+                </div>
+                <div class="text-muted small text-nowrap" t-if="progress.total">
+                    Required: <b t-out="progress.done"/> of <b t-out="progress.total"/> recorded
+                </div>
+            </div>
+
+            <!-- Column headers, once: the grid keeps every row aligned under them. -->
+            <div class="o_ksw_checklist_grid o_ksw_checklist_cols text-muted small fw-semibold border-bottom pb-1 mb-2">
+                <span/>
+                <span>Item</span>
+                <span>Result</span>
+                <span class="text-end">Value</span>
+                <span>Remark · Photo</span>
+            </div>
+            <t t-foreach="sections" t-as="section" t-key="section.type">
+                <div class="o_ksw_checklist_section mb-3">
+                    <div class="o_ksw_checklist_section_title d-flex align-items-baseline gap-2 pb-1 mb-1 border-bottom">
+                        <span class="fw-semibold text-uppercase small" t-out="section.title"/>
+                        <span class="text-muted small" t-out="section.help"/>
+                    </div>
+                    <t t-foreach="section.records" t-as="rec" t-key="rec.id">
+                        <t t-set="st" t-value="status(rec)"/>
+                        <t t-set="manual" t-value="!rec.data.item_id"/>
+                        <div t-attf-class="o_ksw_checklist_row o_ksw_checklist_grid py-2 o_ksw_st_{{ st }}">
+                            <!-- Status light: grey to record, green recorded, empty optional. -->
+                            <span class="o_ksw_checklist_light" t-att-title="st === 'done' ? 'Recorded' : (st === 'todo' ? 'To record' : 'Optional')">
+                                <i t-if="st === 'done'" class="fa fa-check-circle text-success"/>
+                                <i t-elif="st === 'todo'" class="fa fa-circle-o text-warning"/>
+                                <i t-else="" class="fa fa-circle-thin text-muted"/>
+                            </span>
+
+                            <!-- The item -->
+                            <div class="o_ksw_checklist_item">
+                                <input t-if="manual and canWorkshop" type="text" class="o_input fw-semibold"
+                                       placeholder="Finding (e.g. Seat)" t-att-value="rec.data.name or ''"
+                                       t-on-change="(ev) => this.setText(rec, 'name', ev)"/>
+                                <span t-else="" class="fw-semibold" t-out="rec.data.name"/>
+                                <span t-if="st === 'todo'" class="text-danger ms-1" title="Required">*</span>
+                                <span t-if="rec.data.is_optional" class="text-muted small ms-1">(optional)</span>
+                            </div>
+
+                            <!-- Its own input -->
+                            <div class="o_ksw_checklist_input">
+                                <t t-if="rec.data.line_type === 'percent'">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="text-muted small text-nowrap">Last <t t-out="fmt(rec.data.previous_percent)"/>%</span>
+                                        <div t-if="canWorkshop" class="input-group input-group-sm o_ksw_pct">
+                                            <input type="number" min="0" max="100" step="1" class="form-control text-end"
+                                                   t-att-value="rec.data.percent"
+                                                   t-on-change="(ev) => this.setNumber(rec, 'percent', ev)"/>
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                        <span t-else="" class="fw-semibold o_ksw_pct text-end"><t t-out="fmt(rec.data.percent)"/>%</span>
+                                        <span t-if="change(rec) &gt; 0" class="badge text-bg-danger o_ksw_change">+<t t-out="fmt(change(rec))"/>%</span>
+                                        <span t-elif="change(rec) &lt; 0" class="badge text-bg-success o_ksw_change"><t t-out="fmt(change(rec))"/>%</span>
+                                        <span t-else="" class="text-muted small o_ksw_change">No change</span>
+                                    </div>
+                                </t>
+                                <t t-elif="rec.data.line_type === 'tank'">
+                                    <div t-if="canWorkshop" class="btn-group btn-group-sm" role="group">
+                                        <button type="button" t-att-disabled="!canWorkshop"
+                                                t-attf-class="btn {{ rec.data.tank_state === 'sound' ? 'btn-success' : 'btn-outline-secondary' }}"
+                                                t-on-click="() => this.setTank(rec, 'sound')">
+                                            <i class="fa fa-check me-1"/>سليم · Sound
+                                        </button>
+                                        <button type="button" t-att-disabled="!canWorkshop"
+                                                t-attf-class="btn {{ rec.data.tank_state === 'leak' ? 'btn-danger' : 'btn-outline-secondary' }}"
+                                                t-on-click="() => this.setTank(rec, 'leak')">
+                                            <i class="fa fa-tint me-1"/>يوجد تهريب · Leak
+                                        </button>
+                                    </div>
+                                    <span t-elif="rec.data.tank_state === 'sound'" class="badge text-bg-success"><i class="fa fa-check me-1"/>سليم · Sound</span>
+                                    <span t-elif="rec.data.tank_state === 'leak'" class="badge text-bg-danger"><i class="fa fa-tint me-1"/>يوجد تهريب · Leak</span>
+                                    <span t-else="" class="text-muted">Not recorded</span>
+                                </t>
+                                <t t-elif="rec.data.line_type === 'accounting'">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="text-muted small text-nowrap">Last changed on</span>
+                                        <input t-if="canAccounting" type="date" class="form-control form-control-sm o_ksw_date"
+                                               t-att-value="dateValue(rec)"
+                                               t-on-change="(ev) => this.setDate(rec, ev)"/>
+                                        <span t-elif="dateValue(rec)" class="fw-semibold" t-out="dateValue(rec)"/>
+                                        <span t-else="" class="text-muted fst-italic">Entered by Accounting</span>
+                                    </div>
+                                </t>
+                                <t t-else="">
+                                    <input t-if="canWorkshop" type="text" class="form-control form-control-sm o_ksw_text"
+                                           t-att-placeholder="rec.data.is_optional ? 'Optional' : 'What was found'"
+                                           t-att-value="rec.data.text_value or ''"
+                                           t-on-change="(ev) => this.setText(rec, 'text_value', ev)"/>
+                                    <span t-elif="rec.data.text_value" t-out="rec.data.text_value"/>
+                                    <span t-else="" class="text-muted">—</span>
+                                </t>
+                            </div>
+
+                            <!-- Value (Accounting's; the workshop may propose it) -->
+                            <div t-if="canWorkshop or canAccounting" class="o_ksw_checklist_value input-group input-group-sm align-self-center">
+                                <input type="number" min="0" step="0.01" class="form-control text-end" placeholder="0.00"
+                                       t-att-value="rec.data.value or ''"
+                                       t-on-change="(ev) => this.setNumber(rec, 'value', ev)"/>
+                                <span class="input-group-text">SAR</span>
+                            </div>
+                            <div t-else="" class="text-end" t-att-class="rec.data.value ? 'fw-semibold' : 'text-muted'">
+                                <t t-out="rec.data.value ? fmt(rec.data.value) + ' SAR' : '—'"/>
+                            </div>
+
+                            <!-- Remark and photo -->
+                            <div class="o_ksw_checklist_extra d-flex align-items-center gap-2">
+                                <input t-if="canWorkshop" type="text" class="form-control form-control-sm" placeholder="Remark"
+                                       t-att-value="rec.data.remark or ''"
+                                       t-on-change="(ev) => this.setText(rec, 'remark', ev)"/>
+                                <span t-else="" class="text-muted small" t-out="rec.data.remark or ''"/>
+                                <t t-set="photo" t-value="photoUrl(rec)"/>
+                                <a t-if="photo" t-att-href="photo" target="_blank" class="o_ksw_checklist_photo">
+                                    <img t-att-src="photo" alt="Photo"/>
+                                </a>
+                                <label t-if="canWorkshop" class="btn btn-sm btn-light mb-0" title="Add a photo">
+                                    <i class="fa fa-camera"/>
+                                    <input type="file" accept="image/*" capture="environment" class="d-none"
+                                           t-on-change="(ev) => this.onPhoto(rec, ev)"/>
+                                </label>
+                                <button t-if="photo and canWorkshop" type="button" class="btn btn-sm btn-link text-muted p-0"
+                                        title="Remove the photo" t-on-click="() => this.removePhoto(rec)">
+                                    <i class="fa fa-times"/>
+                                </button>
+                                <button t-if="manual and canWorkshop" type="button" class="btn btn-sm btn-link text-danger p-0 ms-auto"
+                                        title="Remove this finding" t-on-click="() => this.removeLine(rec)">
+                                    <i class="fa fa-trash"/>
+                                </button>
+                            </div>
+                        </div>
+                    </t>
+                    <button t-if="section.type === 'text' and canWorkshop" type="button"
+                            class="btn btn-link px-0 mt-1" t-on-click="addFinding">
+                        <i class="fa fa-plus me-1"/>Add a finding
+                    </button>
+                </div>
+            </t>
+
+            <div class="o_ksw_checklist_grid border-top pt-2 fw-bold" t-if="list.records.length">
+                <span/>
+                <span/>
+                <span class="text-end text-muted">Total value</span>
+                <span class="text-end"><t t-out="fmt(parent.total_value)"/> SAR</span>
+                <span/>
+            </div>
+        </div>
+    </t>
+</templates>

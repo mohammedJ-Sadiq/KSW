@@ -2,6 +2,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.fields import Domain
 
 # Suffix stamped on the bare hr.employee records the legacy history import
 # creates for requesters who never had an Odoo account (scripts/import_history.py).
@@ -57,7 +58,8 @@ class KswWorkshopRequest(models.Model):
     # both the guard and any future audit of "who can touch what" read
     # from the same place.
     _IMMUTABLE_FIELDS = {'employee_id'}
-    _STATE_FIELDS = {'state', 'rejection_reason', 'return_reason', 'completion_date'}
+    _STATE_FIELDS = {'state', 'rejection_reason', 'return_reason', 'completion_date',
+                     'x_close_reason', 'x_returned_date'}
     _INTERNAL_NOTE_FIELDS = {'note', 'note_to_requester'}
     _REPORT_FIELDS = {
         'entry_datetime', 'exit_datetime', 'odometer_reading', 'tire_pressure',
@@ -95,6 +97,13 @@ class KswWorkshopRequest(models.Model):
     x_on_behalf_of_id = fields.Many2one(
         'res.users', string='On Behalf Of', readonly=True, copy=False, index=True,
         help='The workshop requester this request was raised for by his assistant.')
+    # A Manager Assistant follows every request of his managers' departments
+    # (Dec 2026, user's decision): read-only, through
+    # rule_ksw_workshop_request_assistant and the Department Requests menu.
+    # Same reach as that rule, from _ksw_assistant_team_domain.
+    x_in_assisted_team = fields.Boolean(
+        string="My Managers' Department", compute='_compute_in_assisted_team',
+        search='_search_in_assisted_team')
     # A snapshot set by create() from the department of the supervisor whose
     # truck it is (_workshop_for_requester), not a compute: a supervisor who
     # moves department later must not move his old repairs to another
@@ -105,7 +114,7 @@ class KswWorkshopRequest(models.Model):
         ondelete='restrict', copy=False,
         default=lambda self: self._default_workshop_id(),
         help="The workshop doing the job: the home workshop of the requester's "
-             "department. A workshop manager can send it to another workshop.")
+             "department. Only an administrator can send it to another workshop.")
 
     # The four original values keep their keys; the rest were added once the
     # 17k imported descriptions showed what the workshop actually does — tyres
@@ -148,6 +157,9 @@ class KswWorkshopRequest(models.Model):
     x_can_toggle_cash_customer = fields.Boolean(
         compute='_compute_x_can_toggle_cash_customer',
     )
+    # The workshop comes from the requester's department; only an
+    # administrator sends a request to another one (user, 2026-11-30).
+    x_can_move_workshop = fields.Boolean(compute='_compute_x_can_move_workshop')
 
     # A client is a res.partner carrying the customer role — Odoo's native
     # marker, the same one KSW_commissions and the BAS customer importer
@@ -190,9 +202,14 @@ class KswWorkshopRequest(models.Model):
         'ksw.fleet.vehicle', string='Vehicle', tracking=True,
         compute='_compute_vehicle_id', store=True, readonly=False,
         domain="[('client_id', '=', client_id), ('vehicle_type', '=', vehicle_type), "
+               "('x_no_workshop', '=', False), "
                "'|', ('state', '=', 'confirmed'), ('id', '=', vehicle_id)]",
     )
     driver_id = fields.Many2one('hr.employee', string='Driver', tracking=True)
+    # The vehicle's custodian (HR-12) is its driver: filled in and locked
+    # (user, 2026-11-30). Only a vehicle custody names nobody for, a tedder
+    # or one not yet handed over, keeps the picker.
+    x_driver_from_custody = fields.Boolean(compute='_compute_driver_from_custody')
 
     # --- Cash Customer (walk-in): free-text mirror of the structured
     # client/vehicle fields above, for one-off work with no client/vehicle
@@ -213,14 +230,36 @@ class KswWorkshopRequest(models.Model):
         ('returned', 'Returned to Requester'),
         ('in_progress', 'In Progress'),
         ('completed', 'Completed'),
-        # History only since Oct 2026: the manager no longer rejects, he
-        # returns the request to the requester with a reason (action_return).
-        ('rejected', 'Rejected'),
+        # Dec 2026: "Close: No Work Needed" (duplicate, already done, no fault,
+        # withdrawn, not resubmitted). Before Oct 2026 this was Reject; the
+        # value is kept so every report already counts it as closed.
+        ('rejected', 'Closed: No Work Needed'),
     ], default='new', tracking=True, copy=False, required=True)
 
     note = fields.Text(string='Internal Note')
+    # Home ▸ Waiting for you (Dec 2026): the workshop manager triages new
+    # requests and completes the ones in progress, at his own workshops; a
+    # requester has a returned request to fix or withdraw. KSW_vehicle_custody
+    # narrows it for its vehicle receipts.
+    x_is_pending_my_action = fields.Boolean(compute='_compute_is_pending_my_action',
+                                            search='_search_is_pending_my_action', string='Waiting for Me')
     note_to_requester = fields.Text(string='Note to Requester')
-    rejection_reason = fields.Text()
+    rejection_reason = fields.Text(string='Why Closed')
+    x_close_reason = fields.Selection([
+        ('duplicate', 'Duplicate request'),
+        ('already_done', 'Work already done'),
+        ('no_fault', 'No fault found'),
+        ('withdrawn', 'Withdrawn by the requester'),
+        ('not_resubmitted', 'Not resubmitted in time'),
+        ('other', 'Other'),
+    ], string='Closed Because', copy=False, readonly=True)
+    x_returned_date = fields.Datetime(string='Returned On', copy=False, readonly=True)
+    x_duplicate_note = fields.Char(
+        compute='_compute_duplicate_note', string='Same Vehicle',
+        help="An open request for this vehicle, or one completed in the last 7 days.")
+    x_completion_missing = fields.Char(
+        compute='_compute_completion_missing', string='Still to Record',
+        help='What the repair report must hold before the request can be completed.')
     return_reason = fields.Text(string='Return Reason', copy=False)
     completion_date = fields.Datetime(readonly=True, copy=False)
     # store=True so it can be used as a pivot/graph measure — an unstored
@@ -245,10 +284,27 @@ class KswWorkshopRequest(models.Model):
         help="The technician name written on the legacy sheet. Those names are bare "
              "first names that match no single hr.employee, so they could not become "
              "technician_id — this keeps them rather than losing them.")
+    # The people the old sheet's name stands for («جلال وجاهدول» is two), set
+    # once by the 19.0.13.5.0 migration (_ksw_link_legacy_technicians). Plain,
+    # not computed: nothing in Odoo can change what the sheet said.
+    # active_test off: most are archived technicians who left before Odoo.
+    x_legacy_technician_ids = fields.Many2many(
+        'ksw.workshop.technician', 'ksw_workshop_request_legacy_technician_rel',
+        'request_id', 'technician_id', string='Technicians (old sheet)',
+        readonly=True, copy=False, context={'active_test': False})
+    # The technician reporting axis (Dec 2026). The repair report names who
+    # did each job on its labor lines; technician_label read only the unused
+    # technician_id and the legacy name, so every 2026 job was "None" in By
+    # Technician. A request with two technicians counts once for each.
+    technician_ids = fields.Many2many(
+        'ksw.workshop.technician', 'ksw_workshop_request_technician_rel',
+        'request_id', 'technician_id', string='Technicians',
+        compute='_compute_technician_ids', store=True, context={'active_test': False},
+        help="Who did the work: the technicians on the repair's labor lines, or for "
+             "a request from the old sheet the people its technician name stands for.")
     technician_label = fields.Char(
         string='Technician (report)', compute='_compute_technician_label', store=True,
-        help="Single grouping axis for technician reporting: the linked employee for "
-             "new requests, the legacy name for imported history.")
+        help="The technicians as one line of text, for lists and printed reports.")
     # --- Spare parts issued (pass-through inventory) ---
     part_line_ids = fields.One2many(
         'ksw.workshop.part.line', 'request_id', string='Spare Parts Used')
@@ -299,6 +355,10 @@ class KswWorkshopRequest(models.Model):
         string='Driver Jobs This Year', compute='_compute_history')
     x_vehicle_history_cost = fields.Float(
         string='Spent on This Vehicle', compute='_compute_history')
+    # Jobs counted above but left out of the lists because this user may not
+    # open them (another workshop's, or for a technician one not his).
+    x_vehicle_history_hidden = fields.Integer(compute='_compute_history')
+    x_driver_history_hidden = fields.Integer(compute='_compute_history')
 
     # What was done and what was fitted, as one line each, for the report
     # lists. Unstored display columns: the list is paginated, and searching
@@ -350,11 +410,20 @@ class KswWorkshopRequest(models.Model):
             ]
             request.x_parts_summary = ' · '.join(parts) if parts else (request.repairs_parts or False)
 
-    @api.depends('technician_id', 'technician_id.name', 'x_legacy_technician_name')
+    @api.depends('labor_line_ids.technician_id', 'x_legacy_technician_ids')
+    def _compute_technician_ids(self):
+        for request in self:
+            request.technician_ids = (
+                request.labor_line_ids.technician_id or request.x_legacy_technician_ids)
+
+    @api.depends('technician_ids.name', 'technician_id', 'technician_id.name',
+                 'x_legacy_technician_name')
     def _compute_technician_label(self):
         for request in self:
+            technicians = request.technician_ids.sorted(lambda t: (t.is_external, t.name or ''))
             request.technician_label = (
-                request.technician_id.name or request.x_legacy_technician_name or False
+                ', '.join(n for n in technicians.mapped('name') if n)
+                or request.technician_id.name or request.x_legacy_technician_name or False
             )
 
     @api.depends('part_line_ids.subtotal')
@@ -385,18 +454,21 @@ class KswWorkshopRequest(models.Model):
     # Visits" stat button on the vehicle form is the uncapped route.
     _HISTORY_LIMIT = 100
 
+    @api.depends_context('uid')
     @api.depends('vehicle_id', 'driver_id', 'client_id', 'create_date')
     def _compute_history(self):
         """Past jobs on this vehicle, and for this driver under this client, this year.
 
         The workshop's equivalent of the Time Off form's "<employee>'s summary
-        (2026)" panel. Computed with sudo() so the figures are complete: it is
-        shown only to technicians and managers (the page carries the groups=),
-        and a partial history that looks complete is worse than none.
+        (2026)" panel. The counts and cost are computed with sudo() so they are
+        complete: a partial history that looks complete is worse than none.
 
-        Not @api.depends_context('uid') on purpose — the result is the same for
-        every user precisely because it is sudo'd, so sharing the cache entry
-        across users is correct here.
+        The lists hold only the jobs this user may open. The client reads every
+        listed row as the user, so one row outside his record rules fails the
+        whole form: since workshops are scoped (Nov 2026) the Tabuk manager
+        picking a tedder with Nabiya visits could not raise a request (KSWCO
+        2026-12-01, WS18510). What was left out is counted in *_hidden, so the
+        panel says the list is partial. Per user, hence depends_context('uid').
         """
         today = fields.Date.context_today(self)
         Request = self.sudo()
@@ -438,8 +510,12 @@ class KswWorkshopRequest(models.Model):
                     order='create_date desc', limit=self._HISTORY_LIMIT,
                 )
 
-            request.x_vehicle_history_ids = vehicle_history
-            request.x_driver_history_ids = driver_history
+            visible_vehicle = vehicle_history.with_env(self.env)._filtered_access('read')
+            visible_driver = driver_history.with_env(self.env)._filtered_access('read')
+            request.x_vehicle_history_ids = visible_vehicle
+            request.x_driver_history_ids = visible_driver
+            request.x_vehicle_history_hidden = len(vehicle_history) - len(visible_vehicle)
+            request.x_driver_history_hidden = len(driver_history) - len(visible_driver)
             request.x_vehicle_history_count = len(vehicle_history)
             request.x_driver_history_count = len(driver_history)
             request.x_vehicle_history_cost = sum(vehicle_history.mapped('total_cost'))
@@ -450,6 +526,16 @@ class KswWorkshopRequest(models.Model):
         for request in self:
             request.x_can_toggle_cash_customer = can_toggle
 
+    @api.depends_context('uid')
+    def _compute_x_can_move_workshop(self):
+        can_move = self._can_move_workshop()
+        for request in self:
+            request.x_can_move_workshop = can_move
+
+    @api.model
+    def _can_move_workshop(self):
+        return self.env.su or self.env.user.has_group('base.group_system')
+
     @api.depends('client_id', 'vehicle_type')
     def _compute_vehicle_id(self):
         for request in self:
@@ -459,12 +545,24 @@ class KswWorkshopRequest(models.Model):
             ):
                 request.vehicle_id = False
 
+    @api.depends('vehicle_id', 'is_cash_customer')
+    def _compute_driver_from_custody(self):
+        for request in self:
+            request.x_driver_from_custody = bool(
+                not request.is_cash_customer and request._custody_driver(request.vehicle_id))
+
+    @api.model
+    def _custody_driver(self, vehicle):
+        return vehicle.sudo().x_custodian_id if vehicle else self.env['hr.employee']
+
     @api.onchange('vehicle_id')
     def _onchange_vehicle_id(self):
-        if not self._driver_follows_vehicle():
-            return
+        follows = self._driver_follows_vehicle()
         for request in self:
-            if request.vehicle_id.driver_id:
+            custodian = self._custody_driver(request.vehicle_id)
+            if custodian:
+                request.driver_id = custodian
+            elif follows and request.vehicle_id.driver_id:
                 request.driver_id = request.vehicle_id.driver_id
 
     @api.model
@@ -474,8 +572,7 @@ class KswWorkshopRequest(models.Model):
         assistant gets his requesters' lines. No employee is an empty list,
         never the whole company."""
         user = self.env.user
-        if self.env.su or user.has_group('base.group_system') \
-                or user.has_group('KSW_workshop.group_workshop_manager'):
+        if self.env.su or user._ksw_workshop_whole_fleet():
             return None
         managers = self.env['res.users'].browse(user._ksw_workshop_assisted_manager_ids())
         if managers:
@@ -506,6 +603,8 @@ class KswWorkshopRequest(models.Model):
             return
         # The fill-in may name a driver from another team: the truck's own.
         vehicle = self.env['ksw.fleet.vehicle'].browse(vehicle_id)
+        if driver_id in self._custody_driver(vehicle).ids:
+            return
         if vehicle_id and self._driver_follows_vehicle() \
                 and driver_id in self._driver_from_vehicle(vehicle).ids:
             return
@@ -577,6 +676,80 @@ class KswWorkshopRequest(models.Model):
                 ))
 
     # ------------------------------------------------------------------
+    # Printed work order (report/ksw_workshop_request_print.xml)
+    # ------------------------------------------------------------------
+    # The groups of the form's Repair Report page: the paper shows what the
+    # screen shows, so a requester's print carries no costs or parts.
+    _PRINT_REPAIR_REPORT_GROUPS = (
+        'KSW_workshop.group_workshop_technician',
+        'KSW_workshop.group_workshop_reviewer',
+        'KSW_workshop.group_workshop_manager',
+    )
+
+    @api.model
+    def _ksw_print_shows_repair_report(self):
+        user = self.env.user
+        return any(user.has_group(xmlid) for xmlid in self._PRINT_REPAIR_REPORT_GROUPS)
+
+    def _ksw_print_header(self):
+        """Everything the paper names about who asked, the vehicle and the
+        driver, read with sudo: the user may open the request, but a requester
+        cannot read every employee or vehicle field it points at (an employee
+        number is HR-gated), and a report raises on the first one it touches."""
+        self.ensure_one()
+        request = self.sudo()
+        vehicle = request.vehicle_id
+        driver = request.driver_id
+        type_labels = dict(self._fields['vehicle_type']._description_selection(self.env))
+        info = {
+            'requester': (request.employee_id.name or request.x_legacy_requester_name or '').strip(),
+            'on_behalf': request.x_on_behalf_of_id.name or '',
+            'department': request.department_id.name or '',
+        }
+        if request.is_cash_customer:
+            info.update({
+                'client': request.x_cash_customer_name or '',
+                'vehicle': request.x_cash_vehicle_number or '',
+                'vehicle_type': type_labels.get(request.vehicle_type) or '',
+                'plate': request.x_cash_plate_number or '',
+                'plate_en': '', 'vin': '', 'colour': '',
+                'tank': request.x_cash_tank_number or '',
+                'make': ' '.join(filter(None, [
+                    request.x_cash_brand, request.x_cash_model,
+                    str(request.x_cash_year) if request.x_cash_year else ''])),
+                'driver': (request.x_cash_driver_name or '').strip(),
+                'driver_no': '',
+            })
+            return info
+        info.update({
+            'client': request.client_id.name or '',
+            'vehicle': vehicle.name or '',
+            'vehicle_type': type_labels.get(vehicle.vehicle_type or request.vehicle_type) or '',
+            'plate': vehicle.plate_number or '',
+            'plate_en': vehicle.x_plate_en or '',
+            'vin': vehicle.x_vin or '',
+            'colour': vehicle.x_color or '',
+            'tank': vehicle.tank_number or '',
+            'make': ' '.join(filter(None, [
+                vehicle.brand, vehicle.model, str(vehicle.year) if vehicle.year else ''])),
+            'driver': (driver.name or '').strip(),
+            # KSW_payroll's field, which this module does not depend on.
+            'driver_no': (driver['x_employee_no'] or '') if driver and 'x_employee_no' in driver._fields else '',
+        })
+        return info
+
+    def _ksw_print_technicians(self):
+        """Who did the work, for the technician's signature block: the people
+        on the labor lines, External Service Location last, else the name
+        carried over from the legacy sheet."""
+        self.ensure_one()
+        technicians = self.sudo().labor_line_ids.technician_id.sorted(lambda t: (t.is_external, t.name or ''))
+        names = technicians.mapped('name')
+        if not names and self.sudo().x_legacy_technician_name:
+            names = [self.sudo().x_legacy_technician_name]
+        return ', '.join(n for n in names if n)
+
+    # ------------------------------------------------------------------
     # Reviewer: read-only views
     # ------------------------------------------------------------------
     @api.model
@@ -614,6 +787,36 @@ class KswWorkshopRequest(models.Model):
     # ------------------------------------------------------------------
     # CRUD
     # ------------------------------------------------------------------
+    @api.model
+    def _ksw_assistant_team_domain(self, user=None):
+        """Requests of the departments the managers `user` assists head:
+        raised by one of those managers, on his behalf, or by anyone in those
+        departments. Mirrors rule_ksw_workshop_request_assistant."""
+        user = user or self.env.user
+        managers = user._ksw_assisted_manager_ids()
+        if not managers:
+            return [('id', '=', False)]
+        return ['|', '|', ('employee_id.user_id', 'in', managers),
+                ('x_on_behalf_of_id', 'in', managers),
+                ('employee_id.department_id', 'in', user._ksw_assisted_department_ids())]
+
+    @api.depends_context('uid')
+    def _compute_in_assisted_team(self):
+        mine = set(self.sudo().search(self._ksw_assistant_team_domain()).ids) if self.ids else set()
+        for request in self:
+            request.x_in_assisted_team = request.id in mine
+
+    def _search_in_assisted_team(self, operator, value):
+        # Odoo 19 hands a boolean condition over as in/not in (gotcha #24).
+        if operator in ('in', 'not in'):
+            wanted = (operator == 'in') == any(value)
+        elif operator in ('=', '!='):
+            wanted = (operator == '=') == bool(value)
+        else:
+            return NotImplemented
+        ids = self.sudo().search(self._ksw_assistant_team_domain()).ids
+        return [('id', 'in' if wanted else 'not in', ids)]
+
     @api.model_create_multi
     def create(self, vals_list):
         is_manager = self.env.su or self.env.user.has_group('KSW_workshop.group_workshop_manager')
@@ -622,7 +825,21 @@ class KswWorkshopRequest(models.Model):
             if not is_manager:
                 vals['employee_id'] = self.env.user.employee_id.id
                 vals['is_cash_customer'] = False
+            elif not vals.get('employee_id'):
+                # Requested By is readonly on the form, so the client never
+                # sends it and its default only lands inside super().create(),
+                # after the workshop is routed below. Unresolved, a Tabuk
+                # manager's request routed as "no department" to Nabiya
+                # (KSWCO WS19901-19903, 2026-12-01).
+                vals['employee_id'] = self.env.context.get('default_employee_id') \
+                    or self.env.user.employee_id.id
+            if not vals.get('x_imported'):
+                self._check_vehicle_serviced(vals.get('vehicle_id'))
             if not vals.get('x_imported') and not vals.get('is_cash_customer'):
+                custodian = self._custody_driver(
+                    self.env['ksw.fleet.vehicle'].browse(vals.get('vehicle_id')))
+                if custodian:
+                    vals['driver_id'] = custodian.id
                 self._check_driver_allowed(vals.get('driver_id'), vals.get('vehicle_id'))
             if not vals.get('name') or vals['name'] == 'New':
                 vals['name'] = self.env['ir.sequence'].next_by_code('ksw.workshop.request') or 'New'
@@ -643,7 +860,7 @@ class KswWorkshopRequest(models.Model):
                 vals['x_on_behalf_of_id'] = self._pick_on_behalf(
                     assistant_managers, vals.get('vehicle_id')).id
         for vals in vals_list:
-            if not is_manager or not vals.get('workshop_id'):
+            if not self._can_move_workshop() or not vals.get('workshop_id'):
                 vals['workshop_id'] = self._workshop_for_requester(
                     self.env['res.users'].browse(vals.get('x_on_behalf_of_id')),
                     self.env['hr.employee'].browse(vals.get('employee_id'))).id
@@ -651,6 +868,17 @@ class KswWorkshopRequest(models.Model):
         for request in requests:
             request._notify_workshop_managers()
         return requests
+
+    @api.model
+    def _check_vehicle_serviced(self, vehicle_id):
+        """A vehicle the administrator took out of the workshop gets no
+        request, from any route (a person, a receipt, a GM checkup): those
+        routes skip the workshop for it, this only stops what slipped past.
+        History brought in by the importer is still recorded."""
+        vehicle = self.env['ksw.fleet.vehicle'].sudo().browse(vehicle_id or [])
+        if vehicle.x_no_workshop:
+            raise UserError(_('%s is not serviced by the workshop: no workshop request is raised for it.',
+                              vehicle.name))
 
     @api.model
     def _workshop_for_requester(self, on_behalf_of, employee):
@@ -735,8 +963,9 @@ class KswWorkshopRequest(models.Model):
             if touched & (self._STATE_FIELDS | self._INTERNAL_NOTE_FIELDS) and not is_manager:
                 raise UserError(_('Only the workshop manager can do this.'))
 
-            if touched & self._ROUTING_FIELDS and not is_manager:
-                raise UserError(_('Only the workshop manager can send a request to another workshop.'))
+            if touched & self._ROUTING_FIELDS and not self._can_move_workshop() \
+                    and self.filtered(lambda r: r.workshop_id.id != vals.get('workshop_id')):
+                raise UserError(_('Only an administrator can send a request to another workshop.'))
 
             if touched & self._MANAGER_ONLY_FIELDS:
                 if not is_manager:
@@ -768,6 +997,7 @@ class KswWorkshopRequest(models.Model):
         if not self.env.su:
             vals = {k: v for k, v in vals.items() if k != 'x_on_behalf_of_id'}
         if 'vehicle_id' in vals:
+            self._check_vehicle_serviced(vals['vehicle_id'])
             assistant_managers = self._assistant_managers_or_raise()
             if assistant_managers:
                 vals['x_on_behalf_of_id'] = self._pick_on_behalf(
@@ -777,6 +1007,19 @@ class KswWorkshopRequest(models.Model):
         # correction must not be undone by the next edit to the description.
         if 'request_type_ids' in vals and not deriving:
             vals = dict(vals, x_request_type_derived=False)
+
+        if not self.env.su and 'vehicle_id' in vals:
+            custodian = self._custody_driver(self.env['ksw.fleet.vehicle'].browse(vals['vehicle_id']))
+            if custodian and not vals.get('is_cash_customer'):
+                vals = dict(vals, driver_id=custodian.id)
+        elif not self.env.su and 'driver_id' in vals:
+            for request in self.filtered(lambda r: not r.is_cash_customer):
+                custodian = self._custody_driver(request.vehicle_id)
+                if custodian and vals['driver_id'] != custodian.id:
+                    raise UserError(_(
+                        'The driver of %(v)s is its custodian, %(e)s. A different driver '
+                        'needs a handover form (HR-12) first.',
+                        v=request.vehicle_id.sudo().display_name, e=custodian.name))
 
         if vals.get('driver_id') and not self.env.su:
             for request in self.filtered(lambda r: r.driver_id.id != vals['driver_id']):
@@ -812,6 +1055,191 @@ class KswWorkshopRequest(models.Model):
     # ------------------------------------------------------------------
     # Workflow
     # ------------------------------------------------------------------
+    @api.model
+    def _pending_domain(self):
+        user = self.env.user
+        returned = Domain([('state', '=', 'returned'), ('employee_id.user_id', '=', user.id)])
+        if not user.has_group('KSW_workshop.group_workshop_manager'):
+            return returned
+        return returned | Domain([('workshop_id', 'in', user._ksw_workshop_scope_ids()),
+                                  ('state', 'in', ('new', 'in_progress'))])
+
+    @api.depends_context('uid')
+    def _compute_is_pending_my_action(self):
+        mine = set(self.search(self._pending_domain()).ids) if self.ids else set()
+        for request in self:
+            request.x_is_pending_my_action = request.id in mine
+
+    def _search_is_pending_my_action(self, operator, value):
+        if operator in ('in', 'not in'):
+            wanted = (operator == 'in') == any(value)
+        elif operator in ('=', '!='):
+            wanted = (operator == '=') == bool(value)
+        else:
+            return NotImplemented
+        domain = self._pending_domain()
+        return domain if wanted else ~domain
+
+
+    # ------------------------------------------------------------------
+    # Completion: what the repair report must hold (Dec 2026)
+    # ------------------------------------------------------------------
+    # KSWCO, 90 days to 15 Dec: of 1,327 completed repairs 33% had no labour
+    # line, 43% no technician, 76% no odometer; one manager completed 907 of
+    # 913. SAP PM completes an order after its confirmations and a counter
+    # reading; here Complete checks the same minimum.
+
+    def _ksw_completion_exempt(self):
+        """Requests completed without a repair report (KSW_vehicle_custody:
+        vehicle receipts)."""
+        self.ensure_one()
+        return bool(self.x_imported)
+
+    def _ksw_own_vehicle(self):
+        self.ensure_one()
+        return bool(self.vehicle_id) and not self.is_cash_customer \
+            and self.vehicle_id.sudo().client_id == self.env.company.partner_id
+
+    def _ksw_needs_odometer(self):
+        """A tedder (the tank trailer) has no odometer: only our own powered
+        vehicles must give a reading."""
+        self.ensure_one()
+        return self._ksw_own_vehicle() and self.vehicle_id.sudo().vehicle_type != 'tank'
+
+    def _ksw_last_odometer(self):
+        """The reading of this vehicle's last completed visit, and its name."""
+        self.ensure_one()
+        if not self.vehicle_id:
+            return 0, False
+        last = self.sudo().search([
+            ('vehicle_id', '=', self.vehicle_id.id), ('state', '=', 'completed'),
+            ('odometer_reading', '>', 0), ('id', '!=', self.id if isinstance(self.id, int) else 0),
+        ], order='completion_date desc, id desc', limit=1)
+        return last.odometer_reading, last.name
+
+    def _ksw_completion_problems(self):
+        self.ensure_one()
+        if self._ksw_completion_exempt():
+            return []
+        problems = []
+        if not self.labor_line_ids.filtered('technician_id'):
+            problems.append(_('what was done: a labour line naming the technician (or External Service Location)'))
+        if self._ksw_needs_odometer():
+            if not self.odometer_reading:
+                problems.append(_('the odometer reading'))
+            else:
+                last, last_name = self._ksw_last_odometer()
+                if last and self.odometer_reading < last:
+                    problems.append(_('an odometer reading not below %(last)s, the reading of %(name)s',
+                                      last=last, name=last_name))
+        return problems
+
+    # ------------------------------------------------------------------
+    # Same vehicle again (Dec 2026): 858 KSWCO requests in 90 days came
+    # within 14 days of another for the same vehicle, part of them the same
+    # job raised twice. The requester sees it and decides; nothing blocks.
+    # ------------------------------------------------------------------
+    def _ksw_same_vehicle_requests(self):
+        self.ensure_one()
+        if not self.vehicle_id or self.is_cash_customer:
+            return self.browse()
+        this_id = self.id if isinstance(self.id, int) else (self._origin.id or 0)
+        week_ago = fields.Datetime.subtract(fields.Datetime.now(), days=7)
+        return self.sudo().search([
+            ('vehicle_id', '=', self.vehicle_id.id), ('id', '!=', this_id),
+            '|', ('state', 'in', ('new', 'returned', 'in_progress')),
+            '&', ('state', '=', 'completed'), ('completion_date', '>=', week_ago),
+        ], order='create_date desc', limit=3)
+
+    @api.depends('vehicle_id', 'state', 'is_cash_customer')
+    def _compute_duplicate_note(self):
+        labels = dict(self._fields['state']._description_selection(self.env))
+        for request in self:
+            others = request._ksw_same_vehicle_requests() if request.state in ('new', 'returned') else []
+            request.x_duplicate_note = ', '.join(
+                '%s (%s, %s)' % (o.name, labels[o.state], fields.Date.to_string(o.create_date.date()))
+                for o in others) or False
+
+    @api.onchange('vehicle_id')
+    def _onchange_vehicle_same_requests(self):
+        others = self._ksw_same_vehicle_requests() if self.vehicle_id and self.state in ('new', False) else []
+        if others:
+            labels = dict(self._fields['state']._description_selection(self.env))
+            return {'warning': {
+                'title': _('This vehicle already has a request'),
+                'message': _('%(list)s. If it is the same job, add to that request instead of raising a new one.',
+                             list=', '.join('%s (%s)' % (o.name, labels[o.state]) for o in others)),
+            }}
+
+    @api.depends('state', 'labor_line_ids.technician_id', 'odometer_reading', 'vehicle_id', 'is_cash_customer')
+    def _compute_completion_missing(self):
+        for request in self:
+            problems = request._ksw_completion_problems() if request.state == 'in_progress' else []
+            request.x_completion_missing = '; '.join(problems) or False
+
+    # ------------------------------------------------------------------
+    # Close: No Work Needed (Dec 2026)
+    # ------------------------------------------------------------------
+    # Return to Requester was being used to close requests that needed no
+    # work ("already done", "no problem", "duplicate"): 64 of the 117 parked
+    # Returned on KSWCO. Closing is the manager's outcome; Return stays for
+    # "information missing", and the requester can withdraw.
+
+    def action_open_close_wizard(self):
+        self._check_manager()
+        self.ensure_one()
+        if self.state not in ('new', 'returned', 'in_progress'):
+            raise UserError(_('Only an open request can be closed.'))
+        return {
+            'type': 'ir.actions.act_window', 'name': _('Close: No Work Needed'),
+            'res_model': 'ksw.workshop.close.wizard', 'view_mode': 'form', 'target': 'new',
+            'context': {'default_request_id': self.id},
+        }
+
+    def action_close_no_work(self, reason, note=False):
+        self._check_manager()
+        if reason not in dict(self._fields['x_close_reason'].selection) or reason in ('withdrawn', 'not_resubmitted'):
+            raise UserError(_('Choose why no work is needed.'))
+        if reason == 'other' and not (note or '').strip():
+            raise UserError(_('Please say why no work is needed.'))
+        self._ksw_close(reason, note)
+
+    def action_withdraw(self):
+        """The requester takes back a request the workshop returned."""
+        user = self.env.user
+        for request in self:
+            if request.state != 'returned':
+                raise UserError(_('Only a returned request can be withdrawn.'))
+            if not self.env.su and request.employee_id.user_id != user \
+                    and not user.has_group('KSW_workshop.group_workshop_manager'):
+                raise UserError(_('Only the requester can withdraw this request.'))
+        # sudo(): state is a manager field in write(); authorised just above.
+        self.sudo()._ksw_close('withdrawn', False, notify=False)
+
+    def _ksw_close(self, reason, note, notify=True):
+        for request in self:
+            if request.state not in ('new', 'returned', 'in_progress'):
+                raise UserError(_('Only an open request can be closed.'))
+        self.write({'state': 'rejected', 'x_close_reason': reason,
+                    'rejection_reason': (note or '').strip() or False,
+                    'completion_date': fields.Datetime.now()})
+        if notify:
+            labels = dict(self._fields['x_close_reason']._description_selection(self.env))
+            for request in self:
+                request._notify_requester(
+                    _('Your workshop request was closed: no work is needed (%s).', labels[reason]),
+                    reason=request.rejection_reason)
+
+    @api.model
+    def _cron_close_stale_returned(self, days=14):
+        """A returned request nobody resubmitted closes by itself."""
+        limit = fields.Datetime.subtract(fields.Datetime.now(), days=days)
+        stale = self.sudo().search([('state', '=', 'returned'), ('x_returned_date', '<', limit)])
+        for request in stale:
+            request._ksw_close('not_resubmitted', _('Returned on %s and not resubmitted within %s days.',
+                                                    request.x_returned_date.date(), days), notify=False)
+        return len(stale)
+
     def _check_manager(self):
         if not self.env.su and not self.env.user.has_group('KSW_workshop.group_workshop_manager'):
             raise UserError(_('Only the workshop manager can do this.'))
@@ -849,7 +1277,8 @@ class KswWorkshopRequest(models.Model):
         for request in self:
             if request.state != 'new':
                 raise UserError(_('Only new requests can be returned to the requester.'))
-        self.write({'state': 'returned', 'return_reason': reason.strip()})
+        self.write({'state': 'returned', 'return_reason': reason.strip(),
+                    'x_returned_date': fields.Datetime.now()})
         for request in self:
             request._notify_requester(
                 _('Your workshop request was returned to you. Please correct it and resubmit.'),
@@ -871,10 +1300,17 @@ class KswWorkshopRequest(models.Model):
 
     def action_complete(self):
         self._check_manager()
+        now = fields.Datetime.now()
         for request in self:
             if request.state != 'in_progress':
                 raise UserError(_('Only in-progress requests can be completed.'))
-        self.write({'state': 'completed', 'completion_date': fields.Datetime.now()})
+            missing = request._ksw_completion_problems()
+            if missing and not self.env.su:
+                raise UserError(_('%(name)s cannot be completed yet. Record first:\n- %(missing)s',
+                                  name=request.name, missing='\n- '.join(missing)))
+            if not request.exit_datetime:
+                request.exit_datetime = now
+        self.write({'state': 'completed', 'completion_date': now})
         for request in self:
             request._notify_requester(_('Your workshop request has been completed.'))
 
@@ -941,3 +1377,17 @@ class KswWorkshopRequest(models.Model):
         if self.note_to_requester:
             body += Markup('<br/>%(note)s') % {'note': self.note_to_requester}
         self.sudo().message_post(body=body, partner_ids=[partner.id], subtype_xmlid='mail.mt_comment')
+
+    # ------------------------------------------------------------------
+    # Outcome sentence (KSW Mobile Blueprint, Dec 2026): the phone's waiting
+    # row, My requests and the push print it. Base hook: KSW_mobile_ui.
+    # ------------------------------------------------------------------
+    def _ksw_has_outcome(self):
+        return True
+
+    def _ksw_outcome(self):
+        """"T087 — Isuzu NPR · Brakes, Service · 1,450.00"."""
+        self.ensure_one()
+        vehicle = self.x_cash_vehicle_number if self.is_cash_customer else self.vehicle_id.display_name
+        cost = '{:,.2f}'.format(self.total_cost) if self.total_cost else ''
+        return ' · '.join(p for p in (vehicle, ', '.join(self.request_type_ids.mapped('name')), cost) if p)

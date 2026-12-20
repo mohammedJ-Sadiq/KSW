@@ -73,7 +73,7 @@
                             invisible="not draft_ids"/>
                     <button name="action_open_history" type="object"
                             string="Voucher History" class="btn-secondary"/>
-                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                    <button string="Discard" special="cancel" class="btn-secondary"/>
                 </footer>
             </form>
         </field>

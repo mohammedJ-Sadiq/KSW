@@ -179,6 +179,7 @@ msgstr "ديسمبر"
 
 #. module: KSW_attendance_report
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__display_name
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_ksw_attendance_sheet__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -199,6 +200,7 @@ msgstr "فبراير"
 
 #. module: KSW_attendance_report
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__id
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_ksw_attendance_sheet__id
 msgid "ID"
 msgstr "المعرف"
 
@@ -252,6 +254,7 @@ msgstr "الشهر"
 #: model:ir.actions.report,name:KSW_attendance_report.action_report_monthly_attendance
 #: model_terms:ir.ui.view,arch_db:KSW_attendance_report.report_monthly_attendance
 #: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.report_monthly_attendance_employee
 msgid "Monthly Attendance Report"
 msgstr "تقرير الحضور والانصراف الشهري"
 
@@ -329,3 +332,94 @@ msgstr "السنة"
 #: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_wizard_form
 msgid "🖨 Print Report"
 msgstr "🖨 طباعة التقرير"
+
+#. module: KSW_attendance_report
+#: model:ir.actions.report,print_report_name:KSW_attendance_report.action_report_monthly_attendance
+msgid ""
+"\n"
+"            'Attendance - %s - %s %s' % (object.employee_id.name if object.scope == 'employee' else object.department_id.name, dict(object._fields['month'].selection).get(object.month), object.year)\n"
+"        "
+msgstr ""
+"\n"
+"            'Attendance - %s - %s %s' % (object.employee_id.name if object.scope == 'employee' else object.department_id.name, dict(object._fields['month'].selection).get(object.month), object.year)\n"
+"        "
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__scope__department
+msgid "A department (summary)"
+msgstr "قسم (ملخص)"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+msgid "Choose the department."
+msgstr "اختر القسم."
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+msgid "Choose the employee."
+msgstr "اختر الموظف."
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__department_id
+msgid "Department"
+msgstr "القسم"
+
+#. module: KSW_attendance_report
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_wizard_form
+msgid "Discard"
+msgstr "تجاهل"
+
+#. module: KSW_attendance_report
+#: model:ir.model,name:KSW_attendance_report.model_ksw_attendance_sheet
+msgid "Monthly Attendance Sheet"
+msgstr "كشف الحضور الشهري"
+
+#. module: KSW_attendance_report
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.report_monthly_attendance_department
+msgid "Monthly Attendance Summary"
+msgstr "ملخص الحضور الشهري"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__scope__employee
+msgid "One employee"
+msgstr "موظف واحد"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+msgid "One punch only"
+msgstr "بصمة واحدة فقط"
+
+#. module: KSW_attendance_report
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_wizard_form
+msgid ""
+"One row a day with the status, the punches, the minutes, the deduction\n"
+"                        and what covers the day, then a line for the employee to sign."
+msgstr ""
+"سطر لكل يوم بالحالة والبصمات والدقائق والخصم وما يغطي اليوم، ثم سطر لتوقيع "
+"الموظف."
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__scope
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_wizard_form
+msgid "Print"
+msgstr "طباعة"
+
+#. module: KSW_attendance_report
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.ksw_attendance_sheet_view_form_print
+msgid "Print Month"
+msgstr "طباعة الشهر"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+msgid "Time off"
+msgstr "إجازة"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+msgid "You can print the attendance of your own team only."
+msgstr "يمكنك طباعة حضور فريقك فقط."

@@ -25,7 +25,7 @@ class TestTextSize(HttpCase):
         self.assertFalse(self._body_has_large(user))
 
     def test_preferences_save_reloads_the_page(self):
-        user = new_test_user(self.env, login='ksw_txt_r', groups='base.group_user')
+        user = new_test_user(self.env, login='ksw_txt_r', password='ksw_txt_rPw1!', groups='base.group_user')
         self.assertEqual(user.with_user(user).preference_save()['tag'], 'reload')
 
 

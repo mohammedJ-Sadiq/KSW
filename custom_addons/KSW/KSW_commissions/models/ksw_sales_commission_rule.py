@@ -102,6 +102,14 @@ class KswSalesCommissionRule(models.Model):
 
     name = fields.Char(required=True, translate=True)
     sequence = fields.Integer(default=10)
+    x_section_label = fields.Char(
+        string='Sheet Section', translate=True,
+        help='The block of the commission workbook this rule pays, e.g. '
+             '«Collection 1% / 2.5% / 4% (from 70%)». Lines paid by it are '
+             'shown together under this heading on the sheet.')
+    x_section_sequence = fields.Integer(
+        string='Section Order', default=100,
+        help='Order of the section on the sheet, as in the workbook.')
     active = fields.Boolean(default=True)
     priority = fields.Integer(
         default=10,
@@ -503,6 +511,14 @@ class KswSalesCommissionTier(models.Model):
     _name = 'ksw.sales.commission.tier'
     _description = 'KSW Sales / Collection Commission Tier'
     _order = 'rule_id, sequence, from_pct'
+
+    @api.depends('rule_id', 'description')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.rule_id.display_name,
+                rec.description,
+            ])) or str(rec.id)
 
     rule_id = fields.Many2one(
         'ksw.sales.commission.rule', required=True, ondelete='cascade',

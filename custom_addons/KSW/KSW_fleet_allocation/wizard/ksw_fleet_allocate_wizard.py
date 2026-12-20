@@ -62,13 +62,49 @@ class KswFleetAllocateWizard(models.TransientModel):
                                        ('vehicle_type', '=', line.vehicle_type),
                                        ('department_id', '!=', line.department_id.id)])
             found |= released.filtered(lambda r: line._ksw_accepts(r.x_with_driver)).vehicle_id
-            wizard.available_vehicle_ids = found
+            # Business units: only the vehicles this user may give to this request.
+            wizard.available_vehicle_ids = found.filtered(lambda v: wizard._ksw_may_give(v))
+
+    def _ksw_vehicle_unit_department(self, vehicle):
+        """The department whose unit owns this vehicle for giving: the one
+        that released it, else its own; empty for the pool (default unit)."""
+        release = self.env['ksw.fleet.release.line'].sudo().search(
+            [('vehicle_id', '=', vehicle.id), ('decision', '=', 'pending'),
+             ('request_id.state', '=', 'submitted')], limit=1)
+        return release.department_id or vehicle.sudo().x_department_id
+
+    def _ksw_may_give(self, vehicle):
+        """The requesting unit's GM gives his own unit's vehicles; another
+        unit's vehicle needs that unit's GM, unless that unit switched the
+        step off (Business Units ▸ Vehicle Allocation)."""
+        if self.env.su:
+            return True
+        Request = self.env['ksw.fleet.request']
+        Unit = self.env['ksw.business.unit']
+        line = self.addition_line_id.sudo()
+        take_dept = line.department_id
+        give_dept = self._ksw_vehicle_unit_department(vehicle)
+        take_unit = take_dept.x_effective_business_unit_id
+        give_unit = give_dept.x_effective_business_unit_id if give_dept else Unit._ksw_default_unit()
+        if give_dept and Request._ksw_fleet_is_gm(give_dept):
+            return True
+        if not give_dept and give_unit and self.env.user in (give_unit.gm_id | give_unit.gm_acting_ids).sudo().user_id:
+            return True
+        if not Request._ksw_fleet_is_gm(take_dept):
+            return False
+        return give_unit == take_unit or not give_unit._ksw_step_enabled('fleet', 'giver')
 
     def action_confirm(self):
         self.ensure_one()
-        if not self.env['ksw.fleet.request']._ksw_fleet_is_gm():
-            raise UserError(_('Only the GM decides an addition.'))
+        Request = self.env['ksw.fleet.request']
         line = self.addition_line_id.sudo()
+        if self.mode in ('internal', 'external_arrival'):
+            refused = self.vehicle_ids.filtered(lambda v: not self._ksw_may_give(v))
+            if refused:
+                raise UserError(_('%s belongs to another unit: its GM gives it (he chooses this request).',
+                                  ', '.join(refused.mapped('name'))))
+        elif not Request._ksw_fleet_is_gm(line.department_id):
+            raise UserError(_('Only the GM of the requesting unit refuses or orders vehicles for it.'))
         request = line.request_id
         if request.state != 'submitted':
             raise UserError(_('%s is not waiting for a decision.', request.name))

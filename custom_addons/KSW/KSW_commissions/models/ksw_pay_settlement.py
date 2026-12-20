@@ -100,6 +100,7 @@ class KswPaySettlement(models.Model):
         [('month', 'Journal Export'),
          ('voucher', 'Settlement Voucher'),
          ('mark_paid', 'Mark Paid (Final Settlement)'),
+         ('return', 'Returned Transfer'),
          ('baseline', 'Loaded from BAS')],
         string='Made By', default='voucher', required=True, readonly=True,
         copy=False,
@@ -142,7 +143,7 @@ class KswPaySettlement(models.Model):
         # Voucher, which shows the drafts and the last posted voucher first.
         if (not self.env.su
                 and not self.env.context.get('ksw_settlement_new_confirmed')
-                and not all(v.get('origin') in ('mark_paid', 'month', 'baseline')
+                and not all(v.get('origin') in ('mark_paid', 'return', 'month', 'baseline')
                             for v in vals_list)
                 and self.search_count([])):
             raise UserError(_(
@@ -557,7 +558,8 @@ class KswPaySettlement(models.Model):
         )
         # Named for what it is, and for its month when it has one: the
         # accountant files these next to the month's bank files.
-        prefix = {'month': 'JournalEntry', 'mark_paid': 'CommissionPayment'
+        prefix = {'month': 'JournalEntry', 'mark_paid': 'CommissionPayment',
+                  'return': 'CommissionReturned',
                   }.get(self.origin, 'CommissionSettlement')
         month = ('_%s' % self.run_id.name) if self.run_id else ''
         attachment = self.env['ir.attachment'].sudo().create({
@@ -841,15 +843,21 @@ class KswPaySettlement(models.Model):
         self._check_settlement_accounts(items)
         splits = self._item_splits()
 
-        def line(code, name, amount, ref, cost_center=''):
+        def line(code, name, amount, ref, cost_center='', tags=None):
+            tags = dict(tags or {})
+            cost_center = cost_center or tags.pop('cost_center', '')
+            tags.pop('cost_center', None)
             return (Journal.row(code, name, debit=amount, ref=ref,
-                                cost_center=cost_center)
+                                cost_center=cost_center, **tags)
                     if amount > 0 else
                     Journal.row(code, name, credit=-amount, ref=ref,
-                                cost_center=cost_center))
+                                cost_center=cost_center, **tags))
 
         def reversed_label(item, label):
-            return Journal.ref(_('Reversal'), label) if item.amount < 0 else label
+            # env._: a bare _() cannot find the language from inside a
+            # nested function, so the file said "Reversal" in English.
+            return (Journal.ref(self.env._('Reversal'), label)
+                    if item.amount < 0 else label)
 
         rows = []
         for run in items.run_id.sorted('period'):
@@ -883,10 +891,12 @@ class KswPaySettlement(models.Model):
                 # 1. The right.
                 credits = defaultdict(float)
                 names = {}
+                # His expense lines carry his employee and site cost centres.
+                tags = Journal.employee_cost_centres(employee) if employee else {}
                 for item in mine.filtered(lambda i: i.kind == 'accrual'):
                     rows.append(line(item.expense_code, item.expense_name,
                                      item.amount, ref_for(item, item.label),
-                                     item.cost_center))
+                                     item.cost_center, tags))
                     credits[item.accrual_code] += item.amount
                     names[item.accrual_code] = item.accrual_name
                 for code, amount in credits.items():
@@ -955,7 +965,9 @@ class KswPaySettlement(models.Model):
                     continue
                 label = (self._paid_note(slip) if slip else Journal.ref(_('Commission transfer'),
                                                   bank.acc_number or ''))
-                if slip and amount < 0:
+                if amount < 0:
+                    # A cancelled vacation payslip, or a transfer the bank
+                    # sent back (Returned Transfers).
                     label = Journal.ref(_('Reversal'), label)
                 ref = run._bas_ref(label, who, month)
                 rows.append(line(bank.x_bas_account_code,
@@ -1165,6 +1177,14 @@ class KswPaySettlementItem(models.Model):
     _name = 'ksw.pay.settlement.item'
     _description = 'Commission Settlement Voucher Line'
     _order = 'settlement_id, run_id, employee_id, id'
+
+    @api.depends('settlement_id', 'label')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.settlement_id.display_name,
+                rec.label,
+            ])) or str(rec.id)
 
     settlement_id = fields.Many2one(
         'ksw.pay.settlement', required=True, ondelete='cascade', index=True)

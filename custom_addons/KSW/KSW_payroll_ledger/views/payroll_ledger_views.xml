@@ -9,7 +9,7 @@
         <field name="arch" type="xml">
             <xpath expr="//header" position="inside">
                 <button name="action_ksw_ledger_post" type="object" string="Post to Ledger"
-                        invisible="not x_ledger_unposted_count"
+                        invisible="not x_ledger_unposted_count" class="btn-primary"
                         groups="om_hr_payroll.group_hr_payroll_manager,account.group_account_manager"/>
             </xpath>
             <xpath expr="//field[@name='slip_ids']" position="before">
@@ -82,6 +82,10 @@
                 <group groups="om_hr_payroll.group_hr_payroll_user">
                     <field name="x_posting_group_id" options="{'no_create': True}"
                            placeholder="His department's"/>
+                    <field name="x_work_cost_centre_id" options="{'no_create': True}"
+                           placeholder="Site or department his pay is charged to"/>
+                    <field name="x_debt_account_id" options="{'no_create': True}"
+                           placeholder="Found by his employee no. in BAS's debt accounts"/>
                 </group>
                 <field name="x_posting_preview" nolabel="1" readonly="1" colspan="2"
                        groups="om_hr_payroll.group_hr_payroll_user"/>
@@ -105,6 +109,8 @@
             <xpath expr="//field[@name='acc_number']" position="after">
                 <field name="x_ledger_entity_id" options="{'no_create': True}"
                        groups="om_hr_payroll.group_hr_payroll_manager,account.group_account_manager"/>
+                <field name="x_ledger_journal_id" options="{'no_create': True}"
+                       groups="account.group_account_manager"/>
             </xpath>
         </field>
     </record>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Push on arrival (KSW Mobile Blueprint): lists whose app does not message
+         the person whose step it is. The others already push through their
+         own messages, and pushing them here too would double every push. -->
+    <function model="ksw.home.inbox.source" name="write">
+        <value eval="[ref('KSW_backend_theme.inbox_water_captures'),
+                      ref('KSW_backend_theme.inbox_water_dispatches'),
+                      ref('KSW_backend_theme.inbox_purchase_requests'),
+                      ref('KSW_backend_theme.inbox_tamm_requests'),
+                      ref('KSW_backend_theme.inbox_documents'),
+                      ref('KSW_backend_theme.inbox_document_imports')]"/>
+        <value eval="{'x_push_arrivals': True}"/>
+    </function>
+
+    <record id="cron_ksw_push_arrivals" model="ir.cron">
+        <field name="name">Phone: push new waiting items</field>
+        <field name="model_id" ref="model_ksw_push_seen"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_push_arrivals()</field>
+        <field name="interval_number">10</field>
+        <field name="interval_type">minutes</field>
+        <field name="active">True</field>
+    </record>
+
+    <record id="view_ksw_home_inbox_source_list_push" model="ir.ui.view">
+        <field name="name">ksw.home.inbox.source.list.push</field>
+        <field name="model">ksw.home.inbox.source</field>
+        <field name="inherit_id" ref="KSW_backend_theme.view_ksw_home_inbox_source_list"/>
+        <field name="arch" type="xml">
+            <field name="icon" position="after">
+                <field name="x_push_arrivals" widget="boolean_toggle" optional="show"/>
+            </field>
+        </field>
+    </record>
+</odoo>

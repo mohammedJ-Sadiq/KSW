@@ -17,6 +17,8 @@ class ItAssetAssignment(models.Model):
     asset_id = fields.Many2one('it.asset', required=True, ondelete='cascade', index=True)
     category_id = fields.Many2one(related='asset_id.category_id', store=True, readonly=True)
     employee_id = fields.Many2one('hr.employee', required=True, index=True)
+    x_department_id = fields.Many2one('hr.department', string='Department', compute='_compute_x_department_id',
+                                      store=True, index=True, help="The holder's department when it was assigned.")
     assigned_by = fields.Many2one('res.users', default=lambda self: self.env.user, readonly=True)
     date_assigned = fields.Date(default=fields.Date.context_today, required=True)
     date_expected_return = fields.Date(
@@ -37,6 +39,13 @@ class ItAssetAssignment(models.Model):
     )
     notes = fields.Text()
     company_id = fields.Many2one(related='asset_id.company_id', store=True, readonly=True)
+
+    @api.depends('employee_id')
+    def _compute_x_department_id(self):
+        # Set once: moving departments later does not rewrite the custody history.
+        for rec in self:
+            if not rec.x_department_id:
+                rec.x_department_id = rec.employee_id.sudo().department_id
 
     def _compute_display_name(self):
         for rec in self:

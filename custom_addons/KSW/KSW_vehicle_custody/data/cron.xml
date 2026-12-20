@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- A handover or inspection step waiting longer than
+         KSW_vehicle_custody.escalation_days (default 3) is escalated to the
+         department's supervisors and the GM. -->
+    <record id="cron_escalate_waiting_steps" model="ir.cron">
+        <field name="name">Vehicle handovers: escalate steps waiting too long</field>
+        <field name="model_id" ref="model_ksw_vehicle_custody_request"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_escalate()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now().replace(hour=5, minute=0, second=0) + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

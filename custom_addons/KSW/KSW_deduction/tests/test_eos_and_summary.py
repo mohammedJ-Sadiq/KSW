@@ -103,19 +103,18 @@ class TestEosAndSummary(DeductionCommon):
             places=2,
         )
 
-    def test_eos_resignation_force_majeure_short_service(self):
-        """Force majeure → resignation = full termination, even at 1 year."""
+    def test_force_majeure_tick_no_longer_changes_the_award(self):
+        """Art. 87 is its own scenario on "If He Leaves" (Dec 2026): the old
+        tick must not change the resignation award, or it could turn the HR
+        check "paid on leaving covers the debt" green."""
         self._set_employee_contract(self.employee, 1.0, 6000.0)
         rec = self._make_eos_record()
-        # Without force majeure: 0
         self.assertAlmostEqual(rec.x_eos_resignation_amount, 0.0, places=2)
         rec.x_eos_force_majeure = True
         rec.invalidate_recordset()
-        self.assertAlmostEqual(
-            rec.x_eos_resignation_amount, rec.x_eos_termination_amount,
-            places=2,
-        )
-        self.assertGreater(rec.x_eos_resignation_amount, 0.0)
+        self.assertAlmostEqual(rec.x_eos_resignation_amount, 0.0, places=2)
+        self.assertGreater(rec.x_eos_termination_amount, 0.0)
+        self.assertIn('Art. 84, 87', str(rec.x_exit_picture_html))
 
     def test_eos_no_employee_zero(self):
         """No employee version data → all EOS fields are 0."""

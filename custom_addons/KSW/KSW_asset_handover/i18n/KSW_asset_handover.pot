@@ -1,0 +1,297 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* KSW_asset_handover
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-17 03:55+0000\n"
+"PO-Revision-Date: 2026-12-17 03:55+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: KSW_asset_handover
+#: model:ir.actions.report,print_report_name:KSW_asset_handover.action_report_it_asset_handover
+msgid ""
+"'Asset Handover - %s - %s' % (object.asset_id.asset_tag, "
+"object.employee_id.name)"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.report_it_asset_handover
+msgid "<strong>Accessories</strong>"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.report_it_asset_handover
+msgid "<strong>Asset Tag</strong>"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.report_it_asset_handover
+msgid "<strong>Brand / Model</strong>"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.report_it_asset_handover
+msgid "<strong>Category</strong>"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.report_it_asset_handover
+msgid "<strong>Condition</strong>"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.report_it_asset_handover
+msgid "<strong>Date Assigned</strong>"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.report_it_asset_handover
+msgid "<strong>Department</strong>"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.report_it_asset_handover
+msgid "<strong>Description</strong>"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.report_it_asset_handover
+msgid "<strong>Expected Return</strong>"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.report_it_asset_handover
+msgid "<strong>Handed Over By (IT Team) / المسلّم</strong>"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.report_it_asset_handover
+msgid "<strong>Handed Over By</strong>"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.report_it_asset_handover
+msgid "<strong>Job Title</strong>"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.report_it_asset_handover
+msgid "<strong>Name</strong>"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.report_it_asset_handover
+msgid "<strong>Notes</strong>"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.report_it_asset_handover
+msgid "<strong>Received By (Employee) / المستلم</strong>"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.report_it_asset_handover
+msgid "<strong>Serial / IMEI</strong>"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.report_it_asset_handover
+msgid "<strong>Work Email</strong>"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.report_it_asset_handover
+msgid "Asset <span dir=\"rtl\">/ العهدة</span>"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model:ir.actions.report,name:KSW_asset_handover.action_report_it_asset_handover
+msgid "Asset Handover Form"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.report_it_asset_handover
+msgid "Asset Handover Form <span class=\"fs-4\" dir=\"rtl\">/ نموذج تسليم عهدة</span>"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.it_asset_assignment_view_form_handover
+msgid "Capture from Wacom Pad"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.it_asset_assignment_view_form_handover
+msgid "Clear Signatures"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model:ir.ui.menu,name:KSW_asset_handover.menu_it_assets_config
+msgid "Configuration"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model:ir.ui.menu,name:KSW_asset_handover.menu_it_assets_consumables
+msgid "Consumables"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model:ir.model.fields,field_description:KSW_asset_handover.field_it_asset_assignment__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.it_asset_assignment_view_form_handover
+msgid "Employee (Received By)"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.report_it_asset_handover
+msgid "Employee <span dir=\"rtl\">/ الموظف</span>"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model:ir.model.fields,field_description:KSW_asset_handover.field_it_asset_assignment__employee_signature
+msgid "Employee Signature"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model:ir.model.fields,field_description:KSW_asset_handover.field_it_asset_assignment__employee_signed_date
+msgid "Employee Signed On"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model:ir.model.fields,field_description:KSW_asset_handover.field_it_asset_assignment__employee_signature_method
+msgid "Employee Signed Via"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.report_it_asset_handover
+msgid "Form No."
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.report_it_asset_handover
+msgid "Handover Details <span dir=\"rtl\">/ تفاصيل التسليم</span>"
+msgstr ""
+
+#. module: KSW_asset_handover
+#. odoo-python
+#: code:addons/KSW_asset_handover/models/it_asset_assignment.py:0
+msgid "Handover Form"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.report_it_asset_handover
+msgid ""
+"I, the undersigned, acknowledge receipt of the above asset in the\n"
+"                            stated condition. I agree to use it for work purposes only, keep\n"
+"                            it safe, report any damage, loss or theft to the IT Team\n"
+"                            immediately, and return it with all accessories when requested or\n"
+"                            when my employment ends."
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model:ir.model.fields,field_description:KSW_asset_handover.field_it_asset_assignment__id
+msgid "ID"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model:ir.model,name:KSW_asset_handover.model_it_asset_assignment
+msgid "IT Asset Assignment"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model:ir.ui.menu,name:KSW_asset_handover.menu_it_assets_root
+msgid "IT Assets"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model:ir.model.fields,field_description:KSW_asset_handover.field_it_asset_assignment__it_signature
+msgid "IT Signature"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model:ir.model.fields,field_description:KSW_asset_handover.field_it_asset_assignment__it_signed_date
+msgid "IT Signed On"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model:ir.model.fields,field_description:KSW_asset_handover.field_it_asset_assignment__it_signature_method
+msgid "IT Signed Via"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.it_asset_assignment_view_form_handover
+msgid "IT Team (Handed Over By)"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model:ir.model.fields,field_description:KSW_asset_handover.field_it_asset_assignment__is_fully_signed
+msgid "Is Fully Signed"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model:ir.model.fields.selection,name:KSW_asset_handover.selection__it_asset_assignment__employee_signature_method__manual
+#: model:ir.model.fields.selection,name:KSW_asset_handover.selection__it_asset_assignment__it_signature_method__manual
+msgid "Mouse / Touch"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.report_it_asset_handover
+msgid "Permanent"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.it_asset_assignment_view_form_handover
+msgid "Print Handover Form"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.it_asset_assignment_view_form_handover
+msgid "Remove both signatures from this handover form?"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.it_asset_assignment_view_form_dialog_handover
+msgid "Save & Sign"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.it_asset_assignment_view_form_handover
+msgid "Signatures"
+msgstr ""
+
+#. module: KSW_asset_handover
+#. odoo-python
+#: code:addons/KSW_asset_handover/models/it_asset_assignment.py:0
+msgid "Signatures on a returned assignment cannot be changed."
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.it_asset_assignment_view_form_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.it_asset_assignment_view_list_handover
+msgid "Signed"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model:ir.model.fields.selection,name:KSW_asset_handover.selection__it_asset_assignment__employee_signature_method__wacom_pad
+#: model:ir.model.fields.selection,name:KSW_asset_handover.selection__it_asset_assignment__it_signature_method__wacom_pad
+msgid "Wacom Signature Pad"
+msgstr ""
+
+#. module: KSW_asset_handover
+#: model_terms:ir.ui.view,arch_db:KSW_asset_handover.report_it_asset_handover
+msgid ""
+"أقر أنا الموقع أدناه باستلام العهدة الموضحة أعلاه بالحالة المذكورة،\n"
+"                            وأتعهد باستخدامها لأغراض العمل فقط والمحافظة عليها، وإبلاغ فريق تقنية\n"
+"                            المعلومات فوراً عن أي تلف أو فقدان أو سرقة، وإعادتها مع جميع ملحقاتها\n"
+"                            عند الطلب أو عند انتهاء خدمتي."
+msgstr ""

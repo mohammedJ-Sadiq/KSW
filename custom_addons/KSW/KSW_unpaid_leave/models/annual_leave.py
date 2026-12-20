@@ -11,33 +11,45 @@ class KswAnnualLeaveUnpaid(models.Model):
     """
     _inherit = 'ksw.annual.leave'
 
-    def _get_unpaid_leave_days(self, employee_id, since_date=None):
+    def _get_unpaid_leave_days(self, employee_id, since_date=None, until=None):
         """Return total validated unpaid-leave calendar days for an employee.
 
         Args:
             employee_id: hr.employee id
             since_date: optional date — only count leaves starting on or
                 after this date (used to exclude pre-reset unpaid leaves).
+            until: optional date — only the days up to and including it
+                (see _unpaid_days_of).
         """
         return sum(
-            self._unpaid_days_of(leave)
+            self._unpaid_days_of(leave, until)
             for leave in self._get_unpaid_leaves(employee_id, since_date)
         )
 
     @api.model
-    def _unpaid_days_of(self, leave):
+    def _unpaid_days_of(self, leave, until=None):
         """Days of one leave that do not count as service.
 
         An unpaid-type leave counts in full; an annual leave counts only the
-        excess the employee accepted as unpaid.
+        excess the employee accepted as unpaid, which falls at the end of it.
+        With ``until``, only the days that have passed by then: an approved
+        vacation does not cut the accrual before it starts (leave 5436, Dec
+        2026: 20.38 unpaid days from 1 Feb took 1.17 days off in December).
         """
+        elapsed = None
+        if until and leave.request_date_from:
+            elapsed = max((until - leave.request_date_from).days + 1, 0)
         days = 0.0
         if leave.holiday_status_id.is_unpaid_leave:
-            days += leave.number_of_days
+            days += (leave.number_of_days if elapsed is None
+                     else min(leave.number_of_days, elapsed))
         if (leave.holiday_status_id.is_annual_leave
                 and leave.x_excess_days_accepted
                 and leave.x_unpaid_portion_days > 0):
-            days += leave.x_unpaid_portion_days
+            unpaid = leave.x_unpaid_portion_days
+            if elapsed is not None:
+                unpaid = min(max(elapsed - (leave.x_annual_portion_days or 0.0), 0.0), unpaid)
+            days += unpaid
         return days
 
     def _get_unpaid_leaves(self, employee_id, since_date=None):
@@ -110,7 +122,7 @@ class KswAnnualLeaveUnpaid(models.Model):
 
             # Only count unpaid days that started on or after effective_start
             unpaid_days = self._get_unpaid_leave_days(
-                rec.employee_id.id, since_date=effective_start
+                rec.employee_id.id, since_date=effective_start, until=today
             )
             if unpaid_days <= 0:
                 continue

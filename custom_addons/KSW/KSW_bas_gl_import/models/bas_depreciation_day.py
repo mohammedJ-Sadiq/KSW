@@ -41,6 +41,13 @@ class KswBasFixedAsset(models.Model):
     _description = 'BAS Fixed Asset (depreciation basis)'
     _order = 'year desc, code'
 
+    @api.depends('code')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.code,
+            ])) or str(rec.id)
+
     code = fields.Char(required=True, index=True)
     year = fields.Integer(required=True, index=True)
     # 1 January of ``year``; the date field the MIS query filters on.
@@ -181,6 +188,15 @@ class KswBasFixedAssetEvent(models.Model):
     _name = 'ksw.bas.fixed.asset.event'
     _description = 'BAS Fixed Asset Addition / Disposal'
     _order = 'date'
+
+    @api.depends('asset_id', 'kind', 'date')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.asset_id.display_name,
+                dict(rec._fields['kind']._description_selection(rec.env)).get(rec.kind),
+                rec.date and str(rec.date),
+            ])) or str(rec.id)
 
     asset_id = fields.Many2one('ksw.bas.fixed.asset', required=True, ondelete='cascade', index=True)
     date = fields.Date(required=True)

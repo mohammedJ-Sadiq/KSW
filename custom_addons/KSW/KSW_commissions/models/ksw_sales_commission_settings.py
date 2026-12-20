@@ -16,10 +16,12 @@ class ResConfigSettings(models.TransientModel):
         help='BAS amounts include VAT; commission is worked on amounts '
              'without it. 0 = use BAS amounts as they are.')
     ksw_sc_sales_doc_types = fields.Char(
-        'Sales Document Types', default='002',
+        'Sales Document Types', default='002,001,018,015',
         config_parameter='ksw_commissions.sc_sales_doc_types',
         help='BAS voucher types (FTYPE) that count as a sale when they '
-             'debit a customer, comma separated. 002 = month-end invoice.')
+             'debit a customer, comma separated. 002 = month-end invoice, '
+             '001 = cash invoice, 018/015 = a receipt voucher that debits '
+             'the customer (the workbook lists it as a sale).')
     ksw_sc_sales_return_doc_types = fields.Char(
         'Sales Return Document Types', default='',
         config_parameter='ksw_commissions.sc_sales_return_doc_types',
@@ -30,6 +32,12 @@ class ResConfigSettings(models.TransientModel):
         config_parameter='ksw_commissions.sc_collection_doc_types',
         help='Voucher types that count as a collection when they credit a '
              'customer. 018 = cash receipt, 015 = bank receipt.')
+    ksw_sc_collection_net_reversals = fields.Boolean(
+        'Subtract Receipt Reversals from Collections',
+        config_parameter='ksw_commissions.sc_collection_net_reversals',
+        help='Off (as the workbook): collected = receipts crediting the '
+             'customer; a receipt voucher debiting him counts as a sale. On: '
+             'such a debit reduces the collection instead.')
     ksw_sc_ledger_prefixes = fields.Char(
         'Customer Ledgers in Scope', default='120301,120303,120306,120309',
         config_parameter='ksw_commissions.sc_ledger_prefixes',

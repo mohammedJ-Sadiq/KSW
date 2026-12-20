@@ -175,7 +175,7 @@ class TestOverlapWarning(SendEarlyCommon):
         sub = self._send(self.meals_batch, self.emp_a)
         again = self._entry(self.meals_batch, self.emp_a, user=self.sup_a)
         self.assertIn(sub.name, again.x_overlap_note)
-        self.assertIn('the batch itself', self.meal_a.x_overlap_note)
+        self.assertIn('the component itself', self.meal_a.x_overlap_note)
         self.assertEqual(self.meals_batch.x_overlap_count, 2)
         self.assertEqual(sub.x_overlap_count, 1)
 
@@ -435,3 +435,31 @@ class TestEditSubBatchDays(SendEarlyCommon):
         self.assertFalse(sub.with_user(self.sup_a).x_can_edit_dates)
         with self.assertRaises(UserError):
             sub.with_user(self.sup_a).date_to = '2029-03-19'
+
+
+class TestSentBeforeTheTrips(SendEarlyCommon):
+    """KSWCO SUB00021 (19 Dec 2026): a driver sent early with his allowance,
+    then his Driver Trips imported and Send Early pressed again. The dialog
+    told him to press Import (which cannot reach a handed-over sub-batch),
+    and the refusal gave no reason."""
+
+    def test_60_hint_and_refusal_name_the_sub_batch(self):
+        # The Trips batch did not exist yet when he was sent (PB000221 was
+        # made a minute after SUB00021).
+        self.trips_batch.sudo().unlink()
+        self._entry(self.ot, self.driver_1, user=self.sup_a, date='2029-03-02')
+        sub = self._send(self.ot, self.driver_1, '2029-03-01', '2029-03-16',
+                         check=False)
+        self.assertEqual(sub.state, 'checking')
+        self.trips_batch = self._batch(self.sup_a, self.dept_a, component=self.trips)
+        self._import_batch()
+        wizard = self._dialog(self.trips_batch, '2029-03-01', '2029-03-16')
+        self.assertNotIn(self.driver_1, wizard.allowed_employee_ids)
+        self.assertIn(sub.name, wizard.batch_hint)
+        self.assertIn('returns it to you', wizard.batch_hint)
+        self.assertNotIn('their days go into it', wizard.batch_hint)
+        wizard.employee_ids = [(6, 0, self.driver_1.ids)]
+        with self._patched(), self.assertRaises(UserError) as err:
+            wizard.action_confirm()
+        self.assertIn(sub.name, str(err.exception))
+        self.assertIn('ask them to return it', str(err.exception))

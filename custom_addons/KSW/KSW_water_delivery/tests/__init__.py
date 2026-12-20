@@ -17,3 +17,4 @@ from . import test_water_analytic
 from . import test_water_credit
 from . import test_water_branch
 from . import test_location_request_notify
+from . import test_water_waiting_and_proof

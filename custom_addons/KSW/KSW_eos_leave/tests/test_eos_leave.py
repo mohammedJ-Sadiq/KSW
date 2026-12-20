@@ -402,21 +402,21 @@ class TestEosLeave(TransactionCase):
         self.assertFalse(leave.x_eos_payslip_id)
 
     def test_eos_payslip_cancelled_on_draft(self):
-        """Resetting to draft from pending-signature cancels the EOS payslip.
+        """Resetting to draft after GM final approval cancels the EOS payslip.
 
-        At pending_employee_signature the Odoo state is still 'confirm'
-        (validate only happens after action_employee_confirm_signature), so
-        action_draft() is allowed and must clear the payslip.
+        GM final approval validates the request (Dec 2026), so the reset goes
+        through refuse first, as for any approved request.
         """
         leave = self._make_leave(offset=12)
         leave.sudo().write({'x_eos_termination_reason': '84'})
         self._advance_to(leave, 'pending_employee_signature')
         self.assertEqual(leave.x_annual_approval_state, 'pending_employee_signature')
-        self.assertEqual(leave.state, 'confirm')  # not yet validated
+        self.assertEqual(leave.state, 'validate')
 
         payslip = leave.x_eos_payslip_id
         self.assertTrue(payslip)
 
+        leave.sudo().action_refuse()
         leave.sudo().action_draft()
         self.assertEqual(payslip.state, 'cancel')
         self.assertFalse(leave.x_eos_payslip_id)
@@ -741,6 +741,7 @@ class TestEosLeave(TransactionCase):
         leave = self._make_leave(offset=29)
         leave.sudo().write({'x_eos_termination_reason': '85'})
         self._advance_to(leave, 'pending_employee_signature')
+        leave.sudo().action_refuse()   # approved at GM final: refuse, then reset
         leave.sudo().action_draft()
         self.assertTrue(leave.employee_id.with_context(active_test=False).active)
 
@@ -773,6 +774,7 @@ class TestEosLeave(TransactionCase):
         leave = self._make_leave(offset=32)
         leave.sudo().write({'x_eos_termination_reason': '84'})
         self._advance_to(leave, 'pending_employee_signature')
+        leave.sudo().action_refuse()   # approved at GM final: refuse, then reset
         leave.sudo().action_draft()
         self.assertTrue(leave.employee_id.with_context(active_test=False).active)
 

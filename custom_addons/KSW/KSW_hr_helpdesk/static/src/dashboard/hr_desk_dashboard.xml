@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="KSW_hr_helpdesk.CountRows">
+        <div t-if="!rows.length" class="o_ksw_empty" t-esc="empty"/>
+        <table class="o_ksw_rows">
+            <t t-foreach="rows" t-as="r" t-key="r_index">
+                <tr class="o_ksw_click" t-on-click="() => this.open(r.name, r.domain)">
+                    <td class="o_ksw_name w-50" t-att-title="r.name" t-esc="r.name"/>
+                    <td class="o_ksw_name"><div class="o_ksw_bar_track"><div class="o_ksw_bar" t-att-style="'width:' + width(r.count, rows)"/></div></td>
+                    <td class="o_ksw_num ps-2" t-esc="n(r.count)"/>
+                    <td t-if="r.late !== undefined" class="o_ksw_num ps-3" t-att-class="r.late ? 'o_ksw_bad' : 'text-muted'">
+                        <t t-if="r.late"><t t-esc="n(r.late)"/> late</t></td>
+                </tr>
+            </t>
+        </table>
+    </t>
+
+    <t t-name="KSW_hr_helpdesk.Overview">
+        <div class="o_ksw_dashboard o_action">
+            <div class="o_ksw_dash_header d-flex flex-wrap align-items-center gap-2 mb-3">
+                <h3 class="mb-0 me-auto">HR Desk Overview</h3>
+                <button type="button" class="btn btn-sm btn-outline-secondary" title="Refresh" t-on-click="() => this.load()">
+                    <i class="fa fa-refresh"/>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.openAll()">All Requests</button>
+            </div>
+            <div t-if="state.loading and !state.data" class="o_ksw_empty">Loading…</div>
+            <t t-if="state.data">
+                <t t-set="d" t-value="state.data"/>
+                <div class="o_ksw_grid">
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.open(labels.open, d.open.domain)">
+                        <div class="o_ksw_tile_label">Open</div>
+                        <div class="o_ksw_tile_value" t-esc="n(d.open.count)"/>
+                        <div class="o_ksw_tile_sub">requests not resolved yet</div>
+                    </div>
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.open(labels.toAssign, d.to_assign.domain)">
+                        <div class="o_ksw_tile_label">To Assign</div>
+                        <div class="o_ksw_tile_value" t-att-class="d.to_assign.count ? 'o_ksw_warn' : ''" t-esc="n(d.to_assign.count)"/>
+                        <div class="o_ksw_tile_sub">waiting for a coordinator</div>
+                    </div>
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.open(labels.overdue, d.overdue.domain)">
+                        <div class="o_ksw_tile_label">Overdue</div>
+                        <div class="o_ksw_tile_value" t-att-class="d.overdue.count ? 'o_ksw_bad' : ''" t-esc="n(d.overdue.count)"/>
+                        <div class="o_ksw_tile_sub">past the category target</div>
+                    </div>
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.open(labels.waiting, d.waiting.domain)">
+                        <div class="o_ksw_tile_label">Waiting for the Employee</div>
+                        <div class="o_ksw_tile_value" t-esc="n(d.waiting.count)"/>
+                        <div class="o_ksw_tile_sub">HR asked a question</div>
+                    </div>
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.open(labels.approval, d.approval.domain)">
+                        <div class="o_ksw_tile_label">Waiting for Approval</div>
+                        <div class="o_ksw_tile_value" t-esc="n(d.approval.count)"/>
+                        <div class="o_ksw_tile_sub">before HR acts</div>
+                    </div>
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.open(labels.handed, d.handed.domain)">
+                        <div class="o_ksw_tile_label">Handed Over</div>
+                        <div class="o_ksw_tile_value" t-esc="n(d.handed.count)"/>
+                        <div class="o_ksw_tile_sub"><t t-esc="n(d.handed.external)"/> with external agents</div>
+                    </div>
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.open(labels.resolved, d.resolved.domain)">
+                        <div class="o_ksw_tile_label">Resolved This Month</div>
+                        <div class="o_ksw_tile_value" t-esc="n(d.resolved.count)"/>
+                        <div class="o_ksw_tile_sub">typically in <t t-esc="d.resolved.median_days"/> days</div>
+                    </div>
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.open(labels.rated, d.rating.domain)">
+                        <div class="o_ksw_tile_label">Rated Great</div>
+                        <div class="o_ksw_tile_value"><t t-esc="d.rating.great_pct"/>%</div>
+                        <div class="o_ksw_tile_sub">of <t t-esc="n(d.rating.count)"/> ratings in 90 days</div>
+                    </div>
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.open(labels.resolved, d.kpi.domain)">
+                        <div class="o_ksw_tile_label">Resolved On Time</div>
+                        <div class="o_ksw_tile_value" t-att-class="d.kpi.on_time_pct !== null and d.kpi.on_time_pct &lt; 90 ? 'o_ksw_warn' : ''">
+                            <t t-if="d.kpi.on_time_pct !== null"><t t-esc="d.kpi.on_time_pct"/>%</t><t t-else="">-</t></div>
+                        <div class="o_ksw_tile_sub">this month, against each category's target</div>
+                    </div>
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.open(labels.resolved, d.kpi.domain)">
+                        <div class="o_ksw_tile_label">Solved First Time</div>
+                        <div class="o_ksw_tile_value"><t t-if="d.kpi.first_time_pct !== null"><t t-esc="d.kpi.first_time_pct"/>%</t><t t-else="">-</t></div>
+                        <div class="o_ksw_tile_sub">no reassignment, hand-over or reopen</div>
+                    </div>
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.open(labels.reopened, d.kpi.reopened_domain)">
+                        <div class="o_ksw_tile_label">Reopened</div>
+                        <div class="o_ksw_tile_value" t-att-class="d.kpi.reopen_pct > 5 ? 'o_ksw_warn' : ''"><t t-esc="d.kpi.reopen_pct"/>%</div>
+                        <div class="o_ksw_tile_sub">handed over <t t-esc="d.kpi.handover_pct"/>%<t t-if="d.kpi.approved"> · approval took <t t-esc="d.kpi.approval_hours"/> h on average</t></div>
+                    </div>
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.open(labels.handedResolved, d.kpi.handed_domain)">
+                        <div class="o_ksw_tile_label">Fees This Month</div>
+                        <div class="o_ksw_tile_value"><t t-esc="n(d.kpi.fees)"/> <small class="fs-6 text-muted" t-esc="d.kpi.currency"/></div>
+                        <div class="o_ksw_tile_sub">government <t t-esc="n(d.kpi.gov_fees)"/>, the rest agents</div>
+                    </div>
+                </div>
+
+                <div class="o_ksw_grid o_ksw_wide o_ksw_main">
+                    <div class="o_ksw_card o_ksw_span6">
+                        <h5>Received and resolved, by week <small class="text-muted">last eight weeks</small></h5>
+                        <KswBarChart labels="weekLabels" series="weekSeries" height="300"/>
+                    </div>
+                    <div class="o_ksw_card o_ksw_span3">
+                        <h5>Open by handler</h5>
+                        <t t-call="KSW_hr_helpdesk.CountRows"><t t-set="rows" t-value="d.by_handler"/><t t-set="empty">No request is assigned.</t></t>
+                    </div>
+                    <div class="o_ksw_card o_ksw_span3">
+                        <h5>Open by area</h5>
+                        <t t-call="KSW_hr_helpdesk.CountRows"><t t-set="rows" t-value="d.by_area"/><t t-set="empty">Nothing open.</t></t>
+                        <h5 class="mt-3">Open by category</h5>
+                        <t t-call="KSW_hr_helpdesk.CountRows"><t t-set="rows" t-value="d.by_category"/><t t-set="empty">Nothing open.</t></t>
+                    </div>
+                </div>
+
+                <div class="o_ksw_grid o_ksw_wide o_ksw_main">
+                    <div class="o_ksw_card o_ksw_span6">
+                        <h5>Service by category <small class="text-muted">resolved in the last 90 days</small></h5>
+                        <div t-if="!d.categories_kpi.length" class="o_ksw_empty">Nothing resolved in 90 days.</div>
+                        <table t-else="" class="o_ksw_rows">
+                            <tr class="text-muted"><td/><td class="o_ksw_num"><small>resolved</small></td>
+                                <td class="o_ksw_num ps-3"><small>avg days</small></td><td class="o_ksw_num ps-3"><small>target</small></td>
+                                <td class="o_ksw_num ps-3"><small>on time</small></td></tr>
+                            <t t-foreach="d.categories_kpi" t-as="r" t-key="r_index">
+                                <tr class="o_ksw_click" t-on-click="() => this.open(r.name, r.domain)">
+                                    <td class="o_ksw_name" t-att-title="r.name" t-esc="r.name"/>
+                                    <td class="o_ksw_num" t-esc="n(r.count)"/>
+                                    <td class="o_ksw_num ps-3" t-att-class="r.days > r.target ? 'o_ksw_warn' : ''" t-esc="r.days"/>
+                                    <td class="o_ksw_num ps-3 text-muted" t-esc="r.target"/>
+                                    <td class="o_ksw_num ps-3" t-att-class="r.on_time &lt; 90 ? 'o_ksw_warn' : ''"><t t-esc="r.on_time"/>%</td>
+                                </tr>
+                            </t>
+                        </table>
+                    </div>
+                    <div class="o_ksw_card o_ksw_span3">
+                        <h5>Handler scorecard <small class="text-muted">this month</small></h5>
+                        <div t-if="!d.handlers_kpi.length" class="o_ksw_empty">Nothing resolved this month.</div>
+                        <table t-else="" class="o_ksw_rows">
+                            <tr class="text-muted"><td/><td class="o_ksw_num"><small>solved</small></td>
+                                <td class="o_ksw_num ps-2"><small>on time</small></td><td class="o_ksw_num ps-2"><small>first time</small></td></tr>
+                            <t t-foreach="d.handlers_kpi" t-as="r" t-key="r_index">
+                                <tr class="o_ksw_click" t-on-click="() => this.open(r.name, r.domain)">
+                                    <td class="o_ksw_name" t-att-title="r.name" t-esc="r.name"/>
+                                    <td class="o_ksw_num" t-esc="n(r.count)"/>
+                                    <td class="o_ksw_num ps-2"><t t-esc="r.on_time"/>%</td>
+                                    <td class="o_ksw_num ps-2"><t t-esc="r.first_time"/>%</td>
+                                </tr>
+                            </t>
+                        </table>
+                    </div>
+                    <div class="o_ksw_card o_ksw_span3">
+                        <h5>Received through <small class="text-muted">last 90 days</small></h5>
+                        <t t-call="KSW_hr_helpdesk.CountRows"><t t-set="rows" t-value="d.by_channel"/><t t-set="empty">Nothing received.</t></t>
+                    </div>
+                </div>
+
+                <div class="o_ksw_grid o_ksw_wide">
+                    <div class="o_ksw_card">
+                        <h5>Oldest open requests</h5>
+                        <div t-if="!d.oldest.length" class="o_ksw_empty">Nothing open.</div>
+                        <table class="o_ksw_rows">
+                            <t t-foreach="d.oldest" t-as="r" t-key="r_index">
+                                <tr class="o_ksw_click" t-on-click="() => this.open(r.name, r.domain)">
+                                    <td class="o_ksw_name w-50" t-esc="r.name"/>
+                                    <td class="text-muted ps-3" t-esc="r.who"/>
+                                    <td class="o_ksw_num ps-3" t-att-class="r.late ? 'o_ksw_bad' : ''"><t t-esc="r.days"/> days</td>
+                                </tr>
+                            </t>
+                        </table>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

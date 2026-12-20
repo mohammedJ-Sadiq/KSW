@@ -2,7 +2,8 @@
 <odoo>
 
     <!-- ============================================================ -->
-    <!-- List View                                                     -->
+    <!-- List: the supervisor's worklist (Dec 2026 UI revision). One    -->
+    <!-- Status, what blocks it, who it waits on, the deadline.         -->
     <!-- ============================================================ -->
     <record id="ksw_attendance_sheet_view_list" model="ir.ui.view">
         <field name="name">ksw.attendance.sheet.list</field>
@@ -10,47 +11,47 @@
         <field name="arch" type="xml">
             <list string="Attendance Sheets"
                   decoration-danger="x_is_blocked"
-                  decoration-bf="x_is_blocked"
-                  decoration-success="state == 'confirmed'">
+                  decoration-muted="state == 'confirmed'">
                 <header>
                     <button name="action_confirm_my_team" type="object"
-                            string="✓ Confirm &amp; Send to Payroll"
+                            string="Confirm and Send to Payroll" icon="fa-check"
                             class="btn-primary" display="always"/>
-                    <button name="action_withdraw_selected" type="object"
-                            string="↩ Withdraw from Payroll"
-                            confirm="This takes the selected months back out of payroll and reopens them for editing. Until they are confirmed again, payroll reads those employees as zero attendance. Continue?"/>
                     <button name="action_apply_approved_leave" type="object"
-                            string="⚡ Apply Approved Time Off"
+                            string="Apply Approved Time Off" icon="fa-magic"
                             confirm="This marks every day covered by an approved time-off request as absent on the selected sheets. Continue?"/>
+                    <button name="action_withdraw_selected" type="object"
+                            string="Withdraw from Payroll" icon="fa-undo"
+                            confirm="This takes the selected months back out of payroll and reopens them for editing. Until they are confirmed again, payroll reads those employees as zero attendance. Continue?"/>
                     <button name="action_generate_all_sheets" type="object"
-                            string="⟳ Generate All Sheets"
+                            string="Generate All Sheets" icon="fa-refresh"
                             groups="KSW_attendance_sheet.group_attendance_sheet_manager"/>
                 </header>
                 <field name="x_is_blocked" column_invisible="True"/>
-                <field name="employee_id"/>
-                <field name="x_blocked_reason" string="⚠ Needs Attention"/>
-                <field name="x_action_owner_id" string="Waiting On"
-                       optional="show"/>
-                <field name="department_id" optional="hide"/>
-                <field name="manager_id"/>
+                <field name="state" column_invisible="True"/>
+                <field name="employee_id" widget="many2one_avatar_employee"/>
                 <field name="month"/>
-                <field name="year"/>
-                <field name="total_days" optional="hide"/>
-                <field name="total_attended"
-                       decoration-success="total_attended > 0"/>
-                <field name="total_absent"
-                       decoration-danger="total_absent > 0"/>
+                <field name="year" options="{'enable_formatting': false}" optional="show"/>
+                <field name="department_id" optional="hide"/>
+                <field name="manager_id" optional="show"/>
+                <field name="total_attended" string="Present"/>
+                <field name="total_absent" string="Absent" decoration-danger="total_absent > 0"/>
+                <field name="x_stage" widget="badge"
+                       decoration-warning="x_stage == 'to_confirm'"
+                       decoration-danger="x_stage == 'blocked'"
+                       decoration-success="x_stage == 'confirmed'"/>
+                <field name="x_block_summary" optional="show"/>
+                <field name="x_blocked_reason" optional="hide"/>
+                <field name="x_action_owner_id" string="Waiting On" widget="many2one_avatar_user" optional="show"/>
+                <field name="x_deadline_label" string="Deadline" optional="show"/>
                 <field name="x_confirmed_by" optional="hide"/>
                 <field name="x_confirmed_on" optional="hide"/>
-                <field name="state" widget="badge" string="Payroll"
-                       decoration-warning="state == 'draft'"
-                       decoration-success="state == 'confirmed'"/>
             </list>
         </field>
     </record>
 
     <!-- ============================================================ -->
-    <!-- Form View                                                     -->
+    <!-- Form: the month as an object page: who acts, the figures, the   -->
+    <!-- month as a calendar, then the days to mark.                     -->
     <!-- ============================================================ -->
     <record id="ksw_attendance_sheet_view_form" model="ir.ui.view">
         <field name="name">ksw.attendance.sheet.form</field>
@@ -59,116 +60,94 @@
             <form string="Attendance Sheet">
                 <header>
                     <button name="action_supervisor_confirm" type="object"
-                            string="✓ Confirm &amp; Send to Payroll"
+                            string="Confirm and Send to Payroll" icon="fa-check"
                             invisible="not x_can_confirm"
                             confirm="This releases the month's attendance to payroll. Continue?"
                             class="btn-primary"/>
-                    <button name="action_mark_all_absent" type="object"
-                            string="✗ All Absent"
-                            invisible="not is_editable_period"
-                            class="btn-warning"/>
                     <button name="action_mark_all_present" type="object"
-                            string="✓ All Present"
-                            invisible="not is_editable_period"
-                            class="btn-info"/>
+                            string="All Present" invisible="not is_editable_period"/>
+                    <button name="action_mark_all_absent" type="object"
+                            string="All Absent" invisible="not is_editable_period"/>
                     <button name="action_reset_to_draft" type="object"
-                            string="↩ Withdraw from Payroll"
+                            string="Withdraw from Payroll" icon="fa-undo"
                             invisible="not x_can_reset"
                             confirm="This takes the month back out of payroll and reopens it for editing. Until you confirm it again, payroll reads this employee as zero attendance. Continue?"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,confirmed"/>
                 </header>
                 <sheet>
-                    <widget name="web_ribbon" title="Review Only"
-                            bg_color="text-bg-info"
-                            invisible="is_editable_period"/>
                     <field name="x_is_blocked" invisible="1"/>
-                    <div class="alert alert-danger" role="alert"
-                         invisible="not x_is_blocked">
-                        <h5 class="alert-heading mb-2">
-                            ⚠ This month cannot be sent to payroll yet
-                        </h5>
-                        <field name="x_blocked_reason" nolabel="1"
-                               readonly="1" widget="text"/>
-                        <div class="mt-2">
-                            <b>Waiting on:</b>
-                            <field name="x_action_owner_id" nolabel="1"
-                                   readonly="1" class="d-inline-block"/>
-                        </div>
-                        <hr/>
-                        <small>
-                            Until this is resolved and the month is
-                            confirmed, payroll will pay this employee as
-                            <b>zero attendance</b>.
-                        </small>
-                        <div class="mt-2">
-                            <button name="action_apply_approved_leave"
-                                    type="object"
-                                    string="Apply Approved Time Off"
-                                    class="btn-sm btn-danger"
-                                    icon="fa-magic"
-                                    confirm="This marks every day covered by an approved time-off request as absent, matching the time-off record. Continue?"/>
-                            <small class="ms-2 text-muted">
-                                Marks the clashing days absent to match the
-                                approved request. Does not affect a pending
-                                return confirmation.
-                            </small>
-                        </div>
+                    <field name="is_locked" invisible="1"/>
+                    <field name="is_editable_period" invisible="1"/>
+                    <field name="x_can_confirm" invisible="1"/>
+                    <field name="x_can_reset" invisible="1"/>
+                    <div class="oe_title">
+                        <div class="o_ksw_eyebrow">Attendance Sheet · <field name="month" readonly="1"/>
+                            <field name="year" readonly="1" options="{'enable_formatting': false}" class="ms-1"/></div>
+                        <h1><field name="employee_id" readonly="id" options="{'no_open': True}" class="w-100"/></h1>
                     </div>
-                    <group>
-                        <group>
-                            <field name="employee_id"
-                                   readonly="state == 'confirmed'"/>
-                            <field name="department_id"/>
-                            <field name="manager_id"/>
-                        </group>
-                        <group>
-                            <field name="month" readonly="1"/>
-                            <field name="year" readonly="1"/>
-                            <field name="is_locked" invisible="1"/>
-                            <field name="is_editable_period" invisible="1"/>
-                            <field name="x_can_confirm" invisible="1"/>
-                            <field name="x_can_reset" invisible="1"/>
-                        </group>
-                    </group>
-                    <group string="Sent to Payroll"
-                           invisible="state != 'confirmed'">
-                        <group>
-                            <field name="x_confirmed_by"/>
-                        </group>
-                        <group>
-                            <field name="x_confirmed_on"/>
-                        </group>
-                    </group>
-                    <group string="Summary">
-                        <group>
-                            <field name="total_days"/>
-                        </group>
-                        <group>
-                            <field name="total_attended"
-                                   class="text-success fw-bold"/>
-                            <field name="total_absent"
-                                   class="text-danger fw-bold"/>
-                        </group>
-                    </group>
+
+                    <!-- One line: who acts now. -->
+                    <div class="o_ksw_next o_ksw_next_alert" invisible="not x_is_blocked">
+                        <i class="fa fa-exclamation-triangle" role="img" aria-label="Blocked" title="Blocked"/>
+                        <span class="o_ksw_next_text">
+                            <b class="me-1">Cannot go to payroll yet.</b><field name="x_blocked_reason" readonly="1"/>
+                        </span>
+                        <button name="action_apply_approved_leave" type="object" string="Apply Approved Time Off"
+                                class="btn btn-sm btn-secondary"
+                                confirm="This marks every day covered by an approved time-off request as absent, matching the time-off record. Continue?"/>
+                    </div>
+                    <div class="o_ksw_next o_ksw_next_me" invisible="x_is_blocked or not x_can_confirm">
+                        <i class="fa fa-hand-o-right" role="img" aria-label="Your step" title="Your step"/>
+                        <span class="o_ksw_next_text"><b class="me-1">Your step.</b>Mark anyone absent below, then
+                            Confirm and Send to Payroll. <field name="x_deadline_label" readonly="1" class="ms-1"/></span>
+                    </div>
+                    <div class="o_ksw_next" invisible="x_is_blocked or x_can_confirm or state == 'confirmed'">
+                        <i class="fa fa-clock-o" role="img" aria-label="Waiting" title="Waiting"/>
+                        <span class="o_ksw_next_text">Waiting for <field name="manager_id" readonly="1" class="mx-1"/> to
+                            confirm the month. Until then payroll reads it as zero attendance.</span>
+                    </div>
+                    <div class="o_ksw_stamp" invisible="state != 'confirmed'">
+                        <i class="fa fa-check-circle" role="img" aria-label="Sent" title="Sent"/>
+                        <span>Sent to payroll by <field name="x_confirmed_by" readonly="1"/> on
+                            <field name="x_confirmed_on" readonly="1"/></span>
+                    </div>
+
+                    <div class="o_ksw_facts">
+                        <div class="o_ksw_fact"><span class="o_ksw_fact_label">Department</span>
+                            <field name="department_id" options="{'no_open': True}"/></div>
+                        <div class="o_ksw_fact"><span class="o_ksw_fact_label">Manager</span>
+                            <field name="manager_id" options="{'no_open': True}"/></div>
+                        <div class="o_ksw_fact"><span class="o_ksw_fact_label">Days</span>
+                            <field name="total_days"/></div>
+                        <div class="o_ksw_fact"><span class="o_ksw_fact_label">Present</span>
+                            <field name="total_attended"/></div>
+                        <div class="o_ksw_fact"><span class="o_ksw_fact_label">Absent</span>
+                            <field name="total_absent"/></div>
+                        <div class="o_ksw_fact"><span class="o_ksw_fact_label">On Time Off</span>
+                            <field name="x_leave_days"/></div>
+                        <div class="o_ksw_fact"><span class="o_ksw_fact_label">Rest Days</span>
+                            <field name="x_rest_days"/></div>
+                    </div>
+
+                    <div class="o_ksw_section">
+                        <div class="o_ksw_section_title">The Month</div>
+                        <field name="x_calendar_html" class="o_ksw_checks" nolabel="1" readonly="1"/>
+                    </div>
+
                     <notebook>
-                        <page string="Daily Attendance"
-                              name="daily_attendance">
+                        <page string="Days" name="daily_attendance">
                             <field name="line_ids" nolabel="1"
                                    readonly="not is_editable_period">
-                                <list editable="bottom"
-                                      create="false" delete="false"
-                                      decoration-muted="not is_workday and is_attended"
-                                      decoration-danger="not is_attended"
-                                      decoration-success="is_attended">
-                                    <field name="date" readonly="1"/>
+                                <list editable="bottom" create="false" delete="false"
+                                      decoration-muted="not is_workday"
+                                      decoration-danger="is_workday and not is_attended">
+                                    <field name="date" readonly="1" options="{'numeric': true}"/>
                                     <field name="day_name" readonly="1"/>
-                                    <field name="is_workday" readonly="1"
-                                           optional="hide"/>
-                                    <field name="is_attended"
+                                    <field name="is_workday" column_invisible="1"/>
+                                    <field name="is_attended" string="Present" widget="boolean_toggle"
                                            readonly="not is_workday"/>
-                                    <field name="attendance_id"
-                                           readonly="1" optional="hide"/>
+                                    <field name="attendance_id" readonly="1" optional="hide"/>
                                 </list>
                             </field>
                         </page>
@@ -195,8 +174,8 @@
                 <field name="x_action_owner_id"/>
                 <filter name="my_team" string="My Team"
                         domain="[('manager_id.user_id', '=', uid)]"/>
-                <filter name="waiting_on_me" string="Waiting On Me"
-                        domain="[('x_action_owner_id', '=', uid)]"/>
+                <filter name="waiting_for_me" string="Waiting for Me"
+                        domain="[('x_is_pending_my_action', '=', True)]"/>
                 <separator/>
                 <filter name="blocked" string="⚠ Needs Attention"
                         domain="[('x_is_blocked', '=', True)]"/>
@@ -206,11 +185,10 @@
                 <filter name="confirmed" string="Sent to Payroll"
                         domain="[('state', '=', 'confirmed')]"/>
                 <separator/>
-                <!-- No "current month" filter: `month` is a Selection of
-                     strings and search-view domains are evaluated by the
-                     client's py.js, which has no str(). The list is already
-                     ordered year desc, month desc, so the current month
-                     sits at the top. -->
+                <!-- Server-side search field: `month` is a Selection of
+                     strings and the client's py.js has no str(). -->
+                <filter name="current_month" string="This Month"
+                        domain="[('x_is_current_month', '=', True)]"/>
                 <filter name="current_year" string="This Year"
                         domain="[('year', '=', context_today().year)]"/>
                 <group>
@@ -244,14 +222,14 @@
         <field name="name">Attendance Sheets</field>
         <field name="res_model">ksw.attendance.sheet</field>
         <field name="view_mode">list,form</field>
-        <!-- Land on what is still owed to payroll this year.
+        <!-- Land on what is still owed to payroll this month.
              Deliberately NO search_default_my_team: scoping a supervisor to
              their own team is the record rules' job now
              (rule_attendance_sheet_supervisor / _hr_officer), and a default
              filter is only a suggestion the user can clear in one click.
              Leaving it here would also strand the Attendance Sheet Managers,
              who manage almost nobody directly and need the overview. -->
-        <field name="context">{'search_default_current_year': 1,
+        <field name="context">{'search_default_current_month': 1,
                                'search_default_draft': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
@@ -262,6 +240,24 @@
         </field>
     </record>
 
+    <!-- Waiting for Me (Dec 2026): what the user confirms now, the first
+         menu of a supervisor and of the Sheet Manager. -->
+    <record id="action_ksw_attendance_sheet_waiting" model="ir.actions.act_window">
+        <field name="name">Waiting for Me</field>
+        <field name="res_model">ksw.attendance.sheet</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing waits for you</p>
+            <p>Your team's monthly attendance sheets appear here until you send them to payroll.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_ksw_attendance_sheet_waiting" name="Waiting for Me"
+              parent="hr_attendance.menu_hr_attendance_root"
+              action="action_ksw_attendance_sheet_waiting" sequence="0"
+              groups="KSW_attendance_sheet.group_attendance_sheet_supervisor,KSW_attendance_sheet.group_attendance_sheet_manager"/>
+
     <!-- ============================================================ -->
     <!-- Menu Item                                                     -->
     <!-- ============================================================ -->
@@ -270,8 +266,8 @@
         name="Attendance Sheets"
         parent="hr_attendance.menu_hr_attendance_root"
         action="action_ksw_attendance_sheet"
-        groups="KSW_attendance_sheet.group_attendance_sheet_supervisor"
-        sequence="8"/>
+        groups="KSW_attendance_sheet.group_attendance_sheet_supervisor,KSW_attendance_sheet.group_attendance_sheet_manager"
+        sequence="4"/>
 
     <!-- The rest of the Attendances bar, in working order: Overview,
          Management, Attendance Analysis, Attendance Sheets, Kiosk Mode,

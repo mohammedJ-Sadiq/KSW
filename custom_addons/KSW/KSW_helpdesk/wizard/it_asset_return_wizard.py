@@ -19,7 +19,10 @@ class ItAssetReturnWizard(models.TransientModel):
     def action_confirm(self):
         self.ensure_one()
         asset = self.asset_id
-        if asset.state != 'assigned':
+        asset._check_agent()
+        # A holder may hand back an asset that is in repair (e.g. when leaving):
+        # it stays in repair and comes back to the store.
+        if not asset.employee_id or asset.state not in ('assigned', 'maintenance'):
             raise UserError(_('This asset is not currently assigned.'))
         open_assignment = self.env['it.asset.assignment'].search([
             ('asset_id', '=', asset.id), ('state', '=', 'active'),
@@ -31,5 +34,8 @@ class ItAssetReturnWizard(models.TransientModel):
                 'condition_in': self.condition_in,
                 'notes': (open_assignment.notes or '') + (('\n' + self.notes) if self.notes else ''),
             })
-        asset.write({'state': 'available', 'employee_id': False})
+        if asset.state == 'maintenance':
+            asset.write({'employee_id': False, 'x_state_before_repair': 'available'})
+        else:
+            asset.write({'state': 'available', 'employee_id': False})
         return {'type': 'ir.actions.act_window_close'}

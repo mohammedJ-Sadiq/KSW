@@ -2,9 +2,16 @@
 <odoo>
     <data noupdate="1">
         <record id="seq_ksw_vehicle_custody_request" model="ir.sequence">
-            <field name="name">Vehicle Handover Form (HR-12)</field>
+            <field name="name">Vehicle Handover Form</field>
             <field name="code">ksw.vehicle.custody.request</field>
-            <field name="prefix">HR12/%(year)s/</field>
+            <field name="prefix">VHF/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_ksw_vehicle_inspection" model="ir.sequence">
+            <field name="name">Vehicle Inspection Form</field>
+            <field name="code">ksw.vehicle.inspection</field>
+            <field name="prefix">VIF/%(year)s/</field>
             <field name="padding">4</field>
             <field name="company_id" eval="False"/>
         </record>

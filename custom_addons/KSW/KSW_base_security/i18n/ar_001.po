@@ -222,11 +222,21 @@ msgid "Country Code"
 msgstr "رمز الدولة"
 
 #. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_conflict__create_uid
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_role__create_uid
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_assistant_send_back__create_uid
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__create_uid
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit_step__create_uid
 #: model:ir.model.fields,field_description:KSW_base_security.field_ksw_user_group_log__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
 #. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_conflict__create_date
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_role__create_date
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_assistant_send_back__create_date
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__create_date
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit_step__create_date
 #: model:ir.model.fields,field_description:KSW_base_security.field_ksw_user_group_log__create_date
 msgid "Created on"
 msgstr "أنشئ في"
@@ -310,6 +320,8 @@ msgstr "يحدد دورية صرف الراتب."
 #. module: KSW_base_security
 #: model:ir.model,name:KSW_base_security.model_hr_department
 #: model:ir.model.fields,field_description:KSW_base_security.field_hr_employee__department_id
+#: model:ir.model.fields,field_description:KSW_base_security.field_res_users__x_department_id
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
 msgid "Department"
 msgstr "القسم"
 
@@ -339,7 +351,16 @@ msgstr "إهمال التغييرات"
 #: model:ir.model.fields,field_description:KSW_base_security.field_hr_department__display_name
 #: model:ir.model.fields,field_description:KSW_base_security.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:KSW_base_security.field_hr_version__display_name
+#: model:ir.model.fields,field_description:KSW_base_security.field_ir_actions_report__display_name
 #: model:ir.model.fields,field_description:KSW_base_security.field_ir_mail_server__display_name
+#: model:ir.model.fields,field_description:KSW_base_security.field_ir_ui_menu__display_name
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_conflict__display_name
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_role__display_name
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_assistant_review_mixin__display_name
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_assistant_send_back__display_name
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__display_name
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit_step__display_name
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_unit_steps_mixin__display_name
 #: model:ir.model.fields,field_description:KSW_base_security.field_ksw_user_group_log__display_name
 #: model:ir.model.fields,field_description:KSW_base_security.field_res_company__display_name
 #: model:ir.model.fields,field_description:KSW_base_security.field_res_config_settings__display_name
@@ -372,6 +393,7 @@ msgstr "هاتف الطوارئ"
 #: model:ir.model,name:KSW_base_security.model_hr_employee
 #: model:ir.model.fields,field_description:KSW_base_security.field_hr_employee__employee_id
 #: model:ir.model.fields,field_description:KSW_base_security.field_hr_version__employee_id
+#: model:ir.model.fields.selection,name:KSW_base_security.selection__res_users__x_employee_status__active
 #: model:res.groups,name:KSW_base_security.group_hr_attendance_employee_subordinate
 #: model:res.groups,name:KSW_base_security.group_hr_employee_subordinate
 msgid "Employee"
@@ -455,7 +477,9 @@ msgstr "الجنس"
 
 #. module: KSW_base_security
 #: model:ir.model.fields,field_description:KSW_base_security.field_hr_department__x_gm_id
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__gm_id
 #: model_terms:ir.ui.view,arch_db:KSW_base_security.hr_department_view_tree_gm
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
 msgid "General Manager"
 msgstr "المدير العام"
 
@@ -517,7 +541,16 @@ msgstr "بدل إيجار المسكن."
 #: model:ir.model.fields,field_description:KSW_base_security.field_hr_department__id
 #: model:ir.model.fields,field_description:KSW_base_security.field_hr_employee__id
 #: model:ir.model.fields,field_description:KSW_base_security.field_hr_version__id
+#: model:ir.model.fields,field_description:KSW_base_security.field_ir_actions_report__id
 #: model:ir.model.fields,field_description:KSW_base_security.field_ir_mail_server__id
+#: model:ir.model.fields,field_description:KSW_base_security.field_ir_ui_menu__id
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_conflict__id
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_role__id
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_assistant_review_mixin__id
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_assistant_send_back__id
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__id
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit_step__id
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_unit_steps_mixin__id
 #: model:ir.model.fields,field_description:KSW_base_security.field_ksw_user_group_log__id
 #: model:ir.model.fields,field_description:KSW_base_security.field_res_company__id
 #: model:ir.model.fields,field_description:KSW_base_security.field_res_config_settings__id
@@ -605,11 +638,21 @@ msgid "Last Modified on"
 msgstr "آخر تعديل في"
 
 #. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_conflict__write_uid
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_role__write_uid
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_assistant_send_back__write_uid
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__write_uid
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit_step__write_uid
 #: model:ir.model.fields,field_description:KSW_base_security.field_ksw_user_group_log__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
 #. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_conflict__write_date
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_role__write_date
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_assistant_send_back__write_date
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__write_date
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit_step__write_date
 #: model:ir.model.fields,field_description:KSW_base_security.field_ksw_user_group_log__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
@@ -857,8 +900,6 @@ msgid "Ruleset"
 msgstr "مجموعة القواعد"
 
 #. module: KSW_base_security
-#: model:ir.model.fields,field_description:KSW_base_security.field_hr_employee__ssnid
-#: model:ir.model.fields,field_description:KSW_base_security.field_hr_version__ssnid
 #: model_terms:ir.ui.view,arch_db:KSW_base_security.view_employee_filter_add_ssnid
 msgid "SSN No"
 msgstr "رقم الضمان الاجتماعي"
@@ -883,8 +924,6 @@ msgstr ""
 "بإمكانك تعديل الحقول حسب الحاجة بعد تطبيق القالب."
 
 #. module: KSW_base_security
-#: model:ir.model.fields,help:KSW_base_security.field_hr_employee__ssnid
-#: model:ir.model.fields,help:KSW_base_security.field_hr_version__ssnid
 msgid "Social Security Number"
 msgstr "رقم الضمان الاجتماعي"
 
@@ -1048,6 +1087,8 @@ msgid "Unsaved changes"
 msgstr "التغييرات غير المحفوظة"
 
 #. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_access_policy.py:0
 #: model:ir.model,name:KSW_base_security.model_res_users
 #: model:ir.model.fields,field_description:KSW_base_security.field_ksw_user_group_log__user_id
 #: model_terms:ir.ui.view,arch_db:KSW_base_security.view_ksw_user_group_log_search
@@ -1168,3 +1209,1265 @@ msgstr "— ويمكنه إعداد الطلبات لمرؤوسيهم المبا
 #: model_terms:ir.ui.view,arch_db:hr_homeworking.view_employee_form
 msgid "Usual Work Location"
 msgstr "مكان العمل المعتاد"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/hr_department.py:0
+msgid ""
+"%(names)s has no user account, so they cannot sign for the General Manager "
+"of %(dept)s. Link a user to the employee record first."
+msgstr ""
+"لا يملك %(names)s حساب مستخدم، لذا لا يمكنه التوقيع عن المدير العام لـ "
+"%(dept)s. اربط مستخدمًا بسجل الموظف أولًا."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_res_company__x_group_head_id
+#: model:ir.model.fields,help:KSW_base_security.field_res_config_settings__x_group_head_id
+msgid "Decides the GM step of a General Manager's own requests."
+msgstr "يبتّ في مرحلة المدير العام لطلبات المديرين العامين أنفسهم."
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.res_config_settings_view_form_gm
+msgid ""
+"Decides the GM step of a General Manager's own requests. Whoever signs for "
+"him does it on his behalf; with nobody left who can log in, HR records his "
+"paper approval."
+msgstr ""
+"يبتّ في مرحلة المدير العام لطلبات المديرين العامين أنفسهم. ويوقّع عنه من "
+"يوقّع بالنيابة عنه؛ وإن لم يبقَ من يملك حسابًا تسجّل الموارد البشرية موافقته"
+" الورقية."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_hr_department__x_effective_gm_signer_ids
+msgid "GM Step Signers"
+msgstr "الموقّعون في مرحلة المدير العام"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_res_company__x_group_head_id
+#: model:ir.model.fields,field_description:KSW_base_security.field_res_config_settings__x_group_head_id
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.res_config_settings_view_form_gm
+msgid "Group Head"
+msgstr "رئيس المجموعة"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_hr_department__x_gm_acting_ids
+msgid ""
+"May sign the GM steps on the General Manager's behalf (recorded as signing "
+"for him). The GM can still sign himself. Set on the department that names "
+"the GM; inherited with it."
+msgstr ""
+"يوقّع مراحل المدير العام بالنيابة عنه (ويُسجَّل توقيعه نيابةً عنه). ويبقى "
+"للمدير العام أن يوقّع بنفسه. يُحدَّد في القسم الذي يحدّد المدير العام "
+"ويُورَّث معه."
+
+#. module: KSW_base_security
+#: model:ir.model,name:KSW_base_security.model_ir_actions_report
+msgid "Report Action"
+msgstr "إجراء التقرير"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_hr_employee__birthday_public_display
+msgid "Show to all employees"
+msgstr "إظهار لجميع الموظفين"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_res_company__x_group_head_acting_ids
+#: model:ir.model.fields,help:KSW_base_security.field_res_config_settings__x_group_head_acting_ids
+msgid ""
+"Sign the GM step of a General Manager's own requests on the Group Head's "
+"behalf."
+msgstr ""
+"يوقّعون مرحلة المدير العام لطلبات المديرين العامين بالنيابة عن رئيس "
+"المجموعة."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_hr_department__x_gm_acting_ids
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__gm_acting_ids
+msgid "Signs for the GM"
+msgstr "يوقّع عن المدير العام"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_res_company__x_group_head_acting_ids
+#: model:ir.model.fields,field_description:KSW_base_security.field_res_config_settings__x_group_head_acting_ids
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.res_config_settings_view_form_gm
+msgid "Signs for the Group Head"
+msgstr "يوقّع عن رئيس المجموعة"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_hr_department__x_effective_gm_signer_ids
+msgid ""
+"Technical: the GM and whoever signs for him, for this department. Record "
+"rules and Waiting for Me read this."
+msgstr ""
+"تقني: المدير العام ومن يوقّع عنه لهذا القسم. تقرأه قواعد الوصول وقائمة "
+"بانتظاري."
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.hr_department_view_form_gm
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
+msgid "e.g. the person who runs the operation for the GM"
+msgstr "مثل من يدير العمل عن المدير العام"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_business_unit.py:0
+msgid ""
+"%(names)s has no user account, so they cannot sign the GM steps of %(unit)s."
+" Link a user to the employee record first."
+msgstr ""
+"لا يملك %(names)s حساب مستخدم، فلا يمكن توقيع خطوات المدير العام في "
+"%(unit)s. اربط مستخدماً بسجل الموظف أولاً."
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_business_unit.py:0
+msgid "%(process)s: %(step)s switched %(state)s."
+msgstr "%(process)s: %(step)s، %(state)s."
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_business_unit.py:0
+msgid "%(step)s cannot be switched off: the process depends on it."
+msgstr "لا يمكن إيقاف %(step)s: الإجراء يعتمد عليها."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__message_needaction
+msgid "Action Needed"
+msgstr "إجراء مطلوب"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_conflict__active
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_role__active
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__active
+msgid "Active"
+msgstr "نشط"
+
+#. module: KSW_base_security
+#: model_terms:ir.actions.act_window,help:KSW_base_security.ksw_business_unit_action
+msgid "Add the companies of the group"
+msgstr "أضف شركات المجموعة"
+
+#. module: KSW_base_security
+#: model:ir.actions.act_window,name:KSW_base_security.ksw_business_unit_step_action
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__step_ids
+#: model:ir.ui.menu,name:KSW_base_security.menu_ksw_business_unit_step
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_step_view_list
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_step_view_search
+msgid "Approval Steps"
+msgstr "خطوات الاعتماد"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_ksw_access_conflict_form
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_ksw_access_role_form
+msgid "Archived"
+msgstr "مؤرشف"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__message_attachment_count
+msgid "Attachment Count"
+msgstr "عدد المرفقات"
+
+#. module: KSW_base_security
+#: model:ir.model,name:KSW_base_security.model_ksw_business_unit
+#: model:ir.model.fields,field_description:KSW_base_security.field_hr_department__x_business_unit_id
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.hr_department_view_tree_gm
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
+msgid "Business Unit"
+msgstr "وحدة الأعمال"
+
+#. module: KSW_base_security
+#: model:ir.model,name:KSW_base_security.model_ksw_business_unit_step
+msgid "Business Unit Approval Step"
+msgstr "خطوة اعتماد وحدة الأعمال"
+
+#. module: KSW_base_security
+#: model:ir.actions.act_window,name:KSW_base_security.ksw_business_unit_action
+#: model:ir.ui.menu,name:KSW_base_security.menu_ksw_business_unit
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_list
+msgid "Business Units"
+msgstr "وحدات الأعمال"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_business_unit__gm_id
+msgid ""
+"Decides the GM steps of the unit's requests (time off, loans, vehicles, "
+"employees). A department that names its own GM keeps him."
+msgstr ""
+"يعتمد خطوات المدير العام في طلبات الوحدة (الإجازات، السلف، المركبات، "
+"الموظفين). القسم الذي يحدد مديراً عاماً خاصاً به يحتفظ به."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__is_default
+msgid "Default Unit"
+msgstr "الوحدة الافتراضية"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__department_ids
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
+msgid "Departments"
+msgstr "الأقسام"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_business_unit__is_default
+msgid ""
+"Departments not assigned to another unit, and employees with no department, "
+"belong here."
+msgstr ""
+"تتبع هذه الوحدةَ الأقسامُ غير المسندة إلى وحدة أخرى، والموظفون الذين ليس لهم"
+" قسم."
+
+#. module: KSW_base_security
+#: model_terms:ir.actions.act_window,help:KSW_base_security.ksw_business_unit_action
+msgid ""
+"Each unit has its own GM, who signs for him, its departments, and the "
+"approval steps its requests run."
+msgstr ""
+"لكل وحدة مديرها العام، ومن يوقّع نيابة عنه، وأقسامها، وخطوات الاعتماد التي "
+"تمر بها طلباتها."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_hr_department__x_effective_business_unit_id
+msgid "Effective Business Unit"
+msgstr "وحدة الأعمال الفعلية"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__employee_count
+msgid "Employees"
+msgstr "الموظفون"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__message_follower_ids
+msgid "Followers"
+msgstr "المتابعين"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "المتابعين (الشركاء)"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__has_message
+msgid "Has Message"
+msgstr "يحتوي على رسالة"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_business_unit__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "إذا كان محددًا، فهناك رسائل جديدة عليك رؤيتها."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_business_unit__message_has_error
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_business_unit__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "إذا كان محددًا، فقد حدث خطأ في تسليم بعض الرسائل."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__message_is_follower
+msgid "Is Follower"
+msgstr "متابع"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit_step__can_skip
+msgid "May Be Switched Off"
+msgstr "يمكن إيقافها"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__message_has_error
+msgid "Message Delivery error"
+msgstr "خطأ في تسليم الرسائل"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__message_ids
+msgid "Messages"
+msgstr "الرسائل"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_conflict__name
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_role__name
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__message_needaction_counter
+msgid "Number of Actions"
+msgstr "عدد الإجراءات"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__message_has_error_counter
+msgid "Number of errors"
+msgstr "عدد الأخطاء"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_business_unit__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "عدد الرسائل التي تتطلب اتخاذ إجراء"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_business_unit__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "عدد الرسائل الحادث بها خطأ في التسليم"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_business_unit.py:0
+msgid "Only one business unit can be the default one."
+msgstr "لا يمكن أن تكون إلا وحدة أعمال واحدة هي الافتراضية."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit_step__process
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit_step__process_label
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_step_view_search
+msgid "Process"
+msgstr "الإجراء"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__rating_ids
+msgid "Ratings"
+msgstr "التقييمات"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
+msgid "Refresh Steps"
+msgstr "تحديث الخطوات"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit_step__is_active
+msgid "Runs"
+msgstr "مفعّلة"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "خطأ في تسليم الرسائل النصية القصيرة"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
+msgid "Scope"
+msgstr "النطاق"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_conflict__sequence
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_role__sequence
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__sequence
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit_step__sequence
+msgid "Sequence"
+msgstr "التسلسل"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_business_unit__gm_acting_ids
+msgid ""
+"Sign the GM steps on the GM's behalf (recorded as signing for him); the GM "
+"can still sign."
+msgstr ""
+"يوقّعون خطوات المدير العام نيابة عنه (ويُسجَّل التوقيع نيابة عنه)، ويبقى "
+"بإمكان المدير العام أن يوقّع."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit_step__name
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit_step__step
+msgid "Step"
+msgstr "الخطوة"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
+msgid ""
+"Switch a step off to skip it for this unit's requests.\n"
+"                                A step the process depends on stays on."
+msgstr ""
+"أوقف خطوة لتتخطاها طلبات هذه الوحدة. الخطوة التي يعتمد عليها الإجراء تبقى "
+"مفعّلة."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_hr_department__x_business_unit_id
+msgid ""
+"The company of the group this department belongs to (set on the top "
+"department; sub-departments inherit it). Empty: the parent's unit, then the "
+"default one."
+msgstr ""
+"شركة المجموعة التي يتبعها هذا القسم (تُحدَّد على القسم الرئيسي وترثها "
+"الأقسام الفرعية). إن تُركت فارغة: وحدة القسم الأعلى، ثم الوحدة الافتراضية."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_business_unit__department_ids
+msgid ""
+"The top departments of this unit. Their sub-departments belong to it too."
+msgstr "الأقسام الرئيسية لهذه الوحدة، وتتبعها أقسامها الفرعية أيضاً."
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
+msgid "The unit's top departments: their sub-departments belong to it too."
+msgstr "الأقسام الرئيسية للوحدة، وتتبعها أقسامها الفرعية أيضاً."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit_step__unit_id
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_step_view_search
+msgid "Unit"
+msgstr "الوحدة"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__website_message_ids
+msgid "Website Messages"
+msgstr "رسائل الموقع الإلكتروني"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_business_unit__website_message_ids
+msgid "Website communication history"
+msgstr "سجل تواصل الموقع الإلكتروني"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
+msgid "Who Decides"
+msgstr "من يعتمد"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
+msgid "e.g. Compound"
+msgstr "مثال: الكمباوند"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_business_unit.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
+msgid "off"
+msgstr "أُوقفت"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_business_unit.py:0
+msgid "on"
+msgstr "شُغّلت"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid "%(name)s is waiting for %(who)s to confirm it."
+msgstr "%(name)s بانتظار اعتماد %(who)s."
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid ""
+"%(name)s is waiting for %(who)s to confirm it. Ask %(who)s to send it back "
+"if it needs changing."
+msgstr ""
+"%(name)s بانتظار اعتماد %(who)s. اطلب من %(who)s إعادته إليك إن احتاج إلى "
+"تعديل."
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid "%s is not waiting for a confirmation."
+msgstr "%s ليس بانتظار اعتماد."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_assistant_review_mixin__x_prepared_by_id
+msgid "Prepared By"
+msgstr "أعدّه"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid "Prepared by:"
+msgstr "أعدّه:"
+
+#. module: KSW_base_security
+#: model:ir.model,name:KSW_base_security.model_ksw_assistant_review_mixin
+msgid "Prepared by an Assistant, Confirmed by the Supervisor"
+msgstr "يُعدّه المساعد ويعتمده المشرف"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid "Say why it is going back: the assistant needs to know what to fix."
+msgstr "اذكر سبب الإعادة: يحتاج المساعد إلى معرفة ما يجب تصحيحه."
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_ksw_assistant_send_back_form
+msgid "Send Back"
+msgstr "إعادة"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid "Send Back to %s"
+msgstr "إعادة إلى %s"
+
+#. module: KSW_base_security
+#: model:ir.model,name:KSW_base_security.model_ksw_assistant_send_back
+msgid "Send a Prepared Request Back to the Assistant"
+msgstr "إعادة طلب مُعدّ إلى المساعد"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_assistant_review_mixin__x_sent_back_reason
+msgid "Sent Back Because"
+msgstr "سبب الإعادة"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_assistant_review_mixin__x_sent_back_by_id
+msgid "Sent Back By"
+msgstr "أعاده"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid "Submit it to send it on, or Send Back with a reason."
+msgstr "أرسله ليمضي في مساره، أو أعِده مع ذكر السبب."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_assistant_send_back__reason
+msgid "The assistant sees this on the request."
+msgstr "يرى المساعد هذا في الطلب."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_assistant_review_mixin__x_prepared_by_id
+msgid "The assistant who prepared it for his supervisor."
+msgstr "المساعد الذي أعدّه لمشرفه."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_assistant_review_mixin__x_review_supervisor_id
+msgid "The supervisor who confirms what his assistant prepared."
+msgstr "المشرف الذي يعتمد ما أعدّه مساعده."
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid "Use Submit or Send Back to move a prepared request on."
+msgstr "استخدم «إرسال» أو «إعادة» لتحريك الطلب المُعدّ."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_assistant_review_mixin__x_review_supervisor_id
+msgid "Waiting for Supervisor"
+msgstr "بانتظار المشرف"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_ksw_assistant_send_back_form
+msgid "What has to be corrected?"
+msgstr "ما الذي يجب تصحيحه؟"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid "↩ Sent back by the supervisor"
+msgstr "↩ أعاده المشرف"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid "✅ Confirmed by the supervisor"
+msgstr "✅ اعتمده المشرف"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid "📝 Prepared for your confirmation"
+msgstr "📝 مُعدّ لاعتمادك"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid "Reason:"
+msgstr "السبب:"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid "By:"
+msgstr "بواسطة:"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_business_unit.py:0
+msgid "%(process)s needs at least one step: switch another one on first."
+msgstr "يحتاج %(process)s إلى خطوة واحدة على الأقل: شغّل خطوة أخرى أولاً."
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_view_form
+msgid "<span class=\"o_stat_text\">Approval Steps</span>"
+msgstr "<span class=\"o_stat_text\">خطوات الاعتماد</span>"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_business_unit.py:0
+msgid "Approval Steps: %s"
+msgstr "خطوات الاعتماد: %s"
+
+#. module: KSW_base_security
+#: model:ir.model,name:KSW_base_security.model_ksw_unit_steps_mixin
+msgid "Business Unit Approval Steps"
+msgstr "خطوات اعتماد وحدة الأعمال"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_step_view_list
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_step_view_search
+msgid "Can Be Switched Off"
+msgstr "يمكن إيقافها"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit_step__category
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_step_view_search
+msgid "Category"
+msgstr "الفئة"
+
+#. module: KSW_base_security
+#: model_terms:ir.actions.act_window,help:KSW_base_security.ksw_business_unit_step_action
+msgid "Each app lists its approval steps here, for every business unit."
+msgstr "يعرض كل تطبيق خطوات اعتماده هنا، لكل وحدة أعمال."
+
+#. module: KSW_base_security
+#: model_terms:ir.actions.act_window,help:KSW_base_security.ksw_business_unit_step_action
+msgid "No approval steps yet"
+msgstr "لا توجد خطوات اعتماد بعد"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_unit_steps_mixin__x_skipped_steps
+msgid "Status values of the steps the employee's business unit switched off."
+msgstr "حالات الخطوات التي أوقفتها وحدة أعمال الموظف."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_business_unit__skipped_step_count
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_unit_steps_mixin__x_skipped_steps
+msgid "Steps Switched Off"
+msgstr "الخطوات الموقوفة"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.ksw_business_unit_step_view_search
+msgid "Switched Off"
+msgstr "موقوفة"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/hr_employee.py:0
+msgid "Accounting"
+msgstr "المحاسبة"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/hr_employee.py:0
+msgid "Attendance"
+msgstr "الحضور"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/hr_employee.py:0
+msgid "Attendance Sheet"
+msgstr "كشف الحضور"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/hr_employee.py:0
+msgid "BAS Accounts"
+msgstr "حسابات BAS"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/hr_employee.py:0
+msgid "Clocking In"
+msgstr "تسجيل الحضور"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/hr_employee.py:0
+msgid "Commissions and Loans"
+msgstr "العمولات والسلف"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/hr_version.py:0
+msgid "Iqama / National ID %(no)s is already on %(name)s."
+msgstr "رقم الإقامة / الهوية %(no)s مسجل للموظف %(name)s."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_hr_employee__ssnid
+#: model:ir.model.fields,field_description:KSW_base_security.field_hr_version__ssnid
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_employee_filter_add_ssnid
+msgid "Iqama / National ID No."
+msgstr "رقم الإقامة / الهوية الوطنية"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_employee_filter_add_ssnid
+msgid "Missing Birthday"
+msgstr "بدون تاريخ ميلاد"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_employee_filter_add_ssnid
+msgid "Missing Department"
+msgstr "بدون قسم"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_employee_filter_add_ssnid
+msgid "Missing Iqama / ID"
+msgstr "بدون رقم إقامة / هوية"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_employee_filter_add_ssnid
+msgid "Missing Job Position"
+msgstr "بدون مسمى وظيفي"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_employee_filter_add_ssnid
+msgid "Missing Manager"
+msgstr "بدون مدير"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_employee_filter_add_ssnid
+msgid "Missing Nationality"
+msgstr "بدون جنسية"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_hr_employee__ssnid
+#: model:ir.model.fields,help:KSW_base_security.field_hr_version__ssnid
+msgid ""
+"The Iqama number of a resident, or the National ID of a Saudi. The WPS "
+"salary file, TAMM and the documents import read it."
+msgstr ""
+"رقم إقامة المقيم، أو الهوية الوطنية للسعودي. يقرؤه ملف الرواتب (حماية "
+"الأجور) وتمّ واستيراد المستندات."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_hr_employee__collection_commission_allowance
+msgid "Collection Commission Allowance"
+msgstr "بدل عمولة التحصيل"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_hr_employee__collection_commission_allowance
+msgid ""
+"Fixed monthly allowance of a collection representative, paid on the payslip "
+"with the salary."
+msgstr "بدل شهري ثابت لمندوب التحصيل، يُصرف في كشف الراتب مع الراتب."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_hr_employee__mobile_allowance
+msgid "Mobile Allowance"
+msgstr "بدل الجوال"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_hr_employee__mobile_allowance
+msgid "Mobile allowance"
+msgstr "بدل الجوال"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_access_role.py:0
+msgid ""
+"%(user)s would hold rights that conflict: %(rules)s. If this is intended, "
+"write the reason in \"Reason for This Change\" on the user's form and save "
+"again; another Settings administrator then acknowledges it."
+msgstr ""
+"سيحمل %(user)s صلاحيات متعارضة: %(rules)s. إذا كان ذلك مقصوداً، فاكتب السبب "
+"في «سبب هذا التغيير» في نموذج المستخدم ثم احفظ مرة أخرى، وسيقرّ به مدير "
+"إعدادات آخر."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_user_group_log__x_needs_review
+msgid ""
+"A Settings or Access Rights grant: another Settings administrator "
+"acknowledges it."
+msgstr "منح صلاحية الإعدادات أو صلاحيات الوصول: يقرّ به مدير إعدادات آخر."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_access_role__job_ids
+msgid ""
+"A login created from an employee in one of these jobs starts with this role."
+msgstr "حساب الدخول الذي يُنشأ لموظف في إحدى هذه الوظائف يبدأ بهذا الدور."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_role__group_ids
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_ksw_access_role_form
+msgid "Access Rights"
+msgstr "صلاحيات الوصول"
+
+#. module: KSW_base_security
+#: model:ir.model,name:KSW_base_security.model_ksw_access_role
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_users_search_ksw
+msgid "Access Role"
+msgstr "دور الوصول"
+
+#. module: KSW_base_security
+#: model:ir.actions.act_window,name:KSW_base_security.action_ksw_access_role
+#: model:ir.ui.menu,name:KSW_base_security.menu_ksw_access_role
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_users_form_ksw_roles
+msgid "Access Roles"
+msgstr "أدوار الوصول"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_users_form_ksw_roles
+msgid "Account"
+msgstr "الحساب"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_ksw_user_group_log_list_review
+msgid "Acknowledge"
+msgstr "إقرار"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_user_group_log__x_reviewed_by_id
+msgid "Acknowledged By"
+msgstr "أقرّه"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_user_group_log__x_reviewed_date
+msgid "Acknowledged On"
+msgstr "تاريخ الإقرار"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_users_search_ksw
+msgid "Administrators"
+msgstr "المديرون"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_access_policy.py:0
+msgid ""
+"Another Settings administrator acknowledges a change you made or a right you"
+" received."
+msgstr ""
+"يقرّ مدير إعدادات آخر بالتغيير الذي أجريته أو بالصلاحية التي مُنحت لك."
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_ksw_access_role_form
+msgid "Area"
+msgstr "المجال"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_res_users__x_access_exceptions
+msgid "Beyond the Roles"
+msgstr "خارج الأدوار"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_ksw_assistant_send_back_form
+msgid "Cancel"
+msgstr "إلغاء"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_ksw_access_role_form
+msgid "Changing this list changes the access of everyone who holds the role."
+msgstr "تغيير هذه القائمة يغيّر صلاحيات كل من يحمل هذا الدور."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_res_users__x_closed_with_employee
+msgid "Closed With Employee"
+msgstr "أُغلق مع الموظف"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_access_policy.py:0
+msgid "Company Tools"
+msgstr "أدوات الشركة"
+
+#. module: KSW_base_security
+#: model:ir.model,name:KSW_base_security.model_ksw_access_conflict
+msgid "Conflicting Access Rights"
+msgstr "صلاحيات وصول متعارضة"
+
+#. module: KSW_base_security
+#: model:ir.actions.act_window,name:KSW_base_security.action_ksw_access_conflict
+#: model:ir.model.fields,field_description:KSW_base_security.field_res_users__x_conflict_ids
+#: model:ir.ui.menu,name:KSW_base_security.menu_ksw_access_conflict
+msgid "Conflicting Rights"
+msgstr "الصلاحيات المتعارضة"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_role__description
+msgid "Description"
+msgstr "الوصف"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_users_search_ksw
+msgid "Employee Archived"
+msgstr "الموظف مؤرشف"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_res_users__x_employee_status
+msgid "Employee Status"
+msgstr "حالة الموظف"
+
+#. module: KSW_base_security
+#: model:ir.model.fields.selection,name:KSW_base_security.selection__res_users__x_employee_status__archived
+msgid "Employee archived"
+msgstr "الموظف مؤرشف"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_access_policy.py:0
+msgid "Finance and Supply"
+msgstr "المالية والإمداد"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_access_policy.py:0
+msgid "Financial Risk"
+msgstr "المخاطر المالية"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_users_search_ksw
+msgid "Has a Conflict"
+msgstr "لديه تعارض"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_conflict__holder_ids
+msgid "Held By"
+msgstr "يحملها"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_ksw_access_conflict_form
+msgid "Held by"
+msgstr "يحملها"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_conflict__holder_count
+msgid "Holders"
+msgstr "الحاملون"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_users_form_ksw_roles
+msgid "Holds rights that conflict:"
+msgstr "يحمل صلاحيات متعارضة:"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_users_tree_ksw
+msgid "Last Sign-in"
+msgstr "آخر دخول"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_ksw_access_role_form
+msgid "Level"
+msgstr "المستوى"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/hr_employee.py:0
+msgid "Login <b>%(login)s</b> closed: the employee was archived."
+msgstr "أُغلق حساب الدخول <b>%(login)s</b>: أُرشف الموظف."
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/hr_employee.py:0
+msgid "Login <b>%(login)s</b> reopened: the employee was restored."
+msgstr "أُعيد فتح حساب الدخول <b>%(login)s</b>: استُعيد الموظف."
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_access_policy.py:0
+msgid "Manager"
+msgstr "مدير"
+
+#. module: KSW_base_security
+#: model:ir.model,name:KSW_base_security.model_ir_ui_menu
+msgid "Menu"
+msgstr "القائمة"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_res_users__x_role_ids
+msgid ""
+"Named bundles of rights. The questions below are for what the roles do not "
+"cover."
+msgstr "حزم مسمّاة من الصلاحيات. الأسئلة أدناه لما لا تغطيه الأدوار."
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_users_form_ksw_roles
+msgid "Needed only when a change gives conflicting rights"
+msgstr "مطلوب فقط عندما يمنح التغيير صلاحيات متعارضة"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_res_users__x_access_reason
+msgid ""
+"Needed when the change gives this user two rights that conflict. It is kept "
+"in the Access Right History."
+msgstr ""
+"مطلوب عندما يمنح التغيير هذا المستخدم صلاحيتين متعارضتين، ويُحفظ في سجل "
+"صلاحيات الوصول."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_user_group_log__x_needs_review
+msgid "Needs Review"
+msgstr "يحتاج إلى إقرار"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_users_search_ksw
+msgid "Never Signed In"
+msgstr "لم يسجّل الدخول قط"
+
+#. module: KSW_base_security
+#: model:ir.model.fields.selection,name:KSW_base_security.selection__res_users__x_signin_status__never
+msgid "Never signed in"
+msgstr "لم يسجّل الدخول قط"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_access_policy.py:0
+msgid "No"
+msgstr "لا"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_users_search_ksw
+msgid "No Employee"
+msgstr "بلا موظف"
+
+#. module: KSW_base_security
+#: model:ir.model.fields.selection,name:KSW_base_security.selection__res_users__x_employee_status__none
+msgid "No employee"
+msgstr "بلا موظف"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_users_search_ksw
+msgid "Not Signed In for 90 Days"
+msgstr "لم يسجّل الدخول منذ 90 يوماً"
+
+#. module: KSW_base_security
+#: model:ir.model.fields.selection,name:KSW_base_security.selection__res_users__x_signin_status__dormant
+msgid "Not in 90 days"
+msgstr "ليس منذ 90 يوماً"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_access_policy.py:0
+msgid "Officer: Manage all attendances"
+msgstr "مسؤول: إدارة جميع سجلات الحضور"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid "Only %(who)s can send %(name)s back."
+msgstr "لا يمكن إعادة %(name)s إلا من قبل %(who)s."
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_access_policy.py:0
+msgid "Only a Settings administrator acknowledges access changes."
+msgstr "لا يقرّ بتغييرات الصلاحيات إلا مدير الإعدادات."
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_access_policy.py:0
+msgid ""
+"Only a Settings administrator can change what an access group includes, the "
+"default access rights included."
+msgstr ""
+"لا يمكن تغيير ما تتضمنه مجموعة الصلاحيات، ومنها صلاحيات الوصول الافتراضية، "
+"إلا لمدير الإعدادات."
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_access_policy.py:0
+msgid "Only a Settings administrator can grant Settings or Access Rights."
+msgstr "لا يمنح صلاحية الإعدادات أو صلاحيات الوصول إلا مدير الإعدادات."
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_access_policy.py:0
+msgid "Payroll"
+msgstr "الرواتب"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_access_policy.py:0
+msgid "People"
+msgstr "الموظفون"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_role__job_ids
+msgid "Proposed for Jobs"
+msgstr "مقترح للوظائف"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_access_policy.py:0
+msgid "Purchase Request"
+msgstr "طلبات الشراء"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_assistant_send_back__reason
+msgid "Reason"
+msgstr "السبب"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_res_users__x_access_reason
+msgid "Reason for This Change"
+msgstr "سبب هذا التغيير"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_assistant_send_back__res_id
+msgid "Res"
+msgstr "السجل"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_assistant_send_back__res_model
+msgid "Res Model"
+msgstr "النموذج"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_conflict__group_a_id
+msgid "Right"
+msgstr "الصلاحية"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_res_users__x_access_exceptions
+msgid "Rights this user holds that none of their roles gives."
+msgstr "صلاحيات يحملها المستخدم ولا يمنحها أي من أدواره."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_conflict__risk
+msgid "Risk"
+msgstr "المخاطرة"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_res_users__x_role_ids
+msgid "Roles"
+msgstr "الأدوار"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_res_users__x_is_administrator
+msgid "Settings Administrator"
+msgstr "مدير الإعدادات"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_access_role.py:0
+msgid "Settings or Access Rights granted"
+msgstr "مُنحت صلاحية الإعدادات أو صلاحيات الوصول"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_res_users__x_signin_status
+msgid "Sign-in"
+msgstr "الدخول"
+
+#. module: KSW_base_security
+#: model:ir.model.fields.selection,name:KSW_base_security.selection__res_users__x_signin_status__recent
+msgid "Signed in"
+msgstr "سجّل الدخول"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/hr_employee.py:0
+msgid ""
+"The login <b>%(login)s</b> stays open: it belongs to a Settings "
+"administrator, to you, or to another active employee."
+msgstr ""
+"يبقى حساب الدخول <b>%(login)s</b> مفتوحاً: فهو لمدير إعدادات أو لك أو لموظف "
+"نشط آخر."
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.hr_departure_wizard_view_form_ksw_login
+msgid "The login closes with the employee."
+msgstr "يُغلق حساب الدخول مع الموظف."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_res_users__x_closed_with_employee
+msgid ""
+"The login was closed because its employee was archived; restoring the "
+"employee reopens it."
+msgstr "أُغلق حساب الدخول لأن موظفه أُرشف، واستعادة الموظف تعيد فتحه."
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_access_role__group_ids
+msgid "The rights this role gives. A higher tier includes the lower ones."
+msgstr "الصلاحيات التي يمنحها هذا الدور. المستوى الأعلى يشمل ما دونه."
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_assistant_review_mixin.py:0
+msgid "This record cannot be sent back."
+msgstr "لا يمكن إعادة هذا السجل."
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_ksw_user_group_log_search_review
+msgid "To Acknowledge"
+msgstr "بانتظار الإقرار"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_conflict__group_b_id
+msgid "Together With"
+msgstr "مع"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_role__user_count
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_access_role__user_ids
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_ksw_access_role_form
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_ksw_access_role_list
+msgid "Users"
+msgstr "المستخدمون"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_access_policy.py:0
+msgid "Vehicles"
+msgstr "المركبات"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_access_policy.py:0
+msgid "View"
+msgstr "عرض"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_user_group_log__x_is_pending_my_action
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_ksw_user_group_log_search
+msgid "Waiting for Me"
+msgstr "بانتظاري"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_ksw_access_conflict_form
+msgid "What one person holding both could do"
+msgstr "ما يستطيع فعله شخص واحد يحمل الصلاحيتين"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,help:KSW_base_security.field_ksw_access_conflict__risk
+msgid "What one person holding both could do."
+msgstr "ما يستطيع فعله شخص واحد يحمل الصلاحيتين."
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_ksw_access_role_form
+msgid "Who holds this role and what it lets them do"
+msgstr "من يحمل هذا الدور وما يتيح له فعله"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_user_group_log__x_review_reason
+msgid "Why Flagged"
+msgstr "سبب الإشارة"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_assistant_review_mixin__x_can_review
+msgid "X Can Review"
+msgstr "يمكنه المراجعة"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_assistant_review_mixin__x_submit_for_review
+msgid "X Submit For Review"
+msgstr "إرسال للمراجعة"
+
+#. module: KSW_base_security
+#: model:ir.model.fields,field_description:KSW_base_security.field_ksw_assistant_review_mixin__x_waits_on_supervisor
+msgid "X Waits On Supervisor"
+msgstr "بانتظار المشرف"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_access_policy.py:0
+msgid ""
+"You cannot change your own access rights. Another administrator makes that "
+"change."
+msgstr "لا يمكنك تغيير صلاحياتك بنفسك، بل يجريه مدير آخر."
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_ksw_access_role_form
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_users_form_ksw_roles
+msgid "e.g. Department Supervisor"
+msgstr "مثال: مشرف القسم"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/ksw_access_role.py:0
+msgid "granted automatically"
+msgstr "مُنحت تلقائياً"
+
+#. module: KSW_base_security
+#: model_terms:ir.ui.view,arch_db:KSW_base_security.view_ksw_assistant_send_back_form
+msgid "Discard"
+msgstr "تجاهل"

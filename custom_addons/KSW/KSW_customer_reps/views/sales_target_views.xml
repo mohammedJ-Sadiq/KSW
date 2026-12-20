@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sales Target vs Actual per salesperson (month + year to date) -->
+    <record id="action_ksw_sales_target" model="ir.actions.client">
+        <field name="name">Sales Target</field>
+        <field name="tag">ksw_sales_target</field>
+        <field name="path">sales-target</field>
+    </record>
+
+    <!-- Each entry carries its parent's group: a child under a narrower parent is hidden (KSW gotcha #41). -->
+    <menuitem id="menu_ksw_sales_target" name="Sales Target" sequence="5"
+              parent="sale.menu_sale_report" action="action_ksw_sales_target"
+              groups="sales_team.group_sale_manager"/>
+    <menuitem id="menu_ksw_sales_target_acc" name="Sales Target" sequence="3"
+              parent="account.account_reports_management_menu" action="action_ksw_sales_target"
+              groups="account.group_account_readonly"/>
+    <menuitem id="menu_ksw_sales_target_sc" name="Sales Target" sequence="11"
+              parent="KSW_commissions.menu_ksw_sales_commission_section" action="action_ksw_sales_target"
+              groups="KSW_commissions.group_entry_sales"/>
+</odoo>

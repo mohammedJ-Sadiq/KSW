@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- IT reports (Dec 2026): a prompt, then these lists. Every group header
+         carries the KPI averages; a rate or a duration averages only over the
+         tickets it applies to (ksw.service.ticket.mixin._read_group_select). -->
+
+    <record id="helpdesk_ticket_view_list_report" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.list.report</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-danger="x_resolution_breached" decoration-muted="state in ('cancelled', 'refused')">
+                <field name="x_is_pending_my_action" column_invisible="1"/>
+                <field name="x_resolution_breached" column_invisible="1"/>
+                <field name="ticket_ref"/>
+                <field name="name"/>
+                <field name="employee_id" widget="many2one_avatar_employee" optional="hide"/>
+                <field name="x_requester_department_id" optional="hide"/>
+                <field name="category_id"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="priority" widget="priority" optional="hide"/>
+                <field name="create_date" string="Received" options="{'show_time': false}"/>
+                <field name="close_date" string="Resolved" options="{'show_time': false}" optional="hide"/>
+                <field name="x_response_work_hours" string="First Response (h)" optional="show"/>
+                <field name="x_response_met_pct" string="Response On Time %" optional="hide"/>
+                <field name="x_resolution_work_hours" string="Resolution (h)"/>
+                <field name="x_on_time_pct" string="On Time %"/>
+                <field name="x_first_time_pct" string="First Time %"/>
+                <field name="x_reopen_count" string="Reopened" sum="Reopened" optional="show"/>
+                <field name="x_reassign_count" sum="Reassigned" optional="hide"/>
+                <field name="x_approval_hours" optional="hide"/>
+                <field name="x_csat_pct" string="Satisfied %" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state in ('new', 'approval')"
+                       decoration-warning="state == 'hold'" decoration-success="state in ('resolved', 'closed')"/>
+            </list>
+        </field>
+    </record>
+    <record id="helpdesk_ticket_view_list_report_expanded" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.list.report.expanded</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="mode">primary</field>
+        <field name="priority">41</field>
+        <field name="inherit_id" ref="helpdesk_ticket_view_list_report"/>
+        <field name="arch" type="xml">
+            <list position="attributes"><attribute name="expand">1</attribute></list>
+        </field>
+    </record>
+    <record id="helpdesk_ticket_view_pivot_report" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.pivot.report</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <pivot string="IT Ticket KPIs" sample="1">
+                <field name="category_id" type="row"/>
+                <field name="x_response_work_hours" type="measure"/>
+                <field name="x_resolution_work_hours" type="measure"/>
+                <field name="x_on_time_pct" type="measure"/>
+                <field name="x_first_time_pct" type="measure"/>
+                <field name="x_csat_pct" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="helpdesk_ticket_view_graph_report" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.graph.report</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <graph string="IT Tickets" type="bar" sample="1">
+                <field name="category_id"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="helpdesk_ticket_report_wizard_view_form" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.report.wizard.form</field>
+        <field name="model">helpdesk.ticket.report.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <div class="o_ksw_next" role="status">
+                    <i class="fa fa-info-circle" title="About" role="img" aria-label="About"/>
+                    <span class="o_ksw_next_text">Each group shows the tickets, first response and resolution in working hours, resolved on time, solved first time, reopened and satisfied. Click a group or a ticket to open it.</span>
+                </div>
+                <group>
+                    <group string="Which Tickets">
+                        <field name="period_mode" widget="radio" options="{'horizontal': true}"/>
+                        <field name="date_basis" widget="radio" options="{'horizontal': true}" invisible="period_mode != 'period'"/>
+                        <field name="date_from" invisible="period_mode != 'period'" required="period_mode == 'period'"/>
+                        <field name="date_to" invisible="period_mode != 'period'" required="period_mode == 'period'"/>
+                        <field name="scope" widget="radio" options="{'horizontal': true}"/>
+                    </group>
+                    <group string="Only">
+                        <field name="ticket_type"/>
+                        <field name="category_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="user_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="priority"/>
+                        <field name="department_id" options="{'no_create': True}"/>
+                    </group>
+                </group>
+                <group string="How to Show It">
+                    <field name="group_by"/>
+                    <field name="group_by_2"/>
+                    <field name="layout" widget="radio"/>
+                </group>
+                <footer>
+                    <button name="action_show" type="object" string="Show" class="btn-primary"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_helpdesk_ticket_report_wizard" model="ir.actions.act_window">
+        <field name="name">IT Ticket Report</field>
+        <field name="res_model">helpdesk.ticket.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Assets: the register, custody history and repairs, with counts, value, days and cost. -->
+    <record id="it_asset_view_list_report" model="ir.ui.view">
+        <field name="name">it.asset.list.report</field>
+        <field name="model">it.asset</field>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-muted="state == 'retired'" decoration-danger="state == 'lost'">
+                <field name="x_is_pending_my_action" column_invisible="1"/>
+                <field name="asset_tag"/>
+                <field name="name"/>
+                <field name="category_id"/>
+                <field name="employee_id" widget="many2one_avatar_employee" optional="show"/>
+                <field name="department_id" optional="show"/>
+                <field name="purchase_date" optional="show"/>
+                <field name="x_age_years" optional="show"/>
+                <field name="x_replace_on" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="purchase_value" sum="Total Value"/>
+                <field name="warranty_status" widget="badge" optional="hide"
+                       decoration-success="warranty_status == 'valid'" decoration-warning="warranty_status == 'expiring'"
+                       decoration-danger="warranty_status == 'expired'" decoration-muted="warranty_status == 'none'"/>
+                <field name="state" widget="badge" decoration-success="state == 'available'"
+                       decoration-info="state == 'assigned'" decoration-warning="state == 'maintenance'"
+                       decoration-danger="state == 'lost'" decoration-muted="state == 'retired'"/>
+            </list>
+        </field>
+    </record>
+    <record id="it_asset_assignment_view_list_report" model="ir.ui.view">
+        <field name="name">it.asset.assignment.list.report</field>
+        <field name="model">it.asset.assignment</field>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="asset_id"/>
+                <field name="category_id"/>
+                <field name="employee_id" widget="many2one_avatar_employee"/>
+                <field name="x_department_id" optional="show"/>
+                <field name="date_assigned"/>
+                <field name="date_returned"/>
+                <field name="condition_out" optional="show"/>
+                <field name="condition_in" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'active'" decoration-muted="state == 'returned'"/>
+            </list>
+        </field>
+    </record>
+    <record id="it_asset_assignment_view_pivot" model="ir.ui.view">
+        <field name="name">it.asset.assignment.pivot</field>
+        <field name="model">it.asset.assignment</field>
+        <field name="arch" type="xml">
+            <pivot string="Custody History" sample="1">
+                <field name="x_department_id" type="row"/>
+                <field name="category_id" type="col"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="it_asset_assignment_view_graph" model="ir.ui.view">
+        <field name="name">it.asset.assignment.graph</field>
+        <field name="model">it.asset.assignment</field>
+        <field name="arch" type="xml">
+            <graph string="Custody History" type="bar" sample="1">
+                <field name="date_assigned" interval="month"/>
+            </graph>
+        </field>
+    </record>
+    <record id="it_asset_maintenance_view_pivot" model="ir.ui.view">
+        <field name="name">it.asset.maintenance.pivot</field>
+        <field name="model">it.asset.maintenance</field>
+        <field name="arch" type="xml">
+            <pivot string="Repairs" sample="1">
+                <field name="category_id" type="row"/>
+                <field name="days" type="measure"/>
+                <field name="cost" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="it_asset_maintenance_view_graph" model="ir.ui.view">
+        <field name="name">it.asset.maintenance.graph</field>
+        <field name="model">it.asset.maintenance</field>
+        <field name="arch" type="xml">
+            <graph string="Repairs" type="bar" sample="1">
+                <field name="date_start" interval="month"/>
+                <field name="cost" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="it_asset_report_wizard_view_form" model="ir.ui.view">
+        <field name="name">it.asset.report.wizard.form</field>
+        <field name="model">it.asset.report.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group string="Report">
+                        <field name="report" widget="radio"/>
+                        <field name="period_mode" widget="radio" options="{'horizontal': true}"/>
+                        <field name="date_from" invisible="period_mode != 'period'" required="period_mode == 'period'"/>
+                        <field name="date_to" invisible="period_mode != 'period'" required="period_mode == 'period'"/>
+                    </group>
+                    <group string="Only">
+                        <field name="category_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="department_id" options="{'no_create': True}"/>
+                        <field name="include_ended" invisible="report != 'register'"/>
+                    </group>
+                </group>
+                <group string="How to Show It">
+                    <field name="group_by"/>
+                    <field name="group_by_2"/>
+                    <field name="layout" widget="radio"/>
+                </group>
+                <div class="o_ksw_next" role="status">
+                    <i class="fa fa-info-circle" title="About" role="img" aria-label="About"/>
+                    <span class="o_ksw_next_text">The period applies to the purchase date (register), the assignment date (custody) or the repair start (repairs).</span>
+                </div>
+                <footer>
+                    <button name="action_show" type="object" string="Show" class="btn-primary"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_it_asset_report_wizard" model="ir.actions.act_window">
+        <field name="name">Asset Report</field>
+        <field name="res_model">it.asset.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

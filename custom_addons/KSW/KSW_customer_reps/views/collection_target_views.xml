@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Collection Target: per collector, what is due this month and what came in -->
+    <record id="action_ksw_collection_target" model="ir.actions.client">
+        <field name="name">Collection Target</field>
+        <field name="tag">ksw_collection_target</field>
+        <field name="path">collection-target</field>
+    </record>
+
+    <!-- Next to the aging in Accounting, and in Sales & Collection beside the commission sheets -->
+    <menuitem id="menu_ksw_collection_target" name="Collection Target" sequence="22"
+              parent="account.account_reports_partners_reports_menu" action="action_ksw_collection_target"
+              groups="account.group_account_readonly"/>
+    <menuitem id="menu_ksw_collection_target_sc" name="Collection Target" sequence="12"
+              parent="KSW_commissions.menu_ksw_sales_commission_section" action="action_ksw_collection_target"
+              groups="KSW_commissions.group_entry_sales"/>
+</odoo>

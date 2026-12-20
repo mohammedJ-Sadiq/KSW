@@ -7,6 +7,14 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 
 
+def _fill_report(env, request, odometer=1000):
+    """The minimum repair report Complete asks for (Dec 2026): a labour line
+    naming a technician, and an odometer reading."""
+    ext = env.ref('KSW_workshop.technician_external_service_location')
+    request.sudo().write({'labor_line_ids': [(0, 0, {'description': 'Work done (test)', 'technician_id': ext.id})],
+                          'odometer_reading': request.sudo().odometer_reading or odometer})
+
+
 @tagged('post_install', '-at_install')
 class TestReviewerRole(TransactionCase):
     """A Reviewer reads every request and the work done on it, and changes
@@ -42,6 +50,7 @@ class TestReviewerRole(TransactionCase):
     def test_reviewer_cannot_change_anything(self):
         request = self.request.with_user(self.reviewer)
         with self.assertRaises(UserError):
+            _fill_report(self.env, request)
             request.action_complete()
         with self.assertRaises(UserError):
             request.write({'note': 'looks fine'})
@@ -65,6 +74,14 @@ class TestReviewerRole(TransactionCase):
         arch = self.env['ksw.workshop.request'].with_user(self.reviewer).get_view(view_type='form')['arch']
         self.assertIn('odometer_reading', arch)
         self.assertIn('name="note"', arch)
+
+    def test_repair_report_tab_is_there_before_start(self):
+        # A tab that only appears on Start is not selected by the open form:
+        # the report stayed out of sight until F5 (KSWCO WS20210, Dec 2026).
+        arch = etree.fromstring(
+            self.env['ksw.workshop.request'].with_user(self.manager).get_view(view_type='form')['arch'])
+        page = arch.xpath("//page[@name='repair_report']")[0]
+        self.assertFalse(page.get('invisible'))
 
     def test_reviewer_is_not_notified_and_admin_is_not_emailed(self):
         admin = self.env.ref('base.user_admin')

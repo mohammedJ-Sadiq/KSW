@@ -49,10 +49,10 @@
                             · oldest <t t-esc="n(d.open.oldest_days)"/> days</div>
                     </div>
                     <div class="o_hd_card o_hd_tile" t-on-click="() => this.open(labels.overdue, d.overdue.domain)">
-                        <div class="o_hd_tile_label">Overdue</div>
+                        <div class="o_hd_tile_label">Late</div>
                         <div class="o_hd_tile_value" t-att-class="d.overdue.count ? 'o_hd_bad' : ''" t-esc="n(d.overdue.count)"/>
                         <div class="o_hd_tile_sub" t-on-click.stop="() => this.open(labels.blocked, d.overdue.blocked_domain)">
-                            past deadline · <t t-esc="n(d.overdue.blocked)"/> blocked</div>
+                            past the service level · <t t-esc="n(d.overdue.blocked)"/> on hold</div>
                     </div>
                     <div class="o_hd_card o_hd_tile" t-on-click="() => this.open(labels.urgent, d.urgent.domain)">
                         <div class="o_hd_tile_label">High &amp; urgent</div>
@@ -65,14 +65,40 @@
                         <div class="o_hd_tile_sub">previous <t t-esc="n(d.received.previous)"/></div>
                     </div>
                     <div class="o_hd_card o_hd_tile" t-on-click="() => this.open(labels.closed, d.closed.domain)">
-                        <div class="o_hd_tile_label">Closed, this period</div>
+                        <div class="o_hd_tile_label">Resolved, this period</div>
                         <div class="o_hd_tile_value"><t t-esc="n(d.closed.count)"/> <small class="text-muted fs-6" t-esc="change(d.closed.count, d.closed.previous)"/></div>
                         <div class="o_hd_tile_sub">previous <t t-esc="n(d.closed.previous)"/></div>
                     </div>
-                    <div class="o_hd_card o_hd_tile" t-on-click="() => this.open(labels.closed, d.closed.domain)">
-                        <div class="o_hd_tile_label">Average resolution</div>
-                        <div class="o_hd_tile_value" t-esc="duration(d.resolution.hours)"/>
-                        <div class="o_hd_tile_sub">raised to closed · previous <t t-esc="duration(d.resolution.previous)"/></div>
+                    <div class="o_hd_card o_hd_tile" t-on-click="() => this.open(labels.slaLate, d.sla.late_domain)">
+                        <div class="o_hd_tile_label">Service level met</div>
+                        <div class="o_hd_tile_value" t-att-class="d.sla.resolution_pct &lt; 90 ? 'o_hd_warn' : ''"><t t-esc="d.sla.resolution_pct"/>%</div>
+                        <div class="o_hd_tile_sub">resolved in time · first answer in time <t t-esc="d.sla.response_pct"/>%</div>
+                    </div>
+                    <div class="o_hd_card o_hd_tile" t-on-click="() => this.open(labels.knownIssues, d.sla.known_domain)">
+                        <div class="o_hd_tile_label">Known issues</div>
+                        <div class="o_hd_tile_value" t-att-class="d.sla.known_issues ? 'o_hd_warn' : ''" t-esc="n(d.sla.known_issues)"/>
+                        <div class="o_hd_tile_sub">open, people adding themselves</div>
+                    </div>
+                    <div class="o_hd_card o_hd_tile" t-on-click="() => this.open(labels.solved, d.first_time.domain)">
+                        <div class="o_hd_tile_label">Resolution time</div>
+                        <div class="o_hd_tile_value" t-esc="workHours(d.resolution.hours)"/>
+                        <div class="o_hd_tile_sub">working hours, average · median <t t-esc="workHours(d.resolution.median)"/> · previous <t t-esc="workHours(d.resolution.previous)"/></div>
+                    </div>
+                    <div class="o_hd_card o_hd_tile" t-on-click="() => this.open(labels.solved, d.first_time.domain)">
+                        <div class="o_hd_tile_label">First response time</div>
+                        <div class="o_hd_tile_value" t-esc="workHours(d.response.hours)"/>
+                        <div class="o_hd_tile_sub">working hours, average · previous <t t-esc="workHours(d.response.previous)"/></div>
+                    </div>
+                    <div class="o_hd_card o_hd_tile" t-on-click="() => this.open(labels.solved, d.first_time.domain)">
+                        <div class="o_hd_tile_label">Solved first time</div>
+                        <div class="o_hd_tile_value" t-att-class="d.first_time.pct !== null and d.first_time.pct &lt; 70 ? 'o_hd_warn' : ''">
+                            <t t-if="d.first_time.pct !== null"><t t-esc="d.first_time.pct"/>%</t><t t-else="">-</t></div>
+                        <div class="o_hd_tile_sub">no reassignment, hand-over or reopen · reassigned <t t-esc="d.first_time.reassign_pct"/>%</div>
+                    </div>
+                    <div class="o_hd_card o_hd_tile" t-on-click="() => this.open(labels.reopened, d.first_time.reopened_domain)">
+                        <div class="o_hd_tile_label">Reopened</div>
+                        <div class="o_hd_tile_value" t-att-class="d.first_time.reopen_pct > 5 ? 'o_hd_warn' : ''"><t t-esc="d.first_time.reopen_pct"/>%</div>
+                        <div class="o_hd_tile_sub">of what was resolved<t t-if="d.approval.count"> · approval took <t t-esc="duration(d.approval.hours)"/> on average</t></div>
                     </div>
                 </div>
 
@@ -92,7 +118,7 @@
                                 </tr>
                             </t>
                         </table>
-                        <h5 class="mt-4">Open tickets by stage</h5>
+                        <h5 class="mt-4">Open tickets by status</h5>
                         <t t-call="KSW_helpdesk.CountRows">
                             <t t-set="rows" t-value="d.by_stage"/>
                             <t t-set="empty">Nothing open.</t>
@@ -119,15 +145,20 @@
                         </t>
                     </div>
                     <div class="o_hd_card o_hd_span4">
-                        <h5>IT Team workload</h5>
+                        <h5>IT Team scorecard</h5>
                         <div t-if="!d.agents.length" class="o_hd_empty">No assigned tickets.</div>
                         <table t-else="" class="o_hd_rows">
-                            <tr><td/><td class="o_hd_num text-muted"><small>open</small></td><td class="o_hd_num text-muted ps-2"><small>closed</small></td></tr>
+                            <tr class="text-muted"><td/><td class="o_hd_num"><small>open</small></td><td class="o_hd_num ps-2"><small>solved</small></td>
+                                <td class="o_hd_num ps-2"><small>on time</small></td><td class="o_hd_num ps-2"><small>first time</small></td>
+                                <td class="o_hd_num ps-2"><small>avg h</small></td></tr>
                             <t t-foreach="d.agents" t-as="r" t-key="r_index">
                                 <tr class="o_hd_click" t-on-click="() => this.open(r.name, r.domain)">
                                     <td class="o_hd_name" t-att-title="r.name" t-esc="r.name"/>
                                     <td class="o_hd_num" t-esc="n(r.open)"/>
                                     <td class="o_hd_num ps-2" t-esc="n(r.closed)"/>
+                                    <td class="o_hd_num ps-2" t-att-class="r.on_time !== null and r.on_time &lt; 90 ? 'o_hd_warn' : ''"><t t-if="r.on_time !== null"><t t-esc="r.on_time"/>%</t><t t-else="">-</t></td>
+                                    <td class="o_hd_num ps-2"><t t-if="r.first_time !== null"><t t-esc="r.first_time"/>%</t><t t-else="">-</t></td>
+                                    <td class="o_hd_num ps-2"><t t-if="r.hours !== null" t-esc="r.hours"/><t t-else="">-</t></td>
                                 </tr>
                             </t>
                         </table>
@@ -167,6 +198,20 @@
                             <span class="o_hd_click" style="cursor: pointer" t-on-click="() => this.open(labels.lowStock, d.register.low_stock_domain, 'it.consumable')">
                                 <span t-att-class="d.register.low_stock ? 'o_hd_bad' : ''"><t t-esc="n(d.register.low_stock)"/> consumables low on stock</span></span>
                         </div>
+                        <table class="o_hd_rows mt-3">
+                            <tr class="o_hd_click" t-on-click="() => this.open(labels.leaving, d.register.leaving_domain, 'it.asset')">
+                                <td class="o_hd_name">Held by leaving employees: collect them</td>
+                                <td class="o_hd_num" t-att-class="d.register.leaving ? 'o_hd_bad' : ''" t-esc="n(d.register.leaving)"/></tr>
+                            <tr class="o_hd_click" t-on-click="() => this.open(labels.checkDue, d.register.check_due_domain, 'it.asset')">
+                                <td class="o_hd_name">Custody check due</td>
+                                <td class="o_hd_num" t-att-class="d.register.check_due ? 'o_hd_warn' : ''" t-esc="n(d.register.check_due)"/></tr>
+                            <tr class="o_hd_click" t-on-click="() => this.open(labels.repairLate, d.register.repair_late_domain, 'it.asset')">
+                                <td class="o_hd_name">In repair past the expected date</td>
+                                <td class="o_hd_num" t-att-class="d.register.repair_late ? 'o_hd_warn' : ''" t-esc="n(d.register.repair_late)"/></tr>
+                            <tr class="o_hd_click" t-on-click="() => this.open(labels.replaceDue, d.register.replace_due_domain, 'it.asset')">
+                                <td class="o_hd_name">Due for replacement (past useful life)</td>
+                                <td class="o_hd_num" t-esc="n(d.register.replace_due)"/></tr>
+                        </table>
                     </div>
                 </div>
             </t>

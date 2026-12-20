@@ -23,6 +23,14 @@ class HrLeaveAttendanceLine(models.Model):
     _description = 'Leave Attendance Issue Hours'
     _order = 'date, hour_from'
 
+    @api.depends('leave_id', 'date')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.leave_id.employee_id.name,
+                rec.date and str(rec.date),
+            ])) or str(rec.id)
+
     leave_id = fields.Many2one(
         'hr.leave',
         string='Leave Request',

@@ -1334,8 +1334,7 @@ class HrPayslip(models.Model):
         Returns ``(dates, hours_per_saturday)``; empty when the calendar is
         not flagged or the Saturday shift is already a full day.
         """
-        if not calendar or not calendar.x_saturday_short_overtime \
-                or calendar.x_saturday_required:
+        if not calendar or not calendar.x_saturday_short_overtime:
             return set(), 0.0
         grant_h = max(
             0.0, DAILY_HOURS - self._scheduled_saturday_hours(calendar))
@@ -1413,33 +1412,23 @@ class HrPayslip(models.Model):
         # --- Absent days ---
         # Prefer the attendance-sheet lines for accuracy; fall back to a
         # simple calendar-days-minus-attended calculation.
-        calendar = self.env['ksw.attendance.sheet']._get_employee_calendar(
-            employee)
-        sat_required = bool(calendar and calendar.x_saturday_required)
-
         if sheet_released:
             absent_lines = sheet.line_ids.filtered(
                 lambda l: date_from <= l.date <= date_to
                 and not l.is_attended
             )
             absent_count = len(absent_lines)
-            sat_absent_count = (
-                len(absent_lines.filtered(lambda l: l.date.weekday() == 5))
-                if sat_required else 0
-            )
         else:
             # No sheet, or one the supervisor never released. attended_count
             # is 0 in the unconfirmed case, so this is the whole window.
             calendar_days = (date_to - date_from).days + 1
             absent_count = max(0, calendar_days - attended_count)
-            sat_absent_count = 0
 
         # NOTE: the short-Saturday weekend extension
         # (x_saturday_short_overtime, see _saturday_weekend_extension) is
         # deliberately NOT applied to attendance-sheet employees — their
         # days are marked manually by a supervisor as whole days, not
-        # derived from real punches.  The full-day x_saturday_required
-        # behaviour below is unchanged.
+        # derived from real punches.
 
         if absent_count > 0:
             absent_hours = round(absent_count * DAILY_HOURS, 2)
@@ -1488,21 +1477,44 @@ class HrPayslip(models.Model):
                     'version_id': version.id,
                 })
 
-            if sat_absent_count > 0:
-                sat_credit = round(daily_rate * sat_absent_count)
-                if sat_credit > 0:
-                    lines.append({
-                        'name': _('Saturday Overtime Credit'),
-                        'sequence': 17,
-                        'code': 'SAT_OT',
-                        'number_of_days': sat_absent_count,
-                        'number_of_hours': round(
-                            sat_absent_count * DAILY_HOURS, 2),
-                        'amount': sat_credit,
-                        'version_id': version.id,
-                    })
-
         return lines
+
+    def _paid_leave_dates(self, employee, date_from, date_to):
+        """Days in [date_from, date_to] inside an approved, paid, full-day
+        leave that is not an annual vacation.
+
+        Such a day is paid once its absence row is linked to the leave
+        (x_is_covered), but a day with no row at all was charged as
+        unpresented, and every day after today has no row. A vacation
+        payslip computes the whole month in advance, so an approved
+        marriage leave just before the vacation was deducted in full
+        (KSWCO leave 5408 before 5409, SLIP/16293: 15-19 Dec, 726 SAR).
+        Annual vacation stays out: its days are deducted here and paid by
+        VACATION_BAL. Hourly and attendance-issue leaves excuse minutes on
+        an existing row, never a whole missing day.
+        """
+        LeaveType = self.env['hr.leave.type']
+        domain = [
+            ('employee_id', '=', employee.id),
+            ('state', '=', 'validate'),
+            ('request_date_from', '<=', date_to),
+            ('request_date_to', '>=', date_from),
+            ('request_unit_hours', '=', False),
+            ('request_unit_half', '=', False),
+            ('holiday_status_id.is_annual_leave', '!=', True),
+            ('holiday_status_id.is_attendance_issue', '!=', True),
+        ]
+        if 'is_eos_leave' in LeaveType._fields:
+            domain.append(('holiday_status_id.is_eos_leave', '!=', True))
+        leaves = self.env['hr.leave'].sudo().search(domain)._excuses_absence()
+        dates = set()
+        for leave in leaves:
+            day = max(date_from, leave.request_date_from)
+            end = min(date_to, leave.request_date_to)
+            while day <= end:
+                dates.add(day)
+                day += timedelta(days=1)
+        return dates
 
     # ------------------------------------------------------------------
     # Executive / Absence-only employees
@@ -1516,8 +1528,11 @@ class HrPayslip(models.Model):
         lines = []
 
         attended_dates = {a.check_in.date() for a in attendances if a.check_in}
-        attended_count = len(attended_dates)
-        attended_hours = sum(a.worked_hours or 0.0 for a in attendances)
+        on_paid_leave = self._paid_leave_dates(
+            employee, date_from, date_to) - attended_dates
+        attended_count = len(attended_dates) + len(on_paid_leave)
+        attended_hours = sum(a.worked_hours or 0.0 for a in attendances) \
+            + len(on_paid_leave) * DAILY_HOURS
 
         lines.append({
             'name': _('Worked Days'),
@@ -1589,14 +1604,21 @@ class HrPayslip(models.Model):
 
         non_absent = attendances.filtered(lambda a: not a.x_net_is_absent)
         absent = attendances.filtered('x_net_is_absent')
-        late = attendances.filtered(lambda a: a.x_net_late_minutes > 0)
-        early = attendances.filtered(
+        # A held missing punch costs nothing (its deduction is 0 until
+        # decided), so its minutes are not counted on these lines either.
+        held = attendances.filtered(
+            lambda a: a.x_day_status == 'missing' and a.x_missing_decision != 'deduct')
+        late = (attendances - held).filtered(lambda a: a.x_net_late_minutes > 0)
+        early = (attendances - held).filtered(
             lambda a: a.x_net_early_leave_minutes > 0)
 
         # --- Unpresented days (calendar days with no attendance record) ---
         attended_dates = {a.check_in.date() for a in attendances if a.check_in}
+        on_paid_leave = self._paid_leave_dates(
+            employee, date_from, date_to) - attended_dates
         total_calendar_days = (date_to - date_from).days + 1
-        unpresented_count = max(0, total_calendar_days - len(attended_dates))
+        unpresented_count = max(
+            0, total_calendar_days - len(attended_dates) - len(on_paid_leave))
 
         # Daily rate for unpresented-day deduction (same formula as sheet)
         v = employee.sudo().current_version_id or version
@@ -1610,17 +1632,8 @@ class HrPayslip(models.Model):
         daily_rate = base / _days_in_month(date_from) if base else 0.0
         unpresented_deduction = round(daily_rate * unpresented_count)
 
-        # Saturday overtime credit for x_saturday_required calendars
         bio_calendar = self.env['ksw.attendance.sheet']._get_employee_calendar(
             employee)
-        sat_required = bool(bio_calendar and bio_calendar.x_saturday_required)
-        sat_absent_count = 0
-        if sat_required:
-            cur = date_from
-            while cur <= date_to:
-                if cur.weekday() == 5 and cur not in attended_dates:
-                    sat_absent_count += 1
-                cur += timedelta(days=1)
 
         # Short Saturday = weekend extension of Friday: an absent or
         # unpresented Saturday loses only its scheduled hours while Thursday
@@ -1632,14 +1645,16 @@ class HrPayslip(models.Model):
         sat_grant_amount = round(
             (daily_rate / DAILY_HOURS) * sat_grant_hours)
 
-        # WORK100 — Actually worked days
+        # WORK100 — Actually worked days (a day of paid leave with no row
+        # yet counts as a covered absence does)
         lines.append({
             'name': _('Worked Days'),
             'sequence': 1,
             'code': 'WORK100',
-            'number_of_days': len(non_absent),
+            'number_of_days': len(non_absent) + len(on_paid_leave),
             'number_of_hours': round(sum(
-                a.x_net_worked_hours or 0.0 for a in non_absent), 2),
+                a.x_net_worked_hours or 0.0 for a in non_absent)
+                + len(on_paid_leave) * DAILY_HOURS, 2),
             'version_id': version.id,
         })
 
@@ -1736,20 +1751,6 @@ class HrPayslip(models.Model):
                 'version_id': version.id,
             })
 
-        # Saturday overtime credit for x_saturday_required calendars,
-        # 1:1 offset of the matching ATT_DED portion (net-zero).
-        sat_credit = round(daily_rate * sat_absent_count)
-        if sat_credit > 0:
-            lines.append({
-                'name': _('Saturday Overtime Credit'),
-                'sequence': 17,
-                'code': 'SAT_OT',
-                'number_of_days': sat_absent_count,
-                'number_of_hours': round(sat_absent_count * DAILY_HOURS, 2),
-                'amount': sat_credit,
-                'version_id': version.id,
-            })
-
         return lines
 
     def get_deduction_breakdown(self):
@@ -1840,6 +1841,10 @@ class HrPayslip(models.Model):
             ('check_in', '<=', datetime.combine(d_to, time.max)),
         ])
         attended_dates = {a.check_in.date() for a in all_att if a.check_in}
+        # A day of paid leave with no row yet is not charged either (it must
+        # mirror the worked-day builders, whose total this list matches).
+        if not employee.sudo().x_is_attendance_sheet:
+            attended_dates |= self._paid_leave_dates(employee, eff_from, d_to)
 
         # For attendance-sheet employees, Fridays (non-workdays) never get an
         # hr.attendance record even when paid (is_attended=True), so the
@@ -2510,6 +2515,7 @@ class HrPayslip(models.Model):
         # history is frozen — and after the guards above, which can refuse.
         if entering_done:
             entering_done._stamp_paid_bank_account()
+            entering_done._ksw_lapse_held_missing_punches()
             entering_done.filtered(
                 lambda s: s.x_leave_id and not s.x_is_vacation_preview
             )._ksw_drop_superseded_batch_slips()
@@ -2518,6 +2524,22 @@ class HrPayslip(models.Model):
             if runs:
                 runs._refresh_bank_totals()
         return res
+
+    def _ksw_lapse_held_missing_punches(self):
+        """The month is paid: a missing punch nobody decided is closed as paid
+        without deduction, so it leaves the administrators' Waiting list and
+        nobody charges it in a later month (Dec 2026)."""
+        Att = self.env['hr.attendance'].sudo()
+        if 'x_is_missing_held' not in Att._fields:
+            return
+        for slip in self.filtered(lambda s: not s.x_is_vacation_preview and s.date_from and s.date_to):
+            held = Att.search([
+                ('employee_id', '=', slip.employee_id.id), ('x_is_missing_held', '=', True),
+                ('check_in', '>=', fields.Datetime.to_datetime(slip.date_from)),
+                ('check_in', '<', fields.Datetime.to_datetime(slip.date_to + timedelta(days=1))),
+            ])
+            if held:
+                held.with_context(ksw_attendance_system=True).write({'x_missing_decision': 'lapsed'})
 
     def _ksw_drop_superseded_batch_slips(self):
         """``self``: vacation / EOS payslips that were just confirmed.

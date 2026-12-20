@@ -1,0 +1,15 @@
+// Dark mode steps of the same blue ramp, reversed: older = lighter, so the
+// oldest debt stays the most visible on a dark surface. Validated against
+// #262a36 with the dataviz ordinal check.
+.o_ksw_ag {
+    .o_ksw_ag_t0 { background-color: #5c5b57; }
+    .o_ksw_ag_t1 { background-color: #1c5cab; }
+    .o_ksw_ag_t2 { background-color: #2a78d6; }
+    .o_ksw_ag_t3 { background-color: #5598e7; }
+    .o_ksw_ag_t4 { background-color: #9ec5f4; }
+    .o_ksw_ag_t5 { background-color: #cde2fb; }
+
+    .o_ksw_ag_meter { background: rgba(#5598e7, 0.25); }
+    .o_ksw_ag_meter_fill { background: #2a78d6; }
+    .o_ksw_ag_meter_bad { background: #9ec5f4; }
+}

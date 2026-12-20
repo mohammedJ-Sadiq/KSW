@@ -77,7 +77,7 @@ class TestPayBatchExport(BasTripsImportCommon):
 
         _attachment, sheet = self._export(batch)
 
-        self.assertEqual(sheet.cell(self._find_row(sheet, 'Batch'), 2).value,
+        self.assertEqual(sheet.cell(self._find_row(sheet, 'Reference'), 2).value,
                          batch.name)
         self.assertEqual(
             sheet.cell(self._find_row(sheet, 'Component'), 2).value,

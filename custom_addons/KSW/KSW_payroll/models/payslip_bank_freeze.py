@@ -194,6 +194,14 @@ class KswPayslipPendingChange(models.Model):
     _description = 'Payslip Change Waiting Behind the Bank Freeze'
     _order = 'state, last_detected desc'
 
+    @api.depends('slip_id', 'employee_id')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.slip_id.number or rec.slip_id.display_name,
+                rec.employee_id.name,
+            ])) or str(rec.id)
+
     slip_id = fields.Many2one('hr.payslip', required=True, ondelete='cascade',
                               index=True, readonly=True)
     run_id = fields.Many2one(related='slip_id.payslip_run_id', store=True,

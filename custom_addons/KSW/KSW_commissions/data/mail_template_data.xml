@@ -15,14 +15,14 @@
             <div style="margin: 0px; padding: 0px; font-size: 13px;">
                 <p>Hello,</p>
                 <p>
-                    <t t-out="object.submitted_by.name or ''">A supervisor</t>
-                    has submitted the commissions for
-                    <strong><t t-out="object.display_name or ''">Department</t></strong>
-                    and they are waiting for your approval.
+                    The commissions of
+                    <strong><t t-out="object.display_name or ''">Department</t></strong>,
+                    prepared by <t t-out="(object.submitted_by or object.department_id.manager_id.user_id).name or object.department_id.manager_id.name or ''">the supervisor</t>,
+                    have been checked by Accounting and are waiting for your approval.
                 </p>
                 <table style="border-collapse: collapse; margin: 12px 0;">
                     <tr>
-                        <td style="padding: 4px 16px 4px 0;">Batches</td>
+                        <td style="padding: 4px 16px 4px 0;">Components</td>
                         <td style="padding: 4px 0;"><strong><t t-out="object.batch_count or 0">0</t></strong></td>
                     </tr>
                     <tr>
@@ -42,9 +42,9 @@
                     </tr>
                 </table>
                 <p>
-                    Open the Monthly Pay Run to see which departments are in,
-                    who is due to be paid and what their loans consume, then
-                    approve the month.
+                    Open the department and press Review and Approve: every
+                    row is listed with what it is for and anything to check,
+                    and you approve or return each one.
                 </p>
             </div>
         </field>

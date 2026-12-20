@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ksw_tamm_request_operator,ksw_tamm_request.operator,model_ksw_tamm_request,group_tamm_operator,1,1,0,0
+access_ksw_tamm_request_system,ksw_tamm_request.system,model_ksw_tamm_request,base.group_system,1,1,1,1
+access_ksw_tamm_otp_wizard_operator,ksw_tamm_otp_wizard.operator,model_ksw_tamm_otp_wizard,group_tamm_operator,1,1,1,1

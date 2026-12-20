@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="KSW_mobile_ui.Me">
+        <div class="ksw_me ksw_m_screen o_action">
+            <div class="ksw_m_screen_inner" t-if="state.data">
+                <h1 class="ksw_m_title">Me</h1>
+                <button type="button" class="ksw_m_group ksw_me_profile" t-on-click="openProfile">
+                    <img class="ksw_me_avatar" t-att-src="avatar" alt=""/>
+                    <span class="ksw_m_row_text">
+                        <span class="ksw_me_name" t-esc="state.data.name"/>
+                        <span t-if="state.data.job or state.data.department" class="ksw_m_row_sub">
+                            <t t-esc="state.data.job"/><t t-if="state.data.job and state.data.department"> · </t><t t-esc="state.data.department"/>
+                        </span>
+                    </span>
+                    <i class="fa fa-angle-right ksw_m_chevron" aria-hidden="true"/>
+                </button>
+
+                <div class="ksw_m_group">
+                    <button t-foreach="state.data.links" t-as="link" t-key="link.key" type="button"
+                            class="ksw_m_row ksw_m_row_short" t-on-click="() => this.open(link)">
+                        <span t-attf-class="ksw_m_tile ksw_m_tile_{{ link.key }}"><i t-attf-class="fa {{ link.icon }}" aria-hidden="true"/></span>
+                        <span class="ksw_m_row_body">
+                            <span class="ksw_m_row_title" t-esc="link.label"/>
+                            <span t-if="link.value" class="ksw_m_row_value" t-esc="link.value"/>
+                            <b t-if="badge(link)" class="ksw_m_count" t-esc="badge(link)"/>
+                            <i class="fa fa-angle-right ksw_m_chevron" aria-hidden="true"/>
+                        </span>
+                    </button>
+                </div>
+
+                <div t-if="state.data.other_lang" class="ksw_m_group">
+                    <button type="button" class="ksw_m_row ksw_m_row_short" t-on-click="switchLang">
+                        <span class="ksw_m_tile ksw_m_tile_lang"><i class="fa fa-globe" aria-hidden="true"/></span>
+                        <span class="ksw_m_row_body">
+                            <span class="ksw_m_row_title" t-esc="switchLabel"/>
+                        </span>
+                    </button>
+                </div>
+
+                <div class="ksw_m_group">
+                    <button type="button" class="ksw_m_row ksw_m_row_short ksw_me_signout" t-on-click="signOut">
+                        <span class="ksw_m_tile ksw_m_tile_out"><i class="fa fa-sign-out" aria-hidden="true"/></span>
+                        <span class="ksw_m_row_body"><span class="ksw_m_row_title">Sign out</span></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

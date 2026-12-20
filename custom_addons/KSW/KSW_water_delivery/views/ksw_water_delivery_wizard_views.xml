@@ -84,7 +84,7 @@
                     <button name="action_confirm" type="object" string="Issue Delivery Note"
                             class="btn-primary" data-hotkey="q"
                             invisible="location_rule == 'enforce' and partner_id and partner_location_state != 'located'"/>
-                    <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                    <button string="Discard" class="btn-secondary" special="cancel" data-hotkey="x"/>
                 </footer>
             </form>
         </field>

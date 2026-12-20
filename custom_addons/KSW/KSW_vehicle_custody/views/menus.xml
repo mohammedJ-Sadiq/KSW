@@ -1,31 +1,80 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Five sections, by what people come to do (user, 2026-12-07: ten flat
+         items were too many). The app opens on Open Requests: what waits. A
+         section's groups are the union of its items' (an item under a
+         narrower parent is never shown, gotcha #41). -->
     <menuitem id="menu_vehicle_custody_root" name="Vehicle Custody"
               web_icon="KSW_vehicle_custody,static/description/icon.png" sequence="86"
-              action="action_ksw_vehicle_custody"
+              action="action_ksw_vehicle_request_overview"
               groups="KSW_fleet_allocation.group_fleet_allocation_user,group_custody_hr,group_custody_accounting,KSW_workshop.group_workshop_technician,KSW_workshop.group_workshop_reviewer,base.group_system"/>
-    <menuitem id="menu_vehicle_custody_forms" name="Handover Forms (HR-12)"
-              parent="menu_vehicle_custody_root" action="action_ksw_vehicle_custody" sequence="10"/>
-    <menuitem id="menu_vehicle_custody_driver_change" name="Driver Change"
-              parent="menu_vehicle_custody_root" action="action_ksw_vehicle_custody_driver_change" sequence="20"
+    <menuitem id="menu_vehicle_custody_overview" name="Open Requests"
+              parent="menu_vehicle_custody_root" action="action_ksw_vehicle_request_overview" sequence="5"/>
+
+    <menuitem id="menu_vehicle_custody_requests" name="Requests"
+              parent="menu_vehicle_custody_root" sequence="10"
+              groups="KSW_fleet_allocation.group_fleet_allocation_user,group_custody_hr,base.group_system"/>
+    <menuitem id="menu_vehicle_custody_driver_change" name="Change a Driver"
+              parent="menu_vehicle_custody_requests" action="action_ksw_vehicle_driver_change_wizard" sequence="10"
               groups="KSW_fleet_allocation.group_fleet_allocation_user,group_custody_hr"/>
+    <menuitem id="menu_vehicle_custody_replacement" name="Replacement Vehicle"
+              parent="menu_vehicle_custody_requests" action="action_ksw_vehicle_replacement_wizard" sequence="15"
+              groups="KSW_fleet_allocation.group_fleet_allocation_user,group_custody_hr"/>
+    <menuitem id="menu_vehicle_custody_relief" name="Vacation Reliefs"
+              parent="menu_vehicle_custody_requests" action="action_ksw_vehicle_custody_relief" sequence="20"
+              groups="KSW_fleet_allocation.group_fleet_allocation_user,group_custody_hr,base.group_system"/>
+
+    <menuitem id="menu_vehicle_custody_forms_section" name="Forms"
+              parent="menu_vehicle_custody_root" sequence="20"/>
+    <menuitem id="menu_vehicle_custody_receipts" name="Vehicle Receipts"
+              parent="menu_vehicle_custody_forms_section" action="action_ksw_vehicle_receipts" sequence="5"/>
+    <menuitem id="menu_vehicle_custody_forms" name="Vehicle Handover Forms"
+              parent="menu_vehicle_custody_forms_section" action="action_ksw_vehicle_custody" sequence="10"/>
+    <menuitem id="menu_vehicle_custody_inspections" name="Vehicle Inspection Forms"
+              parent="menu_vehicle_custody_forms_section" action="action_ksw_vehicle_inspection" sequence="20"
+              groups="group_custody_accounting,group_custody_hr,KSW_workshop.group_workshop_technician,KSW_workshop.group_workshop_reviewer,base.group_system"/>
+
+    <menuitem id="menu_vehicle_custody_vehicles" name="Vehicles"
+              parent="menu_vehicle_custody_root" sequence="30"/>
     <menuitem id="menu_vehicle_custody_history" name="Who Answers for What"
-              parent="menu_vehicle_custody_root" action="action_ksw_fleet_vehicle_custody" sequence="40"/>
+              parent="menu_vehicle_custody_vehicles" action="action_ksw_fleet_vehicle_custody" sequence="10"/>
+
+    <menuitem id="menu_vehicle_custody_reporting" name="Reporting"
+              parent="menu_vehicle_custody_root" sequence="80"
+              groups="group_custody_hr,group_custody_accounting,base.group_system"/>
+    <menuitem id="menu_vehicle_custody_handover_report" name="Vehicle Handover Report"
+              parent="menu_vehicle_custody_reporting" action="action_ksw_vehicle_handover_report_wizard" sequence="10"
+              groups="group_custody_hr,base.group_system"/>
+    <menuitem id="menu_vehicle_custody_clearance" name="Isuzu Damages for Leave Clearance"
+              parent="menu_vehicle_custody_reporting" action="action_ksw_vehicle_inspection_clearance" sequence="20"/>
     <menuitem id="menu_vehicle_custody_config" name="Configuration"
               parent="menu_vehicle_custody_root" sequence="90"
               groups="KSW_workshop.group_workshop_manager,base.group_system"/>
     <menuitem id="menu_vehicle_custody_checklist" name="Inspection Checklist"
               parent="menu_vehicle_custody_config" action="action_ksw_vehicle_custody_checklist" sequence="10"/>
 
-    <menuitem id="menu_ksw_workshop_custody" name="Handover Forms (HR-12)"
-              parent="KSW_workshop.menu_ksw_workshop_root" action="action_ksw_vehicle_custody" sequence="25"
+    <menuitem id="menu_ksw_workshop_receipts" name="Vehicle Receipts"
+              parent="KSW_workshop.menu_ksw_workshop_root" action="action_ksw_vehicle_receipts" sequence="24"
+              groups="KSW_workshop.group_workshop_technician,KSW_workshop.group_workshop_reviewer"/>
+    <menuitem id="menu_ksw_workshop_custody" name="Vehicle Handover Forms"
+              parent="KSW_workshop.menu_ksw_workshop_root" action="action_ksw_vehicle_custody_workshop" sequence="25"
+              groups="KSW_workshop.group_workshop_technician,KSW_workshop.group_workshop_reviewer"/>
+    <menuitem id="menu_ksw_workshop_inspections" name="Vehicle Inspection Forms"
+              parent="KSW_workshop.menu_ksw_workshop_root" action="action_ksw_vehicle_inspection" sequence="26"
               groups="KSW_workshop.group_workshop_technician,KSW_workshop.group_workshop_reviewer"/>
 
-    <!-- The workshop's handover to the new driver (his HR-12) is the arrival:
+    <!-- The workshop's handover to the new driver is the arrival:
          the receiving department has nothing more to confirm in Vehicle
          Allocation. A <function> so it holds on every upgrade (gotcha #2). -->
     <function model="ir.ui.menu" name="write">
         <value eval="[ref('KSW_fleet_allocation.menu_ksw_fleet_allocation_receive')]"/>
         <value eval="{'active': False}"/>
+    </function>
+    <!-- Dec 2026: the workshop's All Requests board opens on repairs; vehicle
+         receipts have their own menu (Vehicle Receipts). A <function> so it
+         holds on every upgrade (gotcha #2). -->
+    <function model="ir.actions.act_window" name="write">
+        <value eval="[ref('KSW_workshop.action_ksw_workshop_request_all')]"/>
+        <value eval="{'context': &quot;{'search_default_filter_new': 1, 'search_default_filter_in_progress': 1, 'search_default_filter_repairs': 1}&quot;}"/>
     </function>
 </odoo>

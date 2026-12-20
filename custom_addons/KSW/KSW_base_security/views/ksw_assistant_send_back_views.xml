@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Send Back: the supervisor's no to what his assistant prepared
+         (ksw.assistant.review.mixin). His yes is the request's own Submit. -->
+    <record id="view_ksw_assistant_send_back_form" model="ir.ui.view">
+        <field name="name">ksw.assistant.send.back.form</field>
+        <field name="model">ksw.assistant.send.back</field>
+        <field name="arch" type="xml">
+            <form string="Send Back">
+                <field name="res_model" invisible="1"/>
+                <field name="res_id" invisible="1"/>
+                <group>
+                    <field name="reason" required="1" placeholder="What has to be corrected?"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" class="btn-primary" string="Send Back"/>
+                    <button string="Discard" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

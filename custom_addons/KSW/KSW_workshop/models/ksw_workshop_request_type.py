@@ -1,6 +1,7 @@
 import re
 
 from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 
 class KswWorkshopRequestType(models.Model):
@@ -160,6 +161,7 @@ class KswWorkshopRequestType(models.Model):
 
     def action_rescan_requests(self):
         """Button: apply these types to the requests already in the system."""
+        self._check_taxonomy_admin()
         added, removed = self._rescan_requests()
         return {
             'type': 'ir.actions.client',
@@ -175,6 +177,14 @@ class KswWorkshopRequestType(models.Model):
                 'next': {'type': 'ir.actions.act_window_close'},
             },
         }
+
+    @api.model
+    def _check_taxonomy_admin(self):
+        """Request types and keywords are one list for every workshop, kept by
+        an administrator (user, 2026-11-30). The re-scan writes tags in raw
+        SQL, which no ACL sees, so it asks here."""
+        if not (self.env.su or self.env.user.has_group('base.group_system')):
+            raise UserError(_('Only an administrator can change request types and keywords.'))
 
     def action_rescan_all(self):
         # Not @api.model: a list-header button sends the selected ids (maybe

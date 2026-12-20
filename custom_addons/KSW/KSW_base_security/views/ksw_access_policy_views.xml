@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Leaving closes the login (hr.employee.write): the wizard's "Related
+         User" box would only contradict that, so it gives way to one line. -->
+    <record id="hr_departure_wizard_view_form_ksw_login" model="ir.ui.view">
+        <field name="name">hr.departure.wizard.form.ksw.login</field>
+        <field name="model">hr.departure.wizard</field>
+        <field name="inherit_id" ref="hr.hr_departure_wizard_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='remove_related_user']/.." position="replace">
+                <div invisible="not is_user_employee" class="text-muted">
+                    The login closes with the employee.
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Access Right History: privileged grants wait for another Settings
+         administrator's acknowledgement (one action, on the row). -->
+    <record id="view_ksw_user_group_log_list_review" model="ir.ui.view">
+        <field name="name">ksw.user.group.log.list.review</field>
+        <field name="model">ksw.user.group.log</field>
+        <field name="inherit_id" ref="view_ksw_user_group_log_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="decoration-success"/>
+                <attribute name="decoration-danger"/>
+                <attribute name="decoration-warning">x_needs_review and not x_reviewed_by_id</attribute>
+            </xpath>
+            <field name="source" position="after">
+                <field name="x_needs_review" column_invisible="1"/>
+                <field name="x_is_pending_my_action" column_invisible="1"/>
+                <field name="x_reviewed_by_id" optional="show"/>
+                <button name="action_acknowledge" type="object" string="Acknowledge"
+                        class="btn-sm btn-primary" invisible="not x_is_pending_my_action"
+                        groups="base.group_system"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_ksw_user_group_log_search_review" model="ir.ui.view">
+        <field name="name">ksw.user.group.log.search.review</field>
+        <field name="model">ksw.user.group.log</field>
+        <field name="inherit_id" ref="view_ksw_user_group_log_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='granted']" position="before">
+                <filter name="to_review" string="To Acknowledge"
+                        domain="[('x_needs_review', '=', True), ('x_reviewed_by_id', '=', False)]"/>
+                <separator/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- The attendance PIN is HR's to set (no longer self-editable): shown,
+         read-only, in the user's own preferences. -->
+    <record id="res_users_view_form_preferences_ksw_pin" model="ir.ui.view">
+        <field name="name">res.users.preferences.form.ksw.pin</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="hr.res_users_view_form_preferences"/>
+        <field name="arch" type="xml">
+            <field name="pin" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+        </field>
+    </record>
+
+    <function model="res.groups" name="_ksw_clean_default_template"/>
+</odoo>

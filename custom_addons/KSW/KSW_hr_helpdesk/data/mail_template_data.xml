@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The three emails the employee gets: received, a question, resolved.
+         A confidential request's email names neither its category nor its
+         details: the number and a link only. -->
+    <data noupdate="1">
+        <record id="mail_template_hr_ticket_received" model="mail.template">
+            <field name="name">HR Request: Received</field>
+            <field name="model_id" ref="model_ksw_hr_ticket"/>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_from">{{ object.company_id.email }}</field>
+            <field name="email_to">{{ object._ksw_employee_email() }}</field>
+            <field name="lang">{{ object._ksw_employee_lang() }}</field>
+            <field name="subject">HR request {{ object.name }} received</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+                <div>
+                    <p>Dear <t t-out="object.employee_id.sudo().name or ''"/>,</p>
+                    <p>HR received your request <strong><t t-out="object.name"/></strong><t t-if="not object.x_confidential"> (<t t-out="object.category_id.name"/>)</t>.</p>
+                    <p>It is due by <strong><t t-out="format_datetime(object.x_due_date, dt_format='EEEE d MMMM, HH:mm')"/></strong>. HR will contact you if anything is missing.</p>
+                    <p>HR Desk</p>
+                </div>
+            </field>
+        </record>
+
+        <record id="mail_template_hr_ticket_question" model="mail.template">
+            <field name="name">HR Request: Question to the Employee</field>
+            <field name="model_id" ref="model_ksw_hr_ticket"/>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_from">{{ object.company_id.email }}</field>
+            <field name="email_to">{{ object._ksw_employee_email() }}</field>
+            <field name="lang">{{ object._ksw_employee_lang() }}</field>
+            <field name="subject">HR needs something for request {{ object.name }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+                <div>
+                    <p>Dear <t t-out="object.employee_id.sudo().name or ''"/>,</p>
+                    <p>To go on with your request <strong><t t-out="object.name"/></strong>, HR needs an answer from you:</p>
+                    <t t-if="not object.x_confidential"><p><em><t t-out="object.question or ''"/></em></p></t>
+                    <p>Reply on the request in Odoo, or contact <t t-out="object.user_id.name or 'HR'"/>.</p>
+                    <p>HR Desk</p>
+                </div>
+            </field>
+        </record>
+
+        <record id="mail_template_hr_ticket_resolved" model="mail.template">
+            <field name="name">HR Request: Resolved</field>
+            <field name="model_id" ref="model_ksw_hr_ticket"/>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_from">{{ object.company_id.email }}</field>
+            <field name="email_to">{{ object._ksw_employee_email() }}</field>
+            <field name="lang">{{ object._ksw_employee_lang() }}</field>
+            <field name="subject">HR request {{ object.name }} resolved</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+                <div>
+                    <p>Dear <t t-out="object.employee_id.sudo().name or ''"/>,</p>
+                    <p>Your request <strong><t t-out="object.name"/></strong> is resolved<t t-if="object.resolved_by_id"> by <t t-out="object.resolved_by_id.name"/></t>.</p>
+                    <t t-if="not object.x_confidential and object.response"><t t-out="object.response"/></t>
+                    <p>You can rate the answer on the request in Odoo.</p>
+                    <p>HR Desk</p>
+                </div>
+            </field>
+        </record>
+
+        <record id="mail_template_hr_ticket_refused" model="mail.template">
+            <field name="name">Request: Refused</field>
+            <field name="model_id" ref="model_ksw_hr_ticket"/>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_from">{{ object.company_id.email }}</field>
+            <field name="email_to">{{ object._ksw_employee_email() }}</field>
+            <field name="lang">{{ object._ksw_employee_lang() }}</field>
+            <field name="subject">Request {{ object.name }} refused</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+                <div>
+                    <p>Dear <t t-out="object.employee_id.sudo().name or ''"/>,</p>
+                    <p>Your request <strong><t t-out="object.name"/></strong> was refused by <t t-out="object.approver_id.name or ''"/>:</p>
+                    <p><em><t t-out="object.refuse_reason or ''"/></em></p>
+                    <p>HR Desk</p>
+                </div>
+            </field>
+        </record>
+    </data>
+</odoo>

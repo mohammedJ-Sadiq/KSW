@@ -101,6 +101,11 @@ class TestBasSalesRep(TransactionCase):
         sheet.action_pull_from_bas()
         line = sheet.line_ids.filtered(
             lambda l: l.employee_id == self.emp_manual)
-        # VAT (15%) removed
-        self.assertAlmostEqual(line.achieved_sales, 1000.0, 2)
+        # He sells to and collects from it: a Salesman & Collector section
+        # carries the collection; his sales are on the Summary. VAT removed.
         self.assertAlmostEqual(line.achieved_collection, 400.0, 2)
+        self.assertAlmostEqual(line.achieved_sales, 0.0, 2)
+        person = sheet.x_person_ids.filtered(
+            lambda p: p.employee_id == self.emp_manual)
+        self.assertAlmostEqual(person.achieved_sales, 1000.0, 2)
+        self.assertAlmostEqual(person.achieved_collection, 400.0, 2)

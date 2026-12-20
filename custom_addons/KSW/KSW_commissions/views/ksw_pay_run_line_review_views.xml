@@ -23,7 +23,7 @@
                         <span class="fa fa-sort-amount-asc text-muted" title="Sort by"/>
                         <field name="sort_by" nolabel="1" class="o_ksw_review_sort"/>
                     </div>
-                    <div class="d-flex align-items-center gap-2 flex-grow-1" style="min-width: 220px;">
+                    <div class="d-flex align-items-center gap-2 flex-grow-1">
                         <span class="fa fa-filter text-muted" title="Departments"/>
                         <field name="department_ids" nolabel="1"
                                widget="many2many_tags"

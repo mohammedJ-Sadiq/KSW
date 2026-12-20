@@ -14,7 +14,7 @@
                 <footer>
                     <button name="action_confirm" type="object" string="Return to Requester"
                             class="btn-primary" data-hotkey="q"/>
-                    <button string="Cancel" special="cancel" data-hotkey="x"/>
+                    <button string="Discard" special="cancel" data-hotkey="x"/>
                 </footer>
             </form>
         </field>

@@ -1131,6 +1131,7 @@ msgstr ""
 
 #. module: KSW_annual_leave
 #: model:ir.model.fields.selection,name:KSW_annual_leave.selection__hr_leave__x_return_state__hr_confirmed
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_search_inherit_annual_return
 msgid "Return Confirmed"
 msgstr "تمت المباشرة"
 
@@ -1171,6 +1172,7 @@ msgstr "إعادة للمراجعة"
 
 #. module: KSW_annual_leave
 #: model:ir.actions.act_window,name:KSW_annual_leave.action_gm_return_approver_wizard
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
 msgid "Return to Approver"
 msgstr "إعادة إلى المعتمد"
 
@@ -1557,11 +1559,6 @@ msgid "Years of Service"
 msgstr "سنوات الخدمة"
 
 #. module: KSW_annual_leave
-#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
-msgid "↩ Return to Approver"
-msgstr "↩ إعادة إلى المعتمد"
-
-#. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_search_inherit_annual_return
 msgid "⏳ Pending Approval"
 msgstr "⏳ بانتظار الاعتماد"
@@ -1578,49 +1575,44 @@ msgstr "⚠ تصفية رصيد كاملة"
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_search_inherit_annual_return
-msgid "✅ Annual — Fully Approved"
-msgstr "✅ سنوية — معتمدة بالكامل"
+msgid "Annual: Fully Approved"
+msgstr "سنوية: معتمدة بالكامل"
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
-msgid "✅ Approve (Accounting)"
-msgstr "✅ اعتماد المحاسبة"
+msgid "Approve (Accounting)"
+msgstr "اعتماد المحاسبة"
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
-msgid "✅ Approve (DM)"
-msgstr "✅ اعتماد المدير المباشر"
+msgid "Approve (DM)"
+msgstr "اعتماد المدير المباشر"
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
-msgid "✅ Approve (HR)"
-msgstr "✅ اعتماد الموارد البشرية"
+msgid "Approve (HR)"
+msgstr "اعتماد الموارد البشرية"
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.view_ksw_hr_confirm_signature_wizard_form
-msgid "✅ Confirm & Finalise"
-msgstr "✅ تأكيد وإنهاء"
+msgid "Confirm & Finalise"
+msgstr "تأكيد وإنهاء"
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
-msgid "✅ Confirm Return"
-msgstr "✅ تأكيد المباشرة"
+msgid "Confirm Return"
+msgstr "تأكيد المباشرة"
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
-msgid "✅ Final Approve (GM)"
-msgstr "✅ الاعتماد النهائية (المدير العام)"
+msgid "Final Approve (GM)"
+msgstr "الاعتماد النهائية (المدير العام)"
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
-msgid "✅ Initial Approve (GM)"
-msgstr "✅ الاعتماد الأولي (المدير العام)"
-
-#. module: KSW_annual_leave
-#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_search_inherit_annual_return
-msgid "✅ Return Confirmed"
-msgstr "✅ تمت المباشرة"
+msgid "Initial Approve (GM)"
+msgstr "الاعتماد الأولي (المدير العام)"
 
 #. module: KSW_annual_leave
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_search_inherit_annual_return
@@ -1666,3 +1658,10 @@ msgstr "📜 سجل الاعتمادات"
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_form_inherit_annual_return
 msgid "📝 HR Review"
 msgstr "📝 مراجعة الموارد البشرية"
+
+#. module: KSW_annual_leave
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.opening_balance_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.view_gm_return_approver_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_annual_leave.view_ksw_hr_confirm_signature_wizard_form
+msgid "Discard"
+msgstr "تجاهل"

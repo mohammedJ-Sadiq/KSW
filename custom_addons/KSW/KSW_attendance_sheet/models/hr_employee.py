@@ -1,4 +1,5 @@
 from calendar import monthrange
+from datetime import timedelta
 
 from markupsafe import Markup
 
@@ -119,6 +120,7 @@ class HrEmployee(models.Model):
             self._check_attendance_sheet_prerequisites()
         newly_enabled._open_current_sheet()
         newly_disabled._remove_current_sheets()
+        newly_disabled._record_month_so_far_as_fingerprint()
         return res
 
     def _check_sheets_removable(self):
@@ -166,6 +168,47 @@ class HrEmployee(models.Model):
                 'was deleted with its auto-generated attendance.'
             ) % {'sheets': ', '.join(removed.mapped('display_name'))})
         sheets.unlink()
+
+    def _record_month_so_far_as_fingerprint(self):
+        """Give this month's past days the records a fingerprint month has.
+
+        Removing the sheet leaves the days before the switch with no
+        attendance row at all. Payroll still docks them (a day with no row is
+        an absence), but a time off for them has nothing to cover, so it is
+        approved and never applied (KSWCO: MISHAL J ALSHAKHS, switched on
+        18 Nov 2026). Build those days the way the nightly cron builds a
+        fingerprint employee's: an absence for every workday with no punch,
+        public holidays, then the weekend grants. Today onwards is the cron's,
+        as for everyone. A Fingerprint Correction time off covers the days
+        the employee did work.
+        """
+        if not self:
+            return
+        today = fields.Date.context_today(self)
+        first, last = today.replace(day=1), today - timedelta(days=1)
+        if last < first:
+            return
+        Sheet = self.env['ksw.attendance.sheet']
+        # sudo: a side effect of an edit already authorised on hr.employee;
+        # HR Officers cannot write hr.attendance (as the re-read wizard).
+        # commit=False: we are inside the caller's transaction.
+        Sync = self.env['biometric.attendance.sync'].sudo()
+        for emp in self.sudo():
+            start = max(first, Sheet._employment_start(emp) or first)
+            if start > last:
+                continue
+            absences = Sync._generate_absences_date_range(
+                emp, start, last, commit=False)
+            Sync._generate_weekend_records(emp, start, last, commit=False)
+            if absences:
+                emp.message_post(body=Markup(
+                    '<strong>Days before the switch recorded as absent'
+                    '</strong><br/>'
+                    '%(count)s workday(s) from %(start)s to %(end)s have no '
+                    'fingerprint and are now absences. For the days the '
+                    'employee worked, file a "Fingerprint Correction" time '
+                    'off.'
+                ) % {'count': absences, 'start': start, 'end': last})
 
     def _open_current_sheet(self):
         """Open this month's sheet for employees who do not have one yet."""

@@ -14,8 +14,8 @@
         <field name="inherit_id" ref="base.res_config_settings_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//form" position="inside">
-                <app data-string="KSW Commissions" string="KSW Commissions"
-                     name="ksw_commissions" groups="KSW_commissions.group_commission_officer">
+                <app data-string="Commissions" string="Commissions"
+                     name="KSW_commissions" groups="KSW_commissions.group_commission_officer">
                     <block title="Meal Prices"
                            name="ksw_meal_settings"
                            help="What one meal is worth. These are the Breakfast, Lunch and Dinner options of the Meals pay component — the same records the Configuration &gt; Pay Components screen edits, and what a pay entry resolves its rate from. Changing one re-prices every entry that uses it, approved months included — exactly as editing the component's rate always has, so change a price between runs rather than during one.">
@@ -60,6 +60,10 @@
                                 <label for="ksw_sc_collection_doc_types" class="col-lg-5 o_light_label"/>
                                 <field name="ksw_sc_collection_doc_types"/>
                             </div>
+                            <div class="row">
+                                <label for="ksw_sc_collection_net_reversals" class="col-lg-5 o_light_label"/>
+                                <field name="ksw_sc_collection_net_reversals"/>
+                            </div>
                         </setting>
                         <setting id="ksw_sc_attribution" string="Credit To"
                                  help="Who a sale or collection is credited to, and who owns a customer's collection target.">
@@ -98,10 +102,10 @@
          menu under the KSW Commissions root. -->
     <record id="action_ksw_commissions_config_settings"
             model="ir.actions.act_window">
-        <field name="name">KSW Commissions Settings</field>
+        <field name="name">Commissions Settings</field>
         <field name="res_model">res.config.settings</field>
         <field name="view_mode">form</field>
-        <field name="context">{'module': 'ksw_commissions'}</field>
+        <field name="context">{'module': 'KSW_commissions'}</field>
     </record>
 
 </odoo>

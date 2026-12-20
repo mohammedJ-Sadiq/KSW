@@ -82,44 +82,46 @@
                 <field name="x_requested_days_display" readonly="1"
                        class="w-auto"
                        invisible="not x_is_annual_leave_type"/>
+                <!-- The replaced field took the core's closing bracket with it. -->
+                <span>)</span>
             </xpath>
 
             <!-- Return confirmation button in header -->
             <xpath expr="//button[@name='action_refuse']" position="after">
-                <button string="✅ Confirm Return"
+                <button string="Confirm Return"
                         name="action_confirm_return_manager"
                         type="object"
                         class="oe_highlight"
-                        invisible="not x_can_confirm_return_manager or x_annual_approval_state == 'pending_employee_signature'"/>
+                        invisible="not x_can_confirm_return_manager"/>
             </xpath>
 
             <!-- ===== Multi-step approval buttons ===== -->
             <xpath expr="//button[@name='action_approve']" position="before">
-                <button string="✅ Approve (DM)"
+                <button string="Approve (DM)"
                         name="action_dm_approve"
                         type="object" class="oe_highlight"
                         invisible="not x_can_dm_approve"/>
-                <button string="✅ Approve (HR)"
+                <button string="Approve (HR)"
                         name="action_hr_approve"
                         type="object" class="oe_highlight"
                         invisible="not x_can_hr_approve"/>
-                <button string="✅ Initial Approve (GM)"
+                <button string="Initial Approve (GM)"
                         name="action_gm_initial_approve"
                         type="object" class="oe_highlight"
                         invisible="not x_can_gm_initial_approve"/>
-                <button string="✅ Approve (Accounting)"
+                <button string="Approve (Accounting)"
                         name="action_acc_approve"
                         type="object" class="oe_highlight"
                         invisible="not x_can_acc_approve"/>
-                <button string="✅ Final Approve (GM)"
+                <button string="Final Approve (GM)"
                         name="action_gm_final_approve"
                         type="object" class="btn-success"
                         invisible="not x_can_gm_final_approve"/>
-                <button string="↩ Return to Approver"
+                <button string="Return to Approver" icon="fa-undo"
                         name="action_open_gm_return_wizard"
                         type="object" class="btn-warning"
                         invisible="not x_can_step_return and not x_can_admin_return"/>
-                <button string="✅ Confirm &amp; Finalise"
+                <button string="Confirm &amp; Finalise"
                         name="action_open_hr_confirm_wizard"
                         type="object" class="btn-success"
                         invisible="not x_can_sign"/>
@@ -240,7 +242,7 @@
                     </group>
 
                     <group name="ksw_annual_return_status" string="Return Status"
-                           invisible="x_return_state == 'not_applicable' or x_annual_approval_state == 'pending_employee_signature'">
+                           invisible="x_return_state == 'not_applicable'">
                         <field name="x_return_date"
                                readonly="x_return_state == 'hr_confirmed' and not x_can_edit_return_date"
                                required="x_return_state == 'on_vacation' and x_can_confirm_return_manager"/>
@@ -372,11 +374,11 @@
                         </group>
 
                         <div class="mt-2">
-                            <button string="🔎 Open Balance Record"
+                            <button string="Open Balance Record" icon="fa-search"
                                     name="action_open_balance_record"
                                     type="object" class="btn-secondary"
                                     invisible="not x_can_open_balance_record"/>
-                            <button string="🔄 Refresh Balance"
+                            <button string="Refresh Balance" icon="fa-refresh"
                                     name="action_refresh_annual_balance"
                                     type="object" class="btn-secondary ms-2"
                                     invisible="not x_can_refresh_balance"
@@ -389,12 +391,26 @@
                     <page string="📊 Decision Support" name="decision_support"
                           invisible="x_annual_approval_state == 'pending_dm'"
                           groups="KSW_annual_leave.group_annual_leave_hr,KSW_annual_leave.group_annual_leave_acc,KSW_annual_leave.group_annual_leave_gm">
-                        <group string="End-of-Service (Saudi Art. 84–88)">
-                            <field name="x_eos_service_years" readonly="1"/>
-                            <field name="x_eos_last_wage" readonly="1"/>
-                            <field name="x_eos_termination_amount" readonly="1"/>
-                            <field name="x_eos_resignation_amount" readonly="1"/>
-                        </group>
+                        <!-- What the employee would be owed if he left now (Saudi Labour
+                             Law Art. 84 to 88), as one line of figures (Dec 2026). -->
+                        <div class="o_ksw_facts mb-2">
+                            <div class="o_ksw_fact">
+                                <span class="o_ksw_fact_label">Service (Years)</span>
+                                <field name="x_eos_service_years" readonly="1"/>
+                            </div>
+                            <div class="o_ksw_fact">
+                                <span class="o_ksw_fact_label">Last Wage</span>
+                                <field name="x_eos_last_wage" readonly="1"/>
+                            </div>
+                            <div class="o_ksw_fact">
+                                <span class="o_ksw_fact_label">If Terminated (Art. 84)</span>
+                                <field name="x_eos_termination_amount" readonly="1"/>
+                            </div>
+                            <div class="o_ksw_fact">
+                                <span class="o_ksw_fact_label">If He Resigns (Art. 85)</span>
+                                <field name="x_eos_resignation_amount" readonly="1"/>
+                            </div>
+                        </div>
                     </page>
 
                     <!-- Tab 5 · Approval Trail -->
@@ -449,6 +465,11 @@
         <field name="model">hr.leave</field>
         <field name="inherit_id" ref="hr_holidays.hr_leave_view_tree"/>
         <field name="arch" type="xml">
+            <xpath expr="//field[@name='holiday_status_id']" position="before">
+                <field name="x_request_kind" widget="badge" optional="show"
+                       decoration-warning="x_request_kind == 'vacation'"
+                       decoration-muted="x_request_kind == 'time_off'"/>
+            </xpath>
             <xpath expr="//field[@name='state']" position="after">
                 <field name="x_annual_approval_state" widget="badge" optional="show"
                        string="Approval Progress"
@@ -510,13 +531,26 @@
                        name="waiting_for_me_manager"
                        groups="hr_holidays.group_hr_holidays_user"/>
             </xpath>
+            <!-- A vacation's HR step is a review (penalty, iqama renewal); other
+                 time off is one approval. Kept apart so neither is approved as
+                 the other (Dec 2026). -->
+            <xpath expr="//filter[@name='waiting_for_me_manager']" position="after">
+                <separator/>
+                <filter string="Vacations" name="kind_vacation"
+                        domain="[('x_request_kind', '=', 'vacation')]"/>
+                <filter string="Other Time Off" name="kind_time_off"
+                        domain="[('x_request_kind', '=', 'time_off')]"/>
+            </xpath>
+            <xpath expr="//filter[@name='group_employee']" position="before">
+                <filter name="group_kind" string="Kind" context="{'group_by': 'x_request_kind'}"/>
+            </xpath>
 
             <xpath expr="//filter[@name='refused_leaves']" position="after">
                 <separator/>
                 <filter string="🏖️ Currently On Vacation"
                         name="on_vacation"
                         domain="[('x_return_state', '=', 'on_vacation')]"/>
-                <filter string="✅ Return Confirmed"
+                <filter string="Return Confirmed"
                         name="return_confirmed"
                         domain="[('x_return_state', '=', 'hr_confirmed')]"/>
                 <separator/>
@@ -533,7 +567,7 @@
                 <filter string="✍️ Pending Signature"
                         name="pending_employee_signature"
                         domain="[('x_annual_approval_state', '=', 'pending_employee_signature')]"/>
-                <filter string="✅ Annual — Fully Approved"
+                <filter string="Annual: Fully Approved"
                         name="annual_approved"
                         domain="[('x_annual_approval_state', '=', 'approved')]"/>
             </xpath>

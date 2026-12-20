@@ -55,9 +55,11 @@
 
     <menuitem id="menu_ksw_workshop_keyword_suggestions" name="Suggested Keywords"
               parent="menu_ksw_workshop_configuration"
-              action="action_ksw_workshop_keyword_suggestions" sequence="50"/>
+              action="action_ksw_workshop_keyword_suggestions" sequence="50"
+              groups="base.group_system"/>
     <menuitem id="menu_ksw_workshop_keyword_ignored" name="Ignored Words"
               parent="menu_ksw_workshop_configuration"
-              action="action_ksw_workshop_keyword_ignored" sequence="60"/>
+              action="action_ksw_workshop_keyword_ignored" sequence="60"
+              groups="base.group_system"/>
 
 </odoo>

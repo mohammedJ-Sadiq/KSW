@@ -38,6 +38,14 @@ class BASInvoice(models.Model):
     _inherit = ['ksw.bas.connector']
     _order = 'invoice_date desc'
 
+    @api.depends('number', 'invoice_date')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.number,
+                rec.invoice_date and str(rec.invoice_date),
+            ])) or str(rec.id)
+
     bas_key = fields.Char('BAS Key', readonly=True, index=True)
     ftype = fields.Char('Doc Type', readonly=True)
     branch_code = fields.Char('Branch', readonly=True)

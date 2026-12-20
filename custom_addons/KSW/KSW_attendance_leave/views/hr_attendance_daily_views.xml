@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ================================================================
+         Daily Attendance (Dec 2026 UI revision): one row per employee-day
+         read like a timecard (SAP CATS / Oracle Time and Labor): the day,
+         one status word, the punches, the minutes that cost money, and the
+         time off that covers it. Exceptions first; rows are read-only and
+         corrected through Correct Attendance.
+         ================================================================ -->
+    <record id="hr_attendance_view_list_daily" model="ir.ui.view">
+        <field name="name">hr.attendance.list.daily</field>
+        <field name="model">hr.attendance</field>
+        <field name="priority">8</field>
+        <field name="arch" type="xml">
+            <list string="Daily Attendance" create="0" edit="0" delete="0" default_order="check_in desc"
+                  decoration-danger="x_day_status in ('absent', 'missing')"
+                  decoration-warning="x_day_status in ('late', 'early', 'late_early')"
+                  decoration-muted="x_day_status in ('rest', 'holiday')">
+                <header>
+                    <button name="%(action_ksw_attendance_correction)d" type="action" string="Add Attendance"
+                            display="always" class="btn-secondary" icon="fa-plus"
+                            groups="hr_attendance.group_hr_attendance_manager"/>
+                    <button name="action_missing_deduct" type="object" string="Deduct as Recorded"
+                            icon="fa-check" groups="hr_attendance.group_hr_attendance_manager"
+                            confirm="Deduct the selected missing punches as recorded? Correct the ones where the employee was there instead."/>
+                </header>
+                <field name="date" string="Day" options="{'numeric': true}"/>
+                <field name="employee_id" widget="many2one_avatar_employee"/>
+                <field name="x_day_status" widget="badge"
+                       decoration-success="x_day_status in ('present', 'excused')"
+                       decoration-info="x_day_status in ('covered', 'rest', 'holiday')"
+                       decoration-warning="x_day_status in ('late', 'early', 'late_early')"
+                       decoration-danger="x_day_status in ('absent', 'missing')"/>
+                <field name="x_in_label" string="In"/>
+                <field name="x_out_label" string="Out"/>
+                <field name="x_net_worked_hours" string="Worked" widget="float_time" sum="Worked"/>
+                <field name="x_net_late_minutes" string="Late (min)" sum="Late" invisible="not x_net_late_minutes"
+                       options="{'enable_formatting': false}"/>
+                <field name="x_net_early_leave_minutes" string="Early (min)" sum="Early"
+                       invisible="not x_net_early_leave_minutes" options="{'enable_formatting': false}"/>
+                <field name="x_leave_ids" string="Time Off" widget="many2many_tags" optional="show"/>
+                <field name="x_is_exception" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="hr_attendance_view_search_daily" model="ir.ui.view">
+        <field name="name">hr.attendance.search.daily</field>
+        <field name="model">hr.attendance</field>
+        <field name="priority">8</field>
+        <field name="arch" type="xml">
+            <search string="Daily Attendance">
+                <field name="employee_id"/>
+                <field name="department_id" operator="child_of"/>
+                <field name="x_leave_ids" string="Time Off"/>
+                <filter name="waiting_for_me" string="Waiting for Me" domain="[('x_is_pending_my_action', '=', True)]"/>
+                <filter name="exceptions" string="Needs a Look" domain="[('x_is_exception', '=', True)]"/>
+                <filter name="missing" string="Missing Punch" domain="[('x_day_status', '=', 'missing')]"/>
+                <filter name="missing_held" string="Missing Punch, to Decide" domain="[('x_is_missing_held', '=', True)]"/>
+                <filter name="absent" string="Absent" domain="[('x_day_status', '=', 'absent')]"/>
+                <filter name="late_early" string="Late or Left Early" domain="[('x_day_status', 'in', ('late', 'early', 'late_early'))]"/>
+                <filter name="time_off" string="On Time Off or Excused" domain="[('x_day_status', 'in', ('covered', 'excused'))]"/>
+                <filter name="rest" string="Rest Days and Holidays" domain="[('x_day_status', 'in', ('rest', 'holiday'))]"/>
+                <separator/>
+                <filter name="today" string="Today" domain="[('date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="this_month" string="This Month"
+                        domain="[('date', '&gt;=', context_today().strftime('%Y-%m-01'))]"/>
+                <filter name="last_month" string="Last Month"
+                        domain="[('date', '&gt;=', (context_today() - relativedelta(months=1)).strftime('%Y-%m-01')),
+                                 ('date', '&lt;', context_today().strftime('%Y-%m-01'))]"/>
+                <filter name="date" string="Day" date="date"/>
+                <group>
+                    <filter name="by_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+                    <filter name="by_department" string="Department" context="{'group_by': 'department_id'}"/>
+                    <filter name="by_status" string="Status" context="{'group_by': 'x_day_status'}"/>
+                    <filter name="by_day" string="Day" context="{'group_by': 'date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- The day as an object page: who, which day, one status, the punches and
+         minutes, what covers it, and Correct (Administrators). -->
+    <record id="hr_attendance_view_form_daily" model="ir.ui.view">
+        <field name="name">hr.attendance.form.daily</field>
+        <field name="model">hr.attendance</field>
+        <field name="priority">8</field>
+        <field name="arch" type="xml">
+            <form string="Attendance" create="0" edit="0" delete="0" duplicate="0">
+                <header>
+                    <field name="x_can_correct" invisible="1"/>
+                    <button name="%(action_ksw_attendance_correction)d" type="action" string="Correct"
+                            class="btn-primary" icon="fa-pencil"
+                            context="{'default_attendance_id': id}" invisible="not x_can_correct"
+                            groups="hr_attendance.group_hr_attendance_manager"/>
+                    <field name="x_is_missing_held" invisible="1"/>
+                    <button name="action_missing_deduct" type="object" string="Deduct as Recorded"
+                            icon="fa-check" invisible="not x_is_missing_held or not x_can_correct"
+                            groups="hr_attendance.group_hr_attendance_manager"
+                            confirm="Deduct this day as recorded? If the employee was there, correct the times instead."/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_time_off" type="object" class="oe_stat_button"
+                                icon="fa-plane" invisible="not x_leave_count">
+                            <field name="x_leave_count" widget="statinfo" string="Time Off"/>
+                        </button>
+                    </div>
+                    <field name="x_is_exception" invisible="1"/>
+                    <div class="oe_title">
+                        <div class="o_ksw_eyebrow">Attendance · <field name="x_day_label"/></div>
+                        <h1><field name="employee_id" options="{'no_open': True}"/></h1>
+                        <field name="x_day_status" widget="badge"
+                               decoration-success="x_day_status in ('present', 'excused')"
+                               decoration-info="x_day_status in ('covered', 'rest', 'holiday')"
+                               decoration-warning="x_day_status in ('late', 'early', 'late_early')"
+                               decoration-danger="x_day_status in ('absent', 'missing')"/>
+                    </div>
+                    <field name="x_missing_decision" invisible="1"/>
+                    <div class="o_ksw_next o_ksw_next_warn" invisible="x_day_status != 'missing' or x_missing_decision">
+                        <i class="fa fa-exclamation-triangle" role="img" aria-label="Missing punch" title="Missing punch"/>
+                        <span class="o_ksw_next_text"><b class="me-1">One punch only, not deducted yet.</b>An Attendance
+                            Administrator corrects the times if the employee was there, or deducts the day as recorded.
+                            Undecided when the month's payslip is confirmed, it is paid without deduction.</span>
+                    </div>
+                    <div class="o_ksw_next o_ksw_next_alert" invisible="x_day_status != 'missing' or x_missing_decision != 'deduct'">
+                        <i class="fa fa-exclamation-triangle" role="img" aria-label="Missing punch" title="Missing punch"/>
+                        <span class="o_ksw_next_text"><b class="me-1">One punch only, deducted as recorded.</b>The missing
+                            time counts as late or early.</span>
+                    </div>
+                    <div class="o_ksw_next" invisible="x_day_status != 'missing' or x_missing_decision != 'lapsed'">
+                        <i class="fa fa-check-circle" role="img" aria-label="Missing punch" title="Missing punch"/>
+                        <span class="o_ksw_next_text"><b class="me-1">One punch only, paid without deduction.</b>Nobody
+                            decided it before the month's payslip was confirmed.</span>
+                    </div>
+                    <div class="o_ksw_next o_ksw_next_alert" invisible="x_day_status != 'absent' or x_leave_count">
+                        <i class="fa fa-user-times" role="img" aria-label="Absent" title="Absent"/>
+                        <span class="o_ksw_next_text"><b class="me-1">Absent, no time off.</b>Deducted unless a time off
+                            request covers the day.</span>
+                    </div>
+                    <div class="o_ksw_next o_ksw_next_warn" invisible="x_day_status != 'absent' or not x_leave_count">
+                        <i class="fa fa-plane" role="img" aria-label="Unpaid time off" title="Unpaid time off"/>
+                        <span class="o_ksw_next_text"><b class="me-1">On unpaid time off.</b>The time off covers the day,
+                            but its type is unpaid, so the day is deducted.</span>
+                    </div>
+                    <div class="o_ksw_next o_ksw_next_warn" invisible="x_day_status not in ('late', 'early', 'late_early')">
+                        <i class="fa fa-clock-o" role="img" aria-label="Late or early" title="Late or early"/>
+                        <span class="o_ksw_next_text"><b class="me-1">Late or left early.</b>The minutes are deducted unless
+                            an excuse is approved in Time Off.</span>
+                    </div>
+                    <div class="o_ksw_next" invisible="x_day_status != 'covered'">
+                        <i class="fa fa-check-circle" role="img" aria-label="On time off" title="On time off"/>
+                        <span class="o_ksw_next_text"><b class="me-1">On time off.</b>Away the whole day on approved
+                            time off: nothing is deducted.</span>
+                    </div>
+                    <div class="o_ksw_next" invisible="x_day_status != 'excused'">
+                        <i class="fa fa-check-circle" role="img" aria-label="Excused" title="Excused"/>
+                        <span class="o_ksw_next_text"><b class="me-1">Came to work, late or early excused.</b>An approved
+                            late or early excuse covers the minutes: nothing is deducted.</span>
+                    </div>
+                    <div class="o_ksw_next" invisible="x_day_status not in ('rest', 'holiday')">
+                        <i class="fa fa-check-circle" role="img" aria-label="Paid day off" title="Paid day off"/>
+                        <span class="o_ksw_next_text">Nothing is deducted for this day.</span>
+                    </div>
+                    <div class="o_ksw_facts">
+                        <div class="o_ksw_fact"><span class="o_ksw_fact_label">In</span>
+                            <field name="x_in_label"/></div>
+                        <div class="o_ksw_fact"><span class="o_ksw_fact_label">Out</span>
+                            <field name="x_out_label"/></div>
+                        <div class="o_ksw_fact"><span class="o_ksw_fact_label">Worked</span>
+                            <field name="x_net_worked_hours" widget="float_time"/></div>
+                        <div class="o_ksw_fact"><span class="o_ksw_fact_label">Late (min)</span>
+                            <field name="x_net_late_minutes" options="{'enable_formatting': false}"/></div>
+                        <div class="o_ksw_fact"><span class="o_ksw_fact_label">Early (min)</span>
+                            <field name="x_net_early_leave_minutes" options="{'enable_formatting': false}"/></div>
+                        <div class="o_ksw_fact" invisible="not x_public_holiday_id"><span class="o_ksw_fact_label">Public Holiday</span>
+                            <field name="x_public_holiday_id" options="{'no_open': True}"/></div>
+                    </div>
+                    <div class="o_ksw_section" invisible="not x_leave_ids">
+                        <div class="o_ksw_section_title">Time Off Covering the Day</div>
+                        <field name="x_leave_ids" widget="many2many_tags" readonly="1"/>
+                    </div>
+                    <div class="o_ksw_section">
+                        <div class="o_ksw_section_title">As Read from the Device</div>
+                        <div class="text-muted small">
+                            Worked <field name="worked_hours" widget="float_time" class="mx-1"/> ·
+                            late <field name="x_late_minutes" options="{'enable_formatting': false}" class="mx-1"/> min ·
+                            early <field name="x_early_leave_minutes" options="{'enable_formatting': false}" class="mx-1"/> min,
+                            before time off was applied.
+                        </div>
+                    </div>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Analysis: days by status and minutes, by employee or department. -->
+    <record id="hr_attendance_view_pivot_daily" model="ir.ui.view">
+        <field name="name">hr.attendance.pivot.daily</field>
+        <field name="model">hr.attendance</field>
+        <field name="arch" type="xml">
+            <pivot string="Attendance Analysis" sample="1">
+                <field name="department_id" type="row"/>
+                <field name="x_day_status" type="col"/>
+                <field name="x_net_late_minutes" type="measure" string="Late (min)"/>
+                <field name="x_net_early_leave_minutes" type="measure" string="Early (min)"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="hr_attendance_view_graph_daily" model="ir.ui.view">
+        <field name="name">hr.attendance.graph.daily</field>
+        <field name="model">hr.attendance</field>
+        <field name="arch" type="xml">
+            <graph string="Attendance Analysis" type="bar" stacked="1" sample="1">
+                <field name="date" interval="day"/>
+                <field name="x_day_status"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_ksw_attendance_daily" model="ir.actions.act_window">
+        <field name="name">Daily Attendance</field>
+        <field name="res_model">hr.attendance</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('hr_attendance_view_list_daily')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('hr_attendance_view_form_daily')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('hr_attendance_view_pivot_daily')}),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('hr_attendance_view_graph_daily')})]"/>
+        <field name="search_view_id" ref="hr_attendance_view_search_daily"/>
+        <field name="context">{'search_default_this_month': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No attendance for this selection</p>
+            <p>The devices and the attendance sheets write a row for every employee-day.</p>
+        </field>
+    </record>
+
+    <record id="action_ksw_attendance_analysis" model="ir.actions.act_window">
+        <field name="name">Attendance Analysis</field>
+        <field name="res_model">hr.attendance</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('hr_attendance_view_pivot_daily')}),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('hr_attendance_view_graph_daily')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('hr_attendance_view_list_daily')})]"/>
+        <field name="search_view_id" ref="hr_attendance_view_search_daily"/>
+        <field name="context">{'search_default_this_month': 1}</field>
+    </record>
+
+    <!-- ================================================================
+         Menus (Dec 2026): Waiting for Me (sheets), Overview, Daily
+         Attendance, Attendance Sheets, Reporting, Configuration. The core
+         duplicates are switched off with write() rather than <menuitem>
+         overrides (KSW gotcha #1: an override resets parent and name).
+         ================================================================ -->
+    <menuitem id="menu_ksw_attendance_daily" name="Daily Attendance" parent="hr_attendance.menu_hr_attendance_root"
+              action="action_ksw_attendance_daily" sequence="3"
+              groups="hr_attendance.group_hr_attendance_officer,hr_attendance.group_hr_attendance_user,hr_attendance.group_hr_attendance_manager"/>
+    <menuitem id="menu_ksw_attendance_analysis" name="Attendance Analysis" parent="hr_attendance.menu_hr_attendance_reporting"
+              action="action_ksw_attendance_analysis" sequence="5"/>
+
+    <function model="ir.ui.menu" name="write">
+        <value eval="[ref('hr_attendance.menu_hr_attendance_view_attendances_management'),
+                      ref('hr_attendance.menu_hr_attendance_overview'),
+                      ref('hr_attendance.menu_hr_attendance_attendance_reporting'),
+                      ref('hr_attendance.menu_action_open_form'),
+                      ref('hr_attendance.menu_hr_attendance_onboarding'),
+                      ref('hr_biometric_attendance.daily_attendance_menu'),
+                      ref('hr_biometric_attendance.biometric_device_details_menu')]"/>
+        <value eval="{'active': False}"/>
+    </function>
+
+</odoo>

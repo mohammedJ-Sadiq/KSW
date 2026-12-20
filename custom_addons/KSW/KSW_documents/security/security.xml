@@ -52,4 +52,26 @@
         <field name="domain_force">[(1, '=', 1)]</field>
         <field name="groups" eval="[(4, ref('group_document_officer')), (4, ref('base.group_system'))]"/>
     </record>
+    <!-- Renewals (Dec 2026): the same people as the documents themselves;
+         rows are written only by the sync (sudo), so every rule reads. -->
+    <record id="rule_requirement_own_read" model="ir.rule">
+        <field name="name">Documents to renew: own and the vehicle in my custody, read</field>
+        <field name="model_id" ref="model_ksw_document_requirement"/>
+        <field name="domain_force">['|', ('employee_id.user_id', '=', user.id), ('vehicle_id.x_custodian_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_requirement_officer_all" model="ir.rule">
+        <field name="name">Documents to renew: everything, Documents Officer and administrators</field>
+        <field name="model_id" ref="model_ksw_document_requirement"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_document_officer')), (4, ref('base.group_system'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
 </odoo>

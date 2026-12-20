@@ -1,0 +1,216 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-13 03:14+0000\n"
+"PO-Revision-Date: 2026-12-13 03:14+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.js:0
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "Approved after they started"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "Approved time off by week it starts"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.js:0
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "Away today"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "Away today, by department"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.js:0
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "Back within a week"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "By type"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#: model:ir.model.fields,field_description:KSW_leave_dashboard.field_ksw_leave_dashboard__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#: model:ir.model.fields,field_description:KSW_leave_dashboard.field_ksw_leave_dashboard__id
+msgid "ID"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "Loading…"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-python
+#: code:addons/KSW_leave_dashboard/models/leave_dashboard.py:0
+msgid "No department"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "Nobody is away today."
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.js:0
+msgid "Other time off"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "Refresh"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.js:0
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "Returns not confirmed"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.js:0
+msgid "Sick leave"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "Starts soon, not approved"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.js:0
+msgid "Starts within 3 days, not approved"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-python
+#: code:addons/KSW_leave_dashboard/models/leave_dashboard.py:0
+msgid "The time off overview is for managers, HR, Accounting and the GM."
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+#: model:ir.actions.client,name:KSW_leave_dashboard.action_ksw_leave_overview
+#: model:ir.model,name:KSW_leave_dashboard.model_ksw_leave_dashboard
+msgid "Time Off Overview"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.js:0
+msgid "Vacations"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "Waiting for Me"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.js:0
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "Waiting for approval"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.js:0
+msgid "Waiting for me"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "Waiting, by step"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "count · oldest"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "days"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "first day within 3 days (or past)"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "last 8 weeks"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "last day in the next 7 days"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "on approved time off or on vacation"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "this month"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "vacation ended over 2 days ago"
+msgstr ""
+
+#. module: KSW_leave_dashboard
+#. odoo-javascript
+#: code:addons/KSW_leave_dashboard/static/src/leave_dashboard.xml:0
+msgid "waiting for you"
+msgstr ""

@@ -8,9 +8,13 @@
             <list decoration-info="state == 'in_progress'">
                 <field name="asset_id"/>
                 <field name="issue"/>
-                <field name="vendor_id" optional="hide"/>
+                <field name="employee_id" optional="show"/>
+                <field name="vendor_id" optional="show"/>
+                <field name="ticket_id" optional="hide"/>
                 <field name="date_start"/>
+                <field name="expected_date" optional="show"/>
                 <field name="date_end"/>
+                <field name="days" optional="show"/>
                 <field name="cost" sum="Total Cost"/>
                 <field name="state" widget="badge"
                        decoration-warning="state == 'in_progress'"
@@ -24,25 +28,63 @@
         <field name="model">it.asset.maintenance</field>
         <field name="arch" type="xml">
             <form>
+                <header>
+                    <button name="action_done" type="object" string="Back from Repair" class="oe_highlight"
+                            invisible="state != 'in_progress'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
                 <sheet>
+                    <div class="oe_title">
+                        <div class="o_ksw_eyebrow">Repair</div>
+                        <h1><field name="issue" placeholder="e.g. Screen flickers"/></h1>
+                    </div>
                     <group>
                         <group>
                             <field name="asset_id"/>
-                            <field name="issue"/>
+                            <field name="employee_id" invisible="not employee_id"/>
                             <field name="vendor_id"/>
-                            <field name="state" widget="badge"/>
+                            <field name="ticket_id" invisible="not ticket_id"/>
                         </group>
                         <group>
                             <field name="date_start"/>
+                            <field name="expected_date"/>
                             <field name="date_end"/>
+                            <field name="days" invisible="not date_end"/>
                             <field name="currency_id" invisible="1"/>
                             <field name="cost"/>
                         </group>
                     </group>
-                    <group>
-                        <field name="notes" nolabel="1" placeholder="Notes..."/>
-                    </group>
+                    <field name="notes" nolabel="1" placeholder="What was done, parts replaced..."/>
                 </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Send to Repair, from the asset: what is wrong, who repairs it, when back. -->
+    <record id="it_asset_maintenance_view_form_dialog" model="ir.ui.view">
+        <field name="name">it.asset.maintenance.form.dialog</field>
+        <field name="model">it.asset.maintenance</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <form>
+                <div class="o_ksw_facts">
+                    <div class="o_ksw_fact o_ksw_fact_wide"><span class="o_ksw_fact_label">Asset</span>
+                        <field name="asset_id" readonly="1" options="{'no_open': True}"/></div>
+                </div>
+                <group>
+                    <field name="issue" placeholder="e.g. Screen flickers"/>
+                    <field name="vendor_id" placeholder="Empty: repaired by IT"/>
+                    <field name="expected_date"/>
+                    <field name="notes" placeholder="Anything the repairer needs to know"/>
+                </group>
+                <div class="o_ksw_next" role="status">
+                    <i class="fa fa-info-circle" title="What happens" role="img" aria-label="What happens"/>
+                    <span class="o_ksw_next_text">The asset shows In Repair and keeps its holder. Past the expected date it comes back to your Home.</span>
+                </div>
+                <footer>
+                    <button special="save" string="Send to Repair" class="btn-primary"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
             </form>
         </field>
     </record>
@@ -54,20 +96,25 @@
             <search>
                 <field name="asset_id"/>
                 <field name="issue"/>
+                <field name="vendor_id"/>
                 <filter string="In Progress" name="in_progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter string="Past Expected Date" name="late" domain="[('state', '=', 'in_progress'), ('expected_date', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
                 <filter string="Done" name="done" domain="[('state', '=', 'done')]"/>
                 <group>
                     <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
                     <filter string="Category" name="group_category" context="{'group_by': 'category_id'}"/>
+                    <filter string="Repaired By" name="group_vendor" context="{'group_by': 'vendor_id'}"/>
+                    <filter string="Asset" name="group_asset" context="{'group_by': 'asset_id'}"/>
                 </group>
             </search>
         </field>
     </record>
 
     <record id="it_asset_maintenance_action" model="ir.actions.act_window">
-        <field name="name">Maintenance</field>
+        <field name="name">Repairs</field>
         <field name="res_model">it.asset.maintenance</field>
         <field name="view_mode">list,form</field>
+        <field name="view_id" ref="it_asset_maintenance_view_list"/>
     </record>
 
 </odoo>

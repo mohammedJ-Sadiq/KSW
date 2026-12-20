@@ -161,12 +161,52 @@ class TestRequesterAssistant(TransactionCase):
         self.assertEqual(group.all_implied_ids - group, self.env.ref('base.group_user').all_implied_ids
                          | self.env.ref('base.group_user'))
 
-    def test_hr_manager_assistant_is_not_a_workshop_assistant(self):
+    def test_manager_assistant_raises_for_his_manager(self):
+        """Inverted Dec 2026 (user): the Manager Assistant role covers the
+        workshop too, straight to the workshop like a Requester Assistant,
+        on his manager's trucks only. A Requester Assistant still gets
+        nothing of the Manager Assistant role (one direction only)."""
         hr_assistant = self.env['res.users'].with_context(no_reset_password=True).create({
             'name': 'wra_hr', 'login': 'wra_hr',
             'group_ids': [(6, 0, [self.env.ref('base.group_user').id,
                                   self.env.ref('KSW_base_security.group_manager_assistant').id])]})
         self.env['hr.employee'].create({'name': 'WRA HR', 'user_id': hr_assistant.id,
                                         'parent_id': self.supervisor.id})
+        request = self._raise(hr_assistant, self.group_truck)
+        self.assertEqual(request.state, 'new')
+        with self.assertRaises(UserError):
+            self._raise(hr_assistant, self.other_truck)
+        self.assertFalse(self.asst_user.has_group('KSW_base_security.group_manager_assistant'))
+
+    def test_manager_assistant_follows_his_managers_requests_read_only(self):
+        """Dec 2026: he sees every request of his manager (and of the
+        departments the manager heads), read-only, on Department Requests."""
+        hr_assistant = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'wra_hr2', 'login': 'wra_hr2',
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id,
+                                  self.env.ref('KSW_base_security.group_manager_assistant').id])]})
+        self.env['hr.employee'].create({'name': 'WRA HR2', 'user_id': hr_assistant.id,
+                                        'parent_id': self.supervisor.id})
+        managers = self._raise(self.sup_user, self.group_truck, description='Brakes')
+        theirs = self.env['ksw.workshop.request'].sudo().create({
+            'vehicle_type': 'isuzu', 'vehicle_id': self.other_truck.id, 'driver_id': self.outsider.id,
+            'description': 'Tyres', 'employee_id': self.other_sup.id})
+        Request = self.env['ksw.workshop.request'].with_user(hr_assistant)
+        team = Request.search([('x_in_assisted_team', '=', True)])
+        self.assertIn(managers, team)
+        self.assertNotIn(theirs, team)
+        self.assertEqual(managers.with_user(hr_assistant).description, 'Brakes')
+        # The request's own guard answers first (Pitfalls #12).
+        with self.assertRaises(UserError):
+            managers.with_user(hr_assistant).write({'description': 'changed'})
         with self.assertRaises(AccessError):
-            self._raise(hr_assistant, self.group_truck)
+            theirs.with_user(hr_assistant).read(['description'])
+
+    def test_request_returned_waits_on_whoever_raised_it(self):
+        request = self._raise(self.asst_user, self.group_truck)
+        request.sudo().write({'state': 'returned', 'return_reason': 'Which tyre?'})
+        mine = [('x_is_pending_my_action', '=', True)]
+        Request = self.env['ksw.workshop.request']
+        self.assertIn(request, Request.with_user(self.asst_user).search(mine))
+        request.with_user(self.asst_user).action_resubmit()
+        self.assertNotIn(request, Request.with_user(self.asst_user).search(mine))

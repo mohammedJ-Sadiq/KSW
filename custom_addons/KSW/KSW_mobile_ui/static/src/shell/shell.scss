@@ -1,0 +1,882 @@
+// Phone design, second version (Dec 2026): one design language for every app,
+// taken from ServiceNow's mobile app, Salesforce's compact layouts and Apple's
+// grouped lists. Design board: https://claude.ai/artifact/GNqPd4iv77GhCQgUELxRV9
+// The bar and the screens render on a phone only (the ui service decides).
+
+$ksw-m-bar: 56px;
+$ksw-m-page: #f2f3f6;
+$ksw-m-sep: #e9ebef;
+$ksw-m-fill: #e4e6eb;
+$ksw-m-ok: #15803d;
+$ksw-m-red: #e5484d;
+
+// ---- the frame ----------------------------------------------------------------
+
+.ksw_m_tabbar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 1030;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 4px 8px env(safe-area-inset-bottom, 0px);
+    background: rgba(249, 250, 251, .96);
+    border-top: 1px solid $ksw-line;
+    backdrop-filter: blur(12px);
+}
+
+.ksw_m_tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: $ksw-m-bar - 6px;
+    border: 0;
+    background: none;
+    color: #8a919c;
+    font-size: 11px;
+    font-weight: 500;
+    .fa {
+        font-size: 24px;
+        line-height: 1;
+    }
+    &.is_on {
+        color: $ksw-teal;
+        font-weight: 600;
+    }
+    &:focus-visible {
+        outline: 2px solid rgba($ksw-teal, .5);
+        outline-offset: -4px;
+        border-radius: 10px;
+    }
+}
+
+.ksw_m_tab_badge,
+.ksw_m_count {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: $ksw-m-red;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.ksw_m_tab_badge {
+    position: absolute;
+    top: 2px;
+    inset-inline-start: calc(50% + 6px);
+    box-shadow: 0 0 0 2px #f9fafb;
+}
+
+body.ksw_m_has_tabbar .o_action_manager {
+    padding-bottom: calc(#{$ksw-m-bar} + env(safe-area-inset-bottom, 0px));
+}
+
+// ---- a screen of our own (waiting list, Me) ----------------------------------------
+
+html .o_web_client > .o_action_manager > .ksw_m_screen.o_action {
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.ksw_m_screen {
+    width: 100%;
+    height: 100%;
+    background: $ksw-m-page;
+    color: $ksw-ink;
+}
+
+.ksw_m_screen_inner {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 0 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.ksw_m_nav {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 8px;
+}
+
+.ksw_m_back,
+.ksw_m_link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 8px;
+    border: 0;
+    background: none;
+    color: $ksw-teal;
+    font-size: 17px;
+    .fa {
+        font-size: 26px;
+        line-height: 1;
+    }
+}
+.o_rtl .ksw_m_back .fa,
+.o_rtl .ksw_m_chevron {
+    transform: scaleX(-1);
+}
+
+.ksw_m_title {
+    margin: 0;
+    padding: 0 16px;
+    font-size: 26px;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    text-wrap: balance;
+}
+
+.ksw_m_search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 16px;
+    padding: 0 12px;
+    min-height: 40px;
+    border-radius: 10px;
+    background: $ksw-m-fill;
+    color: $ksw-muted;
+    input {
+        flex: 1 1 auto;
+        min-width: 0;
+        border: 0;
+        background: transparent;
+        color: $ksw-ink;
+        font-size: 16px;
+        outline: 0;
+    }
+}
+
+.ksw_m_chips {
+    display: flex;
+    gap: 8px;
+    padding: 0 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.ksw_m_chip {
+    flex: none;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid #dfe2e7;
+    border-radius: 18px;
+    background: $ksw-card;
+    color: $ksw-ink;
+    font-size: 15px;
+    font-weight: 500;
+    &.is_on {
+        border-color: $ksw-ink;
+        background: $ksw-ink;
+        color: #fff;
+        font-weight: 600;
+    }
+}
+
+.ksw_m_note {
+    margin: 0;
+    padding: 0 20px;
+    color: $ksw-muted;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.ksw_m_hint {
+    text-align: center;
+    padding: 0 32px;
+}
+
+.ksw_m_empty {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 16px;
+    padding: 18px 16px;
+    border-radius: 12px;
+    background: $ksw-card;
+    font-size: 16px;
+    .fa {
+        color: $ksw-m-ok;
+        font-size: 22px;
+    }
+}
+
+// ---- grouped rows: the one list component ------------------------------------------
+
+.ksw_m_group {
+    margin: 0 16px;
+    border-radius: 12px;
+    background: $ksw-card;
+    overflow: hidden;
+}
+
+.ksw_m_row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 68px;
+    padding: 0;
+    padding-inline-start: 16px;
+    border: 0;
+    background: $ksw-card;
+    color: $ksw-ink;
+    text-align: start;
+    -webkit-tap-highlight-color: transparent;
+    &:active {
+        background: #f3f4f6;
+    }
+    &:disabled {
+        opacity: .5;
+    }
+}
+
+.ksw_m_row_short {
+    min-height: 50px;
+}
+
+// The separator starts where the text starts, as in Apple's grouped lists.
+.ksw_m_row_body {
+    flex: 1 1 auto;
+    min-width: 0;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-inline-end: 14px;
+    border-bottom: 1px solid $ksw-m-sep;
+}
+.ksw_m_group > :last-child .ksw_m_row_body,
+.ksw_m_group > .ksw_m_row:last-child .ksw_m_row_body {
+    border-bottom: 0;
+}
+
+.ksw_m_row_text {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-block: 10px;
+}
+
+.ksw_m_row_title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 16px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.ksw_m_row_short .ksw_m_row_title {
+    font-size: 17px;
+    font-weight: 400;
+}
+
+.ksw_m_row_sub {
+    overflow: hidden;
+    color: $ksw-muted;
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ksw_m_row_end {
+    flex: none;
+    align-self: flex-start;
+    padding-top: 14px;
+}
+
+.ksw_m_row_age {
+    color: $ksw-muted;
+    font-size: 13px;
+    &.is_late {
+        color: $ksw-alert;
+        font-weight: 600;
+    }
+}
+
+.ksw_m_row_value {
+    color: $ksw-muted;
+    font-size: 16px;
+}
+
+.ksw_m_row_switch {
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: rgba($ksw-teal, .1);
+    color: $ksw-teal;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.ksw_m_badge {
+    align-self: flex-start;
+    max-width: 100%;
+    overflow: hidden;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba($ksw-teal, .1);
+    color: $ksw-teal;
+    font-size: 12px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ksw_m_chevron {
+    flex: none;
+    color: #c4c8cf;
+    font-size: 22px;
+}
+
+.ksw_m_avatar,
+.ksw_m_tile {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+}
+
+.ksw_m_avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.ksw_m_tile {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background: $ksw-teal;
+    font-size: 16px;
+}
+.ksw_m_tile_messages { background: $ksw-teal; }
+.ksw_m_tile_time_off { background: $ksw-navy; }
+.ksw_m_tile_lang { background: #2563eb; }
+.ksw_m_tile_out { background: $ksw-alert; }
+
+// ---- swipe actions ----------------------------------------------------------------
+
+.ksw_m_swipe {
+    position: relative;
+    overflow: hidden;
+    background: $ksw-card;
+}
+
+.ksw_m_swipe_acts {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: flex;
+}
+
+.ksw_m_swipe_act {
+    width: 76px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border: 0;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    .fa {
+        font-size: 20px;
+    }
+    &.is_ok { background: $ksw-m-ok; }
+    &.is_danger { background: $ksw-alert; }
+}
+
+.ksw_m_swipe_face {
+    z-index: 1;
+    touch-action: pan-y;
+    transition: transform .22s ease;
+    &.is_dragging {
+        transition: none;
+    }
+}
+
+// ---- sheets and messages -------------------------------------------------------------
+
+.ksw_m_sheet_shade {
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+    background: rgba(17, 24, 39, .42);
+}
+
+.ksw_m_sheet {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 1041;
+    max-height: 80vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 6px 0 calc(16px + env(safe-area-inset-bottom, 0px));
+    border-radius: 14px 14px 0 0;
+    background: $ksw-m-page;
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, .18);
+    .ksw_m_row {
+        min-height: 54px;
+    }
+}
+
+.ksw_m_sheet_grab {
+    align-self: center;
+    width: 36px;
+    height: 5px;
+    border-radius: 3px;
+    background: #c4c8cf;
+}
+
+.ksw_m_sheet_head {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 0 8px;
+    h2 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 600;
+    }
+    .ksw_m_link {
+        justify-self: end;
+        font-weight: 600;
+    }
+}
+
+.ksw_m_confirm {
+    padding-inline: 16px;
+    .ksw_m_note {
+        padding: 0;
+        text-align: center;
+    }
+}
+
+.ksw_m_confirm_text {
+    margin: 8px 0 0;
+    font-size: 17px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.ksw_m_wide {
+    width: 100%;
+    min-height: 50px;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.ksw_m_toast {
+    position: fixed;
+    inset-inline: 16px;
+    bottom: calc(#{$ksw-m-bar} + 12px + env(safe-area-inset-bottom, 0px));
+    z-index: 1035;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: $ksw-ink;
+    color: #fff;
+    font-size: 15px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+    .fa {
+        color: #4ade80;
+    }
+}
+
+// ---- Me ------------------------------------------------------------------------------
+
+.ksw_me_profile {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 0;
+    text-align: start;
+    color: $ksw-ink;
+}
+
+.ksw_me_avatar {
+    width: 58px;
+    height: 58px;
+    border-radius: 29px;
+    object-fit: cover;
+}
+
+.ksw_me_name {
+    font-size: 20px;
+    font-weight: 650;
+}
+
+.ksw_me_signout .ksw_m_row_title {
+    color: $ksw-alert;
+}
+
+// ---- Home on a phone: what waits for me, then my apps ---------------------------------
+
+@include media-breakpoint-down(md) {
+    // Our own screens carry their own title and back link: no top bar above them.
+    body.ksw_on_home,
+    body.ksw_m_full {
+        .o_main_navbar {
+            display: none !important;
+        }
+    }
+
+    // Me holds messages and the user menu (core's phone avatar menu included);
+    // Search is a tab.
+    .o_main_navbar .o_mobile_menu_toggle {
+        display: none !important;
+    }
+    .o_main_navbar .o_menu_systray {
+        > *:has(.fa-comments),
+        > *:has(.o_user_menu),
+        > *:has(.o_avatar),
+        > .o_user_menu,
+        > .o_nav_entry:has(.ksw_search_button) {
+            display: none !important;
+        }
+    }
+    // A list keeps New, its search and Cards / Table; the gear (export, import)
+    // is a desk job.
+    .o_action_manager > :is(.o_list_view, .o_kanban_view) .o_control_panel .o_cp_action_menus {
+        display: none !important;
+    }
+
+    .ksw_home {
+        background: $ksw-m-page;
+    }
+    .ksw_home_inner {
+        padding: calc(14px + env(safe-area-inset-top, 0px)) 0 24px;
+        gap: 22px;
+    }
+    .ksw_home_head {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0 16px;
+    }
+    .ksw_home_hello {
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 2px;
+        min-width: 0;
+        h1 {
+            font-size: 30px;
+            line-height: 1.15;
+            text-wrap: balance;
+        }
+        p {
+            margin: 0;
+            color: $ksw-muted;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: .02em;
+            text-transform: uppercase;
+        }
+    }
+    .ksw_home_section {
+        gap: 8px;
+    }
+    .ksw_home_section_head {
+        padding: 0 20px;
+        h2 {
+            color: $ksw-muted;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+        .btn {
+            display: none;
+        }
+    }
+
+    .ksw_home_rows {
+        display: block;
+        margin: 0 16px;
+        border-radius: 12px;
+        background: $ksw-card;
+        overflow: hidden;
+    }
+    .ksw_home_row {
+        position: relative;
+        width: 100%;
+        min-height: 54px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none !important;
+        > .fa {
+            width: 32px;
+            height: 32px;
+            background: $ksw-teal;
+            color: #fff;
+        }
+        .ksw_home_row_label {
+            color: $ksw-ink;
+            font-size: 17px;
+        }
+        .ksw_home_row_count {
+            min-width: 0;
+            padding: 1px 9px;
+            background: #eef0f3;
+            color: #374151;
+            font-size: 15px;
+            font-weight: 600;
+        }
+        &::after {
+            content: "\f105";
+            font-family: FontAwesome;
+            color: #c4c8cf;
+            font-size: 20px;
+        }
+        & + .ksw_home_row::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            inset-inline: 60px 0;
+            border-top: 1px solid $ksw-m-sep;
+        }
+    }
+    .o_rtl .ksw_home_row::after {
+        content: "\f104";
+    }
+    .ksw_home_row_alert {
+        > .fa {
+            background: $ksw-alert;
+            color: #fff;
+        }
+        .ksw_home_row_count {
+            background: $ksw-alert-soft;
+            color: $ksw-alert;
+        }
+    }
+    .ksw_home_more {
+        align-self: flex-start;
+        margin: 0 20px;
+        font-size: 15px;
+    }
+    .ksw_home_clear {
+        margin: 0 16px;
+        border: 0;
+        border-radius: 12px;
+    }
+
+    .ksw_home_apps {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px 8px;
+        padding: 0 12px;
+    }
+    .ksw_home_app a {
+        gap: 6px;
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+        span:not(.ksw_home_app_badge) {
+            font-size: 12px;
+            line-height: 1.2;
+        }
+        img {
+            width: 58px;
+            height: 58px;
+            border-radius: 15px;
+            box-shadow: 0 1px 2px rgba(17, 24, 39, .08);
+        }
+    }
+
+    // Recently opened stays a desktop section: on a phone the apps come first.
+    .ksw_home_section:has(.ksw_home_recent) {
+        display: none;
+    }
+}
+
+// ---- Jisr's strengths (Dec 2026): quick actions, My requests, one-time offers ----
+
+// Quick actions under the greeting: the requests people raise most, one tap.
+.ksw_m_quick {
+    display: flex;
+    gap: 8px;
+    padding: 0 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.ksw_m_quick_btn {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+    min-height: 64px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: $ksw-card;
+    color: $ksw-ink;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: start;
+    .fa {
+        color: $ksw-teal;
+        font-size: 18px;
+    }
+    &:active {
+        background: #f3f4f6;
+    }
+}
+
+.ksw_m_quick_btn span {
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.ksw_m_quick_more .fa {
+    color: $ksw-muted;
+}
+
+.ksw_m_title_row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    padding-inline-end: 16px;
+}
+
+.ksw_m_new_btn {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 20px;
+    background: $ksw-teal;
+    color: #fff;
+    font-size: 18px;
+}
+
+.ksw_m_see_all {
+    margin-inline-start: auto;
+    min-height: 0;
+    padding: 0;
+    font-size: 15px;
+}
+
+.ksw_m_balance_value {
+    color: $ksw-ink;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.ksw_m_mine_row .ksw_m_row_title {
+    white-space: normal;
+    font-size: 15px;
+}
+
+.ksw_m_tile_req {
+    background: #e3f2f6;
+    color: $ksw-teal;
+}
+
+// A request's status by how it stands: still moving, ended well, ended badly.
+.ksw_m_badge.ksw_m_tone_open {
+    background: #fef3c7;
+    color: #b45309;
+}
+.ksw_m_badge.ksw_m_tone_ok {
+    background: #e7f6ec;
+    color: $ksw-m-ok;
+}
+.ksw_m_badge.ksw_m_tone_bad {
+    background: $ksw-alert-soft;
+    color: $ksw-alert;
+}
+
+.ksw_m_sheet_section {
+    margin: 4px 0 -4px;
+    padding: 0 20px;
+    color: $ksw-muted;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+// One-time offer card (sign in with Face ID next time).
+.ksw_m_offer {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 12px;
+    margin: 0 16px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #e3f2f6;
+    color: $ksw-ink;
+}
+
+.ksw_m_offer_icon {
+    grid-row: span 2;
+    align-self: start;
+    margin-top: 2px;
+    color: $ksw-teal;
+    font-size: 22px;
+}
+
+.ksw_m_offer_text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 14px;
+    b {
+        font-size: 15px;
+    }
+}
+
+.ksw_m_offer_acts {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    .btn {
+        min-height: 40px;
+        border-radius: 10px;
+    }
+}
+
+// A waiting row's description gets two lines: the dates sit at its end.
+.ksw_todo .ksw_m_row_sub {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+}

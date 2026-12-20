@@ -36,6 +36,14 @@ class KswWaterRevenueAccount(models.Model):
     _description = 'Revenue Account Determination'
     _order = 'warehouse_id, branch_code, product_id'
 
+    @api.depends('branch_code', 'product_id', 'vehicle_id')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.branch_code,
+                rec.product_id.display_name or rec.vehicle_id.display_name,
+            ])) or str(rec.id)
+
     branch_code = fields.Char(string='Branch (CODE2)', required=True, index=True)
     product_id = fields.Many2one(
         'product.product', string='Product', required=True, index=True,

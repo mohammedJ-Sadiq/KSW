@@ -1,4 +1,5 @@
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.addons.KSW_base_security.tests.common import ksw_make_default_gm
 from odoo.tests import TransactionCase, tagged
 
 
@@ -25,6 +26,7 @@ class TestFleetAllocation(TransactionCase):
         cls.user_a = _user('fa_user_a', 'KSW_fleet_allocation.group_fleet_allocation_user', [cls.dept_a])
         cls.user_b = _user('fa_user_b', 'KSW_fleet_allocation.group_fleet_allocation_user', [cls.dept_b])
         cls.gm = _user('fa_gm', 'KSW_fleet_allocation.group_fleet_allocation_gm')
+        ksw_make_default_gm(cls.env, cls.gm)  # the GM of the (default) unit, not just the group
         # With Vehicle Custody installed (always, in KSW) a release goes
         # through HR and a vehicle in use through a workshop checkup.
         cls.hr = _user('fa_hr', 'KSW_vehicle_custody.group_custody_hr')
@@ -45,6 +47,17 @@ class TestFleetAllocation(TransactionCase):
             self.isuzu_a2.with_user(self.user_b).action_mark_stopped()   # not B's vehicle
         self.isuzu_a1.with_user(self.gm).action_back_in_service()
         self.assertFalse(self.isuzu_a1.x_is_stopped)
+
+    def test_stopped_vehicle_has_no_custodian(self):
+        driver = self.env['hr.employee'].create({'name': 'FA Stop Driver'})
+        self.isuzu_a2._ksw_set_custodian(driver)
+        self.isuzu_a2.with_user(self.user_a).action_mark_stopped()
+        self.assertFalse(self.isuzu_a2.x_custodian_id)   # released, free for another vehicle
+        with self.assertRaises(UserError):
+            self.isuzu_a2._ksw_set_custodian(driver)
+        self.isuzu_a2.with_user(self.user_a).action_back_in_service()
+        self.isuzu_a2._ksw_set_custodian(driver)
+        self.assertEqual(self.isuzu_a2.x_custodian_id, driver)
 
     def _release(self, user, department, vehicles):
         request = self.env['ksw.fleet.request'].with_user(user).create({
@@ -71,32 +84,40 @@ class TestFleetAllocation(TransactionCase):
             dict({'addition_line_id': line.id}, **vals))
         wizard.action_confirm()
 
-    def _attach_scan(self, form):
-        scan = self.env['ir.attachment'].create({'name': 'hr12.pdf', 'raw': b'%PDF-1.4 signed'})
-        form.sudo().write({'signed_attachment_ids': [(6, 0, scan.ids)]})
-
     def _finish_custody(self, forms):
-        """Drive HR-12 forms to Signed: HR's documents, the workshop, the scan."""
-        for form in forms.filtered(lambda f: f.state == 'hr'):
-            form.sudo().write({'license_type': 'Heavy', 'license_expiry': '2030-01-01'})
-            form.with_user(self.hr).action_hr_check()
+        """Drive handover forms to Done (KSW_vehicle_custody): named ones go
+        to the workshop, which hands over; an Isuzu with an inspection form is
+        signed by the new user first (a scanned copy)."""
+        for form in forms.filtered(lambda f: f.state == 'draft' and f.new_employee_id):
+            form.sudo().action_submit()
         for form in forms.filtered(lambda f: f.state == 'workshop'):
-            if form.kind != 'receive' and not form.hr_done:
-                form.with_user(self.hr).action_hr_check()
-            form.sudo().inspection_datetime = '2026-11-12 08:00:00'
-            form.with_user(self.workshop).action_workshop_done()
-        for form in forms.filtered(lambda f: f.state == 'done'):
-            self._attach_scan(form)
-            form.with_user(self.workshop).action_mark_signed()
+            if form.x_needs_signed_copy:
+                form.inspection_id.with_user(self.workshop).action_upload_signed_scan(
+                    ['data:application/pdf;base64,JVBERi0xLjQKJSVFT0Y='])
+            form.with_user(self.workshop).action_confirm_handover()
+
+    def _receive_vehicle(self, request):
+        """The workshop receives a vehicle sent to it (KSW_vehicle_custody's
+        receipt): in, checked (an Isuzu inspected), findings sent on."""
+        request = request.sudo()
+        if request.state == 'new':
+            request.with_user(self.workshop).action_start()
+        if request.x_receipt_step == 'check':
+            request.with_user(self.workshop).action_receipt_good()
+        inspection = request.x_inspection_id
+        if request.x_receipt_step == 'inspection' and inspection.state == 'workshop':
+            for line in inspection.line_ids:
+                if line.line_type == 'tank':
+                    line.sudo().tank_state = 'sound'
+                elif line.line_type == 'text':
+                    line.sudo().text_value = 'OK'
+            inspection.with_user(self.workshop).action_send_to_accounting()
 
     def _finish_checkup(self, vehicle):
-        """The workshop checks the vehicle: its hand-in signed, the checkup
-        completed (which starts a reserved transfer)."""
+        """The workshop receives the vehicle; a reserved transfer starts then."""
         request = self.env['ksw.workshop.request'].sudo().search(
             [('vehicle_id', '=', vehicle.id), ('state', '!=', 'completed')], order='id desc', limit=1)
-        self._finish_custody(request.x_custody_request_ids)
-        request.state = 'in_progress'
-        request.with_user(self.workshop).action_complete()
+        self._receive_vehicle(request)
 
     def _transfer(self, lines, addition_line):
         """GM gives released vehicles to an open request: checkup first,
@@ -124,7 +145,8 @@ class TestFleetAllocation(TransactionCase):
                     'number': 'P-%s-%s' % (vehicle.id, doc_type.id), 'expiry_date': '2099-01-01'}).action_confirm()
             form.with_user(user).write({'new_employee_id': driver.id})
             form.with_user(user).action_submit()
-        self._finish_custody(moves.sudo().x_custody_request_ids)
+        forms = moves.sudo().x_custody_request_ids
+        self._finish_custody(forms)
 
     # tests ------------------------------------------------------------
     def test_starting_assignment_is_logged(self):
@@ -383,7 +405,8 @@ class TestFleetAllocation(TransactionCase):
         self.assertNotIn(self.isuzu_a1, wizard.available_vehicle_ids)
         with self.assertRaises(UserError):  # nor through the back door
             self.isuzu_a1.sudo()._ksw_fleet_start_transfer(self.dept_b, addition_line=line.sudo())
-        checkup.sudo().write({'state': 'completed'})
+        self._receive_vehicle(checkup)  # received: kept at the workshop, the request completes
+        self.assertEqual(checkup.state, 'completed')
         self.isuzu_a1.invalidate_recordset(['x_checkup_open'])
         wizard.invalidate_recordset(['available_vehicle_ids'])
         self.assertIn(self.isuzu_a1, wizard.available_vehicle_ids)

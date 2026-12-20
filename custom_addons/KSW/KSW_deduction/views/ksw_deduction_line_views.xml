@@ -55,17 +55,18 @@
         <field name="model">ksw.deduction.line</field>
         <field name="arch" type="xml">
             <!-- Red row = overdue pending; green = paid; grey = skipped -->
+            <!-- Worklist colours: pending blue, overdue red, paid green, skipped grey;
+                 the row itself turns red only when overdue. -->
             <list decoration-danger="x_is_overdue"
-                  decoration-success="state == 'paid'"
                   decoration-muted="state == 'skipped'">
-                <field name="employee_id"/>
+                <field name="employee_id" widget="many2one_avatar_employee"/>
                 <field name="department_id" optional="show"/>
                 <field name="deduction_id" string="Deduction"/>
                 <field name="type_id"/>
                 <field name="period_date" string="Month"/>
                 <field name="amount" sum="Total"/>
                 <field name="state" widget="badge"
-                       decoration-warning="state == 'pending' and not x_is_overdue"
+                       decoration-info="state == 'pending' and not x_is_overdue"
                        decoration-danger="state == 'pending' and x_is_overdue"
                        decoration-success="state == 'paid'"
                        decoration-muted="state == 'skipped'"/>
@@ -128,8 +129,10 @@
         <field name="name">ksw.deduction.line.pivot</field>
         <field name="model">ksw.deduction.line</field>
         <field name="arch" type="xml">
+            <!-- Types down, months across: what each kind of deduction brings in per
+                 month. Expand a type to its employees from the header. -->
             <pivot string="Installment Schedule" sample="1">
-                <field name="employee_id" type="row"/>
+                <field name="type_id" type="row"/>
                 <field name="period_date" interval="month" type="col"/>
                 <field name="amount" type="measure"/>
             </pivot>
@@ -157,7 +160,13 @@
         <!-- Exclude skipped lines and lines belonging to cancelled/draft deductions -->
         <field name="domain">[('state', '!=', 'skipped'), ('deduction_id.state', 'not in', ['cancelled', 'draft'])]</field>
         <field name="search_view_id" ref="ksw_deduction_line_view_search"/>
-        <field name="context">{'search_default_active_parent': 1}</field>
+        <!-- No default filter: settled deductions are what the past months collected. -->
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No installments yet</p>
+            <p>Every installment of every running or settled deduction, by month: what was collected
+               and what is still to collect. Expand a type to see its employees.</p>
+        </field>
     </record>
 
 </odoo>

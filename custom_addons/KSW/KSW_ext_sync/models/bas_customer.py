@@ -1,4 +1,6 @@
 import logging
+
+import psycopg2
 from collections import defaultdict
 from odoo import models, fields, api
 
@@ -18,6 +20,14 @@ class BASCustomer(models.Model):
     _description = 'BAS Customer Account'
     _inherit = ['ksw.bas.connector']
     _order = 'bas_code'
+
+    @api.depends('bas_code', 'name_ar', 'name_en')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.bas_code,
+                rec.name_ar or rec.name_en,
+            ])) or str(rec.id)
 
     bas_code = fields.Char('Account Code', readonly=True, index=True)
     name_ar = fields.Char('Name (Arabic)', readonly=True)
@@ -192,11 +202,25 @@ class BASCustomer(models.Model):
                 rec.partner_id = partners_by_code[rec.bas_code].id
 
         if done:
-            # Only prune on a complete pass (see ksw.bas.account).
+            # Freeze who owned each customer this month (BAS keeps only
+            # today's assignment). See ksw.bas.customer.month.
+            self.env['ksw.bas.customer.month']._record_current_month()
+            # Only prune on a complete pass (see ksw.bas.account). A customer
+            # another record still points at (e.g. a client multiplier,
+            # ondelete='restrict') is kept: one blocked delete must not
+            # abort the whole sync.
             synced_codes = [v['bas_code'] for v in vals_list]
-            stale = self.search([('bas_code', 'not in', synced_codes)])
-            if stale:
-                stale.unlink()
+            kept = []
+            for rec in self.search([('bas_code', 'not in', synced_codes)]):
+                try:
+                    with self.env.cr.savepoint():
+                        rec.unlink()
+                except psycopg2.IntegrityError:
+                    kept.append(rec.bas_code)
+            if kept:
+                _logger.info(
+                    'KSW BAS: %d customer(s) gone from BAS kept because other '
+                    'records use them: %s', len(kept), ', '.join(kept[:20]))
 
         self._apply_payment_terms()
 

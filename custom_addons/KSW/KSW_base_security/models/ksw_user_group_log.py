@@ -29,6 +29,15 @@ class KswUserGroupLog(models.Model):
     _description = 'User Access Right Change'
     _order = 'id desc'
 
+    @api.depends('user_id', 'group_id', 'date')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.user_id.name,
+                rec.group_id.display_name,
+                rec.date and str(rec.date.date()),
+            ])) or str(rec.id)
+
     date = fields.Datetime(default=fields.Datetime.now, required=True, readonly=True, index=True)
     user_id = fields.Many2one('res.users', string='User', required=True, readonly=True,
                               ondelete='cascade', index=True)

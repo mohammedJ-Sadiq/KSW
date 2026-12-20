@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_helpdesk_ticket_assign_wizard" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.assign.wizard.form</field>
+        <field name="model">helpdesk.ticket.assign.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="ticket_id" invisible="1"/>
+                <field name="allowed_user_ids" invisible="1"/>
+                <field name="is_reassign" invisible="1"/>
+                <div class="o_ksw_facts">
+                    <div class="o_ksw_fact o_ksw_fact_wide"><span class="o_ksw_fact_label">Ticket</span>
+                        <field name="ticket_id" readonly="1" options="{'no_open': True}"/></div>
+                    <div class="o_ksw_fact" invisible="not is_reassign"><span class="o_ksw_fact_label">Now With</span>
+                        <field name="current_user_id" readonly="1" options="{'no_open': True}"/></div>
+                </div>
+                <group>
+                    <field name="user_id" widget="radio"/>
+                    <field name="reason" invisible="not is_reassign" required="is_reassign"
+                           placeholder="Why it moves: the previous agent reads it"/>
+                </group>
+                <div class="o_ksw_section">
+                    <div class="o_ksw_section_title">Workload Before You Choose</div>
+                    <field name="load_html" nolabel="1" readonly="1"/>
+                </div>
+                <footer>
+                    <button name="action_assign" type="object" string="Assign" class="btn-primary"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_helpdesk_ticket_ask_wizard" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.ask.wizard.form</field>
+        <field name="model">helpdesk.ticket.ask.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="ticket_id" invisible="1"/>
+                <field name="question" nolabel="1" placeholder="What IT needs from the requester: a screenshot, the error, a time to come by..."/>
+                <div class="o_ksw_next" role="status">
+                    <i class="fa fa-info-circle" title="How it reaches them" role="img" aria-label="How it reaches them"/>
+                    <span class="o_ksw_next_text"><field name="how_text" readonly="1"/></span>
+                </div>
+                <footer>
+                    <button name="action_ask" type="object" string="Send the Question" class="btn-primary"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_helpdesk_ticket_hold_wizard" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.hold.wizard.form</field>
+        <field name="model">helpdesk.ticket.hold.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="ticket_id" invisible="1"/>
+                <group>
+                    <field name="reason" widget="radio" options="{'horizontal': true}"/>
+                    <field name="expected_date" required="reason == 'part'"/>
+                    <field name="note" placeholder="e.g. Toner ordered from the supplier"/>
+                </group>
+                <div class="o_ksw_next" role="status">
+                    <i class="fa fa-info-circle" title="What happens" role="img" aria-label="What happens"/>
+                    <span class="o_ksw_next_text"><field name="effect_text" readonly="1"/></span>
+                </div>
+                <footer>
+                    <button name="action_hold" type="object" string="Put on Hold" class="btn-primary"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_helpdesk_ticket_handover_wizard" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.handover.wizard.form</field>
+        <field name="model">helpdesk.ticket.handover.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="ticket_id" invisible="1"/>
+                <div class="o_ksw_facts">
+                    <div class="o_ksw_fact o_ksw_fact_wide"><span class="o_ksw_fact_label">Ticket</span>
+                        <field name="ticket_id" readonly="1" options="{'no_open': True}"/></div>
+                </div>
+                <group>
+                    <field name="mode" widget="radio" options="{'horizontal': true}"/>
+                    <field name="user_id" invisible="mode != 'colleague'" required="mode == 'colleague'"
+                           widget="many2one_avatar_user" options="{'no_create': True}"/>
+                    <field name="vendor_id" invisible="mode != 'vendor'" required="mode == 'vendor'"/>
+                    <field name="reference" invisible="mode != 'vendor'"/>
+                    <field name="expected_date" required="mode == 'vendor'"/>
+                    <field name="asset_id" invisible="1"/>
+                    <field name="repair_asset" invisible="mode != 'vendor' or not asset_id"/>
+                    <field name="note" placeholder="What exactly to do, and anything they need to know"/>
+                </group>
+                <div class="o_ksw_next" role="status">
+                    <i class="fa fa-info-circle" title="What happens" role="img" aria-label="What happens"/>
+                    <span class="o_ksw_next_text"><field name="effect_text" readonly="1"/></span>
+                </div>
+                <footer>
+                    <button name="action_hand_over" type="object" string="Hand Over" class="btn-primary"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_helpdesk_ticket_resolve_wizard" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.resolve.wizard.form</field>
+        <field name="model">helpdesk.ticket.resolve.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="ticket_id" invisible="1"/>
+                <field name="child_count" invisible="1"/>
+                <div class="o_ksw_facts">
+                    <div class="o_ksw_fact o_ksw_fact_wide"><span class="o_ksw_fact_label">Ticket</span>
+                        <field name="ticket_id" readonly="1" options="{'no_open': True}"/></div>
+                    <div class="o_ksw_fact" invisible="not child_count"><span class="o_ksw_fact_label">Also Resolves</span>
+                        <field name="child_count" readonly="1"/></div>
+                </div>
+                <div class="o_ksw_section">
+                    <div class="o_ksw_section_title">How It Was Solved</div>
+                    <field name="notes" nolabel="1" required="1" placeholder="What you did; the requester receives it."/>
+                </div>
+                <group>
+                    <field name="solution"/>
+                    <field name="solution_title" invisible="not solution" required="solution"/>
+                </group>
+                <div class="o_ksw_next" role="status">
+                    <i class="fa fa-envelope-o" title="Sent" role="img" aria-label="Sent"/>
+                    <span class="o_ksw_next_text"><field name="send_text" readonly="1"/></span>
+                </div>
+                <footer>
+                    <button name="action_resolve" type="object" string="Resolve" class="btn-primary"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_helpdesk_ticket_note_wizard" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.note.wizard.form</field>
+        <field name="model">helpdesk.ticket.note.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="ticket_id" invisible="1"/>
+                <field name="mode" invisible="1"/>
+                <group>
+                    <field name="ticket_id" readonly="1" options="{'no_open': True}" string="Ticket"/>
+                    <field name="note" string="What Was Done" invisible="mode != 'work_done'"
+                           placeholder="What you did, and anything IT should know"/>
+                    <field name="note" string="Why" invisible="mode not in ('cancel', 'refuse')"
+                           placeholder="Why: the requester reads it"/>
+                    <field name="note" string="Title Everyone Sees" invisible="mode != 'known_issue'"
+                           placeholder="e.g. Internet down at the Jubail compound"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Send Back to IT" class="btn-primary" invisible="mode != 'work_done'"/>
+                    <button name="action_confirm" type="object" string="Cancel Ticket" class="btn-primary" invisible="mode != 'cancel'"/>
+                    <button name="action_confirm" type="object" string="Refuse" class="btn-primary" invisible="mode != 'refuse'"/>
+                    <button name="action_confirm" type="object" string="Mark as Known Issue" class="btn-primary" invisible="mode != 'known_issue'"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

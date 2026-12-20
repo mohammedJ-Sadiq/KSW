@@ -581,7 +581,11 @@ class TestOfflineReadiness(HttpCase):
             (async () => {
                 const deadline = Date.now() + 45000;
                 while (Date.now() < deadline) {
-                    const panel = document.querySelector(".ksw-ready");
+                    // Since 2.0 the panel shows on the main screen only when
+                    // something is wrong; Notes always says it.
+                    const notes = document.querySelector('[data-view="notes"]');
+                    if (notes && !document.querySelector(".ksw-ready-notes")) notes.click();
+                    const panel = document.querySelector(".ksw-ready-notes") || document.querySelector(".ksw-ready");
                     if (panel && panel.classList.contains("ksw-ready-good")) {
                         console.log("test successful");
                         return;

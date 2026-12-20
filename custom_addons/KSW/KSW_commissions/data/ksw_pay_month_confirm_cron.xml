@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Last month not confirmed complete: one reminder to the supervisor
+         on the reminder day (5th by default), one list to the GM three days
+         later. Each is sent once; Home carries it from then on. -->
+    <record id="cron_ksw_pay_month_confirm_reminders" model="ir.cron">
+        <field name="name">Commissions: remind supervisors to confirm their month</field>
+        <field name="model_id" ref="model_ksw_pay_submission"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_month_confirm_reminders()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

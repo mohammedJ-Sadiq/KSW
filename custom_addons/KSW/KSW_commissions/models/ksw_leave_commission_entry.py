@@ -15,6 +15,15 @@ class KswLeaveCommissionEntry(models.Model):
     _description = 'Commission Entry Latched on a Vacation Request'
     _order = 'leave_id, included desc, period, id'
 
+    @api.depends('leave_id', 'pay_type', 'period')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.leave_id.employee_id.name,
+                rec.pay_type,
+                rec.period and rec.period.strftime("%Y-%m"),
+            ])) or str(rec.id)
+
     leave_id = fields.Many2one(
         'hr.leave', required=True, ondelete='cascade', index=True)
     entry_id = fields.Many2one(
@@ -27,7 +36,7 @@ class KswLeaveCommissionEntry(models.Model):
     period = fields.Date()
     pay_type = fields.Char()
     date = fields.Date()
-    batch_id = fields.Many2one('ksw.pay.batch', ondelete='set null')
+    batch_id = fields.Many2one('ksw.pay.batch', string='Component', ondelete='set null')
     batch_name = fields.Char()
     batch_state = fields.Selection(
         BATCH_STATES, string='Status When Latched')
@@ -43,6 +52,9 @@ class KswLeaveCommissionEntry(models.Model):
         return {
             'period': entry.period,
             'what': what,
+            # The pay type without its option (Meals, not Meals — Lunch):
+            # what the printed request sums by.
+            'component': entry.component_id.name or '',
             'date': entry.date,
             'batch': batch,
             'batch_name': batch.name,
@@ -81,6 +93,9 @@ class KswLeaveCommissionEntry(models.Model):
         return {
             'period': self.period,
             'what': self.pay_type or '',
+            # Not copied at the latch: read from the entry while it exists.
+            'component': (self.entry_id.component_id.name
+                          or self.pay_type or ''),
             'date': self.date,
             'batch': self.batch_id,
             'batch_name': self.batch_name,

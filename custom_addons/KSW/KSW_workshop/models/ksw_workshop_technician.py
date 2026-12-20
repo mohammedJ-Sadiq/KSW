@@ -1,5 +1,5 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 
 class KswWorkshopTechnician(models.Model):
@@ -41,6 +41,7 @@ class KswWorkshopTechnician(models.Model):
     # Empty only on External Service Location, which every workshop may name.
     workshop_id = fields.Many2one(
         'ksw.workshop', string='Workshop', ondelete='restrict', index=True,
+        default=lambda self: self.env['ksw.workshop.client']._default_workshop_id(),
         help="Where this technician works: he is offered on that workshop's repairs "
              "only, and sees that workshop's in-progress jobs.")
 
@@ -62,17 +63,38 @@ class KswWorkshopTechnician(models.Model):
     # The technician record rule reads the workshop through the user's
     # employee (res.users._ksw_workshop_scope_ids), and rule domains are
     # cached per user.
+    def _check_workshop_rights(self):
+        """A manager keeps his own workshops' technicians only; External
+        Service Location and other workshops' staff are the administrator's
+        (user, 2026-11-30)."""
+        if self.env.su or self.env.user.has_group('base.group_system'):
+            return
+        mine = set(self.env.user._ksw_workshop_scope_ids())
+        for technician in self:
+            if technician.workshop_id.id not in mine:
+                raise UserError(_(
+                    '%s works in another workshop, or in every workshop. Only an '
+                    'administrator can change it.', technician.display_name))
+
     @api.model_create_multi
     def create(self, vals_list):
         records = super().create(vals_list)
+        records._check_workshop_rights()
         self.env.registry.clear_cache()
         return records
 
     def write(self, vals):
+        self._check_workshop_rights()
         res = super().write(vals)
+        if 'workshop_id' in vals:
+            self._check_workshop_rights()
         if {'workshop_id', 'employee_id', 'active'} & vals.keys():
             self.env.registry.clear_cache()
         return res
+
+    def unlink(self):
+        self._check_workshop_rights()
+        return super().unlink()
 
     @api.depends('employee_id', 'employee_id.name')
     def _compute_name(self):

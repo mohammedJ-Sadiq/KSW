@@ -1,0 +1,183 @@
+// Fixed Assets. Value = one blue ramp (book value = accent); status chips carry
+// their label, never colour alone.
+.o_ksw_fa {
+    background: $body-bg;
+
+    .o_ksw_fa_head .form-control {
+        width: auto;
+    }
+    .o_ksw_fa_kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 12px;
+    }
+    .o_ksw_fa_kpi,
+    .o_ksw_fa_card {
+        border: 1px solid $border-color;
+        border-radius: 8px;
+        background: $body-bg;
+        padding: 10px 14px;
+        min-width: 0;
+    }
+    .o_ksw_fa_kpi_main {
+        border-color: #2a78d6;
+    }
+    .o_ksw_fa_label {
+        font-size: 0.78rem;
+        color: $text-muted;
+    }
+    .o_ksw_fa_value {
+        font-size: 1.35rem;
+        font-weight: 600;
+    }
+    .o_ksw_fa_hero {
+        font-size: 1.7rem;
+    }
+    .o_ksw_fa_sub {
+        font-size: 0.75rem;
+        color: $text-muted;
+    }
+    .o_ksw_fa_meter {
+        height: 8px;
+        border-radius: 4px;
+        background: rgba(#2a78d6, 0.18);
+        overflow: hidden;
+        margin-top: 6px;
+        min-width: 40px;
+    }
+    .o_ksw_fa_meter_fill {
+        height: 100%;
+        border-radius: 4px;
+        background: #2a78d6;
+    }
+    .o_ksw_fa_chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid $border-color;
+        border-radius: 2rem;
+        background: $body-bg;
+        padding: 4px 12px;
+        font-size: 0.85rem;
+        color: inherit;
+
+        &:hover {
+            border-color: $primary;
+        }
+    }
+    .o_ksw_fa_dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: $gray-400;
+    }
+    .o_ksw_fa_chip_running .o_ksw_fa_dot { background: #2a78d6; }
+    .o_ksw_fa_chip_fully .o_ksw_fa_dot { background: #86b6ef; }
+    .o_ksw_fa_chip_disposed .o_ksw_fa_dot { background: $gray-500; }
+    .o_ksw_fa_chip_draft .o_ksw_fa_dot { background: $gray-300; }
+
+    .o_ksw_fa_grid {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        gap: 12px;
+
+        @media (max-width: 1100px) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+    .o_ksw_fa_card_title {
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+    .o_ksw_fa_table {
+        font-size: 0.85rem;
+
+        thead th {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: $text-muted;
+            white-space: nowrap;
+        }
+        tfoot td {
+            font-weight: 600;
+            border-top: 2px solid $border-color;
+        }
+    }
+    .o_ksw_fa_num {
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+    .o_ksw_fa_share_col {
+        width: 150px;
+    }
+    .o_ksw_fa_click {
+        cursor: pointer;
+
+        &:hover td {
+            background: rgba($primary, 0.05);
+        }
+    }
+    .o_ksw_fa_chart {
+        display: flex;
+        align-items: flex-end;
+        gap: 6px;
+        height: 190px;
+        padding-bottom: 18px;
+    }
+    .o_ksw_fa_col {
+        flex: 1 1 0;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+    .o_ksw_fa_plot {
+        position: relative;
+        flex: 1 1 auto;
+        border-bottom: 1px solid $border-color;
+    }
+    .o_ksw_fa_bar_posted,
+    .o_ksw_fa_bar_planned {
+        position: absolute;
+        left: 0;
+        right: 0;
+    }
+    .o_ksw_fa_bar_posted {
+        bottom: 0;
+        background: #2a78d6;
+        border-radius: 3px 3px 0 0;
+    }
+    .o_ksw_fa_bar_planned {
+        background: #cde2fb;
+        border-radius: 3px 3px 0 0;
+    }
+    .o_ksw_fa_mlabel {
+        font-size: 0.7rem;
+        color: $text-muted;
+        text-align: center;
+        margin-top: 2px;
+    }
+    .o_ksw_fa_key {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+    }
+    .o_ksw_fa_key_posted { background: #2a78d6; }
+    .o_ksw_fa_key_planned { background: #cde2fb; }
+}
+
+// Asset form: the figures strip under the title
+.o_ksw_fa_strip {
+    .o_ksw_fa_tile {
+        border: 1px solid $border-color;
+        border-radius: 8px;
+        padding: 6px 12px;
+        min-width: 130px;
+    }
+    .o_ksw_fa_tile_main {
+        border-color: #2a78d6;
+        background: rgba(#2a78d6, 0.05);
+    }
+}

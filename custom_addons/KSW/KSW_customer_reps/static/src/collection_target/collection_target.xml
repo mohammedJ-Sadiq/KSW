@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="KSW_customer_reps.CollectionTarget">
+        <div class="o_action o_ksw_ct d-flex flex-column h-100 overflow-auto">
+            <div class="o_ksw_ct_head border-bottom px-3 pt-3 pb-2">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <h4 class="mb-0 me-2" t-esc="labels.title"/>
+                    <input type="month" class="form-control form-control-sm o_ksw_ct_month" t-att-value="monthValue" t-on-change="onMonth"/>
+                    <span t-if="state.data and state.data.data_to" class="small text-muted ms-2">
+                        <t t-esc="labels.dataTo"/> <t t-esc="date(state.data.data_to)"/>
+                    </span>
+                    <div class="ms-auto">
+                        <button type="button" class="btn btn-sm btn-outline-secondary o_ksw_ct_xlsx" t-on-click="exportExcel">
+                            <i class="fa fa-file-excel-o me-1"/><t t-esc="labels.excel"/>
+                        </button>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="text-muted small" t-esc="labels.amounts"/>
+                        <div class="btn-group btn-group-sm" t-att-title="labels.netHelp">
+                            <button type="button" class="btn" t-att-class="state.options.amounts === 'gross' ? 'btn-secondary' : 'btn-outline-secondary'"
+                                    t-on-click="() => this.set('amounts', 'gross')" t-esc="labels.gross"/>
+                            <button type="button" class="btn" t-att-class="state.options.amounts === 'net' ? 'btn-secondary' : 'btn-outline-secondary'"
+                                    t-on-click="() => this.set('amounts', 'net')" t-esc="labels.net"/>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="text-muted small" t-esc="labels.scope"/>
+                        <div class="btn-group btn-group-sm">
+                            <button type="button" class="btn" t-att-class="state.options.scope === 'all' ? 'btn-secondary' : 'btn-outline-secondary'"
+                                    t-on-click="() => this.set('scope', 'all')" t-esc="labels.all"/>
+                            <button type="button" class="btn" t-att-class="state.options.scope === 'commission' ? 'btn-secondary' : 'btn-outline-secondary'"
+                                    t-on-click="() => this.set('scope', 'commission')" t-esc="labels.commission"/>
+                        </div>
+                    </div>
+                    <label class="d-flex align-items-center gap-2 mb-0">
+                        <span class="text-muted small" t-esc="labels.collector"/>
+                        <select class="form-select form-select-sm o_ksw_ct_collector" t-on-change="(ev) => this.set('collector', ev.target.value || false)">
+                            <option value="" t-esc="labels.allCollectors"/>
+                            <t t-foreach="state.data?.collectors or []" t-as="c" t-key="c.key">
+                                <option t-att-value="c.key" t-att-selected="state.options.collector === c.key" t-esc="c.name"/>
+                            </t>
+                        </select>
+                    </label>
+                    <button type="button" t-if="state.data?.my_key" class="btn btn-sm"
+                            t-att-class="state.options.mine ? 'btn-primary' : 'btn-outline-secondary'"
+                            t-on-click="() => this.set('mine', !state.options.mine)">
+                        <i class="fa fa-user me-1"/><t t-esc="labels.mine"/>
+                    </button>
+                    <div class="o_ksw_ct_search position-relative">
+                        <i class="fa fa-search position-absolute text-muted o_ksw_ct_search_icon"/>
+                        <input type="search" class="form-control form-control-sm" t-att-placeholder="labels.search"
+                               t-att-value="state.options.search" t-on-input="onSearch"/>
+                    </div>
+                    <button t-if="filtered" type="button" class="btn btn-link btn-sm p-0" t-on-click="clearFilters" t-esc="labels.clear"/>
+                    <i t-if="state.loading" class="fa fa-circle-o-notch fa-spin text-muted"/>
+                </div>
+            </div>
+
+            <t t-if="state.data">
+                <!-- Headline -->
+                <div class="o_ksw_ct_kpis px-3 pt-3">
+                    <div class="o_ksw_ct_kpi o_ksw_ct_kpi_main">
+                        <div class="o_ksw_ct_kpi_label"><t t-esc="labels.collected"/> / <t t-esc="labels.target"/> · <t t-esc="state.data.month_label"/></div>
+                        <div class="d-flex align-items-baseline gap-2">
+                            <span class="o_ksw_ct_hero" t-att-title="amount(kpi.collected)" t-esc="compact(kpi.collected)"/>
+                            <span class="text-muted">/ <t t-esc="compact(kpi.target)"/></span>
+                            <span class="ms-auto fw-semibold" t-esc="pct(kpi.pct)"/>
+                        </div>
+                        <div class="o_ksw_ct_meter mt-2"><div class="o_ksw_ct_meter_fill" t-att-style="bar(kpi.pct)"/></div>
+                    </div>
+                    <div class="o_ksw_ct_kpi">
+                        <div class="o_ksw_ct_kpi_label" t-esc="labels.remaining"/>
+                        <div class="o_ksw_ct_kpi_value" t-att-title="amount(kpi.remaining)" t-esc="compact(kpi.remaining)"/>
+                        <div class="o_ksw_ct_kpi_sub">
+                            <t t-if="kpi.days_left"><t t-esc="kpi.days_left"/> <t t-esc="labels.daysLeft"/> · <t t-esc="compact(kpi.per_day)"/> <t t-esc="labels.perDay"/></t>
+                            <t t-else="" t-esc="labels.monthOver"/>
+                        </div>
+                    </div>
+                    <t t-foreach="['not_started', 'partial', 'done', 'extra']" t-as="s" t-key="s">
+                        <button type="button" class="o_ksw_ct_kpi o_ksw_ct_kpi_click" t-att-class="{'o_ksw_ct_kpi_on': state.options.status === s}"
+                                t-on-click="() => this.toggleStatus(s)">
+                            <div class="o_ksw_ct_kpi_label"><span class="badge me-1" t-att-class="statusClass(s)">&#160;</span><t t-esc="statusLabel(s)"/></div>
+                            <div class="o_ksw_ct_kpi_value" t-esc="kpi[s]"/>
+                            <div class="o_ksw_ct_kpi_sub" t-esc="labels.customers"/>
+                        </button>
+                    </t>
+                    <div class="o_ksw_ct_kpi" t-att-title="labels.noCollectorHelp" t-if="kpi.unassigned_target or kpi.unassigned_collected">
+                        <div class="o_ksw_ct_kpi_label" t-esc="labels.noCollector"/>
+                        <div class="o_ksw_ct_kpi_value" t-esc="compact(kpi.unassigned_target)"/>
+                        <div class="o_ksw_ct_kpi_sub"><t t-esc="kpi.unassigned_customers"/> <t t-esc="labels.customers"/> · <t t-esc="labels.collected"/> <t t-esc="compact(kpi.unassigned_collected)"/></div>
+                    </div>
+                </div>
+
+                <!-- Collectors, each opening into his worklist -->
+                <div class="px-3 py-3 flex-grow-1">
+                    <div class="small text-muted mb-1" t-esc="labels.byCollector"/>
+                    <table class="table table-sm o_ksw_ct_table mb-0">
+                        <thead>
+                            <tr>
+                                <th class="o_ksw_ct_name_col"><t t-esc="labels.collector"/> / <t t-esc="labels.customer"/></th>
+                                <th class="text-end" t-att-title="labels.balanceHelp" t-esc="labels.balance"/>
+                                <th class="text-end" t-esc="labels.term"/>
+                                <th class="text-end" t-att-title="labels.notDueHelp" t-esc="labels.notDue"/>
+                                <th class="text-end" t-esc="labels.target"/>
+                                <th class="text-end" t-esc="labels.collected"/>
+                                <th class="text-end" t-esc="labels.remaining"/>
+                                <th class="o_ksw_ct_progress_col" t-esc="labels.achieved"/>
+                                <th t-esc="labels.lastReceipt"/>
+                                <th t-esc="labels.status"/>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-if="!state.data.groups.length">
+                                <td colspan="10" class="text-center text-muted py-5" t-esc="labels.noData"/>
+                            </tr>
+                            <t t-foreach="state.data.groups" t-as="g" t-key="g.key">
+                                <t t-set="gopen" t-value="isOpen(g)"/>
+                                <tr class="o_ksw_ct_group" t-att-class="{'o_ksw_ct_group_house': g.no_collector}" t-on-click="() => this.toggleGroup(g)">
+                                    <td class="o_ksw_ct_name_col">
+                                        <i class="fa fa-fw" t-att-class="gopen ? 'fa-caret-down' : 'fa-caret-right'"/>
+                                        <bdi class="fw-semibold" t-esc="g.name"/>
+                                        <span class="text-muted small ms-1">(<t t-esc="g.customers"/>)</span>
+                                    </td>
+                                    <td/><td/><td/>
+                                    <td class="text-end o_ksw_ct_num fw-semibold" t-esc="amount(g.target)"/>
+                                    <td class="text-end o_ksw_ct_num fw-semibold" t-esc="amount(g.collected)"/>
+                                    <td class="text-end o_ksw_ct_num fw-semibold" t-esc="amount(g.remaining)"/>
+                                    <td class="o_ksw_ct_progress_col">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="o_ksw_ct_meter flex-grow-1"><div class="o_ksw_ct_meter_fill" t-att-style="bar(g.pct)"/></div>
+                                            <span class="small o_ksw_ct_num" t-esc="pct(g.pct)"/>
+                                        </div>
+                                    </td>
+                                    <td colspan="2" class="small text-muted">
+                                        <t t-if="g.not_started"><t t-esc="g.not_started"/> <t t-esc="labels.notStarted"/> · </t>
+                                        <t t-esc="g.done"/> <t t-esc="labels.done"/>
+                                    </td>
+                                </tr>
+                                <t t-if="gopen">
+                                    <tr t-foreach="g.customers_rows" t-as="r" t-key="r.account" class="o_ksw_ct_row">
+                                        <td class="o_ksw_ct_name_col o_ksw_ct_indent">
+                                            <div class="d-flex align-items-center gap-1">
+                                                <bdi class="text-truncate" t-att-title="r.name" t-esc="r.name"/>
+                                                <span class="text-muted small text-nowrap" t-esc="r.account"/>
+                                                <span class="o_ksw_ct_actions ms-auto text-nowrap">
+                                                    <a t-if="r.phone" t-att-href="'tel:' + r.phone" class="btn btn-link btn-sm p-0 px-1" t-att-title="r.phone"><i class="fa fa-phone"/></a>
+                                                    <button t-if="r.partner_id" type="button" class="btn btn-link btn-sm p-0 px-1" t-att-title="labels.openPartner" t-on-click="() => this.openPartner(r)"><i class="fa fa-user"/></button>
+                                                    <button t-if="r.partner_id" type="button" class="btn btn-link btn-sm p-0 px-1" t-att-title="labels.statement" t-on-click="() => this.openStatement(r)"><i class="fa fa-file-text-o"/></button>
+                                                    <button type="button" class="btn btn-link btn-sm p-0 px-1" t-att-title="labels.ledger" t-on-click="() => this.openLedger(r)"><i class="fa fa-book"/></button>
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td class="text-end o_ksw_ct_num">
+                                            <a href="#" class="o_ksw_ct_cell" t-on-click.prevent="() => this.openLedger(r)" t-esc="amount(r.balance)"/>
+                                        </td>
+                                        <td class="text-end o_ksw_ct_num small"><t t-if="r.term_days"><t t-esc="r.term_days"/> <t t-esc="labels.days"/></t></td>
+                                        <td class="text-end o_ksw_ct_num text-muted" t-esc="amount(r.not_due)"/>
+                                        <td class="text-end o_ksw_ct_num" t-esc="amount(r.target)"/>
+                                        <td class="text-end o_ksw_ct_num">
+                                            <a t-if="r.collected" href="#" class="o_ksw_ct_cell" t-on-click.prevent="() => this.openReceipts(r)" t-esc="amount(r.collected)"/>
+                                            <t t-else="">–</t>
+                                        </td>
+                                        <td class="text-end o_ksw_ct_num fw-semibold" t-esc="amount(r.remaining)"/>
+                                        <td class="o_ksw_ct_progress_col">
+                                            <div t-if="r.target" class="d-flex align-items-center gap-2">
+                                                <div class="o_ksw_ct_meter flex-grow-1"><div class="o_ksw_ct_meter_fill" t-att-style="bar(r.pct)"/></div>
+                                                <span class="small o_ksw_ct_num" t-esc="pct(r.pct)"/>
+                                            </div>
+                                        </td>
+                                        <td class="small text-nowrap">
+                                            <span t-if="r.last_receipt_date" t-att-title="amount(r.last_receipt_amount)" t-esc="date(r.last_receipt_date)"/>
+                                        </td>
+                                        <td><span class="badge" t-att-class="statusClass(r.status)" t-esc="statusLabel(r.status)"/></td>
+                                    </tr>
+                                </t>
+                            </t>
+                        </tbody>
+                        <tfoot t-if="state.data.groups.length">
+                            <tr class="o_ksw_ct_total">
+                                <td><t t-esc="labels.total"/> <span class="small text-muted fw-normal">(<t t-esc="kpi.customers"/>)</span></td>
+                                <td/><td/><td/>
+                                <td class="text-end o_ksw_ct_num" t-esc="amount(kpi.target)"/>
+                                <td class="text-end o_ksw_ct_num" t-esc="amount(kpi.collected)"/>
+                                <td class="text-end o_ksw_ct_num" t-esc="amount(kpi.remaining)"/>
+                                <td class="small" t-esc="pct(kpi.pct)"/>
+                                <td colspan="2" class="small text-muted fw-normal" t-att-title="labels.noCollectorHelp">
+                                    <t t-if="kpi.unassigned_target">+ <t t-esc="labels.noCollector"/> <t t-esc="compact(kpi.unassigned_target)"/></t>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </t>
+            <div t-else="" class="d-flex flex-grow-1 align-items-center justify-content-center text-muted">
+                <i class="fa fa-circle-o-notch fa-spin fa-2x"/>
+            </div>
+        </div>
+    </t>
+</templates>

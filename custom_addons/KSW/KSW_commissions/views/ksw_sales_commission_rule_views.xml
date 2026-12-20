@@ -11,7 +11,9 @@
             <form string="Sales / Collection Commission Rule">
                 <sheet>
                     <div class="oe_title">
-                        <h1><field name="name" placeholder="e.g. Sales — General"/></h1>
+                        <h1><field name="name" placeholder="e.g. Sales — General"/>
+                            <field name="x_section_label"/>
+                            <field name="x_section_sequence"/></h1>
                     </div>
                     <group>
                         <group string="Applies To">
@@ -136,6 +138,10 @@
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_ksw_sales_commission_rule_search"/>
         <field name="context">{'search_default_group_kind': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No rule yet</p>
+            <p>How sales and collections turn into commission: the tiers and who they apply to.</p>
+        </field>
     </record>
 
 </odoo>

@@ -139,11 +139,16 @@ class TestSubBatchLock(SubBatchCommon):
         sub = self._sub_batch(self.emp_a)
         sub.with_user(self.sup_a).action_submit()
         self._acc_check(sub)
+        self.assertEqual(sub.entry_ids._awaiting_gm(), self.ot_a)
+        # Decided on the sub-batch only (Dec 2026, one home per decision):
+        # the department page points at it, and the month cannot close.
         self.submission.invalidate_recordset()
-        self.assertEqual(self.submission.pending_entry_ids, self.ot_a)
+        self.assertFalse(self.submission.pending_entry_ids)
+        self.assertEqual(self.submission.x_sub_batch_waiting_count, 1)
         self.run.invalidate_recordset()
-        self.assertIn(self.submission,
-                      self.run.with_user(self.gm).x_gm_submission_ids)
+        self.assertNotIn(self.submission,
+                         self.run.with_user(self.gm).x_gm_submission_ids)
+        self.assertIn(self.submission, self.run._waiting_submissions())
 
     def test_12_approval_locks_them_and_leaves_the_month_open(self):
         sub = self._sub_batch(self.emp_a)
@@ -361,6 +366,30 @@ class TestSubmitPrompt(SubBatchCommon):
         self.assertEqual((wizard.target, wizard.sub_batch_id),
                          ('append', sub))
 
+    def test_27b_send_to_gm_with_nobody_new_sends_the_open_one(self):
+        """KSWCO SUB00018, Dec 2026: kept open from one component, then
+        Send Early… on another to send it — its employee is no longer in
+        the picker, and Send to GM demanded a pick, round and round."""
+        sub = self._early(self.emp_a, send=False)
+        action = self.meals_batch.with_user(self.sup_a).action_send_early()
+        wizard = self.env['ksw.pay.submit.wizard'].with_user(
+            self.sup_a).browse(action['res_id'])
+        self.assertEqual((wizard.target, wizard.sub_batch_id),
+                         ('append', sub))
+        self.assertNotIn(self.emp_a, wizard.allowed_employee_ids)
+        action = wizard.action_confirm()
+        self.assertEqual(action['params']['next']['res_id'], sub.id)
+        self.assertEqual(sub.state, 'checking')
+        self.assertEqual((self.ot_a | self.meal_a).mapped('state'),
+                         ['submitted', 'submitted'])
+        self.assertEqual(self.ot_a2.state, 'draft')
+        # Keeping it open still needs somebody to add.
+        second = self._early(self.emp_a2, note='Resigned', send=False)
+        wizard = self._wizard()
+        self.assertEqual(wizard.sub_batch_id, second)
+        with self.assertRaises(UserError):
+            wizard.action_add()
+
     def test_28_the_whole_month_is_the_explicit_second_choice(self):
         sub = self._sub_batch(self.emp_a)
         wizard = self._wizard()
@@ -519,11 +548,215 @@ class TestGmReviewByComponent(SubBatchCommon):
         with self.assertRaises(UserError):
             self._send_back(lines[:1], '  ')
 
+    def test_64b_each_fixed_amount_is_its_own_decision(self):
+        """KSWCO PB000191: two "Other" rows for one man, «بدل بنشر» 300 and
+        «تغطية» 200. The GM returns the first and approves the second —
+        it was one 500 line he could only take or leave whole."""
+        other = self.env.ref('KSW_commissions.pay_component_other')
+        batch = self._batch(self.sup_a, self.dept_a, component=other)
+        puncture = self._entry(batch, self.emp_a, user=self.sup_a,
+                               amount=300.0, reason='بدل بنشر')
+        cover = self._entry(batch, self.emp_a, user=self.sup_a,
+                            amount=200.0, reason='تغطية')
+        self.submission.with_user(self.sup_a).action_submit()
+        self._acc_check(self.submission)
+        lines = self._pick(self._lines(self.submission), other, self.emp_a)
+        self.assertEqual(len(lines), 2)
+        by_what = {l.what_for: l for l in lines}
+        self.assertEqual(by_what['بدل بنشر'].entry_ids, puncture)
+        self.assertEqual(by_what['بدل بنشر'].amount, 300.0)
+        self.assertEqual(by_what['تغطية'].entry_ids, cover)
+        # Occurrence components stay one line per employee.
+        overtime = self._pick(self._lines(self.submission), self.component,
+                              self.emp_a)
+        self.assertEqual(len(overtime), 1)
+
+        self._send_back(by_what['بدل بنشر'], 'No puncture this month')
+        by_what['تغطية'].action_approve()
+        self.assertEqual(puncture.state, 'draft')
+        self.assertEqual(puncture.x_return_reason, 'No puncture this month')
+        self.assertEqual(cover.state, 'approved')
+        # The supervisor is told which payment came back.
+        note = batch.submission_id.message_ids.filtered(
+            lambda m: 'Returned' in (m.body or ''))[:1]
+        self.assertIn('بدل بنشر', note.body)
+        # He removes it; the approved one is untouched and paid as approved.
+        puncture.with_user(self.sup_a).unlink()
+        self.assertEqual(cover.state, 'approved')
+        self.assertEqual(cover.amount, 200.0)
+
+    def test_64c_quantity_in_the_components_unit(self):
+        """«Entries 4» was read as four hours (Dec 2026): the line also
+        says how much, in the component's unit; a fixed amount says
+        nothing."""
+        other = self.env.ref('KSW_commissions.pay_component_other')
+        batch = self._batch(self.sup_a, self.dept_a, component=other)
+        self._entry(batch, self.emp_a, user=self.sup_a, amount=300.0,
+                    quantity=1.0, reason='بدل بنشر')
+        self._entry(self.ot, self.emp_a, user=self.sup_a, quantity=2.5)
+        self.submission.with_user(self.sup_a).action_submit()
+        self._acc_check(self.submission)
+        lines = self._lines(self.submission)
+        overtime = self._pick(lines, self.component, self.emp_a)
+        self.assertEqual(overtime.entry_count, 2)
+        self.assertEqual(overtime.quantity_display, '6.5 Hours')
+        self.assertFalse(self._pick(lines, other, self.emp_a).quantity_display)
+
+    def test_64d_one_occurrence_of_a_claim_goes_back(self):
+        """KSWCO PB000194: ABU SUFIAN's overtime was one 9.5-hour line;
+        only the 3 hours of 7 Nov were in question, yet Return sent all
+        four rows back. The dialog now lists the occurrences: untick the
+        ones that are right and they stay waiting on the line."""
+        period = self.ot.period
+        spares = self._entry(self.ot, self.emp_a, user=self.sup_a,
+                             quantity=3.0, reason='spare parts',
+                             date=period.replace(day=7))
+        repair = self._entry(self.ot, self.emp_a, user=self.sup_a,
+                             quantity=1.5, reason='car repair',
+                             date=period.replace(day=11))
+        self.submission.with_user(self.sup_a).action_submit()
+        self._acc_check(self.submission)
+        line = self._pick(self._lines(self.submission), self.component,
+                          self.emp_a)
+        self.assertEqual(line.entry_ids, self.ot_a | spares | repair)
+
+        action = line.action_return()
+        dialog = self.env['ksw.pay.gm.review.reason'].with_user(
+            self.gm).browse(action['res_id'])
+        self.assertTrue(dialog.show_picks)
+        self.assertEqual(dialog.pick_ids.entry_id, line.entry_ids)
+        self.assertTrue(all(dialog.pick_ids.mapped('selected')))
+        dialog.action_tick_none()
+        dialog.pick_ids.filtered(
+            lambda p: p.entry_id == spares).selected = True
+        dialog.reason = 'Not overtime: buying parts is in the shift'
+        dialog.action_confirm()
+
+        self.assertEqual(spares.state, 'draft')
+        self.assertEqual(spares.x_return_reason,
+                         'Not overtime: buying parts is in the shift')
+        self.assertEqual((self.ot_a | repair).mapped('state'),
+                         ['submitted'] * 2)
+        # The rest is still on his line, re-totalled, and the GM approves it.
+        self.assertTrue(line.exists())
+        self.assertEqual(line.entry_ids, self.ot_a | repair)
+        self.assertEqual(line.quantity_display, '5.5 Hours')
+        self.assertEqual(line.amount, sum((self.ot_a | repair).mapped(
+            'amount')))
+        line.action_approve()
+        self.assertEqual((self.ot_a | repair).mapped('state'),
+                         ['approved'] * 2)
+        self.assertEqual(spares.state, 'draft')
+        # The supervisor is told which occurrence came back.
+        note = self.submission.message_ids.filtered(
+            lambda m: 'Returned' in (m.body or ''))[:1]
+        self.assertIn('spare parts', note.body)
+        self.assertNotIn('car repair', note.body)
+
+        # Nothing ticked is not a return of everything.
+        dialog2 = self.env['ksw.pay.gm.review.reason'].with_user(
+            self.gm).browse(self._pick(
+                self._lines(self.submission, 'reopen'), self.component,
+                self.emp_a).action_reopen()['res_id'])
+        dialog2.action_tick_none()
+        dialog2.reason = 'x'
+        with self.assertRaises(UserError):
+            dialog2.action_confirm()
+
+    def test_64e_single_row_lines_need_no_choice(self):
+        self.submission.with_user(self.sup_a).action_submit()
+        self._acc_check(self.submission)
+        line = self._pick(self._lines(self.submission), self.component,
+                          self.emp_a)
+        dialog = self.env['ksw.pay.gm.review.reason'].with_user(
+            self.gm).browse(line.action_return()['res_id'])
+        self.assertFalse(dialog.show_picks)
+        dialog.reason = 'Wrong hours'
+        dialog.action_confirm()
+        self.assertEqual(self.ot_a.state, 'draft')
+        self.assertFalse(line.exists())
+
     def test_65_only_the_departments_gm(self):
         self.submission.with_user(self.sup_a).action_submit()
         self._acc_check(self.submission)
         with self.assertRaises(UserError):
             self.submission.with_user(self.sup_a).action_open_review()
+
+
+class TestAdminViewOnlyReview(SubBatchCommon):
+    """The system administrator sees the GM's review screen (Dec 2026) —
+    the same lines, read-only. Approving stays the GM's."""
+
+    def setUp(self):
+        super().setUp()
+        # As in KSWCO: a system administrator who is not the GM.
+        self.admin = self._user('sub_sysadmin', 'base.group_system')
+        self.admin.sudo().write({'group_ids': [(4, self.env.ref(
+            'KSW_commissions.group_commission_officer').id)]})
+
+    def _admin_lines(self, container):
+        action = container.with_user(
+            self.admin).action_open_review_readonly()
+        self.assertEqual(action['res_model'], 'ksw.pay.gm.review.line')
+        self.assertEqual(action['views'][0][0], self.env.ref(
+            'KSW_commissions.view_ksw_pay_gm_review_line_list_view').id)
+        return self.env['ksw.pay.gm.review.line'].with_user(
+            self.admin).search(action['domain'])
+
+    def test_90_admin_sees_what_waits_on_the_gm(self):
+        self.submission.with_user(self.sup_a).action_submit()
+        self._acc_check(self.submission)
+        sub = self.submission.with_user(self.admin)
+        self.assertTrue(sub.x_can_view_review)
+        self.assertFalse(sub.x_can_approve)
+        # The GM keeps his own button, not the view-only one.
+        gm_sub = self.submission.with_user(self.gm)
+        self.assertTrue(gm_sub.x_can_approve)
+        self.assertFalse(gm_sub.x_can_view_review)
+        lines = self._admin_lines(self.submission)
+        self.assertEqual(lines.entry_ids, self._lines(
+            self.submission).entry_ids)
+
+    def test_91_admin_cannot_approve_or_return(self):
+        self.submission.with_user(self.sup_a).action_submit()
+        self._acc_check(self.submission)
+        lines = self._admin_lines(self.submission)
+        with self.assertRaises(UserError):
+            lines.action_approve()
+        with self.assertRaises(UserError):
+            lines.action_return()
+        self.assertEqual(self.ot_a.state, 'submitted')
+        self.assertEqual(self.ot_a2.state, 'submitted')
+
+    def test_92_nothing_waiting_on_the_gm_no_button(self):
+        sub = self.submission.with_user(self.admin)
+        self.assertFalse(sub.x_can_view_review)   # still with the supervisor
+        self.submission.with_user(self.sup_a).action_submit()
+        self.assertFalse(sub.x_can_view_review)   # still with Accounting
+        self._acc_check(self.submission)
+        self.submission.with_user(self.gm).action_approve()
+        self.submission.invalidate_recordset()
+        self.assertFalse(sub.x_can_view_review)   # decided
+
+    def test_93_on_a_sub_batch_too(self):
+        sub = self._sub_batch(self.emp_a | self.emp_a2)
+        sub.with_user(self.sup_a).action_submit()
+        self._acc_check(sub)
+        self.assertTrue(sub.with_user(self.admin).x_can_view_review)
+        self.assertFalse(sub.with_user(self.gm).x_can_view_review)
+        lines = self._admin_lines(sub)
+        with self.assertRaises(UserError):
+            lines.action_approve()
+        self.assertEqual(self.ot_a.state, 'submitted')
+
+    def test_94_only_a_system_administrator(self):
+        self.submission.with_user(self.sup_a).action_submit()
+        self._acc_check(self.submission)
+        self.assertFalse(
+            self.submission.with_user(self.accountant).x_can_view_review)
+        with self.assertRaises(UserError):
+            self.submission.with_user(
+                self.accountant).action_open_review_readonly()
 
 
 class TestNothingAfterApproval(SubBatchCommon):

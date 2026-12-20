@@ -53,6 +53,19 @@ msgid "%(ref)s is not waiting for approval."
 msgstr ""
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid ""
+"%(ref)s is waiting for the GM. Only he can change it, and only the new "
+"multiplier and the effective date."
+msgstr ""
+
+#. module: KSW_client_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
+msgid "<strong>Returned by the GM:</strong>"
+msgstr ""
+
+#. module: KSW_client_multiplier
 #: model:ir.model.constraint,message:KSW_client_multiplier.constraint_ksw_client_multiplier_rate_client_date_uniq
 msgid "A client can have only one multiplier per effective date."
 msgstr ""
@@ -72,6 +85,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
 msgid "A request that has been sent is kept; cancel it instead."
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid ""
+"A returned request stays on its client; cancel it and raise a new one for "
+"another client."
 msgstr ""
 
 #. module: KSW_client_multiplier
@@ -238,7 +259,6 @@ msgstr ""
 
 #. module: KSW_client_multiplier
 #: model:ir.actions.act_window,name:KSW_client_multiplier.action_client_multipliers
-#: model:ir.ui.menu,name:KSW_client_multiplier.menu_account_client_multipliers
 #: model:ir.ui.menu,name:KSW_client_multiplier.menu_water_client_multipliers
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_list
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_search
@@ -270,6 +290,17 @@ msgstr ""
 #: model:ir.model,name:KSW_client_multiplier.model_res_partner
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__partner_id
 msgid "Contact"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid "Correct and resend «الرد المضاعف» change for %(client)s"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
+msgid "Correct the request, then press Send Again to GM."
 msgstr ""
 
 #. module: KSW_client_multiplier
@@ -343,8 +374,10 @@ msgstr ""
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_rate__date_from
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__effective_date
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__effective_date
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_form
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
 msgid "Effective From"
 msgstr ""
 
@@ -463,10 +496,21 @@ msgid "Messages"
 msgstr ""
 
 #. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__mode
+msgid "Mode"
+msgstr ""
+
+#. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__current_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_rate__multiplier
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_search
 msgid "Multiplier"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_res_partner__x_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_res_users__x_multiplier
+msgid "Multiplier (الرد المضاعف)"
 msgstr ""
 
 #. module: KSW_client_multiplier
@@ -476,6 +520,7 @@ msgid "Multiplier Approvals"
 msgstr ""
 
 #. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__old_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__old_multiplier
 msgid "Multiplier Before"
 msgstr ""
@@ -504,6 +549,7 @@ msgid "My Activity Deadline"
 msgstr ""
 
 #. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__new_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__new_multiplier
 msgid "New Multiplier"
 msgstr ""
@@ -596,6 +642,12 @@ msgstr ""
 #. module: KSW_client_multiplier
 #. odoo-python
 #: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid "Only %(user)s, who raised %(ref)s, can send it again."
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
 msgid "Only a Water Delivery Supervisor can edit a request."
 msgstr ""
 
@@ -668,6 +720,7 @@ msgstr ""
 #. module: KSW_client_multiplier
 #. odoo-python
 #: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+#: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_refuse_wizard__mode__refuse
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
 msgid "Refuse"
@@ -675,7 +728,7 @@ msgstr ""
 
 #. module: KSW_client_multiplier
 #: model:ir.model,name:KSW_client_multiplier.model_ksw_client_multiplier_refuse_wizard
-msgid "Refuse a Multiplier Change"
+msgid "Refuse or Return a Multiplier Change"
 msgstr ""
 
 #. module: KSW_client_multiplier
@@ -736,14 +789,63 @@ msgid "Responsible User"
 msgstr ""
 
 #. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__return_reason
+msgid "Return Reason"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+#: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_refuse_wizard__mode__return
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
+msgid "Return to Requester"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid "Returned"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid "Returned to %(user)s by %(gm)s.<br/>Reason: %(reason)s"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_request__state__returned
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_search
+msgid "Returned to Requester"
+msgstr ""
+
+#. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_has_sms_error
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr ""
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid "Save one request at a time."
+msgstr ""
+
+#. module: KSW_client_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
+msgid "Send Again to GM"
+msgstr ""
+
+#. module: KSW_client_multiplier
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
 msgid "Send to GM"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid "Sent again"
 msgstr ""
 
 #. module: KSW_client_multiplier
@@ -760,6 +862,7 @@ msgid "Source"
 msgstr ""
 
 #. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__request_state
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__state
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_search
 msgid "Status"
@@ -780,11 +883,19 @@ msgid "Stopped in BAS"
 msgstr ""
 
 #. module: KSW_client_multiplier
+#: model:ir.model.fields,help:KSW_client_multiplier.field_res_partner__x_multiplier
+#: model:ir.model.fields,help:KSW_client_multiplier.field_res_users__x_multiplier
+msgid ""
+"The customer's multiplier in force today. It changes only through a "
+"Multiplier Request approved by the GM."
+msgstr ""
+
+#. module: KSW_client_multiplier
 #. odoo-python
 #: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
 msgid ""
-"The effective date cannot be before the day the change was requested "
-"(%(day)s): a change applies from now on, never to loads already delivered."
+"The effective date cannot be before %(day)s: before that day driver trips "
+"were weighted on «رد الفاتورة», not on the client's multiplier."
 msgstr ""
 
 #. module: KSW_client_multiplier
@@ -799,6 +910,12 @@ msgid "The new multiplier must be greater than zero."
 msgstr ""
 
 #. module: KSW_client_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
+msgid "The requester reads this reason."
+msgstr ""
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__old_multiplier
 #: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__old_multiplier
 msgid ""
 "The value in force on the effective date when the request was submitted."
@@ -826,6 +943,7 @@ msgid "Waiting for GM"
 msgstr ""
 
 #. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__x_is_pending_my_action
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_search
 msgid "Waiting for Me"
 msgstr ""
@@ -843,13 +961,21 @@ msgid "Website communication history"
 msgstr ""
 
 #. module: KSW_client_multiplier
-#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
-msgid "Why is this change refused?"
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
+msgid "Why should this client's multiplier change?"
 msgstr ""
 
 #. module: KSW_client_multiplier
-#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
-msgid "Why should this client's multiplier change?"
+#: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__return_reason
+msgid ""
+"Why the GM sent the request back. The requester corrects it and sends it "
+"again."
+msgstr ""
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_res_partner__x_multiplier_client_id
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_res_users__x_multiplier_client_id
+msgid "X Multiplier Client"
 msgstr ""
 
 #. module: KSW_client_multiplier
@@ -864,6 +990,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
 msgid "You cannot decide on a request you raised yourself (%(ref)s)."
+msgstr ""
+
+#. module: KSW_client_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
+msgid ""
+"You may change the new multiplier and the effective date before\n"
+"                        approving. Use Return to Requester when the requester has to\n"
+"                        correct it."
 msgstr ""
 
 #. module: KSW_client_multiplier
@@ -898,11 +1032,6 @@ msgid "your department"
 msgstr ""
 
 #. module: KSW_client_multiplier
-#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_form
-msgid "«الرد المضاعف»"
-msgstr ""
-
-#. module: KSW_client_multiplier
 #. odoo-python
 #: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
 msgid ""
@@ -917,21 +1046,108 @@ msgid "«الرد المضاعف» in force today."
 msgstr ""
 
 #. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_res_partner__x_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_res_users__x_multiplier
-msgid "Multiplier (الرد المضاعف)"
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+#: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_refuse_wizard__mode__review
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
+msgid "Review Decision"
 msgstr ""
 
 #. module: KSW_client_multiplier
-#: model:ir.model.fields,help:KSW_client_multiplier.field_res_partner__x_multiplier
-#: model:ir.model.fields,help:KSW_client_multiplier.field_res_users__x_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__can_review
+msgid "Can Review"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
+msgid "Reopen for the GM's Decision"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
 msgid ""
-"The customer's multiplier in force today. It changes only through a "
-"Multiplier Request approved by the GM."
+"The refusal is withdrawn and the request waits for the GM's\n"
+"                    decision again: he approves it, changes the figures, or returns it."
 msgstr ""
 
 #. module: KSW_client_multiplier
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_res_partner__x_multiplier_client_id
-#: model:ir.model.fields,field_description:KSW_client_multiplier.field_res_users__x_multiplier_client_id
-msgid "X Multiplier Client"
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid "Only a refused request can have its decision reviewed (%(ref)s)."
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid ""
+"Only %(gm)s, the General Manager of %(dept)s, or an administrator can review"
+" the decision on %(ref)s."
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid ""
+"Decision reviewed by %(user)s: the refusal of %(day)s is withdrawn and the "
+"request is waiting for the decision of %(gm)s again.<br/>Refused for: "
+"%(old)s<br/>Reason for the review: %(reason)s"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid ""
+"%(ref)s is no longer in force: %(other)s replaced its value from %(day)s. "
+"Review %(other)s instead."
+msgstr ""
+
+#. module: KSW_client_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
+msgid "Back To"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid ""
+"Decision reviewed by %(user)s: the approval of %(day)s is withdrawn. "
+"%(client)s is back at <b>%(old)s</b> from %(from)s (was %(new)s), and the "
+"request is waiting for the decision of %(gm)s again.<br/>Reason for the "
+"review: %(reason)s"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid ""
+"Only a refused or approved request can have its decision reviewed (%(ref)s)."
+msgstr ""
+
+#. module: KSW_client_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
+msgid ""
+"The approval is withdrawn: from the effective date the client goes back to\n"
+"                    the value before it, and the driver trips already re-weighed for it are\n"
+"                    re-weighed back (a paid month gets the difference in the driver's next\n"
+"                    open month). The request then waits for the GM's decision again: he\n"
+"                    approves it, changes the figures, returns it or refuses it."
+msgstr ""
+
+#. module: KSW_client_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
+msgid "Value Withdrawn"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid "a later change"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid ""
+"«الرد المضاعف» back to <b>%(old)s</b> from %(day)s: the approval of %(ref)s "
+"(%(new)s) was withdrawn by %(user)s."
 msgstr ""

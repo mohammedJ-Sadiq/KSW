@@ -24,7 +24,7 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from .ksw_commission_lock import gm_for_department
+from .ksw_commission_lock import LOCKING_STATES, gm_for_department
 
 
 class KswDeductionLine(models.Model):
@@ -194,6 +194,29 @@ class KswDeductionLine(models.Model):
     # ------------------------------------------------------------------
     # Settlement label override — show parked / commission-paid states.
     # ------------------------------------------------------------------
+    def _estimated_open_month_recoveries(self):
+        """``{installment: (run, amount)}`` for the installments approving
+        an open commission month will take — the same figures as that
+        month's Loans column (``ksw.pay.run.line._estimated_recoveries``)."""
+        candidates = self.filtered(
+            lambda l: l.state == 'pending' and not l.x_awaiting_commission
+            and not l.x_recover_from_run_id and l.employee_id)
+        result = {}
+        if not candidates:
+            return result
+        run_lines = self.env['ksw.pay.run.line'].sudo().search([
+            ('employee_id', 'in', candidates.employee_id.ids),
+            ('run_id.state', 'not in', LOCKING_STATES),
+        ], order='period, id')
+        seen = set()
+        for run_line in run_lines:
+            if run_line.employee_id.id in seen:
+                continue
+            seen.add(run_line.employee_id.id)
+            for line, take in run_line._estimated_recoveries():
+                result[line] = (run_line.run_id, take)
+        return result
+
     @api.depends('x_awaiting_commission', 'x_paid_via_pay_run_line_id',
                  'x_paid_via_pay_run_line_id.display_name',
                  'x_recover_from_run_id',
@@ -201,7 +224,20 @@ class KswDeductionLine(models.Model):
                  'x_pending_pay_run_id.display_name')
     def _compute_settlement_label(self):
         super()._compute_settlement_label()
+        recoveries = self._estimated_open_month_recoveries()
         for line in self:
+            if line in recoveries:
+                run, take = recoveries[line]
+                if take < line.amount - 1e-6:
+                    line.settlement_label = _(
+                        '%(amount).2f to be taken from the %(run)s '
+                        'commission when it is approved',
+                        amount=take, run=run.display_name or '')
+                else:
+                    line.settlement_label = _(
+                        'To be taken from the %(run)s commission when it '
+                        'is approved', run=run.display_name or '')
+                continue
             # 1) Already finalised by a commission sheet — overrides
             #    every other label, including the parent's "Manual
             #    by ..." since x_paid_via_pay_run_line_id is the

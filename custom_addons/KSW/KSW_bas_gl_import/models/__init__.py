@@ -4,3 +4,4 @@ from . import bas_document
 from . import bas_gl_import
 from . import bas_depreciation_day
 from . import bas_links
+from . import fa_resync

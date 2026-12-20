@@ -46,7 +46,7 @@ class AutoRecoveryCommon(BasJournalCommon):
             'reason': 'Government fee',
         })
         ded.action_submit()
-        self.assertEqual(ded.state, 'active')
+        self.assertIn(ded.state, ('active', 'completed'))
         return ded
 
     def _register_line(self, run, employee):
@@ -257,3 +257,119 @@ class TestSpreadNonLoanByMonth(AutoRecoveryCommon):
         self.assertEqual(lines.mapped('state'), ['paid', 'paid', 'pending'])
         self.assertEqual(lines[1].x_recover_from_run_id, run)
         self.assertAlmostEqual(reg.net_payable, 2456.0 - 600.0)
+
+
+class TestOpenMonthShowsTheRecovery(AutoRecoveryCommon):
+    """KSWCO PE00226 / PR000008 (Dec 2026): 5,793 still owed on an October
+    penalty, 2,377 of commission in the November month, still open. Nothing
+    is taken before the GM approves the month — but the open month showed
+    net 2,377 and the deduction said nothing, as if no deduction applied.
+    Both now show what approval will take, from one helper."""
+
+    def _open_month(self, amount):
+        entry = self._commission_entry(self.emp_a, amount)
+        entry.batch_id.submission_id.sudo().action_submit()
+        self._acc_check(entry.batch_id.submission_id)
+        run = entry.batch_id.submission_id.run_id
+        reg = self._register_line(run, self.emp_a)
+        self.assertTrue(reg, 'the open month must have a preview line')
+        return run, reg
+
+    def _close(self, run):
+        self._acc_check(run)
+        run.with_user(self.gm).action_approve()
+        run.sudo().action_close_month()
+
+    def test_01_both_sides_show_what_approval_will_take(self):
+        run, reg = self._open_month(2377.0)
+        ded = self._penalty(self.emp_a, 5793.0)
+        line = ded.line_ids
+        self.assertEqual(line.state, 'pending', 'nothing taken before approval')
+        self.assertAlmostEqual(reg.loan_offset, 2377.0)
+        self.assertAlmostEqual(reg.net_payable, 0.0)
+        self.assertIn(run.display_name, line.settlement_label)
+        self.assertIn('2377.00', line.settlement_label)
+
+        self._close(run)
+        paid = ded.line_ids.filtered(lambda l: l.state == 'paid')
+        left = ded.line_ids.filtered(lambda l: l.state == 'pending')
+        self.assertAlmostEqual(paid.amount, 2377.0, msg='approval takes what was shown')
+        self.assertEqual(paid.x_recover_from_run_id, run)
+        self.assertAlmostEqual(left.amount, 3416.0)
+        # Non-stored and read before approval: a browser request reads it
+        # fresh.
+        left.invalidate_recordset(['settlement_label'])
+        self.assertNotIn(run.display_name, left.settlement_label or '')
+
+    def test_02_a_whole_installment_is_named_without_an_amount(self):
+        run, reg = self._open_month(2377.0)
+        ded = self._penalty(self.emp_a, 1000.0)
+        self.assertAlmostEqual(reg.net_payable, 1377.0)
+        self.assertIn(run.display_name, ded.line_ids.settlement_label)
+        self.assertNotIn('1000.00', ded.line_ids.settlement_label)
+
+    def test_03_settled_elsewhere_drops_out_of_the_estimate(self):
+        run, reg = self._open_month(2377.0)
+        ded = self._penalty(self.emp_a, 1000.0)
+        self.assertAlmostEqual(reg.loan_offset, 1000.0)
+        ded.line_ids.sudo().write({'state': 'paid'})
+        self.assertAlmostEqual(reg.loan_offset, 0.0)
+
+    def test_04_an_installment_not_yet_due_is_not_shown(self):
+        run, reg = self._open_month(2377.0)
+        ded = self.env['ksw.deduction'].create({
+            'employee_id': self.emp_a.id, 'type_id': self.type_gov_pen.id,
+            'amount': 500.0, 'installments': 1,
+            'start_month': self.this_month + relativedelta(months=1),
+            'reason': 'Next month'})
+        ded.action_submit()
+        self.assertAlmostEqual(reg.loan_offset, 0.0)
+        self.assertFalse(ded.line_ids.settlement_label)
+
+    def test_05_a_personal_loan_is_not_shown(self):
+        run, reg = self._open_month(2377.0)
+        loan = self.env['ksw.deduction'].sudo().create({
+            'employee_id': self.emp_a.id, 'type_id': self.type_loan.id,
+            'amount': 1000.0, 'installments': 1,
+            'start_month': self.this_month, 'reason': 'Loan'})
+        loan._activate_and_generate_lines()
+        self.assertAlmostEqual(reg.loan_offset, 0.0)
+
+
+class TestCommissionCompletesTheDeduction(AutoRecoveryCommon):
+    """KSWCO PE00289 (Dec 2026): its only installment was settled from the
+    September commission and the deduction stayed Active — 61 such on prod.
+    Payslips and manual payments completed; the commission route did not."""
+
+    def test_01_fully_settled_from_commission_is_completed(self):
+        self._approve(self._commission_entry(self.emp_a, 2456.0).batch_id)
+        ded = self._penalty(self.emp_a, 1000.0)
+        self.assertEqual(ded.line_ids.state, 'paid')
+        self.assertEqual(ded.state, 'completed')
+
+    def test_02_partly_settled_stays_active(self):
+        self._approve(self._commission_entry(self.emp_a, 2456.0).batch_id)
+        ded = self._penalty(self.emp_a, 3376.0)
+        self.assertEqual(ded.state, 'active')
+
+    def test_03_reopening_the_month_makes_it_active_again(self):
+        run = self._approve(self._commission_entry(self.emp_a, 2456.0).batch_id)
+        ded = self._penalty(self.emp_a, 1000.0)
+        self.assertEqual(ded.state, 'completed')
+        run.sudo().action_reopen()
+        self.assertEqual(ded.line_ids.filtered(
+            lambda l: l.state == 'pending').mapped('amount'), [1000.0])
+        self.assertEqual(ded.state, 'active')
+
+    def test_04_a_zero_pending_row_does_not_keep_it_active(self):
+        # KSWCO LO00066 / LO00068: a 0.00 pending leftover from July.
+        ded = self._penalty(self.emp_a, 1000.0)
+        self.env['ksw.deduction.line'].with_context(
+            _ksw_auto_generating=True, _skip_installment_total_check=True,
+        ).sudo().create({
+            'deduction_id': ded.id, 'sequence': 9,
+            'year': self.this_month.year, 'month': self.this_month.month,
+            'amount': 0.0, 'state': 'pending'})
+        self._approve(self._commission_entry(self.emp_a, 2456.0).batch_id)
+        self.assertEqual(ded.state, 'completed')
+        self.assertEqual(ded.line_ids.mapped('state'), ['paid'])

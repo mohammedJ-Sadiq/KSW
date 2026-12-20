@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Damage found on a vehicle inspection (not an Isuzu), charged to
+             the driver who handed the vehicle over. -->
+        <record id="type_spare_parts" model="ksw.deduction.type">
+            <field name="name">Spare Parts Deduction</field>
+            <field name="code">SPARE</field>
+            <field name="category">company_paid</field>
+            <field name="is_loan" eval="False"/>
+            <field name="managed_by">acc_data_entry</field>
+            <field name="default_installments">1</field>
+            <field name="payroll_priority">20</field>
+            <field name="description">Spare parts and damage found on a vehicle inspection, charged to the driver who handed the vehicle over.</field>
+            <field name="sequence">45</field>
+        </record>
+    </data>
+</odoo>

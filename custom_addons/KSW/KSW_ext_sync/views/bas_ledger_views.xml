@@ -17,6 +17,8 @@
                 <field name="seller_code"/>
                 <field name="seller_name"/>
                 <field name="term_days" optional="hide"/>
+                <field name="entered_date" optional="show"/>
+                <field name="edited_date" optional="hide"/>
                 <field name="last_synced" optional="hide"/>
             </list>
         </field>

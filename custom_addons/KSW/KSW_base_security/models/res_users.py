@@ -93,6 +93,96 @@ class ResUsers(models.Model):
             user.x_effective_managers_display = ', '.join(
                 managers.mapped('name')) or False
 
+    def _ksw_headed_department_ids(self):
+        """Departments this user heads (hr.department.manager_id), with their
+        sub-departments."""
+        self.ensure_one()
+        employees = self.sudo().employee_ids
+        if not employees:
+            return []
+        Department = self.env['hr.department'].sudo().with_context(active_test=False)
+        heads = Department.search([('manager_id', 'in', employees.ids)])
+        return Department.search([('id', 'child_of', heads.ids)]).ids if heads else []
+
+    def _ksw_assisted_department_ids(self):
+        """The one scope of a Manager Assistant in every app (Dec 2026, user's
+        decision): the departments the managers he assists head, with their
+        sub-departments. Empty without the role (_ksw_assisted_manager_ids).
+        Read by record rules (`user._ksw_assisted_department_ids()`) and by
+        ksw.assistant.review.mixin, which finds the confirming manager by the
+        same reach, so scope and confirmer never disagree."""
+        self.ensure_one()
+        ids = set()
+        for manager in self.sudo().browse(self._ksw_assisted_manager_ids()):
+            ids |= set(manager._ksw_headed_department_ids())
+        return sorted(ids)
+
+    def _ksw_gm_escalation_employee_ids(self):
+        """Ids of the employees whose GM step this user decides because they
+        are General Managers themselves: the Group Head and whoever signs for
+        him decide a unit GM's own requests (Dec 2026). Record rules call it
+        (`user._ksw_gm_escalation_employee_ids()`), as with the assistants."""
+        self.ensure_one()
+        company = self.sudo().company_id
+        heads = (company.x_group_head_id | company.x_group_head_acting_ids)
+        if self not in heads.sudo().user_id:
+            return []
+        Dept = self.env['hr.department'].sudo()
+        gms = (Dept.search([('x_gm_id', '!=', False)]).mapped('x_gm_id') | company.x_default_gm_id
+               | self.env['ksw.business.unit'].sudo().search([]).mapped('gm_id'))
+        return [e.id for e in gms if e.sudo().user_id != self]
+
+    # Roles whose work is company-wide by design. hr.group_hr_user alone is
+    # not enough: the Time Off GM / accountant and Workshop Manager tiers imply
+    # it (through hr_holidays.group_hr_holidays_user and KSW_fleet's vehicle
+    # confirm), so "all employees" for hr_user made a unit GM see the whole
+    # company (KSWCO, Dec 2026: T. Shakhs, 468 of 468 employees).
+    KSW_COMPANY_WIDE_HR = (
+        'hr.group_hr_manager', 'base.group_system',
+        'KSW_annual_leave.group_annual_leave_hr', 'KSW_annual_leave.group_leave_officer',
+        'om_hr_payroll.group_hr_payroll_user', 'KSW_payroll.group_hr_payroll_reviewer',
+        'KSW_documents.group_document_officer', 'KSW_vehicle_custody.group_custody_hr',
+        'KSW_employee_transfer.group_transfer_hr', 'hr_attendance.group_hr_attendance_manager',
+    )
+
+    def _ksw_company_wide_hr(self):
+        """Does this user hold an HR role that covers every employee?
+
+        Either a company-wide role (KSW_COMPANY_WIDE_HR), or "Employees /
+        Officer" granted on purpose, i.e. directly rather than implied by a
+        scoped tier. Used in record rules: ``[(1, '=', 1)] if
+        user._ksw_company_wide_hr() else [(0, '=', 1)]``.
+        """
+        self.ensure_one()
+        user = self.sudo()
+        if user._is_superuser():
+            return True
+        if self.env.ref('hr.group_hr_user') in user.group_ids:
+            return True
+        return any(user.has_group(x) for x in self.KSW_COMPANY_WIDE_HR
+                   if self.env.ref(x, raise_if_not_found=False))
+
+    # Core "Employees / Officer" rules that grant every employee's record, rewritten so
+    # they cover everyone only for a company-wide HR role; anyone else holding the group
+    # by implication keeps their own records (Dec 2026: 15 supervisors could edit other
+    # employees' skills and resumes). Odoo's base.group_user read rules (skills and
+    # resumes readable by colleagues) are left as they are.
+    KSW_SCOPED_CORE_RULES = (
+        'hr_skills.hr_resume_rule_employee_hr_user', 'hr_skills.hr_skill_rule_hr_user',
+        'hr_skills.hr_employee_skill_report_hr_user', 'hr_skills.hr_employee_skill_history_report_hr_user',
+        'hr_homeworking.homeworking_admin_rule',
+    )
+
+    @api.model
+    def _ksw_scope_core_hr_rules(self):
+        """Called from security/scope_rules.xml on every update of this module."""
+        domain = "[(1, '=', 1)] if user._ksw_company_wide_hr() else [('employee_id.user_id', '=', user.id)]"
+        for xmlid in self.KSW_SCOPED_CORE_RULES:
+            rule = self.env.ref(xmlid, raise_if_not_found=False)
+            if rule and rule.domain_force != domain:
+                rule.sudo().write({'domain_force': domain})
+        return True
+
     def _ksw_assisted_manager_ids(self):
         """Ids of the managers this user may prepare requests for.
 

@@ -121,16 +121,22 @@ msgstr "الشركة"
 
 #. module: KSW_wacom_signature
 #: model:ir.model.fields,field_description:KSW_wacom_signature.field_ksw_signature_document__create_uid
+#: model:ir.model.fields,field_description:KSW_wacom_signature.field_ksw_signature_reset_wizard__create_uid
+#: model:ir.model.fields,field_description:KSW_wacom_signature.field_ksw_signature_verify_wizard__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
 #. module: KSW_wacom_signature
 #: model:ir.model.fields,field_description:KSW_wacom_signature.field_ksw_signature_document__create_date
+#: model:ir.model.fields,field_description:KSW_wacom_signature.field_ksw_signature_reset_wizard__create_date
+#: model:ir.model.fields,field_description:KSW_wacom_signature.field_ksw_signature_verify_wizard__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
 #. module: KSW_wacom_signature
 #: model:ir.model.fields,field_description:KSW_wacom_signature.field_ksw_signature_document__display_name
+#: model:ir.model.fields,field_description:KSW_wacom_signature.field_ksw_signature_reset_wizard__display_name
+#: model:ir.model.fields,field_description:KSW_wacom_signature.field_ksw_signature_verify_wizard__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -185,6 +191,8 @@ msgstr "الارتفاع (نقطة)"
 
 #. module: KSW_wacom_signature
 #: model:ir.model.fields,field_description:KSW_wacom_signature.field_ksw_signature_document__id
+#: model:ir.model.fields,field_description:KSW_wacom_signature.field_ksw_signature_reset_wizard__id
+#: model:ir.model.fields,field_description:KSW_wacom_signature.field_ksw_signature_verify_wizard__id
 msgid "ID"
 msgstr "المعرف"
 
@@ -221,11 +229,15 @@ msgstr "توقيع Wacom من KSW"
 
 #. module: KSW_wacom_signature
 #: model:ir.model.fields,field_description:KSW_wacom_signature.field_ksw_signature_document__write_uid
+#: model:ir.model.fields,field_description:KSW_wacom_signature.field_ksw_signature_reset_wizard__write_uid
+#: model:ir.model.fields,field_description:KSW_wacom_signature.field_ksw_signature_verify_wizard__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
 #. module: KSW_wacom_signature
 #: model:ir.model.fields,field_description:KSW_wacom_signature.field_ksw_signature_document__write_date
+#: model:ir.model.fields,field_description:KSW_wacom_signature.field_ksw_signature_reset_wizard__write_date
+#: model:ir.model.fields,field_description:KSW_wacom_signature.field_ksw_signature_verify_wizard__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
@@ -335,11 +347,13 @@ msgstr "التقييمات"
 
 #. module: KSW_wacom_signature
 #: model:ir.model.fields,field_description:KSW_wacom_signature.field_ksw_signature_document__signature_reason
+#: model:ir.model.fields,field_description:KSW_wacom_signature.field_ksw_signature_reset_wizard__reason
 msgid "Reason"
 msgstr "السبب"
 
 #. module: KSW_wacom_signature
 #: model_terms:ir.ui.view,arch_db:KSW_wacom_signature.view_ksw_signature_document_form
+#: model_terms:ir.ui.view,arch_db:KSW_wacom_signature.view_ksw_signature_reset_wizard_form
 msgid "Reset to Draft"
 msgstr "إعادة التعيين كمسودة"
 
@@ -556,13 +570,18 @@ msgstr "بصمة SHA-256 لملف PDF الموقّع"
 
 #. module: KSW_wacom_signature
 #: model:ir.model.fields,help:KSW_wacom_signature.field_ksw_signature_document__source_pdf_sha256
-msgid "Fingerprint of the uploaded PDF. Also bound into the Wacom biometric data."
+msgid ""
+"Fingerprint of the uploaded PDF. Also bound into the Wacom biometric data."
 msgstr "بصمة ملف PDF المرفوع، وهي مرتبطة أيضًا ببيانات توقيع Wacom الحيوية."
 
 #. module: KSW_wacom_signature
 #: model:ir.model.fields,help:KSW_wacom_signature.field_ksw_signature_document__signed_pdf_sha256
-msgid "Fingerprint of the signed PDF at the moment of signing. Any later change to the file, even one byte, gives a different value."
-msgstr "بصمة ملف PDF الموقّع لحظة التوقيع. أي تعديل لاحق على الملف، ولو بايت واحد، ينتج قيمة مختلفة."
+msgid ""
+"Fingerprint of the signed PDF at the moment of signing. Any later change to "
+"the file, even one byte, gives a different value."
+msgstr ""
+"بصمة ملف PDF الموقّع لحظة التوقيع. أي تعديل لاحق على الملف، ولو بايت واحد، "
+"ينتج قيمة مختلفة."
 
 #. module: KSW_wacom_signature
 #: model:ir.model.fields,field_description:KSW_wacom_signature.field_ksw_signature_reset_wizard__document_id
@@ -605,7 +624,9 @@ msgstr "التحقق من سلامة المستند"
 msgid ""
 "The document goes back to draft. The signed PDF, its fingerprint\n"
 "                    and your reason are kept in the document history."
-msgstr "سيعود المستند إلى مسودة، مع الاحتفاظ بملف PDF الموقّع وبصمته والسبب في سجل المستند."
+msgstr ""
+"سيعود المستند إلى مسودة، مع الاحتفاظ بملف PDF الموقّع وبصمته والسبب في سجل "
+"المستند."
 
 #. module: KSW_wacom_signature
 #: model_terms:ir.ui.view,arch_db:KSW_wacom_signature.view_ksw_signature_reset_wizard_form
@@ -614,8 +635,11 @@ msgstr "لماذا يلزم تعديل هذا المستند الموقّع؟"
 
 #. module: KSW_wacom_signature
 #: model_terms:ir.ui.view,arch_db:KSW_wacom_signature.view_ksw_signature_verify_wizard_form
-msgid "Upload a signed PDF to check it was signed here and has not been changed since."
-msgstr "ارفع ملف PDF موقّعًا للتأكد من أنه وُقّع في النظام ولم يُعدَّل بعد توقيعه."
+msgid ""
+"Upload a signed PDF to check it was signed here and has not been changed "
+"since."
+msgstr ""
+"ارفع ملف PDF موقّعًا للتأكد من أنه وُقّع في النظام ولم يُعدَّل بعد توقيعه."
 
 #. module: KSW_wacom_signature
 #: model_terms:ir.ui.view,arch_db:KSW_wacom_signature.view_ksw_signature_verify_wizard_form
@@ -631,8 +655,12 @@ msgstr "نتائج التوقيع والبصمات يحددها النظام ف�
 #. module: KSW_wacom_signature
 #. odoo-python
 #: code:addons/KSW_wacom_signature/models/ksw_signature_document.py:0
-msgid "A signed document is locked. A Signature Manager can reset it to draft (with a reason, kept in the history) if it must change."
-msgstr "المستند الموقّع مقفل. يمكن لمدير التوقيعات إعادته إلى مسودة عند الضرورة، مع ذكر السبب الذي يُحفظ في السجل."
+msgid ""
+"A signed document is locked. A Signature Manager can reset it to draft (with"
+" a reason, kept in the history) if it must change."
+msgstr ""
+"المستند الموقّع مقفل. يمكن لمدير التوقيعات إعادته إلى مسودة عند الضرورة، مع "
+"ذكر السبب الذي يُحفظ في السجل."
 
 #. module: KSW_wacom_signature
 #. odoo-python
@@ -685,7 +713,9 @@ msgstr "ملف PDF الموقّع لم يتغير منذ توقيعه."
 #. module: KSW_wacom_signature
 #. odoo-python
 #: code:addons/KSW_wacom_signature/models/ksw_signature_document.py:0
-msgid "WARNING: the stored signed PDF does not match the fingerprint taken at signing."
+msgid ""
+"WARNING: the stored signed PDF does not match the fingerprint taken at "
+"signing."
 msgstr "تحذير: ملف PDF الموقّع المحفوظ لا يطابق البصمة المسجلة عند التوقيع."
 
 #. module: KSW_wacom_signature
@@ -721,5 +751,27 @@ msgstr "لا يوجد تطابق."
 #. module: KSW_wacom_signature
 #. odoo-python
 #: code:addons/KSW_wacom_signature/wizard/ksw_signature_verify_wizard.py:0
-msgid "This file is not a document signed in Odoo, or it has been changed since it was signed."
+msgid ""
+"This file is not a document signed in Odoo, or it has been changed since it "
+"was signed."
 msgstr "هذا الملف ليس مستندًا موقّعًا في النظام، أو عُدِّل بعد توقيعه."
+
+#. module: KSW_wacom_signature
+#: model_terms:ir.ui.view,arch_db:KSW_wacom_signature.view_ksw_signature_reset_wizard_form
+msgid "Discard"
+msgstr "تجاهل"
+
+#. module: KSW_wacom_signature
+#: model:ir.model.fields,field_description:KSW_wacom_signature.field_ksw_signature_verify_wizard__matched
+msgid "Matched"
+msgstr "مطابق"
+
+#. module: KSW_wacom_signature
+#: model:ir.model.fields,field_description:KSW_wacom_signature.field_ksw_signature_verify_wizard__pdf_filename
+msgid "Pdf Filename"
+msgstr "اسم ملف PDF"
+
+#. module: KSW_wacom_signature
+#: model:ir.model.fields,field_description:KSW_wacom_signature.field_ksw_signature_verify_wizard__result
+msgid "Result"
+msgstr "النتيجة"

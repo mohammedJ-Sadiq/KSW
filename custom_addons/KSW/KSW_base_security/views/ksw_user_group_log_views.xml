@@ -14,7 +14,8 @@
                 <field name="date"/>
                 <field name="user_id"/>
                 <field name="group_id"/>
-                <field name="action"/>
+                <field name="action" widget="badge"
+                       decoration-success="action == 'added'" decoration-danger="action == 'removed'"/>
                 <field name="is_implied" optional="show"/>
                 <field name="changed_by_id"/>
                 <field name="source" optional="show"/>
@@ -30,6 +31,9 @@
                 <field name="user_id"/>
                 <field name="group_id"/>
                 <field name="changed_by_id"/>
+                <filter name="waiting_for_me" string="Waiting for Me"
+                        domain="[('x_is_pending_my_action', '=', True)]"/>
+                <separator/>
                 <filter name="granted" string="Granted" domain="[('action', '=', 'added')]"/>
                 <filter name="revoked" string="Revoked" domain="[('action', '=', 'removed')]"/>
                 <separator/>

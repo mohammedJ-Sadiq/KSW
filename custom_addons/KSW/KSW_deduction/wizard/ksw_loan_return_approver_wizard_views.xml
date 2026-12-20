@@ -7,14 +7,18 @@
         <field name="arch" type="xml">
             <form string="Return Loan Request for Revision">
                 <sheet>
-                    <group string="Loan Summary" col="2">
-                        <field name="employee_name" string="Employee" readonly="1"/>
-                        <field name="amount" readonly="1"/>
-                        <field name="installments" readonly="1"/>
+                    <div class="o_ksw_facts">
+                        <div class="o_ksw_fact o_ksw_fact_wide"><span class="o_ksw_fact_label">Employee</span>
+                            <field name="employee_name" readonly="1"/></div>
+                        <div class="o_ksw_fact"><span class="o_ksw_fact_label">Amount</span>
+                            <field name="amount" readonly="1"/></div>
+                        <div class="o_ksw_fact"><span class="o_ksw_fact_label">Installments</span>
+                            <field name="installments" readonly="1"/></div>
+                        <div class="o_ksw_fact o_ksw_fact_wide"><span class="o_ksw_fact_label">Now At</span>
+                            <field name="current_state_label" readonly="1"/></div>
                         <field name="currency_id" invisible="1"/>
-                        <field name="current_state_label" string="Currently At" readonly="1"/>
-                    </group>
-                    <group string="Return Settings">
+                    </div>
+                    <group>
                         <field name="is_admin_mode" invisible="1"/>
                         <div class="alert alert-warning" role="alert"
                              colspan="2" invisible="not is_admin_mode">
@@ -39,8 +43,8 @@
                     <button string="Return for Revision"
                             name="action_confirm"
                             type="object"
-                            class="btn-warning"/>
-                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                            class="btn-primary"/>
+                    <button string="Discard" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
         </field>

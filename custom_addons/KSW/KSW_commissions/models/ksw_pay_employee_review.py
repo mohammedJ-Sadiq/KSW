@@ -53,7 +53,7 @@ class KswPayEmployeeReview(models.Model):
         search='_search_x_employee_no', string='Employee No.')
     x_ssnid = fields.Char(
         compute='_compute_employee_identifiers',
-        search='_search_x_ssnid', string='SSN No.')
+        search='_search_x_ssnid', string='Iqama / National ID No.')
 
     def init(self):
         tools.drop_view_if_exists(self.env.cr, self._table)

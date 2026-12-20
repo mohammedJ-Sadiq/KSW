@@ -2,12 +2,34 @@
 <odoo noupdate="1">
     <!-- Plain strings, no reference to the owning modules: a counter whose model
          is not installed is skipped at count time. noupdate so an admin's edits stay. -->
+    <!-- Dec 2026: vacations (annual, unpaid, extension, end of service: HR
+         reviews the penalty and the iqama renewal) apart from other time off
+         (one HR approval), so the HR Manager does not approve one as the other.
+         Existing databases get them from KSW_annual_leave's 19.0.1.21.0
+         end-migrate (same xml ids). -->
+    <record id="inbox_leave_vacations" model="ksw.home.inbox.source">
+        <field name="name">Vacations and end of service awaiting my action</field>
+        <field name="sequence">9</field>
+        <field name="model_name">hr.leave</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True), ('x_request_kind', '=', 'vacation')]</field>
+        <field name="icon">fa-plane</field>
+    </record>
     <record id="inbox_leave_approvals" model="ksw.home.inbox.source">
-        <field name="name">Time off awaiting my approval</field>
+        <field name="name">Other time off awaiting my approval</field>
         <field name="sequence">10</field>
         <field name="model_name">hr.leave</field>
-        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
-        <field name="icon">fa-plane</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True), ('x_request_kind', '!=', 'vacation')]</field>
+        <field name="icon">fa-calendar-check-o</field>
+    </record>
+    <!-- Dec 2026: the employee's own full-day time off that covers a day he
+         worked (KSW_attendance_leave). Existing databases get it from that
+         module's 19.0.1.7.0 end-migrate (same xml id). -->
+    <record id="inbox_leave_worked_day" model="ksw.home.inbox.source">
+        <field name="name">My time off on a day I worked</field>
+        <field name="sequence">11</field>
+        <field name="model_name">hr.leave</field>
+        <field name="domain">[('x_is_worked_day_fix_mine', '=', True)]</field>
+        <field name="icon">fa-exclamation-triangle</field>
     </record>
     <record id="inbox_deductions" model="ksw.home.inbox.source">
         <field name="name">Loans and deductions awaiting my action</field>
@@ -38,7 +60,7 @@
          Existing databases get these from KSW_commissions' 19.0.4.60.0
          end-migrate (same xml ids), since this file is noupdate. -->
     <record id="inbox_commission_submissions" model="ksw.home.inbox.source">
-        <field name="name">Commission submissions to check or approve</field>
+        <field name="name">Commission months to confirm, check or approve</field>
         <field name="sequence">40</field>
         <field name="model_name">ksw.pay.submission</field>
         <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
@@ -50,6 +72,17 @@
         <field name="model_name">ksw.pay.sub.batch</field>
         <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
         <field name="icon">fa-scissors</field>
+    </record>
+    <!-- Commission months to pay (Dec 2026): an approved month has
+         transfers left for the accountant to export and mark paid, returned
+         ones included. Existing databases get it from KSW_commissions'
+         19.0.4.74.0 end-migrate (same xml id). -->
+    <record id="inbox_commission_runs_to_pay" model="ksw.home.inbox.source">
+        <field name="name">Commission months to finalise or pay</field>
+        <field name="sequence">42</field>
+        <field name="model_name">ksw.pay.run</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-university</field>
     </record>
     <!-- «الرد المضاعف» change requests (Nov 2026): the department GM decides.
          Existing databases get it from KSW_client_multiplier's 19.0.1.4.0
@@ -69,11 +102,31 @@
         <field name="icon">fa-shopping-cart</field>
     </record>
     <record id="inbox_helpdesk_tickets" model="ksw.home.inbox.source">
-        <field name="name">Open tickets assigned to me</field>
+        <field name="name">Helpdesk tickets waiting for me</field>
         <field name="sequence">60</field>
         <field name="model_name">helpdesk.ticket</field>
-        <field name="domain">[('user_id', '=', uid), ('stage_id.fold', '=', False)]</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
         <field name="icon">fa-life-ring</field>
+    </record>
+    <!-- IT assets (Dec 2026): the holder confirms custody once a year; the IT
+         Team collects from leaving holders, checks what is in the store and
+         chases repairs past their expected date. -->
+    <record id="inbox_it_assets" model="ksw.home.inbox.source">
+        <field name="name">IT assets waiting for me</field>
+        <field name="sequence">62</field>
+        <field name="model_name">it.asset</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-laptop</field>
+    </record>
+    <!-- HR Desk (Dec 2026): the handler, the coordinators (To Assign) and the
+         employee asked a question. Existing databases get it from
+         KSW_hr_helpdesk's post_init_hook (same xml id). -->
+    <record id="inbox_hr_desk_tickets" model="ksw.home.inbox.source">
+        <field name="name">HR requests waiting for me</field>
+        <field name="sequence">61</field>
+        <field name="model_name">ksw.hr.ticket</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-id-badge</field>
     </record>
     <!-- Vehicles and drivers (Nov 2026): every step a person takes in Vehicle
          Allocation, Vehicle Custody and Employee Transfer, each model's own
@@ -93,11 +146,42 @@
         <field name="icon">fa-truck</field>
     </record>
     <record id="inbox_vehicle_handover_forms" model="ksw.home.inbox.source">
-        <field name="name">Vehicle handover forms (HR-12) awaiting me</field>
+        <field name="name">Vehicle handover forms awaiting me</field>
         <field name="sequence">72</field>
         <field name="model_name">ksw.vehicle.custody.request</field>
         <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
         <field name="icon">fa-file-text-o</field>
+    </record>
+    <!-- Vehicle inspection forms (Dec 2026): the workshop's findings, then
+         Accounting's values. -->
+    <record id="inbox_vehicle_inspection_forms" model="ksw.home.inbox.source">
+        <field name="name">Vehicle inspection forms awaiting me</field>
+        <field name="sequence">72</field>
+        <field name="model_name">ksw.vehicle.inspection</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-search</field>
+    </record>
+    <!-- Vehicle receipts (Dec 2026): a vehicle coming in to change hands,
+         for the workshop manager to receive and check. Existing databases get
+         it from KSW_vehicle_custody's 19.0.2.0.0 migration (same xml id). -->
+    <!-- Also counts workshop requests returned to their requester (Dec 2026;
+         renamed on existing databases by KSW_vehicle_custody 19.0.2.4.0). -->
+    <record id="inbox_vehicle_receipts" model="ksw.home.inbox.source">
+        <field name="name">Workshop requests awaiting me</field>
+        <field name="sequence">71</field>
+        <field name="model_name">ksw.workshop.request</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-sign-in</field>
+    </record>
+    <!-- TAMM (Dec 2026): a TAMM Operator sends a new actual driver and types
+         TAMM's code; also every update TAMM refused. Existing databases get it
+         from KSW_tamm's post_init_hook (same xml id). -->
+    <record id="inbox_tamm_requests" model="ksw.home.inbox.source">
+        <field name="name">TAMM updates awaiting me</field>
+        <field name="sequence">74</field>
+        <field name="model_name">ksw.tamm.request</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-id-card-o</field>
     </record>
     <record id="inbox_employee_transfers" model="ksw.home.inbox.source">
         <field name="name">Employee transfers awaiting me</field>
@@ -116,7 +200,7 @@
     <!-- Documents register (Nov 2026): HR's documents to confirm or renew,
          and the vehicles and employees still missing some. -->
     <record id="inbox_documents" model="ksw.home.inbox.source">
-        <field name="name">Documents to confirm, expiring or expired</field>
+        <field name="name">Scanned documents to confirm</field>
         <field name="sequence">80</field>
         <field name="model_name">ksw.document</field>
         <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
@@ -130,27 +214,94 @@
         <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
         <field name="icon">fa-id-card</field>
     </record>
-    <record id="inbox_vehicle_documents_missing" model="ksw.home.inbox.source">
-        <field name="name">Vehicles missing documents</field>
-        <field name="sequence">81</field>
-        <field name="model_name">ksw.fleet.vehicle</field>
-        <field name="domain">[('x_document_pending_my_action', '=', True)]</field>
-        <field name="icon">fa-truck</field>
-    </record>
-    <record id="inbox_employee_documents_missing" model="ksw.home.inbox.source">
-        <field name="name">Employees missing documents</field>
-        <field name="sequence">82</field>
-        <field name="model_name">hr.employee</field>
-        <field name="domain">[('x_document_pending_my_action', '=', True)]</field>
-        <field name="icon">fa-id-badge</field>
+    <!-- Renewals (Dec 2026): one row per document an employee or vehicle
+         must hold; replaces "Vehicles / Employees missing documents".
+         Existing databases get it from KSW_documents' 19.0.2.0.0 end-migrate. -->
+    <record id="inbox_document_renewals" model="ksw.home.inbox.source">
+        <field name="name">Documents to renew</field>
+        <field name="sequence">80</field>
+        <field name="model_name">ksw.document.requirement</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-id-card-o</field>
     </record>
     <!-- The monthly government export (Absher vehicles…): it waits here from
          the 1st until the Documents Officer applies it. -->
+    <!-- Vehicle custody (Nov 2026): a driver holding more vehicles than HR
+         allowed him, which only an unchecked route can cause. -->
+    <record id="inbox_drivers_over_vehicle_limit" model="ksw.home.inbox.source">
+        <field name="name">Drivers holding more vehicles than allowed</field>
+        <field name="sequence">84</field>
+        <field name="model_name">hr.employee</field>
+        <field name="domain">[('x_vehicles_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-car</field>
+    </record>
     <record id="inbox_document_imports" model="ksw.home.inbox.source">
         <field name="name">Government exports to import</field>
         <field name="sequence">83</field>
         <field name="model_name">ksw.document.import</field>
         <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
         <field name="icon">fa-cloud-download</field>
+    </record>
+    <!-- Dec 2026: the monthly attendance sheets a supervisor (or the Sheet
+         Manager) sends to payroll. Existing databases get it from
+         KSW_attendance_sheet's 19.0.1.14.0 end-migrate (same xml id). -->
+    <record id="inbox_attendance_sheets" model="ksw.home.inbox.source">
+        <field name="name">Attendance sheets to send to payroll</field>
+        <field name="sequence">30</field>
+        <field name="model_name">ksw.attendance.sheet</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-calendar-check-o</field>
+    </record>
+    <!-- Dec 2026: single-punch days an Attendance Administrator corrects or
+         deducts as recorded (held until then). Existing databases get it
+         from KSW_attendance_leave's 19.0.1.8.0 end-migrate (same xml id). -->
+    <record id="inbox_missing_punches" model="ksw.home.inbox.source">
+        <field name="name">Missing punches to decide</field>
+        <field name="sequence">31</field>
+        <field name="model_name">hr.attendance</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-hand-paper-o</field>
+    </record>
+    <!-- Dec 2026: a Settings or Access Rights grant another Settings
+         administrator acknowledges. Existing databases get it from
+         KSW_base_security's 19.0.1.14.0 end-migrate (same xml id). -->
+    <record id="inbox_access_grants" model="ksw.home.inbox.source">
+        <field name="name">Access grants to acknowledge</field>
+        <field name="sequence">32</field>
+        <field name="model_name">ksw.user.group.log</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-user-secret</field>
+    </record>
+    <!-- Dec 2026: Water Delivery's supervisor and dispatcher, and the vehicles
+         a department supervisor or the GM must act on. Existing databases get
+         them from KSW_water_delivery 19.0.1.28.0 / KSW_vehicle_custody
+         19.0.2.5.0 end-migrates (same xml ids). -->
+    <record id="inbox_water_captures" model="ksw.home.inbox.source">
+        <field name="name">Water deliveries to review</field>
+        <field name="sequence">33</field>
+        <field name="model_name">ksw.water.capture</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-tint</field>
+    </record>
+    <record id="inbox_water_locations" model="ksw.home.inbox.source">
+        <field name="name">Client locations to approve</field>
+        <field name="sequence">34</field>
+        <field name="model_name">ksw.water.location.request</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-map-marker</field>
+    </record>
+    <record id="inbox_water_dispatches" model="ksw.home.inbox.source">
+        <field name="name">Water dispatches to send</field>
+        <field name="sequence">35</field>
+        <field name="model_name">ksw.water.dispatch</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-paper-plane</field>
+    </record>
+    <record id="inbox_vehicles_to_settle" model="ksw.home.inbox.source">
+        <field name="name">Vehicles waiting for a decision</field>
+        <field name="sequence">36</field>
+        <field name="model_name">ksw.fleet.vehicle</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-truck</field>
     </record>
 </odoo>

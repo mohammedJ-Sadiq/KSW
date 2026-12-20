@@ -93,6 +93,7 @@ class KswWorkshopKeywordSuggestion(models.TransientModel):
 
     @api.model
     def action_open_suggestions(self):
+        self.env['ksw.workshop.request.type']._check_taxonomy_admin()
         self.search([]).unlink()          # transient, but the same session may re-open
         counts, samples = self._collect()
         top = sorted(counts.items(), key=lambda item: -item[1])[:SUGGESTION_LIMIT]
@@ -116,6 +117,7 @@ class KswWorkshopKeywordSuggestion(models.TransientModel):
     # ------------------------------------------------------------------
     def action_add_to_type(self):
         """File this word into the chosen type, and apply it to history."""
+        self.env['ksw.workshop.request.type']._check_taxonomy_admin()
         for suggestion in self:
             if not suggestion.type_id:
                 raise UserError(_(
@@ -137,6 +139,7 @@ class KswWorkshopKeywordSuggestion(models.TransientModel):
         return self.action_open_suggestions()
 
     def action_ignore(self):
+        self.env['ksw.workshop.request.type']._check_taxonomy_admin()
         Ignored = self.env['ksw.workshop.keyword.ignored']
         for suggestion in self:
             if not Ignored.search([('name', '=', suggestion.name)], limit=1):

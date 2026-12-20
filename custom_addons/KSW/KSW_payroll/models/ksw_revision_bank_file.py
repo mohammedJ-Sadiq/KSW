@@ -311,6 +311,14 @@ class KswRevisionBankFileLeaveLine(models.Model):
     _description = 'Off-Cycle Bank File: Leave Settlement'
     _order = 'employee_id, id'
 
+    @api.depends('bank_file_id', 'employee_id')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.bank_file_id.display_name,
+                rec.employee_id.name,
+            ])) or str(rec.id)
+
     bank_file_id = fields.Many2one(
         'ksw.revision.bank.file', required=True, ondelete='cascade',
         index=True)

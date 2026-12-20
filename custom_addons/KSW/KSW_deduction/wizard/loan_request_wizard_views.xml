@@ -8,99 +8,82 @@
         <field name="name">ksw.loan.request.wizard.form</field>
         <field name="model">ksw.loan.request.wizard</field>
         <field name="arch" type="xml">
+            <!-- Dialog standard: the verb as the title, one line saying
+                 what happens next, the facts in one strip, the reason, then
+                 [Submit Request] [Discard]. -->
             <form string="Request a Loan">
                 <sheet>
-                    <!-- Intro banner: explains the 4-step approval chain -->
-                    <div class="alert alert-info d-flex align-items-start"
-                         role="status">
-                        <i class="fa fa-info-circle fa-lg me-2 mt-1"
-                           title="Info" role="img" aria-label="Info"/>
-                        <div>
-                            <strong>Submit a new loan request</strong>
-                            <div class="mt-1">
-                                Your request will be reviewed in four steps:
-                                <span class="badge text-bg-secondary mx-1">1. DM</span>
-                                <i class="fa fa-angle-right mx-1"
-                                   title="then" role="img" aria-hidden="true"/>
-                                <span class="badge text-bg-secondary mx-1">2. HR</span>
-                                <i class="fa fa-angle-right mx-1"
-                                   title="then" role="img" aria-hidden="true"/>
-                                <span class="badge text-bg-secondary mx-1">3. Accounting</span>
-                                <i class="fa fa-angle-right mx-1"
-                                   title="then" role="img" aria-hidden="true"/>
-                                <span class="badge text-bg-secondary mx-1">4. GM</span>.
-                                Track progress under <b>My Loans</b>.
-                            </div>
-                        </div>
-                    </div>
-
                     <field name="employee_id" invisible="1"/>
                     <field name="currency_id" invisible="1"/>
-
-                    <!-- Step 1: Loan details -->
-                    <div class="card mb-3">
-                        <div class="card-header bg-light">
-                            <strong>Step 1 — Loan Details</strong>
+                    <div class="o_ksw_next" role="status">
+                        <i class="fa fa-info-circle" title="Info" role="img" aria-label="Info"/>
+                        <span class="o_ksw_next_text">Your direct manager, HR, Accounting and the General
+                            Manager approve it in turn, then Accounting pays it out. Follow it under
+                            <b>My Loans</b>.</span>
+                    </div>
+                    <div class="o_ksw_facts">
+                        <div class="o_ksw_fact o_ksw_fact_wide">
+                            <span class="o_ksw_fact_label">Type</span>
+                            <field name="type_id" options="{'no_create': True, 'no_open': True}"/>
                         </div>
-                        <div class="card-body">
-                            <group>
-                                <group>
-                                    <field name="type_id"
-                                           options="{'no_create': True, 'no_open': True}"/>
-                                    <field name="amount"/>
-                                    <field name="installments"/>
-                                </group>
-                                <group>
-                                    <field name="start_month"/>
-                                    <field name="installment_amount"
-                                           widget="monetary" readonly="1"/>
-                                </group>
-                            </group>
+                        <div class="o_ksw_fact">
+                            <span class="o_ksw_fact_label">Amount</span>
+                            <field name="amount"/>
+                        </div>
+                        <div class="o_ksw_fact o_ksw_fact_wide">
+                            <span class="o_ksw_fact_label">Repay By</span>
+                            <field name="plan_by" widget="radio" options="{'horizontal': true}"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="plan_by != 'amount'">
+                            <span class="o_ksw_fact_label">Monthly Amount</span>
+                            <field name="monthly_amount" required="plan_by == 'amount'"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="plan_by == 'amount'">
+                            <span class="o_ksw_fact_label">Installments</span>
+                            <field name="installments"/>
+                        </div>
+                        <div class="o_ksw_fact">
+                            <span class="o_ksw_fact_label">Starts</span>
+                            <field name="start_month"/>
+                        </div>
+                        <div class="o_ksw_fact o_ksw_fact_wide">
+                            <span class="o_ksw_fact_label">Plan</span>
+                            <field name="plan_summary"/>
                         </div>
                     </div>
-
-                    <!-- Step 2: Justification + documents -->
-                    <div class="card mb-3">
-                        <div class="card-header bg-light">
-                            <strong>Step 2 — Justification &amp; Documents</strong>
-                        </div>
-                        <div class="card-body">
-                            <group>
-                                <field name="reason" nolabel="1"
-                                       placeholder="Why do you need this loan? (required)"/>
-                            </group>
-                            <group>
-                                <field name="description" nolabel="1"
-                                       placeholder="Additional notes, repayment preferences..."/>
-                            </group>
-                            <separator string="Supporting Documents"/>
-                            <field name="attachment_ids" widget="many2many_binary"/>
-                        </div>
+                    <field name="x_art92_status" invisible="1"/>
+                    <div class="o_ksw_next o_ksw_next_warn" role="status" invisible="x_art92_status != 'consent'">
+                        <i class="fa fa-file-text-o" title="Consent" role="img" aria-label="Consent"/>
+                        <span class="o_ksw_next_text">The installment is over 10% of your salary: attach your
+                            <b>signed consent</b> to this monthly deduction below (Labour Law, Art. 92).</span>
                     </div>
-
-                    <!-- Live summary recap -->
-                    <div class="alert alert-secondary" role="status"
-                         invisible="not amount or not installments">
-                        <strong>Summary</strong>
-                        <div class="mt-1">
-                            You are requesting
-                            <b><field name="amount" widget="monetary"
-                                      class="oe_inline"/></b>
-                            over
-                            <b><field name="installments" class="oe_inline"/></b>
-                            month(s) —
-                            approximately
-                            <b><field name="installment_amount"
-                                      widget="monetary" class="oe_inline"/></b>
-                            per month starting
-                            <b><field name="start_month" class="oe_inline"/></b>.
-                        </div>
+                    <div class="o_ksw_next o_ksw_next_alert" role="alert" invisible="x_art92_status != 'over_half'">
+                        <i class="fa fa-balance-scale" title="Legal limit" role="img" aria-label="Legal limit"/>
+                        <span class="o_ksw_next_text">With your other deductions, <b>more than half your salary</b>
+                            would be deducted in a month, which the law does not allow (Art. 92).
+                            Ask for a smaller installment or more months.</span>
                     </div>
+                    <div class="o_ksw_section">
+                        <div class="o_ksw_section_title">Reason</div>
+                        <field name="reason" placeholder="Why do you need this loan? (required)"/>
+                    </div>
+                    <div class="o_ksw_section">
+                        <div class="o_ksw_section_title">Notes</div>
+                        <field name="description" placeholder="Repayment preferences, anything the approvers should know..."/>
+                    </div>
+                    <!-- Labour Law Art. 92: asked for here, not by the GM at the end. -->
+                    <div class="o_ksw_section" invisible="x_art92_status != 'consent'">
+                        <div class="o_ksw_section_title">Your Signed Consent</div>
+                        <field name="consent_attachment_ids" widget="many2many_binary"
+                               required="x_art92_status == 'consent'"/>
+                    </div>
+                    <!-- The upload button carries the field's label itself. -->
+                    <field name="attachment_ids" widget="many2many_binary"/>
                 </sheet>
                 <footer>
                     <button name="action_submit" type="object"
                             string="Submit Request" class="btn-primary"/>
-                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                    <button special="cancel" string="Discard" class="btn-secondary"/>
                 </footer>
             </form>
         </field>
@@ -152,7 +135,9 @@
         <field name="view_mode">list,form</field>
         <field name="view_id" ref="ksw_deduction_view_list_my_loans"/>
         <field name="domain">[('is_loan', '=', True), '|', ('employee_id.user_id', '=', uid), ('employee_id.parent_id.user_id', '=', uid)]</field>
-        <field name="context">{'search_default_active': 1}</field>
+        <!-- In Progress, not Active: a request still waiting for its approvals
+             is a draft, and the requester must see it. -->
+        <field name="context">{'search_default_in_progress': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 You have no loan requests yet

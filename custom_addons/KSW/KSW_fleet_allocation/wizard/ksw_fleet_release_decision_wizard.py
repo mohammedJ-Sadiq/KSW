@@ -18,7 +18,7 @@ class KswFleetReleaseDecisionWizard(models.TransientModel):
     vehicle_types = fields.Char(compute='_compute_sources')
     decision = fields.Selection([
         ('transfer', 'Give them to a department that asked'),
-        ('holding', 'Send to workshop and hold'),
+        ('holding', 'Send to Workshop: Check then Hold'),
         ('keep', 'Keep them where they are'),
     ], required=True, default='transfer')
     with_driver = fields.Boolean(compute='_compute_sources')
@@ -59,9 +59,10 @@ class KswFleetReleaseDecisionWizard(models.TransientModel):
 
     def action_confirm(self):
         self.ensure_one()
-        if not self.env['ksw.fleet.request']._ksw_fleet_is_gm():
-            raise UserError(_('Only the GM decides a release.'))
         lines = self.release_line_ids.sudo()
+        Request = self.env['ksw.fleet.request']
+        if not all(Request._ksw_fleet_is_gm(dept) for dept in lines.department_id):
+            raise UserError(_('Only the GM of the releasing unit decides a release.'))
         if not lines:
             raise UserError(_('Tick at least one vehicle.'))
         decided = lines.filtered(lambda l: l.decision != 'pending' or l.request_id.state != 'submitted')

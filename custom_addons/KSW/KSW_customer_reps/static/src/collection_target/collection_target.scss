@@ -1,0 +1,150 @@
+// Collection Target. Progress uses the accent (one ramp, no status colours);
+// status badges carry their label, never colour alone.
+.o_ksw_ct {
+    background: $body-bg;
+
+    .o_ksw_ct_head .form-control,
+    .o_ksw_ct_head .form-select {
+        width: auto;
+    }
+    .o_ksw_ct_month {
+        max-width: 160px;
+    }
+    .o_ksw_ct_search {
+        min-width: 220px;
+        max-width: 320px;
+        flex: 1 1 220px;
+
+        .form-control {
+            width: 100%;
+            padding-inline-start: 2rem;
+            border-radius: 2rem;
+        }
+    }
+    .o_ksw_ct_search_icon {
+        inset-inline-start: 0.8rem;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .o_ksw_ct_kpis {
+        display: grid;
+        grid-template-columns: minmax(280px, 2fr) repeat(auto-fit, minmax(140px, 1fr));
+        gap: 12px;
+    }
+    .o_ksw_ct_kpi {
+        display: block;
+        text-align: start;
+        padding: 10px 14px;
+        border: 1px solid $border-color;
+        border-radius: 8px;
+        background: $body-bg;
+        color: inherit;
+        min-width: 0;
+    }
+    .o_ksw_ct_kpi_click {
+        cursor: pointer;
+
+        &:hover {
+            border-color: $primary;
+        }
+    }
+    .o_ksw_ct_kpi_on {
+        border-color: $primary;
+        box-shadow: inset 0 0 0 1px $primary;
+    }
+    .o_ksw_ct_kpi_label {
+        font-size: 0.78rem;
+        color: $text-muted;
+    }
+    .o_ksw_ct_kpi_value {
+        font-size: 1.35rem;
+        font-weight: 600;
+    }
+    .o_ksw_ct_kpi_sub {
+        font-size: 0.75rem;
+        color: $text-muted;
+        line-height: 1.3;
+    }
+    .o_ksw_ct_hero {
+        font-size: 1.8rem;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    // Progress: filled part = accent, track = a light step of the same hue
+    .o_ksw_ct_meter {
+        height: 8px;
+        border-radius: 4px;
+        background: rgba(#2a78d6, 0.18);
+        overflow: hidden;
+        min-width: 40px;
+    }
+    .o_ksw_ct_meter_fill {
+        height: 100%;
+        border-radius: 4px;
+        background: #2a78d6;
+    }
+
+    .o_ksw_ct_table {
+        font-size: 0.86rem;
+
+        thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: $body-tertiary-bg;
+            font-size: 0.74rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+        }
+        tfoot td {
+            position: sticky;
+            bottom: 0;
+            background: $body-tertiary-bg;
+            font-weight: 600;
+            border-top: 2px solid $border-color;
+        }
+        td {
+            vertical-align: middle;
+        }
+    }
+    .o_ksw_ct_num {
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+    .o_ksw_ct_name_col {
+        min-width: 280px;
+        max-width: 460px;
+    }
+    .o_ksw_ct_progress_col {
+        width: 170px;
+    }
+    .o_ksw_ct_group td {
+        background: $body-secondary-bg;
+        cursor: pointer;
+    }
+    .o_ksw_ct_group_house td {
+        color: $text-muted;
+    }
+    .o_ksw_ct_indent {
+        padding-inline-start: 2rem;
+    }
+    .o_ksw_ct_actions {
+        visibility: hidden;
+    }
+    .o_ksw_ct_row:hover .o_ksw_ct_actions {
+        visibility: visible;
+    }
+    .o_ksw_ct_cell {
+        color: inherit;
+        text-decoration: none;
+
+        &:hover {
+            color: $primary;
+            text-decoration: underline;
+        }
+    }
+}

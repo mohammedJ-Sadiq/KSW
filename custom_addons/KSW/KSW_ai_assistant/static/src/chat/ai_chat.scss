@@ -107,3 +107,26 @@
         margin: 0;
     }
 }
+
+// Home (Dec 2026): one input line, so the waiting list and the apps stay within
+// reach. The suggestions and the note appear once the box is in use; on a
+// phone the block leaves Home (the wand in the top bar opens the same chat).
+.ksw_ai_home {
+    .ksw_home_section_head {
+        display: none;
+    }
+    .ksw_ai_examples,
+    .ksw_ai_note {
+        display: none;
+    }
+    &:focus-within .ksw_ai_examples {
+        display: flex;
+    }
+    &:focus-within .ksw_ai_note,
+    .ksw_ai:has(.ksw_ai_turns) .ksw_ai_note {
+        display: block;
+    }
+    @include media-breakpoint-down(md) {
+        display: none;
+    }
+}

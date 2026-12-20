@@ -45,7 +45,7 @@ class TestLoanPaymentWizard(DeductionCommon):
         self.assertEqual(ded.state, 'active')
         return ded
 
-    def _wizard(self, ded, payment_amount, note='', user=None, mode=None):
+    def _wizard(self, ded, payment_amount, note='Receipt T-1', user=None, mode=None):
         Wizard = self.env['ksw.loan.payment.wizard']
         if user is not None:
             Wizard = Wizard.with_user(user)
@@ -54,12 +54,13 @@ class TestLoanPaymentWizard(DeductionCommon):
             'payment_amount': payment_amount,
             'payment_date': self.this_month,
             'note': note,
+            'payment_method': 'bank',
         }
         if mode is not None:
             vals['application_mode'] = mode
         return Wizard.create(vals)
 
-    def _redistribute_wizard(self, ded, payment_amount, note='', user=None):
+    def _redistribute_wizard(self, ded, payment_amount, note='Receipt T-1', user=None):
         return self._wizard(ded, payment_amount, note=note, user=user,
                             mode='redistribute')
 
@@ -427,7 +428,7 @@ class TestNonLoanPaymentWizard(DeductionCommon):
         self.assertEqual(ded.state, 'active')
         return ded
 
-    def _wizard(self, ded, payment_amount, note='', user=None, mode=None):
+    def _wizard(self, ded, payment_amount, note='Receipt T-1', user=None, mode=None):
         Wizard = self.env['ksw.loan.payment.wizard']
         if user is not None:
             Wizard = Wizard.with_user(user)
@@ -436,6 +437,7 @@ class TestNonLoanPaymentWizard(DeductionCommon):
             'payment_amount': payment_amount,
             'payment_date': self.this_month,
             'note': note,
+            'payment_method': 'bank',
         }
         if mode is not None:
             vals['application_mode'] = mode

@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from odoo import fields
 from odoo.exceptions import UserError
+from odoo.addons.KSW_base_security.tests.common import ksw_make_default_gm
 from odoo.tests import TransactionCase, tagged
 
 
@@ -24,6 +25,7 @@ class TestEmployeeTransfer(TransactionCase):
         cls.bravo_boss = _user('et_bravo_boss', 'KSW_employee_transfer.group_transfer_requester')
         cls.hr = _user('et_hr', 'KSW_employee_transfer.group_transfer_hr')
         cls.gm = _user('et_gm', 'KSW_employee_transfer.group_transfer_gm')
+        ksw_make_default_gm(cls.env, cls.gm)  # the GM of the (default) unit, not just the group
         Department = cls.env['hr.department']
         cls.dept_a = Department.create({'name': 'ET Alpha', 'manager_id': cls.manager.employee_id.id})
         cls.dept_b = Department.create({'name': 'ET Bravo', 'manager_id': cls.bravo_boss.employee_id.id})

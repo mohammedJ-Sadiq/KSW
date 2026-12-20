@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ksw_vehicle_inspection_form_deduction" model="ir.ui.view">
+        <field name="name">ksw.vehicle.inspection.form.deduction</field>
+        <field name="model">ksw.vehicle.inspection</field>
+        <field name="inherit_id" ref="KSW_vehicle_custody.view_ksw_vehicle_inspection_form"/>
+        <field name="arch" type="xml">
+            <field name="charge_employee_id" position="after">
+                <field name="deduction_id" invisible="not deduction_id" readonly="1"/>
+            </field>
+        </field>
+    </record>
+</odoo>

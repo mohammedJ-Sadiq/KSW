@@ -70,8 +70,15 @@ class TestHomeCounters(TransactionCase):
             [('module', '=', 'KSW_backend_theme'), ('model', '=', 'ksw.home.inbox.source')]).mapped('res_id')
         seeded = self.Source.with_context(active_test=False).browse(res_ids)
         # 6 original + 4 vehicles and drivers + 3 documents + 1 commission
-        # sub-batches + 1 commission-only settlement + 1 document requests (Nov 2026).
-        self.assertEqual(len(seeded), 19)
+        # sub-batches + 1 commission-only settlement + 1 document requests (Nov 2026)
+        # + 1 TAMM updates (Dec 2026) + 1 commission months to pay (Dec 2026)
+        # + 1 vehicle inspection forms (Dec 2026)
+        # + 1 time off on a worked day (Dec 2026) + 1 vehicle receipts (Dec 2026)
+        # + 1 attendance sheets to send to payroll (Dec 2026)
+        # + 1 missing punches to decide (Dec 2026) + 1 IT assets (Dec 2026)
+        # + 1 HR requests (Dec 2026)
+        # - 1 documents: renewals replace the two "missing documents" lines (Dec 2026).
+        self.assertEqual(len(seeded), 34)
         admin = self.env.ref('base.user_admin')
         for source in seeded:
             Model = self.env.get(source.model_name)

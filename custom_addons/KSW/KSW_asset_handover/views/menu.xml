@@ -11,6 +11,12 @@
     <!-- KSW_helpdesk's asset menus, moved under this app. Each override
          repeats name/parent/action (gotcha #1: a partial <menuitem> override
          resets them). uninstall_hook moves them back to the Helpdesk. -->
+    <menuitem id="KSW_helpdesk.menu_helpdesk_assets_waiting"
+              name="Waiting for Me"
+              parent="menu_it_assets_root"
+              action="KSW_helpdesk.action_it_asset_waiting"
+              sequence="5"/>
+
     <menuitem id="KSW_helpdesk.menu_helpdesk_assets_all"
               name="Assets"
               parent="menu_it_assets_root"
@@ -24,10 +30,16 @@
               sequence="20"/>
 
     <menuitem id="KSW_helpdesk.menu_helpdesk_assets_maintenance"
-              name="Maintenance"
+              name="Repairs"
               parent="menu_it_assets_root"
               action="KSW_helpdesk.it_asset_maintenance_action"
               sequence="30"/>
+
+    <menuitem id="KSW_helpdesk.menu_helpdesk_asset_report"
+              name="Asset Report"
+              parent="menu_it_assets_root"
+              action="KSW_helpdesk.action_it_asset_report_wizard"
+              sequence="35"/>
 
     <menuitem id="menu_it_assets_consumables"
               name="Consumables"

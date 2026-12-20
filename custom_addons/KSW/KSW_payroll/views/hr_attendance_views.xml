@@ -47,6 +47,45 @@
         </field>
     </record>
 
+    <!-- Daily Attendance (Dec 2026): the deduction the day costs, HR only
+         like the field itself. -->
+    <record id="hr_attendance_view_list_daily_deduction" model="ir.ui.view">
+        <field name="name">hr.attendance.list.daily.deduction</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="KSW_attendance_leave.hr_attendance_view_list_daily"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='x_leave_ids']" position="before">
+                <field name="x_currency_id" column_invisible="1" groups="hr.group_hr_user"/>
+                <field name="x_deduction_amount" string="Deduction" sum="Deduction" groups="hr.group_hr_user"
+                       options="{'no_symbol': true}" invisible="not x_deduction_amount"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_attendance_view_form_daily_deduction" model="ir.ui.view">
+        <field name="name">hr.attendance.form.daily.deduction</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="KSW_attendance_leave.hr_attendance_view_form_daily"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('o_ksw_facts')]" position="inside">
+                <div class="o_ksw_fact" groups="hr.group_hr_user"><span class="o_ksw_fact_label">Deduction</span>
+                    <field name="x_currency_id" invisible="1"/>
+                    <field name="x_deduction_amount"/></div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_attendance_view_pivot_daily_deduction" model="ir.ui.view">
+        <field name="name">hr.attendance.pivot.daily.deduction</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="KSW_attendance_leave.hr_attendance_view_pivot_daily"/>
+        <field name="arch" type="xml">
+            <xpath expr="//pivot" position="inside">
+                <field name="x_deduction_amount" type="measure" groups="hr.group_hr_user"/>
+            </xpath>
+        </field>
+    </record>
+
 </odoo>
 
 

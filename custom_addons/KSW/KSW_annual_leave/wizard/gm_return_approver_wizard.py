@@ -1,6 +1,7 @@
 from markupsafe import Markup
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_annual_leave.models.hr_leave import LEAVE_STEP
 
 SETTINGS_ADMIN_GROUP = 'base.group_system'
 
@@ -152,7 +153,8 @@ class GmReturnApproverWizard(models.TransientModel):
         # behind: everything in it is a legitimate target.
         position = (_CHAIN_ORDER.index(current) if current in _CHAIN_ORDER
                     else len(_CHAIN_ORDER))
-        return list(_CHAIN_ORDER[:position])
+        # Not to a step the employee's unit switched off (nobody acts there).
+        return [code for code in _CHAIN_ORDER[:position] if leave._ksw_step_runs(code)]
 
     @api.model
     def _holds_current_step(self, leave):
@@ -169,7 +171,7 @@ class GmReturnApproverWizard(models.TransientModel):
             return user.has_group('KSW_annual_leave.group_annual_leave_hr')
         if current == 'pending_acc':
             return user in leave._department_accountant_users(leave)
-        return leave._department_gm_user(leave) == user
+        return leave._ksw_is_gm_signer(leave, user)
 
     @api.model
     def _steps_for_codes(self, codes):
@@ -267,7 +269,8 @@ class GmReturnApproverWizard(models.TransientModel):
             write_vals = dict(_CLEAR_STAMPS.get(target, {}))
             write_vals['x_annual_approval_state'] = target
         if write_vals:
-            leave.write(write_vals)
+            # A return is a step move: the chain guard lets it through.
+            leave.with_context(ksw_leave_step=LEAVE_STEP).write(write_vals)
 
         # The target step decides whether GM final approval still stands, so
         # the side effects that hang off it are re-derived rather than listed
@@ -316,10 +319,8 @@ class GmReturnApproverWizard(models.TransientModel):
             # Sending a request back to a GM step means one person: that
             # department's GM. Notifying the whole GM group would be the very
             # broadcast this feature exists to stop.
-            gm_user = leave._department_gm_user(leave)
-            partner_ids = (
-                [gm_user.partner_id.id] if gm_user and gm_user.partner_id else []
-            )
+            # The GM and whoever signs for him (Dec 2026, business units).
+            partner_ids = leave._department_gm_signer_users(leave).mapped('partner_id').ids
         elif target == 'pending_acc':
             # Likewise derived from the department: its accounting team,
             # not every member of the group.

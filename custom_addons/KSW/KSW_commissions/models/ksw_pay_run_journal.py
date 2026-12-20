@@ -200,7 +200,7 @@ class KswPayRun(models.Model):
                         _('Monthly commissions'), who, month),
                 })
 
-            rows += Journal.employee_block(debits)
+            rows += Journal.employee_block(debits, employee=employee)
             rows += self._bas_offset_rows(line, by_line, who, month).get(
                 self._bas_journal_date(), [])
 

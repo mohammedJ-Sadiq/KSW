@@ -57,26 +57,22 @@
                             <button t-if="state.data.can_set_default" type="button" class="btn btn-link btn-sm"
                                     t-on-click="configureCounters">Configure</button>
                         </div>
-                        <div t-if="waitingTotal" class="ksw_home_cards">
-                            <button t-foreach="state.data.counters" t-as="counter" t-key="counter.id"
-                                    type="button" class="ksw_home_card" t-on-click="() => this.openCounter(counter)">
-                                <i t-attf-class="fa {{ counter.icon }}" aria-hidden="true"/>
-                                <span class="ksw_home_card_count" t-esc="counter.count"/>
-                                <span class="ksw_home_card_label" t-esc="counter.name"/>
+                        <t t-if="waitingTotal">
+                            <div class="ksw_home_rows">
+                                <button t-foreach="shownWaiting" t-as="row" t-key="row.key" type="button"
+                                        t-attf-class="ksw_home_row {{ row.alert ? 'ksw_home_row_alert' : '' }}"
+                                        t-on-click="row.open">
+                                    <i t-attf-class="fa {{ row.icon }}" aria-hidden="true"/>
+                                    <span class="ksw_home_row_label" t-esc="row.label"/>
+                                    <span class="ksw_home_row_count" t-esc="row.count"/>
+                                </button>
+                            </div>
+                            <button t-if="moreWaiting > 0" type="button" class="btn btn-link btn-sm ksw_home_more"
+                                    t-on-click="toggleWaiting">
+                                <t t-if="state.showAllWaiting">Show less</t>
+                                <t t-else="">Show all <t t-esc="waitingRows.length"/></t>
                             </button>
-                            <button t-if="state.data.activities.overdue" type="button"
-                                    class="ksw_home_card ksw_home_card_alert" t-on-click="() => this.openActivities('overdue')">
-                                <i class="fa fa-clock-o" aria-hidden="true"/>
-                                <span class="ksw_home_card_count" t-esc="state.data.activities.overdue"/>
-                                <span class="ksw_home_card_label">Overdue activities</span>
-                            </button>
-                            <button t-if="state.data.activities.today" type="button"
-                                    class="ksw_home_card" t-on-click="() => this.openActivities('today')">
-                                <i class="fa fa-calendar-check-o" aria-hidden="true"/>
-                                <span class="ksw_home_card_count" t-esc="state.data.activities.today"/>
-                                <span class="ksw_home_card_label">Activities due today</span>
-                            </button>
-                        </div>
+                        </t>
                         <p t-else="" class="ksw_home_clear">
                             <i class="fa fa-check-circle" aria-hidden="true"/>
                             <span>All clear. No approvals or activities are waiting for you.</span>
@@ -110,6 +106,8 @@
                                    t-att-tabindex="state.editing ? -1 : 0">
                                     <img t-if="app.webIconData" t-att-src="app.webIconData" alt=""/>
                                     <span t-esc="app.label"/>
+                                    <span t-if="!state.editing and appBadge(app)" class="ksw_home_app_badge"
+                                          t-esc="appBadge(app)"/>
                                 </a>
                                 <button t-if="state.editing" type="button" class="ksw_home_app_eye"
                                         t-att-aria-pressed="isHidden(app) ? 'true' : 'false'"

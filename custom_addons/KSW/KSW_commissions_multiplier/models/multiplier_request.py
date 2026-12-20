@@ -12,6 +12,13 @@ Rule (user, 17 Nov 2026): approved and paid are different things.
   driver's next open month as a «Driver Trips Remainder» line, which the GM
   approves with that month like any other.
 
+What a driver is owed for a paid month is the paid amount **plus every
+difference already carried from it** (``x_carried_from_id``), so a second
+change for the same days, or a withdrawn approval (Review Decision, Dec
+2026), carries only what is still owed. A carried row still open (its month
+not handed over, approved or paid) is adjusted in place rather than
+answered by a second row.
+
 Only the drivers BAS shows carrying this client's loads between the
 effective date and the client's next change are touched; their quantity is
 re-imported exactly as the importer computes it, so the result is the same
@@ -41,6 +48,12 @@ class KswClientMultiplierRequestReweigh(models.Model):
             rec._reweigh_driver_trips()
         return res
 
+    def _after_withdraw(self, withdrawn_value):
+        res = super()._after_withdraw(withdrawn_value)
+        for rec in self:
+            rec._reweigh_driver_trips(change=(withdrawn_value, rec.old_multiplier))
+        return res
+
     def _reweigh_span(self):
         """Days whose loads now carry this request's value, both ends included."""
         self.ensure_one()
@@ -51,8 +64,13 @@ class KswClientMultiplierRequestReweigh(models.Model):
         end = min(until, today) if until else today
         return start, end
 
-    def _reweigh_driver_trips(self):
+    def _reweigh_driver_trips(self, change=None):
+        """Re-import the driver trips this request's days reach.
+
+        ``change`` is the (from, to) value for the texts: the approval by
+        default, the other way round when the approval is withdrawn."""
         self.ensure_one()
+        change = change or (self.old_multiplier, self.new_multiplier)
         Batch = self.env['ksw.pay.batch'].sudo()
         Run = self.env['ksw.pay.run'].sudo()
         start, end = self._reweigh_span()
@@ -74,6 +92,11 @@ class KswClientMultiplierRequestReweigh(models.Model):
             ('period', '<=', end),
         ], order='period, id')
 
+        carried_rows = defaultdict(lambda: self.env['ksw.pay.entry'])
+        for row in self.env['ksw.pay.entry'].sudo().search(
+                [('x_carried_from_id', 'in', entries.ids)], order='id'):
+            carried_rows[row.x_carried_from_id.id] |= row
+
         fetched = {}
         results = []
         touched = defaultdict(lambda: self.env['hr.employee'])
@@ -92,7 +115,10 @@ class KswClientMultiplierRequestReweigh(models.Model):
             data = Batch._bas_merge(fetched[(day_from, day_to)], keys)
             new_qty = round(data['mult'], 2) if data else 0.0
             old_qty = round(entry.quantity, 2)
-            if abs(new_qty - old_qty) < 0.005:
+            carried = carried_rows[entry.id]
+            # A paid month that already had a difference carried is checked
+            # even at its paid quantity: the carried amount may be what is wrong.
+            if abs(new_qty - old_qty) < 0.005 and not carried:
                 continue
             row = {'entry': entry, 'old': old_qty, 'new': new_qty}
             paid = entry.x_vacation_payslip_id or entry.period in \
@@ -101,7 +127,11 @@ class KswClientMultiplierRequestReweigh(models.Model):
                 row['how'] = 'skipped'
                 row['note'] = _('no weighted load left; left for a person to check')
             elif paid:
-                row.update(self._carry_difference(entry, new_qty))
+                row.update(self._carry_difference(entry, new_qty, carried, change))
+                if row['how'] == 'paid_no_change' and abs(new_qty - old_qty) < 0.005:
+                    continue
+            elif abs(new_qty - old_qty) < 0.005:
+                continue
             else:
                 old_amount = entry.amount
                 entry.write({'quantity': new_qty})
@@ -119,8 +149,12 @@ class KswClientMultiplierRequestReweigh(models.Model):
         self._post_reweigh(results, start, end)
         return results
 
-    def _carry_difference(self, entry, new_qty):
-        """The paid month stays as paid; its difference goes to the next open one."""
+    def _carry_difference(self, entry, new_qty, carried=None, change=None):
+        """The paid month stays as paid; what it is still owed goes to the
+        next open one: the re-weighed amount less what was paid and what
+        was already carried from it."""
+        carried = carried or self.env['ksw.pay.entry']
+        old, new = change or (self.old_multiplier, self.new_multiplier)
         if entry.amount_override:
             return {'how': 'skipped',
                     'note': _('its amount was set by hand, so the difference '
@@ -134,10 +168,31 @@ class KswClientMultiplierRequestReweigh(models.Model):
             date=entry.date or entry.period,
             band_scale=entry._band_scale(),
         )
-        diff = round(new_amount - entry.amount, 2)
+        diff = round(new_amount - entry.amount - sum(carried.mapped('amount')), 2)
         if abs(diff) < 0.005:
             return {'how': 'paid_no_change', 'diff': 0.0}
+        reason = _('فرق ردود السائقين — %(ref)s: «الرد المضاعف» %(old)s → %(new)s '
+                   'من %(day)s (%(month)s)',
+                   ref=self.name, old=old, new=new, day=self.effective_date,
+                   month=entry.period.strftime('%m/%Y'))
+        details = _('%(month)s was already paid on %(qty_old).2f weighted trips; '
+                    're-weighed it is %(qty_new).2f.',
+                    month=entry.period.strftime('%B %Y'),
+                    qty_old=entry.quantity, qty_new=new_qty)
         department = entry.batch_id.department_id
+        gm = gm_for_department(self.env, department)
+        still_open = carried.filtered(lambda r: self._takes_rows(
+            r.batch_id, entry.employee_id, gm, row=r))[-1:]
+        if still_open:
+            amount = round(still_open.amount + diff, 2)
+            if abs(amount) < 0.005:
+                where = still_open.batch_id
+                still_open.unlink()
+                return {'how': 'carry_removed', 'diff': diff, 'removed_from': where}
+            still_open.write({
+                'amount': amount, 'reason': reason, 'x_multiplier_request_id': self.id,
+                'details': '%s\n%s' % (still_open.details or '', details)})
+            return {'how': 'carry_adjusted', 'diff': diff, 'carried': still_open}
         target = self._next_open_batch(entry.employee_id, department, entry.period)
         if not target:
             return {'how': 'skipped', 'diff': diff,
@@ -147,17 +202,23 @@ class KswClientMultiplierRequestReweigh(models.Model):
             'employee_id': entry.employee_id.id,
             'quantity': 1.0,
             'amount': diff,
-            'reason': _('فرق ردود السائقين — %(ref)s: «الرد المضاعف» %(old)s → %(new)s '
-                        'من %(day)s (%(month)s)',
-                        ref=self.name, old=self.old_multiplier,
-                        new=self.new_multiplier, day=self.effective_date,
-                        month=entry.period.strftime('%m/%Y')),
-            'details': _('%(month)s was already paid on %(qty_old).2f weighted trips; '
-                         're-weighed it is %(qty_new).2f.',
-                         month=entry.period.strftime('%B %Y'),
-                         qty_old=entry.quantity, qty_new=new_qty),
+            'reason': reason,
+            'details': details,
+            'x_carried_from_id': entry.id,
+            'x_multiplier_request_id': self.id,
         })
         return {'how': 'carried', 'diff': diff, 'carried': carried}
+
+    def _takes_rows(self, batch, employee, gm, row=None):
+        """Whether ``batch`` (and ``row`` in it) can still change for
+        ``employee``: his month not paid or locked, the batch in Draft and
+        not handed over or approved as a whole."""
+        if row is not None and row.state != 'draft':
+            return False
+        return bool(batch) and batch.state == 'draft' \
+            and batch.submission_id.state not in HANDED_STATES + ('approved',) \
+            and not self.env['ksw.pay.run']._months_paid_to(employee, {batch.period}) \
+            and not period_is_locked(self.env, batch.period, gm=gm)
 
     def _next_open_batch(self, employee, department, paid_period):
         """The first month after ``paid_period`` that can still take a row for
@@ -200,12 +261,15 @@ class KswClientMultiplierRequestReweigh(models.Model):
             'corrected': _('corrected in place'),
             'carried': _('month paid: difference carried'),
             'paid_no_change': _('month paid: same amount'),
+            'carry_adjusted': _('month paid: carried difference adjusted'),
+            'carry_removed': _('month paid: carried difference removed'),
             'skipped': _('not changed'),
         }
         rows = Markup()
         for r in results:
             entry = r['entry']
-            where = r.get('carried') and r['carried'].batch_id.display_name or ''
+            batch = r['carried'].batch_id if r.get('carried') else r.get('removed_from')
+            where = batch.display_name if batch else ''
             rows += Markup(
                 '<tr><td>%(emp)s</td><td>%(month)s</td><td>%(old).2f → %(new).2f</td>'
                 '<td>%(diff)+.2f</td><td>%(how)s%(where)s%(note)s</td></tr>'
@@ -229,5 +293,6 @@ class KswClientMultiplierRequestReweigh(models.Model):
         }
         self.sudo().message_post(body=body, subtype_xmlid='mail.mt_note')
         for batch in {r['entry'].batch_id for r in results} | {
-                r['carried'].batch_id for r in results if r.get('carried')}:
+                r['carried'].batch_id for r in results if r.get('carried')} | {
+                r['removed_from'] for r in results if r.get('removed_from')}:
             batch.sudo().message_post(body=body, subtype_xmlid='mail.mt_note')

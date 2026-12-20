@@ -1,0 +1,6 @@
+// A vehicle receipt's card on the workshop board: an amber edge, so it never
+// reads as a repair (integration_views.xml, receipt marks).
+.o_kanban_record .o_ksw_receipt_card,
+.o_kanban_record.o_ksw_receipt_card {
+    border-inline-start: 4px solid var(--warning, #f0ad4e) !important;
+}

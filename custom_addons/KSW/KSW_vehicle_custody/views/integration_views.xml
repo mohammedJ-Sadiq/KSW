@@ -1,11 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- A release request shows each vehicle's HR-12 once the GM has decided. -->
+    <!-- A release request shows each vehicle's handover form once the GM has decided. -->
     <record id="view_ksw_fleet_request_form_custody" model="ir.ui.view">
         <field name="name">ksw.fleet.request.form.custody</field>
         <field name="model">ksw.fleet.request</field>
         <field name="inherit_id" ref="KSW_fleet_allocation.view_ksw_fleet_request_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//sheet/*[1]" position="before">
+                <div class="alert alert-info" role="status" invisible="not x_replacement_summary">
+                    <field name="x_replacement_summary" readonly="1"/>
+                </div>
+            </xpath>
             <xpath expr="//field[@name='release_line_ids']/list/field[@name='status']" position="after">
                 <field name="x_custody_request_id" optional="show" readonly="1"/>
                 <field name="x_custody_state" optional="show"/>
@@ -19,10 +24,11 @@
         <field name="model">ksw.fleet.move</field>
         <field name="inherit_id" ref="KSW_fleet_allocation.view_ksw_fleet_move_list"/>
         <field name="arch" type="xml">
-            <button name="action_receive" position="before">
-                <button name="action_open_custody_form" type="object" string="HR-12" icon="fa-file-text-o"
+            <!-- The row button, not the header one: a bare name match hits the header first. -->
+            <xpath expr="/list/button[@name='action_receive']" position="before">
+                <button name="action_open_custody_form" type="object" string="Handover Form" icon="fa-file-text-o"
                         invisible="kind != 'transfer' or state != 'in_transfer'"/>
-            </button>
+            </xpath>
         </field>
     </record>
 
@@ -44,26 +50,262 @@
         </field>
     </record>
 
-    <!-- The checkup shows its form, and why it cannot complete yet. -->
+    <!-- The vehicle receipt: the workshop request raised for a change of
+         hands. Its own steps, its own buttons; the handover it issues is a
+         separate form, one click away. -->
     <record id="view_ksw_workshop_request_form_custody" model="ir.ui.view">
         <field name="name">ksw.workshop.request.form.custody</field>
         <field name="model">ksw.workshop.request</field>
         <field name="inherit_id" ref="KSW_workshop.view_ksw_workshop_request_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_start']" position="attributes">
+                <attribute name="invisible">state != 'new' or x_receipt_reason</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_start']" position="after">
+                <button name="action_start" type="object" string="Vehicle Received" class="oe_highlight"
+                        groups="KSW_workshop.group_workshop_manager"
+                        invisible="state != 'new' or not x_receipt_reason"
+                        confirm="The vehicle is at the workshop: it leaves its driver's custody now. Confirm?"/>
+                <button name="action_receipt_good" type="object" string="Condition Good" class="oe_highlight"
+                        invisible="not x_can_receipt"
+                        confirm="No misuse found: the vehicle is received in good condition. Confirm?"/>
+                <button name="action_receipt_misuse" type="object" string="Report Misuse"
+                        invisible="not x_can_receipt"/>
+                <button name="action_open_receipt_inspection" type="object" string="Open Inspection Form"
+                        class="oe_highlight" invisible="x_receipt_step != 'inspection'"/>
+                <button name="action_open_custody_forms" type="object" string="Open Handover Form"
+                        class="oe_highlight" invisible="x_receipt_step != 'handover' or not x_custody_pending"/>
+                <button name="action_cancel_receipt" type="object" string="Cancel Receipt"
+                        invisible="not x_can_cancel_receipt"
+                        confirm="The vehicle is no longer coming in for this change. Cancel the receipt?"/>
+            </xpath>
+            <xpath expr="//header/button[@name='action_complete']" position="attributes">
+                <attribute name="invisible">state != 'in_progress' or (x_receipt_reason and x_receipt_step != 'done')</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_open_return_wizard']" position="attributes">
+                <attribute name="invisible">state != 'new' or x_receipt_reason</attribute>
+            </xpath>
+            <!-- A receipt follows its own steps, not the repair's. -->
+            <xpath expr="//header/field[@name='state']" position="attributes">
+                <attribute name="invisible">x_receipt_reason</attribute>
+            </xpath>
+            <xpath expr="//header/field[@name='state']" position="after">
+                <field name="x_receipt_step" widget="statusbar" invisible="not x_receipt_reason"
+                       statusbar_visible="arrival,check,inspection,handover,done"/>
+            </xpath>
             <xpath expr="//sheet/*[1]" position="before">
+                <field name="x_receipt_reason" invisible="1"/>
+                <field name="x_can_receipt" invisible="1"/>
+                <field name="x_can_cancel_receipt" invisible="1"/>
                 <field name="x_custody_count" invisible="1"/>
                 <field name="x_custody_pending" invisible="1"/>
-                <div class="alert alert-warning" role="alert" invisible="not x_custody_pending">
-                    This checkup comes with a vehicle handover form (HR-12). Inspect the vehicle on it and
-                    press Workshop Done; the request completes once the signed copy is filed.
-                    <button name="action_open_custody_forms" type="object" class="btn btn-link p-0 ms-1"
-                            string="Open the form"/>
+                <field name="x_replacement_vehicle_id" invisible="1"/>
+                <div class="alert alert-warning" role="status"
+                     invisible="not x_replacement_vehicle_id or x_receipt_reason or state not in ('new', 'in_progress')">
+                    <field name="x_replacement_note" readonly="1" nolabel="1"/>
                 </div>
-                <div class="d-flex justify-content-end" invisible="not x_custody_count">
+                <div class="alert alert-secondary" role="status" invisible="not x_receipt_reason or state != 'rejected'">
+                    <b>Cancelled:</b> <field name="rejection_reason" readonly="1" class="d-inline"/>
+                </div>
+                <div class="alert alert-info" role="status" invisible="not x_receipt_reason or state != 'new'">
+                    <b>Vehicle receipt:</b> when the vehicle reaches the workshop, press <b>Vehicle Received</b>. It
+                    leaves its driver's custody and is in the workshop's.
+                </div>
+                <div class="alert alert-warning" role="status" invisible="not x_can_receipt">
+                    <b>Workshop:</b> check the vehicle. In good condition: <b>Condition Good</b>. Misuse found:
+                    <b>Report Misuse</b> opens the inspection form, where you record what you found.
+                </div>
+                <div class="alert alert-info" role="status" invisible="x_receipt_step != 'inspection'">
+                    <b>Workshop:</b> record the findings on the inspection form
+                    (<field name="x_inspection_id" readonly="1" class="d-inline"/>) and send it to Accounting. The
+                    vehicle is received then; Accounting's values do not hold it.
+                </div>
+                <div class="alert alert-info" role="status" invisible="x_receipt_step != 'handover' or not x_custody_pending">
+                    <b>Received.</b> Waiting for its handover to the new driver.
+                    <button name="action_open_custody_forms" type="object" class="btn btn-link p-0 ms-1"
+                            string="Open the handover form"/>
+                </div>
+                <div class="d-flex justify-content-end gap-2" invisible="not x_custody_count and not x_inspection_id">
+                    <button name="action_open_receipt_inspection" type="object" class="btn btn-secondary btn-sm mb-2"
+                            icon="fa-search" string="Inspection Form" invisible="not x_inspection_id"/>
                     <button name="action_open_custody_forms" type="object" class="btn btn-secondary btn-sm mb-2"
-                            icon="fa-file-text-o" string="Handover Form (HR-12)"/>
+                            icon="fa-file-text-o" string="Vehicle Handover Form" invisible="not x_custody_count"/>
                 </div>
             </xpath>
+            <!-- The repair's sections (client, driver picker, cash customer,
+                 problem description and its tags, repair report, parts,
+                 labour, history, internal notes) say nothing about a vehicle
+                 changing hands: a receipt shows its own instead. -->
+            <xpath expr="//sheet/group[1]" position="attributes">
+                <attribute name="invisible">x_receipt_reason</attribute>
+            </xpath>
+            <xpath expr="//sheet/group[field[@name='request_type_ids']]" position="attributes">
+                <attribute name="invisible">x_receipt_reason</attribute>
+            </xpath>
+            <xpath expr="//sheet/notebook" position="attributes">
+                <attribute name="invisible">x_receipt_reason</attribute>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]" position="inside">
+                <h3 invisible="not x_receipt_reason">
+                    Vehicle Receipt: <field name="x_receipt_reason" readonly="1" class="d-inline" nolabel="1"/>
+                </h3>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]" position="after">
+                <group name="ksw_vehicle_receipt" invisible="not x_receipt_reason">
+                    <group string="Vehicle">
+                        <field name="vehicle_id" readonly="1" string="Vehicle"/>
+                        <field name="x_receipt_plate" string="Plate Number"/>
+                        <field name="x_receipt_vehicle_type" string="Vehicle Type"/>
+                        <field name="x_receipt_department_id" readonly="1"/>
+                        <field name="workshop_id" readonly="1" string="Workshop"
+                               options="{'no_open': True}"/>
+                    </group>
+                    <group string="Change of Hands">
+                        <field name="x_outgoing_holder" readonly="1"/>
+                        <field name="x_new_employee_id" readonly="1" invisible="not x_new_employee_id"/>
+                        <field name="x_change_reason" readonly="1" invisible="not x_change_reason"/>
+                        <field name="x_change_reason_note" readonly="1" invisible="not x_change_reason_note"/>
+                        <field name="x_leave_id" readonly="1" invisible="not x_leave_id"/>
+                        <field name="x_repair_request_id" readonly="1" invisible="not x_repair_request_id"
+                               options="{'no_create': True}"/>
+                        <field name="x_receipt_since" readonly="1" string="At This Step Since"/>
+                    </group>
+                    <group string="Raised">
+                        <field name="employee_id" readonly="1" string="Raised By"/>
+                        <field name="create_date" readonly="1" string="Raised On"/>
+                        <field name="completion_date" readonly="1" string="Completed On" invisible="not completion_date"/>
+                    </group>
+                    <!-- Typed before 2026-12-07; the findings are on the inspection form now. -->
+                    <group string="Misuse Found" invisible="not x_misuse_note">
+                        <field name="x_misuse_note" nolabel="1" colspan="2" readonly="1"/>
+                    </group>
+                    <group string="Details" colspan="2" invisible="not description">
+                        <field name="description" nolabel="1" colspan="2" readonly="1"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_ksw_workshop_request_search_receipt" model="ir.ui.view">
+        <field name="name">ksw.workshop.request.search.receipt</field>
+        <field name="model">ksw.workshop.request</field>
+        <field name="inherit_id" ref="KSW_workshop.view_ksw_workshop_request_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter string="Repair Requests" name="filter_repairs" domain="[('x_receipt_reason', '=', False)]"/>
+                <filter string="Vehicle Receipts" name="filter_receipts" domain="[('x_receipt_reason', '!=', False)]"/>
+                <filter string="Waiting for Handover" name="filter_receipt_handover"
+                        domain="[('x_receipt_step', '=', 'handover'), ('state', '=', 'in_progress')]"/>
+                <filter string="Request Kind" name="groupby_receipt_reason" context="{'group_by': 'x_receipt_reason'}"/>
+                <filter string="Stage" name="groupby_list_status" context="{'group_by': 'x_list_status'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- A receipt is not a repair: every list and board of workshop requests
+         marks it (an amber tag with its reason, its own step instead of the
+         repair status, an amber edge on its card), so the workshop tells the
+         two apart at a glance (user, 2026-12-07). -->
+    <record id="view_ksw_workshop_request_list_receipt_mark" model="ir.ui.view">
+        <field name="name">ksw.workshop.request.list.receipt.mark</field>
+        <field name="model">ksw.workshop.request</field>
+        <field name="inherit_id" ref="KSW_workshop.view_ksw_workshop_request_list"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="x_receipt_reason" column_invisible="1"/>
+                <field name="x_request_kind" widget="badge" optional="show" width="130px"
+                       decoration-warning="x_request_kind == 'receipt'" decoration-muted="x_request_kind == 'repair'"/>
+            </field>
+            <!-- One status column: the receipt's step, or the repair's state. -->
+            <field name="state" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </field>
+            <field name="state" position="after">
+                <field name="x_list_status" widget="badge" width="190px"
+                       decoration-success="x_list_status in ('completed', 'done')"
+                       decoration-info="x_list_status in ('in_progress', 'check', 'inspection')"
+                       decoration-warning="x_list_status in ('new', 'returned', 'arrival', 'handover')"
+                       decoration-danger="x_list_status == 'rejected'"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_ksw_workshop_request_list_report_receipt_mark" model="ir.ui.view">
+        <field name="name">ksw.workshop.request.list.report.receipt.mark</field>
+        <field name="model">ksw.workshop.request</field>
+        <field name="inherit_id" ref="KSW_workshop.view_ksw_workshop_request_list_report"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="x_request_kind" widget="badge" optional="show" width="130px"
+                       decoration-warning="x_request_kind == 'receipt'" decoration-muted="x_request_kind == 'repair'"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_ksw_workshop_request_kanban_receipt_mark" model="ir.ui.view">
+        <field name="name">ksw.workshop.request.kanban.receipt.mark</field>
+        <field name="model">ksw.workshop.request</field>
+        <field name="inherit_id" ref="KSW_workshop.view_ksw_workshop_request_kanban"/>
+        <field name="arch" type="xml">
+            <!-- Columns: receipts in their own (x_list_status), not spread over New / In Progress. -->
+            <xpath expr="//kanban" position="attributes">
+                <attribute name="default_group_by">x_list_status</attribute>
+            </xpath>
+            <field name="state" position="after">
+                <field name="x_receipt_reason"/>
+                <field name="x_receipt_step"/>
+                <field name="x_list_status"/>
+            </field>
+            <xpath expr="//t[@t-name='card']/div" position="attributes">
+                <attribute name="t-attf-class">{{ record.x_receipt_reason.raw_value ? 'o_ksw_receipt_card' : '' }}</attribute>
+            </xpath>
+            <xpath expr="//div[hasclass('o_ksw_wr_head')]" position="after">
+                <div t-if="record.x_receipt_reason.raw_value" class="o_ksw_receipt_tag my-1">
+                    <span class="badge text-bg-warning"><i class="fa fa-exchange me-1"/>Vehicle Receipt ·
+                        <field name="x_receipt_reason"/></span>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Vehicle Custody ▸ Requests ▸ Vehicle Receipts: every vehicle coming
+         in to change hands, with the step it is at. -->
+    <record id="view_ksw_workshop_request_receipt_list" model="ir.ui.view">
+        <field name="name">ksw.workshop.request.receipt.list</field>
+        <field name="model">ksw.workshop.request</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Vehicle Receipts" create="0" decoration-muted="state in ('completed', 'rejected')">
+                <field name="name"/>
+                <field name="x_receipt_reason" widget="badge"/>
+                <field name="vehicle_id"/>
+                <field name="x_receipt_department_id"/>
+                <field name="x_outgoing_holder"/>
+                <field name="x_new_employee_id" optional="show"/>
+                <field name="workshop_id" optional="show"/>
+                <field name="create_date" string="Raised On" optional="show"/>
+                <field name="x_receipt_step" widget="badge"
+                       decoration-info="x_receipt_step in ('arrival', 'check', 'inspection')"
+                       decoration-warning="x_receipt_step == 'handover'"
+                       decoration-success="x_receipt_step == 'done'"/>
+                <field name="state" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_ksw_vehicle_receipts" model="ir.actions.act_window">
+        <field name="name">Vehicle Receipts</field>
+        <field name="res_model">ksw.workshop.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('x_receipt_reason', '!=', False)]</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_ksw_workshop_request_receipt_list')})]"/>
+        <field name="context">{'create': False, 'search_default_filter_waiting_for_me': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No vehicle receipt waiting for you</p>
+            <p>A receipt is raised by itself whenever a vehicle comes in to change hands: sent to the workshop by
+               the GM, a driver change, a transfer, a vacation relief. Remove the filter to see them all.</p>
         </field>
     </record>
 
@@ -73,6 +315,12 @@
         <field name="model">hr.employee</field>
         <field name="inherit_id" ref="hr.view_employee_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_handover_forms" type="object" class="oe_stat_button" icon="fa-exchange"
+                        groups="hr.group_hr_user" invisible="not x_handover_count">
+                    <field name="x_handover_count" widget="statinfo" string="Handover Forms"/>
+                </button>
+            </xpath>
             <xpath expr="//notebook" position="inside">
                 <page name="ksw_vehicle_custody" string="Vehicle Custody" groups="hr.group_hr_user">
                     <group>
@@ -80,6 +328,13 @@
                         <field name="x_vehicle_limit_reason" invisible="x_vehicle_limit &lt;= 1"
                                required="x_vehicle_limit &gt; 1"/>
                     </group>
+                    <div class="alert alert-warning" role="alert" invisible="not x_holds_several">
+                        Holds <field name="x_vehicles_held_count" class="d-inline"/> vehicles:
+                        <field name="x_vehicles_held_ids" widget="many2many_tags" class="d-inline" readonly="1"/>
+                        <span invisible="not x_over_vehicle_limit"> (<b>more than allowed</b>)</span>
+                    </div>
+                    <field name="x_holds_several" invisible="1"/>
+                    <field name="x_over_vehicle_limit" invisible="1"/>
                     <field name="x_custody_history_ids" readonly="1">
                         <list>
                             <field name="vehicle_id"/>
@@ -93,31 +348,56 @@
         </field>
     </record>
 
-    <!-- How a driver change runs, per department (Isuzu branches: through the
-         workshop and HR). -->
-    <record id="view_department_list_fleet_allocation_custody" model="ir.ui.view">
-        <field name="name">hr.department.list.fleet.allocation.custody</field>
-        <field name="model">hr.department</field>
-        <field name="inherit_id" ref="KSW_fleet_allocation.view_department_list_fleet_allocation"/>
+    <record id="view_employee_filter_several_vehicles" model="ir.ui.view">
+        <field name="name">hr.employee.search.several.vehicles</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_filter"/>
         <field name="arch" type="xml">
-            <field name="x_fleet_holder" position="after">
-                <field name="x_driver_change_workshop" invisible="not x_fleet_holder"/>
-            </field>
+            <xpath expr="//search" position="inside">
+                <filter string="Holds Several Vehicles" name="filter_several_vehicles"
+                        domain="[('x_holds_several', '=', True)]" groups="hr.group_hr_user"/>
+                <filter string="More Vehicles Than Allowed" name="filter_over_vehicle_limit"
+                        domain="[('x_over_vehicle_limit', '=', True)]" groups="hr.group_hr_user"/>
+            </xpath>
         </field>
     </record>
 
-    <record id="view_department_form_fleet_allocation_custody" model="ir.ui.view">
-        <field name="name">hr.department.form.fleet.allocation.custody</field>
-        <field name="model">hr.department</field>
-        <field name="inherit_id" ref="KSW_fleet_allocation.view_department_form_fleet_allocation"/>
+    <!-- On the vehicle profile: its driver also holds other vehicles. -->
+    <record id="view_ksw_fleet_vehicle_form_several" model="ir.ui.view">
+        <field name="name">ksw.fleet.vehicle.form.several</field>
+        <field name="model">ksw.fleet.vehicle</field>
+        <field name="inherit_id" ref="KSW_fleet.view_ksw_fleet_vehicle_form"/>
         <field name="arch" type="xml">
-            <field name="x_fleet_holder" position="after">
-                <field name="x_driver_change_workshop" groups="base.group_system" invisible="not x_fleet_holder"/>
-            </field>
+            <xpath expr="//sheet" position="inside">
+                <field name="x_custodian_vehicle_count" invisible="1"/>
+                <widget name="web_ribbon" title="Driver holds several vehicles" bg_color="text-bg-warning"
+                        invisible="x_custodian_vehicle_count &lt; 2"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_handover_forms" type="object" class="oe_stat_button" icon="fa-exchange"
+                        invisible="not x_handover_count">
+                    <field name="x_handover_count" widget="statinfo" string="Handover Forms"/>
+                </button>
+                <button name="action_open_inspections" type="object" class="oe_stat_button" icon="fa-search"
+                        invisible="not x_inspection_count">
+                    <field name="x_inspection_count" widget="statinfo" string="Inspections"/>
+                </button>
+            </xpath>
+            <!-- A visit leaves the custodian in place; the vehicle says where it is. -->
+            <xpath expr="//sheet/*[1]" position="before">
+                <div class="alert alert-info" role="status" invisible="not x_at_workshop_request_id">
+                    At the workshop: <field name="x_at_workshop_request_id" readonly="1" class="d-inline"/>.
+                    Its custodian keeps it meanwhile.
+                </div>
+                <div class="alert alert-warning" role="status" invisible="not x_received_request_id">
+                    Received by the workshop: <field name="x_received_request_id" readonly="1" class="d-inline"/>.
+                    In nobody's custody until it is handed over.
+                </div>
+            </xpath>
         </field>
     </record>
 
-    <!-- Oil and filters are left out of the HR-12 maintenance history. -->
+    <!-- Oil and filters are left out of the handover form's maintenance history. -->
     <record id="view_ksw_workshop_part_list_custody" model="ir.ui.view">
         <field name="name">ksw.workshop.part.list.custody</field>
         <field name="model">ksw.workshop.part</field>

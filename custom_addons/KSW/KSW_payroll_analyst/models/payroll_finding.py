@@ -41,6 +41,14 @@ class KswPayrollFinding(models.Model):
     _description = 'Payroll Analyst Finding'
     _order = 'severity_rank, check_code, employee_id, id'
 
+    @api.depends('employee_id', 'title')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.employee_id.name,
+                rec.title,
+            ])) or str(rec.id)
+
     run_id = fields.Many2one(
         'hr.payslip.run', string='Batch', index=True,
         ondelete='cascade', readonly=True,

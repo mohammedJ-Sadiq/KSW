@@ -24,19 +24,24 @@
         <field name="name">ksw.deduction.type.form</field>
         <field name="model">ksw.deduction.type</field>
         <field name="arch" type="xml">
+            <!-- Configuration standard: the name as the title, one block of
+                 settings grouped by what they decide, the policy note last. -->
             <form>
                 <sheet>
-                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-secondary"
                             invisible="active"/>
+                    <div class="oe_title">
+                        <div class="o_ksw_eyebrow">Deduction Type</div>
+                        <h1><field name="name" placeholder="e.g. Salary Advance"/></h1>
+                    </div>
                     <group>
-                        <group>
-                            <field name="name"/>
+                        <group string="What It Is">
                             <field name="code"/>
                             <field name="category"/>
-                        </group>
-                        <group>
                             <field name="is_loan"/>
                             <field name="managed_by"/>
+                        </group>
+                        <group string="How Payroll Collects It">
                             <field name="default_installments"
                                    invisible="x_single_installment"/>
                             <!-- Only the system administrator changes it;
@@ -47,12 +52,14 @@
                             <field name="x_single_installment" readonly="1"
                                    groups="!base.group_system"/>
                             <field name="payroll_priority"/>
-                            <field name="sequence"/>
-                            <field name="active"/>
+                            <field name="sequence" groups="base.group_no_one"/>
+                            <field name="active" invisible="1"/>
                         </group>
                     </group>
-                    <separator string="Description"/>
-                    <field name="description" placeholder="Usage notes, policy..."/>
+                    <div class="o_ksw_section">
+                        <div class="o_ksw_section_title">Policy</div>
+                        <field name="description" placeholder="When this type is used, and the policy behind it..."/>
+                    </div>
                 </sheet>
             </form>
         </field>

@@ -5,211 +5,290 @@
         <field name="name">ksw.vehicle.custody.request.form</field>
         <field name="model">ksw.vehicle.custody.request</field>
         <field name="arch" type="xml">
-            <!-- The paper HR-12, section by section, with its route on top:
-                 one button per step, shown to whoever the form waits for. -->
-            <form string="Vehicle Handover Form (HR-12)">
+            <!-- Handing over only (user, 2026-12-07): [Supervisor names the
+                 new user] → Workshop: Handed Over → Done. Receiving and
+                 inspecting are the receipt's. One button per step, shown
+                 only to whoever the form waits for. -->
+            <form string="Vehicle Handover Form">
                 <header>
                     <field name="x_can_supervisor" invisible="1"/>
-                    <field name="x_can_hr" invisible="1"/>
+                    <field name="x_can_prepare" invisible="1"/>
+                    <field name="x_can_review" invisible="1"/>
+                    <field name="x_waits_on_supervisor" invisible="1"/>
                     <field name="x_can_workshop" invisible="1"/>
-                    <field name="through_workshop" invisible="1"/>
-                    <button name="action_submit" type="object" string="Submit to HR" class="oe_highlight"
-                            invisible="not x_can_supervisor or (kind == 'driver_change' and not through_workshop)"/>
-                    <button name="action_submit" type="object" string="Confirm Driver Change" class="oe_highlight"
-                            invisible="not x_can_supervisor or kind != 'driver_change' or through_workshop"
-                            confirm="The vehicle passes to the new driver now. Confirm?"/>
-                    <button name="action_cancel_draft" type="object" string="Cancel"
-                            invisible="not x_can_supervisor or kind != 'driver_change'"
-                            confirm="Cancel this driver change?"/>
-                    <button name="action_hr_check" type="object" string="Documents Checked" class="oe_highlight"
-                            invisible="not x_can_hr"/>
-                    <button name="action_workshop_done" type="object" class="oe_highlight"
-                            string="Workshop Done" invisible="not x_can_workshop"
-                            confirm="The vehicle is inspected (and, on a receipt, handed over to the new driver)?"/>
-                    <button name="action_print" type="object" string="Print HR-12" icon="fa-print"
-                            class="oe_highlight" invisible="state != 'done'"/>
-                    <button name="action_mark_signed" type="object" string="Mark as Signed" icon="fa-check"
-                            invisible="state != 'done'" confirm="The signed scan is attached?"/>
-                    <button name="action_print" type="object" string="Print HR-12" icon="fa-print"
-                            invisible="state == 'done'"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,hr,workshop,done,signed"
-                           invisible="kind == 'driver_change' and not through_workshop"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,done,signed"
-                           invisible="kind != 'driver_change' or through_workshop"/>
+                    <field name="x_can_gov" invisible="1"/>
+                    <field name="x_is_admin" invisible="1"/>
+                    <field name="x_needs_signed_copy" invisible="1"/>
+                    <field name="x_signed_copy_ok" invisible="1"/>
+                    <field name="x_back_to_driver_id" invisible="1"/>
+                    <field name="x_waiting_receipt_id" invisible="1"/>
+                    <field name="x_waits_for_vehicle_id" invisible="1"/>
+                    <button name="action_back_to_driver" type="object" string="Back to Its Driver" class="oe_highlight"
+                            invisible="not x_can_supervisor or not x_back_to_driver_id"
+                            confirm="The vehicle goes back to the driver it was taken from for the repair. If he still holds his replacement, it comes back to the workshop first. Confirm?"/>
+                    <button name="action_submit" type="object" string="Send to the Workshop"
+                            class="oe_highlight" invisible="not x_can_supervisor or x_back_to_driver_id"/>
+                    <!-- A Manager Assistant's Submit waits for his supervisor,
+                         whose Send to the Workshop is the confirmation. -->
+                    <button name="action_submit" type="object" string="Submit for Review"
+                            class="oe_highlight" invisible="not x_can_prepare"/>
+                    <button name="action_ksw_open_send_back" type="object" string="Send Back…"
+                            invisible="state != 'draft' or not x_can_review"/>
+                    <button name="action_submit" type="object" string="Send to the Workshop (Another Driver)"
+                            invisible="not x_can_supervisor or not x_back_to_driver_id"/>
+                    <button name="action_park" type="object" string="Keep at the Workshop"
+                            invisible="not x_can_supervisor or kind not in ('relief', 'driver_change')"
+                            confirm="Nobody takes the vehicle for now: it stays at the workshop in nobody's custody. Confirm?"/>
+                    <button name="action_change_relief_driver" type="object" string="Change Relief Driver"
+                            invisible="kind != 'relief' or state != 'done'"
+                            groups="KSW_fleet_allocation.group_fleet_allocation_user,KSW_vehicle_custody.group_custody_hr,base.group_system"/>
+                    <button name="action_open_refuse" type="object" string="Return to Supervisor"
+                            invisible="not x_can_workshop or kind in ('hand_in', 'relief_return')"/>
+                    <button name="action_gov_logisti" type="object" string="logisti.sa Updated" class="oe_highlight"
+                            invisible="not x_can_gov or logisti_done"
+                            confirm="The shipping lines are updated on logisti.sa?"/>
+                    <field name="x_tamm_auto" invisible="1"/>
+                    <button name="action_gov_tamm" type="object" string="TAMM Updated" class="oe_highlight"
+                            invisible="not x_can_gov or tamm_done or x_tamm_auto"
+                            confirm="The actual user is updated on TAMM?"/>
+                    <button name="action_print" type="object" string="Print" icon="fa-print"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,workshop,done"/>
                 </header>
                 <sheet>
+                    <div class="alert alert-info" role="status" invisible="state != 'draft' or not x_waits_on_supervisor">
+                        <strong>Waiting for <field name="x_review_supervisor_id" readonly="1" class="oe_inline"/>
+                        to confirm it.</strong> Your supervisor sends it to the workshop, or sends it back to you.
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="state != 'draft' or not x_can_review">
+                        <strong>Prepared by <field name="x_prepared_by_id" readonly="1" class="oe_inline"/>
+                        for your confirmation.</strong> Send it to the workshop, or Send Back with a reason.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="state != 'draft' or not x_sent_back_reason">
+                        <strong>Sent back by <field name="x_sent_back_by_id" readonly="1" class="oe_inline"/>:</strong>
+                        <field name="x_sent_back_reason" readonly="1" nolabel="1"/>
+                    </div>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_open_workshop_request" type="object" class="oe_stat_button"
                                 icon="fa-wrench" invisible="not workshop_request_id">
-                            <div class="o_stat_info"><span class="o_stat_text">Workshop Request</span></div>
+                            <div class="o_stat_info"><span class="o_stat_text">Vehicle Receipt</span></div>
+                        </button>
+                        <button name="action_open_inspection" type="object" class="oe_stat_button"
+                                icon="fa-search" invisible="not inspection_id">
+                            <div class="o_stat_info">
+                                <field name="inspection_state" class="o_stat_value"/>
+                                <span class="o_stat_text">Inspection</span>
+                            </div>
                         </button>
                     </div>
-                    <!-- Hand-in and driver change: two parts in parallel. -->
-                    <div class="alert alert-light d-flex gap-4" role="status"
-                         invisible="state != 'workshop' or kind == 'receive'">
-                        <span><field name="hr_done" nolabel="1" readonly="1" class="d-inline me-1"/>HR: documents checked</span>
-                        <span><field name="workshop_done" nolabel="1" readonly="1" class="d-inline me-1"/>Workshop: vehicle inspected</span>
-                    </div>
+                    <!-- What happens next, in one line. -->
                     <div class="alert alert-info" role="status"
-                         invisible="kind != 'driver_change' or not through_workshop or state != 'draft'">
-                        In this department a driver change goes to <b>HR</b> (the new driver's licence)
-                        and then to a <b>workshop checkup</b>; the vehicle passes when the workshop is done.
+                         invisible="state != 'draft' or kind == 'relief' or x_back_to_driver_id or x_waiting_receipt_id or x_waits_for_vehicle_id">
+                        Name the new user and send it to the workshop, which hands the vehicle over.
+                    </div>
+                    <!-- After a repair whose driver had a replacement (user, 2026-12-08). -->
+                    <div class="alert alert-warning" role="status" invisible="not x_back_to_driver_id">
+                        <div><b>Back from repair: who drives it?</b></div>
+                        <div><field name="x_back_summary" readonly="1" nolabel="1"/></div>
+                        <div><b>Back to Its Driver</b>: it goes back to him (a replacement he holds comes back to the
+                        workshop first and stays in the department, free). Or name another driver and
+                        <b>Send to the Workshop</b> (he keeps his replacement), or <b>Keep at the Workshop</b>.</div>
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="not x_waiting_receipt_id">
+                        <field name="x_waiting_summary" readonly="1" nolabel="1"/>
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="not x_waits_for_vehicle_id">
+                        <field name="x_hand_in_summary" readonly="1" nolabel="1"/>
+                    </div>
+                    <div class="alert alert-warning" role="status" invisible="state != 'draft' or kind != 'relief'">
+                        <b><field name="owner_employee_id" readonly="1" class="d-inline"/></b> is on vacation
+                        (<field name="leave_date_from" readonly="1" class="d-inline"/> →
+                        <field name="leave_date_to" readonly="1" class="d-inline"/>).
+                        Name a <b>relief driver</b>, or <b>Keep at the Workshop</b>. It comes back to him
+                        when his return is confirmed.
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="state != 'draft' or not refuse_reason">
+                        <b>Returned by the workshop:</b> <field name="refuse_reason" nolabel="1" class="d-inline"/>
+                    </div>
+                    <div class="alert alert-warning" role="status" invisible="not x_can_gov">
+                        <b>HR:</b> update the shipping lines on <b>logisti.sa</b> and the actual user on <b>TAMM</b>,
+                        then press the two buttons above.
                     </div>
                     <div class="alert alert-danger" role="alert" invisible="state != 'refused'">
                         <b>Refused:</b> <field name="refuse_reason" nolabel="1" class="d-inline"/>
                     </div>
-                    <div class="alert alert-info" role="status" invisible="state != 'done'">
-                        Approved. Print HR-12, have it signed on paper, attach the scan under
-                        <b>Signed Copy</b> and press <b>Mark as Signed</b>.
+                    <!-- Object page (SAP Fiori / Dynamics style, user 2026-12-07):
+                         title, the change of hands as From → To person cards,
+                         the steps left at the workshop, then the facts. Nothing
+                         here is typed by the workshop: the handover is stamped
+                         when Handed Over is pressed. -->
+                    <widget name="web_ribbon" title="Handed Over" bg_color="text-bg-success" invisible="state != 'done'"/>
+                    <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-secondary" invisible="state != 'cancelled'"/>
+                    <div class="oe_title mb-3">
+                        <div class="text-muted small text-uppercase fw-semibold">
+                            <field name="kind" readonly="1" class="d-inline"/>
+                        </div>
+                        <h1 class="mb-1"><field name="name" readonly="1"/></h1>
                     </div>
-                    <div class="oe_title">
-                        <h1><field name="name" readonly="1"/></h1>
-                        <h3><field name="kind" readonly="1"/></h3>
+                    <field name="allowed_department_ids" invisible="1"/>
+                    <!-- Key facts, label over value (Fiori header facets). -->
+                    <div class="o_ksw_facts d-flex flex-wrap gap-4 mb-4">
+                        <div><div class="text-muted small">Vehicle</div>
+                            <field name="vehicle_id" readonly="1" class="fw-semibold" options="{'no_open': True}"/></div>
+                        <div><div class="text-muted small">Plate Number</div>
+                            <field name="plate_number" readonly="1" class="fw-semibold"/></div>
+                        <div><div class="text-muted small">Vehicle Type</div>
+                            <field name="vehicle_type" readonly="1" class="fw-semibold"/></div>
+                        <div><div class="text-muted small">Department</div>
+                            <field name="department_name" readonly="1" class="fw-semibold"/></div>
+                        <div><div class="text-muted small">Workshop</div>
+                            <field name="workshop_id" readonly="1" class="fw-semibold" options="{'no_open': True}"/></div>
                     </div>
+
+                    <!-- From → To -->
+                    <div class="o_ksw_handover_parties row g-3 align-items-stretch mb-4">
+                        <div class="col-md">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <div class="text-muted small text-uppercase fw-semibold mb-2">From: Previous User</div>
+                                    <field name="previous_employee_id" readonly="1" widget="many2one_avatar_employee"
+                                           class="fs-5 fw-semibold" invisible="not previous_employee_id"
+                                           options="{'no_open': True}"/>
+                                    <div class="fs-5 fw-semibold" invisible="previous_employee_id">
+                                        <field name="previous_holder" readonly="1"/>
+                                    </div>
+                                    <div class="text-muted small mt-2" invisible="not previous_employee_id">
+                                        <span invisible="not previous_emp_no">Emp. No <field name="previous_emp_no" readonly="1" class="d-inline"/></span>
+                                        <span invisible="not previous_iqama" class="ms-3">ID <field name="previous_iqama" readonly="1" class="d-inline"/></span>
+                                        <span invisible="not previous_phone" class="ms-3"><i class="fa fa-phone me-1"/><field name="previous_phone" readonly="1" class="d-inline"/></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-auto d-flex align-items-center justify-content-center">
+                            <i class="fa fa-arrow-right fa-2x text-muted o_ksw_handover_arrow" title="Handed over to"/>
+                        </div>
+                        <div class="col-md">
+                            <div class="card h-100 border-primary">
+                                <div class="card-body">
+                                    <div class="text-muted small text-uppercase fw-semibold mb-2">To: New User</div>
+                                    <field name="allowed_new_employee_ids" invisible="1"/>
+                                    <field name="new_employee_id" widget="many2one_avatar_employee" class="fs-5 fw-semibold w-100"
+                                           readonly="not x_can_supervisor and not x_can_prepare" options="{'no_create': True, 'no_open': True}"
+                                           placeholder="Name the new user..."/>
+                                    <div class="text-muted small mt-2" invisible="not new_employee_id">
+                                        <span invisible="not new_emp_no">Emp. No <field name="new_emp_no" readonly="1" class="d-inline"/></span>
+                                        <span invisible="not new_iqama" class="ms-3">ID <field name="new_iqama" readonly="1" class="d-inline"/></span>
+                                        <span invisible="not new_phone" class="ms-3"><i class="fa fa-phone me-1"/><field name="new_phone" readonly="1" class="d-inline"/></span>
+                                    </div>
+                                    <div class="mt-2 small d-flex align-items-center gap-2" invisible="not x_licence_label">
+                                        <i class="fa fa-id-card-o text-muted"/>
+                                        <field name="x_licence_label" readonly="1"/>
+                                        <field name="x_licence_state" readonly="1" widget="badge"
+                                               decoration-success="x_licence_state == 'valid'"
+                                               decoration-warning="x_licence_state == 'expiring'"
+                                               decoration-danger="x_licence_state == 'expired'"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- The steps left at the workshop, each with its own action. -->
+                    <div class="o_ksw_handover_steps card mb-4" invisible="state != 'workshop'">
+                        <div class="card-header bg-transparent fw-semibold">Handover steps</div>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex align-items-center gap-3">
+                                <i class="fa fa-check-circle text-success fa-lg"/>
+                                <div class="flex-grow-1">
+                                    <div class="fw-semibold">Vehicle received and checked</div>
+                                    <div class="text-muted small">Its receipt and any inspection are done.</div>
+                                </div>
+                            </li>
+                            <li class="list-group-item d-flex align-items-center gap-3" invisible="not x_needs_signed_copy">
+                                <i class="fa fa-check-circle text-success fa-lg" invisible="not x_signed_copy_ok"/>
+                                <i class="fa fa-circle-o text-warning fa-lg" invisible="x_signed_copy_ok"/>
+                                <div class="flex-grow-1">
+                                    <div class="fw-semibold">The new user signs the inspection form</div>
+                                    <div class="text-muted small">
+                                        He takes the vehicle in the condition recorded on the inspection form
+                                        <field name="inspection_name" readonly="1" class="d-inline"/>.
+                                    </div>
+                                </div>
+                                <button name="action_print_inspection" type="object" string="Print"
+                                        icon="fa-print" class="btn-secondary btn-sm" invisible="not x_can_workshop"/>
+                                <button name="action_upload_signed_copy" type="object" string="Upload Signed Copy"
+                                        icon="fa-camera" class="btn-primary btn-sm" invisible="not x_can_workshop or x_signed_copy_ok"/>
+                                <button name="action_upload_signed_copy" type="object" string="Upload Again"
+                                        icon="fa-camera" class="btn-secondary btn-sm" invisible="not x_can_workshop or not x_signed_copy_ok"/>
+                            </li>
+                            <li class="list-group-item d-flex align-items-center gap-3">
+                                <i class="fa fa-circle-o text-warning fa-lg"/>
+                                <div class="flex-grow-1">
+                                    <div class="fw-semibold">Hand the vehicle over</div>
+                                    <div class="text-muted small">Custody passes to the new user when you press Handed Over.</div>
+                                </div>
+                                <button name="action_confirm_handover" type="object" string="Handed Over"
+                                        class="btn-primary btn-sm"
+                                        invisible="not x_can_workshop or (x_needs_signed_copy and not x_signed_copy_ok)"
+                                        confirm="The vehicle is in the new user's hands: the custody passes now. Confirm?"/>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Done: the stamp, not a typed field. -->
+                    <div class="alert alert-success d-flex align-items-center gap-2" role="status" invisible="state != 'done' or not handover_by_id">
+                        <i class="fa fa-check-circle fa-lg"/>
+                        <span>Handed over on <b><field name="handover_datetime" readonly="1" class="d-inline"/></b>
+                            by <b><field name="handover_by_id" readonly="1" class="d-inline" options="{'no_open': True}"/></b>.</span>
+                    </div>
+
                     <group>
-                        <group string="Vehicle Details">
-                            <field name="allowed_department_ids" invisible="1"/>
-                            <field name="vehicle_id" options="{'no_create': True}"
-                                   readonly="kind != 'driver_change' or state != 'draft'"/>
-                            <field name="plate_number"/>
-                            <field name="vehicle_type"/>
-                            <field name="department_id" readonly="1"/>
-                        </group>
-                        <group>
-                            <field name="form_date" readonly="state not in ('draft', 'hr', 'workshop', 'done')"/>
+                        <group string="Request">
+                            <field name="change_reason" readonly="1" invisible="not change_reason"/>
+                            <field name="change_reason_note" readonly="1" invisible="not change_reason_note"/>
+                            <field name="leave_id" readonly="1" invisible="not leave_id"/>
+                            <field name="owner_employee_id" readonly="1" invisible="not owner_employee_id"/>
+                            <field name="workshop_request_id" readonly="1" invisible="not workshop_request_id"
+                                   string="Vehicle Receipt"/>
                             <field name="fleet_request_id" invisible="not fleet_request_id"/>
-                            <field name="origin" invisible="not origin or fleet_request_id"/>
-                            <field name="workshop_request_id" invisible="1"/>
-                            <field name="hr_checked_by_id" invisible="not hr_checked_by_id"/>
-                            <field name="signed_attachment_ids" widget="many2many_binary"
-                                   readonly="state != 'done'" invisible="state not in ('done', 'signed')"/>
-                            <field name="signed_date" invisible="not signed_date"/>
+                            <field name="form_date" readonly="1"/>
+                            <field name="done_date" invisible="not done_date"/>
                         </group>
                     </group>
+
                     <notebook>
-                        <page name="users" string="Requesting Department">
+                        <page name="history" string="Maintenance While He Held It" invisible="not previous_employee_id">
                             <group>
-                                <group string="Previous Vehicle User">
-                                    <field name="previous_employee_id" options="{'no_create': True}"
-                                           readonly="state != 'draft'"/>
-                                    <field name="previous_name" readonly="state not in ('draft', 'hr', 'workshop', 'done')"/>
-                                    <field name="previous_emp_no" readonly="state not in ('draft', 'hr', 'workshop', 'done')"/>
-                                    <field name="previous_iqama" readonly="state not in ('draft', 'hr', 'workshop', 'done')"/>
-                                    <field name="previous_phone" readonly="state not in ('draft', 'hr', 'workshop', 'done')"/>
-                                </group>
-                                <group string="New Vehicle User" invisible="kind == 'hand_in'">
-                                    <field name="allowed_new_employee_ids" invisible="1"/>
-                                    <field name="new_employee_id" options="{'no_create': True}"
-                                           readonly="state != 'draft'"/>
-                                    <field name="new_name" readonly="state not in ('draft', 'hr', 'workshop', 'done')"/>
-                                    <field name="new_emp_no" readonly="state not in ('draft', 'hr', 'workshop', 'done')"/>
-                                    <field name="new_iqama" readonly="state not in ('draft', 'hr', 'workshop', 'done')"/>
-                                    <field name="new_phone" readonly="state not in ('draft', 'hr', 'workshop', 'done')"/>
-                                </group>
-                            </group>
-                            <group>
-                                <group string="Reason for User Change">
-                                    <field name="change_reason" widget="radio" options="{'horizontal': true}"
-                                           readonly="state != 'draft'" required="kind == 'driver_change'"/>
-                                    <field name="change_reason_note" readonly="state != 'draft'"/>
-                                </group>
-                                <group string="Supervisor">
-                                    <field name="supervisor_id" options="{'no_create': True}"
-                                           readonly="state != 'draft'"/>
-                                </group>
-                            </group>
-                            <group string="Reason to Hand Over to the Workshop">
-                                <field name="workshop_reason" nolabel="1" colspan="2" readonly="state != 'draft'"/>
-                            </group>
-                            <div class="text-muted small">
-                                The vehicle is not handed over without a valid regular license.
-                            </div>
-                        </page>
-                        <page name="admin" string="HR / Administrative Affairs">
-                            <field name="document_ids" readonly="state not in ('hr', 'workshop', 'done')">
-                                <list editable="bottom" create="0" delete="0">
-                                    <field name="sequence" column_invisible="True"/>
-                                    <field name="document_type" readonly="1"/>
-                                    <field name="register_status" widget="badge"
-                                           decoration-success="register_status == 'valid'"
-                                           decoration-warning="register_status == 'expiring'"
-                                           decoration-danger="register_status in ('expired', 'missing')"/>
-                                    <field name="register_expiry"/>
-                                    <field name="present"/>
-                                    <field name="remark"/>
-                                </list>
-                            </field>
-                            <group>
-                                <group string="New User's License" invisible="kind == 'hand_in'">
-                                    <field name="new_position" readonly="state not in ('hr', 'workshop')"/>
-                                    <field name="license_type" readonly="state not in ('hr', 'workshop')"/>
-                                    <field name="license_expiry" readonly="state not in ('hr', 'workshop')"/>
-                                </group>
-                                <group string="Delegation Process">
-                                    <field name="delegation_add_datetime" readonly="state not in ('hr', 'workshop', 'done')"/>
-                                    <field name="delegation_remove_datetime" readonly="state not in ('hr', 'workshop', 'done')"/>
-                                    <field name="delegation_remarks" readonly="state not in ('hr', 'workshop', 'done')"/>
-                                </group>
-                            </group>
-                            <group string="Remarks">
-                                <field name="admin_remarks" nolabel="1" colspan="2" readonly="state not in ('hr', 'workshop', 'done')"/>
-                            </group>
-                        </page>
-                        <page name="finance" string="Financial Matters">
-                            <group>
-                                <field name="financial_note_1" readonly="state != 'done'"/>
-                                <field name="financial_note_2" readonly="state != 'done'"/>
-                                <field name="financial_note_3" readonly="state != 'done'"/>
-                            </group>
-                            <div class="text-muted small mb-3">Filled by Accounting after approval; attach the driver's account statement to the signed copy.</div>
-                            <group string="For the Official Use (Executive Director)">
-                                <field name="official_remarks" nolabel="1" colspan="2" readonly="state != 'done'"/>
-                            </group>
-                        </page>
-                        <page name="inspection" string="Vehicle Inspection">
-                            <group>
-                                <group>
-                                    <field name="inspection_datetime" readonly="state != 'workshop'"
-                                           required="state == 'workshop'"/>
-                                </group>
-                                <group>
-                                    <field name="inspection_total"/>
-                                </group>
-                            </group>
-                            <!-- The reading the vehicle was handed over on, so the change is
-                                 what happened under the user handing it over now. -->
-                            <div class="alert alert-light" role="status" invisible="not baseline_request_id">
-                                <b>Change Since</b> is the depreciation since the last inspection:
-                                <field name="baseline_request_id" readonly="1" class="d-inline"/>
-                                <field name="baseline_datetime" readonly="1" class="d-inline ms-2"/>
-                            </div>
-                            <div class="alert alert-light" role="status"
-                                 invisible="baseline_request_id or state not in ('draft', 'hr', 'workshop')">
-                                No earlier inspection of this vehicle is on record: this reading becomes the
-                                starting point for the next handover.
-                            </div>
-                            <field name="inspection_line_ids" readonly="state != 'workshop'">
-                                <list editable="bottom">
-                                    <field name="sequence" widget="handle"/>
-                                    <field name="name"/>
-                                    <field name="previous_depreciation" optional="show"/>
-                                    <field name="depreciation"/>
-                                    <field name="depreciation_change" optional="show"
-                                           decoration-danger="depreciation_change &gt; 0"
-                                           decoration-success="depreciation_change &lt; 0"/>
-                                    <field name="value" sum="Total"/>
-                                    <field name="remark"/>
-                                </list>
-                            </field>
-                            <group string="Maintenance While He Held It" name="history"
-                                   invisible="not previous_employee_id">
                                 <field name="history_start" invisible="not history_start"/>
                                 <field name="history_html" nolabel="1" colspan="2" readonly="1"/>
                             </group>
-                            <group string="Names for the Signatures">
-                                <field name="workshop_official_name" readonly="state not in ('workshop', 'done')"/>
-                                <field name="deliverer_name" readonly="state not in ('workshop', 'done')"/>
-                                <field name="receiver_name" readonly="state not in ('workshop', 'done')"/>
+                        </page>
+                        <page name="gov" string="logisti.sa and TAMM" invisible="not gov_update_required">
+                            <field name="gov_update_required" invisible="1"/>
+                            <group>
+                                <group string="logisti.sa (shipping lines)">
+                                    <field name="logisti_done"/>
+                                    <field name="logisti_by_id" invisible="not logisti_done"/>
+                                    <field name="logisti_date" invisible="not logisti_done"/>
+                                </group>
+                                <group string="TAMM (actual user)">
+                                    <field name="tamm_done"/>
+                                    <field name="tamm_by_id" invisible="not tamm_done"/>
+                                    <field name="tamm_date" invisible="not tamm_done"/>
+                                </group>
+                            </group>
+                        </page>
+                        <!-- Typed on the forms before 2026-12-07; kept readable where they exist. -->
+                        <page name="legacy" string="Earlier Form Details"
+                              invisible="not (workshop_official_name or receiver_name or misuse_detected or supervisor_id or workshop_reason)">
+                            <group>
+                                <field name="supervisor_id" readonly="1" invisible="not supervisor_id"/>
+                                <field name="workshop_reason" readonly="1" invisible="not workshop_reason"/>
+                                <field name="workshop_official_name" readonly="1" invisible="not workshop_official_name"/>
+                                <field name="deliverer_name" readonly="1" invisible="not deliverer_name"/>
+                                <field name="receiver_name" readonly="1" invisible="not receiver_name"/>
+                                <field name="misuse_detected" readonly="1" invisible="not misuse_detected"/>
+                                <field name="misuse_note" readonly="1" invisible="not misuse_detected"/>
                             </group>
                         </page>
                     </notebook>
@@ -223,20 +302,72 @@
         <field name="name">ksw.vehicle.custody.request.list</field>
         <field name="model">ksw.vehicle.custody.request</field>
         <field name="arch" type="xml">
-            <list string="Handover Forms" decoration-muted="state in ('cancelled', 'refused')"
-                  decoration-success="state == 'signed'">
+            <list string="Vehicle Handover Forms" decoration-muted="state in ('cancelled', 'refused')">
                 <field name="name"/>
                 <field name="kind" widget="badge"/>
                 <field name="vehicle_id"/>
                 <field name="department_id"/>
-                <field name="previous_name" optional="show"/>
+                <field name="previous_holder" optional="show"/>
                 <field name="new_name" optional="show"/>
                 <field name="form_date"/>
                 <field name="inspection_total" optional="hide" sum="Total"/>
                 <field name="activity_ids" widget="list_activity" optional="show"/>
-                <field name="state" widget="badge" decoration-info="state in ('draft', 'hr', 'gm', 'workshop')"
-                       decoration-warning="state == 'done'" decoration-success="state == 'signed'"/>
+                <field name="x_step_days" string="Days" optional="show"
+                       decoration-danger="x_step_days &gt;= 3" decoration-warning="x_step_days == 2"/>
+                <field name="x_waiting_on" widget="badge"
+                       decoration-info="x_waiting_on in ('supervisor', 'handover')"
+                       decoration-warning="x_waiting_on == 'gov_update'"
+                       decoration-success="x_waiting_on == 'done'"/>
+                <field name="state" string="Stage" optional="hide"/>
             </list>
+        </field>
+    </record>
+
+    <!-- HR's period report: what changed hands, and the government updates. -->
+    <record id="view_ksw_vehicle_handover_report_list" model="ir.ui.view">
+        <field name="name">ksw.vehicle.custody.request.report.list</field>
+        <field name="model">ksw.vehicle.custody.request</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Vehicle Handovers" create="0" edit="0" delete="0">
+                <field name="done_date"/>
+                <field name="name"/>
+                <field name="kind"/>
+                <field name="vehicle_id"/>
+                <field name="plate_number" optional="show"/>
+                <field name="department_id"/>
+                <field name="previous_holder" string="From"/>
+                <field name="new_name" string="To"/>
+                <field name="inspection_id" optional="show"/>
+                <field name="inspection_total" sum="Total" optional="show"/>
+                <field name="logisti_done"/>
+                <field name="tamm_done"/>
+                <field name="state" widget="badge" optional="show"
+                       decoration-success="state == 'done'" decoration-info="state not in ('done', 'cancelled')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ksw_vehicle_handover_report_pivot" model="ir.ui.view">
+        <field name="name">ksw.vehicle.custody.request.report.pivot</field>
+        <field name="model">ksw.vehicle.custody.request</field>
+        <field name="arch" type="xml">
+            <pivot string="Vehicle Handovers" sample="1">
+                <field name="department_id" type="row"/>
+                <field name="done_date" interval="month" type="col"/>
+                <field name="inspection_total" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_ksw_vehicle_handover_report_graph" model="ir.ui.view">
+        <field name="name">ksw.vehicle.custody.request.report.graph</field>
+        <field name="model">ksw.vehicle.custody.request</field>
+        <field name="arch" type="xml">
+            <graph string="Vehicle Handovers" type="bar" sample="1">
+                <field name="done_date" interval="month"/>
+                <field name="kind"/>
+            </graph>
         </field>
     </record>
 
@@ -252,47 +383,202 @@
                 <field name="department_id"/>
                 <filter string="Waiting for Me" name="filter_mine" domain="[('x_is_pending_my_action', '=', True)]"/>
                 <separator/>
-                <filter string="In Progress" name="filter_open" domain="[('state', 'in', ('draft', 'hr', 'gm', 'workshop', 'done'))]"/>
-                <filter string="With HR" name="filter_hr" domain="['|', ('state', '=', 'hr'), '&amp;', '&amp;', ('state', '=', 'workshop'), ('kind', '!=', 'receive'), ('hr_done', '=', False)]"/>
+                <filter string="In Progress" name="filter_open" domain="[('state', 'in', ('draft', 'workshop'))]"/>
                 <filter string="At the Workshop" name="filter_workshop" domain="[('state', '=', 'workshop')]"/>
-                <filter string="Signed Copy Missing" name="filter_unsigned" domain="[('state', '=', 'done')]"/>
+                <filter string="logisti.sa / TAMM Not Updated" name="filter_gov"
+                        domain="[('state', '=', 'done'), ('gov_update_required', '=', True), '|', ('logisti_done', '=', False), ('tamm_done', '=', False)]"/>
+                <filter string="Done" name="filter_done" domain="[('state', '=', 'done')]"/>
+                <filter string="Not Updated After 3 Days" name="filter_gov_late"
+                        domain="[('state', '=', 'done'), ('gov_update_required', '=', True), '|', ('logisti_done', '=', False), ('tamm_done', '=', False), ('done_date', '&lt;', (context_today() - relativedelta(days=3)).strftime('%Y-%m-%d'))]"/>
                 <separator/>
                 <filter string="Hand In" name="filter_hand_in" domain="[('kind', '=', 'hand_in')]"/>
                 <filter string="Receive" name="filter_receive" domain="[('kind', '=', 'receive')]"/>
                 <filter string="Driver Change" name="filter_driver_change" domain="[('kind', '=', 'driver_change')]"/>
+                <filter string="Vacation Relief" name="filter_relief" domain="[('kind', 'in', ('relief', 'relief_return'))]"/>
                 <group>
                     <filter string="Status" name="groupby_state" context="{'group_by': 'state'}"/>
                     <filter string="Request Type" name="groupby_kind" context="{'group_by': 'kind'}"/>
                     <filter string="Department" name="groupby_department" context="{'group_by': 'department_id'}"/>
+                    <filter string="Done Month" name="groupby_done_month" context="{'group_by': 'done_date:month'}"/>
                 </group>
             </search>
         </field>
     </record>
 
-    <record id="action_ksw_vehicle_custody" model="ir.actions.act_window">
-        <field name="name">Handover Forms (HR-12)</field>
+    <!-- Workshop ▸ Vehicle Handover Forms. Like every handover list it
+         opens on "Waiting for Me": one rule per role, the same as Home. -->
+    <record id="action_ksw_vehicle_custody_workshop" model="ir.actions.act_window">
+        <field name="name">Vehicle Handover Forms</field>
         <field name="res_model">ksw.vehicle.custody.request</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_ksw_vehicle_custody_search"/>
-        <field name="context">{'search_default_filter_open': 1, 'create': False}</field>
+        <field name="context">{'search_default_filter_mine': 1, 'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing waiting for the workshop</p>
+            <p>A form leaves this list once the workshop has confirmed its handover. Remove the filter to see every form.</p>
+        </field>
+    </record>
+
+    <record id="action_ksw_vehicle_custody" model="ir.actions.act_window">
+        <field name="name">Vehicle Handover Forms</field>
+        <field name="res_model">ksw.vehicle.custody.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_ksw_vehicle_custody_search"/>
+        <field name="context">{'search_default_filter_mine': 1, 'create': False}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No handover form in progress</p>
-            <p>Hand-in and receipt forms open by themselves from vehicle releases and transfers.
-               A driver change inside a department is raised under Driver Change.</p>
+            <p>A handover opens by itself once the vehicle is received for a change of hands, or straight away
+               for a vehicle nobody holds. A driver change starts under Change a Driver.</p>
         </field>
     </record>
 
     <record id="action_ksw_vehicle_custody_driver_change" model="ir.actions.act_window">
-        <field name="name">Driver Change</field>
+        <field name="name">Driver Change Handovers</field>
         <field name="res_model">ksw.vehicle.custody.request</field>
         <field name="view_mode">list,form</field>
         <field name="domain">[('kind', '=', 'driver_change')]</field>
-        <field name="context">{'default_kind': 'driver_change', 'search_default_filter_open': 1}</field>
+        <field name="context">{'search_default_filter_mine': 1, 'create': False}</field>
+        <field name="search_view_id" ref="view_ksw_vehicle_custody_search"/>
+    </record>
+
+    <!-- The supervisor's one entry: decide, and only the requests the
+         vehicle needs are raised (a receipt, a handover, or both). -->
+    <record id="view_ksw_vehicle_driver_change_wizard_form" model="ir.ui.view">
+        <field name="name">ksw.vehicle.driver.change.wizard.form</field>
+        <field name="model">ksw.vehicle.driver.change.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Change a Driver">
+                <group>
+                    <group>
+                        <field name="allowed_vehicle_ids" invisible="1"/>
+                        <field name="vehicle_id" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="vehicle_type" invisible="not vehicle_id"/>
+                        <field name="department_id" invisible="not vehicle_id"/>
+                        <field name="holder" invisible="not vehicle_id"/>
+                    </group>
+                    <group>
+                        <field name="allowed_new_employee_ids" invisible="1"/>
+                        <field name="new_employee_id" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="change_reason" widget="radio" options="{'horizontal': true}"/>
+                        <field name="change_reason_note"/>
+                    </group>
+                </group>
+                <div class="alert alert-info" role="status" invisible="not route">
+                    <field name="route" readonly="1" nolabel="1"/>
+                </div>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                    <button string="Discard" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ksw_vehicle_driver_change_wizard" model="ir.actions.act_window">
+        <field name="name">Change a Driver</field>
+        <field name="res_model">ksw.vehicle.driver.change.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- A driver's vehicle under repair: he takes a free vehicle of his
+         department meanwhile (user, 2026-12-08). -->
+    <record id="view_ksw_vehicle_replacement_wizard_form" model="ir.ui.view">
+        <field name="name">ksw.vehicle.replacement.wizard.form</field>
+        <field name="model">ksw.vehicle.replacement.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Replacement Vehicle">
+                <group>
+                    <group string="His Vehicle">
+                        <field name="allowed_vehicle_ids" invisible="1"/>
+                        <field name="can_request" invisible="1"/>
+                        <field name="vehicle_id" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="department_id" invisible="not vehicle_id"/>
+                        <field name="driver_name" invisible="not vehicle_id"/>
+                        <field name="outcome" widget="radio" readonly="not vehicle_id" invisible="not can_request"/>
+                        <field name="repair_name" invisible="not vehicle_id or outcome != 'fix' or not repair_name"/>
+                        <field name="repair_description"
+                               invisible="not vehicle_id or outcome != 'fix' or repair_name"
+                               required="vehicle_id and outcome == 'fix' and not repair_name"/>
+                    </group>
+                    <group string="The Other Vehicle">
+                        <field name="allowed_replacement_ids" invisible="1"/>
+                        <field name="source" widget="radio" readonly="not vehicle_id" invisible="not can_request"/>
+                        <field name="replacement_id" options="{'no_create': True, 'no_open': True}"
+                               invisible="source != 'department'" readonly="not vehicle_id"
+                               required="source == 'department'"/>
+                        <field name="replacement_type" invisible="source != 'department' or not replacement_id"/>
+                        <field name="vehicle_type" invisible="source != 'gm'" required="source == 'gm'"/>
+                        <field name="note" required="source == 'gm'"/>
+                    </group>
+                </group>
+                <div class="alert alert-warning" role="status"
+                     invisible="not vehicle_id or allowed_replacement_ids or source != 'department'">
+                    The department has no free vehicle to give: ask the GM for one.
+                </div>
+                <!-- What each answer raises: every request is then followed on its own. -->
+                <div class="alert alert-info" role="status" invisible="not vehicle_id">
+                    <div invisible="outcome != 'fix' or repair_name">
+                        <b>A workshop request</b> is raised for the repair, with what needs fixing.
+                    </div>
+                    <div invisible="outcome != 'fix'">
+                        His vehicle stays in the department. It leaves his custody when the workshop starts the
+                        repair; when the repair is done it is checked and inspected, and you name its driver: him
+                        back (the other vehicle then comes back), or someone else.
+                    </div>
+                    <div invisible="outcome != 'release'">
+                        <b>A release request</b> goes to the GM, who decides where his vehicle goes (the usual
+                        release steps).
+                    </div>
+                    <div invisible="source != 'department' or outcome != 'fix'">
+                        The free vehicle comes in to the workshop, is checked and inspected, and is handed over to
+                        him there once his own is in.
+                    </div>
+                    <div invisible="source != 'department' or outcome != 'release'">
+                        The free vehicle is handed over to him at the workshop once he has handed his own in.
+                    </div>
+                    <div invisible="source != 'gm'">
+                        <b>A vehicle request</b> goes to the GM, for this driver. The vehicle the GM gives is handed
+                        over to him at the workshop once he has handed his own in, and stays in the department.
+                        <span invisible="outcome != 'fix'">If the repair is done first, the request is
+                        withdrawn.</span>
+                    </div>
+                </div>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                    <button string="Discard" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ksw_vehicle_replacement_wizard" model="ir.actions.act_window">
+        <field name="name">Replacement Vehicle</field>
+        <field name="res_model">ksw.vehicle.replacement.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Run from the "missing documents" message on Change a Driver. -->
+    <record id="action_request_driver_change_documents" model="ir.actions.server">
+        <field name="name">Request the Handover Documents from HR</field>
+        <field name="model_id" ref="model_ksw_vehicle_driver_change_wizard"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_request_documents()</field>
+    </record>
+
+    <record id="action_ksw_vehicle_custody_relief" model="ir.actions.act_window">
+        <field name="name">Vacation Reliefs</field>
+        <field name="res_model">ksw.vehicle.custody.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('kind', 'in', ('relief', 'relief_return'))]</field>
+        <field name="context">{'search_default_filter_mine': 1, 'create': False}</field>
         <field name="search_view_id" ref="view_ksw_vehicle_custody_search"/>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Change who answers for a vehicle</p>
-            <p>One vehicle, two drivers, same department (vacation, suspension…). HR checks the new
-               driver's licence, the workshop checks the vehicle, then the custody changes.</p>
+            <p class="o_view_nocontent_smiling_face">No vacation relief waiting for you</p>
+            <p>When a driver goes on vacation, each vehicle he holds comes in to the workshop; once received, its
+               relief handover waits here: name a relief driver or keep it at the workshop. It goes back to him
+               when his return is confirmed.</p>
         </field>
     </record>
 
@@ -339,6 +625,8 @@
             <list string="Inspection Checklist" editable="bottom">
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
+                <field name="line_type"/>
+                <field name="is_optional"/>
                 <field name="vehicle_type" placeholder="Every type"/>
                 <field name="active" column_invisible="True"/>
             </list>
@@ -357,9 +645,9 @@
         <field name="arch" type="xml">
             <form>
                 <field name="request_id" invisible="1"/>
-                <field name="reason" placeholder="Why the driver change is refused..."/>
+                <field name="reason" placeholder="Why the vehicle cannot go to this new user..."/>
                 <footer>
-                    <button name="action_confirm" type="object" string="Refuse" class="btn-primary"/>
+                    <button name="action_confirm" type="object" string="Return to Supervisor" class="btn-primary"/>
                     <button string="Discard" special="cancel" class="btn-secondary"/>
                 </footer>
             </form>

@@ -16,4 +16,7 @@ from . import ksw_payslip_revision_request
 from . import ksw_revision_bank_file       # one bank file for many revisions
 from . import payslip_value_lock        # Officers review, Managers change, paid is sealed
 from . import payslip_bank_freeze       # an exported payslip is frozen: what the bank was sent
+from . import payslip_run_steps         # the pay run as one document with steps
+from . import revision_request_page     # who acts now + the approvals as one card
 from . import ir_ui_menu
+from . import ksw_business_unit

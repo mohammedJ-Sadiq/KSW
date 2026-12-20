@@ -12,10 +12,16 @@ Fix: only generate the Early Leave line once the attendance record's date is
 strictly before today. The Late line (and everything else) is unaffected,
 and the employee can still file the Early Leave excuse later once the day
 has actually ended.
+
+Dec 2026: the gate is a real check-out, not the end of the day. KSWCO
+attendance 383850 checked out at 14:50 (100 min early) and the excuse form
+offered nothing until the next morning. A single punch (check-out ==
+check-in, worked_hours 0) is still hidden, which is the ticket 5015 case.
 """
-from datetime import datetime as dt, timedelta
+from datetime import date, datetime as dt, timedelta
 
 from odoo import fields
+from odoo.tools.safe_eval import safe_eval
 
 from .test_night_shift_leave import NightShiftLeaveCommon
 
@@ -60,3 +66,51 @@ class TestAttendanceExcuseSameDay(NightShiftLeaveCommon):
 
         self.assertEqual(len(leave.x_attendance_line_ids), 1)
         self.assertEqual(leave.x_attendance_line_ids.issue_type, 'late')
+
+    def test_early_leave_available_today_once_checked_out(self):
+        today = fields.Date.context_today(self.env['hr.leave'])
+        attendance = self._attendance(
+            self.day_employee,
+            dt.combine(today, dt.min.time()).replace(hour=5, minute=0),
+            dt.combine(today, dt.min.time()).replace(hour=11, minute=50),
+            late=0.0, early=100.0,
+        )
+        self.assertGreater(attendance.worked_hours, 0)
+        leave = self._excuse(self.day_employee, attendance)
+
+        self.assertEqual(leave.x_attendance_line_ids.issue_type, 'early_leave')
+        self.assertEqual(leave.x_attendance_line_ids.accepted_minutes, 100.0)
+
+    def _offered(self, leave):
+        """The records the form's Attendance Issues picker offers."""
+        today = fields.Date.context_today(leave)
+        domain = safe_eval(leave._fields['x_attendance_ids'].domain, {
+            'employee_id': leave.employee_id.id,
+            'request_date_from': fields.Date.to_string(leave.request_date_from),
+            'request_date_to': fields.Date.to_string(leave.request_date_to),
+            'request_unit_hours': True,
+            'context_today': lambda: today,
+        })
+        return self.env['hr.attendance'].search(domain)
+
+    def test_picker_offers_todays_early_leave_after_check_out(self):
+        today = fields.Date.context_today(self.env['hr.leave'])
+        checked_out = self._attendance(
+            self.day_employee,
+            dt.combine(today, dt.min.time()).replace(hour=5, minute=0),
+            dt.combine(today, dt.min.time()).replace(hour=11, minute=50),
+            early=100.0,
+        )
+        leave = self._leave(self.day_employee, self.excuse_type, date_from=today)
+        self.assertIn(checked_out, self._offered(leave))
+
+    def test_picker_hides_todays_single_punch(self):
+        today = fields.Date.context_today(self.env['hr.leave'])
+        single = self._attendance(
+            self.day_employee,
+            dt.combine(today, dt.min.time()).replace(hour=5, minute=0),
+            dt.combine(today, dt.min.time()).replace(hour=5, minute=0),
+            early=485.0,
+        )
+        leave = self._leave(self.day_employee, self.excuse_type, date_from=today)
+        self.assertNotIn(single, self._offered(leave))

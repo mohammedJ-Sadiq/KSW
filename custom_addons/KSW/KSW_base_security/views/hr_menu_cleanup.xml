@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Employees app: menus KSWCO never uses go to debug mode (Dec 2026 review).
+         A write, not a menuitem override (KSW gotchas #1 and #2). -->
+    <function model="ir.ui.menu" name="_ksw_hide_unused_employee_menus"/>
+</odoo>

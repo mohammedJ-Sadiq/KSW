@@ -49,7 +49,7 @@
                          invisible="site_type != 'calculation'">
                         These are the driver-trip settings used for
                         <b>every</b> location. Driver Trips is recorded per
-                        department, so no site is chosen when a batch is
+                        department, so no site is chosen when a component is
                         filled — this record is the calculation, not a place,
                         and it is deliberately absent from the Work Sites list
                         and from every picker.
@@ -126,6 +126,10 @@
         <field name="view_mode">form</field>
         <field name="res_id" ref="site_trip_default"/>
         <field name="target">current</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No trip settings yet</p>
+            <p>The rates and bands that turn driver trips into commission, per site.</p>
+        </field>
     </record>
 
 </odoo>

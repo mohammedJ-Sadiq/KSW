@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="KSW_leave_dashboard.CountRows">
+        <div t-if="!rows.length" class="o_ksw_empty" t-esc="empty"/>
+        <table class="o_ksw_rows">
+            <t t-foreach="rows" t-as="r" t-key="r_index">
+                <tr class="o_ksw_click" t-on-click="() => this.open(r.name, r.domain)">
+                    <td style="width: 55%" class="o_ksw_name" t-att-title="r.name" t-esc="r.name"/>
+                    <td class="o_ksw_name"><div class="o_ksw_bar_track"><div class="o_ksw_bar" t-att-style="'width:' + width(r.count, rows)"/></div></td>
+                    <td class="o_ksw_num ps-2" t-esc="n(r.count)"/>
+                </tr>
+            </t>
+        </table>
+    </t>
+
+    <t t-name="KSW_leave_dashboard.Overview">
+        <div class="o_ksw_dashboard o_action">
+            <div class="o_ksw_dash_header d-flex flex-wrap align-items-center gap-2 mb-3">
+                <h3 class="mb-0 me-auto">Time Off Overview
+                    <small t-if="state.data" class="text-muted fs-6 ms-2" t-esc="state.data.today_label"/></h3>
+                <button type="button" class="btn btn-sm btn-outline-secondary" title="Refresh" t-on-click="() => this.load()">
+                    <i class="fa fa-refresh"/></button>
+                <button type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.openWaiting()">Waiting for Me</button>
+            </div>
+            <div t-if="state.loading and !state.data" class="o_ksw_empty">Loading…</div>
+            <t t-if="state.data">
+                <t t-set="d" t-value="state.data"/>
+                <div class="o_ksw_grid">
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.open(labels.away, d.tiles.away.domain)">
+                        <div class="o_ksw_tile_label">Away today</div>
+                        <div class="o_ksw_tile_value" t-esc="n(d.tiles.away.count)"/>
+                        <div class="o_ksw_tile_sub">on approved time off or on vacation</div>
+                    </div>
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.open(labels.back, d.tiles.back.domain)">
+                        <div class="o_ksw_tile_label">Back within a week</div>
+                        <div class="o_ksw_tile_value" t-esc="n(d.tiles.back.count)"/>
+                        <div class="o_ksw_tile_sub">last day in the next 7 days</div>
+                    </div>
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.open(labels.waiting, d.tiles.waiting.domain)">
+                        <div class="o_ksw_tile_label">Waiting for approval</div>
+                        <div class="o_ksw_tile_value" t-esc="n(d.tiles.waiting.count)"/>
+                        <div class="o_ksw_tile_sub" t-on-click.stop="() => this.openWaiting()">
+                            <span t-att-class="d.tiles.mine.count ? 'o_ksw_warn' : ''"><t t-esc="n(d.tiles.mine.count)"/> waiting for you</span></div>
+                    </div>
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.open(labels.soon, d.tiles.starts_soon.domain)">
+                        <div class="o_ksw_tile_label">Starts soon, not approved</div>
+                        <div class="o_ksw_tile_value" t-att-class="d.tiles.starts_soon.count ? 'o_ksw_warn' : ''" t-esc="n(d.tiles.starts_soon.count)"/>
+                        <div class="o_ksw_tile_sub">first day within 3 days (or past)</div>
+                    </div>
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.open(labels.returns, d.tiles.returns_due.domain)">
+                        <div class="o_ksw_tile_label">Returns not confirmed</div>
+                        <div class="o_ksw_tile_value" t-att-class="d.tiles.returns_due.count ? 'o_ksw_bad' : ''" t-esc="n(d.tiles.returns_due.count)"/>
+                        <div class="o_ksw_tile_sub">vacation ended over 2 days ago</div>
+                    </div>
+                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.open(labels.late, d.tiles.late.domain)">
+                        <div class="o_ksw_tile_label">Approved after they started</div>
+                        <div class="o_ksw_tile_value" t-att-class="d.tiles.late.count ? 'o_ksw_warn' : ''" t-esc="n(d.tiles.late.count)"/>
+                        <div class="o_ksw_tile_sub">this month</div>
+                    </div>
+                </div>
+
+                <div class="o_ksw_grid o_ksw_wide o_ksw_main">
+                    <div class="o_ksw_card o_ksw_span6">
+                        <h5>Approved time off by week it starts <small class="text-muted">last 8 weeks</small></h5>
+                        <KswBarChart labels="trendLabels" series="trendSeries" height="300"/>
+                    </div>
+                    <div class="o_ksw_card o_ksw_span3">
+                        <h5>Waiting, by step <small class="text-muted">count · oldest</small></h5>
+                        <table class="o_ksw_rows">
+                            <t t-foreach="d.steps" t-as="s" t-key="s.key">
+                                <tr class="o_ksw_click" t-on-click="() => this.open(s.label, s.domain)">
+                                    <td class="o_ksw_name" t-esc="s.label"/>
+                                    <td class="o_ksw_num ps-2"><b t-esc="n(s.count)"/></td>
+                                    <td class="o_ksw_num ps-3" t-att-class="s.oldest &gt;= 3 ? 'o_ksw_bad' : (s.oldest == 2 ? 'o_ksw_warn' : 'text-muted')">
+                                        <t t-if="s.count"><t t-esc="s.oldest"/> days</t></td>
+                                </tr>
+                            </t>
+                        </table>
+                    </div>
+                    <div class="o_ksw_card o_ksw_span3">
+                        <h5>Away today, by department</h5>
+                        <t t-call="KSW_leave_dashboard.CountRows"><t t-set="rows" t-value="d.by_department"/><t t-set="empty">Nobody is away today.</t></t>
+                        <h5 class="mt-3">By type</h5>
+                        <t t-call="KSW_leave_dashboard.CountRows"><t t-set="rows" t-value="d.by_type"/><t t-set="empty">Nobody is away today.</t></t>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

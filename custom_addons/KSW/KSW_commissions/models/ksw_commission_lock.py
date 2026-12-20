@@ -27,6 +27,8 @@ Two subtleties, both learned the hard way elsewhere in this codebase:
    ``hr.employee`` writes.  They call :func:`period_is_locked` directly
    and skip the locked period instead.
 """
+import functools
+
 from odoo import _, fields
 from odoo.exceptions import UserError
 
@@ -105,3 +107,65 @@ def check_period_unlocked(env, period, what, allow_su=True, gm=None):
         period=normalise_period(period).strftime('%B %Y'),
         what=what,
     ))
+
+
+# ----------------------------------------------------------------------
+# Workflow fields (Dec 2026, exploit probe): a row, batch, department,
+# sub-batch or month changes state, and its stamps are written, only by its
+# own workflow methods. They run with this token; a direct write or create
+# without it is refused. An object, never True: over RPC the client's
+# context arrives as sent (odoo/service/model.py), and JSON cannot carry
+# this. A superuser (data fixes, the sudo() primitives, crons) is exempt.
+# ----------------------------------------------------------------------
+PAY_STEP = object()
+
+
+def pay_step(method):
+    """Run a workflow method with the token its own writes need."""
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        result = method(self.with_context(ksw_pay_step=PAY_STEP), *args, **kwargs)
+        # Never hand the token back to the client inside an action.
+        if isinstance(result, dict) and isinstance(result.get('context'), dict):
+            result['context'] = {k: v for k, v in result['context'].items() if v is not PAY_STEP}
+        return result
+    return wrapper
+
+
+def pay_step_methods(cls, *extra):
+    """Give the token to every action_* method a model class defines."""
+    for name, member in list(vars(cls).items()):
+        if callable(member) and (name.startswith('action_') or name in extra):
+            setattr(cls, name, pay_step(member))
+    return cls
+
+
+def check_workflow_fields(records, vals_list, names, create=False):
+    """Refuse a direct write of the workflow fields `names`.
+
+    With ``create=True`` a field's own starting value (its declared default:
+    draft / open, no stamp) is not a step: the web client sends every default
+    of a new record, the invisible state included, and refusing it stopped
+    every supervisor creating a component (KSWCO, 19 Dec 2026). A
+    ``default_<field>`` in the context is checked too, because create()
+    applies it after this check.
+    """
+    if records.env.su or records.env.context.get('ksw_pay_step') is PAY_STEP:
+        return
+    ctx = records.env.context
+    touched = set()
+    for name in names:
+        field = records._fields[name]
+        start = (field.default(records) if field.default else False) or False
+        for vals in vals_list:
+            if name in vals and not (create and (vals[name] or False) == start):
+                touched.add(name)
+        if create and 'default_' + name in ctx \
+                and (ctx['default_' + name] or False) != start:
+            touched.add(name)
+    if touched:
+        raise UserError(records.env._(
+            "%(fields)s: set only by the buttons (Submit, Checked, Approve, Return), "
+            "never typed in.",
+            fields=', '.join(sorted(records._fields[f]._description_string(records.env)
+                                    for f in touched))))

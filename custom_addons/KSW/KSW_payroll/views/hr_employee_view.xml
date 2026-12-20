@@ -16,6 +16,8 @@
                         <field name="x_auto_send_payslip"/>
                         <field name="x_exclude_from_payroll"
                                groups="base.group_system"/>
+                        <field name="x_is_saudi" invisible="1"/>
+                        <field name="x_gosi_subscribed" invisible="not x_is_saudi"/>
                     </group>
                     <group string="Allowances">
                         <field name="hra"/>

@@ -1,6 +1,6 @@
 {
     'name': 'KSW Employee Transfer',
-    'version': '19.0.2.0.1',
+    'version': '19.0.2.1.0',
     'summary': 'Departments release or request employees; the GM decides; HR carries it out',
     'description': """
 Employee Transfer
@@ -25,7 +25,7 @@ until they are handed over.
 
     'author': 'KSW',
     'category': 'Human Resources',
-    'depends': ['hr', 'mail', 'KSW_fleet'],
+    'depends': ['hr', 'mail', 'KSW_fleet', 'KSW_base_security'],
     'data': [
         'security/security.xml',
         'security/ir.model.access.csv',

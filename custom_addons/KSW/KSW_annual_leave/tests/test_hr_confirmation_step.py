@@ -281,20 +281,24 @@ class TestHrConfirmationStep(TransactionCase):
         )
 
     def test_gm_final_does_not_notify_employee(self):
-        """Step 6 notification from GM final approval does not target the employee."""
+        """HR's filing task from GM final approval does not target the
+        employee. (The employee does hear that the leave is approved: GM final
+        approval validates it since Dec 2026.)"""
         leave = self._make_leave(offset=31)
         self._advance_to(leave, 'pending_gm_final')
         emp_partner = self.user_emp.partner_id
+        hr_partner = self.user_hr.partner_id
         # Snapshot existing message IDs so we only check what action_gm_final_approve adds.
         existing_ids = leave.message_ids.ids
 
         leave.with_user(self.user_gm).sudo().action_gm_final_approve()
 
         new_msgs = leave.message_ids.filtered(lambda m: m.id not in existing_ids)
-        notif_msgs = new_msgs.filtered(lambda m: emp_partner in m.partner_ids)
+        hr_task = new_msgs.filtered(lambda m: hr_partner in m.partner_ids)
+        self.assertTrue(hr_task)
         self.assertFalse(
-            notif_msgs,
-            msg='Employee partner must NOT be in step 6 notification partner_ids',
+            hr_task.filtered(lambda m: emp_partner in m.partner_ids),
+            msg='Employee partner must NOT be in the HR filing notification',
         )
 
     def test_gm_final_does_not_notify_dm(self):

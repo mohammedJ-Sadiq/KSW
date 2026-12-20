@@ -860,6 +860,7 @@ msgstr "مختلف عن BAS9"
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking_type__display_name
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_warehouse__display_name
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_uom_uom__display_name
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_pending_mixin__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -1131,6 +1132,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking_type__id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_warehouse__id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_uom_uom__id
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_pending_mixin__id
 msgid "ID"
 msgstr "المُعرف"
 
@@ -1428,6 +1430,8 @@ msgstr "خط الطول الجغرافي"
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__map_url
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__map_url
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking__x_map_url
 msgid "Map"
 msgstr "الخريطة"
 
@@ -1806,6 +1810,8 @@ msgstr "فوترة توصيل المياه وحدها يمكنها فوترة س
 
 #. module: KSW_water_delivery
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_form
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_form
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_form
 msgid "Open in Google Maps"
 msgstr "فتح في خرائط Google"
 
@@ -1928,7 +1934,6 @@ msgid "Print One Line per Product"
 msgstr "طباعة سطر واحد لكل منتج"
 
 #. module: KSW_water_delivery
-#: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_invoice_wizard__show_notes
 msgid ""
 "Print every delivery note on the invoice, under its product. Unticked, the "
 "invoice prints one line per product."
@@ -2134,8 +2139,6 @@ msgid "Revenue Account"
 msgstr "حساب الإيرادات"
 
 #. module: KSW_water_delivery
-#: model:ir.actions.act_window,name:KSW_water_delivery.action_water_revenue_accounts
-#: model:ir.ui.menu,name:KSW_water_delivery.menu_water_delivery_revenue_accounts
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_revenue_account_list
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_revenue_account_search
 msgid "Revenue Accounts"
@@ -2544,8 +2547,6 @@ msgid "The position was unreadable."
 msgstr "تعذرت قراءة الموقع."
 
 #. module: KSW_water_delivery
-#: model:ir.model.fields,help:KSW_water_delivery.field_account_bank_statement_line__x_water_summary
-#: model:ir.model.fields,help:KSW_water_delivery.field_account_move__x_water_summary
 msgid ""
 "The printed invoice shows one line per product. The delivery notes stay on "
 "the invoice underneath; untick to print each one."
@@ -2621,7 +2622,6 @@ msgid "This Month"
 msgstr "هذا الشهر"
 
 #. module: KSW_water_delivery
-#: model:ir.model.constraint,message:KSW_water_delivery.constraint_ksw_water_revenue_account_branch_product_uniq
 msgid "This branch already has a revenue account for this product."
 msgstr "لدى هذا الفرع حساب إيرادات لهذا المنتج بالفعل."
 
@@ -2839,7 +2839,6 @@ msgid "Water Delivery Note"
 msgstr "سند تسليم مياه"
 
 #. module: KSW_water_delivery
-#: model:ir.model,name:KSW_water_delivery.model_ksw_water_revenue_account
 msgid "Water Delivery Revenue Account"
 msgstr "حساب إيرادات توصيل المياه"
 
@@ -3888,6 +3887,8 @@ msgid ""
 "BAS cost centre of this vehicle. Spare parts issued to it in the workshop "
 "are charged here."
 msgstr ""
+"مركز تكلفة هذه المركبة في BAS. تُحمّل عليه قطع الغيار المصروفة لها في "
+"الورشة."
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_hr_employee__x_analytic_account_id
@@ -3982,7 +3983,6 @@ msgstr ""
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_client_branch__warehouse_id
-#: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_revenue_account__warehouse_id
 msgid "The branch this code belongs to."
 msgstr "الفرع الذي ينتمي إليه هذا الرمز."
 
@@ -4201,3 +4201,215 @@ msgstr "موقع عميل بانتظار اعتمادك: %(client)s"
 #: code:addons/KSW_water_delivery/models/ksw_water_location_request.py:0
 msgid "Supervisor %(name)s notified by email (%(email)s)."
 msgstr "تم إبلاغ المشرف %(name)s بالبريد الإلكتروني (%(email)s)."
+
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/stock_picking.py:0
+msgid "An issued delivery note is the proof of delivery: who delivered, the tanker, where, the quantity and the signature no longer change. Ask a Settings administrator if the note is wrong."
+msgstr "سند التسليم الصادر هو إثبات التسليم: لا يتغير بعده من سلّم ولا الصهريج ولا المكان ولا الكمية ولا التوقيع. راجع مسؤول الإعدادات إن كان السند خاطئاً."
+
+#. module: KSW_water_delivery
+#: model:ir.actions.act_window,name:KSW_water_delivery.action_water_locations_waiting
+#: model:ir.ui.menu,name:KSW_water_delivery.menu_water_delivery_waiting_locations
+msgid "Client Locations to Approve"
+msgstr "مواقع عملاء بانتظار الاعتماد"
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_form
+msgid "Delivered At"
+msgstr "وقت التسليم"
+
+#. module: KSW_water_delivery
+#: model:ir.actions.act_window,name:KSW_water_delivery.action_water_captures_waiting
+#: model:ir.ui.menu,name:KSW_water_delivery.menu_water_delivery_waiting_captures
+msgid "Deliveries to Review"
+msgstr "تسليمات بانتظار المراجعة"
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_invoice_wizard_form
+msgid "Discard"
+msgstr "تجاهل"
+
+#. module: KSW_water_delivery
+#: model:ir.actions.act_window,name:KSW_water_delivery.action_water_dispatches_waiting
+#: model:ir.ui.menu,name:KSW_water_delivery.menu_water_delivery_waiting_dispatches
+msgid "Dispatches to Send"
+msgstr "أوامر توزيع بانتظار الإرسال"
+
+#. module: KSW_water_delivery
+#: model_terms:ir.actions.act_window,help:KSW_water_delivery.action_water_delivery_all_notes
+msgid "Drivers issue notes from the driver app at the client. Clear the period filter to see earlier months."
+msgstr "يصدر السائقون السندات من تطبيق السائق عند العميل. أزل عامل تصفية الفترة لعرض الأشهر السابقة."
+
+#. module: KSW_water_delivery
+#: model_terms:ir.actions.act_window,help:KSW_water_delivery.action_water_locations_waiting
+msgid "No client location waits for you"
+msgstr "لا يوجد موقع عميل بانتظارك"
+
+#. module: KSW_water_delivery
+#: model_terms:ir.actions.act_window,help:KSW_water_delivery.action_water_delivery_all_notes
+msgid "No delivery notes in this period"
+msgstr "لا توجد سندات تسليم في هذه الفترة"
+
+#. module: KSW_water_delivery
+#: model_terms:ir.actions.act_window,help:KSW_water_delivery.action_water_captures_waiting
+msgid "No delivery waits for your review"
+msgstr "لا يوجد تسليم بانتظار مراجعتك"
+
+#. module: KSW_water_delivery
+#: model_terms:ir.actions.act_window,help:KSW_water_delivery.action_water_dispatches_waiting
+msgid "No draft dispatch of yours"
+msgstr "لا يوجد أمر توزيع مسودة خاص بك"
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_invoice_wizard__show_notes
+msgid "Print the list of delivery notes the invoice bills, after the totals. Unticked, the invoice prints one line per product only."
+msgstr "طباعة قائمة سندات التسليم التي تفوترها الفاتورة بعد الإجماليات. عند عدم التحديد تُطبع الفاتورة بسطر واحد لكل منتج فقط."
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,help:KSW_water_delivery.field_account_bank_statement_line__x_water_summary
+#: model:ir.model.fields,help:KSW_water_delivery.field_account_move__x_water_summary
+msgid "The printed invoice shows one line per product. Untick to also print the list of delivery notes the invoice bills."
+msgstr "تُظهر الفاتورة المطبوعة سطراً واحداً لكل منتج. ألغِ التحديد لطباعة قائمة سندات التسليم التي تفوترها أيضاً."
+
+#. module: KSW_water_delivery
+#: model:ir.model.constraint,message:KSW_water_delivery.constraint_ksw_water_revenue_account_branch_product_uniq
+msgid "This branch already has a revenue account for this product (and tanker)."
+msgstr "لهذا الفرع حساب إيراد مسجّل مسبقاً لهذا المنتج (والصهريج)."
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_form
+msgid "Timing and App"
+msgstr "التوقيت والتطبيق"
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__x_is_pending_my_action
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_is_pending_my_action
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__x_is_pending_my_action
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_pending_mixin__x_is_pending_my_action
+#: model:ir.ui.menu,name:KSW_water_delivery.menu_water_delivery_waiting
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_search
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_search
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_search
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_search
+msgid "Waiting for Me"
+msgstr "بانتظاري"
+
+#. module: KSW_water_delivery
+#: model:ir.model,name:KSW_water_delivery.model_ksw_water_pending_mixin
+msgid "Water Delivery: Waiting for Me"
+msgstr "توصيل المياه: بانتظاري"
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_form
+msgid "Where"
+msgstr "المكان"
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_form
+msgid "Why it was rejected: the driver recorded it as delivered, so the reason is the record"
+msgstr "سبب الرفض: سجّله السائق كمُسلَّم، فالسبب هو السجل"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_dispatch.py:0
+msgid "Site closed"
+msgstr "الموقع مغلق"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_dispatch.py:0
+msgid "No access to the tank"
+msgstr "لا يمكن الوصول إلى الخزان"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_dispatch.py:0
+msgid "Client refused the water"
+msgstr "رفض العميل الاستلام"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_dispatch.py:0
+msgid "Tank already full"
+msgstr "الخزان ممتلئ"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_dispatch.py:0
+msgid "Other"
+msgstr "أخرى"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_dispatch.py:0
+msgid "%s was given to another driver."
+msgstr "أُسند %s إلى سائق آخر."
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_dispatch.py:0
+msgid "%s is no longer waiting for delivery."
+msgstr "لم يعد %s بانتظار التوصيل."
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_dispatch.py:0
+msgid "Could not deliver:"
+msgstr "تعذر التوصيل:"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_capture.py:0
+msgid "Delivered less than dispatched:"
+msgstr "سُلّمت كمية أقل من المطلوبة:"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_capture.py:0
+msgid "Accept"
+msgstr "قبول"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_capture.py:0
+msgid "trips"
+msgstr "نقلات"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/controllers/water_app.py:0
+msgid "This job no longer exists."
+msgstr "لم تعد هذه المهمة موجودة."
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_form
+msgid "The driver could not deliver:"
+msgstr "تعذر على السائق التوصيل:"
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_form
+msgid "Choose another driver and dispatch again, or cancel."
+msgstr "اختر سائقاً آخر وأعد التوزيع، أو ألغِ الأمر."
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_returned_reason
+msgid "Driver Could Not Deliver"
+msgstr "سبب تعذر التوصيل"
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_returned_on
+msgid "Returned On"
+msgstr "تاريخ الإرجاع"
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_search
+msgid "Returned by the Driver"
+msgstr "أعادها السائق"
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_search
+msgid "Open or Today"
+msgstr "المفتوحة أو مهام اليوم"

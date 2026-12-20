@@ -6,11 +6,35 @@
         <field name="arch" type="xml">
             <form string="Refuse">
                 <field name="request_id" invisible="1"/>
+                <field name="mode" invisible="1"/>
                 <group>
-                    <field name="reason" placeholder="Why is this change refused?"/>
+                    <field name="reason" placeholder="The requester reads this reason."/>
                 </group>
+                <field name="request_state" invisible="1"/>
+                <div class="text-muted" invisible="mode != 'review' or request_state != 'refused'">
+                    The refusal is withdrawn and the request waits for the GM's
+                    decision again: he approves it, changes the figures, or returns it.
+                </div>
+                <group invisible="mode != 'review' or request_state != 'approved'">
+                    <field name="effective_date" string="Effective From" readonly="1"/>
+                    <field name="new_multiplier" string="Value Withdrawn" readonly="1"/>
+                    <field name="old_multiplier" string="Back To" readonly="1"/>
+                </group>
+                <div class="alert alert-warning" role="alert"
+                     invisible="mode != 'review' or request_state != 'approved'">
+                    The approval is withdrawn: from the effective date the client goes back to
+                    the value before it, and the driver trips already re-weighed for it are
+                    re-weighed back (a paid month gets the difference in the driver's next
+                    open month). The request then waits for the GM's decision again: he
+                    approves it, changes the figures, returns it or refuses it.
+                </div>
                 <footer>
-                    <button name="action_confirm" type="object" string="Refuse" class="btn-danger"/>
+                    <button name="action_confirm" type="object" string="Refuse" class="btn-danger"
+                            invisible="mode != 'refuse'"/>
+                    <button name="action_confirm" type="object" string="Return to Requester"
+                            class="btn-primary" invisible="mode != 'return'"/>
+                    <button name="action_confirm" type="object" string="Reopen for the GM's Decision"
+                            class="btn-primary" invisible="mode != 'review'"/>
                     <button string="Close" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Correct Attendance (Dec 2026): the one way a person changes attendance.
+         Action dialog standard: the record on top, the change, the effect on the
+         minutes before saving, the reason, one button named for the act. -->
+    <record id="view_ksw_attendance_correction_form" model="ir.ui.view">
+        <field name="name">ksw.attendance.correction.form</field>
+        <field name="model">ksw.attendance.correction</field>
+        <field name="arch" type="xml">
+            <form string="Correct Attendance">
+                <sheet>
+                    <field name="attendance_id" invisible="1"/>
+                    <div class="o_ksw_facts" invisible="not attendance_id">
+                        <div class="o_ksw_fact o_ksw_fact_wide"><span class="o_ksw_fact_label">Employee</span>
+                            <field name="employee_id" readonly="1" options="{'no_open': True}"/></div>
+                        <div class="o_ksw_fact o_ksw_fact_wide"><span class="o_ksw_fact_label">Now</span>
+                            <field name="current_summary"/></div>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="mode" widget="radio" invisible="not attendance_id"
+                                   options="{'horizontal': true}"/>
+                            <field name="employee_id" invisible="attendance_id" required="1"
+                                   options="{'no_create': True}"/>
+                            <field name="check_in" invisible="mode == 'remove'" required="mode != 'remove'"/>
+                            <field name="check_out" invisible="mode == 'remove'" required="mode != 'remove'"/>
+                        </group>
+                    </group>
+                    <div class="o_ksw_section">
+                        <div class="o_ksw_section_title">Effect</div>
+                        <field name="effect_html" class="o_ksw_checks" nolabel="1" readonly="1"/>
+                    </div>
+                    <div class="o_ksw_section">
+                        <div class="o_ksw_section_title">Reason</div>
+                        <field name="reason" required="1"
+                               placeholder="e.g. Missed check-out, confirmed by the supervisor; device clock 90 min behind"/>
+                    </div>
+                </sheet>
+                <footer>
+                    <button name="action_confirm" type="object" string="Correct" class="btn-primary"
+                            invisible="mode != 'correct'"/>
+                    <button name="action_confirm" type="object" string="Add" class="btn-primary"
+                            invisible="mode != 'add'"/>
+                    <button name="action_confirm" type="object" string="Remove" class="btn-danger"
+                            invisible="mode != 'remove'"/>
+                    <button string="Discard" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ksw_attendance_correction" model="ir.actions.act_window">
+        <field name="name">Correct Attendance</field>
+        <field name="res_model">ksw.attendance.correction</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- On the attendance itself: Correct opens the dialog on this row. -->
+    <record id="hr_attendance_view_form_correct" model="ir.ui.view">
+        <field name="name">hr.attendance.form.correct</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.hr_attendance_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="attributes">
+                <attribute name="create">0</attribute>
+                <attribute name="edit">0</attribute>
+                <attribute name="delete">0</attribute>
+            </xpath>
+            <xpath expr="//form/header" position="inside">
+                <field name="x_can_correct" invisible="1"/>
+                <button name="%(action_ksw_attendance_correction)d" type="action" string="Correct"
+                        class="btn-primary" icon="fa-pencil"
+                        context="{'default_attendance_id': id}" invisible="not x_can_correct"
+                        groups="hr_attendance.group_hr_attendance_manager"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- The list: read-only rows, "Add Attendance" for a missing day. -->
+    <record id="hr_attendance_view_list_correct" model="ir.ui.view">
+        <field name="name">hr.attendance.list.correct</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.view_attendance_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="create">0</attribute>
+                <attribute name="edit">0</attribute>
+                <attribute name="delete">0</attribute>
+                <attribute name="editable"/>
+            </xpath>
+            <xpath expr="//list/header" position="inside">
+                <button name="%(action_ksw_attendance_correction)d" type="action" string="Add Attendance"
+                        display="always" class="btn-secondary" icon="fa-plus"
+                        groups="hr_attendance.group_hr_attendance_manager"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

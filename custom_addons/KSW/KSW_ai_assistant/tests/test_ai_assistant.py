@@ -11,7 +11,7 @@ from unittest.mock import patch
 from odoo.exceptions import UserError
 from odoo.tests.common import HttpCase, TransactionCase, tagged
 
-from odoo.addons.KSW_ai_assistant.models import ai_conversation
+from odoo.addons.KSW_ai_assistant.models import ai_conversation, ai_suggestions
 from odoo.addons.KSW_ai_assistant.models.ai_tools import TOOLS, ToolInputError
 from odoo.addons.KSW_ai_assistant.models.claude_client import ClaudeError
 
@@ -501,3 +501,103 @@ class TestAiSecurity(TransactionCase):
             self.Tools, 'find_models', {'keywords': []}, state)
         self.assertFalse(is_error)
         self.assertIn('untrusted_data', json.loads(content))
+
+
+@tagged('post_install', '-at_install')
+class TestAiSuggestions(TransactionCase):
+    """The example questions are offered only to users the tools would
+    answer: "Show me all loans above 5,000" for everyone sent employees who
+    see only their own loans to a refusal or to "0 loans" (KSWCO, Dec 2026)."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env['ir.config_parameter'].sudo().set_param(
+            'ksw_ai.api_key', 'test-key')
+        cls.user = cls.env['res.users'].create({
+            'name': 'AI Suggest User', 'login': 'ai_suggest_user',
+            'group_ids': [(6, 0, [cls.env.ref('base.group_user').id])]})
+        cls.env['res.partner'].create({'name': 'AI Suggest Someone Else'})
+        _partner_menu(cls.env)
+        cls.env.registry.clear_cache()
+        cls.Guard = cls.env['ksw.ai.guard'].with_user(cls.user)
+
+    def _offered(self, suggestions, own=None, pay=False, privileged=False):
+        """Run the filter on ``suggestions`` with res.partner standing in
+        for an employee document: ``own`` is the user's own-records domain."""
+        Guard = type(self.env['ksw.ai.guard'])
+        with patch.object(ai_suggestions, 'SUGGESTIONS', suggestions), \
+                patch.object(Guard, '_own_domain', lambda s, m: own), \
+                patch.object(Guard, '_is_pay', lambda s, m, n: pay), \
+                patch.object(Guard, '_pay_privileged', lambda s: privileged):
+            return self.Guard._ksw_suggestions()
+
+    def test_offered_only_when_the_tools_would_answer(self):
+        mine = [('id', '=', self.user.partner_id.id)]
+        offered = self._offered([
+            ('Everyone', 'res.partner', 'others', ['name']),
+            ('Mine', 'res.partner', 'own', ['name']),
+            ('Hidden field', 'res.partner', 'others', ['ksw_not_on_screen']),
+            ('No menu', 'res.partner.bank', 'others', ['bank_id']),
+        ], own=mine)
+        self.assertEqual(offered, ['Everyone', 'Mine'])
+
+    def test_own_question_needs_own_records(self):
+        offered = self._offered([('Mine', 'res.partner', 'own', ['name'])],
+                                own=[('id', '=', 0)])
+        self.assertEqual(offered, [])
+
+    def test_others_question_needs_records_of_others(self):
+        everything = [('id', '!=', 0)]
+        offered = self._offered(
+            [('Everyone', 'res.partner', 'others', ['name'])],
+            own=everything)
+        self.assertEqual(offered, [])
+
+    def test_model_without_an_owner_is_never_suggested(self):
+        offered = self._offered(
+            [('Everyone', 'res.partner', 'others', ['name'])], own=None)
+        self.assertEqual(offered, [])
+
+    def test_pay_of_others_only_for_payroll_roles(self):
+        mine = [('id', '=', self.user.partner_id.id)]
+        pay = [('Salaries', 'res.partner', 'others', ['name']),
+               ('My pay', 'res.partner', 'own', ['name'])]
+        self.assertEqual(self._offered(pay, own=mine, pay=True), ['My pay'])
+        self.assertEqual(
+            self._offered(pay, own=mine, pay=True, privileged=True),
+            ['Salaries', 'My pay'])
+
+    def test_at_most_four_and_one_left_for_own(self):
+        mine = [('id', '=', self.user.partner_id.id)]
+        many = [('Q%d' % i, 'res.partner', 'others', ['name'])
+                for i in range(5)] + [('Mine', 'res.partner', 'own', ['name'])]
+        self.assertEqual(self._offered(many, own=mine),
+                         ['Q0', 'Q1', 'Q2', 'Mine'])
+
+    def test_plain_user_gets_no_company_questions(self):
+        """The real list: a user with no special rights and no employee
+        record is offered nothing about other people."""
+        offered = self.Guard._ksw_suggestions()
+        company = {str(text) for text, _m, scope, _n
+                   in ai_suggestions.SUGGESTIONS if scope == 'others'}
+        self.assertFalse(company & set(offered))
+
+    def test_portal_user_gets_none(self):
+        portal = self.env['res.users'].create({
+            'name': 'AI Suggest Portal', 'login': 'ai_suggest_portal',
+            'group_ids': [(6, 0, [self.env.ref('base.group_portal').id])]})
+        self.assertEqual(self.env['ksw.ai.conversation'].with_user(
+            portal).ksw_ai_suggestions(), [])
+
+    def test_link_to_a_record_the_user_cannot_open(self):
+        """An employee reads his payslip but not its batch: the batch column
+        shows "…" instead of failing the whole query."""
+        param = self.env['ir.config_parameter'].sudo().search([], limit=1)
+        Tools = self.env['ksw.ai.tools'].with_user(self.user)
+        field = self.env['res.partner']._fields['parent_id']
+        self.assertEqual(
+            Tools._format_value(field, param.with_user(self.user)), '…')
+        m2m = self.env['res.partner']._fields['category_id']
+        self.assertEqual(
+            Tools._format_value(m2m, param.with_user(self.user)), '…')

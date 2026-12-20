@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- A 12-month strip: actual as a bar, target as a tick; future months empty -->
+    <t t-name="KSW_customer_reps.SalesTargetStrip">
+        <div class="o_ksw_st_strip" t-att-class="{'o_ksw_st_strip_big': big}">
+            <t t-foreach="cols" t-as="c" t-key="c.i">
+                <div class="o_ksw_st_col" t-att-class="{'o_ksw_st_col_now': c.current}" t-att-title="c.title">
+                    <div class="o_ksw_st_plot">
+                        <div t-if="!c.future" class="o_ksw_st_bar" t-att-class="{'o_ksw_st_bar_hit': c.hit}" t-att-style="'height: ' + c.h + '%'"/>
+                        <div t-if="c.tick !== null" class="o_ksw_st_tick" t-att-style="'bottom: ' + c.tick + '%'"/>
+                    </div>
+                    <div t-if="big" class="o_ksw_st_mlabel" t-esc="c.label"/>
+                </div>
+            </t>
+        </div>
+    </t>
+
+    <t t-name="KSW_customer_reps.SalesTarget">
+        <div class="o_action o_ksw_ct o_ksw_st d-flex flex-column h-100 overflow-auto">
+            <div class="o_ksw_ct_head border-bottom px-3 pt-3 pb-2">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <h4 class="mb-0 me-2" t-esc="labels.title"/>
+                    <input type="month" class="form-control form-control-sm o_ksw_ct_month o_ksw_st_month" t-att-value="monthValue" t-on-change="onMonth"/>
+                    <span class="small text-muted ms-2" t-esc="labels.withoutVat"/>
+                    <span t-if="state.data and state.data.data_to" class="small text-muted">· <t t-esc="labels.dataTo"/> <t t-esc="date(state.data.data_to)"/></span>
+                    <div class="ms-auto">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" t-on-click="exportExcel">
+                            <i class="fa fa-file-excel-o me-1"/><t t-esc="labels.excel"/>
+                        </button>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <label class="d-flex align-items-center gap-2 mb-0">
+                        <span class="text-muted small" t-esc="labels.salesperson"/>
+                        <select class="form-select form-select-sm" t-on-change="(ev) => this.set('salesperson', ev.target.value || false)">
+                            <option value="" t-esc="labels.allSalespeople"/>
+                            <t t-foreach="state.data?.salespeople or []" t-as="s" t-key="s.key">
+                                <option t-att-value="s.key" t-att-selected="state.options.salesperson === s.key" t-esc="s.name"/>
+                            </t>
+                        </select>
+                    </label>
+                    <button type="button" t-if="state.data?.my_key" class="btn btn-sm"
+                            t-att-class="state.options.mine ? 'btn-primary' : 'btn-outline-secondary'"
+                            t-on-click="() => this.set('mine', !state.options.mine)">
+                        <i class="fa fa-user me-1"/><t t-esc="labels.mine"/>
+                    </button>
+                    <div class="o_ksw_ct_search position-relative">
+                        <i class="fa fa-search position-absolute text-muted o_ksw_ct_search_icon"/>
+                        <input type="search" class="form-control form-control-sm o_ksw_st_search" t-att-placeholder="labels.search"
+                               t-att-value="state.options.search" t-on-input="onSearch"/>
+                    </div>
+                    <button t-if="filtered" type="button" class="btn btn-link btn-sm p-0" t-on-click="clearFilters" t-esc="labels.clear"/>
+                    <i t-if="state.loading" class="fa fa-circle-o-notch fa-spin text-muted"/>
+                </div>
+            </div>
+
+            <t t-if="state.data">
+                <div class="o_ksw_ct_kpis o_ksw_st_kpis px-3 pt-3">
+                    <div class="o_ksw_ct_kpi o_ksw_ct_kpi_main">
+                        <div class="o_ksw_ct_kpi_label"><t t-esc="labels.sales"/> / <t t-esc="labels.target"/> · <t t-esc="state.data.month_label"/></div>
+                        <div class="d-flex align-items-baseline gap-2">
+                            <span class="o_ksw_ct_hero" t-att-title="amount(kpi.actual)" t-esc="compact(kpi.actual)"/>
+                            <span class="text-muted">/ <t t-esc="compact(kpi.target)"/></span>
+                            <span class="ms-auto fw-semibold" t-esc="pct(kpi.pct)"/>
+                        </div>
+                        <div class="o_ksw_ct_meter mt-2"><div class="o_ksw_ct_meter_fill" t-att-style="bar(kpi.pct)"/></div>
+                    </div>
+                    <div class="o_ksw_ct_kpi">
+                        <div class="o_ksw_ct_kpi_label" t-esc="labels.ytd"/>
+                        <div class="o_ksw_ct_kpi_value" t-att-title="amount(kpi.ytd_actual)" t-esc="compact(kpi.ytd_actual)"/>
+                        <div class="o_ksw_ct_kpi_sub"><t t-esc="labels.of"/> <t t-esc="compact(kpi.ytd_target)"/> · <t t-esc="pct(kpi.ytd_target ? kpi.ytd_actual / kpi.ytd_target * 100 : 0)"/></div>
+                    </div>
+                    <div class="o_ksw_ct_kpi">
+                        <div class="o_ksw_ct_kpi_label" t-esc="labels.annual"/>
+                        <div class="o_ksw_ct_kpi_value" t-esc="compact(kpi.annual_target)"/>
+                        <div class="o_ksw_ct_kpi_sub"><t t-esc="pct(kpi.annual_target ? kpi.ytd_actual / kpi.annual_target * 100 : 0)"/> <t t-esc="labels.achieved"/></div>
+                    </div>
+                    <div class="o_ksw_ct_kpi">
+                        <div class="o_ksw_ct_kpi_label" t-esc="labels.gap"/>
+                        <div class="o_ksw_ct_kpi_value"><t t-esc="kpi.actual >= kpi.target ? '+' : '−'"/><t t-esc="compact(Math.abs(kpi.actual - kpi.target))"/></div>
+                        <div class="o_ksw_ct_kpi_sub">
+                            <t t-if="kpi.open_month" t-esc="labels.monthEnd"/>
+                            <t t-else="" t-esc="labels.monthOver"/>
+                        </div>
+                    </div>
+                    <div class="o_ksw_ct_kpi" t-if="!kpi.open_month" t-att-title="labels.onTrackHelp">
+                        <div class="o_ksw_ct_kpi_label" t-esc="labels.onTrack"/>
+                        <div class="o_ksw_ct_kpi_value"><t t-esc="kpi.on_track"/> <small class="text-muted fw-normal">/ <t t-esc="kpi.with_target"/></small></div>
+                        <div class="o_ksw_ct_kpi_sub"><t t-esc="kpi.elapsed_pct"/>% · <t t-esc="state.data.month_label"/></div>
+                    </div>
+                    <div class="o_ksw_ct_kpi" t-att-title="labels.otherSalesHelp">
+                        <div class="o_ksw_ct_kpi_label" t-esc="labels.otherSales"/>
+                        <div class="o_ksw_ct_kpi_value" t-esc="compact(kpi.no_target_sales + kpi.unassigned)"/>
+                        <div class="o_ksw_ct_kpi_sub"><t t-esc="labels.allSales"/> <t t-esc="compact(kpi.all_sales)"/></div>
+                    </div>
+                </div>
+
+                <!-- Company: target vs actual by month -->
+                <div class="px-3 pt-3">
+                    <div class="d-flex align-items-center gap-3 small text-muted mb-1">
+                        <span><t t-esc="labels.byMonth"/> · <t t-esc="labels.withTarget"/></span>
+                        <span class="d-inline-flex align-items-center gap-1"><span class="o_ksw_st_key_bar"/><t t-esc="labels.actual"/></span>
+                        <span class="d-inline-flex align-items-center gap-1"><span class="o_ksw_st_key_tick"/><t t-esc="labels.target"/></span>
+                    </div>
+                    <t t-call="KSW_customer_reps.SalesTargetStrip">
+                        <t t-set="cols" t-value="strip(state.data.company_trend)"/>
+                        <t t-set="big" t-value="true"/>
+                    </t>
+                </div>
+
+                <div class="px-3 py-3 flex-grow-1">
+                    <div class="small text-muted mb-1" t-esc="labels.bySalesperson"/>
+                    <table class="table table-sm o_ksw_ct_table mb-0">
+                        <thead>
+                            <tr>
+                                <th class="o_ksw_ct_name_col"><t t-esc="labels.salesperson"/> / <t t-esc="labels.customer"/></th>
+                                <th class="text-end" t-esc="labels.target"/>
+                                <th class="text-end" t-esc="labels.actual"/>
+                                <th class="o_ksw_ct_progress_col" t-esc="labels.achieved"/>
+                                <th class="text-end" t-esc="labels.gap"/>
+                                <th class="text-end"><t t-esc="labels.ytd"/></th>
+                                <th class="text-end" t-esc="labels.target"/>
+                                <th class="o_ksw_st_trend_col" t-esc="labels.byMonth"/>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-if="!state.data.people.length">
+                                <td colspan="8" class="text-center text-muted py-5" t-esc="labels.noData"/>
+                            </tr>
+                            <t t-foreach="state.data.people" t-as="p" t-key="p.key">
+                                <t t-set="popen" t-value="isOpen(p)"/>
+                                <tr class="o_ksw_ct_group" t-att-class="{'o_ksw_ct_group_house': p.no_salesperson}" t-on-click="() => this.toggle(p)">
+                                    <td class="o_ksw_ct_name_col">
+                                        <i class="fa fa-fw" t-att-class="popen ? 'fa-caret-down' : 'fa-caret-right'"/>
+                                        <bdi class="fw-semibold" t-esc="p.name"/>
+                                        <span class="text-muted small ms-1">(<t t-esc="p.customers"/>)</span>
+                                        <span t-if="!p.has_profile and !p.no_salesperson" class="text-muted small ms-1">· <t t-esc="labels.noProfile"/></span>
+                                    </td>
+                                    <td class="text-end o_ksw_ct_num" t-esc="amount(p.target)"/>
+                                    <td class="text-end o_ksw_ct_num fw-semibold" t-esc="amount(p.actual)"/>
+                                    <td class="o_ksw_ct_progress_col">
+                                        <div t-if="p.target" class="d-flex align-items-center gap-2">
+                                            <div class="o_ksw_ct_meter flex-grow-1"><div class="o_ksw_ct_meter_fill" t-att-style="bar(p.pct)"/></div>
+                                            <span class="small o_ksw_ct_num" t-esc="pct(p.pct)"/>
+                                        </div>
+                                    </td>
+                                    <td class="text-end o_ksw_ct_num small">
+                                        <span t-if="p.target" t-att-class="gapClass(p.gap)"><t t-esc="p.gap >= 0 ? '+' : '−'"/><t t-esc="amount(Math.abs(p.gap))"/></span>
+                                    </td>
+                                    <td class="text-end o_ksw_ct_num" t-esc="amount(p.ytd_actual)"/>
+                                    <td class="text-end o_ksw_ct_num small text-muted">
+                                        <t t-esc="amount(p.ytd_target)"/>
+                                        <div t-if="p.ytd_target" class="small" t-esc="pct(p.ytd_pct)"/>
+                                    </td>
+                                    <td class="o_ksw_st_trend_col">
+                                        <t t-call="KSW_customer_reps.SalesTargetStrip">
+                                            <t t-set="cols" t-value="strip(p.trend)"/>
+                                            <t t-set="big" t-value="false"/>
+                                        </t>
+                                    </td>
+                                </tr>
+                                <t t-if="popen">
+                                    <tr class="o_ksw_ct_row small text-muted">
+                                        <td class="o_ksw_ct_indent" t-esc="labels.customer"/>
+                                        <td/>
+                                        <td class="text-end" t-esc="labels.thisMonth"/>
+                                        <td t-esc="labels.share"/>
+                                        <td/>
+                                        <td class="text-end" t-esc="labels.thisYear"/>
+                                        <td/>
+                                        <td t-esc="labels.lastInvoice"/>
+                                    </tr>
+                                    <tr t-foreach="p.rows" t-as="r" t-key="r.account" class="o_ksw_ct_row">
+                                        <td class="o_ksw_ct_name_col o_ksw_ct_indent">
+                                            <div class="d-flex align-items-center gap-1">
+                                                <bdi class="text-truncate" t-att-title="r.name" t-esc="r.name"/>
+                                                <span class="text-muted small text-nowrap" t-esc="r.account"/>
+                                                <span class="o_ksw_ct_actions ms-auto text-nowrap">
+                                                    <button t-if="r.partner_id" type="button" class="btn btn-link btn-sm p-0 px-1" t-att-title="labels.openPartner" t-on-click="() => this.openPartner(r)"><i class="fa fa-user"/></button>
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td/>
+                                        <td class="text-end o_ksw_ct_num">
+                                            <a t-if="r.month" href="#" class="o_ksw_ct_cell" t-att-title="labels.invoices" t-on-click.prevent="() => this.openInvoices(r, false)" t-esc="amount(r.month)"/>
+                                            <t t-else="">–</t>
+                                        </td>
+                                        <td class="o_ksw_ct_progress_col">
+                                            <div t-if="r.month" class="d-flex align-items-center gap-2">
+                                                <div class="o_ksw_ct_meter flex-grow-1"><div class="o_ksw_ct_meter_fill" t-att-style="bar(r.share)"/></div>
+                                                <span class="small o_ksw_ct_num" t-esc="pct(r.share)"/>
+                                            </div>
+                                        </td>
+                                        <td/>
+                                        <td class="text-end o_ksw_ct_num">
+                                            <a href="#" class="o_ksw_ct_cell" t-att-title="labels.invoices" t-on-click.prevent="() => this.openInvoices(r, true)" t-esc="amount(r.ytd)"/>
+                                        </td>
+                                        <td/>
+                                        <td class="small text-nowrap" t-esc="date(r.last_invoice)"/>
+                                    </tr>
+                                </t>
+                            </t>
+                        </tbody>
+                        <tfoot t-if="assigned.length">
+                            <tr class="o_ksw_ct_total">
+                                <td><t t-esc="labels.total"/> <span class="small text-muted fw-normal">(<t t-esc="labels.withTarget"/>)</span></td>
+                                <td class="text-end o_ksw_ct_num" t-esc="amount(kpi.target)"/>
+                                <td class="text-end o_ksw_ct_num" t-esc="amount(kpi.actual)"/>
+                                <td class="small" t-esc="pct(kpi.pct)"/>
+                                <td/>
+                                <td class="text-end o_ksw_ct_num" t-esc="amount(kpi.ytd_actual)"/>
+                                <td class="text-end o_ksw_ct_num" t-esc="amount(kpi.ytd_target)"/>
+                                <td class="small text-muted fw-normal" t-att-title="labels.noSalespersonHelp">
+                                    <t t-if="kpi.no_target_sales or kpi.unassigned">+ <t t-esc="labels.otherSales"/> <t t-esc="compact(kpi.no_target_sales + kpi.unassigned)"/></t>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </t>
+            <div t-else="" class="d-flex flex-grow-1 align-items-center justify-content-center text-muted">
+                <i class="fa fa-circle-o-notch fa-spin fa-2x"/>
+            </div>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Fingerprint Correction: pays the days an employee worked before
+         switching from the attendance sheet to the fingerprint mid-month.
+         Turning the sheet off records those days as absences
+         (hr_employee.py::_record_month_so_far_as_fingerprint); this leave
+         covers them. Configured like Business Trip: paid, no allocation,
+         DM then HR (the DM attests the employee was there). No code, so it
+         lists last (KSW_leave_types orders by code, uncoded types after, by
+         sequence). noupdate: HR may adjust it. -->
+    <data noupdate="1">
+        <record id="leave_type_fingerprint_correction" model="hr.leave.type">
+            <field name="name">Fingerprint Correction (تصحيح البصمة)</field>
+            <field name="requires_allocation" eval="False"/>
+            <field name="leave_validation_type">both</field>
+            <field name="request_unit">day</field>
+            <field name="time_type">leave</field>
+            <field name="unpaid" eval="False"/>
+            <field name="company_id" eval="False"/>
+            <field name="country_id" eval="False"/>
+            <field name="sequence">1000</field>
+        </record>
+    </data>
+
+</odoo>

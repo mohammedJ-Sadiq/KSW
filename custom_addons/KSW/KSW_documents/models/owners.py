@@ -1,4 +1,5 @@
 from odoo import _, api, fields, models
+from odoo.fields import Domain
 
 
 class KswDocumentRequirement(models.AbstractModel):
@@ -109,6 +110,14 @@ class KswDocumentRequirement(models.AbstractModel):
         """What must be known before the requirements can be: nothing by default."""
         return []
 
+    def _ksw_renewal_department(self):
+        """The department a Renewals row is filed under."""
+        self.ensure_one()
+        for field in ('department_id', 'x_department_id'):
+            if field in self._fields and self._fields[field].comodel_name == 'hr.department':
+                return self[field]
+        return self.env['hr.department']
+
 
 class KswFleetVehicle(models.Model):
     _name = 'ksw.fleet.vehicle'
@@ -120,9 +129,23 @@ class KswFleetVehicle(models.Model):
     def _ksw_doc_owner_field(self):
         return 'vehicle_id'
 
+    # Their papers are still ours (KSW_fleet x_documents_only): every
+    # documents question about vehicles includes them.
+    _KSW_DOCUMENT_FIELDS = ('x_document_issue', 'x_document_pending_my_action', 'x_documents_missing')
+
+    @api.model
+    def _search(self, domain, offset=0, limit=None, order=None, *, active_test=True, bypass_access=False):
+        domain = Domain(domain)
+        model = self
+        if any(leaf.field_expr in self._KSW_DOCUMENT_FIELDS for leaf in domain.iter_conditions()):
+            model = self.with_context(ksw_with_documents_only=True)
+        return super(KswFleetVehicle, model)._search(domain, offset, limit, order, active_test=active_test,
+                                                     bypass_access=bypass_access)
+
     def _ksw_requirement_candidates(self):
         own = self.env['res.company'].sudo().search([]).partner_id
-        return self.sudo().search([('client_id', 'in', own.ids), ('state', '=', 'confirmed')])
+        return self.sudo().with_context(ksw_with_documents_only=True).search(
+            [('client_id', 'in', own.ids), ('state', '=', 'confirmed')])
 
     def _ksw_required_types(self):
         types = self.env['ksw.document.type'].sudo().search(
@@ -150,6 +173,26 @@ class KswFleetVehicle(models.Model):
     # parked — a head-less tedder cannot move, so nothing of it is missing.
     # Which ones wait for a head is the Tedders app's «Not Coupled» filter.
 
+    x_requirement_ids = fields.One2many('ksw.document.requirement', 'vehicle_id', string='Required Documents')
+
+    # What decides the vehicle's papers, or its custodian's (driver card).
+    _KSW_RENEWAL_FIELDS = {'x_custodian_id', 'state', 'x_registration_type', 'vehicle_type', 'client_id',
+                           'active', 'x_department_id', 'x_tedder_ids'}
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        vehicles = super().create(vals_list)
+        self.env['ksw.document.requirement']._ksw_sync(vehicles=vehicles)
+        return vehicles
+
+    def write(self, vals):
+        before = self.x_custodian_id if 'x_custodian_id' in vals else self.env['hr.employee']
+        res = super().write(vals)
+        if self._KSW_RENEWAL_FIELDS & set(vals):
+            self.env['ksw.document.requirement']._ksw_sync(
+                vehicles=self, employees=(before | self.x_custodian_id) if 'x_custodian_id' in vals else None)
+        return res
+
     def action_upload_documents(self):
         self.ensure_one()
         return self.env['ksw.document.upload.wizard']._open_for(vehicle=self)
@@ -167,12 +210,34 @@ class HrEmployee(models.Model):
     x_document_issue = fields.Boolean(groups='hr.group_hr_user,base.group_system')
     x_document_pending_my_action = fields.Boolean(groups='hr.group_hr_user,base.group_system')
 
+    x_requirement_ids = fields.One2many('ksw.document.requirement', 'employee_id', string='Required Documents',
+                                        groups='hr.group_hr_user')
+
+    _KSW_RENEWAL_FIELDS = {'country_id', 'active', 'department_id', 'name'}
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        employees = super().create(vals_list)
+        self.env['ksw.document.requirement']._ksw_sync(employees=employees)
+        return employees
+
+    def write(self, vals):
+        res = super().write(vals)
+        if self._KSW_RENEWAL_FIELDS & set(vals):
+            self.env['ksw.document.requirement']._ksw_sync(employees=self)
+        return res
+
     def _ksw_doc_owner_field(self):
         return 'employee_id'
 
     def _ksw_custodian_ids(self):
         return set(self.env['ksw.fleet.vehicle'].sudo().search(
             [('x_custodian_id', '!=', False)]).x_custodian_id.ids)
+
+    def _ksw_public_custodian_ids(self):
+        """Who drives a Naql-licensed vehicle: a driver card is his."""
+        return set(self.env['ksw.fleet.vehicle'].sudo().search(
+            [('x_custodian_id', '!=', False), ('x_registration_type', '=', 'public')]).x_custodian_id.ids)
 
     def _ksw_requirement_candidates(self):
         return self.sudo().search([])
@@ -181,6 +246,11 @@ class HrEmployee(models.Model):
         types = self.env['ksw.document.type'].sudo().search(
             [('applies_to', '=', 'employee'), ('required_for', '!=', 'none')])
         custodians = self._ksw_custodian_ids()
+        public = self._ksw_public_custodian_ids() \
+            if 'public_transport_custodians' in types.mapped('required_for') else set()
+        # A handover check (ksw_as_custodian) does not say which vehicle: the
+        # new driver is asked for everything a driver may need.
+        as_custodian = self.env.context.get('ksw_as_custodian')
         result = {}
         for employee in self.sudo():
             # Only a nationality we know decides iqama/passport: an employee
@@ -189,8 +259,8 @@ class HrEmployee(models.Model):
             result[employee.id] = types.filtered(lambda t: (
                 t.required_for == 'all'
                 or (t.required_for == 'non_saudi' and non_saudi)
-                or (t.required_for == 'custodians' and (
-                    employee.id in custodians or self.env.context.get('ksw_as_custodian')))))
+                or (t.required_for == 'custodians' and (employee.id in custodians or as_custodian))
+                or (t.required_for == 'public_transport_custodians' and (employee.id in public or as_custodian))))
         return result
 
     def _ksw_document_preconditions(self):

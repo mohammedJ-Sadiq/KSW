@@ -48,10 +48,15 @@ except ImportError:  # pragma: no cover
     _babel_format_date = None
 
 # The nine columns, in BAS's own order and spelling. ``cost_Center`` really
-# is capitalised in the middle — matched exactly, not tidied.
+# is capitalised in the middle — matched exactly, not tidied. Then BAS's
+# other two cost-centre columns (vou10 COST_CENTER2 / COST_CENTER3): the
+# employee and his site. BAS's own export leaves them out, so the
+# accountant typed them after every import (copy-down slips in voucher
+# 26010253 put AMJAD's cost centre on GUL WALI KHAN's lines). Appended, so
+# the first nine stay exactly what the importer already reads.
 COLUMNS = [
     'number', 'fdate', 'fcode', 'fname', 'amount', 'tamount', 'ref',
-    'remark', 'cost_Center',
+    'remark', 'cost_Center', 'cost_Center2', 'cost_Center3',
 ]
 
 # BAS writes an empty text cell as two spaces and pads every other one with
@@ -78,11 +83,14 @@ class KswBasJournal(models.AbstractModel):
     # One line
     # ------------------------------------------------------------------
     @api.model
-    def row(self, code, name, debit=0.0, credit=0.0, ref='', cost_center=''):
+    def row(self, code, name, debit=0.0, credit=0.0, ref='', cost_center='',
+            cost_center2='', cost_center3=''):
         """One journal line.
 
         ``code``/``name`` are the BAS account; exactly one of ``debit`` /
-        ``credit`` carries the figure.
+        ``credit`` carries the figure. The three cost centres are BAS's
+        COST_CENTER (vehicle / camp), COST_CENTER2 (the employee) and
+        COST_CENTER3 (his site), by BAS name.
         """
         return {
             'code': code or '',
@@ -91,13 +99,36 @@ class KswBasJournal(models.AbstractModel):
             'credit': round(credit or 0.0, ROUND),
             'ref': ref or '',
             'cost_center': cost_center or '',
+            'cost_center2': cost_center2 or '',
+            'cost_center3': cost_center3 or '',
         }
+
+    @api.model
+    def employee_cost_centres(self, employee):
+        """``{'cost_center', 'cost_center2', 'cost_center3'}`` for his
+        expense lines, as BAS tags them: his vehicle (a driver's truck is on
+        every expense line of his, trips, remainder and site allowance alike:
+        vouchers 26009279, 26010253), his own cost centre and his site.
+
+        Here only what this module can see: his BAS cost-centre name
+        (``x_bas_driver_cost_center``, KSW_commissions, read by getattr as
+        ``employee_label`` does). KSW_payroll_ledger, which holds the cost
+        centres as analytic accounts, overrides it.
+        """
+        own = (getattr(employee, 'x_bas_driver_cost_center', '') or '').strip() if employee else ''
+        return {'cost_center': self.employee_vehicle(employee), 'cost_center2': own,
+                'cost_center3': ''}
+
+    @api.model
+    def employee_vehicle(self, employee):
+        """His vehicle as BAS names it (T180, ايسوزو356), or ''."""
+        return (getattr(employee, 'x_bas_equipment_code', '') or '').strip() if employee else ''
 
     # ------------------------------------------------------------------
     # One person's posting
     # ------------------------------------------------------------------
     @api.model
-    def employee_block(self, debits, credits=None):
+    def employee_block(self, debits, credits=None, employee=None):
         """The rows for one employee: what he earned, what he owed, the rest.
 
         ``debits`` is a list of dicts, one per thing he is being paid for::
@@ -109,6 +140,10 @@ class KswBasJournal(models.AbstractModel):
         (payroll) account that money becomes a liability on once expensed.
         Entries sharing an account are credited as one line, in the order
         they first appear — which is what the hand-typed entry did.
+
+        With ``employee``, every debit (his expense) also carries his
+        vehicle, employee and site cost centres unless it names its own; credits
+        never do (BAS leaves payable, accrual and loan lines untagged).
 
         ``credits`` is what is taken out of the payment before it is owed
         to him — settled loan installments, GOSI, a penalty — each
@@ -123,6 +158,7 @@ class KswBasJournal(models.AbstractModel):
         entry still balances.
         """
         rows = []
+        tags = self.employee_cost_centres(employee) if employee else {}
         groups = []          # [(credit_code, credit_name, credit_ref, total)]
         index = {}           # credit_code -> position in ``groups``
         for debit in debits:
@@ -131,7 +167,10 @@ class KswBasJournal(models.AbstractModel):
                 continue
             rows.append(self.row(
                 debit['code'], debit.get('name'), debit=amount,
-                ref=debit.get('ref'), cost_center=debit.get('cost_center'),
+                ref=debit.get('ref'),
+                cost_center=debit.get('cost_center') or tags.get('cost_center'),
+                cost_center2=debit.get('cost_center2', tags.get('cost_center2')),
+                cost_center3=debit.get('cost_center3', tags.get('cost_center3')),
             ))
             code = debit.get('credit_code') or ''
             if code not in index:
@@ -337,7 +376,7 @@ class KswBasJournal(models.AbstractModel):
     # ------------------------------------------------------------------
     @api.model
     def build_workbook(self, rows, date, sheet_name=None, number=''):
-        """The nine-column sheet BAS imports.
+        """The sheet BAS imports: its nine columns, then COST_CENTER2/3.
 
         ``number`` is left empty by design: BAS assigns the voucher number
         when the entry is imported.
@@ -373,10 +412,12 @@ class KswBasJournal(models.AbstractModel):
             sheet.cell(line, 7, self._pad(row['ref']))
             sheet.cell(line, 8, EMPTY)
             sheet.cell(line, 9, self._pad(row['cost_center']))
+            sheet.cell(line, 10, self._pad(row.get('cost_center2')))
+            sheet.cell(line, 11, self._pad(row.get('cost_center3')))
             line += 1
 
-        for column, width in zip('ABCDEFGHI',
-                                 (12, 14, 14, 42, 12, 12, 46, 10, 14)):
+        for column, width in zip('ABCDEFGHIJK',
+                                 (12, 14, 14, 42, 12, 12, 46, 10, 14, 30, 30)):
             sheet.column_dimensions[column].width = width
 
         buffer = io.BytesIO()

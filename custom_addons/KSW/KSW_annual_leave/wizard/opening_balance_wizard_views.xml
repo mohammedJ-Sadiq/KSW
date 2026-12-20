@@ -41,7 +41,7 @@
                     <button name="action_apply" type="object"
                             string="Apply Opening Balances"
                             class="btn-primary"/>
-                    <button string="Cancel" class="btn-secondary"
+                    <button string="Discard" class="btn-secondary"
                             special="cancel"/>
                 </footer>
             </form>

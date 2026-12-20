@@ -133,3 +133,24 @@ class HrDepartment(models.Model):
         action['domain'] = [('x_department_id', 'child_of', self.id)]
         action['context'] = {}
         return action
+
+
+class KswBusinessUnitFleet(models.Model):
+    _inherit = 'ksw.business.unit'
+
+    @api.model
+    def _ksw_unit_processes(self):
+        processes = super()._ksw_unit_processes()
+        processes['fleet'] = (self.env._('Vehicle Allocation'), [
+            ('gm', self.env._("The unit's GM decides its vehicle requests and releases"), False),
+            ('giver', self.env._("Its vehicles go to another unit only with its GM"), True),
+        ], self.env._('Vehicles'))
+        return processes
+
+
+class HrDepartmentFleetGm(models.Model):
+    _inherit = 'hr.department'
+
+    def _ksw_gm_capability_groups(self):
+        # The unit's GM and whoever signs for him decide its vehicle requests.
+        return super()._ksw_gm_capability_groups() + ['KSW_fleet_allocation.group_fleet_allocation_gm']

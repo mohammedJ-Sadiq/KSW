@@ -31,6 +31,17 @@ class ResUsers(models.Model):
         ]).mapped('x_default_gm_id.user_id')
         return users & named
 
+    def _ksw_assisted_managers(self):
+        """The managers this user prepares commissions for, as a recordset.
+
+        ``_ksw_assisted_manager_ids`` (KSW_base_security) is the one list
+        time off, loans and these record rules all read: his own manager
+        plus any named on his user, empty without Manager Assistant. Read
+        the raw ``x_assisted_manager_ids`` and the automatic half is lost.
+        """
+        self.ensure_one()
+        return self.browse(self._ksw_assisted_manager_ids()).sudo()
+
     def _ksw_commission_sync_gm_role(self):
         """Upgrade a named GM who holds Supervisor to Supervisor & GM.
 

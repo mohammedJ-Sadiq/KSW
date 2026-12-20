@@ -140,12 +140,91 @@ class KswPayrollLedger(models.AbstractModel):
         return account
 
     def _vehicle_cost_centre(self, employee):
-        """A driver's own vehicle, as BAS charges his wage (T102)."""
+        """A driver's own vehicle, as BAS charges his wage (T102): his BAS
+        equipment code (what his commissions carry), else the vehicle he
+        drives."""
+        employee = employee.sudo()
+        if (employee.x_bas_equipment_code or '').strip():
+            found = self._analytic_by_name(employee.x_bas_equipment_code)
+            if found:
+                return found
         Vehicle = self.env.get('ksw.fleet.vehicle')
         if Vehicle is None or 'driver_id' not in Vehicle._fields:
             return None
         vehicle = Vehicle.sudo().search([('driver_id', '=', employee.id)], limit=1)
         return self._analytic_by_name(vehicle.name) if vehicle else None
+
+    @api.model
+    def _distribution_key(self, accounts):
+        """``"id1,id2,id3"`` for one line, one account per root plan (the
+        first given wins): two from one plan would be two keys at 100 %
+        each, counting the line twice there."""
+        seen, ids = set(), []
+        for account in accounts:
+            if account and account.root_plan_id.id not in seen:
+                seen.add(account.root_plan_id.id)
+                ids.append(str(account.id))
+        return ','.join(ids)
+
+    @api.model
+    def _employee_cost_centres(self, employee):
+        """[vehicle, work, own] cost centres of his expense lines, as BAS
+        tags them (COST_CENTER, COST_CENTER3, COST_CENTER2). Work: his own,
+        else his posting group's default."""
+        if not employee:
+            return []
+        employee = employee.sudo()
+        cache = self.env.context.get('ksw_ledger_analytic_cache')
+        key = ('employee', employee.id)
+        if cache is not None and key in cache:
+            return cache[key]
+        found = [self._vehicle_cost_centre(employee),
+                 employee.x_work_cost_centre_id or self._group_cost_centre(employee),
+                 employee.x_analytic_account_id]
+        if cache is not None:
+            cache[key] = found
+        return found
+
+    @api.model
+    def _group_cost_centre(self, employee):
+        """His own posting group's default: where he works, not who pays him
+        (an intercompany payer changes the accounts, not the cost centre)."""
+        Posting = self.env['ksw.payroll.posting']
+        staff = Posting._staff_entity(employee, employee.company_id or self.env.company)
+        group = Posting._posting_group(employee, staff, staff) if staff else None
+        return group.sudo().cost_centre_id if group else None
+
+    @api.model
+    def _line_distribution_key(self, account, analytic, employee_id):
+        """The cost centres of one entry line: what the caller named, and on
+        an expense line his own (BAS leaves balance-sheet lines untagged)."""
+        accounts = [analytic] if analytic else []
+        if employee_id and (account.account_type or '').startswith('expense'):
+            accounts += self._employee_cost_centres(self.env['hr.employee'].browse(employee_id))
+        return self._distribution_key(accounts)
+
+    @api.model
+    def _restamp_cost_centres(self, moves):
+        """Tag the expense lines of booked entries with their employee's cost
+        centres, keeping what they already carry (one per plan). For entries
+        booked before the employee had them; analytic only, no balance moves.
+        Returns the number of lines changed."""
+        self = self.with_context(ksw_ledger_analytic_cache={})
+        Account = self.env['account.analytic.account'].sudo()
+        changed = 0
+        lines = moves.sudo().line_ids.filtered(
+            lambda l: l.x_employee_id and (l.account_id.account_type or '').startswith('expense'))
+        for line in lines:
+            dist = line.analytic_distribution or {}
+            if len(dist) > 1:
+                continue   # split by hand: left alone
+            have = Account.browse([int(i) for k in dist for i in k.split(',') if i.isdigit()]).exists()
+            key = self._distribution_key(
+                list(have) + self._employee_cost_centres(line.x_employee_id))
+            if key and dist != {key: 100}:
+                line.analytic_distribution = {key: 100}
+                changed += 1
+        return changed
 
     @api.model
     def _analytic_by_name(self, name):
@@ -182,18 +261,22 @@ class KswPayrollLedger(models.AbstractModel):
         """``lines``: [(account, amount, label, analytic or None[, extra vals])],
         +debit / -credit; ``extra`` is the line's employee and department.
 
-        Lines on the same account, label, cost centre and employee are one
-        line. A refusal names what is missing rather than balancing on a guess."""
+        Lines on the same account, label, cost centres and employee are one
+        line. An expense line also carries its employee's cost centres.
+        A refusal names what is missing rather than balancing on a guess."""
+        self = self.with_context(ksw_ledger_analytic_cache=self.env.context.get(
+            'ksw_ledger_analytic_cache', {}))
         merged, extras = {}, {}
         for account, amount, label, analytic, *extra in lines:
             extra = extra[0] if extra else {}
-            key = (account.id, label or '', analytic.id if analytic else 0,
-                   extra.get('x_employee_id') or 0)
+            employee_id = extra.get('x_employee_id') or 0
+            key = (account.id, label or '',
+                   self._line_distribution_key(account, analytic, employee_id), employee_id)
             merged[key] = merged.get(key, 0.0) + (amount or 0.0)
             extras.setdefault(key, extra)
         vals = []
         for key, amount in merged.items():
-            account_id, label, analytic_id, _employee = key
+            account_id, label, distribution, _employee = key
             amount = round(amount, 2)
             if not amount:
                 continue
@@ -201,7 +284,7 @@ class KswPayrollLedger(models.AbstractModel):
                 'account_id': account_id, 'name': label,
                 'debit': amount if amount > 0 else 0.0,
                 'credit': -amount if amount < 0 else 0.0,
-                'analytic_distribution': {str(analytic_id): 100} if analytic_id else False,
+                'analytic_distribution': {distribution: 100} if distribution else False,
                 **extras[key],
             }))
         balance = round(sum(v[2]['debit'] - v[2]['credit'] for v in vals), 2)
@@ -227,3 +310,25 @@ class KswPayrollLedger(models.AbstractModel):
     @api.model
     def _note(self, record, body):
         record.sudo().message_post(body=body, subtype_xmlid='mail.mt_note')
+
+
+class KswBasJournal(models.AbstractModel):
+    _inherit = 'ksw.bas.journal'
+
+    @api.model
+    def employee_cost_centres(self, employee):
+        """The BAS export names the same cost centres the ledger books:
+        his own (COST_CENTER2), his Work Cost Centre or his posting
+        group's (COST_CENTER3). Their names are BAS's (seeded from WREF10)."""
+        tags = super().employee_cost_centres(employee)
+        if not employee:
+            return tags
+        employee = employee.sudo()
+        Ledger = self.env['ksw.payroll.ledger']
+        own = employee.x_analytic_account_id
+        work = employee.x_work_cost_centre_id or Ledger._group_cost_centre(employee)
+        if own:
+            tags['cost_center2'] = own.sudo().name or tags['cost_center2']
+        if work:
+            tags['cost_center3'] = work.sudo().name or ''
+        return tags

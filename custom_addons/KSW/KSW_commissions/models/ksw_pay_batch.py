@@ -25,16 +25,18 @@ from collections import defaultdict
 from datetime import datetime, time, timedelta
 
 import pytz
+from dateutil.relativedelta import relativedelta
 
 from markupsafe import Markup, escape
 
 from odoo import _, SUPERUSER_ID, api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from odoo.tools.misc import format_date
+from odoo.tools.misc import format_date, formatLang
 
 from .ksw_commission_lock import (
     HANDED_STATES, check_period_unlocked, gm_for_department,
-    period_is_locked)
+    period_is_locked, check_workflow_fields,
+    pay_step_methods)
 from .ksw_pay_component import HOLIDAY_OCCASIONS
 from .ksw_vacation_hold import (
     check_not_held, entry_blocked, hold_reason, month_bounds,
@@ -50,14 +52,15 @@ BATCH_STATES = [
 
 class KswPayBatch(models.Model):
     _name = 'ksw.pay.batch'
-    _description = 'KSW Pay Entry Batch'
+    _WORKFLOW_FIELDS = frozenset({'state', 'submitted_by', 'submitted_date'})
+    _description = 'Component'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'period desc, component_id, id desc'
 
     name = fields.Char(readonly=True, default='New', copy=False)
     component_id = fields.Many2one(
         'ksw.pay.component', required=True, ondelete='restrict',
-        tracking=True, help='What kind of pay this batch records.',
+        tracking=True, help='What kind of pay this component records.',
     )
     period = fields.Date(
         required=True, tracking=True,
@@ -81,7 +84,7 @@ class KswPayBatch(models.Model):
     # only says "I have finished typing it", which is why it can still be
     # reopened — until the whole department has been handed over.
     submission_id = fields.Many2one(
-        'ksw.pay.submission', string='Department Submission',
+        'ksw.pay.submission', string='Batch',
         ondelete='set null', index=True, readonly=True, copy=False,
     )
     submission_state = fields.Selection(
@@ -117,7 +120,7 @@ class KswPayBatch(models.Model):
     )
     state = fields.Selection(
         BATCH_STATES, default='draft', required=True, copy=False,
-        tracking=True,
+        tracking=True, readonly=True,
     )
     currency_id = fields.Many2one(
         'res.currency', required=True,
@@ -186,6 +189,17 @@ class KswPayBatch(models.Model):
 
     is_locked = fields.Boolean(compute='_compute_is_locked')
     x_can_reopen = fields.Boolean(compute='_compute_can_reopen')
+    # Two keys: a Manager Assistant prepares and submits, the department's
+    # supervisor sends it on — that send is his approval. No model-level
+    # groups= on these: the view's invisible= reads them (Pitfalls #31).
+    x_can_hand_over = fields.Boolean(compute='_compute_hand_over')
+    # Submitted, never sent: a component from before Submit sent on its own
+    # (PB000196), or one an assistant prepared. Send to Accounting sends it.
+    x_can_send_on = fields.Boolean(compute='_compute_hand_over')
+    x_hand_over_user_id = fields.Many2one(
+        'res.users', compute='_compute_hand_over', string='Sent On By')
+    x_can_send_back = fields.Boolean(compute='_compute_hand_over')
+    x_waits_on_supervisor = fields.Boolean(compute='_compute_hand_over')
     # Whether the Entries tab is read-only *for this user*. Deliberately no
     # model-level groups= on it: a readonly= expression in the view is
     # resolved against fields_get(), and a gated field is simply missing
@@ -201,6 +215,12 @@ class KswPayBatch(models.Model):
     x_vacation_hold_warning = fields.Text(
         compute='_compute_vacation_hold_warning', compute_sudo=True,
         string='On Vacation',
+    )
+    # Its milder twin: undated rows in the month someone came back. They
+    # ARE paid — the note asks only that they count from the return on.
+    x_vacation_return_note = fields.Text(
+        compute='_compute_vacation_hold_warning', compute_sudo=True,
+        string='Back from Vacation',
     )
     # Rows already paid on a vacation payslip, said at the top of the form
     # rather than only in a list column (KSWCO batch PB000120, Oct 2026).
@@ -277,6 +297,39 @@ class KswPayBatch(models.Model):
             rec.x_can_reopen = is_gm or \
                 rec.submission_id.state not in HANDED_STATES
 
+    def _may_hand_over(self, user):
+        """Is ``user`` the one who sends this batch's department on?"""
+        self.ensure_one()
+        return self.env['ksw.pay.submission']._ksw_may_hand_over(
+            user, self.department_id, self.sudo().create_uid or user)
+
+    def _waiting_on_supervisor(self):
+        """Submitted by someone other than its supervisor, and not sent on
+        yet: the supervisor's to send, or to send back."""
+        self.ensure_one()
+        rec = self.sudo()
+        return rec.state == 'submitted' and not rec.handed_over_date \
+            and rec.submission_id.state in (False, 'draft') \
+            and bool(rec.submitted_by) \
+            and not rec._may_hand_over(rec.submitted_by)
+
+    @api.depends_context('uid')
+    @api.depends('department_id', 'state', 'submitted_by',
+                 'handed_over_date', 'submission_id.state')
+    def _compute_hand_over(self):
+        user = self.env.user
+        for rec in self:
+            rec.x_can_hand_over = rec._may_hand_over(user)
+            rec.x_hand_over_user_id = \
+                rec.department_id.sudo().manager_id.user_id
+            waiting = rec._waiting_on_supervisor()
+            rec.x_can_send_on = bool(
+                rec.x_can_hand_over and rec.state == 'submitted'
+                and rec.sudo().submission_id.state in (False, 'draft')
+                and rec._has_something_to_send())
+            rec.x_can_send_back = waiting and rec.x_can_hand_over
+            rec.x_waits_on_supervisor = waiting and not rec.x_can_hand_over
+
     @api.depends_context('uid')
     @api.depends('component_id', 'component_id.entries_import_only')
     def _compute_entries_readonly(self):
@@ -309,8 +362,9 @@ class KswPayBatch(models.Model):
 
         * he is the department's manager (``hr.department.manager_id``);
         * he assists that manager — the two-key delegation from
-          KSW_base_security, where ``x_assisted_manager_ids`` lists the
-          managers a user may prepare work for but never approve for.
+          KSW_base_security (``_ksw_assisted_manager_ids``, the same list
+          the record rules and time off read). An assistant prepares; only
+          the manager hands over (``ksw.pay.submission._check_can_hand_over``).
 
         Officers and above see everything, because their whole job is the
         company-wide view.
@@ -321,7 +375,7 @@ class KswPayBatch(models.Model):
                 'KSW_commissions.group_commission_officer'):
             return Department.sudo().search([])
 
-        manager_users = user | user.sudo().x_assisted_manager_ids
+        manager_users = user | user._ksw_assisted_managers()
         employees = self.env['hr.employee'].sudo().search([
             ('user_id', 'in', manager_users.ids),
         ])
@@ -349,8 +403,8 @@ class KswPayBatch(models.Model):
         """
         user = user or self.env.user
         Employee = self.env['hr.employee'].sudo()
-        managers = user | user.sudo().x_assisted_manager_ids
-        roots = Employee.search([('user_id', 'in', managers.ids)])
+        managers = user | user._ksw_assisted_managers()
+        roots =Employee.search([('user_id', 'in', managers.ids)])
         if not roots:
             return Employee.browse()
         return Employee.search([('id', 'child_of', roots.ids)])
@@ -422,30 +476,47 @@ class KswPayBatch(models.Model):
 
     @api.depends('period', 'entry_ids.employee_id', 'entry_ids.date')
     def _compute_vacation_hold_warning(self):
+        def listing(rows):
+            lines = []
+            for employee in rows.employee_id:
+                entry = rows.filtered(
+                    lambda e, emp=employee: e.employee_id == emp)[:1]
+                lines.append('\u2022 %s \u2014 %s' % (
+                    employee.sudo().display_name, entry.x_vacation_hold))
+            return '\n'.join(lines)
+
         for rec in self:
             rec.x_vacation_hold_warning = False
+            rec.x_vacation_return_note = False
             # Not on a month that has already been paid. The money left the
             # bank; telling the reader it "will not be paid" would be a
             # lie, and there is nothing left to act on either way.
             if period_is_locked(self.env, rec.period, gm=rec._lock_gm()):
                 continue
-            held = rec.entry_ids.filtered('x_vacation_hold')
-            if not held:
+            flagged = rec.entry_ids.filtered('x_vacation_hold')
+            if not flagged:
                 continue
-            lines = []
-            for employee in held.employee_id:
-                entry = held.filtered(
-                    lambda e, emp=employee: e.employee_id == emp)[:1]
-                lines.append('\u2022 %s \u2014 %s' % (
-                    employee.sudo().display_name, entry.x_vacation_hold))
-            rec.x_vacation_hold_warning = _(
-                "These people were on vacation in %(period)s. What they had "
-                "earned was settled on the leave request itself, so paying "
-                "it here pays it twice \u2014 remove the entries, or ask the "
-                "General Manager to release the month.\n\n%(list)s",
-                period=rec.period.strftime('%B %Y') if rec.period else '',
-                list='\n'.join(lines),
-            )
+            period = rec.period.strftime('%B %Y') if rec.period else ''
+            held = flagged.filtered('x_vacation_blocked')
+            if held:
+                rec.x_vacation_hold_warning = _(
+                    "These people were on vacation in %(period)s. What they "
+                    "had earned was settled on the leave request itself, so "
+                    "paying it here pays it twice \u2014 remove the entries, "
+                    "or ask the General Manager to release the month."
+                    "\n\n%(list)s",
+                    period=period, list=listing(held),
+                )
+            returning = flagged - held
+            if returning:
+                rec.x_vacation_return_note = _(
+                    "These people came back from vacation during "
+                    "%(period)s. Their rows have no date, so they will be "
+                    "paid in full \u2014 keep them, but make sure each one "
+                    "only counts what was earned from the return date on."
+                    "\n\n%(list)s",
+                    period=period, list=listing(returning),
+                )
 
     @api.depends('entry_ids.x_vacation_payslip_id')
     def _compute_vacation_settled_note(self):
@@ -544,11 +615,11 @@ class KswPayBatch(models.Model):
             scope = rec.component_id.scope
             if scope == 'department' and not rec.department_id:
                 raise ValidationError(_(
-                    "'%(name)s' is recorded per department, so this batch "
+                    "'%(name)s' is recorded per department, so this component "
                     "needs one.", name=rec.component_id.name))
             if scope == 'site' and not rec.site_id:
                 raise ValidationError(_(
-                    "'%(name)s' is recorded per work site, so this batch "
+                    "'%(name)s' is recorded per work site, so this component "
                     "needs one.", name=rec.component_id.name))
 
     @api.constrains('component_id', 'period', 'department_id', 'site_id')
@@ -622,6 +693,7 @@ class KswPayBatch(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        check_workflow_fields(self, vals_list, self._WORKFLOW_FIELDS, create=True)
         Seq = self.env['ir.sequence']
         for vals in vals_list:
             if not vals.get('name') or vals['name'] == 'New':
@@ -631,14 +703,14 @@ class KswPayBatch(models.Model):
                     vals['period']).replace(day=1)
             self._clear_unused_scope(vals)
             check_period_unlocked(
-                self.env, vals.get('period'), _("Creating a batch"),
+                self.env, vals.get('period'), _("Creating a component"),
                 gm=gm_for_department(self.env, self.env['hr.department'].browse(
                     vals.get('department_id') or [])))
         batches = super().create(vals_list)
         batches._check_component_rights()
         batches._check_department_rights()
         batches._ensure_submission()
-        batches._check_department_open(_("Creating a batch"))
+        batches._check_department_open(_("Creating a component"))
         return batches
 
     def _check_department_open(self, what):
@@ -659,6 +731,7 @@ class KswPayBatch(models.Model):
                     scope=rec.submission_id.display_name, what=what))
 
     def write(self, vals):
+        check_workflow_fields(self, [vals], self._WORKFLOW_FIELDS)
         if vals.get('period'):
             vals['period'] = fields.Date.to_date(vals['period']).replace(day=1)
         if vals.get('component_id'):
@@ -672,11 +745,11 @@ class KswPayBatch(models.Model):
             }
             for rec in self:
                 check_period_unlocked(
-                    self.env, rec.period, _("Changing this batch"),
+                    self.env, rec.period, _("Changing this component"),
                     gm=rec._lock_gm())
                 if rec.state != 'draft' and protected:
                     raise UserError(_(
-                        "Batch %(name)s has been submitted. Ask the General "
+                        "Component %(name)s has been submitted. Ask the General "
                         "Manager to return it before changing it.",
                         name=rec.name))
                 # An open batch can still hold rows the GM has; those rows
@@ -710,7 +783,7 @@ class KswPayBatch(models.Model):
             )._apply_paid_day()
         if {'period', 'department_id', 'site_id'} & set(vals):
             self._ensure_submission()
-            self._check_department_open(_("Moving a batch into it"))
+            self._check_department_open(_("Moving a component into it"))
         return res
 
     def _ensure_submission(self):
@@ -773,7 +846,7 @@ class KswPayBatch(models.Model):
     def unlink(self):
         # The entries go by ondelete='cascade', which never calls their own
         # unlink(), so their paid-on-vacation lock has to be asked here.
-        self.entry_ids._check_not_settled(_("Deleting its batch"))
+        self.entry_ids._check_not_settled(_("Deleting its component"))
         # Not exempting env.su, on purpose: a batch holding rows the GM has
         # or has approved is part of an approval, not a draft, and nothing
         # — no cleanup, no administrator — should make it disappear.
@@ -785,11 +858,11 @@ class KswPayBatch(models.Model):
                 name=handed[0].batch_id.name, count=len(handed)))
         for rec in self:
             check_period_unlocked(
-                self.env, rec.period, _("Deleting this batch"),
+                self.env, rec.period, _("Deleting this component"),
                 gm=rec._lock_gm())
             if rec.state != 'draft' and not self.env.su:
                 raise UserError(_(
-                    "Only a draft batch can be deleted. %(name)s is %(state)s.",
+                    "Only a draft component can be deleted. %(name)s is %(state)s.",
                     name=rec.name, state=rec.state))
         return super().unlink()
 
@@ -846,10 +919,18 @@ class KswPayBatch(models.Model):
     # Workflow
     # ------------------------------------------------------------------
     def action_submit(self):
+        # Batches the supervisor submits himself while his department is
+        # still being prepared. They go on to Accounting at the end: a
+        # component "submitted" but never sent reached nobody, and
+        # supervisors took the word at its meaning (KSWCO PB000196,
+        # Equipment Rental Oct 2026: 4,478.00 sat a week unseen). The
+        # department's own Submit passes ksw_no_hand_over — it hands the
+        # whole month over itself.
+        send_on = self.browse()
         for rec in self:
             if rec.state != 'draft':
                 raise UserError(_(
-                    "Only a draft batch can be submitted."))
+                    "Only a draft component can be submitted."))
             if not rec.entry_ids:
                 raise UserError(_(
                     "There is nothing to submit — %(name)s has no entries.",
@@ -859,6 +940,26 @@ class KswPayBatch(models.Model):
                                   gm=rec._lock_gm())
             rec._check_no_held_entries()
             rec._ensure_submission()
+            # A Submit inside a department already with Accounting or the
+            # GM puts the rows straight back in front of them — that is a
+            # handover, so an assistant's corrections go through his
+            # supervisor (he fixes the rows, the supervisor presses Submit).
+            prepared_for_review = not self.env.su \
+                and not rec._may_hand_over(self.env.user)
+            if prepared_for_review \
+                    and rec.sudo().submission_id.state != 'draft':
+                raise UserError(_(
+                    "%(scope)s is already with Accounting or the General "
+                    "Manager, so resending it is %(who)s's to do. Fix the "
+                    "entries here and ask %(who)s to press Submit.",
+                    scope=rec.submission_id.display_name,
+                    who=rec.x_hand_over_user_id.name or _('its supervisor')))
+            # Read before _wf_submit clears them: the department's chatter
+            # says which returned rows came back corrected (Dec 2026).
+            corrected = rec.sudo().entry_ids._returned_for_correction()
+            corrected = [(e.component_id.name, e.employee_id.sudo().name,
+                          e.amount, e.x_return_reason, e.x_returned_by,
+                          e.x_returned_date) for e in corrected]
             # Rows a sub-batch already handed over stay where they are;
             # everything still in draft goes with the batch.
             rec.entry_ids._wf_submit()
@@ -872,6 +973,10 @@ class KswPayBatch(models.Model):
             # already approved) reads as approved, not as waiting.
             rec._sync_state_from_entries()
             rec.entry_ids.x_sub_batch_id._sync_state_from_entries()
+            # A batch resent after a return puts its department back in
+            # front of Accounting; without this the department kept reading
+            # "Returned" with nothing returned in it (Tabuk, PR000008).
+            rec.submission_id._sync_state_from_entries()
             rec.sudo().message_post(
                 body=Markup(
                     '<strong>Submitted</strong><br/>'
@@ -881,15 +986,186 @@ class KswPayBatch(models.Model):
                      'total': rec.total_amount or 0.0},
                 subtype_xmlid='mail.mt_note',
             )
+            if corrected:
+                rec._post_corrected(corrected)
+            # One message, not two: a correction of rows the supervisor
+            # sent back already tells him (_post_corrected).
+            if prepared_for_review and not corrected:
+                rec._notify_supervisor_prepared()
+            if not prepared_for_review \
+                    and rec.sudo().submission_id.state == 'draft':
+                send_on |= rec
         self.mapped('submission_id.run_id')._refresh_register()
+        send_on = send_on.filtered(lambda b: b._has_something_to_send())
+        if send_on and not self.env.context.get('ksw_no_hand_over'):
+            send_on.action_hand_over()
         return True
+
+    def _notify_supervisor_prepared(self):
+        """Tell the supervisor his assistant has finished a component. On
+        the department, because that is where he sends it on (one home per
+        decision); his Home list carries it until he does."""
+        self.ensure_one()
+        supervisor = self.x_hand_over_user_id
+        if not supervisor or not self.submission_id:
+            return
+        self.submission_id.sudo().message_post(
+            body=Markup(
+                '<strong>%(title)s</strong><br/>'
+                '<b>%(l_comp)s</b> %(comp)s (%(batch)s)<br/>'
+                '<b>%(l_by)s</b> %(user)s<br/>'
+                '<b>%(l_rows)s</b> %(rows)s · <b>%(l_total)s</b> '
+                '%(total).2f<br/><i>%(next)s</i>'
+            ) % {
+                'title': _('📝 Prepared for your review'),
+                'l_comp': _('Component:'), 'comp': self.component_id.name,
+                'batch': self.name,
+                'l_by': _('Prepared by:'), 'user': self.env.user.name,
+                'l_rows': _('Entries:'), 'rows': self.entry_count,
+                'l_total': _('Total:'), 'total': self.total_amount or 0.0,
+                'next': _('Review it, then press Submit on this department '
+                          'to send it to Accounting and the General '
+                          'Manager — or Send Back on the component with a '
+                          'reason.'),
+            },
+            partner_ids=supervisor.partner_id.ids,
+            subtype_xmlid='mail.mt_comment',
+        )
+
+    def action_open_send_back(self):
+        """Send Back…: ask for the reason, then action_send_back."""
+        self.ensure_one()
+        dialog = self.env['ksw.pay.batch.send.back'].create(
+            {'batch_id': self.id})
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Send Back to %(who)s', who=self.submitted_by.name),
+            'res_model': dialog._name, 'res_id': dialog.id,
+            'view_mode': 'form', 'target': 'new',
+        }
+
+    def action_send_back(self, reason):
+        """The supervisor's no: an assistant's component goes back to him
+        with a reason, before anything reaches Accounting. Only the rows
+        this batch submitted — a sub-batch's rows are the sub-batch's."""
+        self.ensure_one()
+        reason = (reason or '').strip()
+        if not reason:
+            raise UserError(_(
+                "Say why it is going back — the assistant needs to know "
+                "what to fix."))
+        if not self.env.su and not self._may_hand_over(self.env.user):
+            raise UserError(_(
+                "Only %(who)s can send %(name)s back.",
+                who=self.x_hand_over_user_id.name or _('its supervisor'),
+                name=self.name))
+        if not self._waiting_on_supervisor():
+            raise UserError(_(
+                "%(name)s is not waiting for you: only a component your "
+                "assistant submitted, and you have not sent on, can be sent "
+                "back.", name=self.name))
+        preparer = self.submitted_by
+        rows = self.entry_ids - self.entry_ids._sub_batch_controlled()
+        rows._wf_return(reason)
+        self.with_context(ksw_entry_sync=True).write({
+            'state': 'draft', 'return_reason': reason,
+            'submitted_by': False, 'submitted_date': False})
+        rows._join_open_sub_batch()
+        self.sudo().message_post(
+            body=Markup(
+                '<strong>%(title)s</strong><br/>'
+                '<b>%(l_by)s</b> %(user)s<br/><b>%(l_why)s</b> %(reason)s'
+            ) % {'title': _('↩ Sent back by the supervisor'),
+                 'l_by': _('By:'), 'user': self.env.user.name,
+                 'l_why': _('Reason:'), 'reason': reason},
+            partner_ids=preparer.partner_id.ids,
+            subtype_xmlid='mail.mt_comment',
+        )
+        self.submission_id.run_id._refresh_register()
+        return True
+
+    # ------------------------------------------------------------------
+    # The supervisor's answer to a return, beside the return (Dec 2026)
+    # ------------------------------------------------------------------
+    # Accounting and the GM return rows from the department, so their reason
+    # is in the department's chatter; the supervisor fixes and explains on
+    # the batch. Tabuk PR000008: the reason and the answer sat on two records.
+    def _answers_since(self, since):
+        """The notes people typed on this batch since ``since``: the
+        supervisor's answer to a return."""
+        if not since:
+            return self.env['mail.message']
+        return self.sudo().message_ids.filtered(
+            lambda m: m.message_type == 'comment' and m.date >= since
+        ).sorted('date')
+
+    def _post_corrected(self, corrected):
+        """Tell whoever returned the rows, and the accountants who check
+        them again, that they are back, with the supervisor's answer. Before
+        this the answer stayed on the batch and nobody was notified (Tabuk
+        PR000008: Accounting would only see the department reappear)."""
+        self.ensure_one()
+        if not self.submission_id:
+            return
+        dates = [c[5] for c in corrected if c[5]]
+        answers = self._answers_since(min(dates) if dates else False)
+        returners = self.env['res.users'].union(*[c[4] for c in corrected])
+        # Accounting only once the department has reached it: rows the
+        # supervisor sent back to his assistant never left the department.
+        checkers = self.submission_id._accountant_users() \
+            if self.submission_id.sudo().state != 'draft' \
+            else self.env['res.users']
+        partners = (returners | checkers).partner_id
+        body = Markup(
+            '<strong>%(title)s</strong><br/>'
+            '<b>%(l_batch)s</b> %(batch)s · <b>%(l_by)s</b> %(user)s<ul>'
+        ) % {'title': _('↪ Corrected and resent'),
+             'l_batch': _('Reference:'), 'batch': self.name,
+             'l_by': _('By:'), 'user': self.env.user.name}
+        for what, emp, amount, reason, by, _when in corrected:
+            body += Markup(
+                '<li>%(what)s — %(emp)s (%(amt).2f)<br/>'
+                '<i>%(l_was)s %(reason)s</i></li>'
+            ) % {'what': what, 'emp': emp, 'amt': amount,
+                 'l_was': (_('Returned by %(name)s:', name=by.name) if by
+                           else _('Returned:')),
+                 'reason': reason}
+        body += Markup('</ul>')
+        if answers:
+            body += Markup('<b>%(l)s</b>') % {'l': _('Supervisor\'s answer:')}
+            for m in answers:
+                body += Markup(
+                    '<blockquote>%(body)s<br/><small>%(who)s</small>'
+                    '</blockquote>') % {
+                    'body': Markup(m.body or ''), 'who': m.author_id.name}
+        else:
+            body += Markup('<i>%(l)s</i>') % {'l': _(
+                'No answer was written on the component.')}
+        self.submission_id.sudo().message_post(
+            body=body, partner_ids=partners.ids,
+            subtype_xmlid='mail.mt_comment')
+
+    def message_post(self, **kwargs):
+        """A note typed on a batch while some of its rows are sent back is
+        the supervisor's answer: copy it to the department too, as the same
+        author, so the return and its answer read together."""
+        message = super().message_post(**kwargs)
+        if kwargs.get('message_type') == 'comment' and self.submission_id \
+                and self.sudo().entry_ids._returned_for_correction():
+            self.submission_id.sudo().message_post(
+                body=Markup('<b>%(l_on)s %(batch)s:</b><br/>%(body)s') % {
+                    'l_on': _('On'), 'batch': self.name,
+                    'body': Markup(message.body or '')},
+                author_id=message.author_id.id,
+                subtype_xmlid='mail.mt_note')
+        return message
 
     def action_return(self, reason=None):
         """Send a submitted batch back to its supervisor."""
         for rec in self:
             if rec.state != 'submitted':
                 raise UserError(_(
-                    "Only a submitted batch can be returned."))
+                    "Only a submitted component can be returned."))
             partners = rec.submitted_by.partner_id
             rec.entry_ids._wf_return(reason)
             rec.with_context(ksw_entry_sync=True).write({
@@ -911,12 +1187,15 @@ class KswPayBatch(models.Model):
                 partner_ids=partners.ids if partners else [],
                 subtype_xmlid='mail.mt_comment',
             )
-            # A department cannot stay handed over while one of its batches
-            # is back on the supervisor's desk.
-            if rec.submission_id.state in HANDED_STATES:
-                rec.submission_id.sudo().write({
-                    'state': 'returned', 'returned_by': self.env.uid,
-                    'return_reason': reason or rec.submission_id.return_reason,
+            # The department reads its rows: returned only if nothing is
+            # left with Accounting or the GM, otherwise it stays where the
+            # rest is and lists the rows that came back.
+            sub = rec.submission_id.sudo()
+            sub._sync_state_from_entries()
+            if sub.state == 'returned':
+                sub.write({
+                    'returned_by': self.env.uid,
+                    'return_reason': reason or sub.return_reason,
                     'submitted_by': False, 'submitted_date': False,
                 })
         runs = self.mapped('submission_id.run_id')
@@ -935,7 +1214,7 @@ class KswPayBatch(models.Model):
         is_gm = self.env.user.has_group('KSW_commissions.group_commission_gm')
         for rec in self:
             check_period_unlocked(
-                self.env, rec.period, _("Reopening this batch"),
+                self.env, rec.period, _("Reopening this component"),
                 gm=rec._lock_gm())
             # Not GM-exempt, unlike the period lock above: a finalised month
             # has its register built from these rows, so reopening one batch
@@ -945,7 +1224,7 @@ class KswPayBatch(models.Model):
                     self.env, rec.period, gm=rec._lock_gm()):
                 raise UserError(_(
                     "%(month)s has been finalised. Reopen the month first — "
-                    "a batch cannot be reopened inside a finalised month.",
+                    "a component cannot be reopened inside a finalised month.",
                     month=rec.period.strftime('%B %Y')))
             # Rows a sub-batch handed over are the sub-batch's to reopen;
             # a row that has been paid is nobody's.
@@ -971,7 +1250,7 @@ class KswPayBatch(models.Model):
             if rec.submission_id.state in HANDED_STATES:
                 raise UserError(_(
                     "%(scope)s has already been submitted to the General "
-                    "Manager, so its batches are frozen. Ask him to return "
+                    "Manager, so its components are frozen. Ask him to return "
                     "it — or, if he has not looked yet, take the submission "
                     "back from the Monthly Pay Run.",
                     scope=rec.submission_id.display_name))
@@ -1012,19 +1291,21 @@ class KswPayBatch(models.Model):
         ))
 
     def action_hand_over(self):
-        """Send these components to the General Manager on their own.
+        """Send these components to Accounting (then the GM) on their own.
 
-        The supervisor's choice of *which* pay components go now; the rest
-        of his department stays open for him. It never hands the department
-        over by itself — not even the last component: saying "my month is
-        finished" is the explicit "Every component" choice, because the
-        department's approval is what can finalise and lock the month.
+        What the batch's Send to Accounting does, and where a supervisor's
+        own Submit ends up (action_submit). The rest of his department stays
+        open for him. It never hands the department over by itself — not
+        even the last component: "my month is finished" is the explicit
+        Confirm Month Complete on the department, because that is what tells
+        the GM the month can be finalised (Dec 2026, user's decision).
         """
-        self.mapped('submission_id')._check_mine()
+        self.mapped('submission_id')._check_can_hand_over()
         batches = self.filtered(lambda b: b._has_something_to_send())
         if not batches:
             raise UserError(_("Pick at least one component to send."))
-        batches.filtered(lambda b: b.state == 'draft').action_submit()
+        batches.filtered(lambda b: b.state == 'draft').with_context(
+            ksw_no_hand_over=True).action_submit()
         now = fields.Datetime.now()
         for rec in batches:
             if rec.state == 'submitted':
@@ -1079,7 +1360,7 @@ class KswPayBatch(models.Model):
         self.ensure_one()
         self._check_editable_batch(_("Sending employees early"))
         self._ensure_submission()
-        self.submission_id._check_mine()
+        self.submission_id._check_can_hand_over()
         return self.env['ksw.pay.submit.wizard']._open_for(
             self.submission_id, batch=self)
 
@@ -1136,11 +1417,13 @@ class KswPayBatch(models.Model):
 class KswPayEntry(models.Model):
     """One thing an employee is being paid extra for."""
     _name = 'ksw.pay.entry'
-    _description = 'KSW Pay Entry'
+    _WORKFLOW_FIELDS = frozenset({'state', 'x_acc_checked_by', 'x_acc_checked_date',
+                                  'x_returned_by', 'x_returned_date'})
+    _description = 'Commission Entry'
     _order = 'batch_id, employee_id, date, id'
 
     batch_id = fields.Many2one(
-        'ksw.pay.batch', required=True, ondelete='cascade', index=True,
+        'ksw.pay.batch', string='Component', required=True, ondelete='cascade', index=True,
     )
     component_id = fields.Many2one(
         related='batch_id.component_id', store=True, readonly=True, index=True,
@@ -1180,6 +1463,13 @@ class KswPayEntry(models.Model):
              'paid with the rest of the month.')
     x_return_reason = fields.Text(
         string='Returned Because', readonly=True, copy=False)
+    # Who sent this row back, and when (Dec 2026). A return is per row, so
+    # the record of it is too: the department shows exactly which rows came
+    # back rather than reading "returned" as a whole (Tabuk, PR000008).
+    x_returned_by = fields.Many2one(
+        'res.users', string='Returned By', readonly=True, copy=False)
+    x_returned_date = fields.Datetime(
+        string='Returned On', readonly=True, copy=False)
     # Accounting's check (Nov 2026): a handed-over row reaches the
     # department's accountants first, and only a row they have checked is
     # in front of the General Manager. On the row, not the handover, for
@@ -1266,6 +1556,15 @@ class KswPayEntry(models.Model):
     x_vacation_hold = fields.Char(
         compute='_compute_vacation_hold', compute_sudo=True,
         string='On Vacation',
+    )
+    # Whether the run will actually hold this row. x_vacation_hold is also
+    # set on an undated row in the month he came back, which IS paid — and
+    # telling the supervisor "remove it, it pays twice" there cost an
+    # employee his meals for the days after his return (KSWCO batch 161,
+    # Nov 2026). The two need different words, so the screen has to know.
+    x_vacation_blocked = fields.Boolean(
+        compute='_compute_vacation_hold', compute_sudo=True,
+        string='Held by the Run',
     )
     # The vacation payslip that paid this entry. Set when that payslip is
     # confirmed, cleared if it is cancelled (hr.payslip.write in this
@@ -1564,7 +1863,7 @@ class KswPayEntry(models.Model):
                         "%(component)s is paid for %(occasion)s, but Time "
                         "Off \u2192 Configuration \u2192 Public Holidays has "
                         "no %(occasion)s in %(month)s.\n\n"
-                        "Check that the batch is for the right month. If it "
+                        "Check that the component is for the right month. If it "
                         "is, ask HR to add the holiday there and set its "
                         "Pay Occasion to %(occasion)s.",
                         component=batch.component_id.name,
@@ -1592,6 +1891,7 @@ class KswPayEntry(models.Model):
         by_period = defaultdict(lambda: self.env['ksw.pay.entry'])
         for rec in self:
             rec.x_vacation_hold = False
+            rec.x_vacation_blocked = False
             if rec.employee_id and rec.period:
                 by_period[rec.period] |= rec
         for period, entries in by_period.items():
@@ -1612,7 +1912,9 @@ class KswPayEntry(models.Model):
                 # within that it has nothing left to warn about.
                 undated_unknown = not rec.date and (
                     rec.component_id.x_paid_day != 'friday')
-                if hold and (entry_blocked(hold, rec) or undated_unknown):
+                blocked = bool(hold) and entry_blocked(hold, rec)
+                rec.x_vacation_blocked = blocked
+                if hold and (blocked or undated_unknown):
                     rec.x_vacation_hold = hold_reason(self.env, hold)
 
     def _vacation_settled_summary(self):
@@ -1753,7 +2055,7 @@ class KswPayEntry(models.Model):
             last = calendar.monthrange(rec.period.year, rec.period.month)[1]
             if not (rec.period <= rec.date <= rec.period.replace(day=last)):
                 raise ValidationError(_(
-                    "%(date)s is outside the batch period %(period)s.",
+                    "%(date)s is outside the component period %(period)s.",
                     date=rec.date, period=rec.period.strftime('%B %Y')))
 
     @api.constrains('x_window_from', 'x_window_to', 'batch_id')
@@ -1827,7 +2129,7 @@ class KswPayEntry(models.Model):
         for rec in self:
             where = []
             for other, _certain in overlaps.get(rec.id, []):
-                label = other.x_sub_batch_id.name or _('the batch itself')
+                label = other.x_sub_batch_id.name or _('the component itself')
                 if label not in where:
                     where.append(label)
             rec.x_overlap_note = _(
@@ -1891,13 +2193,13 @@ class KswPayEntry(models.Model):
             lines.append('• %s — %s, %s: %s' % (
                 row.employee_id.name, row.component_id.name, days,
                 ', '.join(sorted(set(
-                    o.x_sub_batch_id.name or _('the batch itself')
+                    o.x_sub_batch_id.name or _('the component itself')
                     for o in others)))))
         if lines:
             raise UserError(_(
                 "%(what)s would pay these employees twice — the same days "
                 "are already imported in another handover:\n%(rows)s\n\n"
-                "Press Import Again on the batch: it replaces its row with "
+                "Press Import Again on the component: it replaces its row with "
                 "only the days no handover has taken yet.",
                 what=what, rows='\n'.join(lines)))
 
@@ -1937,7 +2239,7 @@ class KswPayEntry(models.Model):
                                   gm=batch._lock_gm())
             if batch.state != 'draft':
                 raise UserError(_(
-                    "Batch %(name)s has been submitted. %(what)s is only "
+                    "Component %(name)s has been submitted. %(what)s is only "
                     "possible while it is in Draft.",
                     name=batch.name, what=what))
             # The batch can be open while this row is not: it went to the
@@ -1978,7 +2280,7 @@ class KswPayEntry(models.Model):
             "%(component)s is imported and reviewed, not typed — "
             "%(what)s is not possible here. Press Import to refresh the "
             "figures. If one of them is still wrong, the cause is in the "
-            "source data and not in this batch: contact technical support.",
+            "source data and not in this component: contact technical support.",
             component=component.name, what=what))
 
     # ------------------------------------------------------------------
@@ -2051,6 +2353,7 @@ class KswPayEntry(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        check_workflow_fields(self, vals_list, self._WORKFLOW_FIELDS, create=True)
         # A row can only reach a submitted or approved batch through
         # sudo() (a data fix, a script) — _check_editable refuses everyone
         # else. It joins the batch as the batch stands, which is what the
@@ -2072,6 +2375,7 @@ class KswPayEntry(models.Model):
         return entries
 
     def write(self, vals):
+        check_workflow_fields(self, [vals], self._WORKFLOW_FIELDS)
         if set(vals) - {'x_vacation_payslip_id'}:
             self._check_not_settled(_("Editing it"))
         if vals.get('x_vacation_payslip_id'):
@@ -2315,6 +2619,75 @@ class KswPayEntry(models.Model):
         return body
 
     _UNCHECKED = {'x_acc_checked_by': False, 'x_acc_checked_date': False}
+    _NOT_RETURNED = {'x_return_reason': False, 'x_returned_by': False,
+                     'x_returned_date': False}
+
+    x_claim_check = fields.Char(
+        string='Check', compute='_compute_claim_check',
+        help="Why this row deserves a second look: more claimed this month than the fingerprint "
+             "recorded, more than the component's monthly limit, or hours that look worked back "
+             "from a round amount.")
+
+    @api.depends('quantity', 'amount', 'employee_id', 'period', 'component_id')
+    @api.depends_context('lang')
+    def _compute_claim_check(self):
+        rows = self.filtered(lambda e: e.employee_id and e.period and (
+            e.component_id.x_check_attendance or e.component_id.x_monthly_warn_qty))
+        (self - rows).x_claim_check = False
+        if not rows:
+            return
+        Entry = self.env['ksw.pay.entry'].sudo()
+        claimed = {}
+        for row in Entry._read_group(
+                [('employee_id', 'in', rows.employee_id.ids), ('period', 'in', list(set(rows.mapped('period')))),
+                 ('component_id', 'in', rows.component_id.ids)],
+                ['employee_id', 'period:day', 'component_id'], ['quantity:sum']):
+            claimed[(row[0].id, row[1].date() if isinstance(row[1], datetime) else row[1], row[2].id)] = row[3]
+        recorded = {}
+        biometric = rows.employee_id.sudo().filtered(lambda e: not e.x_is_attendance_sheet)
+        to_check = rows.filtered(lambda e: e.component_id.x_check_attendance and e.employee_id in biometric)
+        if to_check:
+            first = min(to_check.mapped('period'))
+            last = max(to_check.mapped('period')) + relativedelta(months=1)
+            for row in self.env['hr.attendance'].sudo()._read_group(
+                    [('employee_id', 'in', to_check.employee_id.ids),
+                     ('check_in', '>=', first), ('check_in', '<', last)],
+                    ['employee_id', 'check_in:month'], ['validated_overtime_hours:sum']):
+                recorded[(row[0].id, (row[1].date() if isinstance(row[1], datetime) else row[1]).replace(day=1))] = row[2] or 0.0
+        for rec in rows:
+            component = rec.component_id
+            total = claimed.get((rec.employee_id.id, rec.period, component.id), rec.quantity)
+            unit = component.qty_label or ''
+            notes = []
+            if component.x_check_attendance and rec.employee_id in biometric:
+                att = recorded.get((rec.employee_id.id, rec.period), 0.0)
+                if round(total * 2) / 2 > round(att * 2) / 2:
+                    notes.append(self.env._('%(claimed)s claimed this month, the fingerprint recorded %(att)s',
+                                            claimed=formatLang(self.env, total, digits=1),
+                                            att=formatLang(self.env, att, digits=1)))
+            if component.x_monthly_warn_qty and total > component.x_monthly_warn_qty:
+                notes.append(self.env._('above %(limit)s %(unit)s a month',
+                                        limit=formatLang(self.env, component.x_monthly_warn_qty, digits=0),
+                                        unit=unit))
+            if component.x_check_attendance and rec.amount >= 100 \
+                    and abs(rec.amount - round(rec.amount / 50) * 50) < 0.5 \
+                    and abs(rec.quantity * 4 - round(rec.quantity * 4)) > 0.01:
+                notes.append(self.env._('hours look worked back from a round amount'))
+            rec.x_claim_check = '; '.join(notes) or False
+
+    def _returned_vals(self, reason):
+        """A refusal with a reason is stamped with who and when; the
+        supervisor taking his own row back (no reason) is not a return."""
+        if not reason:
+            return dict(self._NOT_RETURNED)
+        return {'x_return_reason': reason, 'x_returned_by': self.env.uid,
+                'x_returned_date': fields.Datetime.now()}
+
+    def _returned_for_correction(self):
+        """Rows Accounting or the GM sent back that are still waiting on
+        the supervisor to fix and resend."""
+        return self.filtered(
+            lambda e: e.state == 'draft' and e.x_return_reason)
 
     def _awaiting_accounting(self):
         """Handed-over rows the department's accountants have not checked."""
@@ -2327,8 +2700,8 @@ class KswPayEntry(models.Model):
     def _wf_submit(self):
         todo = self.filtered(lambda e: e.state == 'draft')
         todo._check_no_duplicate(_("Submitting"))
-        todo.sudo().write(dict(self._UNCHECKED, state='submitted',
-                               x_return_reason=False))
+        todo.sudo().write(dict(self._UNCHECKED, **self._NOT_RETURNED,
+                               state='submitted'))
         return todo
 
     def _wf_acc_check(self):
@@ -2346,7 +2719,7 @@ class KswPayEntry(models.Model):
         todo = self.filtered(
             lambda e: e.state == 'submitted' and e.x_acc_checked_by)
         todo._check_no_duplicate(_("Approving"))
-        todo.sudo().write({'state': 'approved', 'x_return_reason': False})
+        todo.sudo().write(dict(self._NOT_RETURNED, state='approved'))
         return todo
 
     def _wf_return(self, reason=None):
@@ -2355,7 +2728,7 @@ class KswPayEntry(models.Model):
         anyone looked. It comes back unchecked."""
         todo = self.filtered(lambda e: e.state == 'submitted')
         todo.sudo().write(dict(self._UNCHECKED, state='draft',
-                               x_return_reason=reason or False))
+                               **self._returned_vals(reason)))
         return todo
 
     def _wf_reopen(self, reason):
@@ -2363,7 +2736,7 @@ class KswPayEntry(models.Model):
         todo = self.filtered(lambda e: e.state == 'approved')
         todo._check_reopenable()
         todo.sudo().write(dict(self._UNCHECKED, state='draft',
-                               x_return_reason=reason))
+                               **self._returned_vals(reason)))
         return todo
 
     def _sync_containers(self):
@@ -2373,3 +2746,6 @@ class KswPayEntry(models.Model):
         entries.x_sub_batch_id._sync_state_from_entries()
         entries.batch_id.submission_id._sync_state_from_entries()
         return True
+
+
+pay_step_methods(KswPayBatch, '_sync_state_from_entries')

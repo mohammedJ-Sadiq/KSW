@@ -151,9 +151,13 @@
                                 <t t-call="KSW_workshop.report_workshop_table"/>
                             </t>
 
-                            <p t-if="rd.get('multi_count_note')" class="text-muted small">
+                            <p t-if="rd.get('multi_count_note') == 'repair_type'" class="text-muted small">
                                 A request with several repair types is counted under each of
                                 them, so the groups add up to more than the total.
+                            </p>
+                            <p t-if="rd.get('multi_count_note') == 'technician'" class="text-muted small">
+                                A request worked on by several technicians is counted under each
+                                of them, so the groups add up to more than the total.
                             </p>
 
                             <!-- Itemised requests -->

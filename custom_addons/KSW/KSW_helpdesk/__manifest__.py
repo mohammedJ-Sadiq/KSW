@@ -1,6 +1,6 @@
 {
     'name': 'KSW Helpdesk',
-    'version': '19.0.1.8.0',
+    'version': '19.0.1.12.0',
     'summary': 'Internal IT support ticketing system and asset register for employees',
     'description': """
 Helpdesk / IT Ticketing for KSW
@@ -67,6 +67,8 @@ their direct report).
     'depends': [
         'hr',
         'mail',
+        'KSW_service_desk',
+        'KSW_base_security',
     ],
     'data': [
         'security/security.xml',
@@ -77,13 +79,16 @@ their direct report).
         'data/it_asset_category_data.xml',
         'data/it_consumable_category_data.xml',
         'data/mail_template_ticket_closed.xml',
+        'data/mail_template_ticket_data.xml',
         'data/ir_cron_data.xml',
         'views/helpdesk_ticket_stage_views.xml',
         'views/helpdesk_ticket_category_views.xml',
+        'wizard/helpdesk_ticket_wizard_views.xml',
         'views/helpdesk_ticket_views.xml',
         'views/it_asset_category_views.xml',
         'views/it_asset_assignment_views.xml',
         'views/it_asset_maintenance_views.xml',
+        'views/helpdesk_report_views.xml',
         'views/it_asset_views.xml',
         'views/it_consumable_category_views.xml',
         'views/it_consumable_move_views.xml',
@@ -91,9 +96,11 @@ their direct report).
         'views/it_consumable_purchase_request_views.xml',
         'report/report_it_consumable_purchase_request.xml',
         'wizard/it_asset_return_wizard_views.xml',
+        'wizard/it_asset_end_wizard_views.xml',
         'wizard/it_consumable_issue_wizard_views.xml',
         'wizard/it_consumable_receive_wizard_views.xml',
         'views/helpdesk_dashboard_views.xml',
+        'data/helpdesk_catalogue_data.xml',
         'views/menu.xml',
     ],
     'assets': {

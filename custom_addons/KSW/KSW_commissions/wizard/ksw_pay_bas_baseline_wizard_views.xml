@@ -28,7 +28,7 @@
                             string="Record as Already in BAS" class="btn-primary"
                             invisible="not previewed"
                             confirm="Record this BAS voucher as the month's starting point? Exports from now on post only the difference from it."/>
-                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                    <button string="Discard" special="cancel" class="btn-secondary"/>
                 </footer>
             </form>
         </field>

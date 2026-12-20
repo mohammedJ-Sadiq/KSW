@@ -27,7 +27,7 @@
                      BAS split, not a second field to fill in routinely. -->
                 <field name="x_bas_driver_cost_center_alt"
                        groups="hr.group_hr_user,base.group_system"
-                       placeholder="e.g. عرفان الله قاسم 1483"
+                       placeholder="e.g. the driver name and number as BAS writes them"
                        invisible="not x_bas_driver_cost_center"/>
             </field>
         </field>

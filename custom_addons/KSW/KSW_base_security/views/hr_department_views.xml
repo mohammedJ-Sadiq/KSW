@@ -12,10 +12,16 @@
         <field name="inherit_id" ref="hr.view_department_form"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='manager_id']" position="after">
+                <field name="x_business_unit_id" placeholder="Inherited from the parent department"/>
+                <field name="x_effective_business_unit_id" readonly="1"
+                       invisible="x_business_unit_id or not x_effective_business_unit_id"/>
                 <field name="x_gm_id"
                        placeholder="Inherited from the parent department"/>
                 <field name="x_effective_gm_id" readonly="1"
                        invisible="x_gm_id or not x_effective_gm_id"/>
+                <field name="x_gm_acting_ids" widget="many2many_tags"
+                       invisible="not x_gm_id"
+                       placeholder="e.g. the person who runs the operation for the GM"/>
                 <field name="x_accountant_ids" widget="many2many_tags"
                        placeholder="Inherited from the parent department"/>
                 <field name="x_effective_accountant_ids" widget="many2many_tags"
@@ -31,6 +37,7 @@
         <field name="inherit_id" ref="hr.view_department_tree"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='manager_id']" position="after">
+                <field name="x_effective_business_unit_id" string="Business Unit" optional="show"/>
                 <field name="x_effective_gm_id" string="General Manager"
                        optional="show"/>
                 <field name="x_effective_accountant_ids" widget="many2many_tags"
@@ -50,6 +57,15 @@
                              string="Default General Manager"
                              help="Approves the GM step for departments with no GM of their own, and for employees with no department.">
                         <field name="x_default_gm_id"/>
+                    </setting>
+                    <setting id="ksw_group_head_setting"
+                             string="Group Head"
+                             help="Decides the GM step of a General Manager's own requests. Whoever signs for him does it on his behalf; with nobody left who can log in, HR records his paper approval.">
+                        <div class="d-flex flex-column gap-1">
+                            <field name="x_group_head_id"/>
+                            <field name="x_group_head_acting_ids" widget="many2many_tags"
+                                   placeholder="Signs for the Group Head"/>
+                        </div>
                     </setting>
                     <setting id="ksw_default_accountant_setting"
                              string="Accounting Team"

@@ -200,8 +200,8 @@ class TestWorkingSchedule(TransactionCase):
         self.employee.write({'main_calendar_id': new_cal.id})
         self.assertEqual(self.employee.resource_calendar_id, new_cal)
 
-    def test_write_resource_calendar_directly(self):
-        """Explicitly setting resource_calendar_id should NOT be overwritten by main_calendar_id."""
+    def test_main_calendar_wins_over_a_contract_schedule_in_the_same_write(self):
+        """Both in one write: the main schedule wins, so the two never differ."""
         direct_cal = self.env['resource.calendar'].create({
             'name': 'Direct Cal',
             'tz': 'Asia/Riyadh',
@@ -210,10 +210,33 @@ class TestWorkingSchedule(TransactionCase):
             'main_calendar_id': self.calendar.id,
             'resource_calendar_id': direct_cal.id,
         })
-        self.assertEqual(
-            self.employee.resource_calendar_id, direct_cal,
-            "Explicit resource_calendar_id should take precedence.",
-        )
+        self.assertEqual(self.employee.resource_calendar_id, self.calendar)
+
+    def test_create_main_calendar_beats_the_forms_default(self):
+        """The new-employee form always sends the company schedule; the main
+        schedule must still reach the contract (KSWCO leave 5406)."""
+        default = self.env.company.resource_calendar_id
+        self.assertNotEqual(default, self.calendar)
+        emp = self.env['hr.employee'].create({
+            'name': 'Form Default',
+            'main_calendar_id': self.calendar.id,
+            'resource_calendar_id': default.id,
+        })
+        self.assertEqual(emp.resource_calendar_id, self.calendar)
+        self.assertEqual(emp.version_id.resource_calendar_id, self.calendar)
+
+    def test_contract_schedule_edit_carries_to_main(self):
+        other = self.env['resource.calendar'].create({
+            'name': 'Other Cal', 'tz': 'Asia/Riyadh'})
+        self.employee.write({'resource_calendar_id': other.id})
+        self.assertEqual(self.employee.main_calendar_id, other)
+
+    def test_contract_schedule_edit_leaves_employees_without_main_alone(self):
+        emp = self.env['hr.employee'].create({'name': 'No Main'})
+        other = self.env['resource.calendar'].create({
+            'name': 'Other Cal 2', 'tz': 'Asia/Riyadh'})
+        emp.write({'resource_calendar_id': other.id})
+        self.assertFalse(emp.main_calendar_id)
 
     def test_temp_calendar_domain(self):
         """temp_calendar_id should accept only is_temp_schedule=True calendars (domain is advisory)."""

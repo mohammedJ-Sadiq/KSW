@@ -9,6 +9,14 @@ class KswAttendanceSheetLine(models.Model):
     _description = 'Attendance Sheet Daily Line'
     _order = 'date'
 
+    @api.depends('sheet_id', 'date')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.sheet_id.display_name,
+                rec.date and str(rec.date),
+            ])) or str(rec.id)
+
     sheet_id = fields.Many2one(
         'ksw.attendance.sheet', string='Sheet',
         required=True, ondelete='cascade',
@@ -75,6 +83,12 @@ class KswAttendanceSheetLine(models.Model):
             # sheet or an older month — those guards are for manual edits.
             if not is_system_write:
                 self.mapped('sheet_id')._check_editable()
+                # Nobody marks their own days: a person who is their own
+                # manager marked themselves present (exploit probe, Dec 2026).
+                if not self.env.su and any(
+                        l.sheet_id.sudo().employee_id.user_id == self.env.user for l in self):
+                    raise UserError(self.env._(
+                        'This is your own attendance sheet: your manager marks it.'))
         result = super().write(vals)
         if 'is_attended' in vals:
             self._log_attendance_change(old_values)

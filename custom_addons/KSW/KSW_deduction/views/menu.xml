@@ -12,8 +12,18 @@
     <!-- ============================================================ -->
     <!-- 1. Dashboard (officers + approvers + supervisors)              -->
     <!-- ============================================================ -->
+    <!-- First item: an approver lands on what waits for him (the app opens
+         its first visible menu). Every group here can reach the records
+         (approver rules / supervisor and officer rules). -->
+    <menuitem id="menu_ksw_deduction_waiting"
+              name="Waiting for Me"
+              parent="menu_ksw_deduction_root"
+              action="action_ksw_deduction_waiting"
+              sequence="0"
+              groups="KSW_deduction.group_deduction_supervisor,KSW_deduction.group_deduction_officer,KSW_deduction.group_loan_hr,KSW_deduction.group_loan_acc,KSW_deduction.group_loan_gm,KSW_deduction.group_loan_disbursement"/>
+
     <menuitem id="menu_ksw_deduction_dashboard"
-              name="Dashboard"
+              name="Overview"
               parent="menu_ksw_deduction_root"
               action="action_ksw_deduction_dashboard"
               sequence="1"
@@ -28,7 +38,7 @@
         on Dashboard (seq=1) first.
     -->
     <menuitem id="menu_ksw_deduction_self_service"
-              name="Self-Service"
+              name="My Loans and Deductions"
               parent="menu_ksw_deduction_root"
               sequence="5"/>
 
@@ -55,10 +65,10 @@
     <!-- 3. Operations (officers + approvers + supervisors)             -->
     <!-- ============================================================ -->
     <menuitem id="menu_ksw_deduction_operations"
-              name="Operations"
+              name="Loans and Deductions"
               parent="menu_ksw_deduction_root"
               sequence="10"
-              groups="KSW_deduction.group_deduction_officer,KSW_deduction.group_deduction_supervisor,KSW_deduction.group_acc_data_entry,KSW_deduction.group_loan_hr,KSW_deduction.group_loan_acc,KSW_deduction.group_loan_gm,KSW_base_security.group_manager_assistant"/>
+              groups="KSW_deduction.group_deduction_officer,KSW_deduction.group_deduction_supervisor,KSW_deduction.group_acc_data_entry,KSW_deduction.group_loan_hr,KSW_deduction.group_loan_acc,KSW_deduction.group_loan_gm,KSW_deduction.group_loan_disbursement,KSW_base_security.group_manager_assistant"/>
 
     <menuitem id="menu_ksw_deduction_all"
               name="All Deductions"
@@ -74,7 +84,7 @@
               parent="menu_ksw_deduction_operations"
               action="action_ksw_deduction_loans"
               sequence="20"
-              groups="KSW_deduction.group_deduction_officer,KSW_deduction.group_deduction_supervisor,KSW_deduction.group_loan_hr,KSW_deduction.group_loan_acc,KSW_deduction.group_loan_gm,KSW_base_security.group_manager_assistant"/>
+              groups="KSW_deduction.group_deduction_officer,KSW_deduction.group_deduction_supervisor,KSW_deduction.group_loan_hr,KSW_deduction.group_loan_acc,KSW_deduction.group_loan_gm,KSW_deduction.group_loan_disbursement,KSW_base_security.group_manager_assistant"/>
 
     <!-- Accounting data entry: single consolidated view of the non-loan
          deductions they own (mirrors "Loans" for approvers) -->
@@ -100,28 +110,32 @@
         daily and belong in Reports on their own merits.
     -->
     <menuitem id="menu_ksw_deduction_reports"
-              name="Reports"
+              name="Reporting"
               parent="menu_ksw_deduction_root"
               sequence="30"
               groups="KSW_deduction.group_deduction_officer,KSW_deduction.group_deduction_supervisor,KSW_deduction.group_acc_data_entry,KSW_deduction.group_loan_hr,KSW_deduction.group_loan_acc,KSW_deduction.group_loan_gm,KSW_deduction.group_installment_edit,KSW_deduction.group_loan_disbursement"/>
 
+    <!-- One analysis, grouped by whatever the reader picks (employee,
+         department, type, status): it was three menus over the same pivot. -->
     <menuitem id="menu_ksw_deduction_report_by_employee"
-              name="By Employee"
+              name="Deductions Analysis"
               parent="menu_ksw_deduction_reports"
-              action="action_ksw_deduction_report_by_employee"
+              action="action_ksw_deduction_analysis"
               sequence="10"/>
 
     <menuitem id="menu_ksw_deduction_report_by_department"
               name="By Department"
               parent="menu_ksw_deduction_reports"
               action="action_ksw_deduction_report_by_department"
-              sequence="20"/>
+              sequence="20"
+              active="False"/>
 
     <menuitem id="menu_ksw_deduction_report_by_type"
               name="By Type"
               parent="menu_ksw_deduction_reports"
               action="action_ksw_deduction_report_by_type"
-              sequence="30"/>
+              sequence="30"
+              active="False"/>
 
     <menuitem id="menu_ksw_deduction_installment_schedule"
               name="Installment Schedule"

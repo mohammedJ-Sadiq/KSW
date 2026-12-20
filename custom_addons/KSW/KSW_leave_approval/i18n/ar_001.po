@@ -88,6 +88,8 @@ msgstr "الشخص المسؤول عن الاعتماد النهائي لطلب�
 
 #. module: KSW_leave_approval
 #: model:ir.model,name:KSW_leave_approval.model_hr_leave
+#. odoo-python
+#: code:addons/KSW_leave_approval/models/ksw_business_unit.py:0
 msgid "Time Off"
 msgstr "الإجازات"
 
@@ -103,3 +105,32 @@ msgid ""
 "Time off request must be confirmed (\"To Approve\") in order to approve it."
 msgstr ""
 "يجب أن يتم تأكيد طلب الإجازة (\"بانتظار الموافقة\") حتى تتم الموافقة عليه. "
+
+#. module: KSW_leave_approval
+#: model:ir.model,name:KSW_leave_approval.model_ksw_business_unit
+msgid "Business Unit"
+msgstr "وحدة الأعمال"
+
+#. module: KSW_leave_approval
+#. odoo-python
+#: code:addons/KSW_leave_approval/models/ksw_business_unit.py:0
+msgid "Direct manager approves"
+msgstr "يعتمد المدير المباشر"
+
+#. module: KSW_leave_approval
+#. odoo-python
+#: code:addons/KSW_leave_approval/models/ksw_business_unit.py:0
+msgid "HR approves"
+msgstr "تعتمد الموارد البشرية"
+
+#. module: KSW_leave_approval
+#. odoo-python
+#: code:addons/KSW_leave_approval/models/ksw_business_unit.py:0
+msgid "Other time off and excuses"
+msgstr "الإجازات الأخرى والاستئذانات"
+
+#. module: KSW_leave_approval
+#. odoo-python
+#: code:addons/KSW_leave_approval/models/ksw_business_unit.py:0
+msgid "manager"
+msgstr "manager"

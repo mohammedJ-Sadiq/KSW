@@ -120,12 +120,9 @@ result = max(result, 0.0)
             <field name="code">Other</field>
             <field name="category_id" ref="om_hr_payroll.ALW"/>
             <field name="condition_select">python</field>
-            <field name="condition_python">result = bool(contract.other_allowance) or bool(worked_days.SAT_OT)</field>
+            <field name="condition_python">result = bool(contract.other_allowance)</field>
             <field name="amount_select">code</field>
-            <field name="amount_python_compute">
-sat_ot = worked_days.SAT_OT.amount if worked_days.SAT_OT else 0.0
-result = (contract.other_allowance or 0.0) + sat_ot
-            </field>
+            <field name="amount_python_compute">result = contract.other_allowance</field>
             <field name="appears_on_payslip" eval="True"/>
         </record>
 
@@ -176,13 +173,12 @@ hr.attendance records during the payslip period.</field>
         </record>
 
         <!-- ========================================================= -->
-        <!-- Saturday Overtime Credit salary rule                       -->
-        <!-- Offsets, 1:1, the portion of ATTDED caused by a required   -->
-        <!-- Saturday absence (calendars with x_saturday_required).     -->
-        <!-- Reads the monetary total from worked_days.SAT_OT.amount    -->
+        <!-- Saturday Overtime Credit salary rule: retired Dec 2026.    -->
+        <!-- A 40h week's Saturday is a weekend day granted like Friday, -->
+        <!-- never deducted and credited back. Kept inert because done   -->
+        <!-- payslips of earlier months still reference it.              -->
         <!-- ========================================================= -->
 
-        <!-- Saturday overtime is now folded into the Other salary rule (see hr_rule_other above). -->
         <record id="hr_rule_saturday_ot_credit" model="hr.salary.rule">
             <field name="name">Saturday Overtime Credit</field>
             <field name="sequence" eval="151"/>
@@ -210,7 +206,7 @@ hr.attendance records during the payslip period.</field>
 
         <!-- ========================================================= -->
         <!-- Social Insurance (GOSI) salary rule                       -->
-        <!-- Only fires for Saudi employees (country_id.code == 'SA')  -->
+        <!-- Fires for Saudi employees subscribed to GOSI (x_gosi_applies) -->
         <!-- Formula: -round((BASIC + HRA) * rate / 100)               -->
         <!-- ========================================================= -->
         <record id="hr_rule_gosi" model="hr.salary.rule">
@@ -219,7 +215,7 @@ hr.attendance records during the payslip period.</field>
             <field name="code">GOSI</field>
             <field name="category_id" ref="om_hr_payroll.DED"/>
             <field name="condition_select">python</field>
-            <field name="condition_python">result = employee.country_id.code == 'SA' and not payslip.x_leave_id</field>
+            <field name="condition_python">result = employee.x_gosi_applies and not payslip.x_leave_id</field>
             <field name="amount_select">code</field>
             <field name="amount_python_compute">
 rate_pct = float(payslip.env['ir.config_parameter'].sudo().get_param('ksw_payroll.gosi_rate', '9.75'))

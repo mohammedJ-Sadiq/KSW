@@ -16,6 +16,7 @@ from . import test_combined_leave
 from . import test_historical_vacation_value
 from . import test_net_rounding_consistency
 from . import test_saturday_short_overtime
+from . import test_saturday_40h_weekend
 from . import test_vacation_attendance_cap
 from . import test_supervisor_refuse_delete
 from . import test_payslip_reversal_rights
@@ -27,6 +28,7 @@ from . import test_payslip_revision
 from . import test_unconfirmed_sheet_zero
 
 from . import test_unpaid_leave_deduction
+from . import test_paid_leave_future_days
 from . import test_unpaid_return_gate
 
 from . import test_payslip_email_queue
@@ -47,3 +49,8 @@ from . import test_confirm_keeps_figures
 from . import test_payslip_bank_freeze
 from . import test_days_outside_contract
 from . import test_menu_labels
+from . import test_departure_days
+from . import test_attendance_paid_month_lock
+from . import test_missing_punch_hold
+from . import test_gosi_subscription
+from . import test_pay_run_steps

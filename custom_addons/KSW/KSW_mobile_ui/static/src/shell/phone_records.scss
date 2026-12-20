@@ -1,0 +1,196 @@
+// Records on a phone (Dec 2026, second design): every app's forms drawn as
+// grouped rows, Apple Settings style, on the page grey. Odoo stacks a form
+// group's label above its field below `sm`; this puts them back on one row.
+// Card lists get the same rows in scss/mobile.scss. Desktop unchanged.
+
+$ksw-r-page: #f2f3f6;
+$ksw-r-sep: #e9ebef;
+
+@include media-breakpoint-down(sm) {
+
+    // ---- the sheet ---------------------------------------------------------------
+    .o_action_manager > .o_form_view:not(.o_field_widget .o_form_view) {
+        .o_form_sheet_bg {
+            background: $ksw-r-page;
+        }
+        .o_form_sheet {
+            padding: 12px 16px 24px;
+            border: 0;
+            background: transparent;
+            box-shadow: none;
+        }
+        .oe_title {
+            margin-bottom: 14px;
+            h1,
+            h1 .o_input {
+                font-size: 24px;
+                font-weight: 700;
+                line-height: 1.2;
+            }
+        }
+    }
+
+    // ---- a group is a card of rows: label left, value right ------------------------
+    // The record kit's own sections (.o_ksw_section, cards, leave sections) are
+    // designed already and keep their layout; so does a group inside a group.
+    // Hairlines are the grid's row gap showing the card's grey through.
+    .o_action_manager > .o_form_view:not(.o_field_widget .o_form_view) .o_form_sheet .o_inner_group:not(:is(.o_ksw_section, .o_ksw_card, .o_ksw_leave_section, .o_ksw_leave_sections, .o_inner_group) .o_inner_group) {
+        grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+        gap: 1px 0;
+        margin: 0 0 16px;
+        border-radius: 12px;
+        background: $ksw-r-sep;
+        overflow: hidden;
+
+        > * {
+            margin: 0 !important;
+            background: $ksw-card;
+        }
+        > .o_cell,
+        > .o_wrap_field_boolean {
+            display: flex;
+            align-items: center;
+            min-height: 48px;
+            padding: 6px 16px;
+        }
+        > .o_wrap_label {
+            padding-inline-end: 8px;
+            .o_form_label {
+                margin: 0;
+                color: $ksw-ink;
+                font-size: 15px;
+                font-weight: 400;
+            }
+        }
+        > .o_wrap_input {
+            justify-content: flex-end;
+            padding-inline-start: 0;
+            text-align: end;
+            > .o_field_widget {
+                justify-content: flex-end;
+            }
+            .o_input,
+            input,
+            select {
+                text-align: end;
+                border-color: transparent;
+                background: transparent;
+                &:focus {
+                    border-bottom-color: $ksw-teal;
+                }
+            }
+        }
+        // A custom cell (several widgets, a note, a button) and a section title
+        // take the whole row, read left to right; a custom label sits above it.
+        > .o_cell_custom,
+        > .o_cell:not(.o_wrap_label):not(.o_wrap_input),
+        > div:not(.o_cell):not(.o_wrap_field_boolean) {
+            grid-column: 1 / -1;
+            display: block;
+            text-align: start;
+        }
+        > .o_cell_custom.o_wrap_label {
+            min-height: 0;
+            padding-bottom: 0;
+        }
+        > div:not(.o_cell):not(.o_wrap_field_boolean) {
+            padding: 12px 16px 4px;
+            background: $ksw-r-page;
+            color: $ksw-muted;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            .o_horizontal_separator {
+                margin: 0;
+                color: inherit;
+                font-size: inherit;
+            }
+        }
+        // Long values take the whole row under their label.
+        > .o_wrap_label:has(+ .o_wrap_input :is(.o_field_text, .o_field_html, .o_field_one2many, .o_field_many2many:not(.o_field_many2many_tags))),
+        > .o_wrap_input:has(:is(.o_field_text, .o_field_html, .o_field_one2many, .o_field_many2many:not(.o_field_many2many_tags))) {
+            grid-column: 1 / -1;
+            justify-content: flex-start;
+            text-align: start;
+            .o_input,
+            textarea {
+                text-align: start;
+            }
+        }
+        > .o_wrap_label:has(+ .o_wrap_input :is(.o_field_text, .o_field_html, .o_field_one2many, .o_field_many2many:not(.o_field_many2many_tags))) {
+            min-height: 0;
+            padding-bottom: 0;
+        }
+        // A checkbox row: label first, box at the end.
+        > .o_wrap_field_boolean {
+            grid-column: 1 / -1;
+            justify-content: space-between;
+            > .o_wrap_input {
+                order: 2 !important;
+            }
+            > .o_wrap_label .o_form_label {
+                margin: 0;
+                font-size: 15px;
+                font-weight: 400;
+            }
+        }
+    }
+
+    // ---- tabs are a segmented control ----------------------------------------------
+    .o_form_view .o_notebook .o_notebook_headers {
+        margin: 4px 0 14px;
+        .nav-tabs {
+            flex-wrap: nowrap;
+            gap: 2px;
+            padding: 2px;
+            overflow-x: auto;
+            border: 0;
+            border-radius: 9px;
+            background: #e4e6eb;
+            scrollbar-width: none;
+        }
+        .nav-item {
+            flex: 1 0 auto;
+        }
+        .nav-link {
+            min-height: 34px;
+            margin: 0;
+            padding: 6px 12px;
+            border: 0;
+            border-radius: 7px;
+            background: none;
+            color: #374151;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            white-space: nowrap;
+            &.active {
+                background: $ksw-card;
+                color: $ksw-ink;
+                box-shadow: 0 1px 2px rgba(17, 24, 39, .12);
+            }
+        }
+    }
+    .o_form_view .o_notebook .tab-content > .tab-pane {
+        padding: 0;
+        border: 0;
+    }
+
+    // Embedded lists sit on a white card like the groups.
+    .o_action_manager > .o_form_view:not(.o_field_widget .o_form_view) .o_form_sheet .o_field_x2many_list {
+        border-radius: 12px;
+        background: $ksw-card;
+        overflow: hidden;
+    }
+
+    // ---- a record screen: back, title, and one menu -------------------------------
+    // New and the record pager leave a phone's record screen (Back returns to the
+    // list); the gear keeps Print, Duplicate and Archive.
+    .o_action_manager > .o_form_view .o_control_panel {
+        .o_control_panel_main_buttons .o_form_button_create,
+        .o_pager {
+            display: none !important;
+        }
+    }
+}

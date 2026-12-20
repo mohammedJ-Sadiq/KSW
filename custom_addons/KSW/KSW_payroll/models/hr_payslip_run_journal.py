@@ -64,6 +64,8 @@ class HrPayslipRun(models.Model):
                 # batch does not have.
                 continue
             debits, credits = [], []
+            # A driver's wage carries his vehicle, as BAS books it (T180).
+            vehicle = Journal.employee_vehicle(employee)
             payable = self._bas_payable_account(slip)
             expected_net = self._get_line_total(slip, 'NET')
 
@@ -80,6 +82,7 @@ class HrPayslipRun(models.Model):
                         'name': rule.x_bas_account_name,
                         'amount': amount,
                         'ref': ref,
+                        'cost_center': vehicle,
                         'credit_code': payable[0],
                         'credit_name': payable[1],
                         'credit_ref': Journal.ref(
@@ -120,7 +123,7 @@ class HrPayslipRun(models.Model):
                     net=expected_net, posted=posted_net,
                     rules=', '.join(sorted(unmapped)) or _('none found')))
 
-            rows += Journal.employee_block(debits, credits)
+            rows += Journal.employee_block(debits, credits, employee=employee)
 
         if not rows:
             raise UserError(_(

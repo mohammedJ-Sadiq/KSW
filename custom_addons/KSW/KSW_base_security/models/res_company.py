@@ -25,6 +25,25 @@ class ResCompany(models.Model):
              "of its own (and for employees with no department at all).",
     )
 
+    # The top of the group (Dec 2026): Hussain Al-Shakhs heads Kawther
+    # Al-Ainma; Mohammed Amin signs on his behalf. They decide the GM step of
+    # a unit GM's own request. When the only one left is the head himself and
+    # he has no login (Mohammed Amin's own requests), HR records his paper
+    # approval with the signed document.
+    x_group_head_id = fields.Many2one(
+        'hr.employee',
+        string='Group Head',
+        help="Decides the GM step of a General Manager's own requests.",
+    )
+    x_group_head_acting_ids = fields.Many2many(
+        'hr.employee',
+        relation='ksw_company_group_head_acting_rel',
+        column1='company_id', column2='employee_id',
+        string='Signs for the Group Head',
+        help="Sign the GM step of a General Manager's own requests on the "
+             "Group Head's behalf.",
+    )
+
     x_default_accountant_ids = fields.Many2many(
         'hr.employee',
         relation='ksw_company_default_accountant_rel',
@@ -66,6 +85,10 @@ class ResCompany(models.Model):
         res = super().write(vals)
         if 'x_default_gm_id' in vals:
             self.filtered('x_default_gm_id')._ksw_sync_default_gm_capability()
+        if 'x_group_head_acting_ids' in vals or 'x_group_head_id' in vals:
+            for company in self:
+                self.env['hr.department']._ksw_grant_gm_capability(
+                    company.x_group_head_acting_ids | company.x_group_head_id.filtered('user_id'))
         if 'x_default_accountant_ids' in vals:
             self.filtered(
                 'x_default_accountant_ids')._ksw_sync_default_accountant_capability()

@@ -8,25 +8,37 @@
         <field name="name">ksw.pay.submission.form</field>
         <field name="model">ksw.pay.submission</field>
         <field name="arch" type="xml">
-            <form string="Department Submission">
+            <form string="Batch">
                 <field name="x_can_submit" invisible="1"/>
+                <field name="x_needs_confirmation" invisible="1"/>
                 <field name="x_can_return" invisible="1"/>
                 <field name="x_can_approve" invisible="1"/>
+                <field name="x_can_view_review" invisible="1"/>
                 <field name="x_can_reopen_rows" invisible="1"/>
                 <field name="x_can_split" invisible="1"/>
+                <field name="x_waits_on_supervisor" invisible="1"/>
+                <field name="x_may_hand_over" invisible="1"/>
                 <field name="x_can_acc_check" invisible="1"/>
                 <field name="state" invisible="1"/>
 
                 <header>
-                    <!-- Asks what goes: every component, or only the ones he
-                         ticks (and any open sub-batch). -->
-                    <button name="action_submit_prompt" string="Submit"
+                    <!-- The supervisor's own word that his month is finished
+                         (Dec 2026, user's decision: explicit, never inferred
+                         from every component being sent). The GM finalises
+                         the month on it. -->
+                    <button name="action_submit" string="Confirm Month Complete"
                             type="object" class="btn-primary"
+                            invisible="not x_can_submit"
+                            confirm="Confirm that this month is complete for your department? Anything not sent yet goes to Accounting, and the General Manager is told your month is finished."/>
+                    <!-- Some employees now, the month staying open. -->
+                    <button name="action_submit_prompt" string="Send Early…"
+                            type="object" class="btn-secondary"
+                            icon="fa-paper-plane"
                             invisible="not x_can_submit"/>
                     <button name="action_reset_to_draft"
                             string="Take Back" type="object"
                             class="btn-secondary"
-                            invisible="state not in ('checking', 'submitted')"
+                            invisible="state not in ('checking', 'submitted') or not x_may_hand_over"
                             groups="KSW_commissions.group_commission_supervisor"
                             confirm="Take the submission back so you can keep editing? Accounting and the General Manager will no longer see it as handed over."/>
                     <!-- Accounting's check, before the GM (Nov 2026). No
@@ -46,21 +58,36 @@
                          mine", and a groups= filter that is narrower than
                          the compute would hide the button from a GM who is
                          genuinely responsible. -->
+                    <!-- One home for the GM's decision (Dec 2026 UI review): the review
+                         dialog, row by row (tick all to approve all).
+                         Approving or returning everything from the form
+                         duplicated it. -->
                     <button name="action_approve" string="Approve"
                             type="object" class="btn-primary"
-                            invisible="not x_can_approve"
+                            invisible="1"
                             confirm="Approve everything this department has waiting on you? Those entries are locked once you do."/>
                     <!-- Partial decisions: the review screen, component by
                          component — approve or return the employees he
                          ticks; the rest stay waiting on him. -->
                     <button name="action_open_review"
+                            string="Review and Approve…"
+                            type="object" class="btn-primary"
+                            invisible="not x_can_approve"/>
+                    <!-- The system administrator's look at the same
+                         screen, without its Approve and Return. -->
+                    <button name="action_open_review_readonly"
                             string="Review by Component…"
                             type="object" class="btn-secondary"
-                            invisible="not x_can_approve"/>
+                            icon="fa-eye"
+                            title="View only: approving stays with the General Manager"
+                            invisible="not x_can_view_review"/>
                     <button name="action_return" string="Return All"
                             type="object" class="btn-secondary"
-                            invisible="not x_can_return"
+                            invisible="1"
                             confirm="Send everything waiting back to the supervisor, with the reason typed below?"/>
+                    <button name="action_print_sheet" type="object" string="Print"
+                            icon="fa-print" class="btn-secondary"
+                            invisible="not id or not entry_count"/>
                     <button name="action_open_reopen"
                             string="Reopen Approved…"
                             type="object" class="btn-secondary"
@@ -74,7 +101,7 @@
                         <button name="action_open_batches" type="object"
                                 class="oe_stat_button" icon="fa-list">
                             <field name="batch_count" widget="statinfo"
-                                   string="Batches"/>
+                                   string="Components"/>
                         </button>
                         <button name="action_open_entries" type="object"
                                 class="oe_stat_button" icon="fa-users"
@@ -94,13 +121,70 @@
                         <h1><field name="display_name" readonly="1"/></h1>
                     </div>
 
+                    <!-- What happens now, and the rows by step (Dec 2026 UI
+                         review): replaces the status banners; the alerts
+                         below are the exceptions. -->
+                    <field name="x_next_html" class="o_ksw_checks" nolabel="1" readonly="1"
+                           invisible="not x_next_html"/>
+                    <field name="x_track_html" class="o_ksw_checks" nolabel="1" readonly="1"
+                           invisible="not x_track_html"/>
+
+                    <!-- The month is over and the supervisor has not said it
+                         is complete. Also on his Home until he does. -->
                     <div class="alert alert-warning" role="alert"
-                         invisible="state != 'returned'">
-                        <strong>Returned for correction:</strong>
-                        <field name="return_reason" readonly="1" nolabel="1"/>
+                         invisible="not x_needs_confirmation">
+                        <strong>This month is not confirmed yet.</strong>
+                        Components you sent are with Accounting, but the
+                        General Manager cannot finalise the month until you
+                        press <b>Confirm Month Complete</b>. Press it once
+                        nothing else is coming for this month.
+                    </div>
+
+                    <!-- How much came back, never just "Returned": one
+                         row, several, or the whole department (Dec 2026).
+                         Each row's reason is on the tab below. -->
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not x_returned_entry_count">
+                        <strong><field name="x_return_summary" readonly="1"
+                                       nolabel="1"/></strong>
+                        <div invisible="not return_reason or state != 'returned'">
+                            <strong>Reason:</strong>
+                            <field name="return_reason" readonly="1"
+                                   nolabel="1"/>
+                        </div>
+                        <div>Each entry and its reason are on the Returned
+                            for Correction tab. Fix them in their component, then
+                            press Submit there.</div>
+                        <button name="action_open_returned_batches"
+                                type="object" class="btn btn-link p-0"
+                                string="Open the component to fix"/>
+                    </div>
+                    <!-- A Manager Assistant prepares; the supervisor
+                         sends it on. Where it waits, not a second button. -->
+                    <div class="alert alert-info" role="status"
+                         invisible="not x_waits_on_supervisor">
+                        <strong>Sent on by
+                            <field name="responsible_id" readonly="1"
+                                   nolabel="1" class="oe_inline"/>.</strong>
+                        You prepare and submit the components; your supervisor
+                        reviews them and sends the department to Accounting
+                        and the General Manager.
+                    </div>
+                    <!-- One home per decision (Dec 2026): a sub-batch's
+                         rows are checked and approved on the sub-batch;
+                         here they are only pointed at. -->
+                    <div class="alert alert-info" role="status"
+                         invisible="not x_sub_batch_waiting_count">
+                        <field name="x_sub_batch_waiting_count" readonly="1"
+                               class="oe_inline"/>
+                        entr(ies) were sent early in a sub-batch. They are
+                        checked and approved on the sub-batch, not here.
+                        <button name="action_open_sub_batches"
+                                type="object" class="btn btn-link p-0"
+                                string="Open the sub-batch"/>
                     </div>
                     <div class="alert alert-info" role="status"
-                         invisible="not acc_entry_count or x_can_acc_check">
+                         invisible="1">
                         <field name="acc_entry_count" readonly="1"
                                class="oe_inline"/>
                         entr(ies) are with Accounting for checking. They
@@ -146,13 +230,35 @@
                          Readonly for everyone else so it reads as a record
                          of what happened rather than an editable note. -->
                     <group string="Return Reason"
-                           invisible="not x_can_return"
+                           invisible="1"
                            groups="KSW_commissions.group_commission_gm">
                         <field name="return_reason" nolabel="1"
                                placeholder="What has to be corrected before this can be approved?"/>
                     </group>
 
                     <notebook>
+                        <!-- Exactly which rows came back, by whom and why
+                             (Dec 2026). -->
+                        <page string="Returned for Correction" name="returned"
+                              invisible="not x_returned_entry_count">
+                            <field name="x_returned_entry_ids" nolabel="1"
+                                   readonly="1">
+                                <list create="false" delete="false"
+                                      decoration-warning="1">
+                                    <field name="employee_id"/>
+                                    <field name="component_id"/>
+                                    <field name="batch_id"/>
+                                    <field name="quantity" optional="show"/>
+                                    <field name="amount" sum="Total Amount"/>
+                                    <field name="x_return_reason"/>
+                                    <field name="x_returned_by"/>
+                                    <field name="x_returned_date"
+                                           optional="show"/>
+                                    <field name="currency_id"
+                                           column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
                         <!-- What Accounting is checking (Nov 2026). -->
                         <page string="With Accounting" name="accounting"
                               invisible="not acc_entry_count">
@@ -205,7 +311,7 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Batches" name="batches">
+                        <page string="Components" name="batches">
                             <field name="batch_ids" nolabel="1" readonly="1">
                                 <list decoration-info="state == 'submitted'"
                                       decoration-muted="state == 'approved'">
@@ -231,7 +337,7 @@
         <field name="name">ksw.pay.submission.list</field>
         <field name="model">ksw.pay.submission</field>
         <field name="arch" type="xml">
-            <list decoration-success="state in ['submitted', 'approved']"
+            <list default_order="period desc, id desc" decoration-success="state in ['submitted', 'approved']"
                   decoration-info="state == 'checking'"
                   decoration-warning="state == 'returned'"
                   decoration-muted="state == 'draft' and not batch_count">
@@ -242,18 +348,26 @@
                        optional="show"/>
                 <field name="submitted_by" optional="hide"/>
                 <field name="submitted_date" optional="show"/>
-                <field name="batch_count" string="Batches"/>
+                <field name="batch_count" string="Components"/>
                 <field name="entry_count" string="Records"/>
                 <field name="employee_count"/>
                 <field name="total_amount" sum="Total"/>
+                <field name="x_approved_amount" sum="Approved"/>
                 <field name="acc_entry_count" string="With Accounting"
-                       optional="show"/>
+                       optional="hide"/>
                 <field name="pending_entry_count" string="Waiting on GM"
-                       optional="show"/>
-                <field name="state" widget="badge"
+                       optional="hide"/>
+                <field name="x_returned_entry_count" string="Entries Returned"
+                       optional="hide"
+                       decoration-warning="x_returned_entry_count"/>
+                <!-- Where it waits and how much of it: the state alone named
+                     the earliest step and read as the whole batch. -->
+                <field name="x_status_label" widget="badge"
                        decoration-info="state == 'checking'"
                        decoration-success="state in ['submitted', 'approved']"
                        decoration-warning="state == 'returned'"/>
+                <field name="x_open_summary" optional="show"/>
+                <field name="state" column_invisible="1"/>
                 <field name="currency_id" column_invisible="1"/>
             </list>
         </field>
@@ -290,7 +404,7 @@
     </record>
 
     <record id="action_ksw_pay_submission" model="ir.actions.act_window">
-        <field name="name">Department Submissions</field>
+        <field name="name">Batches</field>
         <field name="res_model">ksw.pay.submission</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_ksw_pay_submission_search"/>
@@ -304,6 +418,21 @@
                 they recorded, and whether they have submitted it for
                 approval.
             </p>
+        </field>
+    </record>
+
+    <!-- Waiting for Me (Dec 2026 UI review): the approvers' first menu, the
+         departments whose next step is the viewer's (the Home items). -->
+    <record id="action_ksw_pay_submission_waiting" model="ir.actions.act_window">
+        <field name="name">Batches Waiting for Me</field>
+        <field name="res_model">ksw.pay.submission</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="search_view_id" ref="view_ksw_pay_submission_search"/>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing waits for you</p>
+            <p>A batch appears here when it is your step: to confirm it, to check it for Accounting, or to approve it.</p>
         </field>
     </record>
 

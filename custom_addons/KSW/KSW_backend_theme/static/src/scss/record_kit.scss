@@ -1,0 +1,752 @@
+// ============================================================================
+// KSW record kit: the parts every KSW record screen is built from.
+// Lifted from the Vehicle Handover Form (the first object page, 2026-12-07) so
+// every module draws them the same way. Colours only from the $ksw-* tokens
+// (primary_variables*.scss), never var(--bs-*) (Odoo 19 Pitfalls #254).
+//
+//   o_ksw_eyebrow   kind of record, above the title
+//   o_ksw_next      the one line saying who acts now (o_ksw_next_me: it's you,
+//                   o_ksw_next_warn: something to weigh, o_ksw_next_alert: stopped)
+//   o_ksw_facts     key facts, label over value (o_ksw_fact > o_ksw_fact_label)
+//   o_ksw_parties   people involved, as cards (o_ksw_party, o_ksw_party_arrow)
+//   o_ksw_steps     the steps of the record (o_ksw_step + is_done/is_current/is_todo),
+//                   or a step's checks (is_done / is_warn / is_refused / is_info)
+//   o_ksw_stamp     "Done on … by …": a stamp, never a typed field
+//   o_ksw_section   a titled block of the sheet without a group's two columns
+//   o_ksw_cal       a month as a calendar (Html field): cells is_present / is_absent /
+//                   is_leave / is_rest / is_future, weeks from Sunday
+//   o_ksw_plan      a schedule the server renders (Html field): before / after,
+//                   rows the action changes marked is_changed, totals in tfoot
+//   o_ksw_track     the steps as one track across the page (Html field)
+//   o_ksw_card      a titled card: a figure panel (o_ksw_card_row, is_total) or a
+//                   step's section on a long record (o_ksw_leave_sections)
+//   o_ksw_groups    rows summed into groups (Html field), each a <details class=
+//                   "o_ksw_group"> whose <summary> is the group's line and opens to
+//                   its rows (an o_ksw_plan table); o_ksw_groups_head / _total
+//
+// Usage examples: KSW_deduction ksw_deduction_view_form.
+// ============================================================================
+
+.o_form_view {
+    .o_ksw_eyebrow {
+        font-size: .78rem;
+        font-weight: 600;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        color: $ksw-muted;
+        .o_field_widget {
+            display: inline;
+        }
+    }
+
+    // One line, one decision: who acts now and what happens when they do.
+    .o_ksw_next {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        padding: .6rem .9rem;
+        margin-bottom: 1rem;
+        border: 1px solid $ksw-line;
+        border-radius: 8px;
+        background-color: $ksw-surface;
+        color: $ksw-text;
+        > .fa {
+            color: $ksw-muted;
+        }
+        > .o_ksw_next_text {
+            flex: 1 1 auto;
+        }
+        .o_field_widget {
+            display: inline;
+        }
+        &.o_ksw_next_me {
+            border-color: rgba($ksw-teal, .45);
+            background-color: $ksw-accent-soft;
+            color: $ksw-accent-ink;
+            > .fa {
+                color: $ksw-teal;
+            }
+        }
+        // Something to weigh, not a stop (e.g. a second loan).
+        &.o_ksw_next_warn {
+            border-color: rgba($ksw-star, .4);
+            background-color: rgba($ksw-star, .08);
+            color: $ksw-text;
+            > .fa {
+                color: $ksw-star;
+            }
+        }
+        &.o_ksw_next_alert {
+            border-color: rgba($ksw-alert, .35);
+            background-color: $ksw-alert-soft;
+            color: $ksw-alert;
+            > .fa {
+                color: $ksw-alert;
+            }
+        }
+    }
+
+    // Key facts, label over value (Fiori header facets). Editable fields
+    // render as inputs here, so a draft is filled in the same place it is read.
+    .o_ksw_facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .9rem 2rem;
+        margin: .25rem 0 1.25rem;
+        > .o_ksw_fact {
+            display: flex;
+            flex-direction: column;
+            gap: .15rem;
+            min-width: 7.5rem;
+            max-width: 100%;
+            > .o_field_widget {
+                font-weight: 600;
+                font-variant-numeric: tabular-nums;
+                width: auto;
+            }
+            &.o_ksw_fact_wide {
+                min-width: 14rem;
+            }
+        }
+    }
+    .o_ksw_fact_label {
+        font-size: .8rem;
+        color: $ksw-muted;
+    }
+
+    // People involved, as cards; the arrow points the reading way.
+    .o_ksw_parties {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: stretch;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+        > .o_ksw_party {
+            flex: 1 1 18rem;
+            min-width: 0;
+        }
+        > .o_ksw_party_arrow {
+            flex: 0 0 auto;
+            align-self: center;
+            color: $ksw-muted;
+        }
+    }
+    .o_ksw_party {
+        border: 1px solid $ksw-line;
+        border-radius: 10px;
+        background-color: $ksw-card;
+        padding: .9rem 1rem;
+        &.o_ksw_party_primary {
+            border-color: rgba($ksw-teal, .45);
+        }
+        .o_ksw_party_title {
+            font-size: .78rem;
+            font-weight: 600;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            color: $ksw-muted;
+            margin-bottom: .5rem;
+        }
+        .o_ksw_party_name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            .o_field_many2one_avatar_employee,
+            .o_field_widget {
+                font-size: inherit;
+                width: 100%;
+            }
+        }
+        .o_ksw_party_meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .25rem 1.25rem;
+            margin-top: .5rem;
+            font-size: .85rem;
+            color: $ksw-muted;
+            // A value sits on the same line as its label.
+            .o_field_widget {
+                display: inline-flex;
+                width: auto;
+                color: $ksw-text;
+            }
+        }
+        // Figures inside a card: label left, value right.
+        .o_ksw_party_rows {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: .35rem 1rem;
+            font-size: .92rem;
+            > .o_ksw_fact_label {
+                font-size: .92rem;
+            }
+            .o_field_widget {
+                font-weight: 600;
+                font-variant-numeric: tabular-nums;
+                text-align: end;
+            }
+        }
+    }
+
+    // The steps of the record: done ones stamped, the current one marked,
+    // each remaining step with its own inline action where it has one.
+    .o_ksw_steps {
+        border: 1px solid $ksw-line;
+        border-radius: 10px;
+        background-color: $ksw-card;
+        margin-bottom: 1.25rem;
+        overflow: hidden;
+        > .o_ksw_steps_title {
+            padding: .6rem 1rem;
+            font-weight: 600;
+            border-bottom: 1px solid $ksw-line;
+        }
+    }
+    .o_ksw_step {
+        display: flex;
+        align-items: center;
+        gap: .85rem;
+        padding: .6rem 1rem;
+        & + .o_ksw_step {
+            border-top: 1px solid $ksw-line;
+        }
+        > .o_ksw_step_icon {
+            flex: 0 0 1.25rem;
+            text-align: center;
+            font-size: 1.05rem;
+            color: $ksw-border-hover;
+        }
+        > .o_ksw_step_body {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+        .o_ksw_step_name {
+            font-weight: 600;
+        }
+        .o_ksw_step_meta {
+            font-size: .85rem;
+            color: $ksw-muted;
+            .o_field_widget {
+                display: inline;
+            }
+        }
+        &.is_done > .o_ksw_step_icon {
+            color: $ksw-ok;
+        }
+        &.is_current {
+            background-color: $ksw-accent-soft;
+            > .o_ksw_step_icon {
+                color: $ksw-teal;
+            }
+            .o_ksw_step_name {
+                color: $ksw-accent-ink;
+            }
+        }
+        &.is_refused > .o_ksw_step_icon {
+            color: $ksw-alert;
+        }
+        // A check the approver should weigh, or one that only informs.
+        &.is_warn > .o_ksw_step_icon {
+            color: $ksw-star;
+        }
+        &.is_info > .o_ksw_step_icon {
+            color: $ksw-muted;
+        }
+        &.is_todo .o_ksw_step_name {
+            color: $ksw-muted;
+            font-weight: 500;
+        }
+    }
+
+    // A step's checks rendered by the server (an Html field): no editor chrome.
+    .o_ksw_checks.o_field_html {
+        margin: 0;
+        > div,
+        .note-editable,
+        .o_readonly {
+            padding: 0;
+            border: 0;
+            min-height: 0;
+        }
+    }
+    // "If He Leaves": figures, then one line saying covered or short.
+    .o_ksw_exit_result {
+        padding: .55rem .9rem;
+        border-radius: 8px;
+        font-weight: 600;
+        &.is_covered {
+            background-color: rgba($ksw-ok, .08);
+            color: $ksw-ok;
+        }
+        &.is_short {
+            background-color: $ksw-alert-soft;
+            color: $ksw-alert;
+        }
+    }
+
+    // The actions that resolve a check, under the list.
+    .o_ksw_steps_actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+        padding: .5rem 1rem;
+        border-top: 1px solid $ksw-line;
+        &:empty {
+            display: none;
+        }
+    }
+
+    // "Approved on … by …": what the system recorded when the step was done.
+    .o_ksw_stamp {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        padding: .55rem .9rem;
+        margin-bottom: 1.25rem;
+        border-radius: 8px;
+        background-color: rgba($ksw-ok, .08);
+        color: $ksw-ok;
+        .o_field_widget {
+            display: inline;
+            font-weight: 600;
+        }
+    }
+
+    // A titled block without a <group>'s label column (justification, notes).
+    .o_ksw_section {
+        margin-bottom: 1.25rem;
+        > .o_ksw_section_title {
+            font-size: .78rem;
+            font-weight: 600;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            color: $ksw-muted;
+            margin-bottom: .35rem;
+        }
+    }
+}
+
+// A record's steps as one track across the page (Fiori process flow): the
+// server renders it in an Html field (o_ksw_checks). Time Off, Dec 2026.
+.o_form_view .o_ksw_track {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1rem;
+    > .o_ksw_track_step {
+        flex: 1 1 9rem;
+        min-width: 0;
+        display: flex;
+        align-items: flex-start;
+        gap: .45rem;
+        padding: .45rem .6rem;
+        border-top: 3px solid $ksw-line;
+        > .fa {
+            margin-top: .15rem;
+            color: $ksw-border-hover;
+        }
+        > div {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.25;
+        }
+        b {
+            font-size: .86rem;
+            font-weight: 600;
+        }
+        span {
+            font-size: .78rem;
+            color: $ksw-muted;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        &.is_done {
+            border-top-color: $ksw-ok;
+            > .fa { color: $ksw-ok; }
+        }
+        &.is_current {
+            border-top-color: $ksw-teal;
+            background-color: $ksw-accent-soft;
+            border-radius: 0 0 6px 6px;
+            > .fa { color: $ksw-teal; }
+            b { color: $ksw-accent-ink; }
+        }
+        &.is_todo b {
+            color: $ksw-muted;
+            font-weight: 500;
+        }
+    }
+}
+
+// A titled card: a figure panel beside the record, or one step's section on
+// the page (the tabs of a long record, stacked; Time Off, Dec 2026).
+.o_form_view .o_ksw_card {
+    border: 1px solid $ksw-line;
+    border-radius: 10px;
+    background-color: $ksw-card;
+    padding: .85rem 1rem;
+    margin-bottom: 1rem;
+    > .o_ksw_card_title {
+        font-size: .78rem;
+        font-weight: 600;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        color: $ksw-muted;
+        margin-bottom: .6rem;
+    }
+    .o_ksw_card_row {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: .2rem 0;
+        font-variant-numeric: tabular-nums;
+        > b { font-weight: 600; }
+        &.is_muted { color: $ksw-muted; }
+        &.is_warn > b { color: $ksw-star; }
+        &.is_total {
+            margin-top: .25rem;
+            padding-top: .4rem;
+            border-top: 1px solid $ksw-line;
+            font-size: 1.05rem;
+            > b { color: $ksw-accent-ink; }
+        }
+    }
+    .o_ksw_card_meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .2rem 1.25rem;
+        margin-top: .6rem;
+        font-size: .85rem;
+        color: $ksw-muted;
+        b { color: $ksw-text; font-weight: 600; }
+    }
+    .o_ksw_card_note {
+        margin-top: .35rem;
+        font-size: .78rem;
+        color: $ksw-muted;
+    }
+}
+.o_form_view .o_ksw_card_actions {
+    display: flex;
+    gap: .25rem;
+    margin: -.6rem 0 1rem;
+}
+.o_form_view .o_ksw_leave_sections {
+    > .o_ksw_leave_section {
+        padding: 1rem 1.15rem .5rem;
+        // A group's own title inside a section reads as a sub-heading.
+        .o_horizontal_separator,
+        .o_inner_group > .o_horizontal_separator {
+            font-size: .95rem;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+    }
+}
+.o_form_view .o_ksw_leave_title {
+    margin-bottom: .75rem;
+    .o_field_many2one_avatar_employee {
+        font-size: 1.5rem;
+        font-weight: 600;
+        .o_m2o_avatar,
+        .o_m2o_avatar img,
+        .o_m2o_avatar .o_avatar,
+        .o_m2o_avatar_empty {
+            width: 2.1rem;
+            height: 2.1rem;
+            font-size: 1rem;
+            line-height: 2.1rem;
+        }
+    }
+}
+// A long record's head (Time Off, Dec 2026): the person, a muted line about
+// them, then the key figures in one row with room to breathe.
+.o_form_view .o_ksw_leave_head {
+    padding-bottom: 1.1rem;
+    margin-bottom: 1.1rem;
+    border-bottom: 1px solid $ksw-line;
+    .o_hr_leave_title {
+        margin-bottom: .15rem;
+    }
+    .o_ksw_head_sub {
+        color: $ksw-muted;
+        margin-bottom: 1rem;
+    }
+    padding-top: .35rem;
+    .o_ksw_head_facts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+        > div:first-child {
+            grid-column: span 2;
+        }
+        gap: .9rem 1.5rem;
+        > div {
+            display: flex;
+            flex-direction: column;
+            gap: .2rem;
+            min-width: 0;
+        }
+        span {
+            font-size: .75rem;
+            font-weight: 600;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            color: $ksw-muted;
+        }
+        b {
+            font-size: 1.05rem;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+    .o_ksw_head_note {
+        margin-top: .9rem;
+        > span {
+            color: $ksw-muted;
+        }
+    }
+}
+// Main and side columns of the request: a gutter, and cards that breathe.
+.o_form_view .o_hr_leave_content {
+    row-gap: 1rem;
+    > .col_right .o_ksw_card {
+        margin-bottom: .5rem;
+    }
+    > .col_right > div > .o_group,
+    > .col_right > .o_group {
+        margin-top: 1rem;
+    }
+}
+.o_form_view .o_ksw_leave_section {
+    // A group title inside a section is a quiet sub-heading, not a second
+    // shouting title under the section's own.
+    .o_horizontal_separator {
+        text-transform: none !important;
+        font-size: .95rem !important;
+        font-weight: 600 !important;
+        letter-spacing: 0;
+        color: $ksw-text;
+        border-bottom: 0;
+        margin: 1.1rem 0 .4rem !important;
+    }
+}
+.o_form_view .o_ksw_leave_sections {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: .25rem;
+    > .o_ksw_leave_section {
+        margin-bottom: 0;
+        padding: 1.1rem 1.25rem .75rem;
+    }
+}
+.o_form_view .o_ksw_track {
+    margin-bottom: 1.25rem;
+}
+
+.o_form_view .o_ksw_facts .o_ksw_fact_strong {
+    font-size: 1.15rem;
+    color: $ksw-accent-ink;
+}
+
+// A schedule rendered by the server inside an Html field (o_ksw_checks resets
+// the editor chrome): what an action does, month by month.
+.o_form_view table.o_ksw_plan {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+    th {
+        font-size: .78rem;
+        font-weight: 600;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: $ksw-muted;
+        padding: .35rem .6rem;
+        border-bottom: 1px solid $ksw-line;
+    }
+    td {
+        padding: .4rem .6rem;
+        border-bottom: 1px solid $ksw-line;
+    }
+    tr.is_changed td {
+        background-color: $ksw-accent-soft;
+        color: $ksw-accent-ink;
+        font-weight: 600;
+    }
+    tr.is_warn td {
+        background-color: rgba($ksw-star, .08);
+    }
+    tfoot td {
+        font-weight: 600;
+        border-bottom: 0;
+        border-top: 2px solid $ksw-line;
+    }
+    .o_ksw_plan_muted {
+        color: $ksw-muted;
+        font-weight: 400;
+    }
+}
+
+// Rows summed into groups, each opening to its rows (Html field, server
+// rendered): commissions on a time-off request, Dec 2026. Native <details>,
+// no script; head, summaries and total share one grid so the columns line up.
+.o_form_view .o_ksw_groups {
+    font-variant-numeric: tabular-nums;
+    .o_ksw_groups_head,
+    .o_ksw_groups_total,
+    .o_ksw_group > summary {
+        display: grid;
+        grid-template-columns: 1.25rem minmax(7rem, 9rem) 1fr 5rem 8rem;
+        gap: .6rem;
+        align-items: center;
+        padding: .4rem .6rem;
+        border-bottom: 1px solid $ksw-line;
+    }
+    .is_num {
+        text-align: end;
+    }
+    .o_ksw_groups_head {
+        font-size: .78rem;
+        font-weight: 600;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: $ksw-muted;
+    }
+    .o_ksw_groups_total {
+        font-weight: 600;
+        border-bottom: 0;
+        border-top: 2px solid $ksw-line;
+    }
+    .o_ksw_group {
+        > summary {
+            cursor: pointer;
+            list-style: none;
+            &::-webkit-details-marker {
+                display: none;
+            }
+            &:hover {
+                background-color: $ksw-accent-soft;
+            }
+        }
+        .o_ksw_group_what {
+            font-weight: 600;
+        }
+        .o_ksw_group_chev {
+            color: $ksw-muted;
+            font-size: .75rem;
+        }
+        // Two icons, not a rotation: the closed one mirrors in Arabic.
+        &:not([open]) .o_ksw_group_chev.is_open,
+        &[open] .o_ksw_group_chev.is_closed {
+            display: none;
+        }
+        > table.o_ksw_plan {
+            margin-block: .25rem .6rem;
+            margin-inline-start: 1.85rem;
+            width: calc(100% - 1.85rem);
+        }
+    }
+}
+.o_rtl .o_ksw_groups .o_ksw_group_chev.is_closed,
+[dir="rtl"] .o_ksw_groups .o_ksw_group_chev.is_closed {
+    transform: scaleX(-1);
+}
+
+// A month as a calendar (attendance sheet): one cell a day, the status in colour.
+.o_form_view table.o_ksw_cal {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 4px;
+    th {
+        font-size: .75rem;
+        font-weight: 600;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: $ksw-muted;
+        text-align: center;
+    }
+    td {
+        height: 3.2rem;
+        border-radius: 6px;
+        padding: .3rem .4rem;
+        vertical-align: top;
+        border: 1px solid $ksw-line;
+        background-color: $ksw-card;
+        > b {
+            display: block;
+            font-size: .85rem;
+        }
+        > span {
+            font-size: .72rem;
+            color: $ksw-muted;
+        }
+        &.o_ksw_cal_pad {
+            border: 0;
+            background: transparent;
+        }
+        &.is_present {
+            background-color: rgba($ksw-ok, .1);
+            border-color: rgba($ksw-ok, .35);
+            > span { color: $ksw-ok; }
+        }
+        &.is_absent {
+            background-color: $ksw-alert-soft;
+            border-color: rgba($ksw-alert, .35);
+            > span { color: $ksw-alert; font-weight: 600; }
+        }
+        &.is_leave {
+            background-color: $ksw-accent-soft;
+            border-color: rgba($ksw-teal, .35);
+            > span { color: $ksw-accent-ink; }
+        }
+        &.is_rest {
+            background-color: $ksw-surface;
+        }
+        &.is_future {
+            opacity: .55;
+        }
+    }
+}
+
+// Arabic: the From → To arrow points the other way.
+.o_rtl .o_ksw_party_arrow,
+[dir="rtl"] .o_ksw_party_arrow {
+    transform: scaleX(-1);
+}
+
+// A step's review dialog: every word of every check readable, nothing cut off.
+.o_ksw_review_lines .o_list_table {
+    td.o_data_cell {
+        white-space: normal;
+        overflow: visible;
+    }
+    td.o_data_cell > span,
+    td.o_data_cell .o_field_widget {
+        white-space: normal;
+    }
+}
+
+// Dialogs: the record being acted on, as one compact facts line at the top.
+.modal .o_form_view .o_ksw_facts {
+    padding: .6rem .9rem;
+    border-radius: 8px;
+    background-color: $ksw-surface;
+    gap: .6rem 1.75rem;
+}
+
+// Phones: facts two by two, cards stacked, the arrow turned downwards.
+@media (max-width: 767.98px) {
+    .o_form_view {
+        .o_ksw_facts > .o_ksw_fact {
+            flex: 1 1 calc(50% - 1rem);
+            min-width: 0;
+        }
+        .o_ksw_parties > .o_ksw_party_arrow {
+            flex-basis: 100%;
+            text-align: center;
+            transform: rotate(90deg);
+        }
+    }
+}

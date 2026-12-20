@@ -1,4 +1,5 @@
 from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 
 class KswFleetVehicle(models.Model):
@@ -23,6 +24,14 @@ class KswFleetVehicle(models.Model):
     workshop_request_count = fields.Integer(
         string='Workshop Visits', compute='_compute_workshop_request_count',
     )
+
+    def _ksw_check_no_workshop(self):
+        super()._ksw_check_no_workshop()
+        open_requests = self.env['ksw.workshop.request'].sudo().search(
+            [('vehicle_id', 'in', self.ids), ('state', 'in', ('new', 'in_progress'))])
+        if open_requests:
+            raise UserError(_('Finish or reject the open workshop requests first: %s.',
+                              ', '.join(open_requests.mapped('name'))))
 
     def _compute_workshop_request_count(self):
         # read_group in one query rather than a search_count per record —

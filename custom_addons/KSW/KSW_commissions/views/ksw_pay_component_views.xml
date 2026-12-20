@@ -35,6 +35,8 @@
                             <field name="rate"
                                    invisible="calculation != 'qty_rate' or has_options"
                                    required="calculation == 'qty_rate' and not has_options"/>
+                            <field name="wage_unit"
+                                   invisible="calculation != 'wage_rate'"/>
                             <field name="divisor"
                                    invisible="calculation != 'wage_rate'"
                                    required="calculation == 'wage_rate'"/>
@@ -47,7 +49,8 @@
 
                     <div class="alert alert-info" role="alert"
                          invisible="calculation != 'wage_rate'">
-                        Amount = basic salary ÷ divisor × factor × quantity,
+                        Amount = basic salary ÷ divisor × factor × quantity.
+                        Hours divide by 240 (30 days × 8 hours), days by 30;
                         computed in one expression so the rate is never rounded
                         before it is multiplied.
                     </div>
@@ -60,6 +63,10 @@
                                     <field name="x_paid_day"/>
                                     <field name="needs_location"/>
                                     <field name="needs_reason"/>
+                                </group>
+                                <group string="Second look">
+                                    <field name="x_check_attendance"/>
+                                    <field name="x_monthly_warn_qty"/>
                                 </group>
                                 <group string="Extras">
                                     <field name="importer"/>
@@ -88,7 +95,7 @@
                                 Variants of the same pay, differing only in
                                 what a unit is worth — Breakfast, Lunch,
                                 Dinner. The supervisor picks one per row on a
-                                single screen instead of opening a batch per
+                                single screen instead of opening a component per
                                 variant. Leave this empty when the component
                                 has one rate; anything that differs in more
                                 than the rate is a component of its own.
@@ -101,16 +108,16 @@
                                     <field name="x_bas_expense_code"
                                            placeholder="3203020007"/>
                                     <field name="x_bas_expense_name"
-                                           placeholder="حساب مصروفات - عمولات سائقين التريلات"/>
+                                           placeholder="The expense account name as BAS writes it"/>
                                     <field name="x_bas_use_cost_center"/>
                                     <field name="x_bas_ref"
-                                           placeholder="بدل عمل ايام الجمعة"/>
+                                           placeholder="The description BAS shows on each line"/>
                                 </group>
                                 <group string="Accrual (credited)">
                                     <field name="x_bas_accrual_code"
                                            placeholder="2107010001"/>
                                     <field name="x_bas_accrual_name"
-                                           placeholder="مصروفات مستحقة عمولات سائقين التريلات"/>
+                                           placeholder="The accrual account name as BAS writes it"/>
                                 </group>
                             </group>
                             <div class="text-muted mt-2">
@@ -207,7 +214,11 @@
                 <field name="name"/>
                 <field name="kind"/>
                 <field name="calculation"/>
-                <field name="rate" optional="show"/>
+                <field name="rate" optional="show" invisible="calculation != 'qty_rate'"/>
+                <field name="wage_unit" optional="show"
+                       invisible="calculation != 'wage_rate'"/>
+                <field name="divisor" optional="hide"
+                       invisible="calculation != 'wage_rate'"/>
                 <field name="has_options" string="Has Options" optional="hide"/>
                 <field name="qty_label" optional="hide"/>
                 <field name="scope" optional="show"/>
@@ -285,7 +296,7 @@
                        required="has_options" optional="show"/>
                 <field name="department_id" optional="show" readonly="1"/>
                 <field name="quantity"/>
-                <field name="amount"/>
+                <field name="amount" sum="Total"/>
                 <!-- On a catch-all component the reason is what tells two
                      standing payments for the same employee apart, so it is
                      shown by default and required where the component asks
@@ -329,7 +340,7 @@
             </p>
             <p>
                 A mobile-phone allowance, a project-management allowance. The
-                supervisor pulls these into the month's batch with one button
+                supervisor pulls these into the month's component with one button
                 instead of typing them twelve times a year.
             </p>
         </field>

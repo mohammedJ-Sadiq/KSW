@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ksw_workshop_close_wizard_form" model="ir.ui.view">
+        <field name="name">ksw.workshop.close.wizard.form</field>
+        <field name="model">ksw.workshop.close.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <!-- Listed so the client record carries it (Odoo 19 Pitfalls #40). -->
+                <field name="request_id" invisible="1"/>
+                <group>
+                    <field name="reason" widget="radio"/>
+                    <field name="note" required="reason == 'other'"
+                           placeholder="What the requester should know, e.g. which request already covers it"/>
+                </group>
+                <div class="text-muted">
+                    The request is closed with no work and the requester is told why. To ask the
+                    requester for missing information instead, use Return to Requester.
+                </div>
+                <footer>
+                    <button name="action_confirm" type="object" string="Close: No Work Needed"
+                            class="btn-primary" data-hotkey="q"/>
+                    <button string="Discard" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

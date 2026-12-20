@@ -82,6 +82,31 @@ class TestManagerAssistantLoans(TransactionCase):
         self.assertTrue(loan.id)
         self.assertEqual(loan.sudo().employee_id, self.emp_r1)
 
+    def test_create_loan_for_his_managers_department(self):
+        """Dec 2026: one scope in every app. A worker who reports to a
+        foreman, not to the manager, is still reached when the manager heads
+        his department (the Service department case on KSWCO)."""
+        dept = self.env['hr.department'].create({
+            'name': 'Loan Deleg Service', 'manager_id': self.emp_mgr.id})
+        foreman = self.env['hr.employee'].create({
+            'name': 'Loan Deleg Foreman', 'parent_id': self.emp_mgr.id,
+            'department_id': dept.id})
+        worker = self.env['hr.employee'].create({
+            'name': 'Loan Deleg Service Worker', 'parent_id': foreman.id,
+            'department_id': dept.id})
+        loan = self._loan_as(self.user_asst, worker)
+        self.assertEqual(loan.sudo().employee_id, worker)
+        self.assertIn(worker, self.env['hr.employee'].with_user(
+            self.user_asst).search([('id', '=', worker.id)]))
+
+    def test_department_of_another_manager_stays_out(self):
+        dept = self.env['hr.department'].create({
+            'name': 'Loan Deleg Other Dept', 'manager_id': self.emp_other_mgr.id})
+        worker = self.env['hr.employee'].create({
+            'name': 'Loan Deleg Other Worker', 'department_id': dept.id})
+        with self.assertRaises(UserError):
+            self._loan_as(self.user_asst, worker)
+
     def test_create_loan_outside_delegation_denied(self):
         with self.assertRaises(UserError):
             self._loan_as(self.user_asst, self.emp_other)

@@ -12,6 +12,14 @@ from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
 
+def _fill_report(env, request, odometer=1000):
+    """The minimum repair report Complete asks for (Dec 2026): a labour line
+    naming a technician, and an odometer reading."""
+    ext = env.ref('KSW_workshop.technician_external_service_location')
+    request.sudo().write({'labor_line_ids': [(0, 0, {'description': 'Work done (test)', 'technician_id': ext.id})],
+                          'odometer_reading': request.sudo().odometer_reading or odometer})
+
+
 @tagged('post_install', '-at_install')
 class TestWorkshopLaborLines(TransactionCase):
 
@@ -156,6 +164,7 @@ class TestWorkshopLaborLines(TransactionCase):
 
     def test_no_line_after_the_request_is_completed(self):
         request = self._in_progress_request()
+        _fill_report(self.env, request)
         request.with_user(self.user_manager).action_complete()
         with self.assertRaises(UserError):
             self._add_line(request, self.user_technician)

@@ -79,6 +79,10 @@ class KswWaterDispatch(models.Model):
     # what "2 trips" meant when the dispatcher wrote it.
     vehicle_id = fields.Many2one('ksw.fleet.vehicle', string='Tanker', readonly=True)
     note = fields.Char(string='Instructions')
+    # Set when the driver says he could not deliver (KSW driver app 2.0): the
+    # dispatch is back in draft for the dispatcher to reassign or cancel.
+    x_returned_reason = fields.Char(string='Driver Could Not Deliver', readonly=True, copy=False)
+    x_returned_on = fields.Datetime(string='Returned On', readonly=True, copy=False)
 
     dispatcher_id = fields.Many2one('res.users', string='Dispatched By',
                                     readonly=True, copy=False)
@@ -335,6 +339,9 @@ class KswWaterDispatch(models.Model):
                 'vehicle_id': vehicle.id,
                 'dispatcher_id': self.env.uid,
                 'dispatched_on': fields.Datetime.now(),
+                # Sent again after the driver returned it: the old reason is history (chatter).
+                'x_returned_reason': False,
+                'x_returned_on': False,
             }
             if dispatch.name in (False, 'New', _('New')):
                 values['name'] = self.env['ir.sequence'].sudo().next_by_code(
@@ -421,6 +428,45 @@ class KswWaterDispatch(models.Model):
                 'text': _('The driver\'s delivery was rejected by the '
                           'supervisor; the dispatch is open again.'),
             })
+
+    def _water_unable_label(self, reason):
+        """Why a driver could not deliver, from the code the phone sends."""
+        return {
+            'closed': _('Site closed'),
+            'no_access': _('No access to the tank'),
+            'refused': _('Client refused the water'),
+            'full': _('Tank already full'),
+        }.get(reason) or _('Other')
+
+    def _water_driver_unable(self, driver, reason, note=''):
+        """The driver could not deliver this dispatch. Back to draft, with
+        his reason, and the dispatcher is told. Returns a problem or None."""
+        self.ensure_one()
+        if self.driver_id != driver:
+            return _('%s was given to another driver.', self.name)
+        if self.state == 'draft' and self.x_returned_reason:
+            # The same report resent after its answer was lost on the way.
+            return None
+        if self.state != 'dispatched' or (self.capture_id and self.capture_id.state != 'rejected'):
+            return _('%s is no longer waiting for delivery.', self.name)
+        label = self._water_unable_label(reason)
+        text = ' · '.join(filter(None, [label, (note or '').strip()]))
+        self.sudo().write({
+            'state': 'draft',
+            'x_returned_reason': text,
+            'x_returned_on': fields.Datetime.now(),
+        })
+        partners = (self.dispatcher_id | self.picking_type_id.sudo().x_dispatcher_user_ids).partner_id
+        self.sudo().message_post(
+            body=Markup('<strong>%(title)s</strong> %(driver)s<br/>%(reason)s') % {
+                'title': _('Could not deliver:'),
+                'driver': driver.name,
+                'reason': text,
+            },
+            partner_ids=partners.ids,
+            subtype_xmlid='mail.mt_comment',
+        )
+        return None
 
     @api.model
     def _water_open_for_driver(self, driver):

@@ -1,6 +1,6 @@
 {
     'name': 'KSW Commissions & Other Allowances',
-    'version': '19.0.4.63.0',
+    'version': '19.0.4.82.0',
     'summary': 'Commissions and allowances on the ERP element model: a '
                'configurable pay-component catalog, one entry screen per '
                'department, and a monthly run the General Manager approves.',
@@ -46,6 +46,7 @@ not part of the commission request.
         'security/ir.model.access.csv',
         'security/bank_account_rules.xml',
         'security/commission_only_rules.xml',
+        'security/scope_rules.xml',
         'data/sequence.xml',
         'data/ksw_site_data.xml',
         'data/pay_component_data.xml',
@@ -67,6 +68,7 @@ not part of the commission request.
         'views/ksw_sales_commission_rule_views.xml',
         'views/ksw_sales_commission_sheet_views.xml',
         'views/ksw_bas_sales_rep_views.xml',
+        'views/ksw_bas_customer_commission_views.xml',
         'views/ksw_sales_commission_bas_line_views.xml',
         'wizard/sales_commission_override_wizard_views.xml',
         'wizard/sales_commission_import_wizard_views.xml',
@@ -75,6 +77,7 @@ not part of the commission request.
         'views/ksw_commission_bank_export_wizard_views.xml',
         'views/ksw_pay_settlement_views.xml',
         'data/ksw_pay_settlement_cron.xml',
+        'data/ksw_pay_month_confirm_cron.xml',
         'data/ksw_deduction_recovery_cron.xml',
         'wizard/ksw_pay_settlement_new_wizard_views.xml',
         'wizard/ksw_pay_bas_baseline_wizard_views.xml',
@@ -86,6 +89,8 @@ not part of the commission request.
         'views/hr_leave_views.xml',
         'views/res_config_settings_views.xml',
         'views/menu.xml',
+        'report/department_sheet.xml',
+        'views/ksw_pay_bank_file_views.xml',
     ],
     'installable': True,
     'application': True,

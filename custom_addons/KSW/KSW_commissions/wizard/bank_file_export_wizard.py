@@ -125,7 +125,19 @@ class KswCommissionBankExportWizard(models.TransientModel):
         run = self.run_id
         if not run.line_ids:
             raise UserError(_('The payment register is empty — there is nothing to export.'))
-        groups = run._group_lines_by_bank_account()
+        # A bank file never carries a paid transfer: once part of the month
+        # is marked paid, the next file is the rest — after a return, just
+        # the employees the bank sent back (Dec 2026).
+        groups = {
+            bank: lines.filtered(lambda l: not l.x_paid)
+            for bank, lines in run._group_lines_by_bank_account().items()
+        }
+        groups = {bank: lines for bank, lines in groups.items() if lines}
+        if not groups:
+            raise UserError(_(
+                'Every employee of this month is already marked paid, so '
+                'there is nothing left to transfer. The files already sent '
+                'are under Bank Files on the month.'))
         no_bank = groups.pop(self.env['res.partner.bank'], None)
         if no_bank:
             names = ', '.join(no_bank.mapped('employee_id.name'))
@@ -166,7 +178,35 @@ class KswCommissionBankExportWizard(models.TransientModel):
         })
         return {b: l.exists() for b, l in groups.items() if l.exists()}
 
-    def _bundle_and_download(self, files):
+    def _record_bank_file(self, attachment, groups):
+        """Keep the file and what it carried, for the payment follow-up."""
+        lines = self.env['ksw.pay.run.line'].sudo()
+        for bank_lines in groups.values():
+            lines |= bank_lines
+        FileLine = self.env['ksw.pay.bank.file.line'].sudo()
+        # Exported again before being marked paid: the earlier file is history.
+        FileLine.search([('run_line_id', 'in', lines.ids),
+                         ('state', '=', 'sent')]).write({'state': 'replaced'})
+        mode = dict(self._fields['export_mode']._description_selection(
+            self.env)).get(self.export_mode, self.export_mode)
+        bank_file = self.env['ksw.pay.bank.file'].sudo().create({
+            'run_id': self.run_id.id,
+            'attachment_id': attachment.id,
+            'export_mode': mode,
+            'value_date': self.value_date if 'txt' in self.export_mode
+            else False,
+            'is_reissue': bool(lines.filtered('x_awaiting_reissue')),
+            'line_ids': [(0, 0, {
+                'run_line_id': line.id,
+                'employee_id': line.employee_id.id,
+                'bank_account_id': bank.id,
+                'amount': line.net_payable,
+            }) for bank, bank_lines in groups.items() for line in bank_lines],
+        })
+        lines.write({'x_awaiting_reissue': False})
+        return bank_file
+
+    def _bundle_and_download(self, files, groups=None):
         if not files:
             raise UserError(_('No files were generated.'))
         run = self.run_id
@@ -195,6 +235,8 @@ class KswCommissionBankExportWizard(models.TransientModel):
                 'mimetype': 'application/zip',
                 'res_model': run._name, 'res_id': run.id,
             })
+        if groups:
+            self._record_bank_file(att, groups)
         return {
             'type': 'ir.actions.act_url',
             'url': '/web/content/%s?download=true' % att.id,
@@ -689,7 +731,7 @@ class KswCommissionBankExportWizard(models.TransientModel):
             ]
         else:
             files = [('Commissions_%s.xlsx' % bl, self._make_wps_excel(groups))]
-        return self._bundle_and_download(files)
+        return self._bundle_and_download(files, groups)
 
     def _export_all_txt(self):
         # Every paying account, in its own format: a WPS account used to be
@@ -711,7 +753,7 @@ class KswCommissionBankExportWizard(models.TransientModel):
                 prefix, bl, label, vd), text.encode('utf-8')))
         if not files:
             raise UserError(_('No text files could be generated.'))
-        return self._bundle_and_download(files)
+        return self._bundle_and_download(files, groups)
 
     def _export_specific_excel(self):
         if not self.bank_account_id:
@@ -728,7 +770,7 @@ class KswCommissionBankExportWizard(models.TransientModel):
         label = self._bank_label(bank)
         data = self._make_wps_excel({bank: lines}, all_settled=False)
         return self._bundle_and_download(
-            [('Commissions_%s_%s.xlsx' % (bl, label), data)])
+            [('Commissions_%s_%s.xlsx' % (bl, label), data)], {bank: lines})
 
     def _export_specific_txt(self):
         if not self.bank_account_id:
@@ -749,5 +791,5 @@ class KswCommissionBankExportWizard(models.TransientModel):
         prefix, text = self._make_bank_txt(bank, lines)
         return self._bundle_and_download(
             [('Commissions_%s_%s_%s_%s.txt' % (prefix, bl, label, vd),
-              text.encode('utf-8'))])
+              text.encode('utf-8'))], {bank: lines})
 

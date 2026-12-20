@@ -25,6 +25,7 @@ guards exempt `env.su`, so a sudo'd call would pass whatever the code did
 """
 from datetime import date, timedelta
 
+from odoo.addons.KSW_base_security.tests.common import ksw_make_default_gm
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase
 
@@ -66,6 +67,8 @@ class TestDepartmentGm(TransactionCase):
             'name': 'GM Default Emp', 'user_id': cls.user_gm_default.id})
 
         cls.company.sudo().x_default_gm_id = cls.emp_gm_default.id
+        # The default business unit's GM comes before the company default (Dec 2026).
+        ksw_make_default_gm(cls.env, cls.user_gm_default)
 
         Department = cls.env['hr.department']
         cls.dept_a = Department.create({

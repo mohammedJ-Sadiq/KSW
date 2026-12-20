@@ -16,7 +16,7 @@
                     <group>
                         <group string="Delivery">
                             <field name="partner_id" readonly="1"/>
-                            <field name="date_done" readonly="1"/>
+                            <field name="date_done" string="Delivered At" readonly="1"/>
                             <field name="x_load_qty" readonly="1"/>
                             <field name="x_currency_id" invisible="1"/>
                             <field name="x_amount_untaxed" readonly="1"/>
@@ -63,6 +63,7 @@
                         <field name="x_gps_latitude" readonly="1" digits="[10, 7]"/>
                         <field name="x_gps_longitude" readonly="1" digits="[10, 7]"/>
                         <field name="x_gps_accuracy" readonly="1"/>
+                        <field name="x_map_url" widget="url" text="Open in Google Maps" invisible="not x_map_url"/>
                         <field name="x_gps_distance_m" readonly="1"
                                invisible="not x_gps_distance_m"/>
                         <!-- Kept apart from create_date on purpose. Offline,
@@ -264,6 +265,12 @@
         <field name="domain">[('x_is_water_delivery', '=', True)]</field>
         <field name="context">{'search_default_this_month': 1, 'search_default_group_partner': 1}</field>
         <field name="search_view_id" ref="view_water_delivery_note_search"/>
+        <!-- Dec 2026: stock's own "No transfer found... install the barcode
+             app" showed on an empty month. -->
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No delivery notes in this period</p>
+            <p>Drivers issue notes from the driver app at the client. Clear the period filter to see earlier months.</p>
+        </field>
     </record>
 
     <record id="action_water_delivery_all_notes_view_list" model="ir.actions.act_window.view">

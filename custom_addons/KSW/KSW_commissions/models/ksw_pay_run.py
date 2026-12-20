@@ -24,6 +24,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from .ksw_commission_lock import check_workflow_fields, pay_step_methods
 from odoo.tools import float_compare, float_round
 from odoo.tools.misc import format_datetime
 
@@ -50,7 +51,8 @@ TOTALS_GROUPS = ','.join([
 
 class KswPayRun(models.Model):
     _name = 'ksw.pay.run'
-    _description = 'KSW Monthly Pay Run'
+    _WORKFLOW_FIELDS = frozenset({'state', 'submitted_by', 'submitted_date', 'approved_by', 'approved_date'})
+    _description = 'Commission Month'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'period desc, id desc'
 
@@ -61,6 +63,7 @@ class KswPayRun(models.Model):
     )
     state = fields.Selection(
         RUN_STATES, default='open', required=True, copy=False, tracking=True,
+        readonly=True,
     )
     # Whose month this is. Each General Manager has his own run per month
     # (Oct 2026): his departments are handed over, approved, finalised and
@@ -80,18 +83,18 @@ class KswPayRun(models.Model):
         'ksw.pay.run.line', 'run_id', string='Payment Register',
     )
     submission_ids = fields.One2many(
-        'ksw.pay.submission', 'run_id', string='Department Submissions',
+        'ksw.pay.submission', 'run_id', string='All Batches',
     )
     # Scoped per user on purpose: a supervisor opening the shared run must see
     # his own batches, not the company's. Goes through search() because
     # reading a plain one2many does not apply the comodel's record rules —
     # only search() does. Same reason for the two fields below it.
     batch_ids = fields.Many2many(
-        'ksw.pay.batch', compute='_compute_batch_ids', string='Batches',
+        'ksw.pay.batch', compute='_compute_batch_ids', string='Components',
     )
     x_visible_submission_ids = fields.Many2many(
         'ksw.pay.submission', compute='_compute_visible_submissions',
-        string='Departments',
+        string='Batches',
     )
     x_visible_line_ids = fields.Many2many(
         'ksw.pay.run.line', compute='_compute_visible_lines',
@@ -162,6 +165,10 @@ class KswPayRun(models.Model):
         compute='_compute_vacation_held_warning', compute_sudo=True,
         string='Paid on Vacation',
     )
+
+    # The one list of departments not confirmed, sent to the GM a few days
+    # after their supervisors' reminder (ksw.pay.submission cron).
+    x_unconfirmed_escalated_on = fields.Date(readonly=True, copy=False)
 
     # The submitted departments this user is the GM of — what his Approve
     # button will actually act on, and the list the form shows him.
@@ -287,9 +294,18 @@ class KswPayRun(models.Model):
     # the runs to recompute (it warns about exactly that at load). The
     # field is non-stored and the form recomputes on open, which is when
     # the GM reads it.
+    @api.depends_context('uid')
     @api.depends('period', 'state', 'submission_ids.state',
                  'line_ids.employee_id')
     def _compute_vacation_held_warning(self):
+        # One run carries every department of its GM, but a supervisor may
+        # read only their own departments' rows. Build the banners from what
+        # the viewer could open, the way the register list already does
+        # (x_visible_line_ids) — a supervisor was reading another
+        # department's employees and amounts (KSWCO run 8, Nov 2026). The
+        # entry record rules are the scope; asked with su dropped because
+        # this is a compute_sudo field (Odoo 19 Pitfalls #42).
+        Entry = self.env['ksw.pay.entry'].with_env(self.env(su=False))
         for rec in self:
             rec.x_vacation_held_warning = False
             rec.x_vacation_settled_note = False
@@ -297,9 +313,10 @@ class KswPayRun(models.Model):
             # is history, and _build_register never touches it again.
             if not rec.period or rec.state in LOCKING_STATES:
                 continue
+            visible = Entry.search([('batch_id.run_id', '=', rec.id)]).sudo()
             rec.x_vacation_settled_note = (
-                rec._all_entries()._vacation_settled_summary())
-            held = rec._held_entries()
+                visible._vacation_settled_summary())
+            held = rec._held_entries(visible.filtered('employee_id'))
             if not held:
                 continue
             rec.x_vacation_held_warning = _(
@@ -337,6 +354,7 @@ class KswPayRun(models.Model):
     # ------------------------------------------------------------------
     @api.model_create_multi
     def create(self, vals_list):
+        check_workflow_fields(self, vals_list, self._WORKFLOW_FIELDS, create=True)
         Seq = self.env['ir.sequence']
         for vals in vals_list:
             if not vals.get('name') or vals['name'] == 'New':
@@ -347,6 +365,7 @@ class KswPayRun(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
+        check_workflow_fields(self, [vals], self._WORKFLOW_FIELDS)
         if vals.get('period'):
             vals['period'] = fields.Date.to_date(vals['period']).replace(day=1)
         if not self.env.su:
@@ -410,7 +429,10 @@ class KswPayRun(models.Model):
     def _waiting_submissions(self):
         """Departments with rows in front of their GM, whatever their own
         state says — a sub-batch waits on him as much as a handover does."""
-        return self.submission_ids.filtered('pending_entry_count')
+        # Every row, sub-batches included: pending_entry_count counts only
+        # what is decided on the department page (Dec 2026).
+        return self.submission_ids.filtered(
+            lambda s: s.sudo().batch_ids.entry_ids._awaiting_gm())
 
     def _payable_entries(self, settled_only=False):
         """The entries this month pays — decided per row, not per batch.
@@ -489,8 +511,60 @@ class KswPayRun(models.Model):
                 "entries first — or they have already been submitted.",
                 period=self.display_name))
         # He chooses what goes: every component, or only the ones he ticks.
-        mine._check_mine()
+        mine._check_can_hand_over()
         return self.env['ksw.pay.submit.wizard']._open_for(mine)
+
+    def action_confirm_my_month(self):
+        """The supervisor's Confirm My Month Complete: every department of
+        his in this month is finished — whatever is not sent yet goes to
+        Accounting, and the GM is told it is complete."""
+        self.ensure_one()
+        mine = self.x_my_submission_ids.filtered(lambda s: s.x_can_submit)
+        if not mine:
+            raise UserError(_(
+                "You have nothing to confirm for %(period)s. Record your "
+                "entries first — or your month is already confirmed.",
+                period=self.display_name))
+        mine.action_submit()
+        return True
+
+    def _ready_to_finalise(self):
+        """Finalise is the only step left: something was approved, and
+        every department with rows has been confirmed by its supervisor and
+        approved — nothing is still being prepared or waiting."""
+        self.ensure_one()
+        return self.state not in LOCKING_STATES \
+            and self._has_approved_work() \
+            and not self._unapproved_departments()
+
+    @api.model
+    def _ready_to_finalise_ids(self, user=None):
+        """The runs ``user`` (their own GM) has left only to finalise —
+        his Home item. Not the administrator's fallback authority: that is
+        a way out, not a desk."""
+        user = user or self.env.user
+        runs = self.sudo().search([
+            ('gm_id', '=', user.id), ('state', 'not in', LOCKING_STATES)])
+        return runs.filtered(lambda r: r._ready_to_finalise()).ids
+
+    def _notify_unconfirmed(self, waiting):
+        """Tell the GM, once, which departments have not confirmed."""
+        self.ensure_one()
+        body = Markup('<strong>%(title)s</strong><br/>%(text)s<ul>') % {
+            'title': _('⏰ Departments not confirmed yet'),
+            'text': _("These departments have not confirmed %(period)s "
+                      "complete, so the month cannot be finalised:",
+                      period=self.display_name),
+        }
+        for sub in waiting:
+            body += Markup('<li>%(name)s — %(who)s</li>') % {
+                'name': sub.display_name,
+                'who': ', '.join(sub._confirmer_users().mapped('name'))
+                or _('no supervisor set')}
+        body += Markup('</ul>')
+        self.sudo().message_post(
+            body=body, partner_ids=self.sudo().gm_id.partner_id.ids,
+            subtype_xmlid='mail.mt_comment')
 
     def action_submit(self):
         """open → submitted, by hand.
@@ -721,6 +795,9 @@ class KswPayRun(models.Model):
         # Added step for non-loan deductions: whatever they still owe comes
         # out of this month if it is free (the 'next commission' route).
         self.env['ksw.deduction']._recover_for_approved_run(self)
+        # What this month could not cover now shows on the next open one.
+        self.env['ksw.pay.run.line']._refresh_open_estimates_for_employees(
+            self.sudo().line_ids.employee_id)
         body = Markup(
             '<strong>✅ Approved</strong><br/>'
             '<b>Departments:</b> %(depts)s<br/>'
@@ -1324,7 +1401,7 @@ class KswPayRun(models.Model):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            'name': _('Batches'),
+            'name': _('Components'),
             'res_model': 'ksw.pay.batch',
             'view_mode': 'list,form',
             'domain': [('period', '=', self.period)],
@@ -1342,11 +1419,13 @@ class KswPayRun(models.Model):
             groups[bank] |= line
         return groups
 
+pay_step_methods(KswPayRun, '_mark_lines_paid', '_return_lines', '_finalise_month', '_finalise_if_complete')
+
 
 class KswPayRunLine(models.Model):
     """One employee's payment for the month — generated, not typed."""
     _name = 'ksw.pay.run.line'
-    _description = 'KSW Pay Run Line'
+    _description = 'Commission Payment Line'
     _order = 'run_id, employee_id'
 
     run_id = fields.Many2one(
@@ -1515,26 +1594,97 @@ class KswPayRunLine(models.Model):
             self.employee_id, self.period)
         return total
 
-    def _estimated_loan_total(self):
-        """What approval would park for this line: the installments already
-        parked, plus — for an employee on 'Settle Deductions from Commission
-        First' — the month's other pending installments, which
-        ``_auto_flag_priority_installments`` parks at approval."""
+    def _estimated_parked(self):
+        """``(total, lines)`` approval would park for this line: the
+        installments already parked, plus — for an employee on 'Settle
+        Deductions from Commission First' — the month's other pending
+        installments, which ``_auto_flag_priority_installments`` parks at
+        approval."""
         self.ensure_one()
-        total = self._pending_loan_total()
+        total, lines = self.env['ksw.deduction'].sudo(
+        )._get_pending_commission_lines_for_period(
+            self.employee_id, self.period)
         if self.employee_id.x_deduct_commission_priority:
             year, month = self.env['ksw.deduction']._period_to_year_month(
                 self.period)
-            total += sum(self.env['ksw.deduction.line'].sudo().search([
+            same_month = self.env['ksw.deduction.line'].sudo().search([
                 ('employee_id', '=', self.employee_id.id),
                 ('state', '=', 'pending'),
                 ('year', '=', year), ('month', '=', month),
                 ('x_awaiting_commission', '=', False),
                 ('deduction_id.state', '=', 'active'),
-                # already in _pending_loan_total
+                # already in _get_pending_commission_lines_for_period
                 ('deduction_id.x_commission_only', '=', False),
-            ]).mapped('amount'))
-        return total
+            ])
+            total += sum(same_month.mapped('amount'))
+            lines |= same_month
+        return total, lines
+
+    def _estimated_loan_total(self):
+        """What approval would take from this line: what it parks, plus what
+        it recovers for non-loan deductions still owed."""
+        self.ensure_one()
+        total, lines = self._estimated_parked()
+        return total + sum(
+            take for _line, take in self._estimated_recoveries(total, lines))
+
+    def _estimated_recoveries(self, parked_total=None, parked_lines=None):
+        """What approving this open month will take for non-loan deductions
+        already due (``ksw.deduction._recover_for_approved_run``), as
+        ``[(installment, amount)]``.
+
+        Same walk as the real step: due installments, oldest charge first,
+        whole riyals, out of what the month's own installments leave. Shown
+        on the employee's oldest open month only, so one debt is never
+        counted on two months (PE00226 / PR000008, Dec 2026: the open month
+        showed net 2,377 while approval was going to take all of it).
+        """
+        self.ensure_one()
+        if self.run_id.state in LOCKING_STATES or not self.employee_id:
+            return []
+        oldest = self.sudo().search([
+            ('employee_id', '=', self.employee_id.id),
+            ('run_id.state', 'not in', LOCKING_STATES),
+        ], order='period, id', limit=1)
+        if oldest != self:
+            return []
+        if parked_total is None:
+            parked_total, parked_lines = self._estimated_parked()
+        available = math.floor(
+            (self.earnings or 0.0) - parked_total + 1e-6)
+        if available <= 0:
+            return []
+        this_month = fields.Date.context_today(self).replace(day=1)
+        deductions = self.env['ksw.deduction'].sudo().search([
+            ('employee_id', '=', self.employee_id.id),
+            ('state', '=', 'active'),
+            ('type_id.is_loan', '=', False),
+        ], order='x_charge_date, id')
+        result = []
+        for ded in deductions:
+            due = ded.line_ids.filtered(
+                lambda l: l.state == 'pending' and not l.x_awaiting_commission
+                and not l.x_recover_from_run_id and l.amount >= 1.0
+                and l.period_date and l.period_date <= this_month
+                and l not in parked_lines
+            ).sorted(lambda l: (l.period_date, l.sequence, l.id))
+            for line in due:
+                take = min(math.floor(line.amount + 1e-6), available)
+                if take <= 0:
+                    return result
+                result.append((line, take))
+                available -= take
+        return result
+
+    @api.model
+    def _refresh_open_estimates_for_employees(self, employees):
+        """Refresh every open month of ``employees``: an installment due in
+        one month can be recovered by any later open month."""
+        if employees:
+            self.sudo().search([
+                ('employee_id', 'in', employees.ids),
+                ('run_id.state', 'not in', LOCKING_STATES),
+            ])._refresh_loan_estimate()
 
     def _refresh_loan_estimate(self):
         """Show, on an open month, the loans approval would settle.
@@ -1559,16 +1709,11 @@ class KswPayRunLine(models.Model):
         keys = {k for k in keys if all(k)}
         if not keys:
             return
-        lines = self.sudo().search([
-            ('employee_id', 'in', list({k[0] for k in keys})),
-            ('period', 'in', list({
-                fields.Date.to_date('%04d-%02d-01' % (k[1], k[2]))
-                for k in keys})),
-            ('state', 'not in', LOCKING_STATES),
-        ])
-        lines.filtered(lambda l: (
-            l.employee_id.id, l.period.year, l.period.month) in keys
-        )._refresh_loan_estimate()
+        # Every open month of these employees, not only the due month's: an
+        # overdue non-loan installment is recovered by a later month
+        # (``_estimated_recoveries``).
+        self._refresh_open_estimates_for_employees(
+            self.env['hr.employee'].browse({k[0] for k in keys}))
 
     # ------------------------------------------------------------------
     # Recovery from a chosen month (ksw.commission.recovery.wizard)
@@ -1812,6 +1957,7 @@ class KswPayRunLine(models.Model):
 
             for ded in touched:
                 ded._validate_installments_total()
+            touched._complete_if_fully_paid()
 
             rec.loan_offset = amount
             rec.x_unwind_data = json.dumps(
