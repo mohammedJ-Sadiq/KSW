@@ -50,6 +50,12 @@ class BiometricAttendanceSyncPayroll(models.AbstractModel):
             "    x_scheduled_minutes = %s, "
             "    x_deduction_amount = CASE "
             "        WHEN x_net_is_absent THEN %s "
+            # Same hold as hr.attendance._compute_deduction: a single punch
+            # costs nothing until decided (Dec 2026: the SQL charged it, a
+            # full day's rate when its early-leave minutes covered the day).
+            "        WHEN x_missing_decision = 'lapsed' THEN 0 "
+            "        WHEN check_out = check_in AND NOT COALESCE(x_is_absent, FALSE) "
+            "             AND x_missing_decision IS DISTINCT FROM 'deduct' AND NOT %s THEN 0 "
             "        ELSE ROUND(LEAST("
             "            (COALESCE(x_net_late_minutes, 0) "
             "             + COALESCE(x_net_early_leave_minutes, 0)) "
@@ -62,6 +68,7 @@ class BiometricAttendanceSyncPayroll(models.AbstractModel):
             (
                 base, daily_rate, hourly_rate, DAILY_MINUTES,
                 daily_rate,                          # absent → full daily rate
+                bool(employee.sudo().x_check_in_only),  # one punch is their day
                 DAILY_MINUTES, daily_rate, daily_rate,  # partial → capped
                 emp_id,
                 day.strftime("%Y-%m-%d"),

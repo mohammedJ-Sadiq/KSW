@@ -69,6 +69,31 @@ class TestDriverScorecard(TransactionCase):
         self.assertEqual(card.days_driven, 2)
         self.assertEqual(card.department_id, self.dept)
 
+    def test_form_explains_each_part_with_its_unit(self):
+        # Every rate shows the count behind it, where all points go, and what it cost out of its maximum.
+        self._day(self.careful, 1, distance_km=1000, over_limit_km=100, long_drive_count=1, longest_drive_hours=5.25,
+                  idle_hours=1, driving_hours=3, harsh_measured=True, harsh_brake_count=150, harsh_corner_count=50)
+        card = self._card(self.careful)
+        self.assertEqual((card.over_limit_km, card.harsh_events, card.harsh_km), (100, 200, 1000))
+        self.assertAlmostEqual(card.long_drives_per_1000, 1.0, places=2)
+        html = str(card.score_html)
+        # His figure and the limit in the same unit, the limit worked out for his distance.
+        for text in ('100 km of his 1,000 km (10.0%)', '200 km: 20% of his distance',
+                     '200 events in 1,000 km (braking 150, acceleration 0, cornering 50)',
+                     '400 events: 40 per 100 km driven',
+                     'Once in 1,000 km', ': 5 h 15 min', '2.00 times: 2 per 1,000 km driven',
+                     'Fatigue: 1 ÷ 2.00 × 15 = 7.5 points.',
+                     '17.5 of 35', '15.0 of 30', '7.5 of 15', 'Score: 100 minus 40.0 points lost', '60 of 100'):
+            self.assertIn(text, html)
+        self.assertIn('25% of engine-on time (1 h 0 min idling, 3 h 0 min driving)', str(card.details_html))
+
+    def test_form_says_when_harsh_driving_is_not_scored(self):
+        self._day(self.fast, 1, distance_km=1000, over_limit_km=100, harsh_measured=False)
+        html = str(self._card(self.fast).score_html)
+        self.assertIn('Not reported by his vehicle', html)
+        self.assertIn('25.0 of 50', html)    # 17.5 x 100/70: the other parts share the 100 points
+        self.assertIn('speeding 50, severe speeding 28.6, fatigue 21.4', html)
+
     def test_little_driving_is_not_judged_and_today_is_not_counted(self):
         self._day(self.rare, 1, distance_km=120)
         self._day(self.rare, 0, distance_km=900, over_severe_km=900)   # today: not complete, not counted

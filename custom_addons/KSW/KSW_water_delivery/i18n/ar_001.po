@@ -2360,6 +2360,7 @@ msgstr "يباع بوحدة"
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_client_branch__source
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__source
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_revenue_account__source
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_product_pricelist_item__x_water_source
 msgid "Source"
@@ -4413,3 +4414,74 @@ msgstr "أعادها السائق"
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_search
 msgid "Open or Today"
 msgstr "المفتوحة أو مهام اليوم"
+
+#. module: KSW_water_delivery
+#: model:res.groups,name:KSW_water_delivery.group_water_location_setter
+msgid "Location Setter"
+msgstr "محدد مواقع العملاء"
+
+#. module: KSW_water_delivery
+#: model:res.groups,comment:KSW_water_delivery.group_water_location_setter
+msgid "Goes round the client sites and sends each client's location from the Water app for a supervisor to approve. Issues no delivery notes."
+msgstr "يزور مواقع العملاء ويرسل موقع كل عميل من تطبيق المياه ليعتمده المشرف. لا يصدر سندات تسليم."
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__digest_sent
+msgid "Digest Sent"
+msgstr "أُرسل في الملخص اليومي"
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_water_location_request__source__driver
+msgid "Driver at the Site"
+msgstr "سائق في الموقع"
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_water_location_request__source__survey
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_search
+msgid "Location Survey"
+msgstr "حصر المواقع"
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_search
+msgid "From Drivers"
+msgstr "من السائقين"
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_list
+msgid "Approve Selected"
+msgstr "اعتماد المحدد"
+
+#. module: KSW_water_delivery
+#: model:ir.actions.server,name:KSW_water_delivery.cron_water_survey_digest_ir_actions_server
+msgid "Water: Daily Summary of Survey Client Locations"
+msgstr "المياه: ملخص يومي لمواقع العملاء من الحصر"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_location_request.py:0
+msgid "No supervisor with an email address was found in the sender's reporting line, so nobody was notified."
+msgstr "لم يُعثر على مشرف لديه بريد إلكتروني في التسلسل الإداري للمرسل، لذلك لم يُبلَّغ أحد."
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_location_request.py:0
+msgid "%(count)d client location(s) from the location survey are waiting for your approval:"
+msgstr "%(count)d موقع عميل من حصر المواقع بانتظار اعتمادك:"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_location_request.py:0
+msgid "%(count)d survey location(s) are waiting for you in total."
+msgstr "إجمالي مواقع الحصر التي بانتظارك: %(count)d."
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_location_request.py:0
+msgid "Open Client Locations to approve them"
+msgstr "افتح مواقع العملاء لاعتمادها"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_location_request.py:0
+msgid "%(count)d client location(s) waiting for your approval"
+msgstr "%(count)d موقع عميل بانتظار اعتمادك"

@@ -6,9 +6,16 @@
         <field name="model">ksw.water.location.request</field>
         <field name="arch" type="xml">
             <list decoration-warning="state == 'pending'" decoration-muted="state == 'rejected'">
+                <!-- A surveyor sends dozens a day: check each on the map,
+                     then approve the lot at once. -->
+                <header>
+                    <button name="action_approve" type="object" string="Approve Selected"
+                            groups="KSW_water_delivery.group_water_dispatcher"/>
+                </header>
                 <field name="received_at"/>
                 <field name="partner_id"/>
                 <field name="employee_id"/>
+                <field name="source" optional="show"/>
                 <field name="accuracy_m"/>
                 <field name="map_url" widget="url" text="Open map"/>
                 <field name="reviewed_by" optional="hide"/>
@@ -51,6 +58,7 @@
                         </group>
                         <group string="Sent from the site">
                             <field name="employee_id"/>
+                            <field name="source"/>
                             <field name="captured_at"/>
                             <field name="received_at"/>
                             <field name="phone_latitude"/>
@@ -84,6 +92,9 @@
                 <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
                 <filter name="rejected" string="Rejected" domain="[('state', '=', 'rejected')]"/>
                 <separator/>
+                <filter name="survey" string="Location Survey" domain="[('source', '=', 'survey')]"/>
+                <filter name="from_drivers" string="From Drivers" domain="[('source', '=', 'driver')]"/>
+                <separator/>
                 <filter name="group_partner" string="Client" context="{'group_by': 'partner_id'}"/>
             </search>
         </field>
@@ -96,8 +107,8 @@
         <field name="context">{'search_default_pending': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No client locations waiting.</p>
-            <p>Drivers send a client's location from the site with the
-               📍 button in the Water app. A client needs an approved location
+            <p>Drivers and the Location Setter send a client's location from
+               the site with the 📍 button in the Water app. A client needs an approved location
                before any delivery note can be issued for it.</p>
         </field>
     </record>

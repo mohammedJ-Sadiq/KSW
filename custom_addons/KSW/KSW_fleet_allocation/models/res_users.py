@@ -20,16 +20,19 @@ class ResUsers(models.Model):
         users.filtered('x_fleet_department_ids')._ksw_fleet_grant_user_role()
         return users
 
-    x_fleet_role = fields.Selection([('user', 'Department User'), ('gm', 'General Manager')],
+    x_fleet_role = fields.Selection([('user', 'Department User'), ('reviewer', 'Reviewer (All Vehicles)'),
+                                     ('gm', 'General Manager')],
                                     string='Vehicle Allocation Role', compute='_compute_fleet_role',
                                     search='_search_fleet_role')
 
     def _compute_fleet_role(self):
         gm = self.env.ref('KSW_fleet_allocation.group_fleet_allocation_gm')
+        reviewer = self.env.ref('KSW_fleet_allocation.group_fleet_allocation_reviewer')
         user = self.env.ref('KSW_fleet_allocation.group_fleet_allocation_user')
         for record in self.sudo():
             groups = record.all_group_ids
-            record.x_fleet_role = 'gm' if gm in groups else 'user' if user in groups else False
+            record.x_fleet_role = ('gm' if gm in groups else 'reviewer' if reviewer in groups
+                                   else 'user' if user in groups else False)
 
     def _search_fleet_role(self, operator, value):
         users = self.env.ref('KSW_fleet_allocation.group_fleet_allocation_user').sudo().all_user_ids

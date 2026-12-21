@@ -12,6 +12,18 @@ _logger = logging.getLogger(__name__)
 # from the cab, a phone reaches this in well under a minute even offline.
 PIN_MAX_ACCURACY_M = 50.0
 
+DRIVER_GROUP = 'KSW_water_delivery.group_water_driver'
+SETTER_GROUP = 'KSW_water_delivery.group_water_location_setter'
+
+
+def is_location_setter(user):
+    """A user whose job here is surveying client sites, not delivering.
+
+    Driver wins when a user holds both: someone who can deliver is pinning at
+    a gate he has to deliver to, and that pin needs its supervisor now.
+    """
+    return bool(user) and user.has_group(SETTER_GROUP) and not user.has_group(DRIVER_GROUP)
+
 
 class ResPartner(models.Model):
     _inherit = 'res.partner'
@@ -129,8 +141,10 @@ class ResPartner(models.Model):
             return {'status': 'already', 'name': partner.display_name,
                     'message': _('%s already has a location.', partner.display_name)}
 
+        sender = employee.sudo().user_id
         Request.create({
             'uuid': uuid,
+            'source': 'survey' if is_location_setter(sender) else 'driver',
             'partner_id': partner.id,
             'employee_id': employee.id,
             'user_id': employee.sudo().user_id.id or self.env.uid,

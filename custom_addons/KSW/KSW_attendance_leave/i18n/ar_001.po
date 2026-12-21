@@ -1837,3 +1837,19 @@ msgstr ""
 #: model:ir.model.fields.selection,name:KSW_attendance_leave.selection__hr_attendance__x_day_status__excused
 msgid "Late/early excused"
 msgstr "تأخير/خروج مبكر بعذر"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/models/hr_attendance.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid "Request Time Off"
+msgstr "طلب إجازة"
+
+#. module: KSW_attendance_leave
+#. odoo-python
+#: code:addons/KSW_attendance_leave/models/hr_attendance.py:0
+msgid ""
+"A time off request cannot be raised for this day: it is not late, early or "
+"absent, a request already covers it, its month is paid, or you may not "
+"request time off for %(employee)s."
+msgstr "لا يمكن رفع طلب إجازة لهذا اليوم: ليس فيه تأخير أو خروج مبكر أو غياب، أو أن طلبًا قائمًا يغطيه، أو أن شهره مدفوع، أو أنه لا يحق لك طلب إجازة عن %(employee)s."

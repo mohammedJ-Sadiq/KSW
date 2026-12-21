@@ -94,6 +94,11 @@
                             class="btn-primary" icon="fa-pencil"
                             context="{'default_attendance_id': id}" invisible="not x_can_correct"
                             groups="hr_attendance.group_hr_attendance_manager"/>
+                    <!-- Late, early or absent: a time off request for this day,
+                         type and day already filled in (Dec 2026). -->
+                    <field name="x_can_request_time_off" invisible="1"/>
+                    <button name="action_request_time_off" type="object" string="Request Time Off"
+                            icon="fa-plane" invisible="not x_can_request_time_off"/>
                     <field name="x_is_missing_held" invisible="1"/>
                     <button name="action_missing_deduct" type="object" string="Deduct as Recorded"
                             icon="fa-check" invisible="not x_is_missing_held or not x_can_correct"

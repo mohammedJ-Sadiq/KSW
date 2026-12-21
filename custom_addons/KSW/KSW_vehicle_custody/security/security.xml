@@ -327,4 +327,69 @@
         <field name="groups" eval="[(4, ref('KSW_base_security.group_manager_assistant'))]"/>
         <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
     </record>
+
+    <!-- Vehicle Review (KSW_fleet_allocation): every vehicle record, read-only. -->
+    <record id="rule_custody_request_reviewer_all" model="ir.rule">
+        <field name="name">Custody request: reviewer reads all</field>
+        <field name="model_id" ref="model_ksw_vehicle_custody_request"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('KSW_fleet_allocation.group_fleet_allocation_reviewer'))]"/>
+        <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_custody_document_reviewer_all" model="ir.rule">
+        <field name="name">Custody document: reviewer reads all</field>
+        <field name="model_id" ref="model_ksw_vehicle_custody_document"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('KSW_fleet_allocation.group_fleet_allocation_reviewer'))]"/>
+        <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_custody_inspection_reviewer_all" model="ir.rule">
+        <field name="name">Custody inspection: reviewer reads all</field>
+        <field name="model_id" ref="model_ksw_vehicle_custody_inspection"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('KSW_fleet_allocation.group_fleet_allocation_reviewer'))]"/>
+        <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_vehicle_inspection_reviewer_all" model="ir.rule">
+        <field name="name">Vehicle inspection: reviewer reads all</field>
+        <field name="model_id" ref="model_ksw_vehicle_inspection"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('KSW_fleet_allocation.group_fleet_allocation_reviewer'))]"/>
+        <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_vehicle_inspection_line_reviewer_all" model="ir.rule">
+        <field name="name">Vehicle inspection line: reviewer reads all</field>
+        <field name="model_id" ref="model_ksw_vehicle_inspection_line"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('KSW_fleet_allocation.group_fleet_allocation_reviewer'))]"/>
+        <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_fleet_custody_reviewer_all" model="ir.rule">
+        <field name="name">Who answers for what: reviewer reads all</field>
+        <field name="model_id" ref="KSW_fleet.model_ksw_fleet_vehicle_custody"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('KSW_fleet_allocation.group_fleet_allocation_reviewer'))]"/>
+        <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_vehicle_receipt_reviewer" model="ir.rule">
+        <field name="name">Vehicle receipt: reviewer reads all</field>
+        <field name="model_id" ref="KSW_workshop.model_ksw_workshop_request"/>
+        <field name="domain_force">[('x_receipt_reason', '!=', False)]</field>
+        <field name="groups" eval="[(4, ref('KSW_fleet_allocation.group_fleet_allocation_reviewer'))]"/>
+        <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_document_reviewer_read" model="ir.rule">
+        <field name="name">Vehicle and employee documents: reviewer reads all</field>
+        <field name="model_id" ref="KSW_documents.model_ksw_document"/>
+        <field name="domain_force">[('applies_to', 'in', ('vehicle', 'employee'))]</field>
+        <field name="groups" eval="[(4, ref('KSW_fleet_allocation.group_fleet_allocation_reviewer'))]"/>
+        <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_requirement_reviewer_read" model="ir.rule">
+        <field name="name">Document requirements: reviewer reads all</field>
+        <field name="model_id" ref="KSW_documents.model_ksw_document_requirement"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('KSW_fleet_allocation.group_fleet_allocation_reviewer'))]"/>
+        <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
+    </record>
 </odoo>

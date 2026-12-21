@@ -6,17 +6,17 @@ from odoo.exceptions import AccessError, UserError
 from odoo.http import request
 from odoo.tools.misc import file_path
 
-from ..models.res_partner import PIN_MAX_ACCURACY_M
+from ..models.res_partner import (
+    DRIVER_GROUP, PIN_MAX_ACCURACY_M, SETTER_GROUP, is_location_setter,
+)
 
 _logger = logging.getLogger(__name__)
-
-DRIVER_GROUP = 'KSW_water_delivery.group_water_driver'
 
 # Bumped whenever the shell or the cached asset list changes. The service
 # worker keys its cache on it, so a bump is how a driver's phone picks up a new
 # version of the app -- there is no other route in, because the whole point is
 # that it does not go to the network to find out.
-APP_VERSION = '2.0.0'
+APP_VERSION = '2.1.0'
 
 
 class KswWaterApp(http.Controller):
@@ -108,9 +108,12 @@ class KswWaterApp(http.Controller):
     # ------------------------------------------------------------------
     # Data the phone has to be holding before it loses signal
     # ------------------------------------------------------------------
-    def _check_driver(self):
+    def _check_driver(self, setter_allowed=False):
+        """The linked employee of a driver (or, where `setter_allowed`, of a
+        Location Setter: he may load his clients and send pins, never notes)."""
         user = request.env.user
-        if not user.has_group(DRIVER_GROUP):
+        if not (user.has_group(DRIVER_GROUP)
+                or (setter_allowed and user.has_group(SETTER_GROUP))):
             raise AccessError(_('Only drivers can issue water delivery notes.'))
         employee = user.sudo().employee_id
         if not employee:
@@ -129,7 +132,9 @@ class KswWaterApp(http.Controller):
         the phone has a connection rather than diffed. A stale snapshot is the
         real risk here, not the bytes.
         """
-        employee = self._check_driver()
+        employee = self._check_driver(setter_allowed=True)
+        if is_location_setter(request.env.user):
+            return self._survey_reference(employee)
         env = request.env
         Picking = env['stock.picking'].sudo()
         Pricing = env['ksw.water.pricing']
@@ -247,6 +252,55 @@ class KswWaterApp(http.Controller):
             'server_time': request.env['ksw.water.capture'].sudo()._now_iso(),
         }
 
+    def _survey_reference(self, employee):
+        """What a Location Setter's phone holds: every priced client with
+        where it stands (located, waiting for approval, or still to do).
+
+        No tanker, products or dispatches: he delivers nothing. His own client
+        list (the employee's Water Clients) marks the ones he is sent to; the
+        rest stay reachable by search, as `_water_receive_pins` accepts a pin
+        for any priced client.
+        """
+        env = request.env
+        rated = env['res.partner'].sudo().browse(
+            env['ksw.water.pricing'].sudo()._rated_partner_ids())
+        mine = employee.sudo().x_water_client_ids
+        usual_ids = set((rated & mine).ids if mine else rated.ids)
+        pending_ids = set(env['ksw.water.location.request'].sudo()._pending_partner_ids(rated.ids))
+        clients = [{
+            'id': partner.id,
+            'name': partner.display_name,
+            'lat': partner.partner_latitude or 0.0,
+            'lon': partner.partner_longitude or 0.0,
+            'anywhere': False,
+            'credit_hold': False,
+            'usual': partner.id in usual_ids,
+            'location_pending': partner.id in pending_ids,
+            'phone': partner.phone or '',
+            'products': [],
+        } for partner in rated]
+        clients.sort(key=lambda c: (not c['usual'], c['name']))
+        return {
+            'app_version': APP_VERSION,
+            'role': 'setter',
+            'driver': {'id': employee.id, 'name': employee.name},
+            'user': {'id': env.user.id, 'name': env.user.name,
+                     'lang': env.user.lang or 'en_US'},
+            'vehicle': None,
+            'vehicle_problem': '',
+            'rules': {
+                'branch': '',
+                'signature_required': False,
+                'location_rule': 'enforce',
+                'radius_m': 300,
+                'pin_max_accuracy_m': PIN_MAX_ACCURACY_M,
+                'issue_mode': 'driver',
+            },
+            'clients': clients,
+            'dispatches': [],
+            'server_time': env['ksw.water.capture'].sudo()._now_iso(),
+        }
+
     # ------------------------------------------------------------------
     # The queue coming back
     # ------------------------------------------------------------------
@@ -326,7 +380,7 @@ class KswWaterApp(http.Controller):
     def water_pin(self, pins=None, **kwargs):
         """Client locations the driver sent from the site. Each one becomes a
         request a dispatcher approves; none writes the client's location."""
-        employee = self._check_driver()
+        employee = self._check_driver(setter_allowed=True)
         return {'results': request.env['res.partner'].sudo()._water_receive_pins(
             pins or [], employee)}
 

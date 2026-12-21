@@ -5,3 +5,6 @@ access_ksw_fleet_vehicle_eagle_link_system,ksw.fleet.vehicle.eagle.link.system,m
 access_ksw_eagle_asset_day_allocation_user,ksw.eagle.asset.day.allocation.user,KSW_eagle_iot.model_ksw_eagle_asset_day,KSW_fleet_allocation.group_fleet_allocation_user,1,0,0,0
 access_ksw_driver_scorecard_gm,ksw.driver.scorecard.gm,model_ksw_driver_scorecard,KSW_fleet_allocation.group_fleet_allocation_gm,1,0,0,0
 access_ksw_driver_scorecard_system,ksw.driver.scorecard.system,model_ksw_driver_scorecard,base.group_system,1,0,0,0
+access_ksw_eagle_asset_reviewer,ksw.eagle.asset.reviewer,KSW_eagle_iot.model_ksw_eagle_asset,KSW_fleet_allocation.group_fleet_allocation_reviewer,1,0,0,0
+access_ksw_eagle_asset_day_reviewer,ksw.eagle.asset.day.reviewer,KSW_eagle_iot.model_ksw_eagle_asset_day,KSW_fleet_allocation.group_fleet_allocation_reviewer,1,0,0,0
+access_ksw_driver_scorecard_reviewer,ksw.driver.scorecard.reviewer,model_ksw_driver_scorecard,KSW_fleet_allocation.group_fleet_allocation_reviewer,1,0,0,0

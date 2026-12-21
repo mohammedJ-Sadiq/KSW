@@ -14,9 +14,11 @@
     <menuitem id="menu_ksw_fleet_allocation_requests" name="Requests"
               parent="menu_ksw_fleet_allocation_root" sequence="10"/>
     <menuitem id="menu_ksw_fleet_allocation_release" name="Release Vehicles"
-              parent="menu_ksw_fleet_allocation_requests" action="action_ksw_fleet_request_release" sequence="10"/>
+              parent="menu_ksw_fleet_allocation_requests" action="action_ksw_fleet_request_release" sequence="10"
+              groups="group_fleet_allocation_user,base.group_system"/>
     <menuitem id="menu_ksw_fleet_allocation_addition" name="Request Vehicles"
-              parent="menu_ksw_fleet_allocation_requests" action="action_ksw_fleet_request_addition" sequence="20"/>
+              parent="menu_ksw_fleet_allocation_requests" action="action_ksw_fleet_request_addition" sequence="20"
+              groups="group_fleet_allocation_user,base.group_system"/>
     <menuitem id="menu_ksw_fleet_allocation_all_requests" name="All Requests"
               parent="menu_ksw_fleet_allocation_requests" action="action_ksw_fleet_request" sequence="30"/>
 
@@ -35,7 +37,8 @@
     <menuitem id="menu_ksw_fleet_allocation_transfers" name="Transfers"
               parent="menu_ksw_fleet_allocation_root" sequence="30"/>
     <menuitem id="menu_ksw_fleet_allocation_receive" name="To Receive"
-              parent="menu_ksw_fleet_allocation_transfers" action="action_ksw_fleet_move_to_receive" sequence="10"/>
+              parent="menu_ksw_fleet_allocation_transfers" action="action_ksw_fleet_move_to_receive" sequence="10"
+              groups="group_fleet_allocation_user,base.group_system"/>
     <menuitem id="menu_ksw_fleet_allocation_moves" name="Movement History"
               parent="menu_ksw_fleet_allocation_transfers" action="action_ksw_fleet_move" sequence="20"/>
 
@@ -44,7 +47,7 @@
 
     <menuitem id="menu_ksw_fleet_allocation_reporting" name="Reporting"
               parent="menu_ksw_fleet_allocation_root" sequence="80"
-              groups="group_fleet_allocation_gm,base.group_system"/>
+              groups="group_fleet_allocation_gm,group_fleet_allocation_reviewer,base.group_system"/>
     <menuitem id="menu_ksw_fleet_allocation_distribution" name="Vehicle Distribution"
               parent="menu_ksw_fleet_allocation_reporting" action="action_ksw_fleet_vehicle_distribution" sequence="10"/>
     <menuitem id="menu_ksw_fleet_allocation_move_analysis" name="Movement Analysis"

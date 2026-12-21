@@ -13,7 +13,7 @@
         <field name="name">Water Delivery</field>
         <field name="model_id" ref="stock.model_stock_picking"/>
         <field name="state">code</field>
-        <field name="group_ids" eval="[(6, 0, [ref('KSW_water_delivery.group_water_driver'), ref('KSW_water_delivery.group_water_dispatcher'), ref('KSW_water_delivery.group_water_billing'), ref('KSW_water_delivery.group_water_dispatch')])]"/>
+        <field name="group_ids" eval="[(6, 0, [ref('KSW_water_delivery.group_water_driver'), ref('KSW_water_delivery.group_water_location_setter'), ref('KSW_water_delivery.group_water_dispatcher'), ref('KSW_water_delivery.group_water_billing'), ref('KSW_water_delivery.group_water_dispatch')])]"/>
         <field name="code">
 oversees = (env.user.has_group('KSW_water_delivery.group_water_dispatcher')
             or env.user.has_group('KSW_water_delivery.group_water_billing'))
@@ -26,6 +26,7 @@ elif env.user.has_group('KSW_water_delivery.group_water_dispatch'):
     action = env['ir.actions.act_window']._for_xml_id(
         'KSW_water_delivery.action_water_dispatches')
 else:
+    # Drivers and the Location Setter: the phone app.
     action = env['ir.actions.act_url']._for_xml_id(
         'KSW_water_delivery.action_water_driver_app')
         </field>
@@ -36,7 +37,7 @@ else:
               action="action_water_delivery_home"
               web_icon="KSW_water_delivery,static/description/icon.png"
               sequence="47"
-              groups="KSW_water_delivery.group_water_driver,KSW_water_delivery.group_water_dispatcher,KSW_water_delivery.group_water_billing,KSW_water_delivery.group_water_dispatch,KSW_water_delivery.group_water_gm"/>
+              groups="KSW_water_delivery.group_water_driver,KSW_water_delivery.group_water_location_setter,KSW_water_delivery.group_water_dispatcher,KSW_water_delivery.group_water_billing,KSW_water_delivery.group_water_dispatch,KSW_water_delivery.group_water_gm"/>
 
     <menuitem id="menu_water_delivery_new"
               name="New Delivery"

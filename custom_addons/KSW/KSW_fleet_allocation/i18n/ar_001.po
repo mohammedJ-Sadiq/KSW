@@ -2549,3 +2549,14 @@ msgstr "إرسال للمراجعة"
 #: model:ir.model.fields,field_description:KSW_fleet_allocation.field_ksw_fleet_request__x_waits_on_supervisor
 msgid "X Waits On Supervisor"
 msgstr "بانتظار المشرف"
+
+#. module: KSW_fleet_allocation
+#: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__res_users__x_fleet_role__reviewer
+#: model:res.groups,name:KSW_fleet_allocation.group_fleet_allocation_reviewer
+msgid "Reviewer (All Vehicles)"
+msgstr "مراجع (كل المركبات)"
+
+#. module: KSW_fleet_allocation
+#: model:ir.model.fields,field_description:KSW_fleet_allocation.field_ksw_fleet_request__x_ksw_can_act
+msgid "X Ksw Can Act"
+msgstr "يمكنه الإجراء"

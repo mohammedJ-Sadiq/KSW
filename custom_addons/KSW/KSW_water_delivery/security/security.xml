@@ -39,6 +39,18 @@
         <field name="comment">Issues delivery notes for his own trips and sees only those.</field>
     </record>
 
+    <!-- Dec 2026: Nabiya could not train and sign up every driver just to get
+         its clients located, so one person goes round the sites instead. Sends
+         client locations from /water/ for a supervisor to approve, and nothing
+         else: no notes, no tanker, so no delivery under a borrowed name. -->
+    <record id="group_water_location_setter" model="res.groups">
+        <field name="name">Location Setter</field>
+        <field name="sequence">0</field>
+        <field name="privilege_id" ref="privilege_water_delivery"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Goes round the client sites and sends each client's location from the Water app for a supervisor to approve. Issues no delivery notes.</field>
+    </record>
+
     <record id="group_water_dispatch" model="res.groups">
         <field name="name">Dispatcher</field>
         <field name="sequence">2</field>

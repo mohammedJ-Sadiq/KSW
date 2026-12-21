@@ -45,13 +45,14 @@ function launchedFromTheAppIcon() {
 const driverKioskService = {
     dependencies: [],
     async start() {
-        const [isDriver, isDispatcher, isBilling, isDispatch] = await Promise.all([
+        const [isDriver, isSetter, isDispatcher, isBilling, isDispatch] = await Promise.all([
             user.hasGroup("KSW_water_delivery.group_water_driver"),
+            user.hasGroup("KSW_water_delivery.group_water_location_setter"),
             user.hasGroup("KSW_water_delivery.group_water_dispatcher"),
             user.hasGroup("KSW_water_delivery.group_water_billing"),
             user.hasGroup("KSW_water_delivery.group_water_dispatch"),
         ]);
-        if (!isDriver && !isDispatcher && !isBilling && !isDispatch) {
+        if (!isDriver && !isSetter && !isDispatcher && !isBilling && !isDispatch) {
             // Nothing to lock down for someone with no part in this app.
             return;
         }

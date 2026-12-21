@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Survey pins are announced once a day, at the end of the working
+             day in Riyadh (14:00 UTC = 17:00), rather than one email each. -->
+        <record id="cron_water_survey_digest" model="ir.cron">
+            <field name="name">Water: Daily Summary of Survey Client Locations</field>
+            <field name="model_id" ref="model_ksw_water_location_request"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_survey_digest()</field>
+            <field name="active" eval="True"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall">2026-12-21 14:00:00</field>
+        </record>
+    </data>
+</odoo>

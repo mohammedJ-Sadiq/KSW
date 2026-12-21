@@ -81,10 +81,27 @@ class HrLeave(models.Model):
         string='Attendance Issue Hours',
     )
 
+    def _attendance_fits_type(self, att):
+        """Whether ``att`` may be picked on this request's type: the same
+        split as the ``x_attendance_ids`` domain (an hour type takes late or
+        early days, a day type absences)."""
+        leave_type = self.holiday_status_id
+        if not leave_type.is_attendance_issue:
+            return False
+        if leave_type.request_unit == 'hour':
+            return att.x_late_minutes > 0 or att.x_early_leave_minutes > 0
+        return att.x_is_absent
+
     @api.onchange('holiday_status_id')
     def _onchange_holiday_status_clear_attendance(self):
-        self.x_attendance_ids = [(5, 0, 0)]
-        self.x_attendance_line_ids = [(5, 0, 0)]
+        # Keep the days that still fit the new type: a request opened from an
+        # attendance day arrives with its type and that day already picked,
+        # and the form's first onchange runs this method too.
+        keep = self.x_attendance_ids.filtered(self._attendance_fits_type)
+        if keep == self.x_attendance_ids:
+            return
+        self.x_attendance_ids = keep
+        self._generate_attendance_lines()
 
     @api.onchange('x_attendance_ids')
     def _onchange_attendance_ids_generate_lines(self):

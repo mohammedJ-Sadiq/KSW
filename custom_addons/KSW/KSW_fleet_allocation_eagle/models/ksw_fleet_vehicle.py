@@ -5,8 +5,8 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 LINK_GROUPS = ('KSW_fleet_allocation.group_fleet_allocation_gm', 'base.group_system')
-VIEW_GROUPS = ('KSW_fleet_allocation.group_fleet_allocation_user', 'KSW_eagle_iot.group_eagle_user',
-               'base.group_system')
+VIEW_GROUPS = ('KSW_fleet_allocation.group_fleet_allocation_user', 'KSW_fleet_allocation.group_fleet_allocation_reviewer',
+               'KSW_eagle_iot.group_eagle_user', 'base.group_system')
 # Refresh from Eagle reads the whole fleet; a second press within this window reuses that read.
 REFRESH_MIN_SECONDS = 60
 

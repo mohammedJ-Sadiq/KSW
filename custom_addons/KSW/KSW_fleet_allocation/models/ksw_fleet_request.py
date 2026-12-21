@@ -23,6 +23,23 @@ class KswFleetRequest(models.Model):
     _inherit = ['mail.thread', 'mail.activity.mixin', 'ksw.assistant.review.mixin']
     _order = 'id desc'
 
+    # Who may act on this request: the GM / administrator, or someone who answers
+    # for (or assists the manager of) its department. A request he can only read
+    # (reviewer, or a department a vehicle was taken from) shows no buttons; the
+    # record rules are the lock.
+    x_ksw_can_act = fields.Boolean(compute='_compute_ksw_can_act')
+
+    @api.depends_context('uid')
+    @api.depends('department_id')
+    def _compute_ksw_can_act(self):
+        if self.env['ksw.fleet.vehicle']._ksw_fleet_sees_all():
+            self.x_ksw_can_act = True
+            return
+        user = self.env.user
+        mine = set(user._ksw_fleet_department_ids()) | set(user._ksw_fleet_assisted_department_ids())
+        for request in self:
+            request.x_ksw_can_act = request.department_id.id in mine or not request.department_id
+
     name = fields.Char(default='New', copy=False, readonly=True)
     request_type = fields.Selection([
         ('release', 'Release Vehicles'),

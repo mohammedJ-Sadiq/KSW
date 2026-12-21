@@ -57,14 +57,14 @@
         <field name="inherit_id" ref="KSW_fleet.view_ksw_fleet_vehicle_form"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='name']/ancestor::group[last()]" position="before">
-                <div groups="KSW_fleet_allocation.group_fleet_allocation_user,KSW_eagle_iot.group_eagle_user,base.group_system"
+                <div groups="KSW_fleet_allocation.group_fleet_allocation_user,KSW_fleet_allocation.group_fleet_allocation_reviewer,KSW_eagle_iot.group_eagle_user,base.group_system"
                      invisible="not x_eagle_asset_id">
                     <widget name="ksw_vehicle_live_line"/>
                 </div>
             </xpath>
             <xpath expr="//field[@name='name']/ancestor::group[last()]" position="after">
                 <div class="o_ksw_section o_ksw_vehicle_tracking mb-4"
-                     groups="KSW_fleet_allocation.group_fleet_allocation_user,KSW_eagle_iot.group_eagle_user,base.group_system">
+                     groups="KSW_fleet_allocation.group_fleet_allocation_user,KSW_fleet_allocation.group_fleet_allocation_reviewer,KSW_eagle_iot.group_eagle_user,base.group_system">
                     <div class="o_horizontal_separator d-flex align-items-center gap-2 mb-2">
                         <span>Activity</span>
                         <span class="ms-auto d-flex gap-2">
@@ -352,7 +352,7 @@
                             <field name="distance_km"/>
                         </div>
                         <div class="o_ksw_fact">
-                            <span class="o_ksw_fact_label">Driving</span>
+                            <span class="o_ksw_fact_label">Driving (h)</span>
                             <field name="driving_hours" widget="float_time"/>
                         </div>
                         <div class="o_ksw_fact">
@@ -364,33 +364,15 @@
                         <i class="fa fa-info-circle" title="Info"/>
                         <span class="o_ksw_next_text">Under 300 km in 28 days: too little driving to judge, the score is shown for reference only.</span>
                     </div>
-                    <group>
-                        <group string="How the Score Is Made">
-                            <field name="speeding_pct"/>
-                            <field name="speed_points"/>
-                            <field name="severe_pct"/>
-                            <field name="severe_points"/>
-                            <field name="harsh_measured"/>
-                            <field name="harsh_per_100" invisible="not harsh_measured"/>
-                            <field name="harsh_points" invisible="not harsh_measured"/>
-                            <field name="long_drives"/>
-                            <field name="fatigue_points"/>
-                        </group>
-                        <group string="Details">
-                            <field name="harsh_brake" invisible="not harsh_measured"/>
-                            <field name="harsh_accel" invisible="not harsh_measured"/>
-                            <field name="harsh_corner" invisible="not harsh_measured"/>
-                            <field name="idle_pct"/>
-                            <field name="vehicle_count"/>
-                        </group>
-                    </group>
-                    <div class="text-muted small">
-                        100 points minus what each part cost. Speeding: all 35 points at 20% of the km above 90 km/h.
-                        Severe speeding: all 20 points at 3% of the km above 120 km/h. Harsh driving: all 30 points at
-                        40 events per 100 km, counted only where the tracker reports them; otherwise the other parts are
-                        scaled to 100. Fatigue: all 15 points at 2 drives per 1,000 km of over 4.5 hours of driving without
-                        a 30-minute rest.
-                        Idling is shown, not scored.
+                    <!-- One row per part: what it measures, his figure with its unit, where all its points go,
+                         what it cost. The rows add up to the score. -->
+                    <div class="o_ksw_section mb-4">
+                        <div class="o_horizontal_separator mb-2">How the Score Is Made</div>
+                        <field name="score_html" nolabel="1" readonly="1" class="o_ksw_checks"/>
+                    </div>
+                    <div class="o_ksw_section">
+                        <div class="o_horizontal_separator mb-2">Also Measured, Not Scored</div>
+                        <field name="details_html" nolabel="1" readonly="1" class="o_ksw_checks"/>
                     </div>
                 </sheet>
             </form>

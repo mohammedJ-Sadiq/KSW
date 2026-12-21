@@ -25,6 +25,12 @@ class KswWaterLocationRequest(models.Model):
     partner_id = fields.Many2one(
         'res.partner', string='Client', required=True, readonly=True, index=True)
     employee_id = fields.Many2one('hr.employee', string='Sent by', readonly=True)
+    # A driver's pin holds him at the gate until approved; a surveyor's pin
+    # holds nobody (Dec 2026), so it is announced once a day, not one by one.
+    source = fields.Selection(
+        [('driver', 'Driver at the Site'), ('survey', 'Location Survey')],
+        default='driver', required=True, readonly=True, index=True)
+    digest_sent = fields.Boolean(readonly=True, copy=False)
     user_id = fields.Many2one('res.users', string='Sent by (user)', readonly=True)
 
     # What the phone recorded, kept as sent. The two below are what will be
@@ -74,9 +80,81 @@ class KswWaterLocationRequest(models.Model):
         requests = super().create(vals_list)
         # The driver is usually standing at the gate: nothing can be issued
         # for this client until somebody approves, so tell that somebody.
-        for request in requests.filtered(lambda r: r.state == 'pending'):
+        for request in requests.filtered(
+                lambda r: r.state == 'pending' and r.source == 'driver'):
             request._notify_supervisor_pending()
         return requests
+
+    @api.model
+    def _cron_survey_digest(self):
+        """One email per supervisor for the survey pins received since the
+        last run. A surveyor sends dozens a day; one email each would bury the
+        supervisor, and nobody is waiting at a gate for these."""
+        new = self.sudo().search([
+            ('source', '=', 'survey'), ('state', '=', 'pending'),
+            ('digest_sent', '=', False),
+        ], order='received_at, id')
+        by_supervisor = {}
+        unreached = self.browse()
+        for request in new:
+            found = request._pending_supervisor()
+            if found:
+                by_supervisor.setdefault(found, self.browse())
+                by_supervisor[found] |= request
+            else:
+                unreached |= request
+        for (user, manager, email), requests in by_supervisor.items():
+            requests._send_survey_digest(user, manager, email)
+        for request in unreached:
+            request.message_post(
+                body=_('No supervisor with an email address was found in the '
+                       "sender's reporting line, so nobody was notified."),
+                subtype_xmlid='mail.mt_note')
+        new.write({'digest_sent': True})
+
+    def _send_survey_digest(self, user, manager, email):
+        request = self[:1].sudo().with_context(
+            lang=user.lang or 'en_US', tz=user.tz or 'Asia/Riyadh')
+        t = request.env._
+        action = self.env.ref(
+            'KSW_water_delivery.action_water_location_requests',
+            raise_if_not_found=False)
+        link = '%s/odoo/%s' % (
+            request.get_base_url(), 'action-%d' % action.id if action else self._name)
+        waiting = len(self.sudo().search([
+            ('source', '=', 'survey'), ('state', '=', 'pending'),
+        ])._filtered_for_supervisor(user))
+        rows = Markup('').join(
+            Markup('<li><a href="%(map)s">%(client)s</a> (±%(acc)d m, %(by)s)</li>') % {
+                'map': r.map_url or '', 'client': r.partner_id.display_name,
+                'acc': int(r.accuracy_m),
+                'by': r.employee_id.name or r.user_id.name or '',
+            } for r in self.sudo())
+        body = Markup('<p>%(dear)s</p><p>%(intro)s</p><ul>%(rows)s</ul>'
+                      '<p>%(total)s</p><p><a href="%(link)s">%(open)s</a></p>') % {
+            'dear': t('Dear %(name)s,', name=manager.name),
+            'intro': t('%(count)d client location(s) from the location survey are '
+                       'waiting for your approval:', count=len(self)),
+            'rows': rows,
+            'total': t('%(count)d survey location(s) are waiting for you in total.',
+                       count=waiting),
+            'link': link,
+            'open': t('Open Client Locations to approve them'),
+        }
+        if (user.lang or '').startswith('ar'):
+            body = Markup('<div dir="rtl">%s</div>') % body
+        self.env['mail.mail'].sudo().create({
+            'subject': t('%(count)d client location(s) waiting for your approval',
+                         count=len(self)),
+            'body_html': body,
+            'email_to': email,
+            'auto_delete': True,
+        })
+        self.env.ref('mail.ir_cron_mail_scheduler_action').sudo()._trigger()
+
+    def _filtered_for_supervisor(self, user):
+        """The requests whose nearest Supervisor is `user`."""
+        return self.filtered(lambda r: (r._pending_supervisor() or (None,))[0] == user)
 
     # ------------------------------------------------------------------
     # Telling the supervisor

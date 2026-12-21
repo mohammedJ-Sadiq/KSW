@@ -118,10 +118,17 @@ class KswFleetVehicle(models.Model):
         return self.env['ksw.fleet.request']._ksw_fleet_is_gm() \
             or self.env.user.has_group('base.group_system')
 
+    def _ksw_fleet_views_all(self):
+        """Who sees every department's vehicles: the GM and the administrator,
+        plus the reviewer. Visibility only: authority checks keep
+        _ksw_fleet_sees_all, which the read-only reviewer never passes."""
+        return self._ksw_fleet_sees_all() or self.env.user.has_group(
+            'KSW_fleet_allocation.group_fleet_allocation_reviewer')
+
     @api.depends_context('uid')
     @api.depends('x_department_id')
     def _compute_in_my_scope(self):
-        sees_all = self._ksw_fleet_sees_all()
+        sees_all = self._ksw_fleet_views_all()
         scope = set(self.env.user._ksw_fleet_department_ids())
         for vehicle in self:
             vehicle.x_in_my_scope = sees_all or vehicle.x_department_id.id in scope
@@ -134,7 +141,7 @@ class KswFleetVehicle(models.Model):
             wanted = (operator == '=') == bool(value)
         else:
             return NotImplemented
-        if self._ksw_fleet_sees_all():
+        if self._ksw_fleet_views_all():
             return [] if wanted else [('id', '=', False)]
         ids = self.env.user._ksw_fleet_department_ids()
         if wanted:

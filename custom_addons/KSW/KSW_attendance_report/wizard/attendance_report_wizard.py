@@ -159,7 +159,7 @@ class AttendanceReportWizard(models.TransientModel):
                     key = main.x_day_status
                     if key in _PRESENT:
                         ci, co = self._format_times(recs[0], emp_tz)[0], self._format_times(recs[-1], emp_tz)[1]
-                        row['in'], row['out'] = ci, ('' if key == 'missing' else co)
+                        row['in'], row['out'] = ci, ('' if key == 'missing' or co == ci else co)
                     row['worked'] = sum(a.x_net_worked_hours or 0.0 for a in recs if a.x_day_status in _PRESENT)
                     row['late'] = int(sum(a.x_net_late_minutes or 0 for a in recs))
                     row['early'] = int(sum(a.x_net_early_leave_minutes or 0 for a in recs))

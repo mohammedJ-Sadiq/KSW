@@ -32,7 +32,7 @@
               parent="menu_vehicle_custody_forms_section" action="action_ksw_vehicle_custody" sequence="10"/>
     <menuitem id="menu_vehicle_custody_inspections" name="Vehicle Inspection Forms"
               parent="menu_vehicle_custody_forms_section" action="action_ksw_vehicle_inspection" sequence="20"
-              groups="group_custody_accounting,group_custody_hr,KSW_workshop.group_workshop_technician,KSW_workshop.group_workshop_reviewer,base.group_system"/>
+              groups="group_custody_accounting,group_custody_hr,KSW_workshop.group_workshop_technician,KSW_workshop.group_workshop_reviewer,KSW_fleet_allocation.group_fleet_allocation_reviewer,base.group_system"/>
 
     <menuitem id="menu_vehicle_custody_vehicles" name="Vehicles"
               parent="menu_vehicle_custody_root" sequence="30"/>
@@ -41,7 +41,7 @@
 
     <menuitem id="menu_vehicle_custody_reporting" name="Reporting"
               parent="menu_vehicle_custody_root" sequence="80"
-              groups="group_custody_hr,group_custody_accounting,base.group_system"/>
+              groups="group_custody_hr,group_custody_accounting,KSW_fleet_allocation.group_fleet_allocation_reviewer,base.group_system"/>
     <menuitem id="menu_vehicle_custody_handover_report" name="Vehicle Handover Report"
               parent="menu_vehicle_custody_reporting" action="action_ksw_vehicle_handover_report_wizard" sequence="10"
               groups="group_custody_hr,base.group_system"/>

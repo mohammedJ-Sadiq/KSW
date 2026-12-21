@@ -6,55 +6,14 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 00:00+0000\n"
-"PO-Revision-Date: 2026-12-20 00:00+0000\n"
+"POT-Creation-Date: 2026-12-21 09:00+0000\n"
+"PO-Revision-Date: 2026-12-21 09:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
-
-#. module: KSW_fleet_allocation_eagle
-#. odoo-python
-#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
-msgid "%(d)s d %(h)s h"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#. odoo-python
-#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
-msgid "%(h)s h %(m)s min"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#. odoo-python
-#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
-msgid "%(m)s min"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#. odoo-python
-#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
-msgid "%s vehicle(s) created and linked to their tracker."
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#. odoo-python
-#: code:addons/KSW_fleet_allocation_eagle/models/eagle_sync.py:0
-msgid "%s vehicle(s) linked to their tracker"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_form
-msgid ""
-"100 points minus what each part cost. Speeding: all 35 points at 20% of the km above 90 km/h.\n"
-"                        Severe speeding: all 20 points at 3% of the km above 120 km/h. Harsh driving: all 30 points at\n"
-"                        40 events per 100 km, counted only where the tracker reports them; otherwise the other parts are\n"
-"                        scaled to 100. Fatigue: all 15 points at 2 drives per 1,000 km of over 4.5 hours of driving without\n"
-"                        a 30-minute rest.\n"
-"                        Idling is shown, not scored."
-msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_workshop_request_form_eagle_odometer
@@ -87,7 +46,7 @@ msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_form
-msgid "<span class=\"o_ksw_fact_label\">Driving</span>"
+msgid "<span class=\"o_ksw_fact_label\">Driving (h)</span>"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
@@ -141,8 +100,9 @@ msgid "Already Linked To"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
-#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__band
-msgid "Band"
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__details_html
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_form
+msgid "Also Measured, Not Scored"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
@@ -153,12 +113,6 @@ msgstr ""
 #. module: KSW_fleet_allocation_eagle
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
 msgid "Change Tracker"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "Close"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
@@ -217,22 +171,18 @@ msgid "Days Driven"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__days_driven
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Days with at least one trip."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__department_id
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_eagle_asset_day__department_id
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_search
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_eagle_asset_day_view_search_vehicle
 msgid "Department"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_form
-msgid "Details"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "Did not move"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
@@ -258,19 +208,11 @@ msgid "Display Name"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "Distance"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__distance_km
 msgid "Distance (km)"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__employee_id
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_eagle_asset_day__employee_id
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_eagle_asset_day_view_search_vehicle
@@ -296,9 +238,8 @@ msgid "Driver Scorecard · last 28 days"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "Drivers"
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__long_drives_per_1000
+msgid "Drives over 4.5 h per 1,000 km"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
@@ -307,10 +248,8 @@ msgid "Drives over 4.5 h without Rest"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__driving_hours
-msgid "Driving"
+msgid "Driving (h)"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
@@ -357,14 +296,15 @@ msgid ""
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
-#. odoo-python
-#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
-msgid "Every tracked Eagle asset already has a vehicle."
+#: model:ir.model.fields.selection,name:KSW_fleet_allocation_eagle.selection__ksw_driver_scorecard__band__excellent
+msgid "Excellent"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
-#: model:ir.model.fields.selection,name:KSW_fleet_allocation_eagle.selection__ksw_driver_scorecard__band__excellent
-msgid "Excellent"
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__band
+msgid ""
+"Excellent 90 and over, Good 80 to 89, Fair 70 to 79, Needs Coaching under "
+"70. Under 300 km in the 28 days: not judged."
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
@@ -390,12 +330,6 @@ msgid "For"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "Geofence"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
 #: model:ir.model.fields.selection,name:KSW_fleet_allocation_eagle.selection__ksw_driver_scorecard__band__good
 msgid "Good"
 msgstr ""
@@ -407,17 +341,17 @@ msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_accel
-msgid "Harsh Acceleration"
+msgid "Harsh Acceleration (events)"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_brake
-msgid "Harsh Braking"
+msgid "Harsh Braking (events)"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_corner
-msgid "Harsh Cornering"
+msgid "Harsh Cornering (events)"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
@@ -432,8 +366,27 @@ msgid "Harsh Driving: Points Lost"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_events
+msgid "Harsh Events"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_per_100
-msgid "Harsh per 100 km"
+msgid "Harsh Events per 100 km"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_per_100
+msgid ""
+"Harsh braking, acceleration and cornering events per 100 km, on the days his"
+" tracker reports them."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_measured
+msgid ""
+"His vehicle's tracker reports harsh braking, acceleration and cornering. "
+"Where it does not, harsh driving is not scored."
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
@@ -442,6 +395,7 @@ msgid "How long the vehicle has been in its current state."
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__score_html
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_form
 msgid "How the Score Is Made"
 msgstr ""
@@ -459,14 +413,13 @@ msgid "ID"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "Idling"
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__idle_pct
+msgid "Idling (% of Engine-On Time)"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
-#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__idle_pct
-msgid "Idling %"
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__idle_hours
+msgid "Idling (h)"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
@@ -485,13 +438,50 @@ msgid "In This State Since"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__severe_pct
+msgid ""
+"Kilometres driven faster than 120 km/h, as a share of all his kilometres."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__speeding_pct
+msgid ""
+"Kilometres driven faster than 90 km/h, as a share of all his kilometres."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__distance_km
+msgid "Kilometres his vehicles drove in the 28 days, from the tracker."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_km
+msgid "Kilometres on the days his tracker reported harsh driving."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_km
+msgid "Km Judged for Harsh Driving"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__over_severe_km
+msgid "Km over 120 km/h"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__severe_pct
-msgid "Km over 120 %"
+msgid "Km over 120 km/h (% of Distance)"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__over_limit_km
+msgid "Km over 90 km/h"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__speeding_pct
-msgid "Km over 90 %"
+msgid "Km over 90 km/h (% of Distance)"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
@@ -535,12 +525,6 @@ msgid "Leave empty to unlink the tracker."
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
-#. odoo-python
-#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
-msgid "Link Eagle Tracker"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
 msgid "Link Tracker"
 msgstr ""
@@ -551,12 +535,6 @@ msgid "Link a vehicle to its Eagle tracker"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "Live position"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_location
 msgid "Location"
 msgstr ""
@@ -564,12 +542,6 @@ msgstr ""
 #. module: KSW_fleet_allocation_eagle
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_longitude
 msgid "Longitude"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "Map across the page"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
@@ -591,22 +563,10 @@ msgid "Needs Coaching"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "Next day"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
 msgid ""
 "No Eagle tracker is linked to this vehicle. Trackers are matched by plate or VIN at every\n"
 "                        Eagle sync; the GM or an administrator can link one with Link Tracker."
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "No GPS points on this day."
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
@@ -646,35 +606,10 @@ msgid "Odometer Differs from Tracker"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "On the road"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#. odoo-python
-#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
-msgid "Only the GM or an administrator can import vehicles from Eagle."
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#. odoo-python
-#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
-#: code:addons/KSW_fleet_allocation_eagle/wizard/eagle_link_wizard.py:0
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__score
 msgid ""
-"Only the GM or an administrator can link a vehicle to an Eagle tracker."
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "Open the vehicle and its day"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "Over 120 km/h ·"
+"Out of 100: 100 minus the points lost on speeding, severe speeding, harsh "
+"driving and fatigue."
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
@@ -683,26 +618,9 @@ msgid "Plate on Eagle"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "Previous day"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__band
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_search
 msgid "Rating"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "Read the trackers from Eagle now"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "Reading Eagle"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
@@ -741,18 +659,6 @@ msgid "Severe Speeding: Points Lost"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "Show the list"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "So far today"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_speed
 msgid "Speed (km/h)"
 msgstr ""
@@ -760,6 +666,12 @@ msgstr ""
 #. module: KSW_fleet_allocation_eagle
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__speed_points
 msgid "Speeding: Points Lost"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__long_drives
+msgid ""
+"Stretches of more than 4.5 hours of driving with no stop of 30 minutes."
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
@@ -811,56 +723,13 @@ msgid "The tracker's own counter when the reading was recorded."
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "The vehicle did not move."
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
 #: model:ir.model.constraint,message:KSW_fleet_allocation_eagle.constraint_ksw_fleet_vehicle_eagle_asset_uniq
 msgid "This Eagle tracker is already linked to another vehicle."
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
-#. odoo-python
-#: code:addons/KSW_fleet_allocation_eagle/wizard/eagle_link_wizard.py:0
-msgid "This tracker is already linked to %s. Unlink it there first."
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#. odoo-python
-#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
-msgid "This vehicle is not linked to an Eagle tracker."
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "To"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "Today"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "Today so far…"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "Today's activity"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "Top speed"
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__driving_hours
+msgid "Time moving (3 km/h or faster), from the tracker."
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
@@ -920,6 +789,282 @@ msgid "Tracking Status"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
+#: model:ir.model,name:KSW_fleet_allocation_eagle.model_ksw_fleet_vehicle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_eagle_asset_day__vehicle_id
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle_eagle_link__vehicle_id
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_eagle_asset_day_view_search_vehicle
+msgid "Vehicle"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model,name:KSW_fleet_allocation_eagle.model_ksw_fleet_move
+msgid "Vehicle Movement"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__vehicle_count
+msgid "Vehicles Driven"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__vehicle_count
+msgid "Vehicles in his custody that drove in the 28 days."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_status_since
+msgid ""
+"When the vehicle started moving, idling or stopping (Eagle motion times); "
+"for an offline tracker, its last contact."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_eagle_asset_day__employee_id
+msgid "Who held the vehicle that day (its custody record)."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model,name:KSW_fleet_allocation_eagle.model_ksw_workshop_request
+msgid "Workshop Service Request"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_can_link
+msgid "X Eagle Can Link"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "km"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "km ·"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
+msgid "%(d)s d %(h)s h"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "%(h)s h %(m)s min"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
+msgid "%(m)s min"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
+msgid "%s vehicle(s) created and linked to their tracker."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/eagle_sync.py:0
+msgid "%s vehicle(s) linked to their tracker"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Close"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Did not move"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Distance"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Drivers"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Driving"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
+msgid "Every tracked Eagle asset already has a vehicle."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Geofence"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Idling"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
+msgid "Link Eagle Tracker"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Live position"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Map across the page"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Next day"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "No GPS points on this day."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "On the road"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
+msgid "Only the GM or an administrator can import vehicles from Eagle."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
+#: code:addons/KSW_fleet_allocation_eagle/wizard/eagle_link_wizard.py:0
+msgid ""
+"Only the GM or an administrator can link a vehicle to an Eagle tracker."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Open the vehicle and its day"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Over 120 km/h ·"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Previous day"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Read the trackers from Eagle now"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Reading Eagle"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Show the list"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "So far today"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "The vehicle did not move."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/wizard/eagle_link_wizard.py:0
+msgid "This tracker is already linked to %s. Unlink it there first."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
+msgid "This vehicle is not linked to an Eagle tracker."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "To"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Today"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Today so far…"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Today's activity"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-javascript
+#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+msgid "Top speed"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
 #. odoo-javascript
 #: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.js:0
 msgid "Tracking data refreshed from Eagle."
@@ -938,55 +1083,15 @@ msgid "Trips"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
-#: model:ir.model,name:KSW_fleet_allocation_eagle.model_ksw_fleet_vehicle
-#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_eagle_asset_day__vehicle_id
-#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle_eagle_link__vehicle_id
-#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_eagle_asset_day_view_search_vehicle
-msgid "Vehicle"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#: model:ir.model,name:KSW_fleet_allocation_eagle.model_ksw_fleet_move
-msgid "Vehicle Movement"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__vehicle_count
-msgid "Vehicles"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
 #. odoo-python
 #: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
 msgid "Vehicles from Eagle"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
-#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_status_since
-msgid ""
-"When the vehicle started moving, idling or stopping (Eagle motion times); "
-"for an offline tracker, its last contact."
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_eagle_asset_day__employee_id
-msgid "Who held the vehicle that day (its custody record)."
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
 #. odoo-javascript
 #: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
 msgid "Whole day"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#: model:ir.model,name:KSW_fleet_allocation_eagle.model_ksw_workshop_request
-msgid "Workshop Service Request"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_can_link
-msgid "X Eagle Can Link"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
@@ -1005,20 +1110,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
 msgid "driving"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
-msgid "km"
-msgstr ""
-
-#. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
-msgid "km ·"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
@@ -1061,4 +1152,265 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
 msgid "· seen"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "%(start)s to %(end)s"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "%(lost)s of %(max)s"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid ""
+"From the GPS tracker of the vehicles in his custody, %(period)s (the last "
+"%(days)s full days). Ratings: Excellent 90 and over, Good 80 to 89, Fair 70 "
+"to 79, Needs Coaching under 70; under %(min)s km the driver is not judged."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Speeding"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Severe speeding"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Fatigue"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid ""
+"His tracker does not report harsh driving, so the other three parts share "
+"the 100 points: speeding %(speed)s, severe speeding %(severe)s, fatigue "
+"%(fatigue)s."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Part"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "What is measured"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "This driver"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "All points lost at"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Points lost"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Score: 100 minus %(lost)s points lost"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "%(score)s of 100"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid ""
+"Engine on while standing (below %(kmh)s km/h). Not scored: on a water "
+"tanker, engine on and standing is usually pumping at the client."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "%(pct)s%% of engine-on time (%(idle)s idling, %(drive)s driving)"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Days driven"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "%(days)s of %(window)s days"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Vehicles driven"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Vehicles in his custody that drove in the period."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Figure"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Harsh driving"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Not reported by his vehicle's tracker"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Not scored"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "%(allowed)s events: %(rate)s per 100 km driven"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "%(allowed)s km: %(pct)s%% of his distance"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "%(allowed)s times: %(rate)s per 1,000 km driven"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "%(count)s times in %(km)s km"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "%(date)s: %(count)s times, longest %(longest)s"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "%(date)s: %(longest)s"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid ""
+"%(events)s events in %(km)s km (braking %(brake)s, acceleration %(accel)s, "
+"cornering %(corner)s)"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "%(over)s km of his %(km)s km (%(pct)s%%)"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid ""
+"Fatigue: %(count)s times reaches the %(allowed)s allowed, so all %(max)s "
+"points are lost."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Fatigue: %(count)s ÷ %(allowed)s × %(max)s = %(lost)s points."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid ""
+"Harsh braking, acceleration and cornering, as sent by the tracker's motion "
+"sensor. Counted only on the days his tracker reports them."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Kilometres he drove faster than %(limit)s km/h."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid ""
+"Kilometres he drove faster than %(limit)s km/h. Each GPS point's speed "
+"counts for the distance to the next point."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Once in %(km)s km"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid ""
+"Points lost = his figure ÷ the \"All points lost at\" figure × the part's "
+"points, at most all of them. The limits grow with his distance, so a driver "
+"who drives more is allowed more."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid ""
+"Times he drove more than 4.5 hours in total with no stop of 30 minutes or "
+"more; shorter stops do not break the drive (the EU driving-time rule)."
 msgstr ""

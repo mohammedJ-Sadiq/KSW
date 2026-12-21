@@ -307,6 +307,22 @@ const AR = {
     "You need a connection to prepare for offline.": "تحتاج اتصالاً للتجهيز للعمل دون اتصال.",
     "Preparing…": "جارٍ التجهيز…",
     "Could not load your clients: {e}": "تعذر تحميل عملائك: {e}",
+    // Location survey (Location Setter, 2.1)
+    "Client locations": "مواقع العملاء",
+    "Clients": "العملاء",
+    "To do": "المتبقي",
+    "Waiting": "بانتظار الاعتماد",
+    "Done": "تم",
+    "{d} of {n} clients located": "حُدد موقع {d} من {n} عميل",
+    "Search all clients": "ابحث في كل العملاء",
+    "Waiting for approval": "بانتظار الاعتماد",
+    "Located": "الموقع معتمد",
+    "Nothing here.": "لا يوجد شيء هنا.",
+    "Location approved.": "اعتُمد الموقع.",
+    "This client's location is approved.": "موقع هذا العميل معتمد.",
+    "Go to the client's site, step out of the car and send your position.":
+        "اذهب إلى موقع العميل، وانزل من السيارة، ثم أرسل موقعك.",
+    "The office checks it on the map and approves it.": "يراجعه المكتب على الخريطة ويعتمده.",
 };
 
 const LANG_KEY = "ksw-water-lang";
@@ -830,7 +846,7 @@ async function checkApproval() {
         state.form.partner = fresh;
     }
     banner(isLocated(fresh) ? "ok" : "warn", isLocated(fresh)
-        ? t("Location approved. You can deliver.")
+        ? (surveyMode() ? t("Location approved.") : t("Location approved. You can deliver."))
         : t("Not approved yet."));
 }
 
@@ -867,6 +883,9 @@ async function savePin(client) {
     pin.payload.uuid = pin.uuid;
     await dbPut(STORE_PINS, pin);
     state.pins = await dbAll(STORE_PINS);
+    if (surveyMode()) {
+        state.view = "today";
+    }
     banner("ok", navigator.onLine
         ? t("Location of {c} saved. Sending to the office for approval…", { c: client.name })
         : t("Location of {c} saved on the phone. It goes to the office when you have signal.", { c: client.name }));
@@ -1371,11 +1390,11 @@ function render() {
         return;
     }
     const view = state.view;
-    const action = view === "job" ? renderSlide() : "";
+    const action = view === "job" && !surveyMode() ? renderSlide() : "";
     const body = {
-        today: () => (dispatchMode() ? renderJobs() : renderToday()),
+        today: () => (surveyMode() ? renderSurvey() : dispatchMode() ? renderJobs() : renderToday()),
         pick: renderPick,
-        job: renderJob,
+        job: surveyMode() ? renderSurveyClient : renderJob,
         done: renderDone,
         notes: renderNotes,
     }[view] || renderToday;
@@ -1397,12 +1416,12 @@ function renderTop() {
     const back = state.view === "pick" || state.view === "job";
     return `
         <header class="ksw-top">
-            ${back ? `<button class="ksw-back" id="ksw-back">${LANG === "ar" ? "&#8250;" : "&#8249;"} ${esc(dispatchMode() ? t("My jobs") : t("Today"))}</button>` : `
+            ${back ? `<button class="ksw-back" id="ksw-back">${LANG === "ar" ? "&#8250;" : "&#8249;"} ${esc(surveyMode() ? t("Clients") : dispatchMode() ? t("My jobs") : t("Today"))}</button>` : `
             <div class="ksw-who">
                 <span class="ksw-avatar">${esc(initials(reference.driver.name))}</span>
                 <div class="ksw-who-text">
                     <div class="ksw-driver" dir="auto">${esc(reference.driver.name)}</div>
-                    <div class="ksw-sub">${vehicle
+                    <div class="ksw-sub">${surveyMode() ? esc(t("Client locations")) : vehicle
                         ? `${esc(t("Tanker"))} <b dir="auto">${esc(vehicle.name)}</b>`
                         : `<span class="ksw-text-warn">${esc(t("No tanker"))}</span>`}</div>
                 </div>
@@ -1478,7 +1497,7 @@ function renderTabs() {
         <nav class="ksw-tabs">
             <button data-view="today" class="${state.view === "today" ? "active" : ""}">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
-                <span>${esc(dispatchMode() ? t("My jobs") : t("Today"))}${dispatchMode() && openDispatches().length ? `<b class="ksw-count">${openDispatches().length}</b>` : ""}</span>
+                <span>${esc(surveyMode() ? t("Clients") : dispatchMode() ? t("My jobs") : t("Today"))}${dispatchMode() && openDispatches().length ? `<b class="ksw-count">${openDispatches().length}</b>` : ""}</span>
             </button>
             <button data-view="notes" class="${state.view === "notes" ? "active" : ""}">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></svg>
@@ -1744,7 +1763,7 @@ function renderPinBox() {
         return `
         <section class="ksw-pinbox ksw-pinbox-pending">
             <b>${esc(t("Location sent, waiting for approval"))}</b>
-            <p>${esc(t("The office checks it on the map."))}${strictLocation()
+            <p>${esc(t("The office checks it on the map."))}${strictLocation() && !surveyMode()
                 ? ` ${esc(t("You can deliver to this client once it is approved."))}` : ""}</p>
             <button id="ksw-pin-check" class="ksw-hero-btn ksw-hero-btn-plain" ${state.online ? "" : "disabled"}>
                 ${esc(state.online ? t("Check again") : t("Check again (needs signal)"))}</button>
@@ -1769,7 +1788,8 @@ function renderPinBox() {
     }
     return `
         <section class="ksw-pinbox">
-            <p>${strictLocation() ? `${esc(t("No delivery can be saved until the office approves one."))} ` : ""}${esc(t("Stand at the client's site, outside the cab, and send your position."))}</p>
+            <p>${surveyMode() ? esc(t("Go to the client's site, step out of the car and send your position."))
+                : `${strictLocation() ? `${esc(t("No delivery can be saved until the office approves one."))} ` : ""}${esc(t("Stand at the client's site, outside the cab, and send your position."))}`}</p>
             <button id="ksw-pin" class="ksw-hero-btn ksw-hero-btn-solid">&#128205; ${esc(t("Send my location"))}</button>
         </section>`;
 }
@@ -1854,7 +1874,7 @@ function renderNotes() {
             <button id="ksw-sync" class="ksw-hero-btn ksw-hero-btn-solid" ${state.online && !state.syncing ? "" : "disabled"}>
                 ${esc(state.syncing ? t("Sending…") : state.online ? t("Send now") : t("No signal yet"))}</button>` : `
             <div class="ksw-okbox">&#10003; ${esc(t("Nothing waiting to send."))}</div>`}
-        ${renderTodayList()}
+        ${surveyMode() ? "" : renderTodayList()}
         ${earlier.length ? `
             <div class="ksw-section-head"><span>${esc(t("Earlier"))}</span></div>
             <ul class="ksw-group">
@@ -1865,6 +1885,81 @@ function renderNotes() {
                     <span class="ksw-row-time">${esc(dayKey(asDate(n.date)).slice(5))}</span></li>`).join("")}
             </ul>` : ""}
         ${renderReadyLine()}`;
+}
+
+// ---- location survey (Location Setter) -----------------------------------------------------
+// A Location Setter (2.1, Dec 2026) delivers nothing: he goes round the sites
+// and sends each client's location for a supervisor to approve. Same pin path
+// as a driver's, a different screen around it.
+
+function surveyMode() {
+    return Boolean(state.reference && state.reference.role === "setter");
+}
+
+function surveyState(client) {
+    return isLocated(client) ? "done" : awaitingApproval(client) ? "waiting" : "todo";
+}
+
+function renderSurvey() {
+    const form = state.form;
+    const filter = form.surveyFilter || "todo";
+    const mine = state.reference.clients.filter((c) => c.usual);
+    const counts = { todo: 0, waiting: 0, done: 0 };
+    mine.forEach((c) => { counts[surveyState(c)] += 1; });
+    const pct = mine.length ? Math.round((counts.done / mine.length) * 100) : 0;
+    const needle = form.search.trim().toLowerCase();
+    // A search reaches every priced client: the "not on my list" way out.
+    const rows = (needle
+        ? state.reference.clients.filter((c) => c.name.toLowerCase().includes(needle))
+        : mine.filter((c) => surveyState(c) === filter)).slice(0, 150);
+    const mark = { todo: ["ksw-mark-num", "&#9675;"], waiting: ["ksw-mark-wait", "&#8943;"], done: ["ksw-mark-ok", "&#10003;"] };
+    const sub = { todo: t("No location yet"), waiting: t("Waiting for approval"), done: t("Located") };
+    const tab = (key, label) => `<button data-survey="${key}" class="${!needle && filter === key ? "active" : ""}">${esc(label)} · ${counts[key]}</button>`;
+    return `
+        <section class="ksw-survey-head">
+            <b>${esc(t("{d} of {n} clients located", { d: counts.done, n: mine.length }))}</b>
+            <div class="ksw-meter ksw-meter-ok"><span style="width:${pct}%"></span></div>
+        </section>
+        <div class="ksw-segment ksw-segment-3">${tab("todo", t("To do"))}${tab("waiting", t("Waiting"))}${tab("done", t("Done"))}</div>
+        <div class="ksw-search-wrap">
+            <span class="ksw-search-icon">&#128269;</span>
+            <input id="ksw-search" class="ksw-input ksw-search" placeholder="${esc(t("Search all clients"))}" dir="auto"
+                   value="${esc(form.search)}" autocomplete="off" type="search"/>
+        </div>
+        <ul class="ksw-group">
+            ${rows.map((c) => {
+                const key = surveyState(c);
+                return `<li><button class="ksw-row ksw-row-btn" data-client="${c.id}">
+                    <span class="ksw-mark ${mark[key][0]}">${mark[key][1]}</span>
+                    <span class="ksw-row-text">
+                        <span class="ksw-row-title" dir="auto">${esc(c.name)}</span>
+                        <span class="ksw-row-sub">${esc(sub[key])}</span>
+                    </span>
+                    <span class="ksw-chevron">&#8250;</span>
+                </button></li>`;
+            }).join("")}
+            ${rows.length ? "" : `<li class="ksw-empty">${esc(needle ? t("No client matches “{q}”.", { q: form.search }) : t("Nothing here."))}</li>`}
+        </ul>`;
+}
+
+function renderSurveyClient() {
+    const client = state.form.partner;
+    return `
+        <div class="ksw-job-head">
+            <span class="ksw-sub">${esc(t("Client locations"))}</span>
+            <h1 class="ksw-h1" dir="auto">${esc(client.name)}</h1>
+        </div>
+        ${isLocated(client)
+            ? `<div class="ksw-okbox">&#10003; ${esc(t("This client's location is approved."))}</div>`
+            : renderPinBox()}
+        ${renderNextActs({ client })}`;
+}
+
+function openSurveyClient(client) {
+    state.form.partner = client;
+    state.view = "job";
+    window.scrollTo(0, 0);
+    render();
 }
 
 // ---- sheets -------------------------------------------------------------------------------
@@ -1947,7 +2042,9 @@ function wire() {
         button.addEventListener("click", () => {
             const id = Number(button.dataset.client || button.dataset.start);
             const client = state.reference.clients.find((c) => c.id === id);
-            if (client) {
+            if (client && surveyMode()) {
+                openSurveyClient(client);
+            } else if (client) {
                 startJob(client);
             }
         }));
@@ -1968,9 +2065,17 @@ function wire() {
     });
     on("ksw-back", "click", () => {
         state.dispatch = null;
-        state.form = newForm();
+        // A surveyor comes back to the list he left: same tab, same search.
+        const keep = surveyMode() ? { search: state.form.search, surveyFilter: state.form.surveyFilter } : {};
+        state.form = Object.assign(newForm(), keep);
         goTo("today");
     });
+    document.querySelectorAll("[data-survey]").forEach((button) =>
+        button.addEventListener("click", () => {
+            state.form.surveyFilter = button.dataset.survey;
+            state.form.search = "";
+            render();
+        }));
     on("ksw-lang", "click", () => setLang(LANG === "ar" ? "en" : "ar"));
     on("ksw-search", "input", (event) => {
         state.form.search = event.target.value;

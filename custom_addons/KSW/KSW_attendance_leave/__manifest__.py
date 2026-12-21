@@ -44,6 +44,9 @@ Connecting attendance records with leave management to be a list to choose from
         'web.assets_backend': [
             'KSW_attendance_leave/static/src/**/*',
         ],
+        'web.assets_tests': [
+            'KSW_attendance_leave/static/tests/tours/**/*',
+        ],
     },
     'installable': True,
     'auto_install': False,

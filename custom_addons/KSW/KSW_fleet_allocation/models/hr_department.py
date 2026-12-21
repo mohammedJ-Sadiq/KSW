@@ -46,7 +46,7 @@ class HrDepartment(models.Model):
 
     @api.depends_context('uid')
     def _compute_fleet_in_my_scope(self):
-        sees_all = self.env['ksw.fleet.vehicle']._ksw_fleet_sees_all()
+        sees_all = self.env['ksw.fleet.vehicle']._ksw_fleet_views_all()
         scope = set(self.env.user._ksw_fleet_department_ids())
         for department in self:
             department.x_fleet_in_my_scope = sees_all or department.id in scope
@@ -59,7 +59,7 @@ class HrDepartment(models.Model):
             wanted = (operator == '=') == bool(value)
         else:
             return NotImplemented
-        if self.env['ksw.fleet.vehicle']._ksw_fleet_sees_all():
+        if self.env['ksw.fleet.vehicle']._ksw_fleet_views_all():
             return [] if wanted else [('id', '=', False)]
         return [('id', 'in' if wanted else 'not in', self.env.user._ksw_fleet_department_ids())]
 

@@ -45,6 +45,23 @@ Brain: [[Waiting For You on Home]] lists every source. Why: Nov 2026, HR approve
 forms in Vehicle Custody while the request waited in Vehicle Allocation; the GM had nothing to
 open (VA/2026/0512).
 
+## Access roles: one line per app, cumulative levels — MANDATORY
+A new role is a **level inside the app's existing line** on the user form (`res.groups.privilege`),
+never a new privilege or category. Odoo 19 draws each privilege as **one selection** (one level per
+user per app), so the levels must be cumulative, each implying the one below, ordered by scope then
+power, the way Odoo itself does it (Sales: *Own Documents* → *All Documents* → *Administrator*) and
+Dynamics 365 access levels (User → Business Unit → Organization):
+1. **Own scope** (e.g. Department User: own departments) →
+2. **All, read** (Reviewer: reads every department, decides nothing; still acts for his own scope) →
+3. **All + decide** (GM / Manager / Administrator).
+Rules: the higher level `implied_ids` the lower; the read-only part is **record rules with
+`perm_read` only**, never a write ACL; buttons follow the **record** (`x_ksw_can_act`-style compute on
+the record's department), not the group; keep *visibility* helpers (e.g. `_ksw_fleet_views_all`)
+apart from *authority* checks (`_ksw_fleet_sees_all`). Only a genuinely independent capability
+(another app's duty) gets its own line. Why: Dec 2026 the Vehicle Review role was first added as a
+second "Vehicle Review" line in the Vehicle Allocation category; the user rejected it ("each time a
+new role, a new category"). Brain: [[Design Principles]] #14, pitfall 450.
+
 ## Project Identity
 - **Product**: Odoo 19 Community Edition, customised for Al-Kawthar Software (KSW)
 - **Branches**: `KSWDev` and `ksw-deploy-19.0` (the working tree in Dec 2026) → merge into `19.0`

@@ -25,6 +25,7 @@ msgstr "%(d)s ي %(h)s س"
 #. module: KSW_fleet_allocation_eagle
 #. odoo-python
 #: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
 msgid "%(h)s h %(m)s min"
 msgstr "%(h)s س %(m)s د"
 
@@ -45,24 +46,6 @@ msgstr "تم إنشاء %s مركبة وربطها بجهاز التتبع."
 #: code:addons/KSW_fleet_allocation_eagle/models/eagle_sync.py:0
 msgid "%s vehicle(s) linked to their tracker"
 msgstr "تم ربط %s مركبة بجهاز التتبع"
-
-#. module: KSW_fleet_allocation_eagle
-#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_form
-msgid ""
-"100 points minus what each part cost. Speeding: all 35 points at 20% of the km above 90 km/h.\n"
-"                        Severe speeding: all 20 points at 3% of the km above 120 km/h. Harsh driving: all 30 points at\n"
-"                        40 events per 100 km, counted only where the tracker reports them; otherwise the other parts are\n"
-"                        scaled to 100. Fatigue: all 15 points at 2 drives per 1,000 km of over 4.5 hours of driving without\n"
-"                        a 30-minute rest.\n"
-"                        Idling is shown, not scored."
-msgstr ""
-"100 نقطة مطروحاً منها ما خسره كل جزء. السرعة: تُفقد النقاط الـ35 كلها عند "
-"20% من الكيلومترات فوق 90 كم/س. السرعة الشديدة: تُفقد النقاط الـ20 كلها عند "
-"3% من الكيلومترات فوق 120 كم/س. القيادة العنيفة: تُفقد النقاط الـ30 كلها عند"
-" 40 حدثاً لكل 100 كم، وتُحتسب فقط حيث يرصدها جهاز التتبع، وإلا تُوزَّع "
-"الأجزاء الأخرى على 100. الإرهاق: تُفقد النقاط الـ15 كلها عند قيادتين لكل "
-"1,000 كم تتجاوز كل منهما 4.5 ساعات قيادة دون راحة 30 دقيقة. التشغيل دون حركة"
-" يُعرض ولا يُحتسب."
 
 #. module: KSW_fleet_allocation_eagle
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_workshop_request_form_eagle_odometer
@@ -97,11 +80,6 @@ msgstr "<span class=\"o_ksw_fact_label\">القسم</span>"
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_form
 msgid "<span class=\"o_ksw_fact_label\">Distance (km)</span>"
 msgstr "<span class=\"o_ksw_fact_label\">المسافة (كم)</span>"
-
-#. module: KSW_fleet_allocation_eagle
-#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_form
-msgid "<span class=\"o_ksw_fact_label\">Driving</span>"
-msgstr "<span class=\"o_ksw_fact_label\">القيادة</span>"
 
 #. module: KSW_fleet_allocation_eagle
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
@@ -152,11 +130,6 @@ msgstr "<span>النشاط</span>"
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle_eagle_link__linked_vehicle_id
 msgid "Already Linked To"
 msgstr "مربوط مسبقاً بـ"
-
-#. module: KSW_fleet_allocation_eagle
-#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__band
-msgid "Band"
-msgstr "التقييم"
 
 #. module: KSW_fleet_allocation_eagle
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_battery
@@ -241,11 +214,6 @@ msgid "Department"
 msgstr "القسم"
 
 #. module: KSW_fleet_allocation_eagle
-#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_form
-msgid "Details"
-msgstr "التفاصيل"
-
-#. module: KSW_fleet_allocation_eagle
 #. odoo-javascript
 #: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
 msgid "Did not move"
@@ -285,8 +253,6 @@ msgid "Distance (km)"
 msgstr "المسافة (كم)"
 
 #. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__employee_id
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_eagle_asset_day__employee_id
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_eagle_asset_day_view_search_vehicle
@@ -325,7 +291,6 @@ msgstr "قيادة تتجاوز 4.5 ساعات دون راحة"
 #. module: KSW_fleet_allocation_eagle
 #. odoo-javascript
 #: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__driving_hours
 msgid "Driving"
 msgstr "قيادة"
 
@@ -430,21 +395,6 @@ msgid "Good or Excellent"
 msgstr "جيد أو ممتاز"
 
 #. module: KSW_fleet_allocation_eagle
-#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_accel
-msgid "Harsh Acceleration"
-msgstr "تسارع عنيف"
-
-#. module: KSW_fleet_allocation_eagle
-#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_brake
-msgid "Harsh Braking"
-msgstr "كبح عنيف"
-
-#. module: KSW_fleet_allocation_eagle
-#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_corner
-msgid "Harsh Cornering"
-msgstr "انعطاف عنيف"
-
-#. module: KSW_fleet_allocation_eagle
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_measured
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_search
 msgid "Harsh Driving Measured"
@@ -456,16 +406,12 @@ msgid "Harsh Driving: Points Lost"
 msgstr "القيادة العنيفة: النقاط المفقودة"
 
 #. module: KSW_fleet_allocation_eagle
-#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_per_100
-msgid "Harsh per 100 km"
-msgstr "أحداث عنيفة لكل 100 كم"
-
-#. module: KSW_fleet_allocation_eagle
 #: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_status_for
 msgid "How long the vehicle has been in its current state."
 msgstr "منذ متى والمركبة على حالتها الحالية."
 
 #. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__score_html
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_form
 msgid "How the Score Is Made"
 msgstr "كيف تُحسب الدرجة"
@@ -484,14 +430,11 @@ msgstr "المعرف"
 
 #. module: KSW_fleet_allocation_eagle
 #. odoo-javascript
+#. odoo-python
 #: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
 msgid "Idling"
 msgstr "تشغيل دون حركة"
-
-#. module: KSW_fleet_allocation_eagle
-#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__idle_pct
-msgid "Idling %"
-msgstr "التشغيل دون حركة %"
 
 #. module: KSW_fleet_allocation_eagle
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_ignition
@@ -507,16 +450,6 @@ msgstr "استيراد من Eagle"
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_status_since
 msgid "In This State Since"
 msgstr "على هذه الحالة منذ"
-
-#. module: KSW_fleet_allocation_eagle
-#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__severe_pct
-msgid "Km over 120 %"
-msgstr "كم فوق 120 %"
-
-#. module: KSW_fleet_allocation_eagle
-#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__speeding_pct
-msgid "Km over 90 %"
-msgstr "كم فوق 90 %"
 
 #. module: KSW_fleet_allocation_eagle
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
@@ -718,6 +651,7 @@ msgid "Previous day"
 msgstr "اليوم السابق"
 
 #. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__band
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_search
 msgid "Rating"
 msgstr "التقييم"
@@ -986,11 +920,6 @@ msgid "Vehicle Movement"
 msgstr "حركة المركبة"
 
 #. module: KSW_fleet_allocation_eagle
-#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__vehicle_count
-msgid "Vehicles"
-msgstr "المركبات"
-
-#. module: KSW_fleet_allocation_eagle
 #. odoo-python
 #: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
 msgid "Vehicles from Eagle"
@@ -1045,15 +974,11 @@ msgid "driving"
 msgstr "قيادة"
 
 #. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
 msgid "km"
 msgstr "كم"
 
 #. module: KSW_fleet_allocation_eagle
-#. odoo-javascript
-#: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
 msgid "km ·"
 msgstr "كم ·"
@@ -1099,3 +1024,452 @@ msgstr "· منذ"
 #: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
 msgid "· seen"
 msgstr "· آخر اتصال"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_form
+msgid "<span class=\"o_ksw_fact_label\">Driving (h)</span>"
+msgstr "<span class=\"o_ksw_fact_label\">القيادة (ساعة)</span>"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__details_html
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_form
+msgid "Also Measured, Not Scored"
+msgstr "مقاسة أيضاً، دون احتساب في الدرجة"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__days_driven
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Days with at least one trip."
+msgstr "الأيام التي فيها رحلة واحدة على الأقل."
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__long_drives_per_1000
+msgid "Drives over 4.5 h per 1,000 km"
+msgstr "قيادة تتجاوز 4.5 ساعات لكل 1,000 كم"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__driving_hours
+msgid "Driving (h)"
+msgstr "القيادة (ساعة)"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__band
+msgid ""
+"Excellent 90 and over, Good 80 to 89, Fair 70 to 79, Needs Coaching under "
+"70. Under 300 km in the 28 days: not judged."
+msgstr ""
+"ممتاز 90 فأكثر، جيد من 80 إلى 89، مقبول من 70 إلى 79، يحتاج توجيهاً أقل من "
+"70. أقل من 300 كم خلال 28 يوماً: لا يُقيَّم."
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_accel
+msgid "Harsh Acceleration (events)"
+msgstr "تسارع عنيف (عدد الأحداث)"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_brake
+msgid "Harsh Braking (events)"
+msgstr "كبح عنيف (عدد الأحداث)"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_corner
+msgid "Harsh Cornering (events)"
+msgstr "انعطاف عنيف (عدد الأحداث)"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_events
+msgid "Harsh Events"
+msgstr "الأحداث العنيفة"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_per_100
+msgid "Harsh Events per 100 km"
+msgstr "أحداث عنيفة لكل 100 كم"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_per_100
+msgid ""
+"Harsh braking, acceleration and cornering events per 100 km, on the days his"
+" tracker reports them."
+msgstr ""
+"أحداث الكبح والتسارع والانعطاف العنيف لكل 100 كم، في الأيام التي يرصدها فيها"
+" جهاز التتبع."
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_measured
+msgid ""
+"His vehicle's tracker reports harsh braking, acceleration and cornering. "
+"Where it does not, harsh driving is not scored."
+msgstr ""
+"جهاز تتبع مركبته يرصد الكبح والتسارع والانعطاف العنيف. وإن لم يرصدها، لا "
+"تُحتسب القيادة العنيفة في الدرجة."
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__idle_pct
+msgid "Idling (% of Engine-On Time)"
+msgstr "التشغيل دون حركة (% من وقت تشغيل المحرك)"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__idle_hours
+msgid "Idling (h)"
+msgstr "التشغيل دون حركة (ساعة)"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__severe_pct
+msgid ""
+"Kilometres driven faster than 120 km/h, as a share of all his kilometres."
+msgstr ""
+"الكيلومترات المقطوعة بسرعة تزيد على 120 كم/س، كنسبة من إجمالي كيلومتراته."
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__speeding_pct
+msgid ""
+"Kilometres driven faster than 90 km/h, as a share of all his kilometres."
+msgstr ""
+"الكيلومترات المقطوعة بسرعة تزيد على 90 كم/س، كنسبة من إجمالي كيلومتراته."
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__distance_km
+msgid "Kilometres his vehicles drove in the 28 days, from the tracker."
+msgstr "الكيلومترات التي قطعتها مركباته خلال 28 يوماً، من جهاز التتبع."
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_km
+msgid "Kilometres on the days his tracker reported harsh driving."
+msgstr "الكيلومترات في الأيام التي رصد فيها جهاز التتبع القيادة العنيفة."
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_km
+msgid "Km Judged for Harsh Driving"
+msgstr "الكيلومترات المحتسبة للقيادة العنيفة"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__over_severe_km
+msgid "Km over 120 km/h"
+msgstr "كم فوق 120 كم/س"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__severe_pct
+msgid "Km over 120 km/h (% of Distance)"
+msgstr "كم فوق 120 كم/س (% من المسافة)"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__over_limit_km
+msgid "Km over 90 km/h"
+msgstr "كم فوق 90 كم/س"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__speeding_pct
+msgid "Km over 90 km/h (% of Distance)"
+msgstr "كم فوق 90 كم/س (% من المسافة)"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__score
+msgid ""
+"Out of 100: 100 minus the points lost on speeding, severe speeding, harsh "
+"driving and fatigue."
+msgstr ""
+"من 100: مئة ناقص النقاط المفقودة في السرعة والسرعة الشديدة والقيادة العنيفة "
+"والإرهاق."
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__long_drives
+msgid ""
+"Stretches of more than 4.5 hours of driving with no stop of 30 minutes."
+msgstr "فترات قيادة تتجاوز 4.5 ساعات دون توقف لمدة 30 دقيقة."
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__driving_hours
+msgid "Time moving (3 km/h or faster), from the tracker."
+msgstr "وقت الحركة (3 كم/س فأكثر)، من جهاز التتبع."
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__vehicle_count
+msgid "Vehicles Driven"
+msgstr "المركبات المستخدمة"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__vehicle_count
+msgid "Vehicles in his custody that drove in the 28 days."
+msgstr "المركبات في عهدته التي تحركت خلال 28 يوماً."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "%(start)s to %(end)s"
+msgstr "من %(start)s إلى %(end)s"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "%(lost)s of %(max)s"
+msgstr "%(lost)s من %(max)s"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid ""
+"From the GPS tracker of the vehicles in his custody, %(period)s (the last "
+"%(days)s full days). Ratings: Excellent 90 and over, Good 80 to 89, Fair 70 "
+"to 79, Needs Coaching under 70; under %(min)s km the driver is not judged."
+msgstr ""
+"من جهاز تتبع GPS للمركبات التي في عهدته، %(period)s (آخر %(days)s يوماً "
+"كاملة). التقييم: ممتاز 90 فأكثر، جيد من 80 إلى 89، مقبول من 70 إلى 79، يحتاج"
+" توجيهاً أقل من 70؛ ولا يُقيَّم السائق تحت %(min)s كم."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Speeding"
+msgstr "السرعة"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Severe speeding"
+msgstr "السرعة الشديدة"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Fatigue"
+msgstr "الإرهاق"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid ""
+"His tracker does not report harsh driving, so the other three parts share "
+"the 100 points: speeding %(speed)s, severe speeding %(severe)s, fatigue "
+"%(fatigue)s."
+msgstr ""
+"جهاز تتبعه لا يرصد القيادة العنيفة، لذا تتقاسم البنود الثلاثة الأخرى المئة "
+"نقطة: السرعة %(speed)s، السرعة الشديدة %(severe)s، الإرهاق %(fatigue)s."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Part"
+msgstr "البند"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "What is measured"
+msgstr "ما يُقاس"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "This driver"
+msgstr "هذا السائق"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "All points lost at"
+msgstr "تُفقد كل النقاط عند"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Points lost"
+msgstr "النقاط المفقودة"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Score: 100 minus %(lost)s points lost"
+msgstr "الدرجة: 100 ناقص %(lost)s نقطة مفقودة"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "%(score)s of 100"
+msgstr "%(score)s من 100"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid ""
+"Engine on while standing (below %(kmh)s km/h). Not scored: on a water "
+"tanker, engine on and standing is usually pumping at the client."
+msgstr ""
+"المحرك يعمل والمركبة واقفة (أقل من %(kmh)s كم/س). لا يُحتسب في الدرجة: في "
+"صهريج المياه يكون المحرك عادةً شغّالاً أثناء الضخ عند العميل."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "%(pct)s%% of engine-on time (%(idle)s idling, %(drive)s driving)"
+msgstr "%(pct)s%% من وقت تشغيل المحرك (%(idle)s دون حركة، %(drive)s قيادة)"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Days driven"
+msgstr "أيام القيادة"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "%(days)s of %(window)s days"
+msgstr "%(days)s من %(window)s يوماً"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Vehicles driven"
+msgstr "المركبات المستخدمة"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Vehicles in his custody that drove in the period."
+msgstr "المركبات في عهدته التي تحركت خلال الفترة."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Figure"
+msgstr "المؤشر"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Harsh driving"
+msgstr "القيادة العنيفة"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Not reported by his vehicle's tracker"
+msgstr "لا يرصده جهاز تتبع مركبته"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Not scored"
+msgstr "لا يُحتسب"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "%(allowed)s events: %(rate)s per 100 km driven"
+msgstr "%(allowed)s حدثاً: %(rate)s لكل 100 كم مقطوعة"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "%(allowed)s km: %(pct)s%% of his distance"
+msgstr "%(allowed)s كم: %(pct)s%% من مسافته"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "%(allowed)s times: %(rate)s per 1,000 km driven"
+msgstr "%(allowed)s مرات: %(rate)s لكل 1,000 كم مقطوعة"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "%(count)s times in %(km)s km"
+msgstr "%(count)s مرات في %(km)s كم"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "%(date)s: %(count)s times, longest %(longest)s"
+msgstr "%(date)s: %(count)s مرات، أطولها %(longest)s"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "%(date)s: %(longest)s"
+msgstr "%(date)s: %(longest)s"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid ""
+"%(events)s events in %(km)s km (braking %(brake)s, acceleration %(accel)s, "
+"cornering %(corner)s)"
+msgstr ""
+"%(events)s حدثاً في %(km)s كم (كبح %(brake)s، تسارع %(accel)s، انعطاف "
+"%(corner)s)"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "%(over)s km of his %(km)s km (%(pct)s%%)"
+msgstr "%(over)s كم من أصل %(km)s كم قادها (%(pct)s%%)"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid ""
+"Fatigue: %(count)s times reaches the %(allowed)s allowed, so all %(max)s "
+"points are lost."
+msgstr ""
+"الإرهاق: %(count)s مرات تبلغ الحد المسموح %(allowed)s، فتُفقد النقاط "
+"الـ%(max)s كلها."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Fatigue: %(count)s ÷ %(allowed)s × %(max)s = %(lost)s points."
+msgstr "الإرهاق: %(count)s ÷ %(allowed)s × %(max)s = %(lost)s نقطة."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid ""
+"Harsh braking, acceleration and cornering, as sent by the tracker's motion "
+"sensor. Counted only on the days his tracker reports them."
+msgstr ""
+"الكبح والتسارع والانعطاف العنيف كما يرسلها حساس الحركة في جهاز التتبع. "
+"تُحتسب فقط في الأيام التي يرصدها فيها جهاز التتبع."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Kilometres he drove faster than %(limit)s km/h."
+msgstr "الكيلومترات التي قادها بسرعة تزيد على %(limit)s كم/س."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid ""
+"Kilometres he drove faster than %(limit)s km/h. Each GPS point's speed "
+"counts for the distance to the next point."
+msgstr ""
+"الكيلومترات التي قادها بسرعة تزيد على %(limit)s كم/س. سرعة كل نقطة GPS "
+"تُحتسب للمسافة حتى النقطة التالية."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid "Once in %(km)s km"
+msgstr "مرة واحدة في %(km)s كم"
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid ""
+"Points lost = his figure ÷ the \"All points lost at\" figure × the part's "
+"points, at most all of them. The limits grow with his distance, so a driver "
+"who drives more is allowed more."
+msgstr ""
+"النقاط المفقودة = رقمه ÷ قيمة «تُفقد كل النقاط عند» × نقاط البند، وبحد أقصى "
+"كل نقاط البند. الحدود تزيد مع مسافته، فالسائق الذي يقود أكثر يُسمح له بأكثر."
+
+#. module: KSW_fleet_allocation_eagle
+#. odoo-python
+#: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
+msgid ""
+"Times he drove more than 4.5 hours in total with no stop of 30 minutes or "
+"more; shorter stops do not break the drive (the EU driving-time rule)."
+msgstr ""
+"عدد المرات التي قاد فيها أكثر من 4.5 ساعات إجمالاً دون توقف لمدة 30 دقيقة أو"
+" أكثر؛ التوقفات الأقصر لا تقطع فترة القيادة (قاعدة ساعات القيادة الأوروبية)."

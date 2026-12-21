@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
+import uuid
+
 from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
 from odoo.tools.misc import format_date, format_datetime
+from odoo.tools.safe_eval import safe_eval
 
 # hr.attendance is written by the system (device download, leave approval,
 # weekend / holiday grants, attendance sheets), all through sudo(). A person
@@ -34,6 +37,9 @@ ATT_DAY_STATUS = [
     ('holiday', 'Public holiday'),
 ]
 ATT_EXCEPTIONS = ('late', 'early', 'late_early', 'missing', 'absent')
+# The exceptions a time off request answers. A missing punch is not one: the
+# Attendance Administrator corrects the times or deducts it.
+ATT_TIME_OFF_STATUSES = ('late', 'early', 'late_early', 'absent')
 
 
 class HrAttendance(models.Model):
@@ -44,6 +50,7 @@ class HrAttendance(models.Model):
     check_out = fields.Datetime(tracking=True)
     x_can_correct = fields.Boolean(compute='_compute_can_correct')
     x_leave_count = fields.Integer(string='Time Off', compute='_compute_leave_count')
+    x_can_request_time_off = fields.Boolean(compute='_compute_can_request_time_off')
     # A single punch is held, not deducted, until an Attendance Administrator
     # corrects the times or deducts it as recorded (Dec 2026: ~380 single-punch
     # days a month were charged as hours of lateness; SAP and Oracle hold an
@@ -76,13 +83,15 @@ class HrAttendance(models.Model):
             shown = att.x_day_status not in ('absent', 'covered', 'rest', 'holiday')
             fmt = lambda d: format_datetime(self.env, d, tz=tz, dt_format='HH:mm') if d and shown else ''
             att.x_in_label = fmt(att.check_in)
-            att.x_out_label = '' if att.x_day_status == 'missing' else fmt(att.check_out)
+            # A single punch has no out time, missing or check-in only.
+            single = att.check_in and att.check_in == att.check_out
+            att.x_out_label = '' if single else fmt(att.check_out)
             day = att.date or (att.check_in and att.check_in.date())
             att.x_day_label = format_date(self.env, day, date_format='EEEE d MMM y') if day else ''
 
     @api.depends('check_in', 'check_out', 'x_is_absent', 'x_is_weekend', 'x_public_holiday_id', 'x_is_covered',
                  'x_net_is_absent', 'x_net_late_minutes', 'x_net_early_leave_minutes', 'x_late_minutes',
-                 'x_early_leave_minutes')
+                 'x_early_leave_minutes', 'employee_id.x_check_in_only')
     def _compute_day_status(self):
         for att in self:
             if att.x_public_holiday_id:
@@ -91,7 +100,10 @@ class HrAttendance(models.Model):
                 status = 'rest'
             elif att.x_is_absent:
                 status = 'covered' if (att.x_is_covered or not att.x_net_is_absent) else 'absent'
-            elif att.check_in and att.check_out and att.check_in == att.check_out:
+            elif (att.check_in and att.check_out and att.check_in == att.check_out
+                    and not att.employee_id.sudo().x_check_in_only):
+                # A check-in-only employee's day is one punch by design: judged
+                # on lateness like anyone else, never a missing punch.
                 status = 'missing'
             else:
                 late, early = att.x_net_late_minutes > 0, att.x_net_early_leave_minutes > 0
@@ -322,6 +334,66 @@ class HrAttendance(models.Model):
             att.sudo().message_post(body=_('Missing punch deducted as recorded by %(user)s.', user=self.env.user.name),
                                     subtype_xmlid='mail.mt_note')
         return True
+
+    @api.model
+    def _ksw_excuse_leave_type(self):
+        """The hour-based attendance-issue type (KSWCO: Early/Late Minutes,
+        made by hand, so found by its flags rather than an xml id)."""
+        return self.env['hr.leave.type'].sudo().search(
+            [('is_attendance_issue', '=', True), ('request_unit', '=', 'hour')], limit=1)
+
+    @api.depends_context('uid')
+    @api.depends('x_day_status', 'employee_id', 'x_leave_ids.state')
+    def _compute_can_request_time_off(self):
+        """Late, early or absent with no live request yet, in a month not yet
+        paid, and the user may request time off for this employee: the same
+        rule as the time off form's employee picker (the employee, their
+        manager, a Manager Assistant for them, HR)."""
+        candidates = self.filtered(lambda a: a.id and a.x_day_status in ATT_TIME_OFF_STATUSES)
+        allowed = set()
+        if candidates:
+            domain = self.env['hr.leave']._get_employee_domain()
+            allowed = set(self.env['hr.employee'].sudo().search(
+                Domain(domain) & Domain('id', 'in', candidates.employee_id.ids)).ids)
+        for att in self:
+            att.x_can_request_time_off = bool(
+                att in candidates and att.employee_id.id in allowed
+                and not att.sudo().x_leave_ids.filtered(lambda l: l.state not in ('refuse', 'cancel'))
+                and not att._ksw_locked_reason())
+
+    def action_request_time_off(self):
+        """The Time Off dashboard, its New Time Off dialog opened on this day:
+        late or early with the excuse type and this day picked (its minutes
+        follow); an absence with the day, the type left to the employee. The
+        employee's own dashboard for themselves, the employee's dashboard
+        (as from the employee form) for a manager or HR."""
+        self.ensure_one()
+        if not self.x_can_request_time_off:
+            raise UserError(_('A time off request cannot be raised for this day: it is not late, early or '
+                              'absent, a request already covers it, its month is paid, or you may not '
+                              'request time off for %(employee)s.', employee=self.employee_id.sudo().name))
+        employee = self.employee_id
+        day = self.date or self.check_in.date()
+        defaults = {
+            'default_employee_id': employee.id,
+            'default_request_date_from': fields.Date.to_string(day),
+            'default_request_date_to': fields.Date.to_string(day),
+        }
+        leave_type = self.x_day_status != 'absent' and self._ksw_excuse_leave_type()
+        if leave_type:
+            defaults.update(default_holiday_status_id=leave_type.id,
+                            default_x_attendance_ids=[(6, 0, self.ids)])
+        if employee.sudo().user_id == self.env.user:
+            action = self.env['ir.actions.act_window']._for_xml_id('hr_holidays.hr_leave_action_new_request')
+        else:
+            action = employee.sudo().action_time_off_dashboard()
+        context = action.get('context') or {}
+        if isinstance(context, str):
+            context = safe_eval(context, {'uid': self.env.uid})
+        action['context'] = dict(
+            context, initial_date=fields.Datetime.to_string(fields.Datetime.to_datetime(day)),
+            ksw_new_time_off={'token': '%s-%s' % (self.id, uuid.uuid4().hex), 'defaults': defaults})
+        return action
 
     @api.depends('x_leave_ids')
     def _compute_leave_count(self):

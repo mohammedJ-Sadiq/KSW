@@ -22,12 +22,25 @@
         <field name="sequence">10</field>
     </record>
 
-    <!-- Sees every department's requests and decides them. Implies the user
-         tier so a single choice on the user form covers both (gotcha #200). -->
+    <!-- One line on the user form, cumulative levels widening the scope, as Odoo
+         does (Sales: Own Documents, All Documents, Administrator) and Dynamics 365
+         (User, Business Unit, Organization): Department User (own departments) ->
+         Reviewer (also reads every department, decides nothing) -> General
+         Manager (also decides). Never a new privilege for a new role (user,
+         2026-12-21; Design Principle 14). -->
+    <record id="group_fleet_allocation_reviewer" model="res.groups">
+        <field name="name">Reviewer (All Vehicles)</field>
+        <field name="privilege_id" ref="privilege_fleet_allocation"/>
+        <field name="implied_ids" eval="[(4, ref('group_fleet_allocation_user'))]"/>
+        <field name="sequence">15</field>
+    </record>
+
+    <!-- Sees every department's requests and decides them. Implies the levels
+         below so a single choice on the user form covers them (gotcha #200). -->
     <record id="group_fleet_allocation_gm" model="res.groups">
         <field name="name">General Manager</field>
         <field name="privilege_id" ref="privilege_fleet_allocation"/>
-        <field name="implied_ids" eval="[(4, ref('group_fleet_allocation_user'))]"/>
+        <field name="implied_ids" eval="[(4, ref('group_fleet_allocation_user')), (4, ref('group_fleet_allocation_reviewer'))]"/>
         <field name="sequence">20</field>
     </record>
 
@@ -160,5 +173,38 @@
         <field name="model_id" ref="model_ksw_fleet_addition_line"/>
         <field name="domain_force">[('request_id.department_id', 'in', user._ksw_fleet_assisted_department_ids())]</field>
         <field name="groups" eval="[(4, ref('KSW_base_security.group_manager_assistant'))]"/>
+    </record>
+
+    <!-- Reviewer: every department, read-only (his own departments follow the Department User rules). -->
+    <record id="rule_ksw_fleet_request_reviewer" model="ir.rule">
+        <field name="name">Vehicle request: reviewer reads all</field>
+        <field name="model_id" ref="model_ksw_fleet_request"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_fleet_allocation_reviewer'))]"/>
+        <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_ksw_fleet_release_line_reviewer" model="ir.rule">
+        <field name="name">Vehicle release line: reviewer reads all</field>
+        <field name="model_id" ref="model_ksw_fleet_release_line"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_fleet_allocation_reviewer'))]"/>
+        <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_ksw_fleet_addition_line_reviewer" model="ir.rule">
+        <field name="name">Vehicle addition line: reviewer reads all</field>
+        <field name="model_id" ref="model_ksw_fleet_addition_line"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_fleet_allocation_reviewer'))]"/>
+        <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_ksw_fleet_move_reviewer" model="ir.rule">
+        <field name="name">Vehicle movement: reviewer reads all</field>
+        <field name="model_id" ref="model_ksw_fleet_move"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_fleet_allocation_reviewer'))]"/>
+        <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
     </record>
 </odoo>

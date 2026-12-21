@@ -100,6 +100,7 @@ class HrAttendance(models.Model):
         'check_in',
         'check_out',
         'x_missing_decision',
+        'x_day_status',
     )
     def _compute_deduction(self):
         for att in self:
@@ -137,10 +138,12 @@ class HrAttendance(models.Model):
             if att.x_net_is_absent:
                 # Full day absence -> deduct one daily rate
                 att.x_deduction_amount = round(daily_rate)
-            elif (att.check_out and att.check_out == att.check_in
-                    and att.x_missing_decision != 'deduct'):
+            elif ((att.x_day_status == 'missing' and att.x_missing_decision != 'deduct')
+                    or att.x_missing_decision == 'lapsed'):
                 # A single punch is held until an Attendance Administrator
-                # corrects it or deducts it as recorded (Dec 2026).
+                # corrects it or deducts it as recorded (Dec 2026); once its
+                # month is paid without a deduction it stays without one.
+                # A check-in-only employee's single punch is no missing punch.
                 pass
             else:
                 # Partial day: late + early leave minutes
