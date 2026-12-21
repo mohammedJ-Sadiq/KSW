@@ -47,6 +47,24 @@ msgid "%s vehicle(s) linked to their tracker"
 msgstr "تم ربط %s مركبة بجهاز التتبع"
 
 #. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_form
+msgid ""
+"100 points minus what each part cost. Speeding: all 35 points at 20% of the km above 90 km/h.\n"
+"                        Severe speeding: all 20 points at 3% of the km above 120 km/h. Harsh driving: all 30 points at\n"
+"                        40 events per 100 km, counted only where the tracker reports them; otherwise the other parts are\n"
+"                        scaled to 100. Fatigue: all 15 points at 2 drives per 1,000 km of over 4.5 hours of driving without\n"
+"                        a 30-minute rest.\n"
+"                        Idling is shown, not scored."
+msgstr ""
+"100 نقطة مطروحاً منها ما خسره كل جزء. السرعة: تُفقد النقاط الـ35 كلها عند "
+"20% من الكيلومترات فوق 90 كم/س. السرعة الشديدة: تُفقد النقاط الـ20 كلها عند "
+"3% من الكيلومترات فوق 120 كم/س. القيادة العنيفة: تُفقد النقاط الـ30 كلها عند"
+" 40 حدثاً لكل 100 كم، وتُحتسب فقط حيث يرصدها جهاز التتبع، وإلا تُوزَّع "
+"الأجزاء الأخرى على 100. الإرهاق: تُفقد النقاط الـ15 كلها عند قيادتين لكل "
+"1,000 كم تتجاوز كل منهما 4.5 ساعات قيادة دون راحة 30 دقيقة. التشغيل دون حركة"
+" يُعرض ولا يُحتسب."
+
+#. module: KSW_fleet_allocation_eagle
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_workshop_request_form_eagle_odometer
 msgid ""
 "<i class=\"fa fa-exclamation-triangle me-1\" title=\"Check\"/>\n"
@@ -56,9 +74,34 @@ msgstr ""
 "عما يتوقعه جهاز التتبع. طابقها مع عداد المركبة."
 
 #. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_form
+msgid ""
+"<i class=\"fa fa-info-circle\" title=\"Info\"/>\n"
+"                        <span class=\"o_ksw_next_text\">Under 300 km in 28 days: too little driving to judge, the score is shown for reference only.</span>"
+msgstr ""
+"<i class=\"fa fa-info-circle\" title=\"معلومة\"/><span "
+"class=\"o_ksw_next_text\">أقل من 300 كم خلال 28 يوماً: القيادة أقل من أن "
+"يُحكم عليها، والدرجة للاطلاع فقط.</span>"
+
+#. module: KSW_fleet_allocation_eagle
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
 msgid "<span class=\"o_ksw_fact_label\">Battery (V)</span>"
 msgstr "<span class=\"o_ksw_fact_label\">البطارية (فولت)</span>"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_form
+msgid "<span class=\"o_ksw_fact_label\">Department</span>"
+msgstr "<span class=\"o_ksw_fact_label\">القسم</span>"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_form
+msgid "<span class=\"o_ksw_fact_label\">Distance (km)</span>"
+msgstr "<span class=\"o_ksw_fact_label\">المسافة (كم)</span>"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_form
+msgid "<span class=\"o_ksw_fact_label\">Driving</span>"
+msgstr "<span class=\"o_ksw_fact_label\">القيادة</span>"
 
 #. module: KSW_fleet_allocation_eagle
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
@@ -74,6 +117,16 @@ msgstr "<span class=\"o_ksw_fact_label\">عداد المسافة (تقديري)<
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
 msgid "<span class=\"o_ksw_fact_label\">Plate on Eagle</span>"
 msgstr "<span class=\"o_ksw_fact_label\">اللوحة في Eagle</span>"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_form
+msgid "<span class=\"o_ksw_fact_label\">Rating</span>"
+msgstr "<span class=\"o_ksw_fact_label\">التقييم</span>"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_form
+msgid "<span class=\"o_ksw_fact_label\">Score</span>"
+msgstr "<span class=\"o_ksw_fact_label\">الدرجة</span>"
 
 #. module: KSW_fleet_allocation_eagle
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
@@ -99,6 +152,11 @@ msgstr "<span>النشاط</span>"
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle_eagle_link__linked_vehicle_id
 msgid "Already Linked To"
 msgstr "مربوط مسبقاً بـ"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__band
+msgid "Band"
+msgstr "التقييم"
 
 #. module: KSW_fleet_allocation_eagle
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_battery
@@ -164,10 +222,28 @@ msgid "Daily Vehicle Report"
 msgstr "التقرير اليومي للمركبات"
 
 #. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_list
+msgid "Days"
+msgstr "الأيام"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__days_driven
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_form
+msgid "Days Driven"
+msgstr "أيام القيادة"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__department_id
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_eagle_asset_day__department_id
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_search
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_eagle_asset_day_view_search_vehicle
 msgid "Department"
 msgstr "القسم"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_form
+msgid "Details"
+msgstr "التفاصيل"
 
 #. module: KSW_fleet_allocation_eagle
 #. odoo-javascript
@@ -186,6 +262,7 @@ msgid "Discard"
 msgstr "تجاهل"
 
 #. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__display_name
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_eagle_api__display_name
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_eagle_asset_day__display_name
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_move__display_name
@@ -203,10 +280,36 @@ msgid "Distance"
 msgstr "المسافة"
 
 #. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__distance_km
+msgid "Distance (km)"
+msgstr "المسافة (كم)"
+
+#. module: KSW_fleet_allocation_eagle
 #. odoo-javascript
 #: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__employee_id
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_eagle_asset_day__employee_id
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_eagle_asset_day_view_search_vehicle
 msgid "Driver"
 msgstr "السائق"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.actions.act_window,name:KSW_fleet_allocation_eagle.ksw_driver_scorecard_action
+#: model:ir.ui.menu,name:KSW_fleet_allocation_eagle.menu_ksw_fleet_allocation_driver_scorecard
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_graph
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_pivot
+msgid "Driver Scorecard"
+msgstr "بطاقة أداء السائقين"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model,name:KSW_fleet_allocation_eagle.model_ksw_driver_scorecard
+msgid "Driver Scorecard (last 28 days)"
+msgstr "بطاقة أداء السائقين (آخر 28 يوماً)"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_form
+msgid "Driver Scorecard · last 28 days"
+msgstr "بطاقة أداء السائق · آخر 28 يوماً"
 
 #. module: KSW_fleet_allocation_eagle
 #. odoo-javascript
@@ -215,10 +318,27 @@ msgid "Drivers"
 msgstr "السائقين"
 
 #. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__long_drives
+msgid "Drives over 4.5 h without Rest"
+msgstr "قيادة تتجاوز 4.5 ساعات دون راحة"
+
+#. module: KSW_fleet_allocation_eagle
 #. odoo-javascript
 #: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__driving_hours
 msgid "Driving"
 msgstr "قيادة"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.actions.act_window,help:KSW_fleet_allocation_eagle.ksw_driver_scorecard_action
+msgid ""
+"Each driver is scored on the days of the vehicles in his custody: speeding, severe speeding, harsh\n"
+"               driving and long drives without rest, over the last 28 days. Scores appear once the nightly daily\n"
+"               records exist."
+msgstr ""
+"يُقيَّم كل سائق على أيام المركبات التي في عهدته: السرعة والسرعة الشديدة "
+"والقيادة العنيفة والقيادة الطويلة دون راحة، خلال آخر 28 يوماً. تظهر الدرجات "
+"بعد إنشاء السجلات اليومية الليلية."
 
 #. module: KSW_fleet_allocation_eagle
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
@@ -237,6 +357,20 @@ msgid "Eagle-IoT API client"
 msgstr "عميل ربط Eagle-IoT"
 
 #. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__idle_pct
+msgid ""
+"Engine on while standing, as a share of engine-on time. Shown, not scored: "
+"on a water tanker it is usually pumping at the client."
+msgstr ""
+"تشغيل المحرك والمركبة واقفة، كنسبة من وقت تشغيل المحرك. يُعرض ولا يُحتسب: في"
+" الوايت يكون غالباً ضخ الماء عند العميل."
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_search
+msgid "Enough Driving to Judge"
+msgstr "قيادة كافية للحكم"
+
+#. module: KSW_fleet_allocation_eagle
 #: model_terms:ir.actions.act_window,help:KSW_fleet_allocation_eagle.ksw_eagle_asset_day_action_allocation
 msgid ""
 "Every night the tracker of each vehicle is read for the day before: distance, driving and idling\n"
@@ -253,10 +387,26 @@ msgid "Every tracked Eagle asset already has a vehicle."
 msgstr "كل أصل متتبَّع في Eagle له مركبة مسبقاً."
 
 #. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields.selection,name:KSW_fleet_allocation_eagle.selection__ksw_driver_scorecard__band__excellent
+msgid "Excellent"
+msgstr "ممتاز"
+
+#. module: KSW_fleet_allocation_eagle
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_receive_wizard_line__expected_odometer
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_workshop_request__x_expected_odometer
 msgid "Expected from Tracker"
 msgstr "المتوقع حسب جهاز التتبع"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields.selection,name:KSW_fleet_allocation_eagle.selection__ksw_driver_scorecard__band__fair
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_search
+msgid "Fair"
+msgstr "مقبول"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__fatigue_points
+msgid "Fatigue: Points Lost"
+msgstr "الإرهاق: النقاط المفقودة"
 
 #. module: KSW_fleet_allocation_eagle
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_status_for
@@ -270,11 +420,58 @@ msgid "Geofence"
 msgstr "النطاق الجغرافي"
 
 #. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields.selection,name:KSW_fleet_allocation_eagle.selection__ksw_driver_scorecard__band__good
+msgid "Good"
+msgstr "جيد"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_search
+msgid "Good or Excellent"
+msgstr "جيد أو ممتاز"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_accel
+msgid "Harsh Acceleration"
+msgstr "تسارع عنيف"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_brake
+msgid "Harsh Braking"
+msgstr "كبح عنيف"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_corner
+msgid "Harsh Cornering"
+msgstr "انعطاف عنيف"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_measured
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_search
+msgid "Harsh Driving Measured"
+msgstr "القيادة العنيفة مرصودة"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_points
+msgid "Harsh Driving: Points Lost"
+msgstr "القيادة العنيفة: النقاط المفقودة"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__harsh_per_100
+msgid "Harsh per 100 km"
+msgstr "أحداث عنيفة لكل 100 كم"
+
+#. module: KSW_fleet_allocation_eagle
 #: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_status_for
 msgid "How long the vehicle has been in its current state."
 msgstr "منذ متى والمركبة على حالتها الحالية."
 
 #. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_form
+msgid "How the Score Is Made"
+msgstr "كيف تُحسب الدرجة"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__id
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_eagle_api__id
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_eagle_asset_day__id
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_move__id
@@ -292,6 +489,11 @@ msgid "Idling"
 msgstr "تشغيل دون حركة"
 
 #. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__idle_pct
+msgid "Idling %"
+msgstr "التشغيل دون حركة %"
+
+#. module: KSW_fleet_allocation_eagle
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_ignition
 msgid "Ignition On"
 msgstr "المحرك يعمل"
@@ -305,6 +507,16 @@ msgstr "استيراد من Eagle"
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_status_since
 msgid "In This State Since"
 msgstr "على هذه الحالة منذ"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__severe_pct
+msgid "Km over 120 %"
+msgstr "كم فوق 120 %"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__speeding_pct
+msgid "Km over 90 %"
+msgstr "كم فوق 90 %"
 
 #. module: KSW_fleet_allocation_eagle
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
@@ -399,6 +611,12 @@ msgstr ""
 "فهي غير متصلة. «لا يوجد موقع بعد»: لم يرسل الجهاز أي موقع GPS."
 
 #. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields.selection,name:KSW_fleet_allocation_eagle.selection__ksw_driver_scorecard__band__coach
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_search
+msgid "Needs Coaching"
+msgstr "يحتاج توجيهاً"
+
+#. module: KSW_fleet_allocation_eagle
 #. odoo-javascript
 #: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
 msgid "Next day"
@@ -429,6 +647,16 @@ msgstr "بدون جهاز تتبع"
 #: model_terms:ir.actions.act_window,help:KSW_fleet_allocation_eagle.ksw_eagle_asset_day_action_allocation
 msgid "No daily records yet"
 msgstr "لا توجد سجلات يومية بعد"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.actions.act_window,help:KSW_fleet_allocation_eagle.ksw_driver_scorecard_action
+msgid "No driver scores yet"
+msgstr "لا توجد درجات للسائقين بعد"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields.selection,name:KSW_fleet_allocation_eagle.selection__ksw_driver_scorecard__band__too_little
+msgid "Not Enough Driving"
+msgstr "قيادة غير كافية"
 
 #. module: KSW_fleet_allocation_eagle
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_odometer_estimate
@@ -490,6 +718,11 @@ msgid "Previous day"
 msgstr "اليوم السابق"
 
 #. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_search
+msgid "Rating"
+msgstr "التقييم"
+
+#. module: KSW_fleet_allocation_eagle
 #. odoo-javascript
 #: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
 msgid "Read the trackers from Eagle now"
@@ -522,9 +755,19 @@ msgid "Save"
 msgstr "حفظ"
 
 #. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__score
+msgid "Score"
+msgstr "الدرجة"
+
+#. module: KSW_fleet_allocation_eagle
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_eagle_link_form
 msgid "Search by reference, plate, IMEI..."
 msgstr "ابحث بالمرجع أو اللوحة أو IMEI..."
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__severe_points
+msgid "Severe Speeding: Points Lost"
+msgstr "السرعة الشديدة: النقاط المفقودة"
 
 #. module: KSW_fleet_allocation_eagle
 #. odoo-javascript
@@ -544,6 +787,11 @@ msgid "Speed (km/h)"
 msgstr "السرعة (كم/س)"
 
 #. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__speed_points
+msgid "Speeding: Points Lost"
+msgstr "السرعة: النقاط المفقودة"
+
+#. module: KSW_fleet_allocation_eagle
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_synced
 msgid "Synced from Eagle"
 msgstr "آخر مزامنة من Eagle"
@@ -556,6 +804,11 @@ msgid ""
 msgstr ""
 "أصل Eagle-IoT الذي يتتبع هذه المركبة. يُطابَق برقم اللوحة أو رقم الهيكل في "
 "كل مزامنة مع Eagle، ويمكن للمدير العام أو مسؤول النظام تحديده يدوياً."
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__department_id
+msgid "The department that had his vehicle on his latest day."
+msgstr "القسم الذي كانت مركبته لديه في آخر أيامه."
 
 #. module: KSW_fleet_allocation_eagle
 #: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_odometer_anchor
@@ -646,6 +899,7 @@ msgid "Top speed"
 msgstr "أعلى سرعة"
 
 #. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.ksw_driver_scorecard_view_list
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
 msgid "Total"
 msgstr "الإجمالي"
@@ -732,6 +986,11 @@ msgid "Vehicle Movement"
 msgstr "حركة المركبة"
 
 #. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__vehicle_count
+msgid "Vehicles"
+msgstr "المركبات"
+
+#. module: KSW_fleet_allocation_eagle
 #. odoo-python
 #: code:addons/KSW_fleet_allocation_eagle/models/ksw_fleet_vehicle.py:0
 msgid "Vehicles from Eagle"
@@ -745,6 +1004,11 @@ msgid ""
 msgstr ""
 "وقت بدء الحركة أو التشغيل دون حركة أو التوقف (أوقات الحركة في Eagle)؛ ولجهاز"
 " غير متصل، آخر اتصال له."
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_eagle_asset_day__employee_id
+msgid "Who held the vehicle that day (its custody record)."
+msgstr "من كانت المركبة في عهدته ذلك اليوم (سجل العهدة)."
 
 #. module: KSW_fleet_allocation_eagle
 #. odoo-javascript

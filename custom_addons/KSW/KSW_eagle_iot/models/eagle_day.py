@@ -26,6 +26,14 @@ SILENT_GAP_S = 30 * 60       # no fix for this long: the time is not counted (tr
 OVERSPEED_KMH = 120
 MAX_ODOMETER_JUMP_KM = 2000  # a larger daily odometer delta is a tracker reset, not driving
 DAYS_LOCK = 0x45414744       # "EAGD": one daily-record build at a time
+METRICS_VERSION = 3          # rows built with fewer measures are rebuilt while Eagle still has the day
+
+# Driving behaviour, measured the same way for every tracker from its GPS points.
+SPEED_LIMIT_KMH = 90         # user decision 2026-12-20: speeding for our trucks
+SEVERE_SPEED_KMH = 120
+LONG_DRIVE_S = 4.5 * 3600    # driving time this long (EU 561/2006 limit before a break) ...
+REST_S = 30 * 60             # ... without a stop this long is a fatigue stretch
+HARSH_SANE_PER_100 = 100     # more harsh events per 100 km than this is a tracker set wrong, not a driver
 
 
 def day_bounds_utc(day):
@@ -66,6 +74,24 @@ def day_stats(points, trips):
     km = sum(p['km'] for p in points[1:])
     if len(odos) >= 2 and 0 <= odos[-1] - odos[0] <= MAX_ODOMETER_JUMP_KM:
         km = odos[-1] - odos[0]
+    over_km = severe_km = 0.0
+    for i, (p, t, t_next) in enumerate(zip(points, times, times[1:])):
+        dt = (t_next - t).total_seconds()
+        if dt <= 0 or dt > SILENT_GAP_S:
+            continue
+        hop = points[i + 1].get('km') or 0.0
+        if p['spd'] > SPEED_LIMIT_KMH:
+            over_km += hop
+        if p['spd'] > SEVERE_SPEED_KMH:
+            severe_km += hop
+    harsh = {1: 0, 2: 0, 3: 0}
+    for p in points:
+        if p.get('harsh') in harsh:
+            harsh[p['harsh']] += 1
+    harsh_total = sum(harsh.values())
+    gps_km = sum(p['km'] for p in points[1:])
+    harsh_unreliable = harsh_total > 0 and gps_km > 20 and harsh_total / gps_km * 100 > HARSH_SANE_PER_100
+    long_drives, longest = drive_stretches(trips)
     moving = [t for p, t in zip(points, times) if p['spd'] >= MOVING_KMH]
     drivers = []
     for p in points:
@@ -86,7 +112,32 @@ def day_stats(points, trips):
         'last_move': moving[-1] if moving else False,
         'point_count': len(points),
         'drivers': ', '.join(drivers) or False,
+        'over_limit_km': round(over_km, 2),
+        'over_severe_km': round(severe_km, 2),
+        'harsh_accel_count': harsh[1],
+        'harsh_brake_count': harsh[2],
+        'harsh_corner_count': harsh[3],
+        'harsh_unreliable': harsh_unreliable,
+        'crash_count': sum(1 for p in points if p.get('crash')),
+        'long_drive_count': long_drives,
+        'longest_drive_hours': round(longest / 3600.0, 2),
     }
+
+
+def drive_stretches(trips):
+    """(stretches over LONG_DRIVE_S, longest stretch in s), counting driving time
+    as the rule does, not the clock: trips joined by stops shorter than REST_S are
+    one stretch (a 10-minute stop is not a rest), and only their driving adds up."""
+    stretches, last_end = [], None
+    for trip in trips:
+        start, end = _iso_to_dt(trip['start']), _iso_to_dt(trip['end'])
+        driving = (end - start).total_seconds()
+        if stretches and last_end and (start - last_end).total_seconds() < REST_S:
+            stretches[-1] += driving
+        else:
+            stretches.append(driving)
+        last_end = end
+    return sum(1 for x in stretches if x > LONG_DRIVE_S), max(stretches, default=0.0)
 
 
 def day_segments(points, day_start, day_end):
@@ -154,6 +205,24 @@ class KswEagleAssetDay(models.Model):
     used = fields.Boolean('Used', compute='_compute_used', store=True,
                           help='The vehicle drove that day (at least one trip).')
     built_on = fields.Datetime('Read from Eagle', readonly=True)
+    metrics_version = fields.Integer(readonly=True, default=0)
+    # Driving behaviour
+    over_limit_km = fields.Float('Km over 90 km/h', digits=(16, 1), readonly=True, aggregator='sum')
+    over_severe_km = fields.Float('Km over 120 km/h', digits=(16, 1), readonly=True, aggregator='sum')
+    harsh_accel_count = fields.Integer('Harsh Acceleration', readonly=True, aggregator='sum')
+    harsh_brake_count = fields.Integer('Harsh Braking', readonly=True, aggregator='sum')
+    harsh_corner_count = fields.Integer('Harsh Cornering', readonly=True, aggregator='sum')
+    harsh_measured = fields.Boolean('Harsh Driving Measured', readonly=True,
+                                    help='The tracker reports harsh acceleration, braking and cornering, '
+                                         'and its count that day is believable.')
+    harsh_unreliable = fields.Boolean('Harsh Count Not Believable', readonly=True,
+                                      help='Over 100 harsh events per 100 km: the tracker is set wrong.')
+    crash_count = fields.Integer('Crash Alerts', readonly=True, aggregator='sum',
+                                 help="The tracker's crash detection. Mostly road shocks on uncalibrated "
+                                      'trackers: shown for checking, never scored.')
+    long_drive_count = fields.Integer('Drives over 4.5 h without Rest', readonly=True, aggregator='sum',
+                                      help='Over 4.5 hours of driving with no stop of 30 minutes or more.')
+    longest_drive_hours = fields.Float('Longest Drive without Rest', readonly=True, aggregator='max')
 
     _asset_date_uniq = models.Constraint('unique(asset_id, date)', 'One daily record per tracker and day.')
 
@@ -196,8 +265,22 @@ class KswEagleDays(models.AbstractModel):
     def _day_vals(self, asset, day, stats):
         """Values of the stored row. Extended by modules that stamp more (vehicle, department)."""
         vals = {k: v for k, v in stats.items()}
-        vals.update(asset_id=asset.id, date=day, built_on=fields.Datetime.now())
+        harsh = stats['harsh_accel_count'] + stats['harsh_brake_count'] + stats['harsh_corner_count']
+        vals.update(asset_id=asset.id, date=day, built_on=fields.Datetime.now(), metrics_version=METRICS_VERSION,
+                    harsh_measured=not stats['harsh_unreliable'] and (harsh > 0 or self._reports_harsh(asset, day)))
         return vals
+
+    @api.model
+    def _reports_harsh(self, asset, day):
+        """Has this tracker ever sent believable harsh events (on or before ``day``)?
+        Then a day without any is careful driving, not an unconfigured tracker.
+        Read from its daily records, never stamped on the tracker: the nightly
+        build must not write the rows the 30-minute sync rewrites (they
+        deadlocked, 2026-12-20)."""
+        return bool(self.env['ksw.eagle.asset.day'].sudo().search_count([
+            ('asset_id', '=', asset.id), ('date', '<=', day), ('harsh_unreliable', '=', False),
+            '|', '|', ('harsh_accel_count', '>', 0), ('harsh_brake_count', '>', 0), ('harsh_corner_count', '>', 0),
+        ], limit=1))
 
     @api.model
     def _build_day(self, asset, day):
@@ -251,10 +334,12 @@ class KswEagleDays(models.AbstractModel):
     def _build_missing_days(self, back=MAX_EXTERNAL_DAYS - 1):
         started, clock = fields.Datetime.now(), time.monotonic()
         today = local_today()
-        days = [today - timedelta(days=n) for n in range(1, back + 1)]
+        # Oldest first: a day judges harsh driving by what the tracker sent before it (_reports_harsh).
+        days = [today - timedelta(days=n) for n in range(back, 0, -1)]
         assets = self.env['ksw.eagle.asset'].search([('enabled', '=', True)])
         Day = self.env['ksw.eagle.asset.day']
-        done = {(r.asset_id.id, r.date) for r in Day.search([('date', 'in', days)])}
+        done = {(r.asset_id.id, r.date) for r in Day.search([('date', 'in', days),
+                                                             ('metrics_version', '>=', METRICS_VERSION)])}
         todo = [(a, d) for d in days for a in assets if (a.id, d) not in done]
         built, errors = 0, []
         in_cron = bool(self.env.context.get('ir_cron_progress_id'))

@@ -66,6 +66,15 @@ class TestRenewDocument(TransactionCase):
         self.assertEqual(old.state, 'replaced')
         self.assertEqual(old.current_document_id.expiry_date, self.today + timedelta(days=300))
 
+    def test_renews_with_the_fields_the_dialog_sends(self):
+        # The browser sends the owner fields (editable) but not the readonly
+        # type; a type sharing their compute came out empty (KSWCO, 20 Dec 2026).
+        old = self._current('operation_card', self.truck, self.today - timedelta(days=5), number='11-003')
+        self._renew(old, applies_to='vehicle', employee_id=False, vehicle_id=self.truck.id,
+                    number='11-003', expiry_date=self.today + timedelta(days=365))
+        self.assertEqual(old.state, 'replaced')
+        self.assertEqual(old.current_document_id.type_id, self.T['operation_card'])
+
     def test_number_still_required_when_there_was_one(self):
         old = self._current('iqama', self.driver, self.today + timedelta(days=10), number='2999000011')
         with self.assertRaises(UserError):

@@ -274,6 +274,9 @@ class KswEagleExternal(models.AbstractModel):
                 'bat': _sensor(g.get('exbtv')).get('val'),
                 'geo': '',
                 'odo': _float(_sensor(g.get('tlodm')).get('val')) or None,   # the tracker's total odometer
+                # Teltonika Green Driving: 1 harsh acceleration, 2 harsh braking, 3 harsh cornering.
+                'harsh': _int(((g.get('events') or {}).get('grndrgtp') or {}).get('val')) or None,
+                'crash': bool((g.get('events') or {}).get('crshdet')),
             })
         asset = self.env['ksw.eagle.asset'].search([('eagle_id', '=', int(eagle_id))], limit=1)
         return points, {

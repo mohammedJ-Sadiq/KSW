@@ -1,6 +1,6 @@
 {
     'name': 'KSW Eagle IoT',
-    'version': '19.0.2.2.0',
+    'version': '19.0.2.3.0',
     'author': 'KSW - MURTAJA ALBASTI',
     'category': 'Operations/Fleet',
     'summary': 'Live map, assets, trip history, fuel and reports from the Eagle-IoT tracking API',

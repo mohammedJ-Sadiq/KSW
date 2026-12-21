@@ -396,6 +396,11 @@ msgid "Country"
 msgstr "الدولة"
 
 #. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__crash_count
+msgid "Crash Alerts"
+msgstr "تنبيهات الاصطدام"
+
+#. module: KSW_eagle_iot
 #: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_geofence__created_by
 msgid "Created By"
 msgstr "أنشئ بواسطة"
@@ -603,6 +608,11 @@ msgstr "السائقون والموظفون"
 #: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__drivers
 msgid "Drivers Seen"
 msgstr "السائقون المسجّلون"
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__long_drive_count
+msgid "Drives over 4.5 h without Rest"
+msgstr "قيادة تتجاوز 4.5 ساعات دون راحة"
 
 #. module: KSW_eagle_iot
 #. odoo-javascript
@@ -1048,6 +1058,31 @@ msgid "Geofences"
 msgstr "النطاقات الجغرافية"
 
 #. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__harsh_accel_count
+msgid "Harsh Acceleration"
+msgstr "تسارع عنيف"
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__harsh_brake_count
+msgid "Harsh Braking"
+msgstr "كبح عنيف"
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__harsh_corner_count
+msgid "Harsh Cornering"
+msgstr "انعطاف عنيف"
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__harsh_unreliable
+msgid "Harsh Count Not Believable"
+msgstr "عدد الأحداث العنيفة غير موثوق"
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__harsh_measured
+msgid "Harsh Driving Measured"
+msgstr "القيادة العنيفة مرصودة"
+
+#. module: KSW_eagle_iot
 #: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_driver__hire_date
 msgid "Hire Date"
 msgstr "تاريخ التعيين"
@@ -1158,6 +1193,16 @@ msgstr "التكلفة المفوترة"
 #: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_sync_log__kind
 msgid "Kind"
 msgstr "النوع"
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__over_severe_km
+msgid "Km over 120 km/h"
+msgstr "كم فوق 120 كم/س"
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__over_limit_km
+msgid "Km over 90 km/h"
+msgstr "كم فوق 90 كم/س"
 
 #. module: KSW_eagle_iot
 #. odoo-javascript
@@ -1293,6 +1338,11 @@ msgid "Location"
 msgstr "الموقع"
 
 #. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__longest_drive_hours
+msgid "Longest Drive without Rest"
+msgstr "أطول قيادة دون راحة"
+
+#. module: KSW_eagle_iot
 #: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__longitude
 msgid "Longitude"
 msgstr "خط الطول الجغرافي"
@@ -1343,6 +1393,11 @@ msgstr "أقصى كم/س"
 #: model:ir.model,name:KSW_eagle_iot.model_ir_ui_menu
 msgid "Menu"
 msgstr "القائمة"
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__metrics_version
+msgid "Metrics Version"
+msgstr "إصدار المقاييس"
 
 #. module: KSW_eagle_iot
 #: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_category__mileage_alert_km
@@ -1530,6 +1585,11 @@ msgid "Organisation"
 msgstr "التنظيم"
 
 #. module: KSW_eagle_iot
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_asset_day__harsh_unreliable
+msgid "Over 100 harsh events per 100 km: the tracker is set wrong."
+msgstr "أكثر من 100 حدث عنيف لكل 100 كم: إعداد جهاز التتبع خاطئ."
+
+#. module: KSW_eagle_iot
 #. odoo-javascript
 #: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
 msgid "Over 120"
@@ -1539,6 +1599,11 @@ msgstr "أكثر من 120"
 #: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_day_view_search
 msgid "Over 120 km/h"
 msgstr "أكثر من 120 كم/س"
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_asset_day__long_drive_count
+msgid "Over 4.5 hours of driving with no stop of 30 minutes or more."
+msgstr "أكثر من 4.5 ساعات قيادة دون توقف 30 دقيقة أو أكثر."
 
 #. module: KSW_eagle_iot
 #. odoo-javascript
@@ -2045,6 +2110,23 @@ msgstr "رمز السائق في Eagle (عند الربط بالمفتاح)."
 #: code:addons/KSW_eagle_iot/models/eagle_live.py:0
 msgid "The start must be before the end."
 msgstr "يجب أن تكون البداية قبل النهاية."
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_asset_day__harsh_measured
+msgid ""
+"The tracker reports harsh acceleration, braking and cornering, and its count"
+" that day is believable."
+msgstr ""
+"يرصد جهاز التتبع التسارع والكبح والانعطاف العنيف، وعدده في ذلك اليوم موثوق."
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_asset_day__crash_count
+msgid ""
+"The tracker's crash detection. Mostly road shocks on uncalibrated trackers: "
+"shown for checking, never scored."
+msgstr ""
+"رصد الاصطدام في جهاز التتبع. غالباً صدمات طريق في أجهزة غير معايرة: يُعرض "
+"للتحقق ولا يُحتسب أبداً."
 
 #. module: KSW_eagle_iot
 #: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_asset_day__used

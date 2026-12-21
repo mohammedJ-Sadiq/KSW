@@ -392,6 +392,11 @@ msgid "Country"
 msgstr ""
 
 #. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__crash_count
+msgid "Crash Alerts"
+msgstr ""
+
+#. module: KSW_eagle_iot
 #: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_geofence__created_by
 msgid "Created By"
 msgstr ""
@@ -598,6 +603,11 @@ msgstr ""
 #. module: KSW_eagle_iot
 #: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__drivers
 msgid "Drivers Seen"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__long_drive_count
+msgid "Drives over 4.5 h without Rest"
 msgstr ""
 
 #. module: KSW_eagle_iot
@@ -1036,6 +1046,31 @@ msgid "Geofences"
 msgstr ""
 
 #. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__harsh_accel_count
+msgid "Harsh Acceleration"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__harsh_brake_count
+msgid "Harsh Braking"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__harsh_corner_count
+msgid "Harsh Cornering"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__harsh_unreliable
+msgid "Harsh Count Not Believable"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__harsh_measured
+msgid "Harsh Driving Measured"
+msgstr ""
+
+#. module: KSW_eagle_iot
 #: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_driver__hire_date
 msgid "Hire Date"
 msgstr ""
@@ -1145,6 +1180,16 @@ msgstr ""
 #. module: KSW_eagle_iot
 #: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_sync_log__kind
 msgid "Kind"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__over_severe_km
+msgid "Km over 120 km/h"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__over_limit_km
+msgid "Km over 90 km/h"
 msgstr ""
 
 #. module: KSW_eagle_iot
@@ -1281,6 +1326,11 @@ msgid "Location"
 msgstr ""
 
 #. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__longest_drive_hours
+msgid "Longest Drive without Rest"
+msgstr ""
+
+#. module: KSW_eagle_iot
 #: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__longitude
 msgid "Longitude"
 msgstr ""
@@ -1330,6 +1380,11 @@ msgstr ""
 #. module: KSW_eagle_iot
 #: model:ir.model,name:KSW_eagle_iot.model_ir_ui_menu
 msgid "Menu"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__metrics_version
+msgid "Metrics Version"
 msgstr ""
 
 #. module: KSW_eagle_iot
@@ -1516,6 +1571,11 @@ msgid "Organisation"
 msgstr ""
 
 #. module: KSW_eagle_iot
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_asset_day__harsh_unreliable
+msgid "Over 100 harsh events per 100 km: the tracker is set wrong."
+msgstr ""
+
+#. module: KSW_eagle_iot
 #. odoo-javascript
 #: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
 msgid "Over 120"
@@ -1524,6 +1584,11 @@ msgstr ""
 #. module: KSW_eagle_iot
 #: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_day_view_search
 msgid "Over 120 km/h"
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_asset_day__long_drive_count
+msgid "Over 4.5 hours of driving with no stop of 30 minutes or more."
 msgstr ""
 
 #. module: KSW_eagle_iot
@@ -2017,6 +2082,20 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_eagle_iot/models/eagle_live.py:0
 msgid "The start must be before the end."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_asset_day__harsh_measured
+msgid ""
+"The tracker reports harsh acceleration, braking and cornering, and its count"
+" that day is believable."
+msgstr ""
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_asset_day__crash_count
+msgid ""
+"The tracker's crash detection. Mostly road shocks on uncalibrated trackers: "
+"shown for checking, never scored."
 msgstr ""
 
 #. module: KSW_eagle_iot

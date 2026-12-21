@@ -1,6 +1,6 @@
 {
     'name': 'KSW Water Delivery Notes',
-    'version': '19.0.1.29.0',
+    'version': '19.0.1.31.0',
     'summary': 'Issue the water delivery note at the client, online or off',
     'description': """
 Water Delivery Notes
@@ -28,6 +28,9 @@ accounting the finished list.
         'account',
         'hr',
         'KSW_fleet',
+        # A supervisor's Manager Assistant assigns his drivers on Tankers
+        # (res.users._ksw_assisted_manager_ids).
+        'KSW_base_security',
         # Rates are seeded from what BAS actually charged: there is no
         # pricelist table in BAS, so the connector is how we read str10.
         'KSW_ext_sync',

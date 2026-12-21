@@ -35,7 +35,10 @@ class KswDocumentRenewWizard(models.TransientModel):
                                   readonly=False)
     vehicle_id = fields.Many2one('ksw.fleet.vehicle', string='Vehicle', compute='_compute_owner', store=True,
                                  readonly=False)
-    type_id = fields.Many2one('ksw.document.type', string='Document', compute='_compute_owner', store=True,
+    # Its own compute, never _compute_owner's: the dialog sends the owner fields
+    # but not this readonly one, and create() skips a whole compute group when
+    # any of its fields is given, so a shared compute left the type empty.
+    type_id = fields.Many2one('ksw.document.type', string='Document', compute='_compute_type', store=True,
                               readonly=False, domain="[('applies_to', '=', applies_to)]")
     owner_locked = fields.Boolean(compute='_compute_flags')
     owner_name = fields.Char(string='For', compute='_compute_flags')
@@ -62,14 +65,19 @@ class KswDocumentRenewWizard(models.TransientModel):
             if not source:
                 # Add Document: whatever HR (or the caller's defaults) chose.
                 wizard.applies_to = wizard.applies_to or 'employee'
-                wizard.type_id = wizard.type_id
                 wizard.employee_id = wizard.employee_id
                 wizard.vehicle_id = wizard.vehicle_id
                 continue
-            wizard.type_id = source.type_id
             wizard.employee_id = source.employee_id
             wizard.vehicle_id = source.vehicle_id
             wizard.applies_to = 'vehicle' if source.vehicle_id else 'employee'
+
+    @api.depends('document_id', 'requirement_id')
+    def _compute_type(self):
+        for wizard in self:
+            source = wizard.document_id or wizard.requirement_id
+            # Add Document: whatever HR (or the caller's defaults) chose.
+            wizard.type_id = source.type_id if source else wizard.type_id
 
     @api.depends('document_id', 'requirement_id', 'request_id', 'type_id', 'employee_id', 'vehicle_id')
     def _compute_flags(self):

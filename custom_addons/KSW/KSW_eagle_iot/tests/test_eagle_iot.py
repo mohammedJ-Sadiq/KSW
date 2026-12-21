@@ -5,7 +5,7 @@ from unittest.mock import patch
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
-from odoo.addons.KSW_eagle_iot.models.eagle_day import day_segments, day_stats
+from odoo.addons.KSW_eagle_iot.models.eagle_day import day_segments, day_stats, drive_stretches
 from odoo.addons.KSW_eagle_iot.models.eagle_external import status_since
 from odoo.addons.KSW_eagle_iot.models.eagle_live import _LIVE_CACHE
 from odoo.addons.KSW_eagle_iot.models.eagle_sync import SYNC_LOCK
@@ -487,7 +487,7 @@ class TestEagleApiKey(TransactionCase):
                     'km': 0.5 if spd else 0.0, 'odo': odo, 'drv': drv}
         points = [pt(0, 0, False, 1000.0), pt(10, 50, True, 1000.0), pt(40, 0, True, 1025.0),
                   pt(50, 0, False, 1025.0), pt(140, 0, False, 1025.0, 'NO DRIVER')]   # 90 min silent gap
-        trips = [{'max_speed': 130.0}]
+        trips = [{'max_speed': 130.0, 'start': '2026-12-19T06:10:00Z', 'end': '2026-12-19T06:20:00Z'}]
         stats = day_stats(points, trips)
         self.assertEqual(stats['distance_km'], 25.0, 'odometer delta, not the GPS hops')
         self.assertAlmostEqual(stats['driving_hours'], 0.5, places=3)
@@ -561,3 +561,48 @@ class TestEagleApiKey(TransactionCase):
         self.assertEqual(status_since('stopped', motion, None), datetime(2026, 12, 19, 17, 6, 40))
         self.assertFalse(status_since('idle', motion, None))
         self.assertEqual(status_since('offline', motion, 1797737657000), datetime(2026, 12, 20, 3, 34, 17))
+
+    # -- driving behaviour on the daily record ------------------------------------
+    def test_day_stats_measure_behaviour(self):
+        def pt(minute, spd, km=0.0, harsh=None):
+            return {'t': '2026-12-19T%02d:%02d:00Z' % (6 + minute // 60, minute % 60), 'spd': spd, 'ign': True,
+                    'km': km, 'odo': None, 'harsh': harsh}
+        points = [pt(0, 95), pt(10, 125, 16.0, harsh=2), pt(20, 60, 20.0, harsh=1), pt(30, 60, 10.0, harsh=3),
+                  pt(40, 0, 10.0)]
+        stats = day_stats(points, [])
+        self.assertEqual(stats['over_limit_km'], 36.0, 'hops after a fix over 90 km/h')
+        self.assertEqual(stats['over_severe_km'], 20.0, 'hop after the fix over 120 km/h')
+        self.assertEqual((stats['harsh_accel_count'], stats['harsh_brake_count'], stats['harsh_corner_count']),
+                         (1, 1, 1))
+        self.assertFalse(stats['harsh_unreliable'])
+        noisy = [pt(i, 50, 0.1, harsh=1) for i in range(0, 300, 1)]
+        self.assertTrue(day_stats(noisy, [])['harsh_unreliable'], 'hundreds per 100 km is a tracker set wrong')
+
+    def test_drive_stretches_need_a_real_rest(self):
+        def trip(h0, m0, h1, m1):
+            return {'start': '2026-12-19T%02d:%02d:00Z' % (h0, m0), 'end': '2026-12-19T%02d:%02d:00Z' % (h1, m1)}
+        # 02:00-04:00, 10 min stop, 04:10-06:50: one stretch of 4 h 40 driving (the stop is not driving);
+        # then a 40 min rest and 07:30-09:00.
+        trips = [trip(2, 0, 4, 0), trip(4, 10, 6, 50), trip(7, 30, 9, 0)]
+        count, longest = drive_stretches(trips)
+        self.assertEqual(count, 1)
+        self.assertEqual(longest, (4 * 60 + 40) * 60)
+        # 4 h 20 driving with a 10 min stop in it: 4 h 30 on the clock, under the limit.
+        self.assertEqual(drive_stretches([trip(2, 0, 4, 0), trip(4, 10, 6, 30)])[0], 0)
+
+    def test_harsh_counts_only_on_trackers_that_report_them(self):
+        self._fake()
+        self.Api._sync_all()
+        asset = self.env['ksw.eagle.asset'].search([('eagle_id', '=', 66)])
+        quiet = dict(day_stats([], []))
+        self.assertFalse(self.Api._day_vals(asset, datetime(2026, 12, 18).date(), quiet)['harsh_measured'],
+                         'no harsh event ever seen: not measured, not "perfect"')
+        loud = dict(quiet, harsh_brake_count=3)
+        self.assertTrue(self.Api._day_vals(asset, datetime(2026, 12, 19).date(), loud)['harsh_measured'])
+        self.env['ksw.eagle.asset.day'].create(self.Api._day_vals(asset, datetime(2026, 12, 19).date(), loud))
+        self.assertTrue(self.Api._day_vals(asset, datetime(2026, 12, 20).date(), quiet)['harsh_measured'],
+                        'once the tracker reports them, a day without any is careful driving')
+        self.assertFalse(self.Api._day_vals(asset, datetime(2026, 12, 18).date(), quiet)['harsh_measured'],
+                         'a day before the tracker first reported them stays unmeasured')
+        noisy = dict(quiet, harsh_brake_count=900, harsh_unreliable=True)
+        self.assertFalse(self.Api._day_vals(asset, datetime(2026, 12, 21).date(), noisy)['harsh_measured'])

@@ -19,7 +19,9 @@
         </field>
     </record>
 
-    <!-- Water Delivery > Fleet Management: where dispatch assigns drivers.
+    <!-- Water Delivery > Fleet Management: where dispatch sets each driver's
+         clients, the branch and the trip volume. The driver is shown, not
+         chosen: it changes in Vehicle Custody.
 
          Editable in the list on purpose: setting up 370 vehicles one form at
          a time is the job nobody would finish. Only the columns that are
@@ -39,16 +41,10 @@
                        decoration-success="state == 'confirmed'" decoration-warning="state == 'draft'"/>
                 <field name="vehicle_type" readonly="1"/>
                 <field name="plate_number" readonly="1"/>
-                <!-- Two Driver columns, one per audience: a supervisor picks only
-                     from his team (the same reach as the record rules and
-                     `_water_check_team`); an administrator from everyone. -->
-                <field name="driver_id" string="Driver"
-                       groups="!base.group_system"
-                       domain="['|', '|', ('parent_id.user_id', '=', uid), ('parent_id.parent_id.user_id', '=', uid), ('parent_id.parent_id.parent_id.user_id', '=', uid)]"
-                       options="{'no_create': True, 'no_open': True}"/>
-                <field name="driver_id" string="Driver"
-                       groups="base.group_system"
-                       options="{'no_create': True, 'no_open': True}"/>
+                <!-- Read only for everyone: the driver is handed a vehicle in
+                     Vehicle Custody (handover, inspection, TAMM), never here. -->
+                <field name="driver_id" string="Driver" readonly="1"
+                       options="{'no_open': True}"/>
                 <field name="x_picking_type_id" string="Branch"
                        options="{'no_create': True, 'no_open': True}"/>
                 <field name="x_driver_client_ids" string="Clients"
@@ -57,7 +53,8 @@
                        context="{'res_partner_search_mode': 'customer'}"
                        readonly="not driver_id"/>
                 <field name="x_capacity_m3"/>
-                <field name="x_analytic_account_id" optional="show" options="{'no_create': True}"/>
+                <!-- The vehicle's cost centre is accounting's (BAS), shown only. -->
+                <field name="x_analytic_account_id" optional="show" readonly="1"/>
                 <field name="x_tanker_group_ids" string="Groups" widget="many2many_tags"
                        readonly="1" optional="show"/>
                 <field name="state" column_invisible="1"/>
@@ -103,13 +100,14 @@
         <!-- ...and of those, the ones in this supervisor's tanker groups
              (Employees > Configuration > Tanker Groups). Administrators see all. -->
         <field name="domain">[('x_is_own_vehicle', '=', True), ('state', '=', 'confirmed'), ('x_in_my_tanker_groups', '=', True)]</field>
-        <!-- Assigning a driver here MOVES him off his previous tanker. -->
+        <!-- Marks a write as coming from this screen (team and group checks,
+             and the driver refused: Vehicle Custody changes it). -->
         <field name="context">{'ksw_water_tanker_assign': True}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_empty_folder">No tankers.</p>
-            <p>Pick a driver in the Driver column to assign him. Each driver
-               drives one tanker: assigning him here moves him off the one he
-               had. The Water app uses this tanker automatically.</p>
+            <p>Set each tanker's branch, trip volume and its driver's clients
+               here. The driver is handed a vehicle in Vehicle Custody (Change a
+               Driver); the Water app then uses that tanker automatically.</p>
             <p>You see the tankers in your tanker groups. If one is missing,
                ask the Employees administrator to add it to one of your groups.</p>
             <p>The Clients column is the driver's usual client list. Leave it

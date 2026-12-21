@@ -62,20 +62,11 @@ class TestTankerDriverClients(OfflineCaptureCommon):
 
     def test_the_list_follows_the_driver_to_another_tanker(self):
         self.driver.sudo().x_water_client_ids = [(6, 0, self.customer.ids)]
-        Vehicle, _domain = self._screen()
-        Vehicle.browse(self.spare.id).write({'driver_id': self.driver.id})
+        # The custody handover moves him (as superuser), not this screen.
+        self.spare.sudo().write({'driver_id': self.driver.id})
+        self.vehicle.sudo().write({'driver_id': False})
         self.assertEqual(self.spare.x_driver_client_ids, self.customer)
         self.assertFalse(self.vehicle.x_driver_client_ids)
-
-    def test_new_driver_and_his_clients_in_one_save(self):
-        """The list row sends both at once; the clients must land on the
-        driver being assigned, not on the tanker's previous one."""
-        Vehicle, _domain = self._screen()
-        Vehicle.browse(self.spare.id).write({
-            'driver_id': self.driver.id,
-            'x_driver_client_ids': [(6, 0, self.other_client.ids)],
-        })
-        self.assertEqual(self.driver.sudo().x_water_client_ids, self.other_client)
 
     def test_no_clients_on_a_tanker_without_a_driver(self):
         Vehicle, _domain = self._screen()
@@ -183,10 +174,8 @@ class TestSupervisorTeamScope(OfflineCaptureCommon):
         action = self.env.ref('KSW_water_delivery.action_water_tankers')
         Vehicle = self.env['ksw.fleet.vehicle'].with_user(self.dispatcher_user).with_context(
             **dict(eval(action.context)))
-        with self.assertRaisesRegex(UserError, 'not in your team'):
+        with self.assertRaisesRegex(UserError, 'Vehicle Custody'):
             Vehicle.browse(self.their_tanker.id).write({'driver_id': False})
-        with self.assertRaisesRegex(UserError, 'not in your team'):
-            Vehicle.browse(self.vehicle.id).write({'driver_id': self.other_driver.id})
         with self.assertRaisesRegex(UserError, 'not in your team'):
             Vehicle.browse(self.their_tanker.id).write(
                 {'x_driver_client_ids': [(6, 0, self.customer.ids)]})
@@ -195,7 +184,7 @@ class TestSupervisorTeamScope(OfflineCaptureCommon):
         action = self.env.ref('KSW_water_delivery.action_water_tankers')
         views = self.env['ksw.fleet.vehicle'].with_user(self.dispatcher_user).get_views(
             [(action.view_id.id, 'list')])
-        self.assertIn('parent_id.user_id', views['views']['list']['arch'])
+        self.assertIn('driver_id', views['views']['list']['arch'])
 
 
 @tagged('post_install', '-at_install')
@@ -250,7 +239,7 @@ class TestTankerGroups(OfflineCaptureCommon):
         with self.assertRaisesRegex(UserError, 'not in your tanker groups'):
             Vehicle.browse(self.isuzu.id).write({'x_capacity_m3': 10.0})
         with self.assertRaisesRegex(UserError, 'not in your tanker groups'):
-            Vehicle.browse(self.isuzu.id).write({'driver_id': self.driver.id})
+            Vehicle.browse(self.isuzu.id).write({'x_picking_type_id': self.picking_type.id})
 
     def test_adding_a_tanker_to_his_group_shows_it_at_once(self):
         self.tanker_group.with_user(self.hr_admin).vehicle_ids = [(4, self.isuzu.id)]

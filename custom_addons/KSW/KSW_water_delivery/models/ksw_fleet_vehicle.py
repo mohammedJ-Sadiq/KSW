@@ -1,13 +1,13 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-DRIVER_GROUP = 'KSW_water_delivery.group_water_driver'
 DISPATCHER_GROUP = 'KSW_water_delivery.group_water_dispatcher'
 
 # What a dispatcher may change on a vehicle from Water Delivery > Tankers. The
-# vehicle record itself (fleet no., plate, client, type) belongs to fleet/HR;
-# who drives it, out of which branch and how much a trip holds is dispatch's.
-_DISPATCH_FIELDS = {'driver_id', 'x_picking_type_id', 'x_capacity_m3', 'x_driver_client_ids'}
+# vehicle record itself (fleet no., plate, client, type) belongs to fleet/HR,
+# and who drives it to Vehicle Custody (the handover form sets driver_id);
+# out of which branch, for which clients and how much a trip holds is dispatch's.
+_DISPATCH_FIELDS = {'x_picking_type_id', 'x_capacity_m3', 'x_driver_client_ids'}
 
 
 class KswFleetVehicle(models.Model):
@@ -37,9 +37,9 @@ class KswFleetVehicle(models.Model):
 
     # The driver's client list (`hr.employee.x_water_client_ids`), shown and
     # edited from the tanker. Dispatch has no HR rights, so the employee form
-    # is out of reach for them, and Tankers is already where they decide who
-    # drives what. The list belongs to the DRIVER, not the truck: move him to
-    # another tanker and his clients go with him. No `groups=` (gotcha #31).
+    # is out of reach for them, and Tankers is where they see who drives what.
+    # The list belongs to the DRIVER, not the truck: hand him another tanker
+    # and his clients go with him. No `groups=` (gotcha #31).
     x_driver_client_ids = fields.Many2many(
         'res.partner', string="Driver's Clients",
         compute='_compute_driver_client_ids', inverse='_inverse_driver_client_ids',
@@ -62,8 +62,8 @@ class KswFleetVehicle(models.Model):
             if not vehicle.driver_id:
                 if vehicle.x_driver_client_ids:
                     raise UserError(_(
-                        '%s has no driver. Assign the driver first, then his '
-                        'clients.', vehicle.name))
+                        '%s has no driver. The driver is handed the vehicle in '
+                        'Vehicle Custody; then set his clients here.', vehicle.name))
                 continue
             # sudo(): authority was checked above, and write() has already
             # limited a non-HR user to the dispatch fields.
@@ -141,32 +141,41 @@ class KswFleetVehicle(models.Model):
             extra = set(vals) - _DISPATCH_FIELDS
             if extra:
                 raise UserError(_(
-                    'From Water Delivery you can only change the driver, his '
-                    'clients, the branch and the trip volume of a tanker. Ask '
-                    'fleet/HR to change anything else.'))
+                    'From Water Delivery you can only change the clients, the '
+                    'branch and the trip volume of a tanker. The driver changes '
+                    'in Vehicle Custody; ask fleet/HR to change anything else.'))
         if self.env.context.get('ksw_water_tanker_assign'):
+            # Dec 2026: who drives a vehicle is Vehicle Custody's (handover,
+            # inspection, TAMM); Tankers only shows it, for everyone.
+            if 'driver_id' in vals and not self.env.su:
+                raise UserError(_(
+                    'The driver of a tanker changes in Vehicle Custody (Change a '
+                    'Driver), not from Water Delivery.'))
             self._water_check_team(vals)
-        if vals.get('driver_id') and self.env.context.get('ksw_water_tanker_assign'):
-            self._water_check_driver(vals['driver_id'])
-        res = super().write(vals)
-        if vals.get('driver_id') and self.env.context.get('ksw_water_tanker_assign'):
-            self._water_move_driver_off_other_tankers(vals['driver_id'])
-        return res
+        return super().write(vals)
+
+    @api.model
+    def _water_team_user_ids(self, user):
+        """The user and the supervisors he assists. An assistant has no team
+        of his own (the drivers report to his supervisor), yet keeping their
+        tankers' clients and branch is the work he is there to do (KSWCO, Dec
+        2026: Ahmed Moftah for Mishal). Tankers only: deliveries and client
+        locations stay with the supervisor, whose decisions they are."""
+        return [user.id] + user._ksw_assisted_manager_ids()
 
     @api.model
     def _water_team_domain(self, user):
-        """The drivers a supervisor answers for: up to three levels below him
-        in hr.employee.parent_id. Same reach as the record rules in
-        security.xml, which spell it out for the same reason (no child_of)."""
-        return ['|', '|', ('parent_id.user_id', '=', user.id),
-                ('parent_id.parent_id.user_id', '=', user.id),
-                ('parent_id.parent_id.parent_id.user_id', '=', user.id)]
+        """The drivers whose tankers he keeps: up to three levels below him,
+        or below a supervisor he assists, in hr.employee.parent_id."""
+        ids = self._water_team_user_ids(user)
+        return ['|', '|', ('parent_id.user_id', 'in', ids),
+                ('parent_id.parent_id.user_id', 'in', ids),
+                ('parent_id.parent_id.parent_id.user_id', 'in', ids)]
 
     def _water_check_team(self, vals):
         """From Water Delivery > Tankers a supervisor edits only the tankers
-        in his tanker groups, and moves only his own team: the tanker must be
-        free or driven by one of his drivers, and the driver he puts on it must
-        be one of his. Administrators are exempt."""
+        in his tanker groups, and sets clients only for his own team's drivers.
+        Administrators are exempt."""
         user = self.env.user
         if self.env.su or user.has_group('base.group_system'):
             return
@@ -178,37 +187,11 @@ class KswFleetVehicle(models.Model):
                     '%s is not in your tanker groups. Ask the Employees '
                     'administrator to add it to one of your groups.',
                     ', '.join(foreign.mapped('name'))))
-        if not ({'driver_id', 'x_driver_client_ids'} & set(vals)):
+        if 'x_driver_client_ids' not in vals:
             return
-        Employee = self.env['hr.employee'].sudo()
-        team = Employee.search(self._water_team_domain(user))
+        team = self.env['hr.employee'].sudo().search(self._water_team_domain(user))
         outside = self.sudo().driver_id - team
-        if vals.get('driver_id') and Employee.browse(vals['driver_id']) not in team:
-            outside |= Employee.browse(vals['driver_id'])
         if outside:
             raise UserError(_(
-                '%s is not in your team, so you cannot change his tanker or his '
-                'clients. Ask his own supervisor.', ', '.join(outside.mapped('name'))))
-
-    @api.model
-    def _water_check_driver(self, employee_id):
-        """An assignment is only useful if the driver can open the app."""
-        employee = self.env['hr.employee'].sudo().browse(employee_id)
-        user = employee.user_id
-        if not user or not user.has_group(DRIVER_GROUP):
-            raise UserError(_(
-                '%s has no Water Delivery driver login, so he could not issue '
-                'notes on this tanker. Ask the administrator to link his user '
-                'and give it the Driver role first.', employee.name))
-
-    def _water_move_driver_off_other_tankers(self, employee_id):
-        """Assigning a driver here MOVES him: one tanker per driver, or the
-        app refuses to guess (`stock.picking._water_assigned_vehicle`). Only
-        from this screen -- in Workshop, "default driver" is just information
-        and HR may legitimately put one name on several vehicles."""
-        others = self.sudo().search([
-            ('driver_id', '=', employee_id), ('state', '=', 'confirmed'),
-            ('id', 'not in', self.ids),
-        ])
-        if others:
-            others.with_context(ksw_water_tanker_assign=False).write({'driver_id': False})
+                '%s is not in your team, so you cannot change his clients. Ask '
+                'his own supervisor.', ', '.join(outside.mapped('name'))))
