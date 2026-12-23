@@ -120,7 +120,12 @@
             width: 52px;
         }
     }
-    .o_action_manager .o_form_view:has(.o_form_statusbar > .o_statusbar_buttons > .btn) .o_content {
+    // The room for the bar goes on what is inside .o_content: on a phone
+    // .o_content keeps the height of the screen and its content overflows, so
+    // a padding on .o_content itself reserved nothing and the last field of a
+    // long form with no chatter sat under the bar (Review Note on a payroll
+    // finding, Dec 2026).
+    .o_action_manager .o_form_view:has(.o_form_statusbar > .o_statusbar_buttons > .btn) .o_content > :last-child {
         padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
     }
     // The bar lives inside the status bar, which the theme makes a sticky

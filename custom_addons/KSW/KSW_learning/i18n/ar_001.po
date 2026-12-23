@@ -909,3 +909,24 @@ msgstr "الشاشة التي يعرضها الفيديو. إذا صُوِّر �
 #: model:ir.model.constraint,message:KSW_learning.constraint_ksw_learning_media_lesson_lang_unique
 msgid "This lesson already has a video in that language for that screen."
 msgstr "لهذا الدرس فيديو بهذه اللغة لهذه الشاشة."
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_media__steps
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_form
+msgid "Steps for This Video"
+msgstr "خطوات هذا الفيديو"
+
+#. module: KSW_learning
+#: model:ir.model.fields,help:KSW_learning.field_ksw_learning_media__steps
+msgid "The written steps shown under this video. Leave empty when the steps of the lesson fit it: fill it when the task is done differently on this screen."
+msgstr "الخطوات المكتوبة التي تظهر تحت هذا الفيديو. اتركه فارغًا إذا كانت خطوات الدرس تناسبه، واملأه إذا اختلفت طريقة العمل على هذه الشاشة."
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_form
+msgid "Own Steps"
+msgstr "خطوات خاصة"
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_form
+msgid "Leave empty when the steps of the lesson fit this video. Fill it when the task is done differently on this screen."
+msgstr "اتركه فارغًا إذا كانت خطوات الدرس تناسب هذا الفيديو، واملأه إذا اختلفت طريقة العمل على هذه الشاشة."

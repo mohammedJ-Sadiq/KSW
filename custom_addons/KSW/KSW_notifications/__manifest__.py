@@ -1,6 +1,6 @@
 {
     'name': 'KSW - Notifications',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'author': 'Mohammed Sadiq',
     'summary': 'One page for every notification, and a choice per app: email now, a daily summary, or Odoo only',
     'description': """
@@ -14,6 +14,8 @@ notification ("Client locations to approve", "Workshop requests") has its own.
   its inbox only to users whose general setting is "in Odoo".
 * A notification clears itself: when its record is opened, when the person
   acts on the record, and when the step it announced was done by someone else.
+* "The system is being updated" shows only while it is, to whoever is in Odoo
+  at that moment, and closes itself when the update is done.
 
 Applies to every document with a chatter, with no code in the other apps.
     """,
@@ -33,6 +35,7 @@ Applies to every document with a chatter, with no code in the other apps.
             'KSW_notifications/static/src/notifications.js',
             'KSW_notifications/static/src/notifications.xml',
             'KSW_notifications/static/src/notifications.scss',
+            'KSW_notifications/static/src/system_update.js',
         ],
     },
     'post_init_hook': 'post_init_hook',

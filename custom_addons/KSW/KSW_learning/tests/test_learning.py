@@ -187,6 +187,52 @@ class TestLearningCentre(TransactionCase):
         rule = scss.split('html .o_web_client > .o_action_manager > .o_action.ksw_learn {')[1].split('}')[0]
         self.assertIn('overflow-y: auto', rule)
 
+    def test_computer_video_sits_above_the_steps(self):
+        """Beside a 16:9 video the written steps were left a column too narrow
+        to read and the screen switch fell below the fold (Dec 2026, first
+        lessons with both videos): a computer video stacks above the steps."""
+        from odoo.tools import file_open
+        with file_open('KSW_learning/static/src/centre/centre.scss') as handle:
+            scss = handle.read()
+        with file_open('KSW_learning/static/src/centre/centre.xml') as handle:
+            arch = handle.read()
+        rule = scss.split('&.ksw_learn_lesson_wide {')[1].split('}')[0]
+        self.assertIn('flex-direction: column', rule)
+        self.assertIn("ksw_learn_lesson_wide: media and media.screen === 'computer'", arch)
+
+    def test_card_picture_is_in_the_readers_language(self):
+        """A lesson filmed in both languages shows each reader the poster of
+        his own: the first video's (Arabic) poster was shown to everybody."""
+        lesson = self._lesson(menu_id=self.app_all.id)
+        Media = self.env['ksw.learning.media']
+        arabic = Media.create({'lesson_id': lesson.id, 'lang': 'ar', 'video': MP4, 'poster': PNG})
+        english = Media.create({'lesson_id': lesson.id, 'lang': 'en', 'video': MP4, 'poster': PNG})
+        self.reader.lang = 'en_US'
+        self.assertIn('/%s/poster' % english.id, self._cards(self.reader)[lesson.id]['poster'])
+        self.env['res.lang']._activate_lang('ar_001')
+        self.assertEqual(lesson.media_ids.with_context(lang='ar_001')._for_screen('phone')[:1], arabic)
+
+    def test_video_with_its_own_steps(self):
+        """The same task reads differently on the other screen ("select" in a
+        menu bar, not "tap" in a menu button): a video may carry its own
+        written steps, and the lesson's are used when it has none."""
+        lesson = self._lesson(menu_id=self.app_all.id, body_en='<ol><li>Tap the menu button</li></ol>')
+        Media = self.env['ksw.learning.media']
+        phone = Media.create({'lesson_id': lesson.id, 'lang': 'en', 'video': MP4})
+        computer = Media.create({
+            'lesson_id': lesson.id, 'lang': 'en', 'screen': 'computer', 'video': MP4,
+            'steps': '<ol><li>Select the menu at the top</li></ol>'})
+        arabic = Media.create({
+            'lesson_id': lesson.id, 'lang': 'ar', 'screen': 'computer', 'video': MP4,
+            'steps': '<ol><li>اختر القائمة</li></ol>'})
+        opened = self.Lesson.with_user(self.reader).ksw_learning_open(lesson.id)
+        by_id = {media['id']: media for media in opened['media']}
+        self.assertIn('Tap the menu button', opened['body'])
+        self.assertFalse(by_id[phone.id]['body'])
+        self.assertIn('Select the menu at the top', by_id[computer.id]['body'])
+        self.assertEqual(by_id[computer.id]['body_dir'], 'ltr')
+        self.assertEqual(by_id[arabic.id]['body_dir'], 'rtl')
+
     def test_search_without_an_answer_is_kept(self):
         as_reader = self.Lesson.with_user(self.reader)
         self.assertFalse(as_reader.ksw_learning_searched('ab', 0))

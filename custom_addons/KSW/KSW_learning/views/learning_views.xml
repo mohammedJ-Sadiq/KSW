@@ -108,14 +108,31 @@
                     </group>
                     <group string="Videos">
                         <field name="media_ids" nolabel="1" colspan="2">
-                            <list editable="bottom">
+                            <list>
                                 <field name="sequence" widget="handle"/>
                                 <field name="lang"/>
                                 <field name="screen"/>
-                                <field name="filename" column_invisible="1"/>
-                                <field name="video" filename="filename"/>
+                                <field name="filename"/>
                                 <field name="poster" widget="image" options="{'size': [54, 96]}"/>
+                                <field name="steps" string="Own Steps" widget="boolean" readonly="1"/>
                             </list>
+                            <form>
+                                <group>
+                                    <group>
+                                        <field name="lang"/>
+                                        <field name="screen" widget="radio" options="{'horizontal': true}"/>
+                                    </group>
+                                    <group>
+                                        <field name="filename" invisible="1"/>
+                                        <field name="video" filename="filename"/>
+                                        <field name="poster" widget="image" options="{'size': [160, 160]}"/>
+                                    </group>
+                                </group>
+                                <group string="Steps for This Video">
+                                    <div class="text-muted" colspan="2">Leave empty when the steps of the lesson fit this video. Fill it when the task is done differently on this screen.</div>
+                                    <field name="steps" nolabel="1" colspan="2"/>
+                                </group>
+                            </form>
                         </field>
                     </group>
                     <group string="Written Steps (Arabic)">

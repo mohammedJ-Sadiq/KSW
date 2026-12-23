@@ -43,7 +43,18 @@ export class KswLessonDialog extends Component {
             lang: first ? first.lang : null,
             screen: this.env.isSmall ? "phone" : "computer",
         });
-        this.body = this.props.lesson.body ? markup(this.props.lesson.body) : "";
+    }
+
+    /** The written steps: the video's own when it has them, the lesson's otherwise. */
+    get body() {
+        const media = this.media;
+        const html = (media && media.body) || this.props.lesson.body;
+        return html ? markup(html) : "";
+    }
+
+    get bodyDir() {
+        const media = this.media;
+        return media && media.body ? media.body_dir : this.props.lesson.body_dir;
     }
 
     get sameLang() {

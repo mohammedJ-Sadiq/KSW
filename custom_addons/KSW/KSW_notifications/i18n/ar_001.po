@@ -710,3 +710,26 @@ msgstr "تغيير ما يصلك بالبريد"
 #: code:addons/KSW_notifications/models/res_users.py:0
 msgid "%s notifications you have not opened"
 msgstr "%s من الإشعارات لم تفتحها"
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/system_update.js:0
+msgid "System Update"
+msgstr "تحديث النظام"
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/system_update.js:0
+msgid "The system is being updated until about %s. Some screens may pause; please save your work."
+msgstr "النظام قيد التحديث حتى الساعة %s تقريبًا. قد تتوقف بعض الشاشات مؤقتًا، فضلًا احفظ عملك."
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/system_update.js:0
+msgid "The update is finished. Please refresh the page."
+msgstr "اكتمل تحديث النظام. فضلًا حدّث الصفحة."
+
+#. module: KSW_notifications
+#: model:ir.model,name:KSW_notifications.model_ksw_system_update
+msgid "System Update Notice"
+msgstr "إشعار تحديث النظام"

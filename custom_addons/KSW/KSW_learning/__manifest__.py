@@ -1,6 +1,6 @@
 {
     'name': 'KSW - Learning Centre',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.1.1',
     'author': 'Mohammed Albadr',
     'summary': 'Short videos, written steps and rules for every app, opened from the screen you are on',
     'description': """

@@ -317,10 +317,12 @@ html .o_web_client > .o_action_manager > .o_action.ksw_learn {
         border-radius: 12px;
         background: #000;
     }
+    // A lesson filmed on a computer: the video takes the width and the written steps go under it,
+    // so its height is held back to leave the screen switch and the first steps in view.
     &.ksw_learn_player_wide video {
         width: 100%;
+        max-width: calc(58vh * 16 / 9);
         height: auto;
-        max-height: 76vh;
         aspect-ratio: 16 / 9;
     }
 }
@@ -412,6 +414,14 @@ html .o_web_client > .o_action_manager > .o_action.ksw_learn {
             flex: 1 1 auto;
             max-height: 664px;
             overflow-y: auto;
+        }
+        &.ksw_learn_lesson_wide {
+            flex-direction: column;
+
+            .ksw_learn_read {
+                max-height: none;
+                overflow-y: visible;
+            }
         }
     }
 }

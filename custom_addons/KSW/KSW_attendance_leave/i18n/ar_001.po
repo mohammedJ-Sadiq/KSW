@@ -79,12 +79,6 @@ msgstr ""
 "%(person)s في %(leave_type)s: %(duration)s (%(start)s — %(count)s سجلات)"
 
 #. module: KSW_attendance_leave
-#. odoo-python
-#: code:addons/KSW_attendance_leave/models/biometric_device_details.py:0
-msgid "%d minutes ago"
-msgstr "منذ %d دقائق مضت"
-
-#. module: KSW_attendance_leave
 #: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.biometric_device_details_view_form_ksw
 msgid ""
 "<strong>Download Specific Attendance:</strong> Re-downloads\n"

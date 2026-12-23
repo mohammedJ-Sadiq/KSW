@@ -761,3 +761,26 @@ msgstr ""
 #: code:addons/KSW_notifications/models/res_users.py:0
 msgid "%s notifications you have not opened"
 msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/system_update.js:0
+msgid "System Update"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/system_update.js:0
+msgid "The system is being updated until about %s. Some screens may pause; please save your work."
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/system_update.js:0
+msgid "The update is finished. Please refresh the page."
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model,name:KSW_notifications.model_ksw_system_update
+msgid "System Update Notice"
+msgstr ""

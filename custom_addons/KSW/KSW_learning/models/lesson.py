@@ -315,6 +315,9 @@ class KswLearningLesson(models.Model):
                 'url': '/web/content/ksw.learning.media/%s/video?filename=%s' % (
                     media.id, media.filename or 'lesson.mp4'),
                 'poster': media.poster and '/web/image/ksw.learning.media/%s/poster' % media.id or '',
+                # Its own steps when the task is done differently on this screen.
+                'body': media.steps or '',
+                'body_dir': media._steps_dir(),
             } for media in lesson.media_ids],
             'action': lesson._start_action(),
         }
@@ -440,6 +443,7 @@ class KswLearningLesson(models.Model):
                     'video': read(media['video']),
                     'filename': os.path.basename(media['video']),
                     'poster': read(media['poster']) if media.get('poster') else False,
+                    'steps': media.get('body') or False,
                 }
                 existing = lesson.media_ids.filtered(lambda m: m.lang == lang and m.screen == screen)
                 if existing:

@@ -33,6 +33,13 @@ class KswLearningMedia(models.Model):
     video = fields.Binary(attachment=True, required=True)
     filename = fields.Char()
     poster = fields.Image(max_width=1280, max_height=1280)
+    # The lesson's own steps are written for the screen it was first filmed on.
+    # On the other screen the same task reads differently (a menu bar and not a
+    # menu button, "select" and not "tap"), so that video carries its own.
+    steps = fields.Html(
+        string='Steps for This Video', sanitize=True,
+        help='The written steps shown under this video. Leave empty when the steps of the lesson fit it: '
+             'fill it when the task is done differently on this screen.')
 
     _lesson_lang_unique = models.Constraint(
         'unique(lesson_id, lang, screen)', 'This lesson already has a video in that language for that screen.')
@@ -47,6 +54,13 @@ class KswLearningMedia(models.Model):
                 label = '%s, %s' % (label, screens['computer'])
             media.display_name = '%s (%s)' % (media.lesson_id.name or '', label)
 
+    def _steps_dir(self):
+        self.ensure_one()
+        return 'rtl' if self.lang in ('ar', 'ur') else 'ltr'
+
     def _for_screen(self, screen):
-        """These videos, the ones filmed on `screen` first."""
-        return self.sorted(lambda m: m.screen != screen)
+        """These videos, the ones filmed on `screen` first and, among those,
+        the one in the reader's language: its poster is the lesson's picture,
+        and an English reader was shown Arabic posters."""
+        lang = 'ar' if (self.env.lang or '').startswith('ar') else 'en'
+        return self.sorted(lambda m: (m.screen != screen, m.lang != lang))

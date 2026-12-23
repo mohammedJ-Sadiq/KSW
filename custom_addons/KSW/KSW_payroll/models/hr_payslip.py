@@ -727,6 +727,17 @@ class HrPayslip(models.Model):
             confirmed_leaves = confirmed_leaves.filtered(
                 lambda l: payslip.id not in l.x_vacation_payslip_ids.ids
             )
+        # An unpaid leave that began inside this period with no settlement
+        # of it in the period (unpaid leaves before Sep 2026 had none,
+        # KSWCO SLIP/13329): nothing paid the days before departure, so this
+        # payslip still reads them from attendance, as it always did.
+        confirmed_leaves = confirmed_leaves.filtered(
+            lambda l: not self.env['hr.leave']._is_unpaid_settlement(l)
+            or l.request_date_from < payslip.date_from
+            or l.x_vacation_payslip_ids.filtered(
+                lambda s: s.state != 'cancel' and not s.x_is_vacation_preview
+                and s.date_from <= payslip.date_to
+                and s.date_to >= payslip.date_from))
         return confirmed_leaves.sorted('x_return_date')[-1:]
 
     def _ksw_return_reason(self, leave):

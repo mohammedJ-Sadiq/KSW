@@ -6,6 +6,7 @@ from markupsafe import Markup
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
+from odoo.tools import format_datetime
 
 _logger = logging.getLogger(__name__)
 
@@ -83,7 +84,7 @@ class BiometricDeviceDetailsKSW(models.Model):
 
     @api.model
     def cron_check_stale_devices(self):
-        """Email base.group_system users when a device stops syncing.
+        """Notify base.group_system users when a device stops syncing.
 
         last_download_time only moves forward on a *successful* connect,
         so a device that's down simply stops advancing it. The download
@@ -122,17 +123,19 @@ class BiometricDeviceDetailsKSW(models.Model):
 
     def _send_stale_alert(self):
         self.ensure_one()
-        recipients = self.env.ref('base.group_system').users.filtered('email')
+        # all_user_ids: also who is an administrator through another role.
+        recipients = self.env.ref('base.group_system').all_user_ids.filtered(
+            lambda user: user.active and not user.share)
         if not recipients:
             _logger.warning(
-                "Device %s is stale but no base.group_system user has an "
-                "email configured to alert.", self.name)
+                "Device %s is stale but there is no Settings administrator "
+                "to alert.", self.name)
             return
 
-        minutes_str = _('never synced')
+        since = _('never synced')
         if self.last_download_time:
-            minutes = int((fields.Datetime.now() - self.last_download_time).total_seconds() // 60)
-            minutes_str = _('%d minutes ago') % minutes
+            since = format_datetime(
+                self.env, self.last_download_time, tz=self.tz or 'Asia/Riyadh')
 
         body = Markup(
             '<p>Biometric device <b>%(name)s</b> (%(ip)s:%(port)s) has not '
@@ -148,15 +151,17 @@ class BiometricDeviceDetailsKSW(models.Model):
             'name': self.name,
             'ip': self.device_ip,
             'port': self.port_number,
-            'since': minutes_str,
+            'since': since,
         }
 
-        self.env['mail.mail'].sudo().create({
-            'subject': _('Biometric device "%s" sync is stale') % self.name,
-            'body_html': body,
-            'email_to': ','.join(recipients.mapped('email')),
-            'auto_delete': True,
-        }).send()
+        # A notification, never a raw mail.mail: Odoo or email is each person's
+        # own setting. The device has no chatter, hence model and res_id.
+        self.env['mail.thread'].sudo().message_notify(
+            model=self._name, res_id=self.id,
+            partner_ids=recipients.partner_id.ids,
+            author_id=self.env.ref('base.partner_root').id,
+            subject=_('Biometric device "%s" sync is stale') % self.name,
+            body=body)
         _logger.warning(
             "Sent stale-sync alert for device %s to %s",
-            self.name, ', '.join(recipients.mapped('email')))
+            self.name, ', '.join(recipients.mapped('login')))

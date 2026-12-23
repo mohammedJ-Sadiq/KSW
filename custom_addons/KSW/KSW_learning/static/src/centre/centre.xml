@@ -87,7 +87,7 @@
 
     <t t-name="KSW_learning.LessonDialog">
         <Dialog title="props.lesson.name" size="dialogSize" contentClass="'ksw_learn_dialog'">
-            <div class="ksw_learn_lesson" t-att-class="{ ksw_learn_lesson_text: !media }">
+            <div class="ksw_learn_lesson" t-att-class="{ ksw_learn_lesson_text: !media, ksw_learn_lesson_wide: media and media.screen === 'computer' }">
                 <div t-if="media" class="ksw_learn_player" t-att-class="{ ksw_learn_player_wide: media.screen === 'computer' }">
                     <video t-att-src="media.url" t-att-poster="media.poster" t-key="media.id" controls="controls"
                            playsinline="playsinline" preload="metadata" t-on-ended="onEnded"/>
@@ -104,7 +104,7 @@
                 </div>
                 <div class="ksw_learn_read">
                     <p t-if="props.lesson.summary" class="ksw_learn_when" t-esc="props.lesson.summary"/>
-                    <div t-if="body" class="ksw_learn_body" t-att-dir="props.lesson.body_dir" t-out="body"/>
+                    <div t-if="body" class="ksw_learn_body" t-att-dir="bodyDir" t-out="body"/>
                 </div>
             </div>
             <t t-set-slot="footer">

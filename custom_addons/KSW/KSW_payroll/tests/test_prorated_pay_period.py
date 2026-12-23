@@ -381,6 +381,22 @@ class TestProratedPayPeriodUnit(_ProratedCommon):
         self.assertFalse(self._wd(july, 'ATT_ABS'))
         self._assert_prorated(july, 31, 17, 'unpaid return month')
 
+    def test_unpaid_leave_without_a_settlement_keeps_the_month_whole(self):
+        """Unpaid leave 5-21 Aug, back 22 Aug, and no settlement (before Sep
+        2026 unpaid leave had none, KSWCO SLIP/13329): the August payslip
+        still pays 1-4 Aug from attendance and deducts the leave days."""
+        emp = self._employee('Unpaid No Settlement')
+        self._attend(emp, date(2026, 8, 1), date(2026, 8, 4))
+        self._leave_sql(emp, date(2026, 8, 5), date(2026, 8, 21),
+                        self._unpaid_type(), state='validate', chain='approved',
+                        ret_state='hr_confirmed', ret_date=date(2026, 8, 22))
+        self._attend(emp, date(2026, 8, 22), date(2026, 8, 31))
+        aug = self._slip(emp, date(2026, 8, 1), date(2026, 8, 31))
+        aug.compute_sheet()
+        self.assertFalse(self._wd(aug, 'OFF_PERIOD'))
+        self.assertEqual(self._wd(aug, 'WORK100').number_of_days, 14)
+        self.assertEqual(self._total(aug, 'BASIC'), WAGE)
+
     def test_month_entirely_before_the_return_pays_nothing(self):
         """Away 20 Jun - 10 Aug, back 11 Aug: a July payslip has an empty
         window. It used to skip the off days and pay the whole month."""
