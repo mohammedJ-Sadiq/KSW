@@ -109,7 +109,10 @@ class HrPayslip(models.Model):
             # No payroll tier at all: Odoo's own AccessError, not ours.
             self.check_access('write')
             raise _officer_error()
-        return super(HrPayslip, self.with_context(**{SYSTEM_CTX: True})
+        # The caller may compute; the computation itself is the system's.
+        # It reads what the Officer tier cannot (contract dates, wages, the
+        # leave a settlement pays), so it runs under sudo (pitfall #5).
+        return super(HrPayslip, self.sudo().with_context(**{SYSTEM_CTX: True})
                      ).compute_sheet()
 
     def action_payslip_done(self):

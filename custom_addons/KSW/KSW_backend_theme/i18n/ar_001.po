@@ -867,3 +867,8 @@ msgstr "عرض الكل"
 #: code:addons/KSW_backend_theme/static/src/home/home.xml:0
 msgid "Show less"
 msgstr "عرض أقل"
+
+#. module: KSW_backend_theme
+#: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_learning_to_check
+msgid "Lessons to check after an update"
+msgstr "دروس تحتاج مراجعة بعد التحديث"

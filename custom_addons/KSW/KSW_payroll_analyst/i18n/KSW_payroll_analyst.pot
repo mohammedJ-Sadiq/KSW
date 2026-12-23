@@ -1019,3 +1019,33 @@ msgid ""
 "Press Check Payroll before the bank file: it compares the month with the "
 "last one, the deductions and the bank accounts."
 msgstr ""
+
+#. module: KSW_payroll_analyst
+#. odoo-python
+#: code:addons/KSW_payroll_analyst/models/hr_payslip.py:0
+msgid "The salary lines pay only the days of this pay period. %(why)s"
+msgstr ""
+
+#. module: KSW_payroll_analyst
+#. odoo-python
+#: code:addons/KSW_payroll_analyst/models/payroll_analyst.py:0
+msgid "Settlement missed attendance that arrived later"
+msgstr ""
+
+#. module: KSW_payroll_analyst
+#. odoo-python
+#: code:addons/KSW_payroll_analyst/models/payroll_analyst.py:0
+msgid "On the settlement"
+msgstr ""
+
+#. module: KSW_payroll_analyst
+#. odoo-python
+#: code:addons/KSW_payroll_analyst/models/payroll_analyst.py:0
+msgid "Absent days before departure"
+msgstr ""
+
+#. module: KSW_payroll_analyst
+#. odoo-python
+#: code:addons/KSW_payroll_analyst/models/payroll_analyst.py:0
+msgid "The settlement was computed before this attendance arrived, and no other payslip pays these days. Raise a Salary Revision Request for this period: the revision pays about %(owed)s."
+msgstr ""

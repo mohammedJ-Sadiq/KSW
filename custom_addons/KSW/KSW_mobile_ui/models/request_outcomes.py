@@ -22,6 +22,19 @@ class KswDeduction(models.Model):
             return ' · '.join(p for p in (self.type_id.name, amount, plan) if p)
         return ' · '.join(p for p in (self.type_id.name, amount) if p)
 
+    def _ksw_todo_subtitle(self):
+        """A loan stays `draft` through its whole approval chain: say the step it
+        waits at ("Pending DM Approval"), not "Draft"."""
+        self.ensure_one()
+        field = self._fields.get('approval_state')
+        if field and self.state == 'draft' and self.approval_state:
+            return dict(field._description_selection(self.env)).get(self.approval_state, '')
+        return super()._ksw_todo_subtitle()
+
+    def _ksw_request_kind(self):
+        """My requests lists loans only: "Loan", not the model's name."""
+        return _('Loan') if self.is_loan else super()._ksw_request_kind()
+
 
 class KswPaySubmission(models.Model):
     _inherit = 'ksw.pay.submission'

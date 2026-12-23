@@ -394,6 +394,9 @@ class TestFleetAllocation(TransactionCase):
             self._decide_release(release.release_line_ids, decision='keep')
 
     def test_held_vehicle_waits_for_its_checkup(self):
+        """Still in its checkup, a held vehicle is given now and moves by
+        itself once received (KSWCO 2026-12-22: T099 and seven trailers were
+        missing from the GM's picker for a week)."""
         release = self._release(self.user_a, self.dept_a, self.isuzu_a1)
         self._decide_release(release.release_line_ids, decision='holding')
         checkup = self.isuzu_a1.x_checkup_request_id
@@ -402,16 +405,44 @@ class TestFleetAllocation(TransactionCase):
         line = addition.addition_line_ids
         wizard = self.env['ksw.fleet.allocate.wizard'].with_user(self.gm).create(
             {'addition_line_id': line.id, 'mode': 'internal'})
-        self.assertNotIn(self.isuzu_a1, wizard.available_vehicle_ids)
-        with self.assertRaises(UserError):  # nor through the back door
-            self.isuzu_a1.sudo()._ksw_fleet_start_transfer(self.dept_b, addition_line=line.sudo())
-        self._receive_vehicle(checkup)  # received: kept at the workshop, the request completes
-        self.assertEqual(checkup.state, 'completed')
-        self.isuzu_a1.invalidate_recordset(['x_checkup_open'])
-        wizard.invalidate_recordset(['available_vehicle_ids'])
         self.assertIn(self.isuzu_a1, wizard.available_vehicle_ids)
+        self.assertIn(self.isuzu_a1, wizard.after_checkup_vehicle_ids)
+        with self.assertRaises(UserError):  # never moved before its checkup
+            self.isuzu_a1.sudo()._ksw_fleet_start_transfer(self.dept_b, addition_line=line.sudo())
         self._allocate(line, mode='internal', vehicle_ids=[(6, 0, self.isuzu_a1.ids)])
+        # Given, still held: reserved for Bravo and counted on its request.
+        self.assertEqual(self.isuzu_a1.x_allocation_state, 'holding')
+        self.assertEqual(self.isuzu_a1.x_reserved_department_id, self.dept_b)
+        self.assertEqual(line.open_quantity, 0)
+        self.assertEqual(line.status, 'in_transfer')
+        self.assertEqual(checkup.x_receipt_reason, 'transfer')
+        # Not offered a second time.
+        other = self._addition(self.user_b, self.dept_b, 'isuzu', 1)
+        wizard = self.env['ksw.fleet.allocate.wizard'].with_user(self.gm).create(
+            {'addition_line_id': other.addition_line_ids.id, 'mode': 'internal'})
+        self.assertNotIn(self.isuzu_a1, wizard.available_vehicle_ids)
+        # Received at the workshop: on its way to Bravo, as the GM decided.
+        self._receive_vehicle(checkup)
         self.assertEqual(self.isuzu_a1.x_allocation_state, 'in_transfer')
+        move = self.isuzu_a1.x_pending_move_id
+        self.assertEqual((move.to_department_id, move.addition_line_id), (self.dept_b, line))
+        self.assertEqual(line.internal_quantity, 1)
+        self._receive(move, self.user_b)
+        self.assertEqual(self.isuzu_a1.x_department_id, self.dept_b)
+        self.assertEqual(addition.state, 'done')
+
+    def test_cancelled_reserved_transfer_gives_the_slot_back(self):
+        release = self._release(self.user_a, self.dept_a, self.isuzu_a1)
+        self._decide_release(release.release_line_ids, decision='holding')
+        checkup = self.isuzu_a1.x_checkup_request_id
+        addition = self._addition(self.user_b, self.dept_b, 'isuzu', 1)
+        line = addition.addition_line_ids
+        self._allocate(line, mode='internal', vehicle_ids=[(6, 0, self.isuzu_a1.ids)])
+        self._receive_vehicle(checkup)
+        self.isuzu_a1.x_pending_move_id.with_user(self.gm).action_cancel()
+        self.assertEqual(self.isuzu_a1.x_allocation_state, 'holding')
+        self.assertEqual(line.open_quantity, 1)
+        self.assertEqual(line.status, 'pending')
 
     def test_no_vehicle_from_a_department_that_did_not_release(self):
         """Vehicles only come from a release or the pool."""

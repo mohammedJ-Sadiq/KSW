@@ -1,0 +1,244 @@
+// Colours only from the $ksw-* tokens (KSW_backend_theme), so dark mode follows.
+html .o_web_client > .o_action_manager > .ksw_notif.o_action {
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: auto;
+}
+
+.ksw_bell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 .6rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+}
+.ksw_bell_count {
+    position: absolute;
+    top: 4px;
+    inset-inline-end: 0;
+    min-width: 17px;
+    padding: 0 4px;
+    border-radius: 9px;
+    background: $ksw-alert;
+    color: $ksw-card;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 17px;
+    text-align: center;
+}
+
+.ksw_notif {
+    width: 100%;
+    height: 100%;
+    background: $ksw-page;
+    color: $ksw-ink;
+}
+.ksw_notif_inner {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: 100%;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+    @include media-breakpoint-down(md) {
+        padding: 16px 12px 40px;
+    }
+}
+.ksw_notif_head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    h1 {
+        margin: 0;
+        font-size: 1.6rem;
+        font-weight: 700;
+    }
+}
+.ksw_notif_for,
+.ksw_notif_intro {
+    margin: 0;
+    color: $ksw-muted;
+}
+.ksw_notif_bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.ksw_notif_all {
+    margin-inline-start: auto;
+}
+.ksw_notif_chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.ksw_notif_chip {
+    padding: 4px 12px;
+    border: 1px solid $ksw-border-strong;
+    border-radius: 16px;
+    background: $ksw-card;
+    color: $ksw-text;
+    &.is_on {
+        border-color: $ksw-teal;
+        background: $ksw-accent-soft;
+        color: $ksw-accent-ink;
+    }
+}
+
+.ksw_notif_rows,
+.ksw_notif_kinds {
+    border: 1px solid $ksw-line;
+    border-radius: 10px;
+    background: $ksw-card;
+    overflow: hidden;
+}
+.ksw_notif_row {
+    display: flex;
+    align-items: center;
+    border-inline-start: 3px solid transparent;
+    & + & {
+        border-top: 1px solid $ksw-line;
+    }
+    &.is_unread {
+        border-inline-start-color: $ksw-teal;
+    }
+    &:not(.is_unread) .ksw_notif_title b {
+        font-weight: 500;
+    }
+}
+.ksw_notif_open {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+    padding: 12px 16px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: start;
+    &:hover {
+        background: $ksw-surface;
+    }
+}
+.ksw_notif_icon {
+    flex: 0 0 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: $ksw-accent-soft;
+    color: $ksw-accent-ink;
+    line-height: 34px;
+    text-align: center;
+}
+.ksw_notif_body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+.ksw_notif_title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.ksw_notif_text {
+    overflow: hidden;
+    color: $ksw-text;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    @include media-breakpoint-down(md) {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        white-space: normal;
+    }
+}
+.ksw_notif_meta,
+.ksw_notif_when,
+.ksw_notif_source {
+    color: $ksw-muted;
+    font-size: .85em;
+}
+.ksw_notif_when {
+    flex: 0 0 auto;
+}
+.ksw_notif_tag {
+    padding: 1px 8px;
+    border-radius: 10px;
+    background: $ksw-control-bg;
+    color: $ksw-text;
+    font-size: .8em;
+    &.is_waiting {
+        background: $ksw-accent-soft;
+        color: $ksw-accent-ink;
+        font-weight: 600;
+    }
+}
+.ksw_notif_empty {
+    margin: 0;
+    padding: 28px;
+    border: 1px solid $ksw-line;
+    border-radius: 10px;
+    background: $ksw-card;
+    color: $ksw-muted;
+    text-align: center;
+    .fa {
+        color: $ksw-ok;
+    }
+}
+
+.ksw_notif_app h2 {
+    margin: 0 0 8px;
+    font-size: 1rem;
+    font-weight: 600;
+}
+.ksw_notif_kind {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding: 12px 16px;
+    & + & {
+        border-top: 1px solid $ksw-line;
+    }
+    @include media-breakpoint-down(md) {
+        flex-wrap: wrap;
+        .ksw_notif_body {
+            flex: 1 1 0;
+        }
+        .ksw_notif_choice {
+            flex: 1 1 100%;
+            align-items: stretch;
+        }
+    }
+}
+.ksw_notif_choice {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    align-items: flex-end;
+    gap: 6px;
+}
+.ksw_notif_under {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+.ksw_notif_phone {
+    margin: 0;
+    min-height: 0;
+    font-size: .85em;
+}
+.ksw_notif_select {
+    width: auto;
+}

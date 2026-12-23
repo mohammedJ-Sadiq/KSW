@@ -138,7 +138,9 @@
         <field name="view_id" ref="view_ksw_fleet_vehicle_list_allocation"/>
         <!-- Department users: their departments only; GM and administrator: all. -->
         <field name="domain">[('x_is_own_fleet', '=', True), ('x_in_my_scope', '=', True)]</field>
-        <field name="context">{'search_default_groupby_department': 1}</field>
+        <!-- Placement first, so the GM's Holding pool and the vehicles never
+             placed are groups of their own, not one "None" under Department. -->
+        <field name="context">{'search_default_groupby_allocation': 1, 'search_default_groupby_department': 2}</field>
     </record>
 
     <record id="action_ksw_fleet_allocation_holding" model="ir.actions.act_window">

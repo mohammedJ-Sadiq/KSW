@@ -97,8 +97,17 @@ class KswPayRun(models.Model):
                 totals[(Employee.browse(emp_id), slip)] = by_component
         return totals
 
-    @api.model
-    def _bas_detail_lines(self, by_component):
+    def _bas_expense_split(self, component, amount, employee_id=False):
+        """``[(expense code, name, amount)]`` for one employee's pay of one
+        type this month, adding up to ``amount``.
+
+        The component's own account. KSW_payroll_ledger sends the pay a
+        department recorded to that department's own commission account.
+        """
+        return [(component.x_bas_expense_code,
+                 component.x_bas_expense_name, amount)]
+
+    def _bas_detail_lines(self, by_component, employee_id=False):
         """One employee's month as the voucher itemises it.
 
         ``by_component`` is his ``{component: amount}``. Components the
@@ -108,20 +117,23 @@ class KswPayRun(models.Model):
         against the same account is detail the voucher does not want.
         The Excel summary reads this too, so its columns are the voucher's.
 
-        Returns a list of ``{'label', 'component', 'amount'}`` in catalog
+        Returns a list of ``{'label', 'component', 'amount', …}`` in catalog
         order; ``component`` is the first of the group and carries the
-        accounts.
+        accrual, ``expense_code`` / ``expense_name`` the expense. Pass
+        ``employee_id`` wherever the expense account matters.
         """
         lines = {}
         for component, amount in by_component.items():
             label = (component.x_bas_ref or component.name or '').strip()
-            key = (label, component.x_bas_expense_code,
-                   component.x_bas_accrual_code,
-                   component.x_bas_use_cost_center)
-            if key not in lines:
-                lines[key] = {'label': label, 'component': component,
-                              'amount': 0.0}
-            lines[key]['amount'] += amount
+            for code, name, part in self._bas_expense_split(
+                    component, amount, employee_id):
+                key = (label, code, component.x_bas_accrual_code,
+                       component.x_bas_use_cost_center)
+                if key not in lines:
+                    lines[key] = {'label': label, 'component': component,
+                                  'expense_code': code, 'expense_name': name,
+                                  'amount': 0.0}
+                lines[key]['amount'] += part
         return list(lines.values())
 
     def _bas_ref(self, label, who, month):
@@ -175,11 +187,11 @@ class KswPayRun(models.Model):
                 continue
 
             debits = []
-            for detail in self._bas_detail_lines(by_line):
+            for detail in self._bas_detail_lines(by_line, employee.id):
                 component = detail['component']
                 debits.append({
-                    'code': component.x_bas_expense_code,
-                    'name': component.x_bas_expense_name,
+                    'code': detail['expense_code'],
+                    'name': detail['expense_name'],
                     'amount': detail['amount'],
                     'ref': self._bas_ref(detail['label'], who, month),
                     # The *vehicle*, never x_bas_driver_cost_center: that

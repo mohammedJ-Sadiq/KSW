@@ -771,3 +771,20 @@ msgstr ""
 #: model:res.groups,name:KSW_fleet.group_vehicle_confirm
 msgid "Vehicles: Confirm Draft Vehicles"
 msgstr ""
+
+#. module: KSW_fleet
+#. odoo-python
+#: code:addons/KSW_fleet/models/ksw_fleet_custody.py:0
+msgid ""
+"The driver of a vehicle changes in Vehicle Custody (Change a Driver), with "
+"the custody."
+msgstr ""
+
+#. module: KSW_fleet
+#. odoo-python
+#: code:addons/KSW/KSW_fleet/models/ksw_fleet_custody.py:0
+#: code:addons/KSW_fleet/models/ksw_fleet_custody.py:0
+msgid ""
+"%(e)s already answers for %(o)s: one driver, one vehicle. Hand that one over"
+" first."
+msgstr ""

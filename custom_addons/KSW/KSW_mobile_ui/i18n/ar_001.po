@@ -359,7 +359,7 @@ msgstr "تقنية المعلومات"
 #. odoo-python
 #: code:addons/KSW_mobile_ui/models/phone_shell.py:0
 msgid "IT help"
-msgstr "دعم تقنية المعلومات"
+msgstr "دعم تقني"
 
 #. module: KSW_mobile_ui
 #: model:ir.model,name:KSW_mobile_ui.model_ksw_deduction
@@ -385,6 +385,7 @@ msgstr "آخر تحديث في"
 #. module: KSW_mobile_ui
 #. odoo-python
 #: code:addons/KSW_mobile_ui/models/phone_shell.py:0
+#: code:addons/KSW_mobile_ui/models/request_outcomes.py:0
 msgid "Loan"
 msgstr "سلفة"
 
@@ -540,8 +541,8 @@ msgstr "الجوال: إشعار بالعناصر الجديدة بالانتظ�
 
 #. module: KSW_mobile_ui
 #: model_terms:ir.ui.view,arch_db:KSW_mobile_ui.view_water_tanker_form_mobile
-msgid "Pick a driver first: the clients belong to the driver of this tanker."
-msgstr "اختر السائق أولاً: العملاء مرتبطون بسائق هذا الصهريج."
+msgid "No driver: the clients belong to the driver, who is handed this tanker in Vehicle Custody."
+msgstr "لا يوجد سائق: العملاء مرتبطون بالسائق، ويُسلَّم السائق هذا الصهريج من خلال عهدة المركبات."
 
 #. module: KSW_mobile_ui
 #: model_terms:ir.ui.view,arch_db:KSW_mobile_ui.hr_attendance_view_kanban_mobile

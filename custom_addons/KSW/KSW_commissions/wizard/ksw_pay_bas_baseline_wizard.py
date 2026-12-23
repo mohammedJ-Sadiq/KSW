@@ -95,7 +95,11 @@ class KswPayBasBaselineWizard(models.TransientModel):
         month_word = norm(Journal.with_context(lang=lang).month_label(run.period))
         components = self.env['ksw.pay.component'].sudo().with_context(
             active_test=False).search([])
-        expense_codes = set(components.mapped('x_bas_expense_code')) - {False}
+        # A department may expense its commissions on an account of its own,
+        # which no component names.
+        expense_codes = (set(components.mapped('x_bas_expense_code')) | {
+            e['expense_code'] for e in desired.values()
+            if e['kind'] == 'accrual'}) - {False}
         accrual_codes = set(components.mapped('x_bas_accrual_code')) - {False}
 
         def who_of(ref):

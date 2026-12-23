@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="KSW_learning.HelpButton">
+        <div class="o_nav_entry ksw_learn_help">
+            <button type="button" class="btn ksw_learn_help_btn" title="Help for this screen"
+                    aria-label="Help for this screen" t-on-click="open">
+                <i class="fa fa-question-circle-o" aria-hidden="true"/>
+            </button>
+        </div>
+    </t>
+</templates>

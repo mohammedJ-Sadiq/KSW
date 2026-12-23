@@ -24,6 +24,8 @@ class KswFleetAllocateWizard(models.TransientModel):
         ('refuse', 'Refuse'),
     ], required=True, default='internal')
     available_vehicle_ids = fields.Many2many('ksw.fleet.vehicle', compute='_compute_available_vehicle_ids')
+    # Offered too, but they move only once their checkup is completed.
+    after_checkup_vehicle_ids = fields.Many2many('ksw.fleet.vehicle', compute='_compute_available_vehicle_ids')
     vehicle_ids = fields.Many2many('ksw.fleet.vehicle', string='Vehicles',
                                    domain="[('id', 'in', available_vehicle_ids)]")
     decide_quantity = fields.Integer(string='How Many', default=1)
@@ -40,20 +42,23 @@ class KswFleetAllocateWizard(models.TransientModel):
     def _compute_available_vehicle_ids(self):
         """Vehicles only come from a release or the pool (never from a
         department that did not release them), and must fit the need: a pool
-        vehicle has no driver, a released one comes with or without its own."""
+        vehicle has no driver, a released one comes with or without its own.
+        A held vehicle still in its checkup is offered as well: given, it
+        waits for the checkup and then moves by itself."""
         Vehicle = self.env['ksw.fleet.vehicle']
         Release = self.env['ksw.fleet.release.line'].sudo()
         for wizard in self:
             line = wizard.addition_line_id
+            wizard.after_checkup_vehicle_ids = Vehicle
             if not line:
                 wizard.available_vehicle_ids = Vehicle
                 continue
             base = [('x_is_own_fleet', '=', True), ('vehicle_type', '=', line.vehicle_type),
-                    ('state', '=', 'confirmed'), ('x_checkup_open', '=', False),
-                    ('x_reserved_department_id', '=', False)]
+                    ('state', '=', 'confirmed'), ('x_reserved_department_id', '=', False)]
             if wizard.mode == 'external_arrival':
                 # A newly obtained vehicle is registered without a department.
-                wizard.available_vehicle_ids = Vehicle.search(base + [('x_allocation_state', '=', 'unassigned')])
+                wizard.available_vehicle_ids = Vehicle.search(
+                    base + [('x_checkup_open', '=', False), ('x_allocation_state', '=', 'unassigned')])
                 continue
             found = Vehicle
             if line._ksw_accepts(False):
@@ -63,7 +68,9 @@ class KswFleetAllocateWizard(models.TransientModel):
                                        ('department_id', '!=', line.department_id.id)])
             found |= released.filtered(lambda r: line._ksw_accepts(r.x_with_driver)).vehicle_id
             # Business units: only the vehicles this user may give to this request.
-            wizard.available_vehicle_ids = found.filtered(lambda v: wizard._ksw_may_give(v))
+            found = found.filtered(lambda v: wizard._ksw_may_give(v))
+            wizard.available_vehicle_ids = found
+            wizard.after_checkup_vehicle_ids = found.filtered('x_checkup_open')
 
     def _ksw_vehicle_unit_department(self, vehicle):
         """The department whose unit owns this vehicle for giving: the one
@@ -121,6 +128,19 @@ class KswFleetAllocateWizard(models.TransientModel):
                 raise UserError(_('Not available: %s.', ', '.join(outside.mapped('name'))))
             source = 'internal' if self.mode == 'internal' else 'external'
             vehicles = self.vehicle_ids.sudo().with_context(ksw_fleet_batch=True)
+            waiting = vehicles.filtered('x_checkup_open')
+            for vehicle in waiting:
+                vehicle._ksw_fleet_reserve_after_checkup(line.department_id, self.note,
+                                                        addition_line=line, source=source)
+            if waiting:
+                checkups = waiting._ksw_fleet_open_checkups()
+                request._ksw_fleet_post(Markup(_(
+                    '<b>%(v)s</b> given to <b>%(d)s</b>: still in the workshop checkup (%(w)s), '
+                    'it moves by itself once the checkup is completed.%(n)s')) % {
+                    'v': ', '.join(waiting.mapped('name')), 'd': line.department_id.name,
+                    'w': ', '.join(checkups[v.id].name for v in waiting if v.id in checkups),
+                    'n': note_part})
+            vehicles -= waiting
             releases = vehicles._open_release_lines()
             if releases:
                 moves |= releases.with_context(ksw_fleet_batch=True)._ksw_execute_transfer(line, self.note)

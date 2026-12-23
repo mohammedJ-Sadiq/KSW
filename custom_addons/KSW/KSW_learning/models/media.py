@@ -1,0 +1,52 @@
+from odoo import api, fields, models
+
+LANGS = [
+    ('ar', 'Arabic'),
+    ('en', 'English'),
+    ('ur', 'Urdu'),
+    ('bn', 'Bengali'),
+    ('hi', 'Hindi'),
+]
+# A pay run is done on a computer, a vehicle handover on a phone: the film shows
+# the screen the work is done on, and a lesson may have both.
+SCREENS = [
+    ('phone', 'Phone'),
+    ('computer', 'Computer'),
+]
+
+
+class KswLearningMedia(models.Model):
+    """One video file of a lesson, in one language, filmed on one kind of
+    screen. The interface has two languages; the people watching have five, so
+    the file's language is its own field and not a translation."""
+    _name = 'ksw.learning.media'
+    _description = 'Learning Centre: Video'
+    _order = 'lesson_id, sequence, id'
+
+    lesson_id = fields.Many2one('ksw.learning.lesson', required=True, ondelete='cascade', index=True)
+    sequence = fields.Integer(default=10)
+    lang = fields.Selection(LANGS, string='Language', required=True, default='ar')
+    screen = fields.Selection(
+        SCREENS, string='Filmed On', required=True, default='phone',
+        help='The screen the video shows. A watcher gets the one filmed on the kind of device he is using, '
+             'when the lesson has both.')
+    video = fields.Binary(attachment=True, required=True)
+    filename = fields.Char()
+    poster = fields.Image(max_width=1280, max_height=1280)
+
+    _lesson_lang_unique = models.Constraint(
+        'unique(lesson_id, lang, screen)', 'This lesson already has a video in that language for that screen.')
+
+    @api.depends('lesson_id.name', 'lang', 'screen')
+    def _compute_display_name(self):
+        labels = dict(self._fields['lang']._description_selection(self.env))
+        screens = dict(self._fields['screen']._description_selection(self.env))
+        for media in self:
+            label = labels.get(media.lang, media.lang or '')
+            if media.screen == 'computer':
+                label = '%s, %s' % (label, screens['computer'])
+            media.display_name = '%s (%s)' % (media.lesson_id.name or '', label)
+
+    def _for_screen(self, screen):
+        """These videos, the ones filmed on `screen` first."""
+        return self.sorted(lambda m: m.screen != screen)

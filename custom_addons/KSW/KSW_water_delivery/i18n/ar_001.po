@@ -518,6 +518,9 @@ msgstr "الفوترة "
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_revenue_account_search
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_list
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_search
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_res_partner__x_water_branch_names
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_res_users__x_water_branch_names
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_search
 msgid "Branch"
 msgstr "الفرع"
 
@@ -588,6 +591,8 @@ msgstr "سجل لدى العميل دون اتصال وأرسل لاحقا."
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_search
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_rate_list
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_rate_search
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_list
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_search
 msgid "Client"
 msgstr "العميل"
 
@@ -630,6 +635,7 @@ msgstr "العميل غير مدرج"
 #. module: KSW_water_delivery
 #: model:ir.ui.menu,name:KSW_water_delivery.menu_water_delivery_clients
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_list
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_reset_wizard__partner_ids
 msgid "Clients"
 msgstr "العملاء"
 
@@ -701,6 +707,7 @@ msgstr "إنشاء مجموعة صهاريج"
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__create_uid
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_revenue_account__create_uid
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_tanker_group__create_uid
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_reset_wizard__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
@@ -714,6 +721,7 @@ msgstr "أنشئ بواسطة"
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__create_date
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_revenue_account__create_date
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_tanker_group__create_date
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_reset_wizard__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
@@ -1290,6 +1298,7 @@ msgstr "آخر تسليم في BAS"
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__write_uid
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_revenue_account__write_uid
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_tanker_group__write_uid
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_reset_wizard__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
@@ -1303,6 +1312,7 @@ msgstr "آخر تحديث بواسطة"
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__write_date
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_revenue_account__write_date
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_tanker_group__write_date
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_reset_wizard__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
@@ -1351,12 +1361,16 @@ msgstr "الحمولات"
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_water_delivery_wizard__partner_location_state__located
+#: model:ir.model.fields.selection,name:KSW_water_delivery.selection__res_partner__x_water_location_state__located
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_search
 msgid "Located"
 msgstr "محدد الموقع"
 
 #. module: KSW_water_delivery
 #. odoo-python
 #: code:addons/KSW_water_delivery/models/ksw_water_location_request.py:0
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_res_partner__x_water_location_state
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_res_users__x_water_location_state
 msgid "Location"
 msgstr "الموقع"
 
@@ -1432,6 +1446,8 @@ msgstr "خط الطول الجغرافي"
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__map_url
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__map_url
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking__x_map_url
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_res_partner__x_water_map_url
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_res_users__x_water_map_url
 msgid "Map"
 msgstr "الخريطة"
 
@@ -1817,6 +1833,7 @@ msgstr "فتح في خرائط Google"
 
 #. module: KSW_water_delivery
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_list
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_list
 msgid "Open map"
 msgstr "فتح الخريطة"
 
@@ -2786,6 +2803,8 @@ msgstr "المركبة"
 #. module: KSW_water_delivery
 #: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_water_location_request__state__pending
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_search
+#: model:ir.model.fields.selection,name:KSW_water_delivery.selection__res_partner__x_water_location_state__pending
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_search
 msgid "Waiting for Approval"
 msgstr "بانتظار الموافقة"
 
@@ -4144,22 +4163,6 @@ msgstr "المعرف"
 #. odoo-python
 #: code:addons/KSW_water_delivery/models/ksw_water_location_request.py:0
 msgid ""
-"No supervisor with an email address was found in the driver's reporting "
-"line, so nobody was notified."
-msgstr ""
-"لم يُعثر على مشرف لديه بريد إلكتروني في التسلسل الإداري للسائق، لذلك لم "
-"يُبلَّغ أحد."
-
-#. module: KSW_water_delivery
-#. odoo-python
-#: code:addons/KSW_water_delivery/models/ksw_water_location_request.py:0
-msgid "Dear %(name)s,"
-msgstr "عزيزي %(name)s،"
-
-#. module: KSW_water_delivery
-#. odoo-python
-#: code:addons/KSW_water_delivery/models/ksw_water_location_request.py:0
-msgid ""
 "%(driver)s sent the location of <b>%(client)s</b> and it is waiting for your"
 " approval. No delivery note can be issued for this client until it is "
 "approved."
@@ -4188,21 +4191,8 @@ msgstr "عرض على الخريطة"
 #. module: KSW_water_delivery
 #. odoo-python
 #: code:addons/KSW_water_delivery/models/ksw_water_location_request.py:0
-msgid "Open the request to approve or reject it"
-msgstr "افتح الطلب لاعتماده أو رفضه"
-
-#. module: KSW_water_delivery
-#. odoo-python
-#: code:addons/KSW_water_delivery/models/ksw_water_location_request.py:0
 msgid "Client location waiting for your approval: %(client)s"
 msgstr "موقع عميل بانتظار اعتمادك: %(client)s"
-
-#. module: KSW_water_delivery
-#. odoo-python
-#: code:addons/KSW_water_delivery/models/ksw_water_location_request.py:0
-msgid "Supervisor %(name)s notified by email (%(email)s)."
-msgstr "تم إبلاغ المشرف %(name)s بالبريد الإلكتروني (%(email)s)."
-
 
 #. module: KSW_water_delivery
 #. odoo-python
@@ -4230,6 +4220,7 @@ msgstr "تسليمات بانتظار المراجعة"
 #. module: KSW_water_delivery
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_wizard_form
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_invoice_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_reset_wizard_form
 msgid "Discard"
 msgstr "تجاهل"
 
@@ -4459,29 +4450,208 @@ msgstr "المياه: ملخص يومي لمواقع العملاء من الح�
 #. module: KSW_water_delivery
 #. odoo-python
 #: code:addons/KSW_water_delivery/models/ksw_water_location_request.py:0
-msgid "No supervisor with an email address was found in the sender's reporting line, so nobody was notified."
-msgstr "لم يُعثر على مشرف لديه بريد إلكتروني في التسلسل الإداري للمرسل، لذلك لم يُبلَّغ أحد."
-
-#. module: KSW_water_delivery
-#. odoo-python
-#: code:addons/KSW_water_delivery/models/ksw_water_location_request.py:0
 msgid "%(count)d client location(s) from the location survey are waiting for your approval:"
 msgstr "%(count)d موقع عميل من حصر المواقع بانتظار اعتمادك:"
 
 #. module: KSW_water_delivery
 #. odoo-python
 #: code:addons/KSW_water_delivery/models/ksw_water_location_request.py:0
-msgid "%(count)d survey location(s) are waiting for you in total."
-msgstr "إجمالي مواقع الحصر التي بانتظارك: %(count)d."
-
-#. module: KSW_water_delivery
-#. odoo-python
-#: code:addons/KSW_water_delivery/models/ksw_water_location_request.py:0
-msgid "Open Client Locations to approve them"
-msgstr "افتح مواقع العملاء لاعتمادها"
-
-#. module: KSW_water_delivery
-#. odoo-python
-#: code:addons/KSW_water_delivery/models/ksw_water_location_request.py:0
 msgid "%(count)d client location(s) waiting for your approval"
 msgstr "%(count)d موقع عميل بانتظار اعتمادك"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_client_location.py:0
+msgid "%s has no location to reset."
+msgstr "%s ليس له موقع لإعادة تعيينه."
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_client_location.py:0
+msgid "%s is not a water client."
+msgstr "%s ليس من عملاء توصيل المياه."
+
+#. module: KSW_water_delivery
+#: model_terms:ir.actions.act_window,help:KSW_water_delivery.action_water_client_locations
+msgid ""
+"A client appears here once it has a water rate (Configuration, Client "
+"Rates)."
+msgstr "يظهر العميل هنا عند تحديد سعر مياه له (التهيئة، أسعار العملاء)."
+
+#. module: KSW_water_delivery
+#: model:ir.actions.act_window,name:KSW_water_delivery.action_water_client_locations
+#: model:ir.ui.menu,name:KSW_water_delivery.menu_water_delivery_client_locations
+msgid "Clients and Their Locations"
+msgstr "العملاء ومواقعهم"
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_list
+msgid "Located On"
+msgstr "تاريخ تحديد الموقع"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_client_location.py:0
+msgid "Location reset by %(user)s, to be pinned again. It was:"
+msgstr "أعاد %(user)s تعيين الموقع ليُحدَّد من جديد. كان:"
+
+#. module: KSW_water_delivery
+#: model_terms:ir.actions.act_window,help:KSW_water_delivery.action_water_client_locations
+msgid "No water clients"
+msgstr "لا يوجد عملاء مياه"
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields.selection,name:KSW_water_delivery.selection__res_partner__x_water_location_state__missing
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_search
+msgid "Not Located"
+msgstr "غير محدد الموقع"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_client_location.py:0
+msgid "Only a supervisor can reset a client location."
+msgstr "إعادة تعيين موقع العميل للمشرف فقط."
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_list
+#: code:addons/KSW_water_delivery/models/water_client_location.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_reset_wizard_form
+msgid "Reset Location"
+msgstr "إعادة تعيين الموقع"
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_list
+msgid ""
+"Reset this client's location? It will have to be pinned and approved again, "
+"and until then no delivery note can be issued for it where the location rule"
+" is enforced."
+msgstr ""
+"إعادة تعيين موقع هذا العميل؟ يجب تحديده واعتماده من جديد، وحتى ذلك الحين لا "
+"يمكن إصدار إشعار توصيل له حيث تُطبَّق قاعدة الموقع."
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_res_partner__x_is_water_client
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_res_users__x_is_water_client
+msgid "Water Client"
+msgstr "عميل مياه"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_client_location.py:0
+msgid "Approved on %(date)s by %(user)s"
+msgstr "اعتُمد في %(date)s بواسطة %(user)s"
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_res_partner__x_water_location_last_change
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_res_users__x_water_location_last_change
+msgid "Last Change"
+msgstr "آخر تغيير"
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_reset_wizard__reason
+msgid "Reason"
+msgstr "السبب"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_client_location.py:0
+msgid "Reason: %(reason)s"
+msgstr "السبب: %(reason)s"
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_water_location_request__state__reset
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_form
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_search
+msgid "Reset"
+msgstr "أُعيد تعيينه"
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__reset_by
+msgid "Reset By"
+msgstr "أعاد التعيين"
+
+#. module: KSW_water_delivery
+#: model:ir.model,name:KSW_water_delivery.model_ksw_water_location_reset_wizard
+msgid "Reset Client Location"
+msgstr "إعادة تعيين موقع العميل"
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__reset_on
+msgid "Reset On"
+msgstr "تاريخ إعادة التعيين"
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__reset_reason
+msgid "Reset Reason"
+msgstr "سبب إعادة التعيين"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_client_location.py:0
+msgid "Reset on %(date)s by %(user)s"
+msgstr "أُعيد تعيينه في %(date)s بواسطة %(user)s"
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields.selection,name:KSW_water_delivery.selection__res_partner__x_water_location_state__reset
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_search
+msgid "Reset, to Pin Again"
+msgstr "أُعيد تعيينه، بانتظار تحديده مجدداً"
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_water_location_request__source__office
+msgid "Set Without a Request"
+msgstr "حُدد دون طلب"
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_reset_wizard_form
+msgid ""
+"The client will have to be pinned and approved again. Until then no\n"
+"                    delivery note can be issued for it where the location rule is enforced.\n"
+"                    The reason is kept on the location request and on the client."
+msgstr ""
+"يجب تحديد موقع العميل واعتماده من جديد، وحتى ذلك الحين لا يمكن إصدار إشعار "
+"توصيل له حيث تُطبَّق قاعدة الموقع. يُحفظ السبب في طلب الموقع وعلى العميل."
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_reset_wizard_form
+msgid "Why the location is wrong"
+msgstr "لماذا الموقع خاطئ"
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_location_reset_wizard__reason
+msgid ""
+"Why the location is wrong, e.g. \"pinned at the main gate, the tanks are at "
+"gate 3\"."
+msgstr ""
+"لماذا الموقع خاطئ، مثل: \"حُدد عند البوابة الرئيسية والخزانات عند البوابة "
+"3\"."
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_client_location.py:0
+msgid "Write why the location is reset."
+msgstr "اكتب سبب إعادة تعيين الموقع."
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pending.py:0
+msgid "%(name)s is reviewed by %(supervisor)s or his assistant."
+msgstr "مراجعة %(name)s من صلاحية %(supervisor)s أو مساعده."
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pending.py:0
+msgid "the Settings administrator"
+msgstr "مسؤول الإعدادات"
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_location_request.py:0
+msgid "No supervisor was found in the sender's reporting line, so nobody was notified."
+msgstr "لم يُعثر على مشرف في التسلسل الإداري للمرسل، فلم يُبلَّغ أحد."
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_water_location_request.py:0
+msgid "Notified: %s."
+msgstr "تم إبلاغ: %s."

@@ -61,7 +61,19 @@ _WD_UNITS = {
     'ATT_LATE':  ('times', 'hours'),
     'ATT_EARLY': ('times', 'hours'),
     'ATT_DED':   ('',      ''),
+    'OFF_PERIOD': ('days', 'hours'),
 }
+
+# Days of the month this payslip does not pay at the monthly rate: on the
+# vacation it settles, before the return from one, outside the contract.
+# They are not absences, so they never reach ATT_ABS / ATT_DED: the rules
+# paid at a monthly rate pay only the rest of the month instead
+# (hr.payslip.x_period_fraction), as SAP / Oracle / Odoo Enterprise prorate.
+OFF_PERIOD = 'OFF_PERIOD'
+# Rules paid at a monthly rate, prorated by x_period_fraction: exactly the
+# daily-rate base the attendance deduction uses (wage + travel + mobile +
+# collection + other). HRA is settled by its own advance and PRIOR_HRA.
+PRORATED_RULE_CODES = ('BASIC', 'Travel', 'Mobile', 'COLLECTION_COMM', 'Other')
 
 
 class HrPayslipWorkedDays(models.Model):
@@ -181,6 +193,69 @@ class HrPayslip(models.Model):
              'confirmed by a payroll officer asserting the money was paid — '
              'which is why reversing the leave may release it again.',
     )
+
+    x_period_fraction = fields.Float(
+        # No digits=: the cache would round the share the rules multiply by.
+        string='Share of Month Paid', compute='_compute_period_fraction',
+        help='Share of the month this payslip pays at the monthly rate: the '
+             'days of the month less the days not in this pay period '
+             '(vacation settled here, before a return, outside the '
+             'contract), over the days of the month.',
+    )
+
+    @api.depends('date_from', 'worked_days_line_ids.code',
+                 'worked_days_line_ids.number_of_days')
+    def _compute_period_fraction(self):
+        for slip in self:
+            month = _days_in_month(slip.date_from)
+            off = sum(slip.worked_days_line_ids.filtered(
+                lambda w: w.code == OFF_PERIOD).mapped('number_of_days'))
+            slip.x_period_fraction = min(1.0, max(0.0, (month - off) / month))
+
+    def _ksw_label_prorated_lines(self):
+        """Name each prorated line after its sum: 'Basic Salary (4,500 for
+        19 of 31 days)', so the payslip shows what was earned and how.
+
+        The line name is translatable: written once it holds only the
+        computing user's language, and a payslip printed or mailed in the
+        other one shows the bare rule name. So it is written per language.
+        """
+        langs = [code for code, _name in self.env['res.lang'].get_installed()]
+        for slip in self:
+            if slip.x_period_fraction >= 1:
+                continue
+            month = _days_in_month(slip.date_from)
+            paid = round(month * slip.x_period_fraction)
+            version = slip.version_id.sudo()
+            monthly = {
+                'BASIC': version.wage,
+                'Travel': version.travel_allowance,
+                'Mobile': version.mobile_allowance,
+                'COLLECTION_COMM': version.collection_commission_allowance,
+                'Other': version.other_allowance,
+            }
+            for line in slip.line_ids.filtered(
+                    lambda l: l.code in PRORATED_RULE_CODES):
+                for lang in langs:
+                    line_l = line.with_context(lang=lang)
+                    line_l.name = line_l.env._(
+                        '%(rule)s (%(monthly)s for %(paid)s of %(month)s '
+                        'days)',
+                        rule=line_l.salary_rule_id.name,
+                        monthly='{:,.0f}'.format(
+                            monthly.get(line.code) or 0.0),
+                        paid=paid, month='%d' % month)
+
+    def _ksw_off_period_reason(self):
+        """Why the days after the leave start are not paid on this payslip."""
+        leave = self.sudo().x_leave_id
+        if 'x_is_eos_leave' in leave._fields and leave.x_is_eos_leave:
+            return _('after the last working day')
+        if leave.holiday_status_id.is_annual_leave:
+            return _('on vacation, paid on the vacation balance')
+        if self.env['hr.leave']._is_unpaid_settlement(leave):
+            return _('on unpaid leave')
+        return _('on leave')
 
     def _ksw_auto_confirm_leave_payslip(self):
         """Confirm a freshly generated definitive vacation / EOS payslip.
@@ -439,13 +514,14 @@ class HrPayslip(models.Model):
                 payslip.struct_id
                 and payslip.struct_id.x_absence_only_deduction
             )
-            return_date = self._get_vacation_return_date(payslip)
+            return_leave = self._get_return_leave(payslip)
+            return_date = return_leave.x_return_date if return_leave else None
 
             # For vacation / EOS payslips (x_leave_id set), cap the
             # attendance window to the day BEFORE the leave starts.
-            # Days from the leave start to payslip.date_to are injected
-            # as absent so ATTDED deducts for them; the VACATION_BAL /
-            # EOS input lines compensate for those vacation-period days.
+            # Days from the leave start to payslip.date_to are not in
+            # this pay period (OFF_PERIOD): the monthly-rate rules pay
+            # only the days before, and VACATION_BAL / EOS pay the rest.
             effective_to = None
             if payslip.x_leave_id:
                 leave_start = payslip.x_leave_id.request_date_from
@@ -465,9 +541,11 @@ class HrPayslip(models.Model):
                 payslip.worked_days_line_ids.unlink()
 
             if not payslip.worked_days_line_ids:
-                self._ensure_worked_days(payslip, effective_from=return_date,
-                                         effective_to=effective_to,
-                                         absence_only=absence_only)
+                self._ensure_worked_days(
+                    payslip, effective_from=return_date,
+                    effective_to=effective_to, absence_only=absence_only,
+                    return_reason=return_leave and self._ksw_return_reason(
+                        return_leave))
 
             # PRIOR_NET already carries everything the revised payslip
             # paid, so its own HRA / GOSI must not be subtracted twice —
@@ -502,6 +580,7 @@ class HrPayslip(models.Model):
             sick_lines = payslip.line_ids.filtered(lambda l: l.code == 'SICK_PAY_ADJ')
             if sick_lines:
                 sick_lines[0].name = self._sick_pay_adj_line_name(payslip)
+        self._ksw_label_prorated_lines()
         return res
 
     def _sick_pay_adj_line_name(self, payslip):
@@ -611,20 +690,32 @@ class HrPayslip(models.Model):
     # ------------------------------------------------------------------
 
     def _get_vacation_return_date(self, payslip):
-        """Find the latest HR-confirmed annual-leave return date for the
-        payslip's employee within the payslip period.
+        """The confirmed return date inside this payslip's period, or None.
 
-        Returns the return date (``date``) or ``None``.
+        See ``_get_return_leave``."""
+        leave = self._get_return_leave(payslip)
+        return leave.x_return_date if leave else None
+
+    def _get_return_leave(self, payslip):
+        """The leave the employee came back from latest, among the leaves
+        overlapping the payslip period whose return was confirmed.
+
+        Any leave type on the return system counts, annual or unpaid: the
+        confirmed return state is the filter, never the type (pitfall #46).
+        An unpaid leave left out made the return month read from day 1, so
+        the days before departure were on its settlement AND on the monthly
+        payslip (KSWCO Nov 2026, SAEED and MISHAL; neither paid twice only
+        because each settlement had seen no attendance).
         Leaves whose vacation payslip IS the current payslip are excluded
         (so the vacation payslip itself is never affected).
         """
+        Leave = self.env['hr.leave'].sudo()
         if not payslip.employee_id or not payslip.date_from or not payslip.date_to:
-            return None
+            return Leave
 
-        confirmed_leaves = self.env['hr.leave'].sudo().search([
+        confirmed_leaves = Leave.search([
             ('employee_id', '=', payslip.employee_id.id),
             ('state', '=', 'validate'),
-            ('holiday_status_id.is_annual_leave', '=', True),
             ('x_return_state', '=', 'hr_confirmed'),
             ('x_return_date', '!=', False),
             ('request_date_from', '<=', payslip.date_to),
@@ -636,12 +727,13 @@ class HrPayslip(models.Model):
             confirmed_leaves = confirmed_leaves.filtered(
                 lambda l: payslip.id not in l.x_vacation_payslip_ids.ids
             )
+        return confirmed_leaves.sorted('x_return_date')[-1:]
 
-        if not confirmed_leaves:
-            return None
-
-        # Return the latest return date
-        return max(l.x_return_date for l in confirmed_leaves)
+    def _ksw_return_reason(self, leave):
+        """Why the days before the return are not paid on this payslip."""
+        if self.env['hr.leave']._is_unpaid_settlement(leave):
+            return _('before the return from unpaid leave')
+        return _('before the return from vacation')
 
     def _inject_prior_hra_input(self, payslip):
         """If another confirmed/done payslip exists for the same employee
@@ -923,7 +1015,8 @@ class HrPayslip(models.Model):
     # ------------------------------------------------------------------
 
     def _ensure_worked_days(self, payslip, effective_from=None,
-                            effective_to=None, absence_only=False):
+                            effective_to=None, absence_only=False,
+                            return_reason=None):
         """Populate worked_days_line_ids when they are empty (e.g. batch
         payslip generation where the UI onchange never fires).
 
@@ -934,12 +1027,11 @@ class HrPayslip(models.Model):
 
         When *effective_to* is given (e.g. a vacation/EOS payslip where
         the leave starts mid-month), the attendance window is capped at
-        that date.  Post-leave calendar days (effective_to+1 through
-        payslip.date_to) are injected as absent so ATTDED fires for them.
+        that date.
 
-        Because salary rules always compute full-month amounts (e.g.
-        BASIC = wage), the pre-return / post-leave calendar days must
-        still appear as absent so ATTDED deducts the correct amount.
+        The days cut off either way are not in this pay period: they go on
+        one OFF_PERIOD line, never ATT_ABS, and the monthly-rate rules pay
+        only the rest of the month (``x_period_fraction``).
         """
         version_ids = (
             payslip.version_id.ids
@@ -954,200 +1046,70 @@ class HrPayslip(models.Model):
         ctx = self.with_context(ksw_absence_only=True) if absence_only else self
         wd_vals = ctx.get_worked_day_lines(versions, start, end)
 
-        # When effective_from shifts the attendance window, add the
-        # pre-return calendar days as absent so ATTDED fires correctly.
-        if effective_from and wd_vals:
-            pre_return_days = (effective_from - payslip.date_from).days
+        # A return after the period ends leaves the window empty: the whole
+        # period is before the return. (It was skipped while the window was
+        # empty, which paid the full month.)
+        if effective_from:
+            last_off = min(effective_from, payslip.date_to + timedelta(days=1))
+            pre_return_days = (last_off - payslip.date_from).days
             if pre_return_days > 0:
-                self._add_pre_return_absent_days(
+                self._add_off_period_days(
                     wd_vals, pre_return_days, versions[:1],
-                    period_date=payslip.date_from)
+                    return_reason or _('before the return from vacation'))
 
-        # When effective_to caps the window, add the post-leave calendar
-        # days (effective_to+1 → payslip.date_to) as absent.
         if effective_to is not None:
             period_start = max(effective_to,
                                payslip.date_from - timedelta(days=1))
             post_leave_days = (payslip.date_to - period_start).days
             if post_leave_days > 0:
-                self._add_post_leave_absent_days(
+                self._add_off_period_days(
                     wd_vals, post_leave_days, versions[:1],
-                    period_date=payslip.date_from)
+                    payslip._ksw_off_period_reason())
 
-            # When the leave starts on or before the payslip's first day
-            # (effective_to < date_from), get_worked_day_lines returns
-            # nothing — the attendance window is empty.  Salary rules
-            # require a WORK100 line to exist (0 days worked).
-            if not any(v.get('code') == 'WORK100' for v in wd_vals):
-                wd_vals.insert(0, {
-                    'name': _('Worked Days'),
-                    'sequence': 1,
-                    'code': 'WORK100',
-                    'number_of_days': 0.0,
-                    'number_of_hours': 0.0,
-                    'version_id': versions[:1].id,
-                })
+
+        # An empty attendance window (leave from day 1, return after the
+        # period) still needs WORK100: the salary rules expect one.
+        if (wd_vals and effective_from or effective_to is not None) and \
+                not any(v.get('code') == 'WORK100' for v in wd_vals):
+            wd_vals.insert(0, {
+                'name': _('Worked Days'),
+                'sequence': 1,
+                'code': 'WORK100',
+                'number_of_days': 0.0,
+                'number_of_hours': 0.0,
+                'version_id': versions[:1].id,
+            })
 
         if wd_vals:
             payslip.worked_days_line_ids = [
                 (0, 0, v) for v in wd_vals
             ]
 
-    def _add_pre_return_absent_days(self, wd_vals, pre_return_days, version,
-                                    period_date=None):
-        """Inject pre-return calendar days into ATT_ABS / ATT_DED lines.
+    def _add_off_period_days(self, wd_vals, days, version, reason):
+        """Add *days* not in this pay period to the OFF_PERIOD line.
 
-        When the monthly payslip only counts attendance from the vacation
-        return date, the days between ``payslip.date_from`` and the return
-        date are *not* covered by any attendance.  Salary rules always
-        fire at full-month amounts, so these days must appear as absent
-        with a corresponding deduction so the employee doesn't receive a
-        double salary.
+        One line per payslip (rules read worked days by code, so a second
+        line would hide the first); each reason is appended to its name:
+        'Not in This Pay Period: 12 days on vacation, paid on the
+        vacation balance'.  It carries no amount: nothing is deducted.
         """
-        v = version.employee_id.sudo().current_version_id or version
-        base = (
-            (v.wage or 0.0)
-            + (v.travel_allowance or 0.0)
-            + (v.mobile_allowance or 0.0)
-            + (v.collection_commission_allowance or 0.0)
-            + (v.other_allowance or 0.0)
-        )
-        daily_rate = base / _days_in_month(period_date) if base else 0.0
-        pre_return_deduction = round(daily_rate * pre_return_days)
-        pre_return_hours = round(pre_return_days * DAILY_HOURS, 2)
-
-        # Update or create ATT_ABS
-        att_abs = next((d for d in wd_vals if d.get('code') == 'ATT_ABS'),
-                       None)
-        if att_abs:
-            att_abs['number_of_days'] += pre_return_days
-            att_abs['number_of_hours'] = round(
-                att_abs.get('number_of_hours', 0) + pre_return_hours, 2)
-            att_abs['amount'] = (att_abs.get('amount', 0)
-                                 + pre_return_deduction)
-        else:
-            wd_vals.append({
-                'name': _('Absent Days'),
-                'sequence': 2,
-                'code': 'ATT_ABS',
-                'number_of_days': pre_return_days,
-                'number_of_hours': pre_return_hours,
-                'amount': pre_return_deduction,
-                'version_id': version.id,
-            })
-
-        # Update or create ATT_DED
-        if pre_return_deduction > 0:
-            att_ded = next(
-                (d for d in wd_vals if d.get('code') == 'ATT_DED'), None)
-            if att_ded:
-                att_ded['number_of_days'] += pre_return_days
-                att_ded['amount'] = (att_ded.get('amount', 0)
-                                     + pre_return_deduction)
-            else:
-                wd_vals.append({
-                    'name': _('Attendance Deduction'),
-                    'sequence': 15,
-                    'code': 'ATT_DED',
-                    'number_of_days': pre_return_days,
-                    'number_of_hours': 0,
-                    'amount': pre_return_deduction,
-                    'version_id': version.id,
-                })
-
-        # Legacy compatibility: some payroll structures still reference
-        # ``MISDAYS`` for the same deduction concept.
-        if pre_return_deduction > 0:
-            misdays = next((d for d in wd_vals if d.get('code') == 'MISDAYS'), None)
-            if misdays:
-                misdays['number_of_days'] += pre_return_days
-                misdays['amount'] = (misdays.get('amount', 0)
-                                     + pre_return_deduction)
-            else:
-                wd_vals.append({
-                    'name': _('Missing Days'),
-                    'sequence': 16,
-                    'code': 'MISDAYS',
-                    'number_of_days': pre_return_days,
-                    'number_of_hours': pre_return_hours,
-                    'amount': pre_return_deduction,
-                    'version_id': version.id,
-                })
-
-    def _add_post_leave_absent_days(self, wd_vals, post_leave_days, version,
-                                    period_date=None):
-        """Inject post-leave calendar days into ATT_ABS / ATT_DED lines.
-
-        For vacation and EOS payslips the leave starts mid-month.  Days
-        from the leave start through payslip.date_to are not worked and
-        must appear absent so ATTDED deducts for them.
-        VACATION_BAL / EOS input lines compensate for those days.
-        """
-        v = version.employee_id.sudo().current_version_id or version
-        base = (
-            (v.wage or 0.0)
-            + (v.travel_allowance or 0.0)
-            + (v.mobile_allowance or 0.0)
-            + (v.collection_commission_allowance or 0.0)
-            + (v.other_allowance or 0.0)
-        )
-        daily_rate = base / _days_in_month(period_date) if base else 0.0
-        post_leave_deduction = round(daily_rate * post_leave_days)
-        post_leave_hours = round(post_leave_days * DAILY_HOURS, 2)
-
-        att_abs = next((d for d in wd_vals if d.get('code') == 'ATT_ABS'),
-                       None)
-        if att_abs:
-            att_abs['number_of_days'] += post_leave_days
-            att_abs['number_of_hours'] = round(
-                att_abs.get('number_of_hours', 0) + post_leave_hours, 2)
-            att_abs['amount'] = att_abs.get('amount', 0) + post_leave_deduction
-        else:
-            wd_vals.append({
-                'name': _('Absent Days'),
-                'sequence': 2,
-                'code': 'ATT_ABS',
-                'number_of_days': post_leave_days,
-                'number_of_hours': post_leave_hours,
-                'amount': post_leave_deduction,
-                'version_id': version.id,
-            })
-
-        if post_leave_deduction > 0:
-            att_ded = next(
-                (d for d in wd_vals if d.get('code') == 'ATT_DED'), None)
-            if att_ded:
-                att_ded['number_of_days'] += post_leave_days
-                att_ded['amount'] = (att_ded.get('amount', 0)
-                                     + post_leave_deduction)
-            else:
-                wd_vals.append({
-                    'name': _('Attendance Deduction'),
-                    'sequence': 15,
-                    'code': 'ATT_DED',
-                    'number_of_days': post_leave_days,
-                    'number_of_hours': 0,
-                    'amount': post_leave_deduction,
-                    'version_id': version.id,
-                })
-
-        if post_leave_deduction > 0:
-            misdays = next(
-                (d for d in wd_vals if d.get('code') == 'MISDAYS'), None)
-            if misdays:
-                misdays['number_of_days'] += post_leave_days
-                misdays['amount'] = (misdays.get('amount', 0)
-                                     + post_leave_deduction)
-            else:
-                wd_vals.append({
-                    'name': _('Missing Days'),
-                    'sequence': 16,
-                    'code': 'MISDAYS',
-                    'number_of_days': post_leave_days,
-                    'number_of_hours': post_leave_hours,
-                    'amount': post_leave_deduction,
-                    'version_id': version.id,
-                })
+        part = _('%(days)s days %(reason)s', days=days, reason=reason)
+        line = next((d for d in wd_vals if d.get('code') == OFF_PERIOD), None)
+        if line:
+            line['number_of_days'] += days
+            line['number_of_hours'] = round(
+                line['number_of_hours'] + days * DAILY_HOURS, 2)
+            line['name'] = '%s; %s' % (line['name'], part)
+            return
+        wd_vals.append({
+            'name': _('Not in This Pay Period: %(part)s', part=part),
+            'sequence': 3,
+            'code': OFF_PERIOD,
+            'number_of_days': days,
+            'number_of_hours': round(days * DAILY_HOURS, 2),
+            'amount': 0.0,
+            'version_id': version.id,
+        })
 
     # ------------------------------------------------------------------
     # get_worked_day_lines — main override
@@ -1236,7 +1198,7 @@ class HrPayslip(models.Model):
         # the window before a mid-month hire (or after a contract ended) were
         # neither attended nor absent, while BASIC = contract.wage still paid
         # the whole month (KSWCO SLIP/14977: hired 15 Oct, paid all October).
-        # Deduct them like absent days, at the same daily rate.
+        # They are not in his pay period: the monthly-rate rules pay the rest.
         if d_from <= d_to:
             for employee in versions.employee_id:
                 outside = self._days_outside_contract(employee, d_from, d_to)
@@ -1244,13 +1206,8 @@ class HrPayslip(models.Model):
                     continue
                 emp_version = versions.filtered(
                     lambda v: v.employee_id == employee)[:1]
-                self._add_pre_return_absent_days(
-                    res, outside, emp_version, period_date=d_from)
-                att_abs = next(
-                    d for d in res if d.get('code') == 'ATT_ABS')
-                att_abs['name'] = _(
-                    'Absent Days (incl. %(days)s outside contract)',
-                    days=outside)
+                self._add_off_period_days(
+                    res, outside, emp_version, _('outside the contract'))
                 if not any(d.get('code') == 'WORK100' for d in res):
                     res.insert(0, {
                         'name': _('Attended Days'),
@@ -1264,6 +1221,11 @@ class HrPayslip(models.Model):
         return res
 
     def _days_outside_contract(self, employee, date_from, date_to):
+        """Number of days in [date_from, date_to] covered by none of the
+        employee's contracts (see ``_dates_outside_contract``)."""
+        return len(self._dates_outside_contract(employee, date_from, date_to))
+
+    def _dates_outside_contract(self, employee, date_from, date_to):
         """Days in [date_from, date_to] covered by none of the employee's
         contracts.
 
@@ -1278,17 +1240,22 @@ class HrPayslip(models.Model):
             ('employee_id', '=', employee.id),
         ])
         if not versions:
-            return 0
+            return set()
         covered = set()
         for v in versions:
             if not v.contract_date_start:
-                return 0
+                return set()
             start = max(date_from, v.contract_date_start)
             end = min(date_to, v.contract_date_end or date_to)
             while start <= end:
                 covered.add(start)
                 start += timedelta(days=1)
-        return (date_to - date_from).days + 1 - len(covered)
+        everyday = set()
+        day = date_from
+        while day <= date_to:
+            everyday.add(day)
+            day += timedelta(days=1)
+        return everyday - covered
 
     # ------------------------------------------------------------------
     # Scheduled Saturday hours (for short-shift overtime reclassification)
@@ -1782,24 +1749,18 @@ class HrPayslip(models.Model):
         day_names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday',
                      'Friday', 'Saturday', 'Sunday']
 
-        # Check for vacation return — must mirror the worked-day logic
+        # The window must mirror the worked-day logic: from the vacation
+        # return, up to the day before a settled leave starts, and never a
+        # day outside the contract. Days cut off are not in this pay period
+        # (OFF_PERIOD), so they are not deductions and are not listed.
         return_date = self._get_vacation_return_date(self)
         eff_from = return_date if return_date else d_from
-
-        # Pre-return days (vacation period) — all counted as absent
-        if return_date and return_date > d_from:
-            current = d_from
-            while current < return_date:
-                rows.append({
-                    'date': current.strftime('%Y-%m-%d'),
-                    'day': day_names[current.weekday()],
-                    'late_min': 0,
-                    'early_min': 0,
-                    'is_absent': True,
-                    'deduction': daily_rate,
-                    'type': 'pre_return',
-                })
-                current += timedelta(days=1)
+        leave_start = self.sudo().x_leave_id.request_date_from
+        if leave_start and leave_start <= d_to:
+            d_to = leave_start - timedelta(days=1)
+        if d_to < eff_from:
+            return rows
+        outside = self._dates_outside_contract(employee, eff_from, d_to)
 
         # Attendance records with deductions (from effective start)
         absence_only = (self.struct_id and self.struct_id.x_absence_only_deduction)
@@ -1867,7 +1828,7 @@ class HrPayslip(models.Model):
 
         current = eff_from
         while current <= d_to:
-            if current not in attended_dates:
+            if current not in attended_dates and current not in outside:
                 # Sheet employees: skip days the sheet considers attended
                 # (e.g. Fridays with is_attended=True have no attendance
                 # record but are not absences).

@@ -1,6 +1,6 @@
 {
     'name': 'KSW Workshop Tankers',
-    'version': '19.0.1.8.0',
+    'version': '19.0.1.9.0',
     'author': 'Mohammed Albadr',
     'category': 'Human Resources/Fleet',
     'summary': "Workshop vehicle picker follows the supervisor's tanker groups "
@@ -14,7 +14,9 @@ itself when all three are).
   centre over the last 14 days. A system administrator refreshes it with
   "Update Drivers from BAS" on the vehicle list.
 * On a workshop request, a supervisor's vehicle picker offers only the trucks
-  in his tanker groups and the trucks driven by his subordinates. Picking one
+  in his tanker groups and the trucks driven by his subordinates, and the
+  tedders those trucks pull. A tedder on no head is offered to the main
+  workshop's trailer supervisors only. Picking a truck
   fills in its driver. Choosing someone else is allowed, and the request then
   says so to everyone who opens it.
 """,

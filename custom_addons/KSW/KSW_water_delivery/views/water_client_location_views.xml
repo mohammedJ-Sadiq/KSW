@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Every client the drivers can be sent to, and where it stands on
+         location. Read for every supervisor (clients are not team-scoped);
+         Reset Location for supervisors, which includes an assistant given the
+         Supervisor role. -->
+    <record id="view_water_client_location_list" model="ir.ui.view">
+        <field name="name">res.partner.list.water.client.location</field>
+        <field name="model">res.partner</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" edit="0"
+                  decoration-muted="x_water_location_state == 'missing'"
+                  decoration-warning="x_water_location_state in ('pending', 'reset')">
+                <field name="name" string="Client"/>
+                <field name="x_water_branch_names"/>
+                <field name="x_water_location_state" widget="badge"
+                       decoration-success="x_water_location_state == 'located'"
+                       decoration-warning="x_water_location_state == 'pending'"
+                       decoration-danger="x_water_location_state == 'reset'"/>
+                <field name="date_localization" string="Located On" optional="show"/>
+                <field name="x_water_location_last_change"/>
+                <field name="x_water_map_url" widget="url" text="Open map"/>
+                <button name="action_water_reset_location" type="object" string="Reset Location"
+                        icon="fa-undo" invisible="x_water_location_state != 'located'"
+                        groups="KSW_water_delivery.group_water_dispatcher"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_water_client_location_search" model="ir.ui.view">
+        <field name="name">res.partner.search.water.client.location</field>
+        <field name="model">res.partner</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Client"/>
+                <field name="x_water_branch_names" string="Branch"/>
+                <filter string="Not Located" name="missing"
+                        domain="[('x_water_location_state', 'in', ['missing'])]"/>
+                <filter string="Waiting for Approval" name="pending"
+                        domain="[('x_water_location_state', 'in', ['pending'])]"/>
+                <filter string="Located" name="located"
+                        domain="[('x_water_location_state', 'in', ['located'])]"/>
+                <filter string="Reset, to Pin Again" name="reset"
+                        domain="[('x_water_location_state', 'in', ['reset'])]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_water_location_reset_wizard_form" model="ir.ui.view">
+        <field name="name">ksw.water.location.reset.wizard.form</field>
+        <field name="model">ksw.water.location.reset.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Reset Location">
+                <div class="alert alert-warning" role="alert">
+                    The client will have to be pinned and approved again. Until then no
+                    delivery note can be issued for it where the location rule is enforced.
+                    The reason is kept on the location request and on the client.
+                </div>
+                <group>
+                    <field name="partner_ids" widget="many2many_tags" options="{'no_open': True}"/>
+                    <field name="reason" placeholder="Why the location is wrong"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Reset Location"
+                            class="btn-primary" data-hotkey="q"/>
+                    <button string="Discard" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_water_client_locations" model="ir.actions.act_window">
+        <field name="name">Clients and Their Locations</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[('x_is_water_client', '=', True)]</field>
+        <field name="context">{'create': False}</field>
+        <field name="view_id" ref="view_water_client_location_list"/>
+        <field name="search_view_id" ref="view_water_client_location_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No water clients</p>
+            <p>A client appears here once it has a water rate (Configuration, Client Rates).</p>
+        </field>
+    </record>
+
+</odoo>

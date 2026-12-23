@@ -475,6 +475,7 @@ class KswWaterCapture(models.Model):
         attach a PDF showing quantities nobody had confirmed.
         """
         self._check_dispatcher()
+        self._water_check_my_review()
         for capture in self:
             if capture.state != 'held':
                 raise UserError(_('Only a delivery waiting for review can be accepted.'))
@@ -525,6 +526,7 @@ class KswWaterCapture(models.Model):
         nothing was ever billable.
         """
         self._check_dispatcher()
+        self._water_check_my_review()
         for capture in self:
             if capture.state != 'held':
                 raise UserError(_('Only a delivery waiting for review can be rejected.'))
@@ -570,7 +572,7 @@ class KswWaterCapture(models.Model):
         if not self.env.user.has_group('KSW_water_delivery.group_water_dispatcher'):
             return {}
         return {c.id: [{'method': 'action_accept', 'label': _('Accept'), 'danger': False}]
-                for c in self if c.state == 'held'}
+                for c in self if c.state == 'held' and c._water_is_my_review(self.env.user)}
 
     def _ksw_todo_row(self):
         """"Mutlaq Al-Hajri · 1 trip" / "Ahmed Hassan · T-181 · 9:02" / why it is held."""

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Read by code (posting.py COMMISSION): the commission month looks for it. -->
+    <record id="posting_category_commission" model="ksw.payroll.posting.category">
+        <field name="name">Commissions</field>
+        <field name="code">COMMISSION</field>
+        <field name="sequence">80</field>
+    </record>
+</odoo>

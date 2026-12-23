@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="module_category_ksw_learning" model="ir.module.category">
+        <field name="name">Learning Centre</field>
+        <field name="sequence">230</field>
+    </record>
+
+    <record id="privilege_learning" model="res.groups.privilege">
+        <field name="name">Learning Centre</field>
+        <field name="sequence">10</field>
+        <field name="category_id" ref="module_category_ksw_learning"/>
+    </record>
+
+    <!-- One line, one level: everybody reads the lessons of the apps on his
+         menu with no group at all; the editor writes them. -->
+    <record id="group_learning_editor" model="res.groups">
+        <field name="name">Content Editor</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_learning"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Writes, publishes and checks the lessons, and sees what people open and search for.</field>
+    </record>
+
+    <function model="res.groups" name="write">
+        <value eval="[ref('base.group_system')]"/>
+        <value eval="{'implied_ids': [(4, ref('group_learning_editor'))]}"/>
+    </function>
+
+    <record id="rule_lesson_published" model="ir.rule">
+        <field name="name">Learning: published lessons for everyone</field>
+        <field name="model_id" ref="model_ksw_learning_lesson"/>
+        <field name="domain_force">[('state', '=', 'published')]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_lesson_editor" model="ir.rule">
+        <field name="name">Learning: every lesson for the editor</field>
+        <field name="model_id" ref="model_ksw_learning_lesson"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_learning_editor'))]"/>
+    </record>
+    <record id="rule_media_published" model="ir.rule">
+        <field name="name">Learning: videos of published lessons for everyone</field>
+        <field name="model_id" ref="model_ksw_learning_media"/>
+        <field name="domain_force">[('lesson_id.state', '=', 'published')]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_media_editor" model="ir.rule">
+        <field name="name">Learning: every video for the editor</field>
+        <field name="model_id" ref="model_ksw_learning_media"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_learning_editor'))]"/>
+    </record>
+</odoo>

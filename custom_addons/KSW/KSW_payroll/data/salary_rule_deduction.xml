@@ -57,10 +57,41 @@ result = max(result, 0.0)
             <field name="appears_on_payslip" eval="False"/>
         </record>
 
+        <!-- ========================================================= -->
+        <!-- Monthly-rate rules pay only the share of the month in this -->
+        <!-- pay period (hr.payslip.x_period_fraction): a vacation,     -->
+        <!-- return or joining month shows "Basic Salary (4,500 for 19  -->
+        <!-- of 31 days)", never the whole month taken back as an        -->
+        <!-- attendance deduction. A full month is unchanged.            -->
+        <!-- ========================================================= -->
+        <!-- BASIC absorbs the rounding: the prorated lines add up to the -->
+        <!-- whole base x share rounded once, the same figure the old     -->
+        <!-- full-month-less-deduction layout paid, never a riyal less.   -->
+        <record id="om_hr_payroll.hr_rule_basic" model="hr.salary.rule">
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+f = payslip.x_period_fraction
+if f &gt;= 1:
+    result = contract.wage
+else:
+    tr = contract.travel_allowance or 0.0
+    mo = contract.mobile_allowance or 0.0
+    co = contract.collection_commission_allowance or 0.0
+    ot = contract.other_allowance or 0.0
+    base = (contract.wage or 0.0) + tr + mo + co + ot
+    result = round(base * f) - round(tr * f) - round(mo * f) - round(co * f) - round(ot * f)
+            </field>
+        </record>
+
         <record id="om_hr_payroll.hr_rule_travel" model="hr.salary.rule">
             <field name="name">Transportation Allowance</field>
             <field name="condition_select">python</field>
             <field name="condition_python">result = bool(contract.travel_allowance)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+f = payslip.x_period_fraction
+result = contract.travel_allowance if f &gt;= 1 else round((contract.travel_allowance or 0.0) * f)
+            </field>
         </record>
 
         <record id="om_hr_payroll.hr_rule_meal" model="hr.salary.rule">
@@ -87,7 +118,10 @@ result = max(result, 0.0)
             <field name="condition_select">python</field>
             <field name="condition_python">result = bool(contract.mobile_allowance)</field>
             <field name="amount_select">code</field>
-            <field name="amount_python_compute">result = contract.mobile_allowance</field>
+            <field name="amount_python_compute">
+f = payslip.x_period_fraction
+result = contract.mobile_allowance if f &gt;= 1 else round((contract.mobile_allowance or 0.0) * f)
+            </field>
             <field name="appears_on_payslip" eval="True"/>
         </record>
 
@@ -104,7 +138,10 @@ result = max(result, 0.0)
             <field name="condition_select">python</field>
             <field name="condition_python">result = bool(contract.collection_commission_allowance)</field>
             <field name="amount_select">code</field>
-            <field name="amount_python_compute">result = contract.collection_commission_allowance</field>
+            <field name="amount_python_compute">
+f = payslip.x_period_fraction
+result = contract.collection_commission_allowance if f &gt;= 1 else round((contract.collection_commission_allowance or 0.0) * f)
+            </field>
             <field name="appears_on_payslip" eval="True"/>
             <field name="x_bas_posting">expense</field>
         </record>
@@ -122,7 +159,10 @@ result = max(result, 0.0)
             <field name="condition_select">python</field>
             <field name="condition_python">result = bool(contract.other_allowance)</field>
             <field name="amount_select">code</field>
-            <field name="amount_python_compute">result = contract.other_allowance</field>
+            <field name="amount_python_compute">
+f = payslip.x_period_fraction
+result = contract.other_allowance if f &gt;= 1 else round((contract.other_allowance or 0.0) * f)
+            </field>
             <field name="appears_on_payslip" eval="True"/>
         </record>
 

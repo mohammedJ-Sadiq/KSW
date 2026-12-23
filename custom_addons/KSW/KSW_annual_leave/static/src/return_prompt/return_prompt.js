@@ -33,8 +33,18 @@ patch(FormController.prototype, {
         this._kswReturnPromptedFor = record.resId;
         this.actionService.doAction("KSW_annual_leave.action_ksw_leave_return_prompt", {
             additionalContext: { default_leave_id: record.resId },
-            // Extend Vacation leaves the page; only a form still shown reloads.
-            onClose: () => status(this) !== "destroyed" && record.load(),
+            // Only a form that stays on screen reloads. Extend Vacation leaves
+            // the page: the action service then closes the dialog with
+            // noReload, before this form is destroyed. The reload is never
+            // returned either: the dialog is removed only once onClose has
+            // finished, and a reload of a page being replaced may never
+            // finish, which left the dialog lying over the extension form
+            // (opened from the phone's waiting list, Dec 2026).
+            onClose: (params) => {
+                if (!params?.noReload && status(this) !== "destroyed") {
+                    record.load();
+                }
+            },
         });
     },
 });

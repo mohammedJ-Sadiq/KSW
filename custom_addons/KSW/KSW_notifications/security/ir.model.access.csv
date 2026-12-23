@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ksw_notification_type_user,ksw.notification.type user,model_ksw_notification_type,base.group_user,1,0,0,0
+access_ksw_notification_type_admin,ksw.notification.type admin,model_ksw_notification_type,base.group_system,1,1,1,1
+access_ksw_notification_preference_user,ksw.notification.preference user,model_ksw_notification_preference,base.group_user,1,1,1,1

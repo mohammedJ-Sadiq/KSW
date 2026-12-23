@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_notification_preference_own" model="ir.rule">
+        <field name="name">Notification choices: own</field>
+        <field name="model_id" ref="model_ksw_notification_preference"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_notification_preference_admin" model="ir.rule">
+        <field name="name">Notification choices: administrator</field>
+        <field name="model_id" ref="model_ksw_notification_preference"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+</odoo>

@@ -135,6 +135,17 @@ class KswFleetVehicle(models.Model):
                                               subtype_xmlid='mail.mt_note')
         return res
 
+    def _ksw_fleet_after_reserved(self, move, workshop_request):
+        """Given by the GM while its checkup is still open: the receipt now
+        ends in the transfer, as for a vehicle taken in use."""
+        res = super()._ksw_fleet_after_reserved(move, workshop_request)
+        receipt = workshop_request.sudo()
+        if receipt.x_receipt_reason == 'workshop' and receipt.x_receipt_step not in ('handover', 'done'):
+            receipt.write({'x_receipt_reason': 'transfer'})
+            receipt.message_post(body=_('Given to %(d)s by the GM: once received, the vehicle goes there.',
+                                        d=move.reserved_department_id.name), subtype_xmlid='mail.mt_note')
+        return res
+
     def _ksw_fleet_after_transfer_started(self, move):
         """The vehicle is on its way to a department that asked for it: a
         handover to the new driver that department names. Issued by the

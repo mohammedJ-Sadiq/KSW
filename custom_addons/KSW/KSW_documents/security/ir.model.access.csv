@@ -3,7 +3,8 @@ access_ksw_document_user,ksw.document.user,model_ksw_document,base.group_user,1,
 access_ksw_document_officer,ksw.document.officer,model_ksw_document,group_document_officer,1,1,1,0
 access_ksw_document_system,ksw.document.system,model_ksw_document,base.group_system,1,1,1,1
 access_ksw_document_type_user,ksw.document.type.user,model_ksw_document_type,base.group_user,1,0,0,0
-access_ksw_document_type_officer,ksw.document.type.officer,model_ksw_document_type,group_document_officer,1,1,1,0
+access_ksw_document_type_officer,ksw.document.type.officer,model_ksw_document_type,group_document_officer,1,0,0,0
+access_ksw_document_type_manager,ksw.document.type.manager,model_ksw_document_type,group_document_manager,1,1,1,0
 access_ksw_document_type_system,ksw.document.type.system,model_ksw_document_type,base.group_system,1,1,1,1
 access_ksw_document_upload_officer,ksw.document.upload.officer,model_ksw_document_upload_wizard,group_document_officer,1,1,1,1
 access_ksw_document_batch_officer,ksw.document.batch.officer,model_ksw_document_batch,group_document_officer,1,1,1,1

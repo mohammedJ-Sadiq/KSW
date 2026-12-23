@@ -32,11 +32,12 @@
         <field name="arch" type="xml">
             <form string="App Delivery">
                 <header>
+                    <field name="x_is_pending_my_action" invisible="1"/>
                     <button name="action_accept" type="object" string="Accept and Issue"
-                            class="btn-primary" invisible="state != 'held'"
+                            class="btn-primary" invisible="state != 'held' or not x_is_pending_my_action"
                             groups="KSW_water_delivery.group_water_dispatcher"/>
                     <button name="action_reject" type="object" string="Reject"
-                            class="btn-secondary" invisible="state != 'held'"
+                            class="btn-secondary" invisible="state != 'held' or not x_is_pending_my_action"
                             confirm="Reject this delivery? The note will be cancelled."
                             groups="KSW_water_delivery.group_water_dispatcher"/>
                     <button name="action_retry" type="object" string="Try Again"

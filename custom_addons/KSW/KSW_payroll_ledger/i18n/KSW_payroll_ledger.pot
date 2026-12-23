@@ -2015,3 +2015,29 @@ msgid ""
 "%(n)s confirmed payslips are not in the ledger yet: press Post to Ledger "
 "(after fixing what the posting problem names, if any)."
 msgstr ""
+
+#. module: KSW_payroll_ledger
+#: model:ksw.payroll.posting.category,name:KSW_payroll_ledger.posting_category_commission
+msgid "Commissions"
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#: model:ir.model.fields,field_description:KSW_payroll_ledger.field_ksw_payroll_posting_map__date_from
+msgid "Commissions From"
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#: model:ir.model.fields,help:KSW_payroll_ledger.field_ksw_payroll_posting_map__date_from
+msgid "Commissions row only: the first commission month booked on this account. Earlier months keep the account of their pay component, so what BAS already holds is not reversed."
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#: model_terms:ir.ui.view,arch_db:KSW_payroll_ledger.view_ksw_payroll_posting_group_form
+msgid "A Commissions row sends the commissions its departments record to an account of their own. Without it, each pay component keeps its account."
+msgstr ""
+
+#. module: KSW_payroll_ledger
+#. odoo-python
+#: code:addons/KSW_payroll_ledger/models/posting.py:0
+msgid "Say from which commission month %(group)s uses its own commission account (Commissions From). Months already exported would otherwise be reversed and posted again."
+msgstr ""

@@ -1061,3 +1061,33 @@ msgid ""
 msgstr ""
 "اضغط «تدقيق الرواتب» قبل ملف البنك: يقارن الشهر بالشهر السابق، ويراجع "
 "الاستقطاعات والحسابات البنكية."
+
+#. module: KSW_payroll_analyst
+#. odoo-python
+#: code:addons/KSW_payroll_analyst/models/hr_payslip.py:0
+msgid "The salary lines pay only the days of this pay period. %(why)s"
+msgstr "بنود الراتب تصرف أيام فترة هذا المسير فقط. %(why)s"
+
+#. module: KSW_payroll_analyst
+#. odoo-python
+#: code:addons/KSW_payroll_analyst/models/payroll_analyst.py:0
+msgid "Settlement missed attendance that arrived later"
+msgstr "التسوية فاتها حضور وصل لاحقاً"
+
+#. module: KSW_payroll_analyst
+#. odoo-python
+#: code:addons/KSW_payroll_analyst/models/payroll_analyst.py:0
+msgid "On the settlement"
+msgstr "في التسوية"
+
+#. module: KSW_payroll_analyst
+#. odoo-python
+#: code:addons/KSW_payroll_analyst/models/payroll_analyst.py:0
+msgid "Absent days before departure"
+msgstr "أيام الغياب قبل المغادرة"
+
+#. module: KSW_payroll_analyst
+#. odoo-python
+#: code:addons/KSW_payroll_analyst/models/payroll_analyst.py:0
+msgid "The settlement was computed before this attendance arrived, and no other payslip pays these days. Raise a Salary Revision Request for this period: the revision pays about %(owed)s."
+msgstr "احتُسبت التسوية قبل وصول هذا الحضور، ولا يوجد مسير آخر يصرف هذه الأيام. ارفع طلب تعديل راتب لهذه الفترة: التعديل يصرف قرابة %(owed)s."

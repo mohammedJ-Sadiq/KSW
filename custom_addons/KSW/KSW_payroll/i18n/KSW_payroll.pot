@@ -6042,3 +6042,73 @@ msgstr ""
 #: code:addons/KSW_payroll/models/revision_request_page.py:0
 msgid "the next revision bank file"
 msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_payslip.py:0
+msgid "Not in This Pay Period: %(part)s"
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_payslip.py:0
+msgid "%(days)s days %(reason)s"
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_payslip.py:0
+msgid "before the return from vacation"
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_payslip.py:0
+msgid "outside the contract"
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_payslip.py:0
+msgid "on vacation, paid on the vacation balance"
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_payslip.py:0
+msgid "after the last working day"
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_payslip.py:0
+msgid "on unpaid leave"
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_payslip.py:0
+msgid "%(rule)s (%(monthly)s for %(paid)s of %(month)s days)"
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip__x_period_fraction
+msgid "Share of Month Paid"
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model.fields,help:KSW_payroll.field_hr_payslip__x_period_fraction
+msgid "Share of the month this payslip pays at the monthly rate: the days of the month less the days not in this pay period (vacation settled here, before a return, outside the contract), over the days of the month."
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_payslip.py:0
+msgid "on leave"
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_payslip.py:0
+msgid "before the return from unpaid leave"
+msgstr ""

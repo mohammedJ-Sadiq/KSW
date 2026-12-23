@@ -256,7 +256,7 @@ class KswWorkshopRequest(models.Model):
     x_returned_date = fields.Datetime(string='Returned On', copy=False, readonly=True)
     x_duplicate_note = fields.Char(
         compute='_compute_duplicate_note', string='Same Vehicle',
-        help="An open request for this vehicle, or one completed in the last 7 days.")
+        help="An open request for this vehicle.")
     x_completion_missing = fields.Char(
         compute='_compute_completion_missing', string='Still to Record',
         help='What the repair report must hold before the request can be completed.')
@@ -1158,17 +1158,21 @@ class KswWorkshopRequest(models.Model):
     # Same vehicle again (Dec 2026): 858 KSWCO requests in 90 days came
     # within 14 days of another for the same vehicle, part of them the same
     # job raised twice. The requester sees it and decides; nothing blocks.
+    # Open requests only: the advice is to add to that request, and nothing
+    # can be added to a completed one. Those of the last 7 days were included
+    # until 2026-12-23, so a manager recording past visits was told each one
+    # he had just completed was open (WS20280, WS20283, WS20294); they caught
+    # no more duplicates than requests with no warning. Past jobs are in the
+    # History tab.
     # ------------------------------------------------------------------
     def _ksw_same_vehicle_requests(self):
         self.ensure_one()
         if not self.vehicle_id or self.is_cash_customer:
             return self.browse()
         this_id = self.id if isinstance(self.id, int) else (self._origin.id or 0)
-        week_ago = fields.Datetime.subtract(fields.Datetime.now(), days=7)
         return self.sudo().search([
             ('vehicle_id', '=', self.vehicle_id.id), ('id', '!=', this_id),
-            '|', ('state', 'in', ('new', 'returned', 'in_progress')),
-            '&', ('state', '=', 'completed'), ('completion_date', '>=', week_ago),
+            ('state', 'in', ('new', 'returned', 'in_progress')),
         ], order='create_date desc', limit=3)
 
     @api.depends('vehicle_id', 'state', 'is_cash_customer')
@@ -1370,21 +1374,6 @@ class KswWorkshopRequest(models.Model):
             'description': self.description,
         }
         self.sudo().message_post(body=body, partner_ids=partner_ids, subtype_xmlid='mail.mt_comment')
-
-    def _notify_get_recipients(self, message, msg_vals=False, **kwargs):
-        """Deliver to the Odoo inbox instead of email for users who chose
-        Workshop Notifications in Odoo Only. Covers every message on a
-        request (new/resubmitted, follower replies, activities), and only
-        here: their notification_type still governs every other app."""
-        recipients = super()._notify_get_recipients(message, msg_vals=msg_vals, **kwargs)
-        uids = {r['uid'] for r in recipients if r.get('notif') == 'email' and r.get('uid')}
-        if uids:
-            inbox_uids = set(self.env['res.users'].sudo().browse(uids).filtered(
-                lambda u: u.x_workshop_notify_in_odoo and not u.share).ids)
-            for recipient in recipients:
-                if recipient.get('notif') == 'email' and recipient.get('uid') in inbox_uids:
-                    recipient['notif'] = 'inbox'
-        return recipients
 
     def _notify_requester(self, instruction, reason=None):
         self.ensure_one()

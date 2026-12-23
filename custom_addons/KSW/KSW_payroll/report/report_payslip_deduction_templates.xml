@@ -82,30 +82,21 @@
                                     <th class="text-end">Deduction (SAR)</th>
                                 </tr>
                             </thead>
+                            <!-- The bold Attendance Deduction row is the total:
+                                 the rows are not addable (it repeats the late and
+                                 absent rows, MISDAYS repeats it for old structures,
+                                 and Not in This Pay Period is no deduction), so a
+                                 summed footer printed 66.00 for a 22.00 deduction. -->
                             <tbody>
-                                <t t-set="wd_total_days" t-value="0"/>
-                                <t t-set="wd_total_hours" t-value="0"/>
-                                <t t-set="wd_total_ded" t-value="0"/>
-                                <tr t-foreach="o.worked_days_line_ids" t-as="wd"
+                                <tr t-foreach="o.worked_days_line_ids.filtered(lambda w: w.code != 'MISDAYS')" t-as="wd"
                                     t-attf-class="#{'table-danger fw-bold' if wd.code == 'ATT_DED' else 'table-warning' if wd.code in ('ATT_ABS','ATT_LATE','ATT_EARLY') else ''}">
                                     <td t-out="wd.name"/>
                                     <td t-out="wd.code"/>
                                     <td class="text-end" t-out="'%.0f' % wd.number_of_days"/>
                                     <td class="text-end" t-out="'%.0f' % wd.number_of_hours"/>
                                     <td class="text-end" t-out="'%.2f' % wd.amount if wd.amount else ''"/>
-                                    <t t-set="wd_total_days" t-value="wd_total_days + wd.number_of_days"/>
-                                    <t t-set="wd_total_hours" t-value="wd_total_hours + wd.number_of_hours"/>
-                                    <t t-set="wd_total_ded" t-value="wd_total_ded + (wd.amount or 0)"/>
                                 </tr>
                             </tbody>
-                            <tfoot class="fw-bold table-light">
-                                <tr>
-                                    <td colspan="2">Total</td>
-                                    <td class="text-end" t-out="'%.0f' % wd_total_days"/>
-                                    <td class="text-end" t-out="'%.0f' % wd_total_hours"/>
-                                    <td class="text-end" t-out="'%.2f' % wd_total_ded if wd_total_ded else ''"/>
-                                </tr>
-                            </tfoot>
                         </table>
                     </div>
                 </t>

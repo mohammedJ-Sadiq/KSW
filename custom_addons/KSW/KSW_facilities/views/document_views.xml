@@ -21,7 +21,18 @@
         <field name="inherit_id" ref="KSW_documents.view_ksw_document_type_list"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='required_for']" position="after">
-                <field name="x_facility_kind" invisible="applies_to != 'facility'" optional="show"/>
+                <field name="x_facility_kind" invisible="applies_to != 'facility'" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_ksw_document_type_form_facility" model="ir.ui.view">
+        <field name="name">ksw.document.type.form.facility</field>
+        <field name="model">ksw.document.type</field>
+        <field name="inherit_id" ref="KSW_documents.view_ksw_document_type_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='required_for']" position="after">
+                <field name="x_facility_kind" invisible="applies_to != 'facility'"/>
             </xpath>
         </field>
     </record>

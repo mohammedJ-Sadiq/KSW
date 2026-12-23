@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- The Learning Centre itself: one page, for everybody. -->
+    <record id="action_ksw_learning" model="ir.actions.client">
+        <field name="name">Learning Centre</field>
+        <field name="tag">ksw_learning</field>
+        <field name="path">learning</field>
+    </record>
+
+    <!-- Lessons, for the content editor -->
+    <record id="view_ksw_learning_lesson_search" model="ir.ui.view">
+        <field name="name">ksw.learning.lesson.search</field>
+        <field name="model">ksw.learning.lesson</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('summary', 'ilike', self)]"/>
+                <field name="menu_id"/>
+                <field name="audience_ids"/>
+                <field name="pack"/>
+                <filter name="waiting_for_me" string="Waiting for Me"
+                        domain="[('x_is_pending_my_action', '=', True)]"/>
+                <separator/>
+                <filter name="published" string="Published" domain="[('state', '=', 'published')]"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <separator/>
+                <filter name="with_video" string="With a Video" domain="[('media_ids', '!=', False)]"/>
+                <filter name="no_video" string="Written Only" domain="[('media_ids', '=', False)]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="by_app" string="App" context="{'group_by': 'menu_id'}"/>
+                    <filter name="by_kind" string="Type" context="{'group_by': 'kind'}"/>
+                    <filter name="by_pack" string="Content Pack" context="{'group_by': 'pack'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_ksw_learning_lesson_list" model="ir.ui.view">
+        <field name="name">ksw.learning.lesson.list</field>
+        <field name="model">ksw.learning.lesson</field>
+        <field name="arch" type="xml">
+            <list>
+                <header>
+                    <button name="action_publish" type="object" string="Publish"/>
+                    <button name="action_mark_checked" type="object" string="Mark as Checked"/>
+                </header>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="menu_id"/>
+                <field name="kind"/>
+                <field name="audience_ids" widget="many2many_tags" optional="show"/>
+                <field name="duration" optional="show"/>
+                <field name="opened_count" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'published'"
+                       decoration-muted="state == 'draft'"/>
+                <field name="freshness" widget="badge" decoration-success="freshness == 'current'"
+                       decoration-warning="freshness == 'review'" decoration-info="freshness == 'ahead'"/>
+                <field name="pack" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ksw_learning_lesson_form" model="ir.ui.view">
+        <field name="name">ksw.learning.lesson.form</field>
+        <field name="model">ksw.learning.lesson</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_publish" type="object" string="Publish" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_mark_checked" type="object" string="Mark as Checked"
+                            class="btn-primary" invisible="freshness != 'review' or state != 'published'"
+                            confirm="You have compared this lesson with today's screens and it is still right?"/>
+                    <button name="action_preview" type="object" string="Preview"/>
+                    <button name="action_unpublish" type="object" string="Back to Draft"
+                            invisible="state != 'published'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="freshness != 'review'">
+                        <div>An app this lesson shows was updated after the lesson was made. Compare it with today's screens, correct it if needed, then press Mark as Checked.</div>
+                        <field name="freshness_note" class="text-muted"/>
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="freshness != 'ahead'">
+                        <div>This lesson shows screens this database does not have yet. People will see it once the update is installed.</div>
+                        <field name="freshness_note" class="text-muted"/>
+                    </div>
+                    <div class="oe_title">
+                        <div class="o_ksw_eyebrow">Lesson</div>
+                        <h1><field name="name" placeholder="e.g. Send a vehicle to the workshop"/></h1>
+                        <field name="summary" placeholder="The situation, in one line: A vehicle with a driver has a fault."/>
+                    </div>
+                    <group>
+                        <group string="Where It Belongs">
+                            <field name="kind"/>
+                            <field name="menu_id" options="{'no_create': True}"/>
+                            <field name="audience_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group string="Where It Helps">
+                            <field name="model_names" placeholder="hr.leave, hr.leave.allocation"/>
+                            <field name="action_xmlid" placeholder="hr_holidays.hr_leave_action_my"/>
+                            <field name="duration"/>
+                            <field name="step_count"/>
+                        </group>
+                    </group>
+                    <group string="Videos">
+                        <field name="media_ids" nolabel="1" colspan="2">
+                            <list editable="bottom">
+                                <field name="sequence" widget="handle"/>
+                                <field name="lang"/>
+                                <field name="screen"/>
+                                <field name="filename" column_invisible="1"/>
+                                <field name="video" filename="filename"/>
+                                <field name="poster" widget="image" options="{'size': [54, 96]}"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group string="Written Steps (Arabic)">
+                        <div dir="rtl" colspan="2"><field name="body_ar" nolabel="1"/></div>
+                    </group>
+                    <group string="Written Steps (English)">
+                        <field name="body_en" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Made On" groups="base.group_no_one">
+                        <group>
+                            <field name="pack"/>
+                            <field name="code"/>
+                            <field name="published_on"/>
+                        </group>
+                        <group>
+                            <field name="filmed_versions"/>
+                            <field name="freshness"/>
+                            <field name="opened_count"/>
+                        </group>
+                    </group>
+                    <field name="active" invisible="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ksw_learning_lesson" model="ir.actions.act_window">
+        <field name="name">Lessons</field>
+        <field name="res_model">ksw.learning.lesson</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_by_app': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Write the first lesson</p>
+            <p>A lesson is one situation: a short video, its written steps, or a rule the system applies.
+               Tag it with its app and the people it is for.</p>
+        </field>
+    </record>
+
+    <!-- What people open -->
+    <record id="view_ksw_learning_progress_list" model="ir.ui.view">
+        <field name="name">ksw.learning.progress.list</field>
+        <field name="model">ksw.learning.progress</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0">
+                <field name="lesson_id"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="times" sum="Total"/>
+                <field name="finished"/>
+                <field name="last_opened"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_ksw_learning_progress_search" model="ir.ui.view">
+        <field name="name">ksw.learning.progress.search</field>
+        <field name="model">ksw.learning.progress</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="lesson_id"/>
+                <field name="user_id"/>
+                <filter name="finished" string="Watched to the End" domain="[('finished', '=', True)]"/>
+                <group>
+                    <filter name="by_lesson" string="Lesson" context="{'group_by': 'lesson_id'}"/>
+                    <filter name="by_user" string="Person" context="{'group_by': 'user_id'}"/>
+                    <filter name="by_month" string="Month" context="{'group_by': 'last_opened:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_ksw_learning_progress" model="ir.actions.act_window">
+        <field name="name">What People Open</field>
+        <field name="res_model">ksw.learning.progress</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_by_lesson': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nobody has opened a lesson yet</p>
+            <p>Each lesson a person opens is counted here, so you can see which ones are used.</p>
+        </field>
+    </record>
+
+    <!-- What people look for -->
+    <record id="view_ksw_learning_search_list" model="ir.ui.view">
+        <field name="name">ksw.learning.search.list</field>
+        <field name="model">ksw.learning.search</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0">
+                <field name="create_date" string="When"/>
+                <field name="query"/>
+                <field name="result_count" widget="badge" decoration-danger="result_count == 0"
+                       decoration-success="result_count &gt; 0"/>
+                <field name="menu_id"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_ksw_learning_search_search" model="ir.ui.view">
+        <field name="name">ksw.learning.search.search</field>
+        <field name="model">ksw.learning.search</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="query"/>
+                <filter name="no_answer" string="Found Nothing" domain="[('result_count', '=', 0)]"/>
+                <group>
+                    <filter name="by_query" string="What Was Typed" context="{'group_by': 'query'}"/>
+                    <filter name="by_app" string="App" context="{'group_by': 'menu_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_ksw_learning_search" model="ir.actions.act_window">
+        <field name="name">What People Look For</field>
+        <field name="res_model">ksw.learning.search</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_no_answer': 1, 'search_default_by_query': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No search without an answer</p>
+            <p>What people type into the Learning Centre and do not find is the next lesson to make.</p>
+        </field>
+    </record>
+
+    <!-- Roles -->
+    <record id="view_ksw_learning_audience_list" model="ir.ui.view">
+        <field name="name">ksw.learning.audience.list</field>
+        <field name="model">ksw.learning.audience</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="group_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                <field name="managers"/>
+                <field name="everyone"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_ksw_learning_audience" model="ir.actions.act_window">
+        <field name="name">Roles</field>
+        <field name="res_model">ksw.learning.audience</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
+    <menuitem id="menu_ksw_learning_root" name="Learning Centre" sequence="6"
+              action="action_ksw_learning" web_icon="KSW_learning,static/description/icon.png"/>
+    <menuitem id="menu_ksw_learning_centre" name="Learning Centre" parent="menu_ksw_learning_root"
+              action="action_ksw_learning" sequence="1"/>
+    <menuitem id="menu_ksw_learning_lessons" name="Lessons" parent="menu_ksw_learning_root"
+              action="action_ksw_learning_lesson" groups="group_learning_editor" sequence="10"/>
+    <menuitem id="menu_ksw_learning_reporting" name="Reporting" parent="menu_ksw_learning_root"
+              groups="group_learning_editor" sequence="20"/>
+    <menuitem id="menu_ksw_learning_progress" name="What People Open" parent="menu_ksw_learning_reporting"
+              action="action_ksw_learning_progress" groups="group_learning_editor" sequence="10"/>
+    <menuitem id="menu_ksw_learning_search" name="What People Look For" parent="menu_ksw_learning_reporting"
+              action="action_ksw_learning_search" groups="group_learning_editor" sequence="20"/>
+    <menuitem id="menu_ksw_learning_config" name="Configuration" parent="menu_ksw_learning_root"
+              groups="group_learning_editor" sequence="90"/>
+    <menuitem id="menu_ksw_learning_audience" name="Roles" parent="menu_ksw_learning_config"
+              action="action_ksw_learning_audience" groups="group_learning_editor" sequence="10"/>
+</odoo>

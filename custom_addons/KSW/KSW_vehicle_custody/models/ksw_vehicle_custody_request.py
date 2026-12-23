@@ -254,6 +254,10 @@ class KswVehicleCustodyRequest(models.Model):
                 'Waits for %s: the replacement comes back in first, then this form goes to the workshop by '
                 'itself.', form.x_waiting_receipt_id.name) if form.x_waiting_receipt_id else False
 
+    # Papers HR does not stop a handover for (Documents ▸ Required
+    # Documents, "Warn Only") and this one goes on without.
+    x_document_warning = fields.Char(string='Goes On Without', compute='_compute_document_warning', compute_sudo=True)
+
     # Home ▸ Waiting for you, and the "Waiting for Me" filter.
     x_is_pending_my_action = fields.Boolean(compute='_compute_is_pending_my_action',
                                             search='_search_is_pending_my_action', string='Waiting for Me')
@@ -341,10 +345,12 @@ class KswVehicleCustodyRequest(models.Model):
         Employee = self.env['hr.employee'].sudo()
         people = Employee.search([('department_id', 'child_of', department.id)])
         allowed = licence_classes_for(vehicle)
-        if allowed:
+        if allowed and self._ksw_licence_rule() == 'block':
             # Only who may drive it: a confirmed licence of a class that does
             # (user, 2026-12-10; Mishal was offered himself for a trailer).
-            # A class the register could not read is left to HR's check.
+            # A class the register could not read is left to HR's check. When
+            # HR does not block on the licence (Documents ▸ Required
+            # Documents), nobody is hidden for want of one.
             licences = self.env['ksw.document'].sudo().search([
                 ('employee_id', 'in', people.ids), ('type_id.code', '=', 'driving_licence'),
                 ('state', '=', 'confirmed')])
@@ -411,8 +417,14 @@ class KswVehicleCustodyRequest(models.Model):
         return problems
 
     @api.model
+    def _ksw_licence_rule(self):
+        """What HR set for the driving licence: 'block', 'warn' or 'none'."""
+        return self.env['ksw.document.type']._ksw_handover_rule_of('driving_licence')
+
+    @api.model
     def _ksw_licence_problem(self, employee, vehicle):
-        """A licence of the wrong class: HR cannot fix it by registering it."""
+        """A licence of the wrong class: HR cannot fix it by registering it.
+        It follows the driving licence's rule, like a missing one."""
         employee, vehicle = employee.sudo(), vehicle.sudo()
         licence = self._ksw_register_licence(employee)
         allowed = licence_classes_for(vehicle)
@@ -422,17 +434,18 @@ class KswVehicleCustodyRequest(models.Model):
         return False
 
     @api.model
-    def _ksw_document_gaps(self, employee, vehicle):
+    def _ksw_document_gaps(self, employee, vehicle, rule='block'):
         """[(owner, type, 'missing' | 'expired')]: what the register lacks for
         this handover. The vehicle's papers, and the new driver's as the
-        custodian he is about to be; only the types HR checks at a handover."""
+        custodian he is about to be; only the types HR blocks a handover on
+        (rule='warn': the ones it goes on without)."""
         gaps = []
         vehicle = vehicle.sudo()
-        for doc_type, status in vehicle._ksw_handover_gaps().get(vehicle.id, []):
+        for doc_type, status in vehicle._ksw_handover_gaps(rule).get(vehicle.id, []):
             gaps.append((vehicle, doc_type, status))
         if employee:
             employee = employee.sudo().with_context(ksw_as_custodian=True)
-            for doc_type, status in employee._ksw_handover_gaps().get(employee.id, []):
+            for doc_type, status in employee._ksw_handover_gaps(rule).get(employee.id, []):
                 gaps.append((employee, doc_type, status))
         return gaps
 
@@ -440,6 +453,20 @@ class KswVehicleCustodyRequest(models.Model):
     def _ksw_gap_label(self, owner, doc_type, status):
         return _('%(o)s: %(t)s (%(s)s)', o=owner.name, t=doc_type.name,
                  s=_('missing') if status == 'missing' else _('expired'))
+
+    @api.model
+    def _ksw_document_warnings(self, employee, vehicle):
+        """What this handover goes on without, in words (False: nothing)."""
+        found = [self._ksw_gap_label(*gap) for gap in self._ksw_document_gaps(employee, vehicle, rule='warn')]
+        if employee and self._ksw_licence_rule() == 'warn':
+            found.append(self._ksw_licence_problem(employee, vehicle))
+        return ' · '.join(filter(None, found)) or False
+
+    @api.depends('vehicle_id', 'new_employee_id', 'kind', 'state')
+    def _compute_document_warning(self):
+        for form in self:
+            relevant = form.state in OPEN_STATES and form.kind in TO_NEW_USER and form.vehicle_id
+            form.x_document_warning = relevant and self._ksw_document_warnings(form.new_employee_id, form.vehicle_id)
 
     @api.model
     def _ksw_request_documents(self, employee, vehicle, reason, origin):
@@ -467,7 +494,7 @@ class KswVehicleCustodyRequest(models.Model):
         """Refuse the handover while the register lacks a checked document;
         when the caller may ask HR, the message carries the button."""
         wrong_class = self._ksw_licence_problem(employee, vehicle) if employee else False
-        if wrong_class:
+        if wrong_class and self._ksw_licence_rule() == 'block':
             raise UserError(wrong_class)
         gaps = self._ksw_document_gaps(employee, vehicle)
         if not gaps:
@@ -1086,6 +1113,11 @@ class KswVehicleCustodyRequest(models.Model):
         """Done: custody passes, HR is asked to update logisti.sa and TAMM,
         and the receipt that issued the form is finished with it."""
         for form in self.sudo():
+            # What the vehicle left without, as it stood on the day.
+            without = form.kind in TO_NEW_USER and self._ksw_document_warnings(form.new_employee_id, form.vehicle_id)
+            if without:
+                form.message_post(body=Markup(_('<b>Handed over without a valid document:</b> %s')) % without,
+                                  subtype_xmlid='mail.mt_note')
             form._advance('done', done_date=fields.Datetime.now(), gov_update_required=True)
             form._apply_custody()
             form._send_notifications()

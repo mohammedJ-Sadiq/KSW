@@ -26,3 +26,16 @@ class KswFleetVehicle(models.Model):
         if answers_for:
             allowed |= set(Vehicle.search([('x_department_id', 'in', answers_for)]).ids)
         return allowed
+
+    @api.model
+    def _workshop_spare_tedders(self, employee, heads):
+        """A spare tedder placed in a department is booked by whoever has that
+        department's trailers, wherever his own workshop is; only a spare
+        placed nowhere stays shared."""
+        shared = super()._workshop_spare_tedders(employee, heads).filtered(lambda t: not t.x_department_id)
+        departments = heads.sudo().x_department_id
+        if not departments:
+            return shared
+        return shared | self.sudo().search([
+            ('vehicle_type', '=', 'tank'), ('x_head_id', '=', False),
+            ('x_department_id', 'in', departments.ids)])

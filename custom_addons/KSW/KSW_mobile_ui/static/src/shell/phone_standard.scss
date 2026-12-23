@@ -123,6 +123,14 @@
     .o_action_manager .o_form_view:has(.o_form_statusbar > .o_statusbar_buttons > .btn) .o_content {
         padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
     }
+    // The bar lives inside the status bar, which the theme makes a sticky
+    // layer of its own (z-index 5). The chatter's sticky toolbar is at 19 and
+    // a message's actions at 21: on a short form the toolbar was drawn over
+    // the button and took the tap (a handover form, Dec 2026). The status bar
+    // that holds the bar goes above both.
+    .o_action_manager .o_form_view:not(.o_field_widget .o_form_view) .o_form_sheet_bg > .o_form_statusbar:has(> .o_statusbar_buttons > .btn, > .o_statusbar_buttons > .o-dropdown) {
+        z-index: 22;
+    }
 
     // ---- one control row --------------------------------------------------------
     // Cards / Table already switches the layout: Odoo's view switcher beside it

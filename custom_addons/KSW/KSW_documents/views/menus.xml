@@ -22,7 +22,7 @@
     <menuitem id="menu_documents_bulk" name="Scan Documents" parent="menu_documents_import"
               action="action_ksw_document_batch" sequence="20"/>
     <menuitem id="menu_documents_config" name="Configuration" parent="menu_documents_root" sequence="90"/>
-    <menuitem id="menu_documents_types" name="Document Types" parent="menu_documents_config"
+    <menuitem id="menu_documents_types" name="Required Documents" parent="menu_documents_config"
               action="action_ksw_document_type" sequence="10"/>
     <menuitem id="menu_documents_registrations" name="Commercial Registrations" parent="menu_documents_config"
               action="action_ksw_company_registration" sequence="20"/>

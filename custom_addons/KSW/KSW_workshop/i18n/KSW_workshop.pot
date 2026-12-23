@@ -563,6 +563,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_return_wizard__create_uid
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_technician__create_uid
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop__create_uid
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_close_wizard__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -579,6 +580,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_return_wizard__create_date
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_technician__create_date
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop__create_date
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_close_wizard__create_date
 msgid "Created on"
 msgstr ""
 
@@ -682,6 +684,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_workshop.field_res_users__display_name
 #: model:ir.model.fields,field_description:KSW_workshop.field_hr_department__display_name
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop__display_name
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_close_wizard__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -890,6 +893,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_workshop.field_res_users__id
 #: model:ir.model.fields,field_description:KSW_workshop.field_hr_department__id
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop__id
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_close_wizard__id
 msgid "ID"
 msgstr ""
 
@@ -1111,6 +1115,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_return_wizard__write_uid
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_technician__write_uid
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop__write_uid
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_close_wizard__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -1127,6 +1132,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_return_wizard__write_date
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_technician__write_date
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop__write_date
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_close_wizard__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -1494,6 +1500,8 @@ msgstr ""
 
 #. module: KSW_workshop
 #: model:ir.model.fields.selection,name:KSW_workshop.selection__ksw_workshop_request__vehicle_type__other
+#: model:ir.model.fields.selection,name:KSW_workshop.selection__ksw_workshop_close_wizard__reason__other
+#: model:ir.model.fields.selection,name:KSW_workshop.selection__ksw_workshop_request__x_close_reason__other
 msgid "Other"
 msgstr ""
 
@@ -1856,6 +1864,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.report_workshop_request_rows
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_form
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_list_report
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_close_wizard__request_id
 msgid "Request"
 msgstr ""
 
@@ -2653,6 +2662,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_technician__workshop_id
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_request_search
 #: model_terms:ir.ui.view,arch_db:KSW_workshop.view_ksw_workshop_technician_search
+#: model:ir.model.fields,field_description:KSW_workshop.field_ksw_workshop_client__workshop_id
 msgid "Workshop"
 msgstr ""
 
@@ -3114,24 +3124,11 @@ msgid ""
 msgstr ""
 
 #. module: KSW_workshop
-#: model:ir.model.fields,field_description:KSW_workshop.field_res_users__x_workshop_notify_in_odoo
-msgid "Workshop Notifications in Odoo Only"
-msgstr ""
-
-#. module: KSW_workshop
 #: model:ir.model.fields,help:KSW_workshop.field_ksw_workshop__user_ids
 msgid ""
 "Workshop managers and technicians who work here. A manager triages, and is "
 "notified of, only his own workshops' requests. Staff named on no workshop "
 "belong to the main one."
-msgstr ""
-
-#. module: KSW_workshop
-#: model:ir.model.fields,help:KSW_workshop.field_res_users__x_workshop_notify_in_odoo
-msgid ""
-"Workshop request notifications arrive in the Odoo inbox only, not by email. "
-"Notifications from other apps are not affected and keep following the "
-"Notification setting above."
 msgstr ""
 
 #. module: KSW_workshop
@@ -3197,7 +3194,6 @@ msgstr ""
 msgid "Jobs by Technician"
 msgstr ""
 
-
 #. module: KSW_workshop
 #. odoo-python
 #: code:addons/KSW_workshop/models/ksw_workshop_request.py:0
@@ -3254,7 +3250,7 @@ msgstr ""
 
 #. module: KSW_workshop
 #: model:ir.model.fields,help:KSW_workshop.field_ksw_workshop_request__x_duplicate_note
-msgid "An open request for this vehicle, or one completed in the last 7 days."
+msgid "An open request for this vehicle."
 msgstr ""
 
 #. module: KSW_workshop

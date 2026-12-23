@@ -99,21 +99,20 @@
                             <field name="x_color" readonly="not x_can_edit_vehicle"/>
                         </group>
                     </group>
-                    <!-- Dec 2026: one place for "who drives it", custody first. The
-                         custodian answers for the vehicle (handover form); the usual
-                         driver is dispatch's day-to-day assignment; the typed name only
-                         stands in when no employee is linked. -->
+                    <!-- Dec 2026: one place for "who drives it": Vehicle Custody. The
+                         usual driver mirrors the custodian (handover form) and is set
+                         nowhere else; the typed name only stands in when no employee
+                         is linked. -->
                     <group name="who_drives_it">
                         <group string="Who Drives It">
                             <field name="x_custodian_id" string="Answers for It (Custody)"/>
-                            <field name="driver_id" string="Usual Driver" readonly="not x_can_edit_vehicle"/>
+                            <field name="driver_id" string="Usual Driver" readonly="1"/>
                             <field name="driver_name" string="Driver Name (Typed)" readonly="not x_can_edit_vehicle"
                                    invisible="driver_id"/>
                         </group>
                     </group>
-                    <!-- Custody (عهدة) is not the operating driver: dispatch
-                         moves drivers day to day, custody changes only
-                         through an approved handover form (HR-12). -->
+                    <!-- Custody (عهدة) changes only through an approved
+                         handover form (HR-12); the usual driver follows it. -->
                     <field name="x_custody_ids" readonly="1" invisible="not x_custody_ids">
                         <list>
                             <field name="employee_id"/>

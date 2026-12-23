@@ -45,6 +45,11 @@ class KswTodoBase(models.AbstractModel):
         """True on a model that says its outcome in words (`_ksw_outcome`)."""
         return False
 
+    def _ksw_request_kind(self):
+        """What My requests calls this kind of record: the model's name, unless
+        the model has a better word for it."""
+        return self.env['ir.model']._get(self._name).name or self._description
+
     def _ksw_outcome(self):
         """What is being decided, in one line a phone reads at a glance:
         "Annual Vacation · 13 days · 3 Sep – 15 Sep · balance after 9 days".
@@ -253,16 +258,22 @@ class ResUsers(models.Model):
             try:
                 records = Model.search(domain, order='write_date desc', limit=limit)
                 labels = dict(Model._fields['state']._description_selection(self.env))
-                kind = self.env['ir.model']._get(model).name or Model._description
                 for rec in records:
                     state = rec.state
                     tone = 'bad' if state in bad else 'ok' if state in good else 'open'
                     status = rec._ksw_todo_subtitle() if tone == 'open' else labels.get(state, '')
                     title = rec._ksw_outcome() if rec._ksw_has_outcome() else rec.display_name
+                    waiting = ''
+                    if tone == 'open' and 'x_waiting_on' in rec._fields:
+                        waiting = rec.x_waiting_on or ''
+                        field = rec._fields['x_waiting_on']
+                        if waiting and field.type == 'selection':
+                            # A Selection holds a key: a vehicle receipt read "arrival".
+                            waiting = dict(field._description_selection(self.env)).get(waiting, '')
                     row = {
-                        'model': model, 'id': rec.id, 'icon': icon, 'kind': kind,
+                        'model': model, 'id': rec.id, 'icon': icon, 'kind': rec._ksw_request_kind(),
                         'title': title, 'status': status or labels.get(state, ''), 'tone': tone,
-                        'waiting': (rec.x_waiting_on or '') if tone == 'open' and 'x_waiting_on' in rec._fields else '',
+                        'waiting': waiting,
                         'date': fields.Date.to_string((rec.create_date or rec.write_date).date()),
                         'sort': rec.write_date,
                     }

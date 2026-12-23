@@ -46,15 +46,6 @@ class ResUsers(models.Model):
         help='Workshop Manager / Technician: the workshops whose requests he sees, '
              'triages and is notified of; empty means the main workshop. Reviewer: '
              'leave empty to review every workshop, or name the ones he reviews.')
-    # Odoo's own notification_type is one setting for every app. This one
-    # narrows it to the workshop: read by
-    # ksw.workshop.request._notify_get_recipients, so the user's mail from
-    # time off, loans, payroll... keeps following notification_type.
-    x_workshop_notify_in_odoo = fields.Boolean(
-        string='Workshop Notifications in Odoo Only',
-        help='Workshop request notifications arrive in the Odoo inbox only, '
-             'not by email. Notifications from other apps are not affected '
-             'and keep following the Notification setting above.')
     # Shows the list in Access Rights only when the role that reads it is
     # chosen. all_group_ids, not has_group: the form changes groups unsaved,
     # and compared by .ids, since an unsaved record holds NewIds that `in`
@@ -64,14 +55,6 @@ class ResUsers(models.Model):
     x_workshop_assists_display = fields.Char(
         string='Raises Workshop Requests For',
         compute='_compute_workshop_assists_display')
-
-    @property
-    def SELF_READABLE_FIELDS(self):
-        return super().SELF_READABLE_FIELDS + ['x_workshop_notify_in_odoo']
-
-    @property
-    def SELF_WRITEABLE_FIELDS(self):
-        return super().SELF_WRITEABLE_FIELDS + ['x_workshop_notify_in_odoo']
 
     @api.depends('group_ids')
     def _compute_workshop_is_assistant(self):

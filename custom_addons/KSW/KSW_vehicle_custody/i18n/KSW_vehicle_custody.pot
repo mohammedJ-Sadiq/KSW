@@ -652,6 +652,7 @@ msgstr ""
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_driver_change_wizard__allowed_vehicle_ids
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_exchange_wizard__allowed_vehicle_ids
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__allowed_vehicle_ids
 msgid "Allowed Vehicle"
 msgstr ""
 
@@ -901,6 +902,7 @@ msgstr ""
 
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_driver_change_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_replacement_wizard_form
 msgid "Confirm"
 msgstr ""
 
@@ -926,6 +928,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_handover_report_wizard__create_uid
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__create_uid
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection_line__create_uid
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -940,6 +943,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_handover_report_wizard__create_date
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__create_date
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection_line__create_date
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__create_date
 msgid "Created on"
 msgstr ""
 
@@ -1002,6 +1006,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_search
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_search
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_request_overview_search
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__department_id
 msgid "Department"
 msgstr ""
 
@@ -1062,6 +1067,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_request_overview__display_name
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_part__display_name
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__display_name
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_business_unit__display_name
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -1106,6 +1113,7 @@ msgstr ""
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_exchange_wizard__driver_id
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__driver_name
 msgid "Driver"
 msgstr ""
 
@@ -1550,6 +1558,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_part__id
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__id
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_business_unit__id
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__id
 msgid "ID"
 msgstr ""
 
@@ -1675,6 +1685,7 @@ msgstr ""
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_checklist__vehicle_type__isuzu
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_exchange_wizard__vehicle_type__isuzu
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_replacement_wizard__vehicle_type__isuzu
 msgid "Isuzu"
 msgstr ""
 
@@ -1759,6 +1770,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_handover_report_wizard__write_uid
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__write_uid
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection_line__write_uid
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -1773,6 +1785,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_handover_report_wizard__write_date
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection__write_date
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_inspection_line__write_date
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -2295,6 +2308,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_driver_change_wizard__change_reason__other
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_exchange_wizard__vehicle_type__other
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_change_reason__other
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_replacement_wizard__vehicle_type__other
 msgid "Other"
 msgstr ""
 
@@ -2441,6 +2455,7 @@ msgstr ""
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_refuse_wizard__reason
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_exchange_wizard__reason
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__note
 msgid "Reason"
 msgstr ""
 
@@ -2629,6 +2644,7 @@ msgstr ""
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_request_kind__repair
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__x_repair_request_id
 msgid "Repair"
 msgstr ""
 
@@ -2983,6 +2999,7 @@ msgstr ""
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_checklist__vehicle_type__tank
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_exchange_wizard__vehicle_type__tank
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_replacement_wizard__vehicle_type__tank
 msgid "Tedder (تيدر)"
 msgstr ""
 
@@ -3264,6 +3281,7 @@ msgstr ""
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_checklist__vehicle_type__trailer
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_exchange_wizard__vehicle_type__trailer
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_replacement_wizard__vehicle_type__trailer
 msgid "Trailer (تريلا)"
 msgstr ""
 
@@ -3608,6 +3626,7 @@ msgstr ""
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_exchange_wizard__vehicle_type
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__vehicle_type
 msgid "Vehicle Type Wanted"
 msgstr ""
 
@@ -3704,6 +3723,7 @@ msgstr ""
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__x_waiting_on__supervisor
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_review_supervisor_id
 msgid "Waiting for Supervisor"
 msgstr ""
 
@@ -4113,20 +4133,17 @@ msgstr ""
 msgid "%(e)s drove it before the repair; he has %(v)s meanwhile."
 msgstr ""
 
-
 #. module: KSW_vehicle_custody
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
 msgid "%(e)s gets %(v)s back after its repair."
 msgstr ""
 
-
 #. module: KSW_vehicle_custody
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/replacement_wizard.py:0
 msgid "%(r)s is not a free vehicle of %(d)s."
 msgstr ""
-
 
 #. module: KSW_vehicle_custody
 #. odoo-python
@@ -4136,7 +4153,6 @@ msgid ""
 " is finished."
 msgstr ""
 
-
 #. module: KSW_vehicle_custody
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
@@ -4145,13 +4161,11 @@ msgid ""
 "is named when the repair is done."
 msgstr ""
 
-
 #. module: KSW_vehicle_custody
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/replacement_wizard.py:0
 msgid "%(v)s under repair (%(r)s)"
 msgstr ""
-
 
 #. module: KSW_vehicle_custody
 #. odoo-python
@@ -4159,13 +4173,11 @@ msgstr ""
 msgid "%s drove it before the repair."
 msgstr ""
 
-
 #. module: KSW_vehicle_custody
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
 msgid "%s is not a repaired vehicle waiting for its supervisor."
 msgstr ""
-
 
 #. module: KSW_vehicle_custody
 #. odoo-python
@@ -4173,12 +4185,10 @@ msgstr ""
 msgid "%s is not a vehicle of your departments under repair with its driver."
 msgstr ""
 
-
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 msgid "<b>Back from repair: who drives it?</b>"
 msgstr ""
-
 
 #. module: KSW_vehicle_custody
 #. odoo-python
@@ -4188,7 +4198,6 @@ msgid ""
 " form goes to the workshop once it is received."
 msgstr ""
 
-
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 msgid ""
@@ -4196,7 +4205,6 @@ msgid ""
 "                        workshop first and stays in the department, free). Or name another driver and\n"
 "                        <b>Send to the Workshop</b> (he keeps his replacement), or <b>Keep at the Workshop</b>."
 msgstr ""
-
 
 #. module: KSW_vehicle_custody
 #. odoo-python
@@ -4206,7 +4214,6 @@ msgid ""
 "supervisor names its driver."
 msgstr ""
 
-
 #. module: KSW_vehicle_custody
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/replacement_wizard.py:0
@@ -4215,12 +4222,10 @@ msgid ""
 "repair is completed, %(v)s comes in for the driver its supervisor names."
 msgstr ""
 
-
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_receipt_reason__after_repair
 msgid "After Repair: Driver to Name"
 msgstr ""
-
 
 #. module: KSW_vehicle_custody
 #. odoo-python
@@ -4229,49 +4234,41 @@ msgid ""
 "After repair (%(r)s): %(v)s comes in for the driver its supervisor names"
 msgstr ""
 
-
 #. module: KSW_vehicle_custody
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
 msgid "Back from repair: who drives %s?"
 msgstr ""
 
-
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 msgid "Back to Its Driver"
 msgstr ""
-
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_back_summary
 msgid "Before the Repair"
 msgstr ""
 
-
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_inspection__kind__checklist
 msgid "Checklist"
 msgstr ""
-
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_back_to_driver_id
 msgid "Driver Before the Repair"
 msgstr ""
 
-
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__x_replaced_driver_id
 msgid "Driver Given a Replacement"
 msgstr ""
 
-
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__allowed_replacement_ids
 msgid "Free Vehicles"
 msgstr ""
-
 
 #. module: KSW_vehicle_custody
 #. odoo-python
@@ -4282,12 +4279,10 @@ msgid ""
 "names its driver."
 msgstr ""
 
-
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_replacement_wizard_form
 msgid "Meanwhile"
 msgstr ""
-
 
 #. module: KSW_vehicle_custody
 #. odoo-python
@@ -4295,19 +4290,16 @@ msgstr ""
 msgid "Nobody: under repair (%(r)s); %(e)s has %(v)s meanwhile"
 msgstr ""
 
-
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_replacement_wizard__repair_name
 msgid "Repair Request"
 msgstr ""
-
 
 #. module: KSW_vehicle_custody
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
 msgid "Repaired on %(r)s; %(e)s has %(v)s meanwhile."
 msgstr ""
-
 
 #. module: KSW_vehicle_custody
 #. odoo-python
@@ -4317,29 +4309,24 @@ msgid ""
 "there."
 msgstr ""
 
-
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_receipt_reason__replacement_return
 msgid "Replacement Given Back"
 msgstr ""
-
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_back_returns_vehicle
 msgid "Replacement He Gives Back"
 msgstr ""
 
-
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__x_replacement_note
 msgid "Replacement Meanwhile"
 msgstr ""
 
-
 #. module: KSW_vehicle_custody
 msgid "Replacement Type"
 msgstr ""
-
 
 #. module: KSW_vehicle_custody
 #: model:ir.actions.act_window,name:KSW_vehicle_custody.action_ksw_vehicle_replacement_wizard
@@ -4351,13 +4338,11 @@ msgstr ""
 msgid "Replacement Vehicle"
 msgstr ""
 
-
 #. module: KSW_vehicle_custody
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
 msgid "Replacement given back: %(r)s from %(e)s, who gets %(v)s back"
 msgstr ""
-
 
 #. module: KSW_vehicle_custody
 #. odoo-python
@@ -4366,12 +4351,10 @@ msgid ""
 "Replacement vehicle: %(r)s for %(e)s while %(v)s is under repair (%(w)s)"
 msgstr ""
 
-
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 msgid "Send to the Workshop (Another Driver)"
 msgstr ""
-
 
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_replacement_wizard_form
@@ -4380,14 +4363,12 @@ msgid ""
 "                    for one with a vehicle request."
 msgstr ""
 
-
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 msgid ""
 "The vehicle goes back to the driver it was taken from for the repair. If he "
 "still holds his replacement, it comes back to the workshop first. Confirm?"
 msgstr ""
-
 
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_replacement_wizard_form
@@ -4398,12 +4379,10 @@ msgid ""
 "                    driver: him back (the replacement then comes back), or someone else."
 msgstr ""
 
-
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_replacement_wizard_form
 msgid "Under Repair"
 msgstr ""
-
 
 #. module: KSW_vehicle_custody
 #. odoo-python
@@ -4411,23 +4390,19 @@ msgstr ""
 msgid "Under repair; %s given meanwhile."
 msgstr ""
 
-
 #. module: KSW_vehicle_custody
 msgid "Vehicle Under Repair"
 msgstr ""
-
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_waiting_summary
 msgid "Waiting"
 msgstr ""
 
-
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_waiting_receipt_id
 msgid "Waits for"
 msgstr ""
-
 
 #. module: KSW_vehicle_custody
 #. odoo-python
@@ -4436,7 +4411,6 @@ msgid ""
 "Waits for %s: the replacement comes back in first, then this form goes to "
 "the workshop by itself."
 msgstr ""
-
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__change_reason__repair
@@ -4987,7 +4961,6 @@ msgstr ""
 msgid "Vehicles Currently Held"
 msgstr ""
 
-
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
 msgid "<b>Next: hand the vehicle over</b>"
@@ -5048,4 +5021,28 @@ msgstr ""
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
 msgid "to"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/fleet_integration.py:0
+msgid "Given to %(d)s by the GM: once received, the vehicle goes there."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_document_warning
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_driver_change_wizard__document_warning
+msgid "Goes On Without"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_driver_change_wizard_form
+msgid "Not valid in the documents register. The handover can go on; HR follows it up."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "<b>Handed over without a valid document:</b> %s"
 msgstr ""

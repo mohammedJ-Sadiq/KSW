@@ -310,6 +310,44 @@
         </field>
     </record>
 
+    <!-- The page a phone opens: the list is edited in place on a desk,
+         but a phone opens New as a page, and with no form here Odoo drew
+         one from every field, beginning with the 29 employee cards of
+         allowed_employee_ids (Dec 2026). -->
+    <record id="view_ksw_pay_recurring_form" model="ir.ui.view">
+        <field name="name">ksw.pay.recurring.form</field>
+        <field name="model">ksw.pay.recurring</field>
+        <field name="arch" type="xml">
+            <form string="Recurring Entry">
+                <sheet>
+                    <!-- Carries the picker's domain, as in the list. -->
+                    <field name="allowed_employee_ids" invisible="1"/>
+                    <field name="has_options" invisible="1"/>
+                    <field name="needs_reason" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <group>
+                        <group string="Who and What">
+                            <field name="employee_id" options="{'no_create': True}"/>
+                            <field name="component_id" options="{'no_create': True}"/>
+                            <field name="option_id" options="{'no_create': True}"
+                                   invisible="not has_options" required="has_options"/>
+                            <field name="department_id" readonly="1"
+                                   invisible="not department_id" options="{'no_open': True}"/>
+                        </group>
+                        <group string="How Much and When">
+                            <field name="quantity"/>
+                            <field name="amount"/>
+                            <field name="reason" required="needs_reason"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="active" widget="boolean_toggle" invisible="active"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
     <record id="view_ksw_pay_recurring_search" model="ir.ui.view">
         <field name="name">ksw.pay.recurring.search</field>
         <field name="model">ksw.pay.recurring</field>

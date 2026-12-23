@@ -32,10 +32,14 @@
                         A row without a category takes the wage and every category that has no
                         row of its own. One row only: the whole salary on one account.
                     </div>
+                    <div class="text-muted mb-2">A Commissions row sends the commissions its departments record to an account of their own. Without it, each pay component keeps its account.</div>
                     <field name="map_ids">
                         <list editable="bottom">
                             <field name="category_id" options="{'no_create': True}" placeholder="Wage and everything else"/>
                             <field name="account_id" options="{'no_create': True}"/>
+                            <field name="category_code" column_invisible="1"/>
+                            <field name="date_from" invisible="category_code != 'COMMISSION'"
+                                   required="category_code == 'COMMISSION'"/>
                         </list>
                     </field>
                     <group>
@@ -70,6 +74,9 @@
                 <field name="group_id" options="{'no_create': True}"/>
                 <field name="category_id" options="{'no_create': True}" placeholder="Wage and everything else"/>
                 <field name="account_id" options="{'no_create': True}"/>
+                <field name="category_code" column_invisible="1"/>
+                <field name="date_from" invisible="category_code != 'COMMISSION'"
+                       required="category_code == 'COMMISSION'"/>
             </list>
         </field>
     </record>
@@ -166,7 +173,8 @@
             <list editable="bottom">
                 <field name="employee_id" options="{'no_create': True}"/>
                 <field name="group_id" readonly="1"/>
-                <field name="category_id" options="{'no_create': True}" placeholder="Whole salary"/>
+                <field name="category_id" options="{'no_create': True}" placeholder="Whole salary"
+                       domain="[('code', '!=', 'COMMISSION')]"/>
                 <field name="default_account_id" readonly="1"/>
                 <field name="account_id" string="Goes to" options="{'no_create': True}"/>
                 <field name="summary" readonly="1"/>

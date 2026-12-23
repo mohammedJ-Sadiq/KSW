@@ -4,6 +4,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 DISPATCHER_GROUP = 'KSW_water_delivery.group_water_dispatcher'
+ASSISTANT_GROUP = 'KSW_base_security.group_manager_assistant'
 
 
 class KswWaterLocationRequest(models.Model):
@@ -28,7 +29,8 @@ class KswWaterLocationRequest(models.Model):
     # A driver's pin holds him at the gate until approved; a surveyor's pin
     # holds nobody (Dec 2026), so it is announced once a day, not one by one.
     source = fields.Selection(
-        [('driver', 'Driver at the Site'), ('survey', 'Location Survey')],
+        [('driver', 'Driver at the Site'), ('survey', 'Location Survey'),
+         ('office', 'Set Without a Request')],
         default='driver', required=True, readonly=True, index=True)
     digest_sent = fields.Boolean(readonly=True, copy=False)
     user_id = fields.Many2one('res.users', string='Sent by (user)', readonly=True)
@@ -45,21 +47,29 @@ class KswWaterLocationRequest(models.Model):
     received_at = fields.Datetime(readonly=True, default=fields.Datetime.now)
     map_url = fields.Char(string='Map', compute='_compute_map_url')
 
+    # Reset (Dec 2026): the approved location was cleared from the client to be
+    # pinned again. The request keeps who approved it and gains who reset it,
+    # when and why, so a client that was "approved on" a date and now has no
+    # location explains itself.
     state = fields.Selection(
         [('pending', 'Waiting for Approval'),
          ('approved', 'Approved'),
-         ('rejected', 'Rejected')],
+         ('rejected', 'Rejected'),
+         ('reset', 'Reset')],
         default='pending', required=True, readonly=True, tracking=True, index=True)
     state_sequence = fields.Integer(compute='_compute_state_sequence', store=True)
     reviewed_by = fields.Many2one('res.users', readonly=True)
     reviewed_on = fields.Datetime(readonly=True)
     reject_reason = fields.Char(tracking=True)
+    reset_by = fields.Many2one('res.users', readonly=True, copy=False)
+    reset_on = fields.Datetime(readonly=True, copy=False)
+    reset_reason = fields.Char(readonly=True, copy=False)
 
     _uuid_unique = models.Constraint('UNIQUE(uuid)', 'This location was already received.')
 
     @api.depends('state')
     def _compute_state_sequence(self):
-        order = {'pending': 0, 'approved': 1, 'rejected': 2}
+        order = {'pending': 0, 'approved': 1, 'rejected': 2, 'reset': 3}
         for request in self:
             request.state_sequence = order.get(request.state, 9)
 
@@ -87,164 +97,123 @@ class KswWaterLocationRequest(models.Model):
 
     @api.model
     def _cron_survey_digest(self):
-        """One email per supervisor for the survey pins received since the
-        last run. A surveyor sends dozens a day; one email each would bury the
+        """One notification per reviewer for the survey pins received since the
+        last run. A surveyor sends dozens a day; one each would bury the
         supervisor, and nobody is waiting at a gate for these."""
         new = self.sudo().search([
             ('source', '=', 'survey'), ('state', '=', 'pending'),
             ('digest_sent', '=', False),
         ], order='received_at, id')
-        by_supervisor = {}
-        unreached = self.browse()
+        by_reviewer = {}
         for request in new:
-            found = request._pending_supervisor()
-            if found:
-                by_supervisor.setdefault(found, self.browse())
-                by_supervisor[found] |= request
-            else:
-                unreached |= request
-        for (user, manager, email), requests in by_supervisor.items():
-            requests._send_survey_digest(user, manager, email)
-        for request in unreached:
-            request.message_post(
-                body=_('No supervisor with an email address was found in the '
-                       "sender's reporting line, so nobody was notified."),
-                subtype_xmlid='mail.mt_note')
+            reviewers = request._water_reviewers()
+            for user in reviewers:
+                by_reviewer[user] = by_reviewer.get(user, self.browse()) | request
+            if not reviewers:
+                request._note_nobody_notified()
+        for user, requests in by_reviewer.items():
+            requests._notify_survey_digest(user)
         new.write({'digest_sent': True})
 
-    def _send_survey_digest(self, user, manager, email):
-        request = self[:1].sudo().with_context(
+    def _notify_survey_digest(self, user):
+        first = self[:1].sudo().with_context(
             lang=user.lang or 'en_US', tz=user.tz or 'Asia/Riyadh')
-        t = request.env._
-        action = self.env.ref(
-            'KSW_water_delivery.action_water_location_requests',
-            raise_if_not_found=False)
-        link = '%s/odoo/%s' % (
-            request.get_base_url(), 'action-%d' % action.id if action else self._name)
-        waiting = len(self.sudo().search([
-            ('source', '=', 'survey'), ('state', '=', 'pending'),
-        ])._filtered_for_supervisor(user))
+        t = first.env._
         rows = Markup('').join(
             Markup('<li><a href="%(map)s">%(client)s</a> (±%(acc)d m, %(by)s)</li>') % {
                 'map': r.map_url or '', 'client': r.partner_id.display_name,
                 'acc': int(r.accuracy_m),
                 'by': r.employee_id.name or r.user_id.name or '',
             } for r in self.sudo())
-        body = Markup('<p>%(dear)s</p><p>%(intro)s</p><ul>%(rows)s</ul>'
-                      '<p>%(total)s</p><p><a href="%(link)s">%(open)s</a></p>') % {
-            'dear': t('Dear %(name)s,', name=manager.name),
-            'intro': t('%(count)d client location(s) from the location survey are '
-                       'waiting for your approval:', count=len(self)),
-            'rows': rows,
-            'total': t('%(count)d survey location(s) are waiting for you in total.',
-                       count=waiting),
-            'link': link,
-            'open': t('Open Client Locations to approve them'),
-        }
+        first._notify_reviewer(
+            user,
+            t('%(count)d client location(s) waiting for your approval', count=len(self)),
+            Markup('<p>%(intro)s</p><ul>%(rows)s</ul>') % {
+                'intro': t('%(count)d client location(s) from the location survey are '
+                           'waiting for your approval:', count=len(self)),
+                'rows': rows})
+
+    def _ksw_notification_action(self, message):
+        """The bell (KSW_notifications) opens a survey's list, not the one pin
+        its notification hangs on."""
+        self.ensure_one()
+        if self.source != 'survey' or self.state != 'pending':
+            return False
+        action = self.env['ir.actions.actions']._for_xml_id(
+            'KSW_water_delivery.action_water_location_requests')
+        return dict(action, domain=[('x_is_pending_my_action', '=', True)], context={})
+
+    # ------------------------------------------------------------------
+    # Telling who reviews it
+    # ------------------------------------------------------------------
+    def _water_reviewers(self):
+        """The users who may approve this pin: the nearest Supervisor and the
+        Supervisors who are Manager Assistants to him (Dec 2026), whoever is
+        free first. The same rule as Waiting for Me (`_water_is_my_review`):
+        never the sender himself."""
+        self.ensure_one()
+        supervisor = self._water_review_supervisor()
+        group = self.env.ref(ASSISTANT_GROUP, raise_if_not_found=False)
+        if not supervisor or not group:
+            return supervisor
+        assistants = self.env['res.users'].sudo().search([('all_group_ids', 'in', group.ids)])
+        return supervisor | assistants.filtered(lambda user: self._water_is_my_review(user))
+
+    def _note_nobody_notified(self):
+        self.sudo().message_post(
+            body=_("No supervisor was found in the sender's reporting line, "
+                   'so nobody was notified.'),
+            subtype_xmlid='mail.mt_note')
+
+    def _notify_reviewer(self, user, subject, body):
+        """Through Odoo's notifications, never a raw email (Dec 2026: 46 in
+        three days to a supervisor whose assistant approved them all, and no
+        setting could stop them): each person's choice for "Client locations
+        to approve" decides between Odoo, the daily summary and email. Not
+        written in the driver's name, who has not messaged anybody."""
         if (user.lang or '').startswith('ar'):
             body = Markup('<div dir="rtl">%s</div>') % body
-        self.env['mail.mail'].sudo().create({
-            'subject': t('%(count)d client location(s) waiting for your approval',
-                         count=len(self)),
-            'body_html': body,
-            'email_to': email,
-            'auto_delete': True,
-        })
-        self.env.ref('mail.ir_cron_mail_scheduler_action').sudo()._trigger()
-
-    def _filtered_for_supervisor(self, user):
-        """The requests whose nearest Supervisor is `user`."""
-        return self.filtered(lambda r: (r._pending_supervisor() or (None,))[0] == user)
-
-    # ------------------------------------------------------------------
-    # Telling the supervisor
-    # ------------------------------------------------------------------
-    def _pending_supervisor(self):
-        """The nearest Supervisor up the sender's reporting line.
-
-        Three levels, the same reach as `rule_water_location_request_dispatcher`,
-        so whoever is emailed can open the request and approve it. Never the
-        sender himself: he may not approve his own pin.
-        Returns (user, employee, email) or None.
-        """
-        self.ensure_one()
-        manager = self.employee_id.sudo().parent_id
-        for _level in range(3):
-            if not manager:
-                break
-            user = manager.user_id
-            email = manager.work_email or user.email
-            if (user and user.active and email and user != self.user_id
-                    and user.has_group(DISPATCHER_GROUP)):
-                return user, manager, email
-            manager = manager.parent_id
-        return None
+        self.sudo().message_notify(
+            partner_ids=user.partner_id.ids, subject=subject, body=body,
+            author_id=self.env.ref('base.partner_root').id)
 
     def _notify_supervisor_pending(self):
-        """Email the supervisor that a client location waits for him.
-
-        A plain queued email in his own language, like the deduction DM
-        notice (`ksw.deduction._notify_dm_deduction_applied`), and the queue is
-        woken now rather than at its hourly run. A chatter note on the request
-        records who was told, or that nobody could be.
-        """
+        """Tell the supervisor and his assistants that a client location waits
+        for them, each in his own language. A chatter note on the request
+        records who was told, or that nobody could be."""
         self.ensure_one()
-        found = self._pending_supervisor()
-        if not found:
-            self.sudo().message_post(
-                body=_('No supervisor with an email address was found in the '
-                       "driver's reporting line, so nobody was notified."),
-                subtype_xmlid='mail.mt_note')
+        reviewers = self._water_reviewers()
+        if not reviewers:
+            self._note_nobody_notified()
             return
-        user, manager, email = found
-        request = self.sudo().with_context(
-            lang=user.lang or 'en_US', tz=user.tz or 'Asia/Riyadh')
-        t = request.env._
-        action = self.env.ref(
-            'KSW_water_delivery.action_water_location_requests',
-            raise_if_not_found=False)
-        link = '%s/odoo/%s/%d' % (
-            request.get_base_url(),
-            'action-%d' % action.id if action else self._name, request.id)
-        client = request.partner_id.display_name
-        sent_on = fields.Datetime.context_timestamp(
-            request, request.received_at or fields.Datetime.now())
-        body = Markup('<p>%(dear)s</p><p>%(intro)s</p>') % {
-            'dear': t('Dear %(name)s,', name=manager.name),
-            'intro': Markup(t(
-                '%(driver)s sent the location of <b>%(client)s</b> and it is '
-                'waiting for your approval. No delivery note can be issued for '
-                'this client until it is approved.')) % {
-                    'driver': request.employee_id.name or request.user_id.name or '',
-                    'client': client},
-        }
-        body += Markup(
-            '<p><b>%(sent_label)s</b> %(sent)s<br/>'
-            '<b>%(acc_label)s</b> ±%(acc)d m<br/>'
-            '<a href="%(map)s">%(map_label)s</a></p>'
-            '<p><a href="%(link)s">%(open_label)s</a></p>'
-        ) % {
-            'sent_label': t('Sent on:'), 'sent': sent_on.strftime('%Y-%m-%d %H:%M'),
-            'acc_label': t('Accuracy:'), 'acc': int(request.accuracy_m),
-            'map': request.map_url or '', 'map_label': t('View on the map'),
-            'link': link, 'open_label': t('Open the request to approve or reject it'),
-        }
-        if (user.lang or '').startswith('ar'):
-            body = Markup('<div dir="rtl">%s</div>') % body
-        self.env['mail.mail'].sudo().create({
-            'subject': t('Client location waiting for your approval: %(client)s',
-                         client=client),
-            'body_html': body,
-            'email_to': email,
-            'model': self._name,
-            'res_id': self.id,
-            'auto_delete': True,
-        })
-        self.env.ref('mail.ir_cron_mail_scheduler_action').sudo()._trigger()
+        for user in reviewers:
+            request = self.sudo().with_context(
+                lang=user.lang or 'en_US', tz=user.tz or 'Asia/Riyadh')
+            t = request.env._
+            client = request.partner_id.display_name
+            sent_on = fields.Datetime.context_timestamp(
+                request, request.received_at or fields.Datetime.now())
+            body = Markup('<p>%(intro)s</p>') % {
+                'intro': Markup(t(
+                    '%(driver)s sent the location of <b>%(client)s</b> and it is '
+                    'waiting for your approval. No delivery note can be issued for '
+                    'this client until it is approved.')) % {
+                        'driver': request.employee_id.name or request.user_id.name or '',
+                        'client': client},
+            }
+            body += Markup(
+                '<p><b>%(sent_label)s</b> %(sent)s<br/>'
+                '<b>%(acc_label)s</b> ±%(acc)d m<br/>'
+                '<a href="%(map)s">%(map_label)s</a></p>'
+            ) % {
+                'sent_label': t('Sent on:'), 'sent': sent_on.strftime('%Y-%m-%d %H:%M'),
+                'acc_label': t('Accuracy:'), 'acc': int(request.accuracy_m),
+                'map': request.map_url or '', 'map_label': t('View on the map'),
+            }
+            request._notify_reviewer(
+                user, t('Client location waiting for your approval: %(client)s', client=client), body)
         self.sudo().message_post(
-            body=Markup('&#9993; %s') % _(
-                'Supervisor %(name)s notified by email (%(email)s).',
-                name=manager.name, email=email),
+            body=_('Notified: %s.', ', '.join(reviewers.mapped('name'))),
             subtype_xmlid='mail.mt_note')
 
     # ------------------------------------------------------------------
@@ -264,6 +233,9 @@ class KswWaterLocationRequest(models.Model):
             raise UserError(_(
                 'You sent this location yourself, so another supervisor has to '
                 'approve it.'))
+        # Only the sender's supervisor or his assistant (Dec 2026), not every
+        # supervisor the record rule lets read it.
+        self._water_check_my_review()
 
     def action_approve(self):
         self._check_reviewer()

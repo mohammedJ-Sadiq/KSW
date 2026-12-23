@@ -9,4 +9,4 @@ CHECKED = ('istimara', 'insurance', 'mvpi', 'operation_card', 'water_tank_licenc
 
 def migrate(cr, version):
     env = api.Environment(cr, SUPERUSER_ID, {})
-    env['ksw.document.type'].search([('code', 'in', CHECKED)]).write({'handover_check': True})
+    env['ksw.document.type'].search([('code', 'in', CHECKED)]).write({'handover_rule': 'block'})

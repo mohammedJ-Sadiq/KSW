@@ -19,6 +19,7 @@ class KswVehicleDriverChangeWizard(models.TransientModel):
     department_id = fields.Many2one(related='vehicle_id.x_department_id', string='Department')
     holder = fields.Char(string='Held By', compute='_compute_holder')
     route = fields.Char(string='What Happens', compute='_compute_holder')
+    document_warning = fields.Char(string='Goes On Without', compute='_compute_document_warning')
     new_employee_id = fields.Many2one('hr.employee', string='New Driver', required=True,
                                       domain="[('id', 'in', allowed_new_employee_ids)]",
                                       help="Employees of the department whose driving licence in the documents "
@@ -67,6 +68,15 @@ class KswVehicleDriverChangeWizard(models.TransientModel):
                                  'workshop hands it over to the new driver.')
             else:
                 wizard.route = _('Nobody holds the vehicle: the workshop only hands it over to the new driver.')
+
+    @api.depends('vehicle_id', 'new_employee_id')
+    def _compute_document_warning(self):
+        """Told before he confirms; it does not stop him (HR's choice, per
+        document, under Documents ▸ Required Documents)."""
+        Form = self.env['ksw.vehicle.custody.request'].sudo()
+        for wizard in self:
+            wizard.document_warning = wizard.vehicle_id and Form._ksw_document_warnings(
+                wizard.new_employee_id.sudo(), wizard.vehicle_id.sudo())
 
     @api.depends('vehicle_id')
     def _compute_allowed_new_employee_ids(self):

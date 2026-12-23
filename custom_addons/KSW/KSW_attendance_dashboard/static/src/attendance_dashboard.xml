@@ -60,7 +60,7 @@
                         <div class="o_ksw_tile_value" t-att-class="d.tiles.deduction.amount ? 'o_ksw_bad' : ''" t-esc="m(d.tiles.deduction.amount)"/>
                         <div class="o_ksw_tile_sub">this month so far</div>
                     </div>
-                    <div class="o_ksw_card o_ksw_tile" t-on-click="() => this.openSheets(labels.todo, d.sheets.todo_domain)">
+                    <div t-if="d.sheets.shown" class="o_ksw_card o_ksw_tile" t-on-click="() => this.openSheets(labels.todo, d.sheets.todo_domain)">
                         <div class="o_ksw_tile_label">Sheets sent to payroll</div>
                         <div class="o_ksw_tile_value"><t t-esc="n(d.sheets.done)"/> <small class="fs-6 text-muted">of <t t-esc="n(d.sheets.total)"/></small></div>
                         <div class="o_ksw_tile_sub">

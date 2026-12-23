@@ -138,6 +138,15 @@ else:
               sequence="10"
               groups="KSW_water_delivery.group_water_dispatcher,KSW_water_delivery.group_water_billing,KSW_water_delivery.group_water_gm"/>
 
+    <!-- Every water client with its location, and Reset Location for a
+         wrong one (Dec 2026). Next to the requests it feeds. -->
+    <menuitem id="menu_water_delivery_client_locations"
+              name="Clients and Their Locations"
+              parent="menu_water_delivery_clients"
+              action="action_water_client_locations"
+              sequence="11"
+              groups="KSW_water_delivery.group_water_dispatcher,KSW_water_delivery.group_water_gm"/>
+
     <!-- Who drives which tanker. The app fetches the tanker from here and
          never lets the driver choose, so this is dispatch's daily lever. -->
     <menuitem id="menu_water_delivery_tankers"

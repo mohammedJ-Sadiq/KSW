@@ -742,6 +742,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_fleet_allocation.field_ksw_fleet_vehicle__display_name
 #: model:ir.model.fields,field_description:KSW_fleet_allocation.field_ksw_workshop_request__display_name
 #: model:ir.model.fields,field_description:KSW_fleet_allocation.field_res_users__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_allocation.field_ksw_business_unit__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -911,7 +912,7 @@ msgstr ""
 #. module: KSW_fleet_allocation
 #: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_move__from_state__holding
 #: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_vehicle__x_allocation_state__holding
-msgid "Holding (Workshop)"
+msgid "GM Holding (Workshop)"
 msgstr ""
 
 #. module: KSW_fleet_allocation
@@ -943,6 +944,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_fleet_allocation.field_ksw_fleet_vehicle__id
 #: model:ir.model.fields,field_description:KSW_fleet_allocation.field_ksw_workshop_request__id
 #: model:ir.model.fields,field_description:KSW_fleet_allocation.field_res_users__id
+#: model:ir.model.fields,field_description:KSW_fleet_allocation.field_ksw_business_unit__id
 msgid "ID"
 msgstr ""
 
@@ -1269,8 +1271,9 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_allocate_wizard_form
 msgid ""
 "Offered: vehicles other departments released that fit this need, and, for a\n"
-"                        need without a driver, the holding pool (checkup completed) and vehicles with\n"
-"                        no department."
+"                        need without a driver, the holding pool and vehicles with no department.\n"
+"                        A held vehicle still in its workshop checkup (Checkup column) is given now\n"
+"                        and moves by itself once the checkup is completed."
 msgstr ""
 
 #. module: KSW_fleet_allocation
@@ -2496,4 +2499,33 @@ msgstr ""
 #. module: KSW_fleet_allocation
 #: model:ir.model.fields,field_description:KSW_fleet_allocation.field_ksw_fleet_request__x_ksw_can_act
 msgid "X Ksw Can Act"
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/ksw_fleet_vehicle.py:0
+msgid "No Department"
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/ksw_fleet_vehicle.py:0
+msgid "%s is not waiting for a checkup: give it directly."
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/ksw_fleet_vehicle.py:0
+msgid "%(v)s is already reserved for %(d)s."
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/wizard/ksw_fleet_allocate_wizard.py:0
+msgid "<b>%(v)s</b> given to <b>%(d)s</b>: still in the workshop checkup (%(w)s), it moves by itself once the checkup is completed.%(n)s"
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model:ir.model.fields,field_description:KSW_fleet_allocation.field_ksw_fleet_allocate_wizard__after_checkup_vehicle_ids
+msgid "After Checkup Vehicle"
 msgstr ""

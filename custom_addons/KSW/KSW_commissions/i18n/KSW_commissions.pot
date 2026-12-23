@@ -15496,3 +15496,18 @@ msgstr ""
 #: code:addons/KSW_commissions/models/ksw_pay_sub_batch.py:0
 msgid "%(name)s has nothing to send yet: none of its employees has an entry in its days. Press Import on the Driver Trips component, or Put Back what was left out."
 msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_recurring_form
+msgid "Recurring Entry"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_recurring_form
+msgid "Who and What"
+msgstr ""
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_recurring_form
+msgid "How Much and When"
+msgstr ""

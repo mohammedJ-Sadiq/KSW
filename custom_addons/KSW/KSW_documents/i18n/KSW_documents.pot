@@ -277,6 +277,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_request__applies_to
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__applies_to
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_upload_wizard__applies_to
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_type_search
 msgid "Applies To"
 msgstr ""
 
@@ -294,6 +295,8 @@ msgstr ""
 
 #. module: KSW_documents
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_company_registration_search
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_type_form
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_type_search
 msgid "Archived"
 msgstr ""
 
@@ -434,11 +437,6 @@ msgstr ""
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document__ai_notes
 msgid "Check Before Confirming"
-msgstr ""
-
-#. module: KSW_documents
-#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__handover_check
-msgid "Checked at Vehicle Handover"
 msgstr ""
 
 #. module: KSW_documents
@@ -687,6 +685,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_owner_list
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_type_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_type_search
 msgid "Document"
 msgstr ""
 
@@ -718,13 +718,6 @@ msgstr ""
 #. module: KSW_documents
 #: model:ir.model,name:KSW_documents.model_ksw_document_type
 msgid "Document Type"
-msgstr ""
-
-#. module: KSW_documents
-#: model:ir.actions.act_window,name:KSW_documents.action_ksw_document_type
-#: model:ir.ui.menu,name:KSW_documents.menu_documents_types
-#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_type_list
-msgid "Document Types"
 msgstr ""
 
 #. module: KSW_documents
@@ -887,6 +880,7 @@ msgstr ""
 #. module: KSW_documents
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_type_search
 msgid "Employees"
 msgstr ""
 
@@ -2518,6 +2512,7 @@ msgstr ""
 #. module: KSW_documents
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_search
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_search
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_type_search
 msgid "Vehicles"
 msgstr ""
 
@@ -3150,6 +3145,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_fleet_vehicle__x_requirement_ids
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_employee_form_documents
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_requirement_owner_list
+#: model:ir.actions.act_window,name:KSW_documents.action_ksw_document_type
+#: model:ir.ui.menu,name:KSW_documents.menu_documents_types
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_type_list
 msgid "Required Documents"
 msgstr ""
 
@@ -3188,13 +3186,6 @@ msgstr ""
 #. module: KSW_documents
 #: model:ir.model.fields,help:KSW_documents.field_ksw_document_requirement__note
 msgid "What must be known before the documents can be asked for."
-msgstr ""
-
-#. module: KSW_documents
-#: model_terms:ir.actions.act_window,help:KSW_documents.action_ksw_document_overview
-msgid ""
-"Which documents each kind of employee and vehicle must hold is set on the "
-"Document Types."
 msgstr ""
 
 #. module: KSW_documents
@@ -3328,4 +3319,124 @@ msgstr ""
 #. module: KSW_documents
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_renew_wizard_form
 msgid "Whose"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_type_form
+msgid "Required Document"
+msgstr ""
+
+#. module: KSW_documents
+#: model:res.groups,name:KSW_documents.group_document_manager
+msgid "Documents Manager"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_type_list
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_type_form
+msgid "Show"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_type_form
+msgid "Rules"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_type_form
+msgid "The Document"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_type_search
+msgid "Required"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_type_search
+msgid "Blocks a Handover"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_type_form
+msgid "e.g. Water Tank Licence"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__handover_rule
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_type_search
+msgid "At a Vehicle Handover"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_type__handover_rule__none
+msgid "Not Checked"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_type__handover_rule__warn
+msgid "Warn Only"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields.selection,name:KSW_documents.selection__ksw_document_type__handover_rule__block
+msgid "Block"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__not_valid_count
+msgid "Missing or Expired Now"
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,help:KSW_documents.field_ksw_document_type__not_valid_count
+msgid "How many of those who must hold it have none, or an expired one."
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,help:KSW_documents.field_ksw_document_type__required_for
+msgid "Who must hold it. Whoever has none, or an expired one, is listed under Renewals for HR."
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,help:KSW_documents.field_ksw_document_type__handover_rule
+msgid "When the vehicle or its new driver has no valid one. Block: the handover stops until HR registers it. Warn Only: the handover goes on, and what was missing is written on it. Not Checked: nothing is said."
+msgstr ""
+
+#. module: KSW_documents
+#: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__required_for_options
+msgid "Required For Options"
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.actions.act_window,help:KSW_documents.action_ksw_document_overview
+msgid "Which documents each kind of employee and vehicle must hold is set under Configuration, Required Documents."
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/models/ksw_document_type.py:0
+msgid "%(t)s is a document of a %(o)s: it cannot be required for \"%(r)s\"."
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/models/ksw_document_type.py:0
+msgid "This stops handovers today"
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/models/ksw_document_type.py:0
+msgid "%(n)s have no valid %(t)s: none of them can take part in a vehicle handover until HR registers it."
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_type_form
+msgid "Some of those who must hold it have no valid one. Their vehicle handovers stop until HR registers it."
+msgstr ""
+
+#. module: KSW_documents
+#: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_type_list
+msgid "Open, with the history of changes"
 msgstr ""

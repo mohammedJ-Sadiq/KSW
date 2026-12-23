@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- noupdate: the administrator's defaults stay. A model whose module is not installed is ignored.
+     Water Delivery starts on the daily summary (Dec 2026: 46 location emails to a supervisor in three
+     days, all handled by his assistant); every other kind follows the person's general setting. -->
+<odoo noupdate="1">
+    <record id="type_time_off" model="ksw.notification.type">
+        <field name="name">Time off requests</field>
+        <field name="app">Time Off</field>
+        <field name="icon">fa-plane</field>
+        <field name="sequence">10</field>
+        <field name="model_names">hr.leave,hr.leave.allocation</field>
+    </record>
+    <record id="type_attendance" model="ksw.notification.type">
+        <field name="name">Attendance sheets and punches</field>
+        <field name="app">Attendance</field>
+        <field name="icon">fa-clock-o</field>
+        <field name="sequence">20</field>
+        <field name="model_names">ksw.attendance.sheet,hr.attendance</field>
+    </record>
+    <record id="type_deductions" model="ksw.notification.type">
+        <field name="name">Loans and deductions</field>
+        <field name="app">Deductions</field>
+        <field name="note">The email to a direct manager when a deduction is applied has its own switch, in Settings under Deductions.</field>
+        <field name="icon">fa-money</field>
+        <field name="sequence">30</field>
+        <field name="model_names">ksw.deduction,ksw.deduction.commission.only</field>
+    </record>
+    <record id="type_payroll" model="ksw.notification.type">
+        <field name="name">Payslips and salary revisions</field>
+        <field name="app">Payroll</field>
+        <field name="note">Payslips sent to employees are always emailed.</field>
+        <field name="icon">fa-file-text-o</field>
+        <field name="sequence">40</field>
+        <field name="model_names">hr.payslip,hr.payslip.run,ksw.payslip.revision.request,ksw.revision.bank.file</field>
+    </record>
+    <record id="type_commissions" model="ksw.notification.type">
+        <field name="name">Commission months and sub-batches</field>
+        <field name="app">Commissions</field>
+        <field name="icon">fa-percent</field>
+        <field name="sequence">50</field>
+        <field name="model_names">ksw.pay.submission,ksw.pay.sub.batch,ksw.pay.run,ksw.pay.batch,ksw.pay.settlement</field>
+    </record>
+    <record id="type_multiplier" model="ksw.notification.type">
+        <field name="name">Client multiplier changes</field>
+        <field name="app">Commissions</field>
+        <field name="icon">fa-line-chart</field>
+        <field name="sequence">60</field>
+        <field name="model_names">ksw.client.multiplier.request</field>
+    </record>
+    <record id="type_employees" model="ksw.notification.type">
+        <field name="name">Employee releases, requests and transfers</field>
+        <field name="app">Employees</field>
+        <field name="icon">fa-users</field>
+        <field name="sequence">70</field>
+        <field name="model_names">ksw.employee.request,ksw.employee.transfer</field>
+    </record>
+    <record id="type_fleet" model="ksw.notification.type">
+        <field name="name">Vehicle requests and moves</field>
+        <field name="app">Vehicles</field>
+        <field name="icon">fa-truck</field>
+        <field name="sequence">80</field>
+        <field name="model_names">ksw.fleet.request,ksw.fleet.move,ksw.fleet.vehicle</field>
+    </record>
+    <record id="type_custody" model="ksw.notification.type">
+        <field name="name">Vehicle handover and inspection forms</field>
+        <field name="app">Vehicles</field>
+        <field name="icon">fa-key</field>
+        <field name="sequence">90</field>
+        <field name="model_names">ksw.vehicle.custody.request,ksw.vehicle.inspection,ksw.tamm.request</field>
+    </record>
+    <record id="type_workshop" model="ksw.notification.type">
+        <field name="name">Workshop requests</field>
+        <field name="app">Workshop</field>
+        <field name="icon">fa-wrench</field>
+        <field name="sequence">100</field>
+        <field name="model_names">ksw.workshop.request</field>
+    </record>
+    <record id="type_water_location" model="ksw.notification.type">
+        <field name="name">Client locations to approve</field>
+        <field name="app">Water Delivery</field>
+        <field name="icon">fa-map-marker</field>
+        <field name="sequence">110</field>
+        <field name="model_names">ksw.water.location.request</field>
+        <field name="default_email">daily</field>
+    </record>
+    <record id="type_water_capture" model="ksw.notification.type">
+        <field name="name">Deliveries to review</field>
+        <field name="app">Water Delivery</field>
+        <field name="icon">fa-tint</field>
+        <field name="sequence">120</field>
+        <field name="model_names">ksw.water.capture</field>
+        <field name="default_email">daily</field>
+    </record>
+    <record id="type_water_dispatch" model="ksw.notification.type">
+        <field name="name">Dispatches the driver sent back</field>
+        <field name="app">Water Delivery</field>
+        <field name="icon">fa-reply</field>
+        <field name="sequence">130</field>
+        <field name="model_names">ksw.water.dispatch</field>
+        <field name="default_email">daily</field>
+    </record>
+    <record id="type_documents" model="ksw.notification.type">
+        <field name="name">Documents and renewals</field>
+        <field name="app">Documents</field>
+        <field name="note">The weekly list of documents to renew is always emailed to the Documents Officers.</field>
+        <field name="icon">fa-id-card-o</field>
+        <field name="sequence">140</field>
+        <field name="model_names">ksw.document,ksw.document.request,ksw.document.requirement,ksw.document.import</field>
+    </record>
+    <record id="type_purchase" model="ksw.notification.type">
+        <field name="name">Purchase requests and orders</field>
+        <field name="app">Purchasing</field>
+        <field name="icon">fa-shopping-cart</field>
+        <field name="sequence">150</field>
+        <field name="model_names">purchase.request,purchase.order</field>
+    </record>
+    <record id="type_it_helpdesk" model="ksw.notification.type">
+        <field name="name">IT tickets and assets</field>
+        <field name="app">Helpdesk</field>
+        <field name="icon">fa-life-ring</field>
+        <field name="sequence">160</field>
+        <field name="model_names">helpdesk.ticket,it.asset,it.consumable</field>
+    </record>
+    <record id="type_hr_helpdesk" model="ksw.notification.type">
+        <field name="name">HR requests</field>
+        <field name="app">Helpdesk</field>
+        <field name="icon">fa-user-circle-o</field>
+        <field name="sequence">170</field>
+        <field name="model_names">ksw.hr.ticket,ksw.hr.desk</field>
+    </record>
+    <record id="type_contacts" model="ksw.notification.type">
+        <field name="name">Contacts and clients</field>
+        <field name="app">Contacts</field>
+        <field name="icon">fa-address-book-o</field>
+        <field name="sequence">180</field>
+        <field name="model_names">res.partner</field>
+    </record>
+</odoo>

@@ -709,8 +709,13 @@ class HrLeave(models.Model):
             Payslip = Payslip.with_context(ksw_absence_only=True)
         lines = Payslip.get_worked_day_lines(
             payslip.version_id, date_from, date_to)
-        return sum(l.get('amount') or 0.0
-                   for l in lines if l.get('code') == 'ATT_DED')
+        # Days outside the contract are not absences (no ATT_DED) but are
+        # not paid either.
+        off_days = sum(l.get('number_of_days') or 0.0
+                       for l in lines if l.get('code') == 'OFF_PERIOD')
+        return round(daily * off_days) + sum(
+            l.get('amount') or 0.0
+            for l in lines if l.get('code') == 'ATT_DED')
 
     @staticmethod
     def _is_unpaid_settlement(leave):

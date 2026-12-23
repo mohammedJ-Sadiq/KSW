@@ -1,6 +1,6 @@
 {
     'name': 'KSW Unpaid Leave',
-    'version': '19.0.1.5.4',
+    'version': '19.0.1.5.5',
     'category': 'Human Resources',
     'summary': 'Unpaid leave with multi-step approval and attendance sheet integration',
     'description': """

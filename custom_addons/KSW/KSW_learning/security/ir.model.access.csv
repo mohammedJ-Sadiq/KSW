@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_learning_lesson_user,learning.lesson.user,model_ksw_learning_lesson,base.group_user,1,0,0,0
+access_learning_lesson_editor,learning.lesson.editor,model_ksw_learning_lesson,group_learning_editor,1,1,1,1
+access_learning_media_user,learning.media.user,model_ksw_learning_media,base.group_user,1,0,0,0
+access_learning_media_editor,learning.media.editor,model_ksw_learning_media,group_learning_editor,1,1,1,1
+access_learning_audience_user,learning.audience.user,model_ksw_learning_audience,base.group_user,1,0,0,0
+access_learning_audience_editor,learning.audience.editor,model_ksw_learning_audience,group_learning_editor,1,1,1,1
+access_learning_progress_editor,learning.progress.editor,model_ksw_learning_progress,group_learning_editor,1,0,0,0
+access_learning_search_editor,learning.search.editor,model_ksw_learning_search,group_learning_editor,1,0,0,1

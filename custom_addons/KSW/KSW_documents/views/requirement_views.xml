@@ -117,7 +117,7 @@
         <field name="search_view_id" ref="view_ksw_document_requirement_search"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Nothing is required yet</p>
-            <p>Which documents each kind of employee and vehicle must hold is set on the Document Types.</p>
+            <p>Which documents each kind of employee and vehicle must hold is set under Configuration, Required Documents.</p>
         </field>
     </record>
 

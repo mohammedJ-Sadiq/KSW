@@ -159,8 +159,9 @@ class KswFleetVehicle(models.Model):
         """The user and the supervisors he assists. An assistant has no team
         of his own (the drivers report to his supervisor), yet keeping their
         tankers' clients and branch is the work he is there to do (KSWCO, Dec
-        2026: Ahmed Moftah for Mishal). Tankers only: deliveries and client
-        locations stay with the supervisor, whose decisions they are."""
+        2026: Ahmed Moftah for Mishal). Also client locations, by the same reach
+        in their record rule; deliveries stay with the supervisor, whose
+        decisions they are."""
         return [user.id] + user._ksw_assisted_manager_ids()
 
     @api.model

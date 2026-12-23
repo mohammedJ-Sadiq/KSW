@@ -52,6 +52,17 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_workshop_tanker/models/workshop_request.py:0
 msgid ""
+"%s is not one of your tedders: you can book the tedders coupled to your "
+"trailers. If one of your trailers pulls it now, have it coupled to that "
+"trailer first."
+msgstr ""
+"%s ليس من التيدرات التابعة لك: يمكنك طلب صيانة التيدرات المربوطة بتريلاتك فقط. "
+"إذا كانت إحدى تريلاتك تجرّه الآن، فاطلب ربطه بها أولاً."
+
+#. module: KSW_workshop_tanker
+#. odoo-python
+#: code:addons/KSW_workshop_tanker/models/workshop_request.py:0
+msgid ""
 "%s is not one of your vehicles: it is not in your tanker groups and none of "
 "your team drives it."
 msgstr ""

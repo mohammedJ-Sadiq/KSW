@@ -119,6 +119,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_fleet_request__display_name
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_vehicle_custody_request__display_name
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_res_users__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_document_flow__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_document_flow_mixin__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_fleet_release_decision_wizard__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_vehicle_inspection__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_workshop_request__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -163,6 +168,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_fleet_request__id
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_vehicle_custody_request__id
 #: model:ir.model.fields,field_description:KSW_fleet_package.field_res_users__id
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_document_flow__id
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_document_flow_mixin__id
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_fleet_release_decision_wizard__id
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_vehicle_inspection__id
+#: model:ir.model.fields,field_description:KSW_fleet_package.field_ksw_workshop_request__id
 msgid "ID"
 msgstr ""
 

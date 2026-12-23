@@ -4,9 +4,12 @@
 Rule (gotcha for this project):
     Vacation and EOS payslips (hr.payslip with x_leave_id set) must ONLY
     read attendance UP TO the day before the leave starts (request_date_from
-    - 1 day).  Days from the leave start through payslip.date_to are
-    injected as absent so ATTDED deducts for them.  The VACATION_BAL / EOS
-    inputs compensate for those vacation-period days.
+    - 1 day).  Days from the leave start through payslip.date_to are not
+    in this pay period (one OFF_PERIOD worked-day line, never ATT_ABS):
+    BASIC and the monthly allowances pay only the days before the leave
+    ("Basic Salary (6,000 for 5 of 31 days)"), and the VACATION_BAL / EOS
+    inputs pay the vacation.  Nothing is deducted for them (Dec 2026: an
+    employee read the old full-month-then-deduct layout as a penalty).
 
     Without this cap, an employee who has attendance records for the full
     month (e.g. because the attendance sheet was generated before the leave
@@ -15,10 +18,10 @@ Rule (gotcha for this project):
 
 This test module covers:
   C1  Mid-month vacation: attendance capped to day before leave start.
-  C2  Vacation from day 1: all calendar days are absent.
+  C2  Vacation from day 1: no day of the month is paid as salary.
   C3  Full-month attendance present but still capped correctly.
   C4  Leave starts after payslip end: no cap, full month counted.
-  C5  Last-day vacation: only one day absent.
+  C5  Last-day vacation: 30 of 31 days paid.
   C6  Recompute after stale worked_days lines respects the cap.
   C7  Regular monthly payslip (no x_leave_id) is NOT affected.
 
@@ -39,9 +42,9 @@ JULY_DAYS = 31
 DAILY_RATE = BASE / JULY_DAYS  # ≈ 209.677
 
 
-def _expected_deduction(n_days):
-    """Expected ATT_DED / ATT_ABS monetary deduction for n absent days."""
-    return round(DAILY_RATE * n_days)
+def _paid(monthly, n_days):
+    """A monthly amount prorated to n of July's days."""
+    return round(monthly * n_days / JULY_DAYS)
 
 
 class TestVacationAttendanceCap(TransactionCase):
@@ -191,6 +194,10 @@ class TestVacationAttendanceCap(TransactionCase):
         line = self._wd(payslip, code)
         return line.number_of_days if line else 0.0
 
+    def _total(self, payslip, code):
+        return sum(payslip.line_ids.filtered(
+            lambda l: l.code == code).mapped('total'))
+
     def _wd_amount(self, payslip, code):
         line = self._wd(payslip, code)
         return line.amount if line else 0.0
@@ -200,7 +207,7 @@ class TestVacationAttendanceCap(TransactionCase):
     # ==================================================================
 
     def test_c1_mid_month_vacation_caps_attendance(self):
-        """WORK100 = pre-leave days only; ATT_ABS = post-leave calendar days."""
+        """WORK100 = pre-leave days; the rest of July is off the period."""
         # Attend July 1-5 (5 days before leave on July 6)
         self._att_range(date(2026, 7, 1), date(2026, 7, 5))
         leave = self._leave(date(2026, 7, 6), date(2026, 7, 31))
@@ -209,27 +216,40 @@ class TestVacationAttendanceCap(TransactionCase):
 
         # 5 attended days before leave
         self.assertEqual(self._wd_days(slip, 'WORK100'), 5)
-        # 26 absent days (July 6-31)
-        self.assertEqual(self._wd_days(slip, 'ATT_ABS'), 26)
-        self.assertEqual(self._wd_days(slip, 'ATT_DED'), 26)
-        self.assertEqual(self._wd_amount(slip, 'ATT_DED'),
-                         _expected_deduction(26))
+        # July 6-31 are not in this pay period, and not absences
+        self.assertEqual(self._wd_days(slip, 'OFF_PERIOD'), 26)
+        self.assertEqual(self._wd_days(slip, 'ATT_ABS'), 0)
+        self.assertFalse(self._wd(slip, 'ATT_DED'))
+        self.assertAlmostEqual(slip.x_period_fraction, 5 / JULY_DAYS)
+        # Earnings are the five days earned; nothing is taken back
+        # Travel prorated on its own; BASIC absorbs the rounding so the two
+        # add up to the old layout's 6500 - deduction, to the riyal
+        self.assertEqual(self._total(slip, 'Travel'), _paid(TRAVEL, 5))
+        self.assertEqual(self._total(slip, 'BASIC')
+                         + self._total(slip, 'Travel'), _paid(BASE, 5))
+        self.assertEqual(self._total(slip, 'ATTDED'), 0)
+        basic = slip.line_ids.filtered(lambda l: l.code == 'BASIC')
+        self.assertIn('6,000 for 5 of 31 days', basic.name)
+        self.assertIn('on vacation',
+                      self._wd(slip, 'OFF_PERIOD').name)
+        # The printed deduction breakdown lists no vacation day
+        self.assertEqual(slip.get_deduction_breakdown(), [])
 
     # ==================================================================
     # C2 — Vacation from day 1: all calendar days absent
     # ==================================================================
 
     def test_c2_vacation_from_day_one(self):
-        """When the leave starts on day 1, all 31 July days are absent."""
+        """When the leave starts on day 1, no July day is paid as salary."""
         leave = self._leave(date(2026, 7, 1), date(2026, 7, 31))
         slip = self._payslip(leave)
         slip.compute_sheet()
 
         self.assertEqual(self._wd_days(slip, 'WORK100'), 0)
-        self.assertEqual(self._wd_days(slip, 'ATT_ABS'), 31)
-        self.assertEqual(self._wd_days(slip, 'ATT_DED'), 31)
-        self.assertEqual(self._wd_amount(slip, 'ATT_DED'),
-                         _expected_deduction(31))
+        self.assertEqual(self._wd_days(slip, 'OFF_PERIOD'), 31)
+        self.assertEqual(self._wd_days(slip, 'ATT_ABS'), 0)
+        self.assertEqual(self._total(slip, 'BASIC'), 0)
+        self.assertEqual(self._total(slip, 'ATTDED'), 0)
 
     # ==================================================================
     # C3 — Full-month attendance still capped to pre-leave window
@@ -244,7 +264,8 @@ class TestVacationAttendanceCap(TransactionCase):
 
         # Attendance window capped at July 5 → only 5 days read
         self.assertEqual(self._wd_days(slip, 'WORK100'), 5)
-        self.assertEqual(self._wd_days(slip, 'ATT_ABS'), 26)
+        self.assertEqual(self._wd_days(slip, 'OFF_PERIOD'), 26)
+        self.assertEqual(self._wd_days(slip, 'ATT_ABS'), 0)
 
     # ==================================================================
     # C4 — Leave starts after payslip end: no cap applied
@@ -260,23 +281,26 @@ class TestVacationAttendanceCap(TransactionCase):
         # Full July counts (leave is next month)
         self.assertEqual(self._wd_days(slip, 'WORK100'), 31)
         self.assertEqual(self._wd_days(slip, 'ATT_ABS'), 0)
+        self.assertFalse(self._wd(slip, 'OFF_PERIOD'))
+        self.assertEqual(self._total(slip, 'BASIC'), WAGE)
 
     # ==================================================================
     # C5 — Last-day vacation: only one day absent
     # ==================================================================
 
     def test_c5_last_day_vacation_one_day_absent(self):
-        """Vacation starting July 31 deducts exactly 1 day."""
+        """Vacation starting July 31 pays 30 days of salary."""
         self._att_range(date(2026, 7, 1), date(2026, 7, 30))
         leave = self._leave(date(2026, 7, 31), date(2026, 8, 20))
         slip = self._payslip(leave)
         slip.compute_sheet()
 
         self.assertEqual(self._wd_days(slip, 'WORK100'), 30)
-        self.assertEqual(self._wd_days(slip, 'ATT_ABS'), 1)
-        self.assertEqual(self._wd_days(slip, 'ATT_DED'), 1)
-        self.assertEqual(self._wd_amount(slip, 'ATT_DED'),
-                         _expected_deduction(1))
+        self.assertEqual(self._wd_days(slip, 'OFF_PERIOD'), 1)
+        self.assertEqual(self._wd_days(slip, 'ATT_ABS'), 0)
+        self.assertEqual(self._total(slip, 'Travel'), _paid(TRAVEL, 30))
+        self.assertEqual(self._total(slip, 'BASIC')
+                         + self._total(slip, 'Travel'), _paid(BASE, 30))
 
     # ==================================================================
     # C6 — Recompute corrects previously stale worked-day lines
@@ -305,7 +329,7 @@ class TestVacationAttendanceCap(TransactionCase):
         slip.compute_sheet()
 
         self.assertEqual(self._wd_days(slip, 'WORK100'), 5)
-        self.assertEqual(self._wd_days(slip, 'ATT_ABS'), 26)
+        self.assertEqual(self._wd_days(slip, 'OFF_PERIOD'), 26)
 
     # ==================================================================
     # C7 — Regular monthly payslip (no x_leave_id) is NOT affected

@@ -357,9 +357,10 @@ class TestFleetPackage(TransactionCase):
         with self.assertRaisesRegex(UserError, 'HR has DR/'):
             request.with_user(self.user_a).action_submit()
         # HR registers it from the request: closed, he is told, the release goes.
-        doc = self.env['ksw.document'].browse(dr.action_register()['res_id'])
-        doc.write({'number': 'L-NEW', 'expiry_date': date.today() + timedelta(days=300)})
-        doc.action_confirm()
+        action = dr.action_register()  # the Add Document dialog, owner and type filled
+        self.env[action['res_model']].with_context(action['context']).create({
+            'number': 'L-NEW', 'license_class': 'نقل ثقيل',
+            'expiry_date': date.today() + timedelta(days=300)}).action_renew()
         self.assertEqual(dr.state, 'done')
         self.assertTrue(dr.message_ids.filtered(lambda m: self.user_a.partner_id in m.partner_ids))
         request.with_user(self.user_a).action_submit()

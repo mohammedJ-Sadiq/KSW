@@ -6471,3 +6471,73 @@ msgstr "مسؤول صرف القروض (نقدًا)"
 #: code:addons/KSW_payroll/models/revision_request_page.py:0
 msgid "the next revision bank file"
 msgstr "ملف بنك التعديلات القادم"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_payslip.py:0
+msgid "Not in This Pay Period: %(part)s"
+msgstr "خارج فترة هذا المسير: %(part)s"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_payslip.py:0
+msgid "%(days)s days %(reason)s"
+msgstr "%(days)s يوم %(reason)s"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_payslip.py:0
+msgid "before the return from vacation"
+msgstr "قبل العودة من الإجازة"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_payslip.py:0
+msgid "outside the contract"
+msgstr "خارج فترة العقد"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_payslip.py:0
+msgid "on vacation, paid on the vacation balance"
+msgstr "في الإجازة، مدفوعة ضمن رصيد الإجازة"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_payslip.py:0
+msgid "after the last working day"
+msgstr "بعد آخر يوم عمل"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_payslip.py:0
+msgid "on unpaid leave"
+msgstr "في إجازة غير مدفوعة"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_payslip.py:0
+msgid "%(rule)s (%(monthly)s for %(paid)s of %(month)s days)"
+msgstr "%(rule)s (%(monthly)s عن %(paid)s من %(month)s يوم)"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip__x_period_fraction
+msgid "Share of Month Paid"
+msgstr "نسبة الشهر المستحقة"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,help:KSW_payroll.field_hr_payslip__x_period_fraction
+msgid "Share of the month this payslip pays at the monthly rate: the days of the month less the days not in this pay period (vacation settled here, before a return, outside the contract), over the days of the month."
+msgstr "نسبة الشهر التي يصرفها هذا المسير بالأجر الشهري: أيام الشهر ناقص الأيام الخارجة عن فترة المسير (الإجازة المسواة هنا، ما قبل العودة، خارج فترة العقد)، مقسومة على أيام الشهر."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_payslip.py:0
+msgid "on leave"
+msgstr "في إجازة"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_payslip.py:0
+msgid "before the return from unpaid leave"
+msgstr "قبل العودة من الإجازة غير المدفوعة"

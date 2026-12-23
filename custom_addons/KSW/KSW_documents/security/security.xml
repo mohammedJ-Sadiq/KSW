@@ -17,6 +17,15 @@
         <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('hr.group_hr_user'))]"/>
         <field name="sequence">10</field>
     </record>
+    <!-- HR Manager (user, 2026-12-23): an officer who also decides which
+         documents are required and what a missing one stops. Officers read
+         that page; they do not lift a check that stops their own work. -->
+    <record id="group_document_manager" model="res.groups">
+        <field name="name">Documents Manager</field>
+        <field name="privilege_id" ref="privilege_documents"/>
+        <field name="implied_ids" eval="[(4, ref('group_document_officer'))]"/>
+        <field name="sequence">20</field>
+    </record>
     <!-- A document request is its requester's; HR sees them all. -->
     <record id="rule_document_request_own" model="ir.rule">
         <field name="name">Document request: own</field>

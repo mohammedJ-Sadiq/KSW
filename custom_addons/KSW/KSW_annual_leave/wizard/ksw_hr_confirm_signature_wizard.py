@@ -3,7 +3,7 @@ import logging
 from io import BytesIO
 
 from markupsafe import Markup
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
@@ -68,6 +68,7 @@ class KswHrConfirmSignatureWizard(models.TransientModel):
     attachment_file = fields.Binary(string='Signed Vacation Form', required=True)
     attachment_filename = fields.Char(string='File Name')
 
+    @api.depends('leave_id')
     def _compute_leave_period(self):
         for wiz in self:
             leave = wiz.leave_id

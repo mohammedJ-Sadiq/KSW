@@ -65,6 +65,8 @@ class TestCombinedLeave(TransactionCase):
             'group_ids': [(6, 0, [
                 cls.env.ref('base.group_user').id,
                 cls.env.ref('hr_holidays.group_hr_holidays_user').id,
+                # The HR step's own group since the Time Off revision.
+                cls.env.ref('KSW_annual_leave.group_annual_leave_hr').id,
             ])],
         })
         cls.emp_hr = cls.env['hr.employee'].create({

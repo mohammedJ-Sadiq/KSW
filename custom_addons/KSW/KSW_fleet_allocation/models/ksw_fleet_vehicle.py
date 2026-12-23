@@ -4,6 +4,9 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools.translate import LazyTranslate
+
+_lt = LazyTranslate(__name__)
 
 _logger = logging.getLogger(__name__)
 
@@ -20,14 +23,17 @@ class KswFleetVehicle(models.Model):
     # loading the starting list; write() refuses anyone else and logs every
     # change as a movement. Not readonly= in Python, or the importer would
     # leave it out of the columns it offers.
+    # Empty in the GM's Holding pool and for a vehicle never placed: grouped
+    # lists name that, instead of "None" (they group on the allocation first).
     x_department_id = fields.Many2one(
         'hr.department', string='Department', index=True, ondelete='restrict',
-        domain=[('x_fleet_holder', '=', True)])
+        domain=[('x_fleet_holder', '=', True)], falsy_value_label=_lt('No Department'))
+    # Ordered as grouped lists show it: working vehicles first.
     x_allocation_state = fields.Selection([
-        ('unassigned', 'Unassigned'),
         ('assigned', 'Assigned'),
         ('in_transfer', 'In Transfer'),
-        ('holding', 'Holding (Workshop)'),
+        ('holding', 'GM Holding (Workshop)'),
+        ('unassigned', 'Unassigned'),
     ], string='Allocation', default='unassigned', required=True, copy=False, index=True)
     x_move_ids = fields.One2many('ksw.fleet.move', 'vehicle_id', string='Movements')
     # Parked and not working, but still its department's («متوقفة»). Not the
@@ -461,6 +467,39 @@ class KswFleetVehicle(models.Model):
         self.sudo().with_context(ksw_fleet_allocation=True).write({
             'x_department_id': False, 'x_allocation_state': 'holding'})
         return move
+
+    def _ksw_fleet_reserve_after_checkup(self, target, note=False, addition_line=None, source='internal'):
+        """GM decision on a held vehicle whose checkup is not finished: it is
+        given now and moves by itself once the checkup completes, as a vehicle
+        taken in use does (user, 2026-12-22: eight trailers waited a week at
+        the workshop while the GM could only see two). Its checkup move now
+        answers the request, so it counts against it from today."""
+        self.ensure_one()
+        if not addition_line:
+            raise UserError(_('A vehicle goes only to a department that asked for one: choose its request.'))
+        checkup = self._ksw_fleet_open_checkups().get(self.id)
+        if self.x_allocation_state != 'holding' or not checkup:
+            raise UserError(_('%s is not waiting for a checkup: give it directly.', self.name))
+        if self.x_reserved_department_id:
+            raise UserError(_('%(v)s is already reserved for %(d)s.', v=self.name, d=self.x_reserved_department_id.name))
+        move = self.x_move_ids.filtered(lambda m: m.kind == 'holding').sorted('id', reverse=True)[:1]
+        move.sudo().write({
+            'addition_line_id': addition_line.id, 'source': source, 'reserved_department_id': target.id,
+        })
+        self.sudo().with_context(ksw_fleet_allocation=True).write({
+            'x_reserved_department_id': target.id,
+            'x_reserved_addition_line_id': addition_line.id,
+            'x_reserved_release_line_id': False,
+            'x_reserved_source': source,
+            'x_reserved_note': note or False,
+        })
+        self._ksw_fleet_after_reserved(move, checkup)
+        return move
+
+    def _ksw_fleet_after_reserved(self, move, workshop_request):
+        """Hook: the custody module turns the checkup's receipt into a
+        transfer receipt here."""
+        return True
 
     def action_ksw_fleet_release_selected(self):
         """Vehicles list ▸ Release Selected: a draft release request for the

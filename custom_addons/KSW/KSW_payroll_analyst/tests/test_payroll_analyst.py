@@ -264,6 +264,24 @@ class TestPayrollAnalyst(TransactionCase):
         self.assertFalse(self.env['res.partner'].search(
             [('name', '=', 'ANALYST-SIDE-EFFECT')]))
 
+    def test_stale_days_outside_the_period_flagged(self):
+        """A corrected joining date moves OFF_PERIOD, and BASIC with it."""
+        self._slip({'BASIC': 2000, 'GROSS': 2000, 'NET': 2000},
+                   run=self.batch,
+                   worked_days={'WORK100': (20, 0), 'OFF_PERIOD': (10, 0)})
+        HrPayslip = type(self.env['hr.payslip'])
+
+        def fake(self_, versions, date_from, date_to):
+            return [
+                {'code': 'WORK100', 'name': 'Worked', 'number_of_days': 25},
+                {'code': 'OFF_PERIOD', 'name': 'Not in This Pay Period',
+                 'number_of_days': 5},
+            ]
+
+        with patch.object(HrPayslip, 'get_worked_day_lines', fake):
+            stale = self._findings(code='stale_attendance')
+        self.assertEqual(len(stale), 1)
+
     def test_check_never_changes_payroll(self):
         line = self._installment()
         slip = self._slip({'BASIC': 3000, 'GROSS': 3000, 'ATTDED': -4000,
@@ -321,6 +339,24 @@ class TestPayrollAnalyst(TransactionCase):
     # ------------------------------------------------------------------
     # Explanation
     # ------------------------------------------------------------------
+    def test_explanation_keeps_the_pay_period_out_of_the_deduction(self):
+        """Vacation days are explained with the salary lines, never listed
+        as a source of the attendance deduction."""
+        slip = self._slip({'BASIC': 1800, 'GROSS': 1800, 'ATTDED': -22,
+                           'NET': 1778}, run=self.batch,
+                          worked_days={'WORK100': (16, 0),
+                                       'ATT_LATE': (1, 22),
+                                       'ATT_DED': (1, 22),
+                                       'OFF_PERIOD': (12, 0)})
+        slip.worked_days_line_ids.filtered(
+            lambda w: w.code == 'OFF_PERIOD').sudo().with_context(
+                ksw_payslip_system=True).name = (
+            'Not in This Pay Period: 12 days on vacation')
+        html = str(slip.with_context(lang='en_US').x_explanation_html)
+        self.assertIn('pay only the days of this pay period', html)
+        self.assertEqual(html.count('Not in This Pay Period'), 1)
+        self.assertIn('The attendance deduction comes from', html)
+
     def test_explanation_reconciles_and_compares(self):
         self._slip({'BASIC': 3000, 'GROSS': 3000, 'NET': 3000},
                    state='done', d_from=self.prev_from, d_to=self.prev_to)

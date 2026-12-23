@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="KSW_notifications.Bell">
+        <div class="o_nav_entry">
+            <button type="button" class="ksw_bell o-dropdown-item-unstyled-button" t-on-click="open"
+                    t-att-title="title" t-att-aria-label="title">
+                <i class="fa fa-lg fa-bell-o" aria-hidden="true"/>
+                <span t-if="state.count" class="ksw_bell_count" t-esc="label"/>
+            </button>
+        </div>
+    </t>
+
+    <t t-name="KSW_notifications.Page">
+        <div class="ksw_notif o_action">
+            <div class="ksw_notif_inner">
+                <t t-if="state.view === 'settings'" t-call="KSW_notifications.Settings"/>
+                <t t-else="" t-call="KSW_notifications.List"/>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="KSW_notifications.List">
+        <header class="ksw_notif_head">
+            <h1>Notifications</h1>
+            <button type="button" class="btn btn-secondary" t-on-click="openSettings">
+                <i class="fa fa-sliders me-1" aria-hidden="true"/>Settings
+            </button>
+        </header>
+        <div class="ksw_notif_bar">
+            <div class="btn-group" role="group" aria-label="Show">
+                <button type="button" t-attf-class="btn btn-secondary {{ state.unread ? 'active' : '' }}"
+                        t-att-aria-pressed="state.unread ? 'true' : 'false'"
+                        t-on-click="() => this.show(true)">Unread<t t-if="state.data.unread"> (<t t-esc="state.data.unread"/>)</t></button>
+                <button type="button" t-attf-class="btn btn-secondary {{ state.unread ? '' : 'active' }}"
+                        t-att-aria-pressed="state.unread ? 'false' : 'true'"
+                        t-on-click="() => this.show(false)">All</button>
+            </div>
+            <div class="ksw_notif_chips" t-if="state.data.apps.length > 1 or state.app">
+                <button t-foreach="state.data.apps" t-as="app" t-key="app.name" type="button"
+                        t-attf-class="ksw_notif_chip {{ state.app === app.name ? 'is_on' : '' }}"
+                        t-att-aria-pressed="state.app === app.name ? 'true' : 'false'"
+                        t-on-click="() => this.pickApp(app.name)">
+                    <t t-esc="app.name"/> <b t-esc="app.count"/>
+                </button>
+            </div>
+            <button t-if="state.unread and state.data.rows.length" type="button"
+                    class="btn btn-link ksw_notif_all" t-on-click="markAllRead">
+                <t t-esc="markAllLabel"/>
+            </button>
+        </div>
+
+        <div t-if="state.data.rows.length" class="ksw_notif_rows" role="list">
+            <div t-foreach="state.data.rows" t-as="row" t-key="row.key" role="listitem"
+                 t-attf-class="ksw_notif_row {{ row.unread ? 'is_unread' : '' }}">
+                <button type="button" class="ksw_notif_open" t-on-click="() => this.open(row)">
+                    <span class="ksw_notif_icon"><i t-attf-class="fa {{ row.icon }}" aria-hidden="true"/></span>
+                    <span class="ksw_notif_body">
+                        <span class="ksw_notif_title">
+                            <b><bdi t-esc="row.title"/></b>
+                            <span t-if="row.waiting" class="ksw_notif_tag is_waiting">Waiting for you</span>
+                            <span t-elif="row.done" class="ksw_notif_tag">Done</span>
+                        </span>
+                        <span class="ksw_notif_text"><bdi t-esc="row.text"/></span>
+                        <span class="ksw_notif_meta">
+                            <t t-esc="row.app"/><t t-if="row.kind"> · <t t-esc="row.kind"/></t>
+                            <t t-if="row.count > 1"> · <t t-esc="messagesLabel(row)"/></t>
+                            <t t-if="row.emailed"> · <i class="fa fa-envelope-o" aria-hidden="true"/> Emailed</t>
+                        </span>
+                    </span>
+                    <time class="ksw_notif_when" t-att-title="whenFull(row)" t-esc="when(row)"/>
+                </button>
+                <button t-if="row.unread" type="button" class="btn btn-link ksw_notif_read"
+                        title="Mark as Read" aria-label="Mark as Read" t-on-click="() => this.markRead(row)">
+                    <i class="fa fa-check" aria-hidden="true"/>
+                </button>
+            </div>
+        </div>
+        <p t-else="" class="ksw_notif_empty">
+            <i class="fa fa-check-circle" aria-hidden="true"/>
+            <t t-if="state.unread">Nothing new. Notifications sent to you by email are under All.</t>
+            <t t-else="">No notifications yet.</t>
+        </p>
+        <button t-if="state.data.total > state.data.rows.length" type="button"
+                class="btn btn-secondary align-self-center" t-on-click="more">Show More</button>
+    </t>
+
+    <t t-name="KSW_notifications.Settings">
+        <header class="ksw_notif_head">
+            <div>
+                <h1>Notification Settings</h1>
+                <p t-if="state.settings.user_name" class="ksw_notif_for">For <b t-esc="state.settings.user_name"/></p>
+            </div>
+            <div class="d-flex gap-2">
+                <button t-if="state.settings.can_configure" type="button" class="btn btn-secondary"
+                        t-on-click="configure">Company Defaults</button>
+                <button t-if="!state.settings.user_name" type="button" class="btn btn-secondary"
+                        t-on-click="closeSettings">Notifications</button>
+            </div>
+        </header>
+        <p class="ksw_notif_intro">Every notification is kept in Odoo, under the bell. Choose which ones are also emailed. The daily summary is one email each morning with what is still not opened; if nothing is left, none is sent.</p>
+
+        <section class="ksw_notif_app">
+            <div class="ksw_notif_kinds">
+                <div t-foreach="kinds" t-as="kind" t-key="kind.id" class="ksw_notif_kind">
+                    <span class="ksw_notif_icon"><i t-attf-class="fa {{ kind.icon }}" aria-hidden="true"/></span>
+                    <span class="ksw_notif_body">
+                        <b t-esc="kind.name"/>
+                        <span class="ksw_notif_meta">
+                            <t t-esc="kind.app"/> · <t t-esc="countLabel(kind)"/>
+                        </span>
+                        <span t-if="kind.note" class="ksw_notif_meta" t-esc="kind.note"/>
+                    </span>
+                    <span class="ksw_notif_choice">
+                        <span class="btn-group" role="group" t-att-aria-label="kind.name">
+                            <button t-foreach="choices" t-as="choice" t-key="choice.value" type="button"
+                                    t-attf-class="btn btn-secondary btn-sm {{ kind.email === choice.value ? 'active' : '' }}"
+                                    t-att-aria-pressed="kind.email === choice.value ? 'true' : 'false'"
+                                    t-att-disabled="kind.locked"
+                                    t-on-click="() => this.setKind(kind, choice.value)" t-esc="choice.label"/>
+                        </span>
+                        <span class="ksw_notif_under">
+                            <label t-if="state.settings.has_phone" class="ksw_notif_phone form-check form-switch">
+                                <input type="checkbox" class="form-check-input" t-att-checked="kind.phone"
+                                       t-on-change="() => this.togglePhone(kind)"/>
+                                Alert on Phone
+                            </label>
+                            <span class="ksw_notif_source">
+                                <i t-if="kind.locked" class="fa fa-lock me-1" aria-hidden="true"/>
+                                <t t-esc="sourceLabel(kind)"/>
+                                <button t-if="kind.source === 'mine'" type="button" class="btn btn-link btn-sm p-0 ms-2"
+                                        t-on-click="() => this.setKind(kind, false)">Reset</button>
+                            </span>
+                        </span>
+                    </span>
+                </div>
+            </div>
+            <button t-if="state.settings.received.length and state.settings.others.length" type="button"
+                    class="btn btn-link px-0" t-on-click="() => this.state.showOthers = !this.state.showOthers">
+                <t t-esc="othersLabel"/>
+            </button>
+        </section>
+
+        <section class="ksw_notif_app">
+            <h2>General setting</h2>
+            <div class="ksw_notif_kinds">
+                <label class="ksw_notif_kind">
+                    <span class="ksw_notif_icon"><i class="fa fa-bell-o" aria-hidden="true"/></span>
+                    <span class="ksw_notif_body">
+                        <b>Everything else</b>
+                        <span class="ksw_notif_meta">Lines above marked General setting, and anything not listed.</span>
+                    </span>
+                    <select class="form-select ksw_notif_select" t-on-change="setGeneral">
+                        <option value="email" t-att-selected="state.settings.general === 'email'">Email immediately</option>
+                        <option value="inbox" t-att-selected="state.settings.general === 'inbox'">In Odoo only</option>
+                    </select>
+                </label>
+            </div>
+        </section>
+    </t>
+
+</templates>

@@ -9,9 +9,6 @@ from . import test_bank_file_export_wizard
 from . import test_annual_multi_approval
 from . import test_prior_hra_deduction
 from . import test_stalled_chain_hra_advance
-from . import test_vacation_monthly_overlap
-from . import test_mid_month_vacation_scenarios
-from . import test_cross_month_vacation
 from . import test_combined_leave
 from . import test_historical_vacation_value
 from . import test_net_rounding_consistency
@@ -54,3 +51,5 @@ from . import test_attendance_paid_month_lock
 from . import test_missing_punch_hold
 from . import test_gosi_subscription
 from . import test_pay_run_steps
+from . import test_prorated_pay_period
+from . import test_payroll_officer_tier

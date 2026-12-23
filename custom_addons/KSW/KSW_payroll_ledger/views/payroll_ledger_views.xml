@@ -51,7 +51,8 @@
         <field name="inherit_id" ref="KSW_payroll.view_hr_salary_rule_form_bas"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='x_bas_posting']" position="after">
-                <field name="x_posting_category_id" options="{'no_create': True}"/>
+                <field name="x_posting_category_id" options="{'no_create': True}"
+                       domain="[('code', '!=', 'COMMISSION')]"/>
                 <field name="x_ledger_account_id" options="{'no_create': True}"/>
                 <field name="x_ledger_deduction" invisible="x_bas_posting != 'liability'"/>
             </xpath>
@@ -91,7 +92,8 @@
                        groups="om_hr_payroll.group_hr_payroll_user"/>
                 <field name="x_posting_exception_ids" groups="om_hr_payroll.group_hr_payroll_user">
                     <list editable="bottom">
-                        <field name="category_id" options="{'no_create': True}" placeholder="Whole salary"/>
+                        <field name="category_id" options="{'no_create': True}" placeholder="Whole salary"
+                               domain="[('code', '!=', 'COMMISSION')]"/>
                         <field name="default_account_id" readonly="1"/>
                         <field name="account_id" string="Goes to" options="{'no_create': True}"/>
                         <field name="note"/>

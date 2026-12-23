@@ -5,7 +5,7 @@
         <field name="name">ksw.water.location.request.list</field>
         <field name="model">ksw.water.location.request</field>
         <field name="arch" type="xml">
-            <list decoration-warning="state == 'pending'" decoration-muted="state == 'rejected'">
+            <list decoration-warning="state == 'pending'" decoration-muted="state in ('rejected', 'reset')">
                 <!-- A surveyor sends dozens a day: check each on the map,
                      then approve the lot at once. -->
                 <header>
@@ -19,9 +19,12 @@
                 <field name="accuracy_m"/>
                 <field name="map_url" widget="url" text="Open map"/>
                 <field name="reviewed_by" optional="hide"/>
+                <field name="reset_on" optional="show" invisible="state != 'reset'"/>
+                <field name="reset_reason" optional="show" invisible="state != 'reset'"/>
                 <field name="state" widget="badge"
                        decoration-success="state == 'approved'"
-                       decoration-warning="state == 'pending'"/>
+                       decoration-warning="state == 'pending'"
+                       decoration-danger="state == 'reset'"/>
             </list>
         </field>
     </record>
@@ -32,11 +35,12 @@
         <field name="arch" type="xml">
             <form string="Client Location">
                 <header>
+                    <field name="x_is_pending_my_action" invisible="1"/>
                     <button name="action_approve" type="object" string="Approve Location"
-                            class="btn-primary" invisible="state != 'pending'"
+                            class="btn-primary" invisible="state != 'pending' or not x_is_pending_my_action"
                             groups="KSW_water_delivery.group_water_dispatcher"/>
                     <button name="action_reject" type="object" string="Reject"
-                            invisible="state != 'pending'"
+                            invisible="state != 'pending' or not x_is_pending_my_action"
                             groups="KSW_water_delivery.group_water_dispatcher"/>
                     <field name="state" widget="statusbar"/>
                 </header>
@@ -72,6 +76,11 @@
                             <field name="reviewed_by" invisible="not reviewed_by"/>
                             <field name="reviewed_on" invisible="not reviewed_on"/>
                         </group>
+                        <group string="Reset" invisible="state != 'reset'">
+                            <field name="reset_by"/>
+                            <field name="reset_on"/>
+                            <field name="reset_reason"/>
+                        </group>
                     </group>
                 </sheet>
                 <chatter/>
@@ -91,6 +100,7 @@
                 <filter name="pending" string="Waiting for Approval" domain="[('state', '=', 'pending')]"/>
                 <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
                 <filter name="rejected" string="Rejected" domain="[('state', '=', 'rejected')]"/>
+                <filter name="reset" string="Reset" domain="[('state', '=', 'reset')]"/>
                 <separator/>
                 <filter name="survey" string="Location Survey" domain="[('source', '=', 'survey')]"/>
                 <filter name="from_drivers" string="From Drivers" domain="[('source', '=', 'driver')]"/>

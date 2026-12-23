@@ -772,3 +772,11 @@ msgstr "من يقودها"
 #: model:res.groups,name:KSW_fleet.group_vehicle_confirm
 msgid "Vehicles: Confirm Draft Vehicles"
 msgstr "المركبات: اعتماد المركبات المسودة"
+
+#. module: KSW_fleet
+#. odoo-python
+#: code:addons/KSW_fleet/models/ksw_fleet_custody.py:0
+msgid ""
+"The driver of a vehicle changes in Vehicle Custody (Change a Driver), with "
+"the custody."
+msgstr "يتغير سائق المركبة في عهدة المركبات (تغيير السائق)، مع العهدة."

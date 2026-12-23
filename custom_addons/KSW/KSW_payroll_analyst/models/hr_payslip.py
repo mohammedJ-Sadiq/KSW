@@ -128,6 +128,8 @@ class HrPayslip(models.Model):
                 [_('Item'), _('Amount')],
                 [(n, money(t)) for n, t in earnings])
 
+        out += self._ksw_explain_period(Analyst)
+
         # -- Deductions, each with its reason ---------------------------
         if deductions:
             out += h(_('Deductions'))
@@ -148,10 +150,23 @@ class HrPayslip(models.Model):
                 out += self._ksw_explain_change(Analyst, prev, net, money)
         return out
 
+    def _ksw_explain_period(self, Analyst):
+        """Why the salary lines pay part of the month, when they do."""
+        off = self.worked_days_line_ids.filtered(
+            lambda w: w.code == 'OFF_PERIOD')
+        if not off or self.x_period_fraction >= 1:
+            return Markup('')
+        return Analyst._para(_(
+            'The salary lines pay only the days of this pay period. %(why)s',
+            why=off[0].name))
+
     def _ksw_explain_attendance(self, Analyst):
         rows = []
         for wd in self.worked_days_line_ids:
-            if wd.code in ('WORK100', 'ATT_DED') or wd.code not in _WD_UNITS:
+            # OFF_PERIOD is not part of the deduction: it is explained with
+            # the earnings (_ksw_explain_period).
+            if wd.code in ('WORK100', 'ATT_DED', 'OFF_PERIOD') \
+                    or wd.code not in _WD_UNITS:
                 continue
             count_unit, value_unit = _WD_UNITS[wd.code]
             if not wd.number_of_days and not wd.number_of_hours:

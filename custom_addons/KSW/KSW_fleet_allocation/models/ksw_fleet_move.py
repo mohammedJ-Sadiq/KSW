@@ -28,7 +28,7 @@ class KswFleetMove(models.Model):
     # back exactly (a vehicle taken from the Holding pool returns there).
     from_state = fields.Selection([
         ('unassigned', 'Unassigned'), ('assigned', 'Assigned'),
-        ('in_transfer', 'In Transfer'), ('holding', 'Holding (Workshop)'),
+        ('in_transfer', 'In Transfer'), ('holding', 'GM Holding (Workshop)'),
     ])
     state = fields.Selection([
         ('in_transfer', 'In Transfer'),
@@ -266,6 +266,12 @@ class KswFleetMove(models.Model):
             back = move.from_state if move.from_state in ('assigned', 'holding', 'unassigned') \
                 else ('assigned' if move.from_department_id else 'holding')
             move.vehicle_id.with_context(ksw_fleet_allocation=True).write({'x_allocation_state': back})
+            # Reserved during its checkup, that move counted the vehicle for
+            # this request too: the request gets the slot back.
+            if move.addition_line_id:
+                move.vehicle_id.x_move_ids.filtered(
+                    lambda m: m.kind == 'holding' and m.addition_line_id == move.addition_line_id
+                ).write({'addition_line_id': False})
             # The release goes back to the GM's queue undecided, unless the
             # vehicle already left its department for the workshop: then it
             # simply stays in the pool.

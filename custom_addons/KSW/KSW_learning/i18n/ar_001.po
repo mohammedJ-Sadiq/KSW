@@ -1,0 +1,911 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* KSW_learning
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 23:39+0000\n"
+"PO-Revision-Date: 2026-12-22 23:39+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar_001\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: KSW_learning
+#. odoo-python
+#: code:addons/KSW_learning/models/lesson.py:0
+msgid "\"%s\" has no video and no written steps yet."
+msgstr "الدرس «%s» ليس فيه فيديو ولا خطوات مكتوبة بعد."
+
+#. module: KSW_learning
+#. odoo-javascript
+#: code:addons/KSW_learning/static/src/centre/centre.js:0
+msgid "%s sec"
+msgstr "%s ث"
+
+#. module: KSW_learning
+#. odoo-javascript
+#: code:addons/KSW_learning/static/src/centre/centre.js:0
+msgid "%s steps"
+msgstr "%s خطوات"
+
+#. module: KSW_learning
+#: model_terms:ir.actions.act_window,help:KSW_learning.action_ksw_learning_lesson
+msgid ""
+"A lesson is one situation: a short video, its written steps, or a rule the system applies.\n"
+"               Tag it with its app and the people it is for."
+msgstr ""
+"الدرس حالة واحدة: فيديو قصير، أو خطواته مكتوبة، أو قاعدة يطبقها النظام. حدّد"
+" له التطبيق ومن يحتاجه."
+
+#. module: KSW_learning
+#: model:ir.model.fields,help:KSW_learning.field_ksw_learning_audience__group_ids
+msgid "A user holding any of these is in this role."
+msgstr "كل مستخدم لديه إحدى هذه الصلاحيات يُعد من أصحاب هذا الدور."
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_audience__group_ids
+msgid "Access Groups"
+msgstr "مجموعات الصلاحيات"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_audience__active
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__active
+msgid "Active"
+msgstr "نشط"
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_form
+msgid ""
+"An app this lesson shows was updated after the lesson was made. Compare it "
+"with today's screens, correct it if needed, then press Mark as Checked."
+msgstr ""
+"حُدّث أحد التطبيقات التي يعرضها هذا الدرس بعد إعداده. قارنه بالشاشات الحالية"
+" وصحّحه إن لزم، ثم اضغط «تمت المراجعة»."
+
+#. module: KSW_learning
+#: model:ir.model.constraint,message:KSW_learning.constraint_ksw_learning_lesson_code_unique
+msgid "Another lesson already has this pack key."
+msgstr "يوجد درس آخر بهذا الرمز."
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__menu_id
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_search
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_search_search
+msgid "App"
+msgstr "التطبيق"
+
+#. module: KSW_learning
+#: model:ir.model.fields.selection,name:KSW_learning.selection__ksw_learning_media__lang__ar
+msgid "Arabic"
+msgstr "العربية"
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_search
+msgid "Archived"
+msgstr "مؤرشف"
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_form
+msgid "Back to Draft"
+msgstr "إعادة إلى مسودة"
+
+#. module: KSW_learning
+#: model:ir.model.fields.selection,name:KSW_learning.selection__ksw_learning_media__lang__bn
+msgid "Bengali"
+msgstr "البنغالية"
+
+#. module: KSW_learning
+#. odoo-javascript
+#: code:addons/KSW_learning/static/src/centre/centre.xml:0
+msgid "Clear the search"
+msgstr "مسح البحث"
+
+#. module: KSW_learning
+#. odoo-javascript
+#: code:addons/KSW_learning/static/src/centre/centre.xml:0
+msgid "Close"
+msgstr "إغلاق"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_audience__code
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__code
+msgid "Code"
+msgstr "الرمز"
+
+#. module: KSW_learning
+#: model:ir.ui.menu,name:KSW_learning.menu_ksw_learning_config
+msgid "Configuration"
+msgstr "الإعدادات"
+
+#. module: KSW_learning
+#: model:res.groups,name:KSW_learning.group_learning_editor
+msgid "Content Editor"
+msgstr "محرر المحتوى"
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_search
+msgid "Content Pack"
+msgstr "حزمة المحتوى"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_audience__create_uid
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__create_uid
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_media__create_uid
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_progress__create_uid
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_search__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_audience__create_date
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__create_date
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_media__create_date
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_progress__create_date
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_search__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: KSW_learning
+#: model:ir.model.fields,help:KSW_learning.field_ksw_learning_audience__managers
+msgid "Department managers and anyone with employees reporting to them."
+msgstr "مديرو الأقسام وكل من يتبعه موظفون."
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_audience__display_name
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__display_name
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_media__display_name
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_progress__display_name
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_search__display_name
+#: model:ir.model.fields,field_description:KSW_learning.field_res_users__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: KSW_learning
+#. odoo-javascript
+#: code:addons/KSW_learning/static/src/centre/centre.xml:0
+#: model:ir.model.fields.selection,name:KSW_learning.selection__ksw_learning_lesson__state__draft
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_search
+msgid "Draft"
+msgstr "مسودة"
+
+#. module: KSW_learning
+#: model_terms:ir.actions.act_window,help:KSW_learning.action_ksw_learning_progress
+msgid ""
+"Each lesson a person opens is counted here, so you can see which ones are "
+"used."
+msgstr "يُسجَّل هنا كل درس يفتحه أحد، لتعرف أي الدروس تُستخدم."
+
+#. module: KSW_learning
+#: model:ir.model.fields.selection,name:KSW_learning.selection__ksw_learning_media__lang__en
+msgid "English"
+msgstr "الإنجليزية"
+
+#. module: KSW_learning
+#: model:ir.model.fields,help:KSW_learning.field_ksw_learning_audience__everyone
+msgid "Every user is in this role."
+msgstr "كل المستخدمين من أصحاب هذا الدور."
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_audience__everyone
+msgid "Everyone"
+msgstr "الجميع"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_audience__managers
+msgid "Everyone Who Manages People"
+msgstr "كل من يدير موظفين"
+
+#. module: KSW_learning
+#. odoo-javascript
+#: code:addons/KSW_learning/static/src/centre/centre.xml:0
+msgid "Everything"
+msgstr "كل الدروس"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_media__filename
+msgid "Filename"
+msgstr "اسم الملف"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__audience_ids
+msgid "For"
+msgstr "موجّه إلى"
+
+#. module: KSW_learning
+#. odoo-javascript
+#: code:addons/KSW_learning/static/src/centre/centre.xml:0
+msgid "For my work"
+msgstr "لعملي"
+
+#. module: KSW_learning
+#. odoo-javascript
+#: code:addons/KSW_learning/static/src/centre/centre.xml:0
+msgid "For the screen you came from"
+msgstr "للشاشة التي جئت منها"
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_search_search
+msgid "Found Nothing"
+msgstr "بلا نتيجة"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__freshness_note
+msgid "Freshness Note"
+msgstr "ملاحظة الإصدار"
+
+#. module: KSW_learning
+#: model:ir.model.fields.selection,name:KSW_learning.selection__ksw_learning_lesson__kind__start
+msgid "Getting started"
+msgstr "البداية"
+
+#. module: KSW_learning
+#. odoo-javascript
+#: code:addons/KSW_learning/static/src/centre/help_button.xml:0
+msgid "Help for this screen"
+msgstr "مساعدة لهذه الشاشة"
+
+#. module: KSW_learning
+#: model:ir.model.fields.selection,name:KSW_learning.selection__ksw_learning_media__lang__hi
+msgid "Hindi"
+msgstr "الهندية"
+
+#. module: KSW_learning
+#: model:ir.model.fields.selection,name:KSW_learning.selection__ksw_learning_lesson__kind__rule
+msgid "How it works"
+msgstr "كيف يعمل"
+
+#. module: KSW_learning
+#: model:ir.model.fields.selection,name:KSW_learning.selection__ksw_learning_lesson__kind__task
+msgid "How to do it"
+msgstr "طريقة العمل"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_audience__id
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__id
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_media__id
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_progress__id
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_search__id
+#: model:ir.model.fields,field_description:KSW_learning.field_res_users__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: KSW_learning
+#: model:ir.model.fields,help:KSW_learning.field_ksw_learning_lesson__filmed_versions
+msgid ""
+"JSON {module: version}: the modules whose screens the lesson shows, and the "
+"version of each when it was made or last checked."
+msgstr ""
+"JSON {الوحدة: الإصدار}: الوحدات التي يعرض الدرس شاشاتها، وإصدار كل منها عند "
+"إعداد الدرس أو آخر مراجعة له."
+
+#. module: KSW_learning
+#: model:ir.model.fields,help:KSW_learning.field_ksw_learning_lesson__code
+msgid "Key of the lesson in its content pack."
+msgstr "رمز الدرس في حزمة المحتوى."
+
+#. module: KSW_learning
+#: model:ir.model.fields,help:KSW_learning.field_ksw_learning_audience__code
+msgid "Key used by content packs."
+msgstr "الرمز المستخدم في حزم المحتوى."
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_media__lang
+msgid "Language"
+msgstr "اللغة"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_progress__last_opened
+msgid "Last Opened"
+msgstr "آخر فتح"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_audience__write_uid
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__write_uid
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_media__write_uid
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_progress__write_uid
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_search__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_audience__write_date
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__write_date
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_media__write_date
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_progress__write_date
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_search__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: KSW_learning
+#. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_learning/models/lesson.py:0
+#: code:addons/KSW_learning/models/res_users.py:0
+#: code:addons/KSW_learning/static/src/centre/centre.xml:0
+#: model:ir.actions.client,name:KSW_learning.action_ksw_learning
+#: model:ir.module.category,name:KSW_learning.module_category_ksw_learning
+#: model:ir.ui.menu,name:KSW_learning.menu_ksw_learning_centre
+#: model:ir.ui.menu,name:KSW_learning.menu_ksw_learning_root
+#: model:res.groups.privilege,name:KSW_learning.privilege_learning
+msgid "Learning Centre"
+msgstr "مركز التعلّم"
+
+#. module: KSW_learning
+#: model:ir.model,name:KSW_learning.model_ksw_learning_lesson
+msgid "Learning Centre: Lesson"
+msgstr "مركز التعلّم: درس"
+
+#. module: KSW_learning
+#: model:ir.model,name:KSW_learning.model_ksw_learning_progress
+msgid "Learning Centre: Lesson Opened"
+msgstr "مركز التعلّم: فتح درس"
+
+#. module: KSW_learning
+#: model:ir.model,name:KSW_learning.model_ksw_learning_audience
+msgid "Learning Centre: Role"
+msgstr "مركز التعلّم: دور"
+
+#. module: KSW_learning
+#: model:ir.model,name:KSW_learning.model_ksw_learning_search
+msgid "Learning Centre: Search"
+msgstr "مركز التعلّم: بحث"
+
+#. module: KSW_learning
+#: model:ir.model,name:KSW_learning.model_ksw_learning_media
+msgid "Learning Centre: Video"
+msgstr "مركز التعلّم: فيديو"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_media__lesson_id
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_progress__lesson_id
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_form
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_progress_search
+msgid "Lesson"
+msgstr "الدرس"
+
+#. module: KSW_learning
+#: model:ir.actions.act_window,name:KSW_learning.action_ksw_learning_lesson
+#: model:ir.ui.menu,name:KSW_learning.menu_ksw_learning_lessons
+msgid "Lessons"
+msgstr "الدروس"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_search__result_count
+msgid "Lessons Found"
+msgstr "عدد الدروس"
+
+#. module: KSW_learning
+#. odoo-javascript
+#: code:addons/KSW_learning/static/src/centre/centre.xml:0
+msgid "Look under Everything."
+msgstr "ابحث في «كل الدروس»."
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_form
+msgid "Made On"
+msgstr "إصدار الإعداد"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__filmed_versions
+msgid "Made On Versions"
+msgstr "الإصدارات عند الإعداد"
+
+#. module: KSW_learning
+#. odoo-python
+#: code:addons/KSW_learning/models/lesson.py:0
+msgid "Made On Versions must be JSON: %s"
+msgstr "يجب أن تكون «الإصدارات عند الإعداد» بصيغة JSON: %s"
+
+#. module: KSW_learning
+#. odoo-python
+#: code:addons/KSW_learning/models/lesson.py:0
+msgid "Made On Versions must be a JSON object."
+msgstr "يجب أن تكون «الإصدارات عند الإعداد» كائن JSON."
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_form
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_list
+msgid "Mark as Checked"
+msgstr "تمت المراجعة"
+
+#. module: KSW_learning
+#: model:ir.model.fields.selection,name:KSW_learning.selection__ksw_learning_lesson__freshness__current
+msgid "Matches the system"
+msgstr "مطابق للنظام"
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_progress_search
+msgid "Month"
+msgstr "الشهر"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_audience__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: KSW_learning
+#. odoo-javascript
+#: code:addons/KSW_learning/static/src/centre/centre.xml:0
+msgid "New"
+msgstr "جديد"
+
+#. module: KSW_learning
+#. odoo-javascript
+#: code:addons/KSW_learning/static/src/centre/centre.xml:0
+msgid "Next:"
+msgstr "التالي:"
+
+#. module: KSW_learning
+#. odoo-javascript
+#: code:addons/KSW_learning/static/src/centre/centre.xml:0
+msgid "No lesson for that yet"
+msgstr "لا يوجد درس لهذا بعد"
+
+#. module: KSW_learning
+#. odoo-javascript
+#: code:addons/KSW_learning/static/src/centre/centre.xml:0
+msgid "No lessons here yet"
+msgstr "لا توجد دروس هنا بعد"
+
+#. module: KSW_learning
+#: model_terms:ir.actions.act_window,help:KSW_learning.action_ksw_learning_search
+msgid "No search without an answer"
+msgstr "لا يوجد بحث بلا نتيجة"
+
+#. module: KSW_learning
+#: model_terms:ir.actions.act_window,help:KSW_learning.action_ksw_learning_progress
+msgid "Nobody has opened a lesson yet"
+msgstr "لم يفتح أحد درسًا بعد"
+
+#. module: KSW_learning
+#: model:ir.model.fields,help:KSW_learning.field_ksw_learning_lesson__summary
+msgid "One line: the situation, in the words of the person in it."
+msgstr "سطر واحد: الحالة بكلمات صاحبها."
+
+#. module: KSW_learning
+#: model:ir.model.constraint,message:KSW_learning.constraint_ksw_learning_progress_lesson_user_unique
+msgid "One row per user and lesson."
+msgstr "سطر واحد لكل مستخدم ودرس."
+
+#. module: KSW_learning
+#. odoo-javascript
+#: code:addons/KSW_learning/static/src/centre/centre.xml:0
+msgid "One situation, about half a minute: watch it, or read the steps."
+msgstr "كل درس حالة واحدة في نحو نصف دقيقة: شاهده أو اقرأ الخطوات."
+
+#. module: KSW_learning
+#. odoo-python
+#: code:addons/KSW_learning/models/lesson.py:0
+msgid "Only a Learning Centre editor can do this."
+msgstr "هذا الإجراء لمحرر محتوى مركز التعلّم فقط."
+
+#. module: KSW_learning
+#. odoo-javascript
+#: code:addons/KSW_learning/static/src/centre/centre.xml:0
+msgid "Open the Screen"
+msgstr "افتح الشاشة"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__pack
+msgid "Pack"
+msgstr "الحزمة"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__opened_count
+msgid "People Who Opened It"
+msgstr "عدد من فتحوه"
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_progress_search
+msgid "Person"
+msgstr "الشخص"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_media__poster
+msgid "Poster"
+msgstr "صورة الغلاف"
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_form
+msgid "Preview"
+msgstr "معاينة"
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_form
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_list
+msgid "Publish"
+msgstr "نشر"
+
+#. module: KSW_learning
+#: model:ir.model.fields.selection,name:KSW_learning.selection__ksw_learning_lesson__state__published
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_search
+msgid "Published"
+msgstr "منشور"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__published_on
+msgid "Published On"
+msgstr "تاريخ النشر"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_search__query
+msgid "Query"
+msgstr "نص البحث"
+
+#. module: KSW_learning
+#: model:ir.ui.menu,name:KSW_learning.menu_ksw_learning_reporting
+msgid "Reporting"
+msgstr "التقارير"
+
+#. module: KSW_learning
+#: model:ir.actions.act_window,name:KSW_learning.action_ksw_learning_audience
+#: model:ir.ui.menu,name:KSW_learning.menu_ksw_learning_audience
+msgid "Roles"
+msgstr "الأدوار"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__model_names
+msgid "Screens"
+msgstr "الشاشات"
+
+#. module: KSW_learning
+#. odoo-javascript
+#: code:addons/KSW_learning/static/src/centre/centre.xml:0
+msgid "Search the lessons"
+msgstr "ابحث في الدروس"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_search__menu_id
+msgid "Searched From App"
+msgstr "التطبيق الذي بُحث منه"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__duration
+msgid "Seconds"
+msgstr "الثواني"
+
+#. module: KSW_learning
+#. odoo-javascript
+#: code:addons/KSW_learning/static/src/centre/centre.xml:0
+msgid "Seen"
+msgstr "شوهد"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_audience__sequence
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__sequence
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_media__sequence
+msgid "Sequence"
+msgstr "الترتيب"
+
+#. module: KSW_learning
+#. odoo-javascript
+#: code:addons/KSW_learning/static/src/centre/centre.js:0
+msgid "Start here"
+msgstr "ابدأ من هنا"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__state
+msgid "Status"
+msgstr "الحالة"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__step_count
+msgid "Steps"
+msgstr "الخطوات"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__body_ar
+msgid "Steps (Arabic)"
+msgstr "الخطوات (بالعربية)"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__body_en
+msgid "Steps (English)"
+msgstr "الخطوات (بالإنجليزية)"
+
+#. module: KSW_learning
+#: model:ir.model.fields,help:KSW_learning.field_ksw_learning_lesson__model_names
+msgid ""
+"Technical model names, separated by commas (hr.leave, ksw.workshop.request)."
+" The help button puts the lesson first on these screens."
+msgstr ""
+"الأسماء التقنية للنماذج مفصولة بفواصل (hr.leave, ksw.workshop.request). زر "
+"المساعدة يعرض الدرس أولًا في هذه الشاشات."
+
+#. module: KSW_learning
+#: model:ir.model.fields,help:KSW_learning.field_ksw_learning_lesson__pack
+msgid "The content pack this lesson came from."
+msgstr "حزمة المحتوى التي جاء منها الدرس."
+
+#. module: KSW_learning
+#: model:ir.model.fields,help:KSW_learning.field_ksw_learning_lesson__menu_id
+msgid ""
+"The lesson is offered to the people who have this app on their menu. Leave "
+"empty for a lesson about the system as a whole."
+msgstr ""
+"يُعرض الدرس على من يظهر هذا التطبيق في قائمتهم. اتركه فارغًا لدرس عن النظام "
+"عمومًا."
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_form
+msgid "The situation, in one line: A vehicle with a driver has a fault."
+msgstr "الحالة في سطر واحد: مركبة مع سائق فيها عطل."
+
+#. module: KSW_learning
+#. odoo-javascript
+#: code:addons/KSW_learning/static/src/centre/centre.js:0
+msgid "The system as a whole"
+msgstr "النظام عمومًا"
+
+#. module: KSW_learning
+#. odoo-python
+#: code:addons/KSW_learning/models/lesson.py:0
+msgid "This lesson is not available to you."
+msgstr "هذا الدرس غير متاح لك."
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_form
+msgid ""
+"This lesson shows screens this database does not have yet. People will see "
+"it once the update is installed."
+msgstr ""
+"يعرض هذا الدرس شاشات لم تُثبَّت هنا بعد. سيظهر للمستخدمين بعد تثبيت التحديث."
+
+#. module: KSW_learning
+#: model:ir.model.constraint,message:KSW_learning.constraint_ksw_learning_audience_code_unique
+msgid "This role key is already used."
+msgstr "رمز الدور مستخدم."
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_progress__times
+msgid "Times Opened"
+msgstr "مرات الفتح"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__name
+msgid "Title"
+msgstr "العنوان"
+
+#. module: KSW_learning
+#. odoo-javascript
+#: code:addons/KSW_learning/static/src/centre/centre.xml:0
+msgid "To check"
+msgstr "للمراجعة"
+
+#. module: KSW_learning
+#: model:ir.model.fields.selection,name:KSW_learning.selection__ksw_learning_lesson__freshness__review
+msgid "To check after an update"
+msgstr "للمراجعة بعد تحديث"
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_progress_list
+msgid "Total"
+msgstr "الإجمالي"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__kind
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_search
+msgid "Type"
+msgstr "النوع"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__freshness
+msgid "Up To Date"
+msgstr "مطابقة النظام"
+
+#. module: KSW_learning
+#: model:ir.model.fields.selection,name:KSW_learning.selection__ksw_learning_media__lang__ur
+msgid "Urdu"
+msgstr "الأردية"
+
+#. module: KSW_learning
+#: model:ir.model,name:KSW_learning.model_res_users
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_progress__user_id
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_search__user_id
+msgid "User"
+msgstr "المستخدم"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_media__video
+msgid "Video"
+msgstr "الفيديو"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__media_ids
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_form
+msgid "Videos"
+msgstr "الفيديوهات"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__x_is_pending_my_action
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_search
+msgid "Waiting for Me"
+msgstr "بانتظار إجرائي"
+
+#. module: KSW_learning
+#. odoo-javascript
+#: code:addons/KSW_learning/static/src/centre/centre.xml:0
+#: model:ir.model.fields.selection,name:KSW_learning.selection__ksw_learning_lesson__freshness__ahead
+msgid "Waiting for the update"
+msgstr "بانتظار التحديث"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_progress__finished
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_progress_search
+msgid "Watched to the End"
+msgstr "شوهد حتى النهاية"
+
+#. module: KSW_learning
+#: model:ir.actions.act_window,name:KSW_learning.action_ksw_learning_search
+#: model:ir.ui.menu,name:KSW_learning.menu_ksw_learning_search
+msgid "What People Look For"
+msgstr "ما يبحث عنه المستخدمون"
+
+#. module: KSW_learning
+#: model:ir.actions.act_window,name:KSW_learning.action_ksw_learning_progress
+#: model:ir.ui.menu,name:KSW_learning.menu_ksw_learning_progress
+msgid "What People Open"
+msgstr "ما يفتحه المستخدمون"
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_search_search
+msgid "What Was Typed"
+msgstr "نص البحث"
+
+#. module: KSW_learning
+#. odoo-javascript
+#: code:addons/KSW_learning/static/src/centre/centre.xml:0
+msgid "What do you want to do?"
+msgstr "ماذا تريد أن تفعل؟"
+
+#. module: KSW_learning
+#: model_terms:ir.actions.act_window,help:KSW_learning.action_ksw_learning_search
+msgid ""
+"What people type into the Learning Centre and do not find is the next lesson"
+" to make."
+msgstr ""
+"ما يكتبه المستخدمون في مركز التعلّم ولا يجدونه هو الدرس التالي المطلوب "
+"إعداده."
+
+#. module: KSW_learning
+#. odoo-javascript
+#: code:addons/KSW_learning/static/src/centre/centre.xml:0
+msgid ""
+"What you looked for has been noted, so it can be made next. Try other words,"
+" or ask your supervisor or the IT desk."
+msgstr ""
+"سُجّل ما بحثت عنه ليُعدّ له درس. جرّب كلمات أخرى، أو اسأل مشرفك أو الدعم "
+"التقني."
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_search_list
+msgid "When"
+msgstr "الوقت"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__summary
+msgid "When You Need It"
+msgstr "متى تحتاجه"
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_form
+msgid "Where It Belongs"
+msgstr "موضعه"
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_form
+msgid "Where It Helps"
+msgstr "أين يفيد"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_lesson__action_xmlid
+msgid "Where It Starts"
+msgstr "شاشة البداية"
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_search
+msgid "With a Video"
+msgstr "مع فيديو"
+
+#. module: KSW_learning
+#: model_terms:ir.actions.act_window,help:KSW_learning.action_ksw_learning_lesson
+msgid "Write the first lesson"
+msgstr "اكتب أول درس"
+
+#. module: KSW_learning
+#: model:res.groups,comment:KSW_learning.group_learning_editor
+msgid ""
+"Writes, publishes and checks the lessons, and sees what people open and "
+"search for."
+msgstr ""
+"يكتب الدروس وينشرها ويراجعها، ويرى ما يفتحه المستخدمون وما يبحثون عنه."
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_search
+msgid "Written Only"
+msgstr "مكتوب فقط"
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_form
+msgid "Written Steps (Arabic)"
+msgstr "الخطوات المكتوبة (بالعربية)"
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_form
+msgid "Written Steps (English)"
+msgstr "الخطوات المكتوبة (بالإنجليزية)"
+
+#. module: KSW_learning
+#: model:ir.model.fields,help:KSW_learning.field_ksw_learning_lesson__action_xmlid
+msgid ""
+"XML id of the screen the task starts on. The lesson offers to open it, when "
+"the user may open it."
+msgstr ""
+"معرّف XML للشاشة التي تبدأ منها المهمة. يعرض الدرس فتحها إن كان للمستخدم "
+"صلاحية فتحها."
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_form
+msgid ""
+"You have compared this lesson with today's screens and it is still right?"
+msgstr "هل قارنت هذا الدرس بالشاشات الحالية وما زال صحيحًا؟"
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_form
+msgid "e.g. Send a vehicle to the workshop"
+msgstr "مثال: إرسال مركبة إلى الورشة"
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_form
+msgid "hr.leave, hr.leave.allocation"
+msgstr "hr.leave, hr.leave.allocation"
+
+#. module: KSW_learning
+#: model_terms:ir.ui.view,arch_db:KSW_learning.view_ksw_learning_lesson_form
+msgid "hr_holidays.hr_leave_action_my"
+msgstr "hr_holidays.hr_leave_action_my"
+
+#. module: KSW_learning
+#: model:ir.model.fields.selection,name:KSW_learning.selection__ksw_learning_media__screen__computer
+msgid "Computer"
+msgstr "الحاسب"
+
+#. module: KSW_learning
+#. odoo-javascript
+#: code:addons/KSW_learning/static/src/centre/centre.js:0
+msgid "Computer screen"
+msgstr "شاشة الحاسب"
+
+#. module: KSW_learning
+#: model:ir.model.fields,field_description:KSW_learning.field_ksw_learning_media__screen
+msgid "Filmed On"
+msgstr "صُوِّر على"
+
+#. module: KSW_learning
+#: model:ir.model.fields.selection,name:KSW_learning.selection__ksw_learning_media__screen__phone
+msgid "Phone"
+msgstr "الجوال"
+
+#. module: KSW_learning
+#. odoo-javascript
+#: code:addons/KSW_learning/static/src/centre/centre.js:0
+msgid "Phone screen"
+msgstr "شاشة الجوال"
+
+#. module: KSW_learning
+#: model:ir.model.fields,help:KSW_learning.field_ksw_learning_media__screen
+msgid ""
+"The screen the video shows. A watcher gets the one filmed on the kind of "
+"device he is using, when the lesson has both."
+msgstr "الشاشة التي يعرضها الفيديو. إذا صُوِّر الدرس على الشاشتين يُعرض للمشاهد ما يناسب الجهاز الذي يستخدمه."
+
+#. module: KSW_learning
+#: model:ir.model.constraint,message:KSW_learning.constraint_ksw_learning_media_lesson_lang_unique
+msgid "This lesson already has a video in that language for that screen."
+msgstr "لهذا الدرس فيديو بهذه اللغة لهذه الشاشة."

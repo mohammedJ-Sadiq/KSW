@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_notifications" model="ir.actions.client">
+        <field name="name">Notifications</field>
+        <field name="tag">ksw_notifications</field>
+        <field name="path">notifications</field>
+    </record>
+    <record id="action_notification_settings" model="ir.actions.client">
+        <field name="name">Notification Settings</field>
+        <field name="tag">ksw_notifications</field>
+        <field name="path">notification-settings</field>
+        <field name="context">{'ksw_view': 'settings'}</field>
+    </record>
+
+    <record id="view_notification_type_list" model="ir.ui.view">
+        <field name="name">ksw.notification.type.list</field>
+        <field name="model">ksw.notification.type</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="app"/>
+                <field name="name"/>
+                <field name="default_email" placeholder="Each person's general setting"/>
+                <field name="user_can_change" widget="boolean_toggle"/>
+                <field name="preference_count"/>
+                <button name="action_view_preferences" type="object" string="Choices"
+                        icon="fa-users" invisible="not preference_count"/>
+                <field name="note" optional="hide"/>
+                <field name="model_names" optional="hide"/>
+                <field name="icon" optional="hide"/>
+                <field name="active" widget="boolean_toggle" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_notification_preference_list" model="ir.ui.view">
+        <field name="name">ksw.notification.preference.list</field>
+        <field name="model">ksw.notification.preference</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="user_id" options="{'no_create': True}"/>
+                <field name="type_id" options="{'no_create': True}"/>
+                <field name="email"/>
+                <field name="phone"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_notification_type" model="ir.actions.act_window">
+        <field name="name">Notification Defaults</field>
+        <field name="res_model">ksw.notification.type</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a kind of notification</p>
+            <p>The company default applies to everyone who chose nothing. Turn off People May Change It to make it the rule.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_notification_type" name="Notification Defaults"
+              parent="base.menu_users" action="action_notification_type"
+              groups="base.group_system" sequence="20"/>
+</odoo>

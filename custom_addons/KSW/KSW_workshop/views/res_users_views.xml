@@ -34,7 +34,6 @@
                     <group>
                         <field name="x_workshop_ids" widget="many2many_tags" options="{'no_create': True}"
                                placeholder="Empty: the main workshop (Reviewer: every workshop)"/>
-                        <field name="x_workshop_notify_in_odoo"/>
                     </group>
                     <div class="text-muted">
                         Whose vehicles a <b>Requester Assistant</b> follows is set in the
@@ -42,20 +41,6 @@
                     </div>
                 </page>
             </xpath>
-        </field>
-    </record>
-
-    <!-- The same switch in the user's own Preferences, next to Odoo's
-         Notification setting it narrows. Workshop roles only. -->
-    <record id="view_users_form_simple_modif_ksw_workshop_notify" model="ir.ui.view">
-        <field name="name">res.users.preferences.form.ksw.workshop.notify</field>
-        <field name="model">res.users</field>
-        <field name="inherit_id" ref="mail.view_users_form_simple_modif_mail"/>
-        <field name="arch" type="xml">
-            <field name="notification_type" position="after">
-                <field name="x_workshop_notify_in_odoo" readonly="0"
-                       groups="KSW_workshop.group_workshop_manager,KSW_workshop.group_workshop_reviewer,KSW_workshop.group_workshop_technician,KSW_workshop.group_workshop_requester,KSW_workshop.group_workshop_requester_assistant"/>
-            </field>
         </field>
     </record>
 </odoo>

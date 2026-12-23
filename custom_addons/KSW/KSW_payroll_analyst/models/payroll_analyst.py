@@ -12,6 +12,8 @@ writing one day.
 """
 import logging
 
+from datetime import timedelta
+
 from dateutil.relativedelta import relativedelta
 from markupsafe import Markup
 
@@ -37,6 +39,9 @@ SWING_MIN_AMOUNT = 500.0
 _WD_COMPARED = {
     'ATT_ABS': ('number_of_days', 0.5),
     'ATT_DED': ('amount', 1.0),
+    # Days outside the pay period reach the money through BASIC (a
+    # corrected joining date moves them), so they are compared too.
+    'OFF_PERIOD': ('number_of_days', 0.5),
 }
 
 _TOTAL_CODES = ('GROSS', 'NET')
@@ -76,6 +81,7 @@ class KswPayrollAnalyst(models.AbstractModel):
             self._check_done_deductions,
             self._check_pending_deductions,
             self._check_stale_attendance,
+            self._check_stale_settlement,
             self._check_sheet_unconfirmed,
             self._check_net_swing,
             self._check_no_bank,
@@ -642,6 +648,101 @@ class KswPayrollAnalyst(models.AbstractModel):
         return out
 
     # ------------------------------------------------------------------
+    # 6b. A paid settlement whose attendance arrived afterwards
+    # ------------------------------------------------------------------
+    def _check_stale_settlement(self, ctx):
+        """Days a confirmed settlement counted absent that now have
+        attendance.
+
+        A settlement pays the days before departure and is sealed the moment
+        the GM approves; the return-month payslip starts at the return, so
+        nothing else pays those days again. When the attendance lands after
+        the settlement (KSWCO SLIP/15852: computed 15:09, 17 days of punches
+        created 15:22), only a revision of the settlement pays them.
+        """
+        slips = ctx['done'].filtered(
+            lambda s: s.x_leave_id and not s.x_is_vacation_preview
+            and not s.x_is_revision)
+        if not slips:
+            return []
+        Payslip = self.env['hr.payslip'].sudo()
+        found = {}
+        self.env.flush_all()
+        try:
+            with self.env.cr.savepoint():
+                for slip in slips:
+                    start = slip.x_leave_id.sudo().request_date_from
+                    end = slip.date_to
+                    if start and start <= slip.date_to:
+                        end = start - timedelta(days=1)
+                    if end < slip.date_from:
+                        continue
+                    # Already paid elsewhere: a confirmed revision of the
+                    # period, or a monthly payslip of the same month built
+                    # before Dec 2026, which read from day 1 (no OFF_PERIOD)
+                    # and paid these days itself. A revision now would pay
+                    # them twice (KSWCO SAEED / MISHAL, Nov 2026).
+                    others = Payslip.search(slip._overlapping_slips_domain(
+                        states=('done',)))
+                    if others.filtered('x_is_revision') or others.filtered(
+                            lambda o: not o.x_leave_id
+                            and not o.worked_days_line_ids.filtered(
+                                lambda w: w.code == 'OFF_PERIOD')):
+                        continue
+                    versions = slip.version_id or self.env['hr.version'].browse(
+                        Payslip.get_versions(
+                            slip.employee_id, slip.date_from, end))
+                    if not versions:
+                        continue
+                    builder = Payslip
+                    if slip.struct_id.x_absence_only_deduction:
+                        builder = Payslip.with_context(ksw_absence_only=True)
+                    try:
+                        vals = builder.get_worked_day_lines(
+                            versions.sudo(), slip.date_from, end)
+                    except Exception:  # noqa: BLE001 - a check, not a gate
+                        _logger.warning(
+                            'Payroll analyst: could not rebuild settlement '
+                            '%s', slip.id, exc_info=True)
+                        continue
+                    now = sum(v.get('number_of_days') or 0.0 for v in vals
+                              if v.get('code') == 'ATT_ABS')
+                    wd = slip.worked_days_line_ids
+                    then = sum(wd.filtered(
+                        lambda w: w.code == 'ATT_ABS').mapped('number_of_days'))
+                    if start and start <= slip.date_to and not wd.filtered(
+                            lambda w: w.code == 'OFF_PERIOD'):
+                        # Paid before Dec 2026: its ATT_ABS also held the
+                        # vacation days themselves.
+                        then -= (slip.date_to - max(start, slip.date_from)).days + 1
+                    if then - now >= 1:
+                        found[slip.id] = (then, now)
+                raise _Rollback()
+        except _Rollback:
+            pass
+        self.env.invalidate_all()
+
+        out = []
+        for slip in slips.filtered(lambda s: s.id in found):
+            then, now = found[slip.id]
+            owed = (then - now) * (slip.x_daily_wage or 0.0)
+            out.append(self._finding(
+                'stale_attendance', 'warning', slip,
+                _('Settlement missed attendance that arrived later'),
+                self._html_table(
+                    [_('Figure'), _('On the settlement'),
+                     _('From attendance today')],
+                    [(_('Absent days before departure'), '%g' % then,
+                      '%g' % now)])
+                + self._para(_(
+                    'The settlement was computed before this attendance '
+                    'arrived, and no other payslip pays these days. Raise a '
+                    'Salary Revision Request for this period: the revision '
+                    'pays about %(owed)s.', owed=self._money(ctx, owed))),
+                owed, key_suffix='settlement'))
+        return out
+
+    # ------------------------------------------------------------------
     # 7. Attendance-sheet employee whose sheet is not confirmed
     # ------------------------------------------------------------------
     def _check_sheet_unconfirmed(self, ctx):
@@ -695,7 +796,8 @@ class KswPayrollAnalyst(models.AbstractModel):
     def _wd_deltas(self, slip, prev):
         now, before = self._worked_days(slip), self._worked_days(prev)
         rows = []
-        for code in ('WORK100', 'ATT_ABS', 'ATT_LATE', 'ATT_EARLY'):
+        for code in ('WORK100', 'ATT_ABS', 'ATT_LATE', 'ATT_EARLY',
+                     'OFF_PERIOD'):
             n = now.get(code, {}).get('number_of_days', 0.0)
             b = before.get(code, {}).get('number_of_days', 0.0)
             if abs(n - b) >= 0.5:

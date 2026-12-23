@@ -1,6 +1,6 @@
 {
     'name': 'KSW Attendance Overview',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.2',
     'author': 'Mohammed Albadr',
     'category': 'Human Resources/Attendances',
     'summary': 'Attendance overview: today, the exceptions of the month, the sheets still to send to '

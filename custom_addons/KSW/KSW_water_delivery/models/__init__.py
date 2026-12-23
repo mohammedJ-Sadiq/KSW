@@ -17,3 +17,4 @@ from . import water_analytic
 from . import water_credit
 from . import water_branch
 from . import water_pending
+from . import water_client_location

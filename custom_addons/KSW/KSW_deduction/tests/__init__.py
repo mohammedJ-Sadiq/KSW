@@ -39,3 +39,4 @@ from . import test_monthly_plan
 from . import test_business_unit_steps
 from . import test_unit_steps_ui
 from . import test_access_scope
+from . import test_card_names_employee

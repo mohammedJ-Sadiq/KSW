@@ -75,6 +75,8 @@ class TestMultiStepAnnualLeave(TransactionCase):
             'group_ids': [(6, 0, [
                 cls.env.ref('base.group_user').id,
                 cls.env.ref('hr_holidays.group_hr_holidays_user').id,
+                # The HR step's own group since the Time Off revision.
+                cls.env.ref('KSW_annual_leave.group_annual_leave_hr').id,
             ])],
         })
         cls.emp_hr = cls.env['hr.employee'].create({
@@ -320,8 +322,9 @@ class TestMultiStepAnnualLeave(TransactionCase):
         """Non-GM user cannot approve GM initial step."""
         leave = self._create_leave()
         self._approve_through_step(leave, 'hr')
-        with self.assertRaises(UserError):
-            leave.with_user(self.user_hr).sudo().action_gm_initial_approve()
+        # No sudo(): the department guard rightly skips the superuser.
+        with self.assertRaisesRegex(UserError, 'can approve this step'):
+            leave.with_user(self.user_hr).action_gm_initial_approve()
 
     # ==================================================================
     # STEP 4: ACCOUNTING APPROVAL
@@ -347,22 +350,24 @@ class TestMultiStepAnnualLeave(TransactionCase):
         """Non-Accounting user cannot approve accounting step."""
         leave = self._create_leave()
         self._approve_through_step(leave, 'gm_initial')
-        with self.assertRaises(UserError):
-            leave.with_user(self.user_dm).sudo().action_acc_approve()
+        with self.assertRaisesRegex(UserError, 'ccount'):
+            leave.with_user(self.user_dm).action_acc_approve()
 
     # ==================================================================
     # STEP 5: GM FINAL APPROVAL
     # ==================================================================
 
     def test_gm_final_approve_full_chain(self):
-        """Full approval chain: state becomes 'approved' + 'validate'."""
+        """Full approval chain: approved at GM final (Dec 2026), the form
+        left to file at Step 6."""
         leave = self._create_leave()
         self._create_annual_balance(30.0)
         self._approve_through_step(leave, 'acc')
 
         leave.with_user(self.user_gm).sudo().action_gm_final_approve()
 
-        self.assertEqual(leave.x_annual_approval_state, 'approved')
+        self.assertEqual(leave.x_annual_approval_state,
+                         'pending_employee_signature')
         self.assertEqual(leave.state, 'validate')
         self.assertTrue(leave.x_gm_final_approved_by)
 
@@ -379,8 +384,8 @@ class TestMultiStepAnnualLeave(TransactionCase):
         """Non-GM user cannot give final approval."""
         leave = self._create_leave()
         self._approve_through_step(leave, 'acc')
-        with self.assertRaises(UserError):
-            leave.with_user(self.user_acc).sudo().action_gm_final_approve()
+        with self.assertRaisesRegex(UserError, 'can approve this step'):
+            leave.with_user(self.user_acc).action_gm_final_approve()
 
     # ==================================================================
     # VACATION PAYSLIP GENERATION

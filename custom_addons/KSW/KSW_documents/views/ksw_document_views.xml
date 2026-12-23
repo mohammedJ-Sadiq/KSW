@@ -188,27 +188,101 @@
             once arrive with the monthly government export. Expired ones are under Waiting for Me.</p></field>
     </record>
 
+    <!-- Required Documents (user, 2026-12-23): the one page that says who
+         must hold each document and what a missing one does at a vehicle
+         handover. Changed by the Documents Manager and administrators. -->
     <record id="view_ksw_document_type_list" model="ir.ui.view">
         <field name="name">ksw.document.type.list</field>
         <field name="model">ksw.document.type</field>
         <field name="arch" type="xml">
-            <list string="Document Types" editable="bottom">
-                <field name="sequence" widget="handle"/>
-                <field name="name"/>
-                <field name="code"/>
-                <field name="applies_to"/>
-                <field name="required_for"/>
-                <field name="handover_check"/>
-                <field name="has_expiry"/>
-                <field name="has_class"/>
+            <list string="Required Documents" editable="bottom">
+                <field name="required_for_options" column_invisible="1"/>
+                <field name="name" string="Document"/>
+                <field name="applies_to" optional="show"/>
+                <field name="required_for" widget="filterable_selection"
+                       options="{'whitelist_fname': 'required_for_options'}"/>
+                <field name="handover_rule"
+                       invisible="required_for == 'none' or applies_to not in ('vehicle', 'employee')"
+                       decoration-danger="handover_rule == 'block'" decoration-warning="handover_rule == 'warn'"
+                       decoration-muted="handover_rule == 'none'"/>
+                <field name="not_valid_count" invisible="required_for == 'none'"/>
+                <button name="action_open_not_valid" type="object" string="Show" icon="fa-list" class="btn-link"
+                        invisible="not not_valid_count"/>
                 <field name="alert_days"/>
+                <field name="has_expiry" optional="hide"/>
+                <field name="has_class" optional="hide"/>
                 <field name="ai_hint" optional="hide"/>
+                <button name="get_formview_action" type="object" icon="fa-history" class="btn-link"
+                        title="Open, with the history of changes"/>
             </list>
         </field>
     </record>
+    <record id="view_ksw_document_type_form" model="ir.ui.view">
+        <field name="name">ksw.document.type.form</field>
+        <field name="model">ksw.document.type</field>
+        <field name="arch" type="xml">
+            <form string="Required Document">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <field name="required_for_options" invisible="1"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Water Tank Licence"/></h1>
+                    </div>
+                    <div class="alert alert-warning d-flex align-items-center gap-2" role="status"
+                         invisible="handover_rule != 'block' or required_for == 'none' or not not_valid_count">
+                        <div>Some of those who must hold it have no valid one. Their vehicle handovers stop until HR registers it.</div>
+                        <button name="action_open_not_valid" type="object" string="Show" class="btn-link"/>
+                    </div>
+                    <group>
+                        <group string="Rules">
+                            <field name="applies_to"/>
+                            <field name="required_for" widget="filterable_selection"
+                                   options="{'whitelist_fname': 'required_for_options'}"/>
+                            <field name="handover_rule" widget="radio"
+                                   invisible="required_for == 'none' or applies_to not in ('vehicle', 'employee')"/>
+                            <field name="not_valid_count" invisible="required_for == 'none'"/>
+                        </group>
+                        <group string="The Document">
+                            <field name="has_expiry"/>
+                            <field name="alert_days" invisible="not has_expiry"/>
+                            <field name="expiry_on_document" invisible="not has_expiry"/>
+                            <field name="has_class"/>
+                            <field name="ai_hint"/>
+                            <field name="code" required="0" groups="base.group_system"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_ksw_document_type_search" model="ir.ui.view">
+        <field name="name">ksw.document.type.search</field>
+        <field name="model">ksw.document.type</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Document"/>
+                <filter name="vehicles" string="Vehicles" domain="[('applies_to', '=', 'vehicle')]"/>
+                <filter name="employees" string="Employees" domain="[('applies_to', '=', 'employee')]"/>
+                <separator/>
+                <filter name="required" string="Required" domain="[('required_for', '!=', 'none')]"/>
+                <filter name="blocks" string="Blocks a Handover"
+                        domain="[('handover_rule', '=', 'block'), ('required_for', '!=', 'none')]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="by_owner" string="Applies To" context="{'group_by': 'applies_to'}"/>
+                    <filter name="by_rule" string="At a Vehicle Handover" context="{'group_by': 'handover_rule'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
     <record id="action_ksw_document_type" model="ir.actions.act_window">
-        <field name="name">Document Types</field>
+        <field name="name">Required Documents</field>
         <field name="res_model">ksw.document.type</field>
-        <field name="view_mode">list</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_ksw_document_type_search"/>
+        <field name="context">{}</field>
     </record>
 </odoo>

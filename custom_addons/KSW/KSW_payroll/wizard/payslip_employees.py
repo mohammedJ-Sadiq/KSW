@@ -40,7 +40,9 @@ class HrPayslipEmployees(models.TransientModel):
            (``hr.payslip._check_duplicate_done_period``).  Corrections go
            through "Issue Revision" on the confirmed payslip instead.
         """
-        HrPayslip = self.env['hr.payslip']
+        # sudo: contract dates and leaves are gated above the Payroll
+        # Officer, who may still generate a batch (payslip_value_lock).
+        HrPayslip = self.env['hr.payslip'].sudo()
 
         # -- Contract check --------------------------------------------------
         slip_data = HrPayslip.onchange_employee_id(
@@ -131,7 +133,9 @@ class HrPayslipEmployees(models.TransientModel):
     def compute_sheet(self):
         """Generate payslips for eligible employees, skip the rest and
         log the skips on the payslip batch."""
-        payslip_model = self.env['hr.payslip']
+        # Generation is the system's work once a payroll user starts it: the
+        # worked days read contract dates gated above the Payroll Officer.
+        payslip_model = self.env['hr.payslip'].sudo()
         [data] = self.read()
         active_id = self.env.context.get('active_id')
         if not active_id:

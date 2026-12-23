@@ -41,4 +41,7 @@ class TestDayStatus(TransactionCase):
         self.assertTrue(missing.x_is_exception and absent.x_is_exception and late.x_is_exception)
         self.assertFalse(present.x_is_exception or rest.x_is_exception)
         self.assertFalse(missing.x_out_label, 'a missing punch shows no check-out')
+        self.assertIn('Missing Punch', missing.display_name,
+                      'the row opened from "Missing punches to decide" names the problem')
+        self.assertNotIn('No Issue', missing.display_name)
         self.assertTrue(present.x_in_label and present.x_day_label)

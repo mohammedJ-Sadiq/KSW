@@ -65,10 +65,10 @@ class KswDocumentRequirement(models.AbstractModel):
             gaps[owner.id] = names
         return gaps
 
-    def _ksw_handover_gaps(self):
+    def _ksw_handover_gaps(self, rule='block'):
         """{owner id: [(type, 'missing' | 'expired')]}: what blocks a vehicle
-        handover. The register's requirements, narrowed to the types HR
-        checks at a handover."""
+        handover (or, rule='warn', what it goes on without). The register's
+        requirements, narrowed to the types with that handover rule."""
         field = self._ksw_doc_owner_field()
         required = self._ksw_required_types()
         docs = self.env['ksw.document'].sudo().search([(field, 'in', self.ids), ('state', '=', 'confirmed')])
@@ -76,7 +76,8 @@ class KswDocumentRequirement(models.AbstractModel):
         gaps = {}
         for owner in self:
             found = []
-            for doc_type in required.get(owner.id, self.env['ksw.document.type']).filtered('handover_check'):
+            for doc_type in required.get(owner.id, self.env['ksw.document.type']).filtered(
+                    lambda t: t.handover_rule == rule):
                 doc = current.get((owner.id, doc_type.id))
                 if not doc:
                     found.append((doc_type, 'missing'))

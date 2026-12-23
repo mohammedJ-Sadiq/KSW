@@ -618,12 +618,63 @@ class TestVehicleCustody(TransactionCase):
         with self.assertRaisesRegex(UserError, 'HR has DR/'):
             wizard.action_confirm()
         for request in requests:
-            doc = self.env['ksw.document'].browse(request.action_register()['res_id'])
-            doc.write({'number': 'N-%s' % request.id, 'expiry_date': date.today() + timedelta(days=200)})
-            doc.action_confirm()
+            action = request.action_register()  # the Add Document dialog, owner and type filled
+            self.env[action['res_model']].with_context(action['context']).create({
+                'number': 'N-%s' % request.id, 'expiry_date': date.today() + timedelta(days=200)}).action_renew()
         receipt = self.env['ksw.workshop.request'].browse(wizard.action_confirm()['res_id'])
         self._hand_over(self._receive(receipt))
         self.assertEqual(bare.x_custodian_id, self.khalid)
+
+    def test_a_paper_hr_does_not_block_on_lets_the_handover_go(self):
+        """IS363, 2026-12-23: the tank licence cannot be issued for now. HR
+        sets it to Warn Only: the driver change goes on, says what is
+        missing, and the done form keeps it on record."""
+        tank_licence = self.env.ref('KSW_documents.type_water_tank_licence')
+        tank_licence.write({'required_for': 'water_tankers', 'handover_rule': 'block'})
+        tanker = self.env['ksw.fleet.vehicle'].create({'name': 'VC-IS363', 'vehicle_type': 'isuzu',
+                                                       'x_department_id': self.dept_a.id})
+        tanker.sudo().write({'client_id': self.env.company.partner_id.id, 'state': 'confirmed',
+                             'x_registration_type': 'public'})
+        tanker._ksw_set_custodian(self.env['hr.employee'].create({'name': 'VC Tanker', 'department_id': self.dept_a.id}))
+        _register_papers(self.env, tanker)
+        self.env['ksw.document'].search([('vehicle_id', '=', tanker.id), ('type_id', '=', tank_licence.id)]).unlink()
+        wizard = self._wizard(self.khalid, tanker)
+        with self.assertRaisesRegex(RedirectWarning, r'VC-IS363: Water Tank Licence \(missing\)'):
+            wizard.action_confirm()
+        self.assertFalse(wizard.document_warning)
+
+        tank_licence.handover_rule = 'warn'
+        wizard = self._wizard(self.khalid, tanker)
+        self.assertEqual(wizard.document_warning, 'VC-IS363: Water Tank Licence (missing)')
+        form = self._receive(self.env['ksw.workshop.request'].browse(wizard.action_confirm()['res_id']))
+        self.assertEqual(form.with_user(self.workshop).x_document_warning, 'VC-IS363: Water Tank Licence (missing)')
+        self._hand_over(form)
+        self.assertEqual(tanker.x_custodian_id, self.khalid)
+        self.assertFalse(form.x_document_warning)
+        self.assertIn('Water Tank Licence (missing)', ''.join(form.message_ids.mapped('body')))
+        # Still HR's to get: it stays on the Renewals list.
+        self.assertEqual(self.env['ksw.document.requirement'].search(
+            [('vehicle_id', '=', tanker.id), ('type_id', '=', tank_licence.id)]).status, 'missing')
+
+        tank_licence.handover_rule = 'none'
+        self.assertFalse(self._wizard(self.khalid, tanker).document_warning)
+
+    def test_the_licence_check_follows_the_page_everywhere(self):
+        """The picker, the class check and the register check read one rule."""
+        licence = self.env.ref('KSW_documents.type_driving_licence')
+        licence.write({'required_for': 'custodians', 'handover_rule': 'block'})
+        rookie = self.env['hr.employee'].create({'name': 'VC Rookie', 'department_id': self.dept_a.id})
+        wizard = self._wizard(rookie)
+        self.assertNotIn(rookie.id, wizard.allowed_new_employee_ids.ids)
+        licence.handover_rule = 'warn'
+        wizard = self._wizard(rookie)
+        self.assertIn(rookie.id, wizard.allowed_new_employee_ids.ids)
+        self.assertIn('VC Rookie: Driving Licence (missing)', wizard.document_warning)
+        self._licence(rookie, licence_class='خاصة')  # a private licence does not drive a truck
+        wizard = self._wizard(rookie)
+        self.assertIn('needs', wizard.document_warning)
+        self._hand_over(self._receive(self.env['ksw.workshop.request'].browse(wizard.action_confirm()['res_id'])))
+        self.assertEqual(self.truck.x_custodian_id, rookie)
 
     def test_hr_allows_one_driver_two_vehicles(self):
         other = self.env['ksw.fleet.vehicle'].create({'name': 'VC-IS4', 'vehicle_type': 'isuzu',

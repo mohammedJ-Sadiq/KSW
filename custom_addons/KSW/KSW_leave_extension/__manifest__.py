@@ -1,6 +1,6 @@
 {
     'name': 'KSW Vacation Extension',
-    'version': '19.0.1.0.1',
+    'version': '19.0.1.0.2',
     'author': 'Mohammed Albadr',
     'category': 'Human Resources',
     'summary': 'Extend an approved vacation from its last day, with the '

@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- noupdate: HR tunes alert days, what is required, etc. -->
+    <!-- First values only: afterwards the page is HR's (Documents ▸
+         Configuration ▸ Required Documents). Never put a <function> write on
+         these records here: it runs on every upgrade, and until 2026-12-23
+         four of them silently undid what HR had chosen. A value that must
+         change on existing databases goes in a migration, once. -->
     <data noupdate="1">
         <record id="type_istimara" model="ksw.document.type">
-            <field name="handover_check" eval="True"/>
+            <field name="handover_rule">block</field>
             <field name="name">Vehicle Registration (Istimara)</field>
             <field name="code">istimara</field><field name="sequence">1</field>
             <field name="applies_to">vehicle</field><field name="required_for">own_fleet</field>
@@ -11,28 +15,28 @@
             <field name="expiry_on_document" eval="False"/>
         </record>
         <record id="type_insurance" model="ksw.document.type">
-            <field name="handover_check" eval="True"/>
+            <field name="handover_rule">block</field>
             <field name="name">Insurance</field>
             <field name="code">insurance</field><field name="sequence">2</field>
             <field name="applies_to">vehicle</field><field name="required_for">own_fleet</field>
             <field name="ai_hint">وثيقة تأمين مركبة، policy number</field>
         </record>
         <record id="type_mvpi" model="ksw.document.type">
-            <field name="handover_check" eval="True"/>
+            <field name="handover_rule">block</field>
             <field name="name">Periodic Inspection</field>
             <field name="code">mvpi</field><field name="sequence">3</field>
             <field name="applies_to">vehicle</field><field name="required_for">own_fleet</field>
             <field name="ai_hint">الفحص الفني الدوري، MVPI certificate</field>
         </record>
         <record id="type_operation_card" model="ksw.document.type">
-            <field name="handover_check" eval="True"/>
+            <field name="handover_rule">block</field>
             <field name="name">Operation Card</field>
             <field name="code">operation_card</field><field name="sequence">4</field>
-            <field name="applies_to">vehicle</field><field name="required_for">own_fleet</field>
+            <field name="applies_to">vehicle</field><field name="required_for">public_transport</field>
             <field name="ai_hint">كرت التشغيل، هيئة النقل، operating card</field>
         </record>
         <record id="type_driving_licence" model="ksw.document.type">
-            <field name="handover_check" eval="True"/>
+            <field name="handover_rule">block</field>
             <field name="name">Driving Licence</field>
             <field name="code">driving_licence</field><field name="sequence">10</field>
             <field name="applies_to">employee</field><field name="required_for">custodians</field>
@@ -42,11 +46,11 @@
         <record id="type_driver_card" model="ksw.document.type">
             <field name="name">Driver Card</field>
             <field name="code">driver_card</field><field name="sequence">11</field>
-            <field name="applies_to">employee</field><field name="required_for">custodians</field>
+            <field name="applies_to">employee</field><field name="required_for">public_transport_custodians</field>
             <field name="ai_hint">بطاقة سائق، هيئة النقل العام</field>
         </record>
         <record id="type_iqama" model="ksw.document.type">
-            <field name="handover_check" eval="True"/>
+            <field name="handover_rule">block</field>
             <field name="name">Iqama</field>
             <field name="code">iqama</field><field name="sequence">12</field>
             <field name="applies_to">employee</field><field name="required_for">non_saudi</field>
@@ -76,7 +80,7 @@
             <field name="ai_hint">ترخيص النقل، License Info on a Naql operation card</field>
         </record>
         <record id="type_water_tank_licence" model="ksw.document.type">
-            <field name="handover_check" eval="True"/>
+            <field name="handover_rule">warn</field>
             <field name="name">Water Tank Licence</field>
             <field name="code">water_tank_licence</field><field name="sequence">5</field>
             <field name="applies_to">vehicle</field><field name="required_for">water_tankers</field>
@@ -98,30 +102,6 @@
             <field name="ai_hint">شهادة السجل التجاري / شهادة تسجيل فرع الشركة</field>
         </record>
     </data>
-    <!-- The istimara prints no expiry (it is renewed with the periodic
-         inspection): noupdate above, so existing databases get it here. -->
-    <!-- The iqama number lives in SSN No., the field payroll's WPS file reads
-         (noupdate above, so existing databases get it here). -->
-    <function model="ksw.document.type" name="write">
-        <value eval="[ref('type_iqama')]"/>
-        <value eval="{'sync_number_field': 'ssnid'}"/>
-    </function>
-    <!-- The operation card is a Naql licence for public transport only
-         (noupdate above, so existing databases get it here). -->
-    <function model="ksw.document.type" name="write">
-        <value eval="[ref('type_operation_card')]"/>
-        <value eval="{'required_for': 'public_transport'}"/>
-    </function>
-    <!-- So is the driver card: only the drivers of those vehicles need one
-         (user, 2026-11-26). -->
-    <function model="ksw.document.type" name="write">
-        <value eval="[ref('type_driver_card')]"/>
-        <value eval="{'required_for': 'public_transport_custodians'}"/>
-    </function>
-    <function model="ksw.document.type" name="write">
-        <value eval="[ref('type_istimara')]"/>
-        <value eval="{'expiry_on_document': False}"/>
-    </function>
     <record id="mail_activity_document" model="mail.activity.type">
         <field name="name">Document Expiry</field>
         <field name="icon">fa-id-card-o</field>

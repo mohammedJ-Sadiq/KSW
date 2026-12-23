@@ -40,37 +40,11 @@
                         invisible="not x_can_extend"/>
             </xpath>
 
-            <!-- ===== Widen multi-step button visibility ===== -->
-
-            <xpath expr="//button[@name='action_dm_approve']" position="attributes">
-                <attribute name="invisible">
-                    (x_annual_approval_state != 'pending_dm') or not id or (validation_type != 'annual_multi' and validation_type != 'unpaid_multi' and validation_type != 'extension_multi')
-                </attribute>
-            </xpath>
-
-            <xpath expr="//button[@name='action_hr_approve']" position="attributes">
-                <attribute name="invisible">
-                    (x_annual_approval_state != 'pending_hr') or not id or (validation_type != 'annual_multi' and validation_type != 'unpaid_multi' and validation_type != 'extension_multi')
-                </attribute>
-            </xpath>
-
-            <xpath expr="//button[@name='action_gm_initial_approve']" position="attributes">
-                <attribute name="invisible">
-                    (x_annual_approval_state != 'pending_gm_initial') or not id or (validation_type != 'annual_multi' and validation_type != 'unpaid_multi' and validation_type != 'extension_multi')
-                </attribute>
-            </xpath>
-
-            <xpath expr="//button[@name='action_acc_approve']" position="attributes">
-                <attribute name="invisible">
-                    (x_annual_approval_state != 'pending_acc') or not id or (validation_type != 'annual_multi' and validation_type != 'unpaid_multi' and validation_type != 'extension_multi')
-                </attribute>
-            </xpath>
-
-            <xpath expr="//button[@name='action_gm_final_approve']" position="attributes">
-                <attribute name="invisible">
-                    (x_annual_approval_state != 'pending_gm_final') or not id or (validation_type != 'annual_multi' and validation_type != 'unpaid_multi' and validation_type != 'extension_multi')
-                </attribute>
-            </xpath>
+            <!-- The five approve buttons keep the visibility KSW_annual_leave gives them
+                 (x_can_dm_approve and the other per-user flags): those flags follow the step
+                 and the person, whatever the leave type. Overriding them here by step and
+                 type alone offered every approve button to anyone who could open the
+                 request, the requesting employee included (Dec 2026). -->
 
             <!-- The 7-step statusbar (annual's) is the right one here: the
                  extension walks every step including HR Confirmation, so

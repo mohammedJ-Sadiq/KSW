@@ -1,6 +1,6 @@
 {
     'name': 'KSW Facilities',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'author': 'Mohammed Albadr',
     'category': 'Human Resources',
     'summary': 'Wells, filling stations, plants, compound buildings and branch premises, '

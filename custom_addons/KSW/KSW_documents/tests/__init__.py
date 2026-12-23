@@ -10,3 +10,4 @@ from . import test_renew
 from . import test_renewals
 from . import test_add_document
 from . import test_renew_ui
+from . import test_required_documents

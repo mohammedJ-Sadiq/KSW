@@ -1,0 +1,763 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* KSW_notifications
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 08:57+0000\n"
+"PO-Revision-Date: 2026-12-23 08:57+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: KSW_notifications
+#. odoo-python
+#: code:addons/KSW_notifications/models/ksw_notification_preference.py:0
+#: code:addons/KSW_notifications/models/res_users.py:0
+msgid "\"%s\" is set by the administrator for everyone."
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-python
+#: code:addons/KSW_notifications/models/ksw_notification_type.py:0
+msgid "%(model)s is already in \"%(kind)s\"; a document belongs to one kind."
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.js:0
+msgid "%s in the last 30 days"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.js:0
+msgid "%s messages"
+msgstr ""
+
+#. module: KSW_notifications
+#: model_terms:ir.ui.view,arch_db:KSW_notifications.view_users_form_ksw_notifications
+msgid "<span class=\"o_stat_text\">Notifications</span>"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_type__active
+msgid "Active"
+msgstr ""
+
+#. module: KSW_notifications
+#: model_terms:ir.actions.act_window,help:KSW_notifications.action_notification_type
+msgid "Add a kind of notification"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.xml:0
+msgid "Alert on Phone"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.xml:0
+msgid "All"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,field_description:KSW_notifications.field_mail_notification__x_ksw_waiting
+msgid "Announced a Step"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_type__app
+msgid "App"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,app:KSW_notifications.type_attendance
+msgid "Attendance"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,name:KSW_notifications.type_attendance
+msgid "Attendance sheets and punches"
+msgstr ""
+
+#. module: KSW_notifications
+#: model_terms:ir.ui.view,arch_db:KSW_notifications.view_notification_type_list
+msgid "Choices"
+msgstr ""
+
+#. module: KSW_notifications
+#: model_terms:ir.ui.view,arch_db:KSW_notifications.view_users_form_simple_modif_ksw_notifications
+msgid "Choose per App"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,name:KSW_notifications.type_water_location
+msgid "Client locations to approve"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,name:KSW_notifications.type_multiplier
+msgid "Client multiplier changes"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,name:KSW_notifications.type_commissions
+msgid "Commission months and sub-batches"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,app:KSW_notifications.type_commissions
+#: model:ksw.notification.type,app:KSW_notifications.type_multiplier
+msgid "Commissions"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_type__default_email
+msgid "Company Default"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.xml:0
+msgid "Company Defaults"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.js:0
+msgid "Company default"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,app:KSW_notifications.type_contacts
+msgid "Contacts"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,name:KSW_notifications.type_contacts
+msgid "Contacts and clients"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_preference__create_uid
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_type__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_preference__create_date
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_type__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.js:0
+#: model:ir.model.fields.selection,name:KSW_notifications.selection__ksw_notification_preference__email__daily
+#: model:ir.model.fields.selection,name:KSW_notifications.selection__ksw_notification_type__default_email__daily
+msgid "Daily Summary"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,app:KSW_notifications.type_deductions
+msgid "Deductions"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,name:KSW_notifications.type_water_capture
+msgid "Deliveries to review"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,name:KSW_notifications.type_water_dispatch
+msgid "Dispatches the driver sent back"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,field_description:KSW_notifications.field_ir_http__display_name
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_preference__display_name
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_type__display_name
+#: model:ir.model.fields,field_description:KSW_notifications.field_mail_message__display_name
+#: model:ir.model.fields,field_description:KSW_notifications.field_mail_notification__display_name
+#: model:ir.model.fields,field_description:KSW_notifications.field_mail_thread__display_name
+#: model:ir.model.fields,field_description:KSW_notifications.field_res_users__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_type__model_names
+#: model:ksw.notification.type,app:KSW_notifications.type_documents
+msgid "Documents"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,name:KSW_notifications.type_documents
+msgid "Documents and renewals"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.xml:0
+msgid "Done"
+msgstr ""
+
+#. module: KSW_notifications
+#: model_terms:ir.ui.view,arch_db:KSW_notifications.view_notification_type_list
+msgid "Each person's general setting"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_preference__email
+msgid "Email"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model,name:KSW_notifications.model_mail_thread
+msgid "Email Thread"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.xml:0
+msgid "Email immediately"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.xml:0
+msgid "Emailed"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,name:KSW_notifications.type_employees
+msgid "Employee releases, requests and transfers"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,app:KSW_notifications.type_employees
+msgid "Employees"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.xml:0
+msgid ""
+"Every notification is kept in Odoo, under the bell. Choose which ones are "
+"also emailed. The daily summary is one email each morning with what is still"
+" not opened; if nothing is left, none is sent."
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.xml:0
+msgid "Everything else"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,help:KSW_notifications.field_ksw_notification_type__icon
+msgid "Font Awesome class, e.g. fa-tint."
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.xml:0
+msgid "For"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.js:0
+#: code:addons/KSW_notifications/static/src/notifications.xml:0
+msgid "General setting"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,name:KSW_notifications.type_hr_helpdesk
+msgid "HR requests"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model,name:KSW_notifications.model_ir_http
+msgid "HTTP Routing"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,app:KSW_notifications.type_hr_helpdesk
+#: model:ksw.notification.type,app:KSW_notifications.type_it_helpdesk
+msgid "Helpdesk"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,help:KSW_notifications.field_ksw_notification_type__default_email
+msgid ""
+"How it is emailed to a person who chose nothing. Empty: the person's general"
+" setting. It is always kept in Odoo."
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,field_description:KSW_notifications.field_ir_http__id
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_preference__id
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_type__id
+#: model:ir.model.fields,field_description:KSW_notifications.field_mail_message__id
+#: model:ir.model.fields,field_description:KSW_notifications.field_mail_notification__id
+#: model:ir.model.fields,field_description:KSW_notifications.field_mail_thread__id
+#: model:ir.model.fields,field_description:KSW_notifications.field_res_users__id
+msgid "ID"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,name:KSW_notifications.type_it_helpdesk
+msgid "IT tickets and assets"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_type__icon
+msgid "Icon"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.js:0
+#: model:ir.model.fields.selection,name:KSW_notifications.selection__ksw_notification_preference__email__now
+#: model:ir.model.fields.selection,name:KSW_notifications.selection__ksw_notification_type__default_email__now
+msgid "Immediately"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.xml:0
+msgid "In Odoo only"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,help:KSW_notifications.field_mail_notification__x_ksw_waiting
+msgid ""
+"Its record was waiting for this person: once it no longer is, whoever did "
+"the step, the notification is over."
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,field_description:KSW_notifications.field_res_users__x_notification_summary_on
+msgid "Last Notification Summary"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_preference__write_uid
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_type__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_preference__write_date
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_type__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.xml:0
+msgid "Lines above marked General setting, and anything not listed."
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,name:KSW_notifications.type_deductions
+msgid "Loans and deductions"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.js:0
+msgid "Mark %s as Read"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.js:0
+msgid "Mark All as Read"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.xml:0
+msgid "Mark as Read"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model,name:KSW_notifications.model_mail_message
+msgid "Message"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model,name:KSW_notifications.model_mail_notification
+msgid "Message Notifications"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_type__name
+msgid "Name"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.js:0
+#: model:ir.model.fields.selection,name:KSW_notifications.selection__ksw_notification_preference__email__off
+#: model:ir.model.fields.selection,name:KSW_notifications.selection__ksw_notification_type__default_email__off
+msgid "Never"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.xml:0
+msgid "No notifications yet."
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.js:0
+msgid "None in the last 30 days"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_type__note
+msgid "Note"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.xml:0
+msgid "Nothing new. Notifications sent to you by email are under All."
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-python
+#: code:addons/KSW_notifications/models/res_users.py:0
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_preference__type_id
+msgid "Notification"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model,name:KSW_notifications.model_ksw_notification_preference
+msgid "Notification Choice"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.actions.act_window,name:KSW_notifications.action_notification_type
+#: model:ir.ui.menu,name:KSW_notifications.menu_notification_type
+msgid "Notification Defaults"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model,name:KSW_notifications.model_ksw_notification_type
+msgid "Notification Kind"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.xml:0
+#: model:ir.actions.client,name:KSW_notifications.action_notification_settings
+msgid "Notification Settings"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.js:0
+#: code:addons/KSW_notifications/static/src/notifications.xml:0
+#: model:ir.actions.client,name:KSW_notifications.action_notifications
+msgid "Notifications"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.js:0
+msgid "Notifications: %s not opened"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.actions.server,name:KSW_notifications.cron_daily_summary_ir_actions_server
+msgid "Notifications: daily summary"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields.selection,name:KSW_notifications.selection__ksw_notification_preference__phone__off
+msgid "Off"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,help:KSW_notifications.field_ksw_notification_type__user_can_change
+msgid "Off: the company default applies to everyone, whatever they chose."
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields.selection,name:KSW_notifications.selection__ksw_notification_preference__phone__on
+msgid "On"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-python
+#: code:addons/KSW_notifications/models/res_users.py:0
+msgid "Only an administrator can change the notifications of someone else."
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-python
+#: code:addons/KSW_notifications/models/res_users.py:0
+msgid "Only internal users have notification settings."
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-python
+#: code:addons/KSW_notifications/models/res_users.py:0
+msgid "Other"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_type__preference_count
+msgid "Own Choices"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,app:KSW_notifications.type_payroll
+msgid "Payroll"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,name:KSW_notifications.type_payroll
+msgid "Payslips and salary revisions"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,note:KSW_notifications.type_payroll
+msgid "Payslips sent to employees are always emailed."
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_type__user_can_change
+msgid "People May Change It"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_preference__phone
+msgid "Phone Alert"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_type__preference_ids
+msgid "Preference"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,name:KSW_notifications.type_purchase
+msgid "Purchase requests and orders"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,app:KSW_notifications.type_purchase
+msgid "Purchasing"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.xml:0
+msgid "Reset"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_type__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.js:0
+msgid "Set by the company"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.xml:0
+msgid "Settings"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.xml:0
+msgid "Show"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.js:0
+msgid "Show %s more you have not received lately"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.xml:0
+msgid "Show More"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.js:0
+msgid "Show less"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,help:KSW_notifications.field_ksw_notification_type__note
+msgid "Shown under the name on the settings page."
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.fields,help:KSW_notifications.field_ksw_notification_type__model_names
+msgid ""
+"Technical model names, separated by commas, e.g. hr.leave. Ignored while "
+"their module is not installed."
+msgstr ""
+
+#. module: KSW_notifications
+#: model_terms:ir.actions.act_window,help:KSW_notifications.action_notification_type
+msgid ""
+"The company default applies to everyone who chose nothing. Turn off People "
+"May Change It to make it the rule."
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,note:KSW_notifications.type_deductions
+msgid ""
+"The email to a direct manager when a deduction is applied has its own "
+"switch, in Settings under Deductions."
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,note:KSW_notifications.type_documents
+msgid ""
+"The weekly list of documents to renew is always emailed to the Documents "
+"Officers."
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-python
+#: code:addons/KSW_notifications/models/res_users.py:0
+msgid "This notification no longer exists."
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model.constraint,message:KSW_notifications.constraint_ksw_notification_preference_user_type_unique
+msgid "This person already has a choice for this notification."
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.js:0
+msgid "This record is no longer available to you."
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,app:KSW_notifications.type_time_off
+msgid "Time Off"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,name:KSW_notifications.type_time_off
+msgid "Time off requests"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-python
+#: code:addons/KSW_notifications/models/res_users.py:0
+msgid "Unknown setting."
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.xml:0
+msgid "Unread"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ir.model,name:KSW_notifications.model_res_users
+#: model:ir.model.fields,field_description:KSW_notifications.field_ksw_notification_preference__user_id
+msgid "User"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,name:KSW_notifications.type_custody
+msgid "Vehicle handover and inspection forms"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,name:KSW_notifications.type_fleet
+msgid "Vehicle requests and moves"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,app:KSW_notifications.type_custody
+#: model:ksw.notification.type,app:KSW_notifications.type_fleet
+msgid "Vehicles"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.xml:0
+msgid "Waiting for you"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,app:KSW_notifications.type_water_capture
+#: model:ksw.notification.type,app:KSW_notifications.type_water_dispatch
+#: model:ksw.notification.type,app:KSW_notifications.type_water_location
+msgid "Water Delivery"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,app:KSW_notifications.type_workshop
+msgid "Workshop"
+msgstr ""
+
+#. module: KSW_notifications
+#: model:ksw.notification.type,name:KSW_notifications.type_workshop
+msgid "Workshop requests"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-javascript
+#: code:addons/KSW_notifications/static/src/notifications.js:0
+msgid "Your choice"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-python
+#: code:addons/KSW_notifications/models/res_users.py:0
+msgid "Not opened yet since the last summary:"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-python
+#: code:addons/KSW_notifications/models/res_users.py:0
+msgid "and %s more"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-python
+#: code:addons/KSW_notifications/models/res_users.py:0
+msgid "Open Notifications"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-python
+#: code:addons/KSW_notifications/models/res_users.py:0
+msgid "Change what is emailed"
+msgstr ""
+
+#. module: KSW_notifications
+#. odoo-python
+#: code:addons/KSW_notifications/models/res_users.py:0
+msgid "%s notifications you have not opened"
+msgstr ""

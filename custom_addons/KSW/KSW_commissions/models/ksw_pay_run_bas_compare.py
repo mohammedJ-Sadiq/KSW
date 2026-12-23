@@ -164,9 +164,11 @@ class KswPayRun(models.Model):
         for employee_id, by_component in totals.items():
             for component, amount in by_component.items():
                 people[employee_id]['amount'] += amount
-                debit = accounts[('expense', component.x_bas_expense_code or '')]
-                debit[0] = debit[0] or component.x_bas_expense_name or ''
-                debit[1] += amount
+                for code, name, part in run._bas_expense_split(
+                        component, amount, employee_id):
+                    debit = accounts[('expense', code or '')]
+                    debit[0] = debit[0] or name or ''
+                    debit[1] += part
                 credit = accounts[('accrual', component.x_bas_accrual_code or '')]
                 credit[0] = credit[0] or component.x_bas_accrual_name or ''
                 credit[2] += amount

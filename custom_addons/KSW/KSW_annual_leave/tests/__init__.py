@@ -26,3 +26,4 @@ from . import test_access_scope
 from . import test_balance_when_requested
 from . import test_return_prompt
 from . import test_request_kind
+from . import test_approve_buttons_follow_the_person

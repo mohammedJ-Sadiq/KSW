@@ -88,6 +88,11 @@ class KswWorkshopRequest(models.Model):
         if vehicle.sudo().state == 'draft':
             return
         if not vehicle.x_workshop_in_scope:
+            if vehicle.sudo().vehicle_type == 'tank':
+                raise UserError(_(
+                    '%s is not one of your tedders: you can book the tedders coupled to '
+                    'your trailers. If one of your trailers pulls it now, have it coupled '
+                    'to that trailer first.', vehicle.sudo().display_name))
             raise UserError(_(
                 '%s is not one of your vehicles: it is not in your tanker groups '
                 'and none of your team drives it.', vehicle.sudo().display_name))

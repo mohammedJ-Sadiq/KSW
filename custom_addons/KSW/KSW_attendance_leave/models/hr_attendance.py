@@ -628,6 +628,10 @@ class HrAttendance(models.Model):
             elif rec.x_is_absent and not rec.x_net_is_absent:
                 issues.append('Absent (Covered)')
                 details.append('Full Day')
+            elif rec.x_day_status == 'missing':
+                # The row an Attendance Administrator opens from "Missing
+                # punches to decide" must not be titled "No Issue".
+                issues.append('Missing Punch')
 
             if rec.x_late_minutes > 0:
                 if rec.x_net_late_minutes > 0:

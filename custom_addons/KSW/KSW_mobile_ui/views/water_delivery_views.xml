@@ -104,6 +104,7 @@
             <kanban class="ksw_m_cards" create="0" sample="1">
                 <field name="hold_reason"/>
                 <field name="picking_id"/>
+                <field name="x_is_pending_my_action"/>
                 <templates>
                     <t t-name="card">
                         <div class="d-flex justify-content-between align-items-start gap-2">
@@ -131,12 +132,12 @@
                         <div class="d-flex mt-2 ksw_m_actions">
                             <button name="action_accept" type="object"
                                     class="btn btn-sm btn-primary py-0"
-                                    invisible="state != 'held'"
+                                    invisible="state != 'held' or not x_is_pending_my_action"
                                     groups="KSW_water_delivery.group_water_dispatcher"
                                     confirm="Accept this delivery and issue the note?">Accept</button>
                             <button name="action_reject" type="object"
                                     class="btn btn-sm btn-secondary py-0"
-                                    invisible="state != 'held'"
+                                    invisible="state != 'held' or not x_is_pending_my_action"
                                     groups="KSW_water_delivery.group_water_dispatcher"
                                     confirm="Reject this delivery? The note will be cancelled.">Reject</button>
                             <button name="action_retry" type="object"
@@ -165,10 +166,8 @@
 
     <!-- Fleet Management (tankers). Desktop keeps its edit-in-place list. A
          phone gets one card per tanker, and a tap opens a short page with
-         exactly the fields dispatch changes there. The two Driver pickers
-         are the list's own: a supervisor picks from his team only, an
-         administrator from everyone; the write guard (_water_check_team)
-         is the same either way. -->
+         exactly the fields dispatch changes there. The driver is shown,
+         not chosen: it is the vehicle's custodian (Vehicle Custody). -->
     <record id="view_water_tanker_kanban_mobile" model="ir.ui.view">
         <field name="name">ksw.fleet.vehicle.kanban.water.tankers.mobile</field>
         <field name="model">ksw.fleet.vehicle</field>
@@ -221,20 +220,15 @@
                     </div>
                     <group>
                         <group string="Assignment">
-                            <field name="driver_id" string="Driver"
-                                   groups="!base.group_system"
-                                   domain="['|', '|', ('parent_id.user_id', '=', uid), ('parent_id.parent_id.user_id', '=', uid), ('parent_id.parent_id.parent_id.user_id', '=', uid)]"
-                                   options="{'no_create': True, 'no_open': True}"/>
-                            <field name="driver_id" string="Driver"
-                                   groups="base.group_system"
-                                   options="{'no_create': True, 'no_open': True}"/>
+                            <field name="driver_id" string="Driver" readonly="1"
+                                   options="{'no_open': True}"/>
                             <field name="x_picking_type_id" string="Branch"
                                    options="{'no_create': True, 'no_open': True}"/>
                             <field name="x_capacity_m3"/>
                         </group>
                         <group string="Clients">
                             <div colspan="2" class="text-muted" invisible="driver_id">
-                                Pick a driver first: the clients belong to the driver of this tanker.
+                                No driver: the clients belong to the driver, who is handed this tanker in Vehicle Custody.
                             </div>
                             <field name="x_driver_client_ids" nolabel="1" colspan="2" invisible="not driver_id"
                                    widget="many2many_tags"

@@ -4,8 +4,8 @@ from odoo.tests import TransactionCase, tagged
 
 @tagged('post_install', '-at_install')
 class TestVehicleCustody(TransactionCase):
-    """Custody (عهدة) is its own fact, separate from the operating driver,
-    changed only through _ksw_set_custodian and kept as history."""
+    """Custody (عهدة) is changed only through _ksw_set_custodian and kept as
+    history; the usual driver follows it."""
 
     @classmethod
     def setUpClass(cls):
@@ -32,9 +32,9 @@ class TestVehicleCustody(TransactionCase):
     def test_only_the_handover_changes_custody(self):
         with self.assertRaises(UserError):
             self.vehicle.with_user(self.hr_user).write({'x_custodian_id': self.khalid.id})
-        # The operating driver stays free for dispatch to move.
-        self.vehicle.with_user(self.hr_user).write({'driver_id': self.khalid.id})
-        self.assertEqual(self.vehicle.driver_id, self.khalid)
+        # Dec 2026: the driver follows the custody, it is not moved here.
+        with self.assertRaises(UserError):
+            self.vehicle.with_user(self.hr_user).write({'driver_id': self.khalid.id})
         self.vehicle._ksw_set_custodian(self.ahmed)
         with self.assertRaises(UserError):
             self.vehicle.x_custody_ids.with_user(self.hr_user).write({'note': 'x'})

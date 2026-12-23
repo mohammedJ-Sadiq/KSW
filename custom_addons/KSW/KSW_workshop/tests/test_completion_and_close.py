@@ -114,6 +114,10 @@ class TestCompletionAndClose(TransactionCase):
         tedder = self.env['ksw.fleet.vehicle'].create({
             'name': 'CLOSE-T', 'vehicle_type': 'tank', 'driver_id': self.requester.employee_id.id,
             'client_id': self.env.company.partner_id.id})
+        # A tedder is booked by whoever has the trailer pulling it.
+        tedder._ksw_couple(self.env['ksw.fleet.vehicle'].create({
+            'name': 'CLOSE-H', 'vehicle_type': 'trailer', 'driver_id': self.requester.employee_id.id,
+            'client_id': self.env.company.partner_id.id}))
         request = self.env['ksw.workshop.request'].with_user(self.requester).create({
             'vehicle_type': 'tank', 'vehicle_id': tedder.id,
             'driver_id': self.requester.employee_id.id, 'description': 'Valve leaks'})
@@ -177,3 +181,14 @@ class TestCompletionAndClose(TransactionCase):
         first.with_user(self.manager).action_close_no_work('duplicate')
         second.invalidate_recordset()
         self.assertFalse(second.x_duplicate_note, 'a closed request is not a duplicate source')
+
+    def test_a_completed_request_is_not_an_open_one(self):
+        """KSWCO 2026-12-22: the Tabuk manager recorded three past visits of
+        T177 in one evening; each one he completed was then reported to him as
+        an open request to add to (WS20280, WS20283, WS20294)."""
+        first = self._request()
+        draft = self.env['ksw.workshop.request'].with_user(self.manager).new({'vehicle_id': self.vehicle.id})
+        self.assertIn(first.name, draft._onchange_vehicle_same_requests()['warning']['message'])
+        first.sudo().write({'state': 'completed', 'completion_date': fields.Datetime.now()})
+        self.assertFalse(draft._onchange_vehicle_same_requests(), 'nothing can be added to a completed request')
+        self.assertFalse(self._request('Tyres').x_duplicate_note)

@@ -60,29 +60,54 @@ class KswAttendanceDashboard(models.AbstractModel):
         # Today (current month only): who punched, out of the fingerprint employees.
         today_tile = None
         if is_current:
-            punched_domain = [('date', '=', fields.Date.to_string(today)), ('employee_id.x_is_attendance_sheet', '=', False),
+            # Who may name the fingerprint employees by the field itself: only a user who
+            # reads hr.employee AND the HR-only x_is_attendance_sheet. Two others reach here:
+            # a supervisor who reads his own team's employees but not that field (the
+            # overview refused him with an access error, Dec 2026), and a user with no
+            # read on hr.employee at all, answered by hr.employee.public, which has no
+            # such field. For both the employees are found here and named by id, so the
+            # tile's list opens for them too. The supervisor's are the ones his record
+            # rules show him, never the whole company.
+            Employee = self.env['hr.employee']
+            flag = Employee._fields.get('x_is_attendance_sheet')
+            reads_model = Employee.browse().has_access('read')
+            can_read = reads_model and (not flag or Employee._has_field_access(flag, 'read'))
+            if not flag:
+                employees = Employee
+            elif can_read:
+                employees = Employee.search([('x_is_attendance_sheet', '=', False)])
+            elif reads_model:
+                employees = Employee.search([]).sudo().filtered(lambda e: not e.x_is_attendance_sheet)
+            else:
+                employees = Employee.sudo().search([('x_is_attendance_sheet', '=', False)])
+            fingerprint = ('employee_id.x_is_attendance_sheet', '=', False) if can_read \
+                else ('employee_id', 'in', employees.ids)
+            punched_domain = [('date', '=', fields.Date.to_string(today)), fingerprint,
                               ('x_day_status', 'in', ('present', 'late', 'early', 'late_early', 'missing', 'excused'))]
-            employees = self.env['hr.employee'].search([('x_is_attendance_sheet', '=', False)]) \
-                if 'x_is_attendance_sheet' in self.env['hr.employee']._fields else self.env['hr.employee']
             punched = len(Att._read_group(punched_domain, ['employee_id']))
             today_tile = {'punched': punched, 'of': len(employees), 'domain': punched_domain}
 
         # Sheets of the month: sent to payroll / still to send, and what closed unsent.
         sheet_month = [('month', '=', str(start.month)), ('year', '=', start.year)]
-        sheets_total = Sheet.search_count(sheet_month)
-        sheets_done = Sheet.search_count(sheet_month + [('state', '=', 'confirmed')])
-        overdue = [s for s in Sheet.search([('state', '=', 'draft')]) if (s.year, int(s.month)) < (today.year, today.month)]
-        sheets = {
-            'total': sheets_total, 'done': sheets_done, 'domain': sheet_month,
-            'todo_domain': sheet_month + [('state', '=', 'draft')],
-            'overdue': len(overdue), 'overdue_domain': [('id', 'in', [s.id for s in overdue])],
-            'mine': Sheet.search_count([('x_is_pending_my_action', '=', True)]),
-        }
+        # An attendance role may hold no attendance-sheet role: no sheet tile for it, not a refusal.
+        sheets = {'shown': False, 'total': 0, 'done': 0, 'overdue': 0, 'mine': 0, 'domain': sheet_month,
+                  'todo_domain': sheet_month, 'overdue_domain': [('id', 'in', [])]}
         by_manager = []
-        for manager, cnt in Sheet._read_group(sheet_month + [('state', '=', 'draft')], ['manager_id'], ['__count'],
-                                              order='__count desc', limit=8):
-            by_manager.append({'name': manager.name or self.env._('No manager'), 'count': cnt,
-                               'domain': sheet_month + [('state', '=', 'draft'), ('manager_id', '=', manager.id)]})
+        if Sheet.browse().has_access('read'):
+            sheets_total = Sheet.search_count(sheet_month)
+            sheets_done = Sheet.search_count(sheet_month + [('state', '=', 'confirmed')])
+            overdue = [s for s in Sheet.search([('state', '=', 'draft')]) if (s.year, int(s.month)) < (today.year, today.month)]
+            sheets = {
+                'total': sheets_total, 'done': sheets_done, 'domain': sheet_month,
+                'todo_domain': sheet_month + [('state', '=', 'draft')],
+                'overdue': len(overdue), 'overdue_domain': [('id', 'in', [s.id for s in overdue])],
+                'mine': Sheet.search_count([('x_is_pending_my_action', '=', True)]),
+            }
+            for manager, cnt in Sheet._read_group(sheet_month + [('state', '=', 'draft')], ['manager_id'], ['__count'],
+                                                  order='__count desc', limit=8):
+                by_manager.append({'name': manager.name or self.env._('No manager'), 'count': cnt,
+                                   'domain': sheet_month + [('state', '=', 'draft'), ('manager_id', '=', manager.id)]})
+            sheets['shown'] = True
 
         # Day by day: absences, missing punches, late or early.
         labels, series = [], {k: [] for k in _EXCEPTION_KEYS}

@@ -303,12 +303,12 @@ class KswPaySettlement(models.Model):
         month_end = run._bas_journal_date()
         for employee_id, by_component in totals.items():
             employee = Employee.browse(employee_id)
-            for detail in run._bas_detail_lines(by_component):
+            for detail in run._bas_detail_lines(by_component, employee_id):
                 if not round(detail['amount'], 2):
                     continue
                 comp = detail['component']
                 key = 'accrual:%d:%d:%s|%s|%s' % (
-                    run.id, employee_id, comp.x_bas_expense_code or '',
+                    run.id, employee_id, detail['expense_code'] or '',
                     comp.x_bas_accrual_code or '', detail['label'])
                 if key in events:
                     events[key]['amount'] = round(
@@ -320,8 +320,8 @@ class KswPaySettlement(models.Model):
                     'run_line_id': line.id if line else False,
                     'employee_id': employee_id,
                     'label': detail['label'],
-                    'expense_code': comp.x_bas_expense_code,
-                    'expense_name': comp.x_bas_expense_name,
+                    'expense_code': detail['expense_code'],
+                    'expense_name': detail['expense_name'],
                     'accrual_code': comp.x_bas_accrual_code,
                     'accrual_name': comp.x_bas_accrual_name,
                     # The truck, never the driver's own cost centre.

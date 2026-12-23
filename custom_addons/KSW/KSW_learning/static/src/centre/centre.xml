@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="KSW_learning.Card">
+        <button type="button" class="ksw_learn_card" t-att-class="{ ksw_learn_card_text: !lesson.video }"
+                t-on-click="() => this.open(lesson)">
+            <span class="ksw_learn_thumb" t-att-class="{ ksw_learn_thumb_wide: lesson.wide }">
+                <img t-if="lesson.poster" t-att-src="lesson.poster" alt="" loading="lazy"/>
+                <i t-else="" t-attf-class="fa {{ kindIcon(lesson) }}" aria-hidden="true"/>
+                <span t-if="lesson.video" class="ksw_learn_play"><i class="fa fa-play" aria-hidden="true"/></span>
+            </span>
+            <span class="ksw_learn_card_body">
+                <span class="ksw_learn_card_title" t-esc="lesson.name"/>
+                <span t-if="lesson.summary" class="ksw_learn_card_sub" t-esc="lesson.summary"/>
+                <span class="ksw_learn_card_meta">
+                    <span t-if="lesson.new" class="ksw_learn_tag ksw_learn_tag_new">New</span>
+                    <span t-if="lesson.state === 'draft'" class="ksw_learn_tag ksw_learn_tag_draft">Draft</span>
+                    <span t-if="lesson.freshness === 'ahead'" class="ksw_learn_tag ksw_learn_tag_draft">Waiting for the update</span>
+                    <span t-if="lesson.freshness === 'review'" class="ksw_learn_tag ksw_learn_tag_review">To check</span>
+                    <span t-if="meta(lesson)" t-esc="meta(lesson)"/>
+                    <span t-if="lesson.watched" class="ksw_learn_seen"><i class="fa fa-check" aria-hidden="true"/> Seen</span>
+                </span>
+            </span>
+        </button>
+    </t>
+
+    <t t-name="KSW_learning.Centre">
+        <div class="ksw_learn o_action">
+            <div class="ksw_learn_inner" t-if="state.data">
+                <header class="ksw_learn_head">
+                    <h1 class="ksw_learn_title">Learning Centre</h1>
+                    <p class="ksw_learn_lead">One situation, about half a minute: watch it, or read the steps.</p>
+                    <label class="ksw_learn_search">
+                        <i class="fa fa-search" aria-hidden="true"/>
+                        <input type="search" placeholder="What do you want to do?" aria-label="Search the lessons"
+                               t-att-value="state.query" t-on-input="onSearch"/>
+                        <button t-if="state.query" type="button" class="ksw_learn_clear" aria-label="Clear the search"
+                                t-on-click="clearSearch"><i class="fa fa-times" aria-hidden="true"/></button>
+                    </label>
+                </header>
+
+                <t t-if="!state.query.trim()">
+                    <div class="ksw_learn_scope" role="tablist" t-if="hasMine">
+                        <button type="button" role="tab" t-att-class="{ active: state.scope === 'mine' }"
+                                t-att-aria-selected="state.scope === 'mine' ? 'true' : 'false'"
+                                t-on-click="() => this.setScope('mine')">For my work</button>
+                        <button type="button" role="tab" t-att-class="{ active: state.scope === 'all' }"
+                                t-att-aria-selected="state.scope === 'all' ? 'true' : 'false'"
+                                t-on-click="() => this.setScope('all')">Everything</button>
+                    </div>
+                    <div class="ksw_learn_chips" t-if="appChips.length &gt; 1">
+                        <button t-foreach="appChips" t-as="app" t-key="app.id" type="button" class="ksw_learn_chip"
+                                t-att-class="{ active: state.app === app.id }" t-on-click="() => this.setApp(app.id)">
+                            <t t-esc="app.name"/> <b t-esc="app.count"/>
+                        </button>
+                    </div>
+                </t>
+
+                <section t-if="here.length" class="ksw_learn_section ksw_learn_here">
+                    <h2 class="ksw_learn_section_title"><i class="fa fa-map-marker" aria-hidden="true"/> For the screen you came from</h2>
+                    <div class="ksw_learn_grid">
+                        <t t-foreach="here" t-as="lesson" t-key="lesson.id" t-call="KSW_learning.Card"/>
+                    </div>
+                </section>
+
+                <section t-foreach="groups" t-as="group" t-key="group.id" class="ksw_learn_section">
+                    <h2 class="ksw_learn_section_title"><t t-esc="group.name"/> <span class="ksw_learn_count" t-esc="group.lessons.length"/></h2>
+                    <div class="ksw_learn_grid">
+                        <t t-foreach="group.lessons" t-as="lesson" t-key="lesson.id" t-call="KSW_learning.Card"/>
+                    </div>
+                </section>
+
+                <div t-if="nothing" class="ksw_learn_empty">
+                    <i class="fa fa-search" aria-hidden="true"/>
+                    <t t-if="state.query.trim()">
+                        <p class="ksw_learn_empty_title">No lesson for that yet</p>
+                        <p>What you looked for has been noted, so it can be made next. Try other words, or ask your supervisor or the IT desk.</p>
+                    </t>
+                    <t t-else="">
+                        <p class="ksw_learn_empty_title">No lessons here yet</p>
+                        <p t-if="state.scope === 'mine' or state.app">Look under Everything.</p>
+                    </t>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="KSW_learning.LessonDialog">
+        <Dialog title="props.lesson.name" size="dialogSize" contentClass="'ksw_learn_dialog'">
+            <div class="ksw_learn_lesson" t-att-class="{ ksw_learn_lesson_text: !media }">
+                <div t-if="media" class="ksw_learn_player" t-att-class="{ ksw_learn_player_wide: media.screen === 'computer' }">
+                    <video t-att-src="media.url" t-att-poster="media.poster" t-key="media.id" controls="controls"
+                           playsinline="playsinline" preload="metadata" t-on-ended="onEnded"/>
+                    <div t-if="langs.length &gt; 1" class="ksw_learn_langs">
+                        <button t-foreach="langs" t-as="item" t-key="item.lang" type="button"
+                                class="ksw_learn_chip" t-att-class="{ active: item.lang === state.lang }"
+                                t-on-click="() => this.pickLang(item.lang)" t-esc="item.label"/>
+                    </div>
+                    <div t-if="screens.length &gt; 1" class="ksw_learn_langs">
+                        <button t-foreach="screens" t-as="item" t-key="item.screen" type="button"
+                                class="ksw_learn_chip" t-att-class="{ active: item.screen === media.screen }"
+                                t-on-click="() => this.pickScreen(item.screen)" t-esc="item.label"/>
+                    </div>
+                </div>
+                <div class="ksw_learn_read">
+                    <p t-if="props.lesson.summary" class="ksw_learn_when" t-esc="props.lesson.summary"/>
+                    <div t-if="body" class="ksw_learn_body" t-att-dir="props.lesson.body_dir" t-out="body"/>
+                </div>
+            </div>
+            <t t-set-slot="footer">
+                <button t-if="props.lesson.action" type="button" class="btn btn-primary" t-on-click="openScreen">Open the Screen</button>
+                <button t-if="props.next" type="button" class="btn btn-secondary" t-on-click="openNext">
+                    Next: <t t-esc="props.next.name"/>
+                </button>
+                <button type="button" class="btn btn-secondary" t-on-click="props.close">Close</button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

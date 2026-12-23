@@ -96,16 +96,17 @@ class KswFleetVehicle(models.Model):
             employees = Employee.browse([v for v in value if v])
         else:
             return NotImplemented
-        return [('id', 'in', list(self._workshop_scope_for_employees(employees)))]
+        return [('id', 'in', list(self._workshop_bookable_ids(employees)))]
 
     # ------------------------------------------------------------------
     # Workshop scope
     # ------------------------------------------------------------------
     def _workshop_scope_vehicle_ids(self):
-        """None = no narrowing; otherwise the own-fleet truck ids allowed.
+        """None = no narrowing; otherwise the own-fleet vehicle ids allowed.
 
         A supervisor answers for the trucks in his tanker groups and for the
-        trucks his people drive (his whole reporting line, himself included).
+        trucks his people drive (his whole reporting line, himself included),
+        and for the tedders that go with them (_workshop_bookable_ids).
         Someone with neither gets no own-fleet truck until an administrator
         gives him some; only the main workshop keeps the full list (a branch
         workshop's manager gets his own trucks, like any supervisor).
@@ -130,7 +131,40 @@ class KswFleetVehicle(models.Model):
         employee = user.sudo().employee_id
         if not employee:
             return set()
-        return self._workshop_scope_for_employees(employee)
+        return self._workshop_bookable_ids(employee)
+
+    @api.model
+    def _workshop_bookable_ids(self, employees):
+        """What these supervisors may book into the workshop: their trucks and
+        the tedders that go with them. Shared by the picker and the Supervisor
+        search, so an administrator checks exactly what the supervisor gets.
+
+        Nobody drives a tedder, so it follows the head pulling it: whoever may
+        book T190 may book «تيدر 151», and coupling it to another head moves it
+        (until 2026-12-23 every tedder was open to every requester, because no
+        coupling was recorded: the Tabuk manager was offered all 156). Whatever
+        else names a tedder does not count while a head pulls it."""
+        bookable = set()
+        for employee in employees.sudo():
+            trucks = self.sudo().browse(self._workshop_scope_for_employees(employee)).filtered(
+                lambda v: v.vehicle_type != 'tank')
+            bookable |= set((trucks | trucks.x_tedder_ids).ids)
+            # Only someone with trailer heads has a use for a spare tedder.
+            heads = trucks.filtered(lambda v: v.vehicle_type == 'trailer')
+            if heads:
+                bookable |= set(self._workshop_spare_tedders(employee, heads).ids)
+        return bookable
+
+    @api.model
+    def _workshop_spare_tedders(self, employee, heads):
+        """The tedders on no head that this supervisor may book. Nothing here
+        says whose a spare is, so they are the main workshop's supervisors'
+        to share (every spare booked so far was theirs), never a branch's.
+        Vehicle Allocation narrows it to the department a spare is placed in."""
+        Workshop = self.env['ksw.workshop'].sudo()
+        if Workshop._for_department(employee.sudo().department_id) != Workshop._main():
+            return self.sudo().browse()
+        return self.sudo().search([('vehicle_type', '=', 'tank'), ('x_head_id', '=', False)])
 
     @api.model
     def _workshop_auto_scope(self, employee):
@@ -152,7 +186,8 @@ class KswFleetVehicle(models.Model):
     def _workshop_scope_for_employees(self, employees):
         """The own-fleet truck ids these supervisors answer for: the automatic
         list plus the trucks added by hand, minus the ones removed by hand.
-        Shared by the picker, the Supervisor search and the employee form."""
+        Shared by the picker, the Supervisor search, the employee form and the
+        reports. Trucks only: the tedders come in _workshop_bookable_ids."""
         allowed = set()
         for employee in employees.sudo():
             scope = self._workshop_auto_scope(employee) | set(employee.x_workshop_vehicle_added_ids.ids)
@@ -188,8 +223,7 @@ class KswFleetVehicle(models.Model):
         own = set(self._own_partner_ids())
         for vehicle in self:
             vehicle.x_workshop_in_scope = (
-                allowed is None or vehicle.client_id.id not in own
-                or vehicle.vehicle_type == 'tank' or vehicle.id in allowed)
+                allowed is None or vehicle.client_id.id not in own or vehicle.id in allowed)
 
     def _search_workshop_in_scope(self, operator, value):
         # Odoo 19 hands a boolean condition over as in/not in (gotcha #24).
@@ -203,14 +237,10 @@ class KswFleetVehicle(models.Model):
         if allowed is None:
             return [] if wanted else [('id', '=', False)]
         # A client's vehicle is the client's, not a supervisor's: never narrowed.
-        # Nor is a tedder: it is swapped between heads and nothing records
-        # which head pulls it, so every requester may book one in.
         own = self._own_partner_ids()
         if wanted:
-            return ['|', '|', ('client_id', 'not in', own), ('vehicle_type', '=', 'tank'),
-                    ('id', 'in', list(allowed))]
-        return [('client_id', 'in', own), ('vehicle_type', '!=', 'tank'),
-                ('id', 'not in', list(allowed))]
+            return ['|', ('client_id', 'not in', own), ('id', 'in', list(allowed))]
+        return [('client_id', 'in', own), ('id', 'not in', list(allowed))]
 
     # ------------------------------------------------------------------
     # BAS

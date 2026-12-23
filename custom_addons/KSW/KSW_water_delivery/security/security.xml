@@ -122,10 +122,10 @@
          a supervisor would stay invisible until the cache happened to clear.
          A dotted path stays a live subquery. -->
     <record id="rule_water_picking_dispatcher" model="ir.rule">
-        <field name="name">Water delivery notes: his team (supervisor)</field>
+        <field name="name">Water delivery notes: his team and the supervisors he assists (supervisor)</field>
         <field name="model_id" ref="stock.model_stock_picking"/>
         <field name="groups" eval="[(4, ref('group_water_dispatcher'))]"/>
-        <field name="domain_force">[('x_is_water_delivery', '=', True)] + ([(1, '=', 1)] if user.has_group('base.group_system') else ['|', '|', ('x_driver_id.parent_id.user_id', '=', user.id), ('x_driver_id.parent_id.parent_id.user_id', '=', user.id), ('x_driver_id.parent_id.parent_id.parent_id.user_id', '=', user.id)])</field>
+        <field name="domain_force">[('x_is_water_delivery', '=', True)] + ([(1, '=', 1)] if user.has_group('base.group_system') else ['|', '|', ('x_driver_id.parent_id.user_id', 'in', [user.id] + user._ksw_assisted_manager_ids()), ('x_driver_id.parent_id.parent_id.user_id', 'in', [user.id] + user._ksw_assisted_manager_ids()), ('x_driver_id.parent_id.parent_id.parent_id.user_id', 'in', [user.id] + user._ksw_assisted_manager_ids())])</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="True"/>
         <field name="perm_create" eval="False"/>
@@ -165,11 +165,15 @@
         <field name="perm_unlink" eval="False"/>
     </record>
 
+    <!-- A Supervisor who is also a Manager Assistant reviews the deliveries
+         of the supervisors he assists (Dec 2026, user's decision). Reading
+         is the record rule's reach; who decides is narrower, the driver's
+         nearest supervisor and his assistant (water_pending.py). -->
     <record id="rule_water_capture_dispatcher" model="ir.rule">
-        <field name="name">Offline deliveries: his team (supervisor)</field>
+        <field name="name">Offline deliveries: his team and the supervisors he assists (supervisor)</field>
         <field name="model_id" ref="model_ksw_water_capture"/>
         <field name="groups" eval="[(4, ref('group_water_dispatcher'))]"/>
-        <field name="domain_force">[(1, '=', 1)] if user.has_group('base.group_system') else ['|', '|', ('driver_id.parent_id.user_id', '=', user.id), ('driver_id.parent_id.parent_id.user_id', '=', user.id), ('driver_id.parent_id.parent_id.parent_id.user_id', '=', user.id)]</field>
+        <field name="domain_force">[(1, '=', 1)] if user.has_group('base.group_system') else ['|', '|', ('driver_id.parent_id.user_id', 'in', [user.id] + user._ksw_assisted_manager_ids()), ('driver_id.parent_id.parent_id.user_id', 'in', [user.id] + user._ksw_assisted_manager_ids()), ('driver_id.parent_id.parent_id.parent_id.user_id', 'in', [user.id] + user._ksw_assisted_manager_ids())]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="True"/>
         <field name="perm_create" eval="False"/>
@@ -177,12 +181,15 @@
     </record>
 
     <!-- Client locations his team's drivers sent. Billing has no rule on
-         this model, so it keeps reading all of them. -->
+         this model, so it keeps reading all of them. A Supervisor who is also
+         a Manager Assistant works the locations of the supervisors he assists
+         too, and approves them himself (Dec 2026, user's decision: a map
+         check, not a decision of the supervisor's; client locations only). -->
     <record id="rule_water_location_request_dispatcher" model="ir.rule">
-        <field name="name">Client locations: his team (supervisor)</field>
+        <field name="name">Client locations: his team and the supervisors he assists (supervisor)</field>
         <field name="model_id" ref="model_ksw_water_location_request"/>
         <field name="groups" eval="[(4, ref('group_water_dispatcher'))]"/>
-        <field name="domain_force">[(1, '=', 1)] if user.has_group('base.group_system') else ['|', '|', ('employee_id.parent_id.user_id', '=', user.id), ('employee_id.parent_id.parent_id.user_id', '=', user.id), ('employee_id.parent_id.parent_id.parent_id.user_id', '=', user.id)]</field>
+        <field name="domain_force">[(1, '=', 1)] if user.has_group('base.group_system') else ['|', '|', ('employee_id.parent_id.user_id', 'in', [user.id] + user._ksw_assisted_manager_ids()), ('employee_id.parent_id.parent_id.user_id', 'in', [user.id] + user._ksw_assisted_manager_ids()), ('employee_id.parent_id.parent_id.parent_id.user_id', 'in', [user.id] + user._ksw_assisted_manager_ids())]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="True"/>
         <field name="perm_create" eval="False"/>

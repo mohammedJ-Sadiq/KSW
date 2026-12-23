@@ -7,6 +7,9 @@
         <field name="arch" type="xml">
             <form string="Confirm Signed Vacation Form">
                 <sheet>
+                    <!-- the request this dialog is about: without it in the form the
+                         client leaves Employee and Period empty (gotcha 40) -->
+                    <field name="leave_id" invisible="1"/>
                     <group string="Leave Summary">
                         <field name="employee_name" string="Employee" readonly="1"/>
                         <field name="leave_period"  string="Period"   readonly="1"/>

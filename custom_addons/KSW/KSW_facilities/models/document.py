@@ -21,6 +21,12 @@ class KswDocumentType(models.Model):
     x_facility_kind = fields.Selection('_facility_kinds', string='Facility Kind',
                                        help='The kind of facility that must hold it. Empty: any facility.')
 
+    _KSW_REQUIREMENT_FIELDS = {'required_for', 'applies_to', 'alert_days', 'has_expiry', 'active', 'x_facility_kind'}
+
+    @api.model
+    def _ksw_required_for_by_owner(self):
+        return dict(super()._ksw_required_for_by_owner(), facility=['none', 'facilities'])
+
     @api.model
     def _facility_kinds(self):
         return self.env['ksw.facility']._fields['kind'].selection

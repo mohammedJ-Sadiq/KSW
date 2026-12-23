@@ -148,10 +148,12 @@ class TestAssistantSetsTankers(OfflineCaptureCommon):
         with self.assertRaisesRegex(UserError, 'Vehicle Custody'):
             self._screen(self.assistant).browse(self.vehicle.id).write({'driver_id': False})
 
-    def test_the_supervisors_deliveries_stay_his(self):
+    def test_the_assistant_reads_the_supervisors_deliveries(self):
+        """Reversed 2026-12-22 (user): deliveries are reviewed by the
+        supervisor and his assistant, so the assistant reads the notes too."""
         note = self.env['ksw.water.delivery.wizard'].with_user(self.driver_user).create(
             self._wizard_vals(self.driver_user, vehicle_id=self.vehicle.id))
         note.action_confirm()
         notes = self.env['stock.picking'].with_user(self.assistant).search(
             [('x_is_water_delivery', '=', True)])
-        self.assertNotIn(note.picking_id, notes)
+        self.assertIn(note.picking_id, notes)

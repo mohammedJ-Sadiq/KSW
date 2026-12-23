@@ -6,6 +6,9 @@ attended, payslip paid the whole October wage. get_worked_day_lines clipped
 its window to the contract dates, so 1–14 Oct were neither attended nor
 absent and nothing deducted them from BASIC = contract.wage.
 
+Since Dec 2026 those days are not absences either: they go on the
+OFF_PERIOD line and BASIC pays only the days inside the contract.
+
 Deductible base = wage + travel + mobile + other = 6000 + 500 = 6500.
 """
 from datetime import date
@@ -61,9 +64,26 @@ class TestDaysOutsideContract(TransactionCase):
 
         by_code = self._worked_days(emp)
 
-        self.assertEqual(by_code['ATT_ABS']['number_of_days'], 14)
-        self.assertEqual(by_code['ATT_DED']['amount'], round(self.daily * 14))
-        self.assertIn('14', by_code['ATT_ABS']['name'])
+        self.assertEqual(by_code['OFF_PERIOD']['number_of_days'], 14)
+        self.assertIn('14 days outside the contract',
+                      by_code['OFF_PERIOD']['name'])
+        self.assertNotIn('ATT_ABS', by_code)
+
+    def test_mid_month_hire_is_paid_from_joining(self):
+        """Joined 15 Mar: Basic pays 17 of 31 days, nothing deducted."""
+        emp, version = self._employee(date(2026, 3, 15))
+        self._confirm_sheet(emp)
+        slip = self.env['hr.payslip'].create({
+            'employee_id': emp.id, 'name': 'Joiner',
+            'date_from': self.d_from, 'date_to': self.d_to,
+            'struct_id': self.struct.id, 'version_id': version.id,
+        })
+        slip.compute_sheet()
+        total = {l.code: l.total for l in slip.line_ids}
+        self.assertEqual(total['Travel'], round(500.0 * 17 / 31))
+        self.assertEqual(total['BASIC'] + total['Travel'],
+                         round(6500.0 * 17 / 31))
+        self.assertFalse(total.get('ATTDED'))
 
     def test_contract_ended_mid_month_is_docked_after_the_end(self):
         emp, _version = self._employee(date(2025, 1, 1), date(2026, 3, 20))
@@ -71,8 +91,9 @@ class TestDaysOutsideContract(TransactionCase):
         by_code = self._worked_days(emp)
 
         # 21–31 Mar outside the contract; the sheet was never confirmed, so
-        # 1–20 Mar are absent too (unconfirmed sheet = zero attendance).
-        self.assertEqual(by_code['ATT_ABS']['number_of_days'], 31)
+        # 1–20 Mar are absent (unconfirmed sheet = zero attendance).
+        self.assertEqual(by_code['ATT_ABS']['number_of_days'], 20)
+        self.assertEqual(by_code['OFF_PERIOD']['number_of_days'], 11)
         self.assertEqual(self.env['hr.payslip']._days_outside_contract(
             emp, self.d_from, self.d_to), 11)
 
@@ -104,6 +125,7 @@ class TestDaysOutsideContract(TransactionCase):
         by_code = self._worked_days(emp)
 
         self.assertNotIn('ATT_ABS', by_code)
+        self.assertNotIn('OFF_PERIOD', by_code)
 
     def test_biometric_mid_month_hire_is_docked_too(self):
         emp, _version = self._employee(date(2026, 3, 15), sheet=False)
@@ -111,4 +133,4 @@ class TestDaysOutsideContract(TransactionCase):
         self.assertEqual(self.env['hr.payslip']._days_outside_contract(
             emp, self.d_from, self.d_to), 14)
         by_code = self._worked_days(emp)
-        self.assertGreaterEqual(by_code['ATT_ABS']['number_of_days'], 14)
+        self.assertEqual(by_code['OFF_PERIOD']['number_of_days'], 14)

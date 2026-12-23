@@ -50,10 +50,13 @@ class TestLocationSetter(WaterDeliveryCommon):
         cls.driver.parent_id = cls.supervisor
         cls.Partner = cls.env['res.partner'].sudo()
         cls.Request = cls.env['ksw.water.location.request'].sudo()
-        cls.Mail = cls.env['mail.mail'].sudo()
 
-    def _mails(self):
-        return self.Mail.search([('email_to', '=', 'survey-sup@ksw.test')])
+    def _told(self):
+        """The supervisor's notifications about client locations."""
+        return self.env['mail.message'].sudo().search([
+            ('model', '=', 'ksw.water.location.request'),
+            ('message_type', '=', 'user_notification'),
+            ('notification_ids.res_partner_id', '=', self.supervisor_user.partner_id.id)])
 
     def test_a_setter_is_not_a_driver_and_a_driver_with_both_stays_one(self):
         self.assertTrue(is_location_setter(self.setter_user))
@@ -62,12 +65,12 @@ class TestLocationSetter(WaterDeliveryCommon):
             'KSW_water_delivery.group_water_location_setter').id)]
         self.assertFalse(is_location_setter(self.driver_user))
 
-    def test_a_setter_pin_waits_for_the_supervisor_without_an_email_each(self):
+    def test_a_setter_pin_waits_for_the_supervisor_without_a_message_each(self):
         result = self.Partner._water_receive_pins([_pin('a', self.customer)], self.setter)
         self.assertEqual(result[0]['status'], 'pending')
         request = self.Request.search([('uuid', '=', 'setter-a')])
         self.assertEqual(request.source, 'survey')
-        self.assertFalse(self._mails())
+        self.assertFalse(self._told())
         self.assertTrue(request.with_user(self.supervisor_user).x_is_pending_my_action)
 
     def test_a_setter_may_pin_a_client_of_any_branch(self):
@@ -77,25 +80,25 @@ class TestLocationSetter(WaterDeliveryCommon):
             [_pin('b', self.other_branch_customer)], self.setter)
         self.assertEqual(result[0]['status'], 'pending')
 
-    def test_a_driver_pin_is_still_emailed_at_once(self):
+    def test_a_driver_pin_is_still_announced_at_once(self):
         self.Partner._water_receive_pins([_pin('d', self.customer)], self.driver)
         request = self.Request.search([('uuid', '=', 'setter-d')])
         self.assertEqual(request.source, 'driver')
-        self.assertEqual(len(self._mails()), 1)
+        self.assertEqual(len(self._told()), 1)
 
-    def test_the_daily_summary_is_one_email_and_never_repeats(self):
+    def test_the_daily_survey_message_is_one_and_never_repeats(self):
         self.Partner._water_receive_pins(
             [_pin('1', self.customer), _pin('2', self.multi_customer)], self.setter)
         self.Request._cron_survey_digest()
-        mail = self._mails()
-        self.assertEqual(len(mail), 1)
-        self.assertIn(self.customer.display_name, mail.body_html)
-        self.assertIn(self.multi_customer.display_name, mail.body_html)
+        told = self._told()
+        self.assertEqual(len(told), 1)
+        self.assertIn(self.customer.display_name, told.body)
+        self.assertIn(self.multi_customer.display_name, told.body)
         self.assertTrue(all(self.Request.search(
             [('uuid', 'in', ['setter-1', 'setter-2'])]).mapped('digest_sent')))
 
         self.Request._cron_survey_digest()
-        self.assertEqual(len(self._mails()), 1)
+        self.assertEqual(len(self._told()), 1)
 
     def test_the_supervisor_approves_several_at_once(self):
         self.Partner._water_receive_pins(

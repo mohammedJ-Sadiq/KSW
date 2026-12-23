@@ -496,6 +496,14 @@
                 <field name="amount" sum="Total"/>
                 <field name="sub_batch_name" optional="show"/>
                 <field name="batch_name" optional="hide"/>
+                <!-- Phone only: a list's tick-then-act header buttons are not
+                     reachable on a small screen (Odoo draws them inside a gear
+                     menu that is absent when the list has no other action), so
+                     each row carries its own. Same methods, one row at a time. -->
+                <button name="action_approve" type="object" string="Approve"
+                        class="btn-link d-md-none"/>
+                <button name="action_return" type="object" string="Return…"
+                        class="btn-link d-md-none"/>
                 <button name="action_open_entries" type="object"
                         icon="fa-list" title="See the entries"/>
             </list>
@@ -525,6 +533,14 @@
                 <field name="amount" sum="Total"/>
                 <field name="sub_batch_name" optional="show"/>
                 <field name="batch_name" optional="hide"/>
+                <!-- Phone only: a list's tick-then-act header buttons are not
+                     reachable on a small screen (Odoo draws them inside a gear
+                     menu that is absent when the list has no other action), so
+                     each row carries its own. Same methods, one row at a time. -->
+                <button name="action_acc_check" type="object" string="Checked: Send to GM"
+                        class="btn-link d-md-none"/>
+                <button name="action_return" type="object" string="Return…"
+                        class="btn-link d-md-none"/>
                 <button name="action_open_entries" type="object"
                         icon="fa-list" title="See the entries"/>
             </list>
@@ -551,6 +567,12 @@
                 <field name="amount" sum="Total"/>
                 <field name="sub_batch_name" optional="show"/>
                 <field name="batch_name" optional="hide"/>
+                <!-- Phone only: a list's tick-then-act header buttons are not
+                     reachable on a small screen (Odoo draws them inside a gear
+                     menu that is absent when the list has no other action), so
+                     each row carries its own. Same methods, one row at a time. -->
+                <button name="action_reopen" type="object" string="Reopen…"
+                        class="btn-link d-md-none"/>
                 <button name="action_open_entries" type="object"
                         icon="fa-list" title="See the entries"/>
             </list>

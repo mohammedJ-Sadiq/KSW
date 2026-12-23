@@ -40,14 +40,16 @@ class TestDocumentsOnlyAndStopped(TransactionCase):
         # As the Nov 2026 list script left them: stopped, still in custody.
         (cls.stopped | cls.stopped_at_ws).sudo().write({'x_is_stopped': True, 'x_stopped_since': '2026-11-25'})
 
-    def _available(self, department):
+    def _wizard(self, department):
         request = self.env['ksw.fleet.request'].sudo().create({
             'request_type': 'addition', 'department_id': department.id, 'reason': 'More work',
             'addition_line_ids': [(0, 0, {'vehicle_type': 'trailer', 'quantity': 1, 'need': 'vehicle'})]})
         request.action_submit()
-        wizard = self.env['ksw.fleet.allocate.wizard'].with_user(self.gm).create(
+        return self.env['ksw.fleet.allocate.wizard'].with_user(self.gm).create(
             {'addition_line_id': request.addition_line_ids.id})
-        return wizard.available_vehicle_ids
+
+    def _available(self, department):
+        return self._wizard(department).available_vehicle_ids
 
     def test_another_entitys_vehicle_is_never_offered(self):
         available = self._available(self.dept_b)
@@ -75,10 +77,12 @@ class TestDocumentsOnlyAndStopped(TransactionCase):
         self.assertFalse(self.stopped.x_custody_ids.filtered(lambda c: not c.date_to))
         self.assertEqual(self.stopped_at_ws.x_move_ids.filtered(lambda m: m.kind == 'holding').workshop_request_id,
                          workshop_request)
-        # The GM may give the first now; the second once the workshop is done.
-        available = self._available(self.dept_b)
-        self.assertIn(self.stopped, available)
-        self.assertNotIn(self.stopped_at_ws, available)
+        # The GM may give the first now; the second is given now too, but
+        # moves only once the workshop is done.
+        wizard = self._wizard(self.dept_b)
+        self.assertIn(self.stopped, wizard.available_vehicle_ids)
+        self.assertNotIn(self.stopped, wizard.after_checkup_vehicle_ids)
+        self.assertIn(self.stopped_at_ws, wizard.after_checkup_vehicle_ids)
         # From now on, stopping keeps the vehicle in its department.
         fresh = self.env['ksw.fleet.vehicle'].create({'name': 'DS-T5', 'vehicle_type': 'trailer',
                                                       'x_department_id': self.dept_b.id})

@@ -71,6 +71,13 @@ class KswFleetVehicle(models.Model):
     def write(self, vals):
         if 'x_custodian_id' in vals and not self.env.context.get('ksw_custody_change') and not self.env.su:
             raise UserError(_('The custodian changes only through an approved vehicle handover form (HR-12).'))
+        # Dec 2026: the driver is Vehicle Custody's. The usual driver mirrors the
+        # custodian (see _ksw_set_custodian), so it is refused from anywhere
+        # else; a write that leaves it as it is passes.
+        if 'driver_id' in vals and not self.env.context.get('ksw_custody_change') and not self.env.su \
+                and any(v.driver_id.id != (vals['driver_id'] or False) for v in self):
+            raise UserError(_('The driver of a vehicle changes in Vehicle Custody (Change a Driver), '
+                              'with the custody.'))
         return super().write(vals)
 
     def _ksw_is_driven(self):
@@ -121,13 +128,13 @@ class KswFleetVehicle(models.Model):
             if employee:
                 History.create({'vehicle_id': vehicle.id, 'employee_id': employee.id, 'date_from': date,
                                 'source': source, 'note': note})
-            vals = {'x_custodian_id': employee.id}
-            # A default driver who was only the custodian leaves with him (T134
-            # kept naming Asim after he moved to T138); one set apart, from
-            # Water Delivery, stays.
-            if vehicle.driver_id and vehicle.driver_id == vehicle.x_custodian_id:
-                vals['driver_id'] = employee.id
-            vehicle.with_context(ksw_custody_change=True).write(vals)
+            # The usual driver is the custodian (Dec 2026): Fleet Management,
+            # deliveries and reports read driver_id, and it must say what
+            # Vehicle Custody says. It used to move only when it already
+            # matched, so the 159 vehicles seeded from the BAS/department lists
+            # never showed a driver (KSWCO, 66 of Mishal's 102 tankers).
+            vehicle.with_context(ksw_custody_change=True).write(
+                {'x_custodian_id': employee.id, 'driver_id': employee.id})
         return True
 
     @api.model

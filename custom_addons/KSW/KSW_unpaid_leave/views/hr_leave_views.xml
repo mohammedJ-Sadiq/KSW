@@ -15,42 +15,11 @@
                 <field name="x_is_unpaid_leave_type" invisible="1"/>
             </xpath>
 
-            <!-- ===== Widen multi-step button visibility ===== -->
-
-            <!-- Step 1 – DM: also show for unpaid_multi -->
-            <xpath expr="//button[@name='action_dm_approve']" position="attributes">
-                <attribute name="invisible">
-                    (x_annual_approval_state != 'pending_dm') or not id or (validation_type != 'annual_multi' and validation_type != 'unpaid_multi')
-                </attribute>
-            </xpath>
-
-            <!-- Step 2 – HR: also show for unpaid_multi -->
-            <xpath expr="//button[@name='action_hr_approve']" position="attributes">
-                <attribute name="invisible">
-                    (x_annual_approval_state != 'pending_hr') or not id or (validation_type != 'annual_multi' and validation_type != 'unpaid_multi')
-                </attribute>
-            </xpath>
-
-            <!-- Step 3 – GM Initial: also show for unpaid_multi -->
-            <xpath expr="//button[@name='action_gm_initial_approve']" position="attributes">
-                <attribute name="invisible">
-                    (x_annual_approval_state != 'pending_gm_initial') or not id or (validation_type != 'annual_multi' and validation_type != 'unpaid_multi')
-                </attribute>
-            </xpath>
-
-            <!-- Step 4 – Accounting: show for both annual_multi and unpaid_multi -->
-            <xpath expr="//button[@name='action_acc_approve']" position="attributes">
-                <attribute name="invisible">
-                    (x_annual_approval_state != 'pending_acc') or not id or (validation_type != 'annual_multi' and validation_type != 'unpaid_multi')
-                </attribute>
-            </xpath>
-
-            <!-- Step 5 – GM Final: also show for unpaid_multi -->
-            <xpath expr="//button[@name='action_gm_final_approve']" position="attributes">
-                <attribute name="invisible">
-                    (x_annual_approval_state != 'pending_gm_final') or not id or (validation_type != 'annual_multi' and validation_type != 'unpaid_multi')
-                </attribute>
-            </xpath>
+            <!-- The five approve buttons keep the visibility KSW_annual_leave gives them
+                 (x_can_dm_approve and the other per-user flags): those flags follow the step
+                 and the person, whatever the leave type. Overriding them here by step and
+                 type alone offered every approve button to anyone who could open the
+                 request, the requesting employee included (Dec 2026). -->
 
             <!-- ===== Statusbar: unpaid chain has no signature step ===== -->
             <!-- Hide the shared 7-step statusbar for unpaid leaves and show

@@ -27,7 +27,12 @@ suspense account the employee is held out, as before.
 """
 from markupsafe import Markup
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
+from odoo.tools.date_utils import end_of
+
+# Commissions follow the department that recorded them, not the salary rules.
+COMMISSION = 'COMMISSION'
 
 DEDUCTION_TREATMENTS = [
     ('spread', 'Spread over the earnings'),
@@ -143,6 +148,21 @@ class KswPayrollPostingMap(models.Model):
         'ksw.payroll.posting.category', string='Category',
         help='Empty: the wage and every category without a row of its own.')
     account_id = fields.Many2one('account.account', required=True)
+    category_code = fields.Char(related='category_id.code')
+    date_from = fields.Date(
+        string='Commissions From',
+        help='Commissions row only: the first commission month booked on this account. '
+             'Earlier months keep the account of their pay component, so what BAS already '
+             'holds is not reversed.')
+
+    @api.constrains('category_id', 'date_from')
+    def _check_commission_from(self):
+        for row in self:
+            if row.category_id.code == COMMISSION and not row.date_from:
+                raise ValidationError(_(
+                    'Say from which commission month %(group)s uses its own commission account '
+                    '(Commissions From). Months already exported would otherwise be reversed and '
+                    'posted again.', group=row.group_id.name))
 
     _group_category_unique = models.Constraint(
         'unique(group_id, category_id)', 'One account per posting group and category.')
@@ -262,6 +282,24 @@ class KswPayrollPosting(models.AbstractModel):
         return staff.default_group_id
 
     @api.model
+    def _commission_rows(self, period):
+        """The Commissions rows of the posting groups in force for a month."""
+        return self.env['ksw.payroll.posting.map'].sudo().search([
+            ('category_id.code', '=', COMMISSION),
+            # Any day of the month means the whole month.
+            ('date_from', '<=', end_of(period, 'month')),
+            ('group_id.active', '=', True)])
+
+    @api.model
+    def _commission_account(self, department, rows):
+        """The commission account of the department's posting group, among
+        ``rows``. Empty: its pay components keep theirs."""
+        dept = department.sudo()
+        while dept and not dept.x_posting_group_id:
+            dept = dept.parent_id
+        return rows.filtered(lambda r: r.group_id == dept.x_posting_group_id)[:1].account_id
+
+    @api.model
     def _account(self, employee, group, category):
         """His exceptions first, then his group's map; in each, the row for the
         category, else the row without one. Empty when nothing answers."""
@@ -286,7 +324,7 @@ class HrEmployee(models.Model):
                  'x_posting_exception_ids.account_id', 'department_id')
     def _compute_posting_preview(self):
         Posting = self.env['ksw.payroll.posting']
-        categories = self.env['ksw.payroll.posting.category'].search([])
+        categories = self.env['ksw.payroll.posting.category'].search([('code', '!=', COMMISSION)])
         _ = self.env._
         for employee in self:
             company = employee.company_id or self.env.company

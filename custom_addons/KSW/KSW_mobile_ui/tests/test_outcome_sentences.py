@@ -23,6 +23,19 @@ class TestOutcomeSentences(TransactionCase):
         self.assertEqual(row['title'], 'Outcome Test')
         self.assertEqual(row['subtitle'], sentence)
 
+    def test_loan_in_its_chain_says_its_step(self):
+        """A loan is `draft` until it is paid out: My requests and the waiting
+        row say "Pending DM Approval" and "Loan", not "Draft" and the model's
+        name (Dec 2026)."""
+        loan_type = self.env['ksw.deduction.type'].search([('is_loan', '=', True)], limit=1)
+        if not loan_type:
+            self.skipTest('no loan type in this database')
+        loan = self.env['ksw.deduction'].new({
+            'type_id': loan_type.id, 'state': 'draft', 'approval_state': 'pending_dm'})
+        labels = dict(loan._fields['approval_state']._description_selection(self.env))
+        self.assertEqual(loan._ksw_todo_subtitle(), labels['pending_dm'])
+        self.assertEqual(loan._ksw_request_kind(), 'Loan')
+
     def test_plain_model_has_no_outcome(self):
         partner = self.env['res.partner'].create({'name': 'No Outcome'})
         self.assertFalse(partner._ksw_has_outcome())

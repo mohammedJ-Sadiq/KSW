@@ -309,7 +309,10 @@
         // stands on the first line, its key facts flowing on the next, labels
         // only where a bare value means nothing (numbers, flags). The rows of
         // a screen share one white card, split by hairlines.
-        tbody:not(:has(tr.o_data_row, tr.o_group_header)),
+        // An empty list inside a form still offers "Add a line": without
+        // that exception the first line of a request could not be added on a
+        // phone (vehicle / employee release and request, Dec 2026).
+        tbody:not(:has(tr.o_data_row, tr.o_group_header, .o_field_x2many_list_row_add)),
         .o_list_table:not(:has(tr.o_data_row, tr.o_group_header)) tfoot,
         tfoot tr:not(:has(td span)) {
             display: none !important;
@@ -403,9 +406,23 @@
             &.o_list_record_selector,
             &.o_handle_cell,
             &.o_list_activity_cell,
-            // A flag shows only when it is set, as its own word.
-            &:has(input[type="checkbox"]:not(:checked)) {
+            // A flag shows only when it is set, as its own word. A switch
+            // the reader is asked to set from the list is not such a flag:
+            // "Seen" on a loan check was hidden until its row was tapped,
+            // and the loan could not be approved without it (Dec 2026).
+            &:has(input[type="checkbox"]:not(:checked)):not(:has(.o_boolean_toggle input:not(:disabled))) {
                 display: none !important;
+            }
+        }
+        // That switch keeps its control and says what it sets: "Seen".
+        tr.o_data_row:not(.o_selected_row) > td:has(.o_boolean_toggle input:not(:disabled)) {
+            align-items: center;
+            color: $ksw-ink;
+            &::before {
+                content: attr(data-label);
+                height: auto;
+                align-self: center;
+                margin-inline-end: 8px;
             }
         }
         // Numbers say what they count: "Days 11", "Amount 1,500.00".
@@ -420,7 +437,7 @@
                 margin-inline-end: 4px;
             }
         }
-        tr.o_data_row > td:has(input[type="checkbox"]:checked) {
+        tr.o_data_row > td:has(input[type="checkbox"]:checked):not(:has(.o_boolean_toggle input:not(:disabled))) {
             color: $ksw-ink;
             font-weight: 500;
             .o-checkbox,
@@ -434,6 +451,59 @@
                 height: auto;
                 align-self: baseline;
                 color: inherit;
+            }
+        }
+        // The line being edited is a small form, not a card: one field per
+        // line, its label before it. Drawn as a card its labels overlapped
+        // and a flag that was not ticked had no box to tick ("With Driver"
+        // on a vehicle release could not be set on a phone, Dec 2026).
+        tr.o_data_row.o_selected_row {
+            display: block;
+            padding: 4px 14px;
+            clip-path: none;
+            &::before {
+                display: none;
+            }
+            > td.o_data_cell:not(.o_handle_cell) {
+                display: flex !important;
+                align-items: center;
+                gap: 10px;
+                width: 100% !important;
+                min-height: 44px;
+                margin: 0 !important;
+                padding: 4px 0 !important;
+                border-bottom: 1px solid #eef0f3 !important;
+                color: $ksw-ink;
+                font-size: 15px;
+                font-weight: 400;
+                &::before {
+                    display: block !important;
+                    content: attr(data-label);
+                    flex: 0 0 36%;
+                    align-self: center;
+                    height: auto;
+                    padding: 0;
+                    background: none;
+                    color: $ksw-muted;
+                    font-size: 13px;
+                    font-weight: 400;
+                }
+                > .o_field_widget {
+                    flex: 1 1 0;
+                    min-width: 0;
+                }
+                .o-checkbox,
+                .o_field_boolean,
+                .o_boolean_toggle,
+                .form-check {
+                    display: inline-flex !important;
+                }
+            }
+            // A read-only fact with nothing in it yet takes no line.
+            > td.o_data_cell.o_readonly_modifier:not(.o_handle_cell):has(.o_field_widget > span:empty:only-child),
+            > td.o_data_cell.o_readonly_modifier:not(.o_handle_cell):has(.o_many2one:empty),
+            > td.o_data_cell.o_readonly_modifier:not(.o_handle_cell):has(.o_field_widget:empty) {
+                display: none !important;
             }
         }
         // The title: the first column, or the column a view marks ksw_m_title,
@@ -740,6 +810,43 @@
         }
         tr.o_data_row > td.o_data_cell + td.o_data_cell {
             border-top: 1px solid $border-color !important;
+        }
+        // A row that is not being edited is a wrapping line of cells (the
+        // list rules above reach an embedded list too), so a label keeps its
+        // own width and stays in one piece. At a fixed 42% of a small cell it
+        // broke mid-word: "Mont h", "Amoun t" on a loan's installments.
+        tr.o_data_row:not(.o_selected_row) > td.o_data_cell {
+            align-items: baseline;
+            gap: 6px;
+            &::before {
+                flex: 0 0 auto;
+                align-self: baseline;
+                height: auto;
+                white-space: nowrap;
+            }
+        }
+        // Arabic. The label's dot sits in its gutter, on the right. A number
+        // cell is left-to-right (so "506.00 SAR" keeps its order): its label
+        // still comes first, on the right, and the row's own number follows
+        // the page. Before: «506.00 SAR المبلغ», glued to the cell beside it.
+        // rtl:ignore, as in core's list_renderer.scss: these values are
+        // already the Arabic ones, and the RTL bundle would flip them back.
+        .o_rtl & tr.o_data_row:not(.o_selected_row) > td.o_data_cell {
+            &::before {
+                /*rtl:ignore*/
+                background-position: 100% 50%;
+            }
+            &.o_list_number:first-child {
+                /*rtl:ignore*/
+                direction: rtl;
+            }
+            &.o_list_number:not(:first-child) {
+                flex-direction: row-reverse;
+                &::before {
+                    /*rtl:ignore*/
+                    direction: rtl;
+                }
+            }
         }
         // Row buttons (delete, duplicate, explain) share one line at the end.
         tr.o_data_row {

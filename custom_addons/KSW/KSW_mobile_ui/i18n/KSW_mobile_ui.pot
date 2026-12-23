@@ -384,6 +384,7 @@ msgstr ""
 #. module: KSW_mobile_ui
 #. odoo-python
 #: code:addons/KSW_mobile_ui/models/phone_shell.py:0
+#: code:addons/KSW_mobile_ui/models/request_outcomes.py:0
 msgid "Loan"
 msgstr ""
 
@@ -539,7 +540,7 @@ msgstr ""
 
 #. module: KSW_mobile_ui
 #: model_terms:ir.ui.view,arch_db:KSW_mobile_ui.view_water_tanker_form_mobile
-msgid "Pick a driver first: the clients belong to the driver of this tanker."
+msgid "No driver: the clients belong to the driver, who is handed this tanker in Vehicle Custody."
 msgstr ""
 
 #. module: KSW_mobile_ui
