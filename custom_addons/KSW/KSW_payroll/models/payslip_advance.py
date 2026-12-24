@@ -327,6 +327,10 @@ class HrPayslipRun(models.Model):
         help='For salaries paid before the month ends: days from this date (included) to the end of the '
              'period are paid as worked. After the month they are compared with the real attendance and '
              'the difference is deducted from the next payslip. Leave empty for a normal month.')
+    x_sheets_due = fields.Date(
+        string='Attendance Sheets Due By', copy=False,
+        help='The last day supervisors may send the attendance sheets of this month. They are reminded '
+             'automatically two days before and on the day. Empty: the day the salaries are paid in advance from.')
     x_advance_review_ids = fields.One2many('ksw.advance.review', 'run_id', string='Reviews of Days Paid in Advance')
     x_advance_review_count = fields.Integer(compute='_compute_advance_review_count', compute_sudo=True)
     x_advance_can_edit = fields.Boolean(compute='_compute_advance_can_edit')
@@ -336,6 +340,12 @@ class HrPayslipRun(models.Model):
         string='Supervisors Holding Them', compute='_compute_advance_checks', compute_sudo=True)
     x_advance_missing_punches = fields.Integer(
         string='Missing Punches Undecided', compute='_compute_advance_checks', compute_sudo=True)
+
+    @api.constrains('x_sheets_due', 'date_start', 'date_end')
+    def _check_sheets_due(self):
+        for run in self:
+            if run.x_sheets_due and not run.date_start < run.x_sheets_due <= run.date_end:
+                raise ValidationError(_('Attendance Sheets Due By must be a day of this period.'))
 
     @api.constrains('x_advance_from', 'date_start', 'date_end')
     def _check_advance_from(self):
@@ -405,9 +415,15 @@ class HrPayslipRun(models.Model):
         paid = self.env['hr.payslip'].sudo().search([
             ('employee_id', 'in', sheets.employee_id.ids), ('state', '=', 'done'),
             ('date_from', '<=', self.date_end), ('date_to', '>=', self.date_start)]).employee_id
-        return sheets.filtered(lambda s: s.employee_id not in paid)
+        # Still away on the due day: payroll leaves them out, sent or not.
+        due = self._ksw_sheets_due() or self.date_end
+        away = self.env['hr.leave'].sudo().search([
+            ('employee_id', 'in', sheets.employee_id.ids), ('state', '=', 'validate'),
+            ('x_return_state', '=', 'on_vacation'), ('request_date_from', '<', due),
+            ('request_date_to', '>=', due)]).employee_id
+        return sheets.filtered(lambda s: s.employee_id not in paid | away)
 
-    @api.depends('x_advance_from', 'date_start', 'date_end', 'state')
+    @api.depends('x_advance_from', 'x_sheets_due', 'date_start', 'date_end', 'state')
     def _compute_advance_checks(self):
         for run in self:
             run.x_advance_unsent_sheets = run.x_advance_unsent_supervisors = run.x_advance_missing_punches = 0
@@ -421,40 +437,63 @@ class HrPayslipRun(models.Model):
                 ('check_in', '>=', fields.Datetime.to_datetime(run.date_start)),
                 ('check_in', '<', fields.Datetime.to_datetime(run.x_advance_from))])
 
+    def _ksw_sheets_due(self):
+        """The last day the attendance sheets of this early run are accepted."""
+        self.ensure_one()
+        return self.x_sheets_due or self.x_advance_from
+
+    def _ksw_remind_sheets_due(self):
+        """Ask every supervisor, in their own language, for the sheets they
+        still hold. Returns ``(supervisors told, what to say about it)``.
+
+        A supervisor never sends their own sheet, so it is not asked of them."""
+        self.ensure_one()
+        sheets = self._ksw_advance_unsent()
+        Sheet = self.env['ksw.attendance.sheet'].sudo()
+        others = sheets.filtered(
+            lambda s: s.manager_id.user_id and s.manager_id != s.employee_id
+            and s.employee_id.user_id != s.manager_id.user_id)
+        link = '%s/odoo/action-KSW_attendance_sheet.action_ksw_attendance_sheet_waiting' % self.get_base_url()
+        for manager in others.manager_id:
+            user = manager.user_id
+            env = self.with_context(lang=user.lang).env
+            mine = others.filtered(lambda s: s.manager_id == manager).with_context(lang=user.lang)
+            due = format_date(env, self._ksw_sheets_due(), date_format='EEEE d MMMM')
+            body = Markup('<p>%s</p><p>%s</p><ol><li>%s</li><li>%s</li><li>%s</li></ol><p>%s</p>') % (
+                env._('Salaries of %(month)s are paid early. Send the attendance sheets of your team to payroll by '
+                      '%(due)s: that is the last day they are accepted, not the last day of the month.',
+                      month=format_date(env, self.date_start, date_format='MMMM y'), due=due),
+                env._('Sheets you still have to send: %(n)s', n=len(mine)),
+                env._('Mark the days each employee was absent, up to the day you send the sheet.'),
+                env._('Leave the remaining days of the month as present. They are paid as worked, and you review '
+                      'them after the month ends.'),
+                env._('Press Confirm and Send to Payroll. On the list, it sends your whole team at once.'),
+                env._('A sheet that is not sent is paid as zero attendance.'))
+            stuck = [(sheet, sheet._confirmation_blockers()) for sheet in mine]
+            rows = Markup('').join(
+                Markup('<li><b>%s</b>: %s</li>') % ((sheet.employee_id.name or '').strip(), ' '.join(why[0].split()))
+                for sheet, why in stuck if why)
+            if rows:
+                body += Markup('<p>%s</p><ul>%s</ul>') % (
+                    env._('These need something fixed before they can be sent:'), rows)
+            body += Markup('<p><a href="%s">%s</a></p>') % (link, env._('Open my attendance sheets'))
+            Sheet._notify_partners(
+                user.partner_id, env._('Attendance sheets due by %(due)s: %(n)s employees', due=due, n=len(mine)), body)
+        told, left = len(others.manager_id), len(sheets - others)
+        message = _('%(n)s supervisors were reminded.', n=told)
+        if left:
+            message += ' ' + _("%(n)s sheets wait for the Sheet Manager: a supervisor's own, or no supervisor with a "
+                               'login.', n=left)
+        self.sudo().message_post(body=message, subtype_xmlid='mail.mt_note')
+        return told, message
+
     def action_advance_remind_supervisors(self):
-        """Ask every supervisor for the sheets he still holds: the month-end
-        reminder only goes out on the last day, too late for an early run."""
         self.ensure_one()
         if not self.env.su and not self.env.user.has_group('om_hr_payroll.group_hr_payroll_user'):
             raise UserError(_('Only the payroll team may remind the supervisors.'))
         if not self.x_advance_from:
             raise UserError(_('Set Paid in Advance From first.'))
-        sheets = self._ksw_advance_unsent()
-        Sheet = self.env['ksw.attendance.sheet'].sudo()
-        told = 0
-        for manager in sheets.manager_id:
-            user = manager.user_id
-            if not user:
-                continue
-            mine = sheets.filtered(lambda s: s.manager_id == manager)
-            told += 1
-            Sheet._notify_partners(
-                user.partner_id,
-                _('Salaries are paid early: %(n)s attendance sheets needed', n=len(mine)),
-                Markup('<p>%(lead)s</p><p>%(how)s</p><p>%(risk)s</p>') % {
-                    'lead': _('The salaries of %(month)s are paid before the month ends, and %(n)s attendance '
-                              'sheets of your team are not sent to payroll yet.',
-                              month=format_date(self.env, self.date_start, date_format='MMMM y'), n=len(mine)),
-                    'how': _('Mark the absences up to today, then press Confirm & Send to Payroll. Days from '
-                             '%(day)s are paid as worked; you review them after the month ends.',
-                             day=format_date(self.env, self.x_advance_from, date_format='d MMMM')),
-                    'risk': _('A sheet that is not sent is paid as zero attendance.'),
-                })
-        orphans = len(sheets.filtered(lambda s: not s.manager_id.user_id))
-        message = _('%(n)s supervisors were reminded.', n=told)
-        if orphans:
-            message += ' ' + _('%(n)s sheets have no supervisor with a login: the Sheet Manager sends them.', n=orphans)
-        self.sudo().message_post(body=message, subtype_xmlid='mail.mt_note')
+        _told, message = self._ksw_remind_sheets_due()
         return {'type': 'ir.actions.client', 'tag': 'display_notification',
                 'params': {'title': _('Reminder Sent'), 'message': message, 'type': 'success', 'sticky': False}}
 
@@ -515,6 +554,21 @@ class HrAttendance(models.Model):
 
 class KswAttendanceSheet(models.Model):
     _inherit = 'ksw.attendance.sheet'
+
+    @api.model
+    def _cron_month_end_confirmation_reminder(self, force=False):
+        """A month paid early is chased for its own due day: two days before,
+        and on the day. The last day of the month would be too late, and says
+        nothing true once the salaries are out."""
+        today = fields.Date.context_today(self)
+        runs = self.env['hr.payslip.run'].sudo().search([
+            ('x_advance_from', '!=', False), ('date_start', '<=', today), ('date_end', '>=', today)])
+        if force or not runs:
+            return super()._cron_month_end_confirmation_reminder(force=force)
+        run = runs.filtered(lambda r: r.state == 'draft').sorted(lambda r: r._ksw_sheets_due())[:1]
+        if not run or today not in (run._ksw_sheets_due() - timedelta(days=2), run._ksw_sheets_due()):
+            return 0
+        return run._ksw_remind_sheets_due()[0]
 
     def _ksw_advance_slip(self):
         """The payslip that paid this month ahead, while it is not settled."""

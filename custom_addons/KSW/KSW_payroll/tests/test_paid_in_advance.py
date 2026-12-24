@@ -5,6 +5,8 @@ August 2026 stands for the month: paid from Wednesday the 26th, Friday is the
 """
 from datetime import date, datetime, timedelta
 
+from freezegun import freeze_time
+
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import TransactionCase, new_test_user as _new_test_user, tagged
 
@@ -434,7 +436,43 @@ class TestPaidInAdvance(PaidInAdvanceCommon):
         self.assertEqual(run.x_advance_unsent_sheets, len(unsent))
         run.with_user(self.pay_user).action_advance_remind_supervisors()
         told = self.env['mail.message'].search([('partner_ids', 'in', self.sup_user.partner_id.ids)], limit=1)
-        self.assertIn('attendance sheets', told.subject)
+        self.assertIn('due by Wednesday 26 August', told.subject)
+        run.x_sheets_due = date(2026, 8, 27)
+        self.assertEqual(run._ksw_sheets_due(), date(2026, 8, 27))
+        with self.assertRaises(ValidationError):
+            run.x_sheets_due = date(2026, 9, 1)
+
+    def _reminders(self):
+        return self.env['mail.message'].search_count([('partner_ids', 'in', self.sup_user.partner_id.ids)])
+
+    def test_the_reminder_follows_the_due_day_not_the_month_end(self):
+        self._sheet(confirm=False)
+        run = self._run()
+        run.x_sheets_due = date(2026, 8, 27)
+        Sheet = self.env['ksw.attendance.sheet']
+        sent = {}
+        for day in (24, 25, 26, 27, 31):
+            before = self._reminders()
+            with freeze_time('2026-08-%d 06:00:00' % day):
+                Sheet._cron_month_end_confirmation_reminder()
+            sent[day] = self._reminders() - before
+        self.assertEqual(sent, {24: 0, 25: 1, 26: 0, 27: 1, 31: 0})
+        run.x_advance_from = False
+        with freeze_time('2026-08-31 06:00:00'):
+            Sheet._cron_month_end_confirmation_reminder()
+        self.assertEqual(self._reminders() - before, 1, 'a normal month keeps its last-day reminder')
+
+    def test_nobody_is_asked_for_a_sheet_they_cannot_send(self):
+        away = self._employee('Advance Away', x_is_attendance_sheet=True)
+        for employee in (self.clerk, away):
+            self._sheet(employee, confirm=False)
+        self._leave(away, self.unpaid, date(2026, 8, 20), date(2026, 9, 5)).x_return_state = 'on_vacation'
+        run = self._run()
+        self.assertNotIn(away, run._ksw_advance_unsent().employee_id)
+        self.clerk.user_id = self.sup_user    # the supervisor's own sheet
+        before = self._reminders()   # the leave request itself told the supervisor
+        self.assertIn('Sheet Manager', run._ksw_remind_sheets_due()[1])
+        self.assertEqual(self._reminders(), before)
 
     def test_the_wizard_generates_days_paid_ahead(self):
         self._work_until(self.puncher, date(2026, 8, 25))

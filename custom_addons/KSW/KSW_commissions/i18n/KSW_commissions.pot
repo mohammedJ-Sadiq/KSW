@@ -15511,3 +15511,45 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_recurring_form
 msgid "How Much and When"
 msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/hr_leave.py:0
+msgid "deleted since"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/hr_leave.py:0
+msgid "no longer approved"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/hr_leave.py:0
+msgid "now %(amount)s"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/hr_leave.py:0
+msgid "no longer payable on this request"
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/hr_leave.py:0
+msgid "Approve it again in Commissions, or use Return to Approver to send the request back to Accounting to recalculate."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/hr_leave.py:0
+msgid "Use Return to Approver to send the request back to Accounting to recalculate."
+msgstr ""
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/hr_leave.py:0
+msgid "%(employee)s's settlement no longer matches what Accounting checked. These commissions were counted and would now be left out:\n%(rows)s\n\n%(way_out)s"
+msgstr ""

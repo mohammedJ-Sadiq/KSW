@@ -227,6 +227,13 @@ class HrLeave(models.Model):
             })
 
     def write(self, vals):
+        if vals.get('x_annual_approval_state') in (
+                'pending_employee_signature', 'approved'):
+            # GM final approval. Checked on the transition, not on the
+            # button: unpaid leave approves through a method of its own.
+            self.filtered(
+                lambda l: l.x_annual_approval_state == 'pending_gm_final'
+            )._check_counted_commissions_payable()
         res = super().write(vals)
         if vals.get('x_annual_approval_state') == 'pending_acc':
             first_time = self.filtered(
@@ -235,6 +242,63 @@ class HrLeave(models.Model):
             if first_time:
                 first_time._latch_commission_entries()
         return res
+
+    def _check_counted_commissions_payable(self):
+        """Refuse GM final approval when the payslip would leave out a
+        commission Accounting counted at Step 4.
+
+        KSWCO leave 5449 (Dec 2026): Accounting checked 2,775; reopening
+        November took the approval off 945 of it, and the settlement went
+        out on 1,830 with only a note on the page. Asked through
+        ``_commission_entries_for_payslip``, so this and the payslip cannot
+        disagree. What another payment has paid since is rightly left out
+        and does not stop anything; nor does a commission approved after
+        Accounting's check, which the monthly run pays.
+
+        Not exempt under ``env.su``: a wrong total is as wrong from there.
+        """
+        for leave in self:
+            counted = leave.sudo().x_commission_snapshot_ids.filtered(
+                'included')
+            if not counted:
+                continue
+            fine = (leave._commission_entries_for_payslip(leave)
+                    | leave._commission_entries_paid_elsewhere(
+                        counted.entry_id))
+            missing = counted.filtered(lambda l, ok=fine: l.entry_id not in ok)
+            if not missing:
+                continue
+            rows, unapproved = [], False
+            for line in missing:
+                entry = line.entry_id
+                if not entry:
+                    why = _('deleted since')
+                elif entry.state != 'approved':
+                    why = _('no longer approved')
+                    unapproved = True
+                elif float_compare(entry.amount, line.amount,
+                                   precision_digits=2) != 0:
+                    why = _('now %(amount)s',
+                            amount='{:,.2f}'.format(entry.amount))
+                else:
+                    why = _('no longer payable on this request')
+                rows.append('\u2022 %s, %s: %s (%s)' % (
+                    line.pay_type or '',
+                    format_date(self.env, line.period, date_format='MMMM y')
+                    if line.period else '',
+                    '{:,.2f}'.format(line.amount), why))
+            way_out = _(
+                "Approve it again in Commissions, or use Return to Approver "
+                "to send the request back to Accounting to recalculate."
+            ) if unapproved else _(
+                "Use Return to Approver to send the request back to "
+                "Accounting to recalculate.")
+            raise UserError(_(
+                "%(employee)s's settlement no longer matches what Accounting "
+                "checked. These commissions were counted and would now be "
+                "left out:\n%(rows)s\n\n%(way_out)s",
+                employee=(leave.employee_id.sudo().name or '').strip(),
+                rows='\n'.join(rows), way_out=way_out))
 
     def action_refresh_commission_entries(self):
         """Step 4 only, this request's accountant only: fetch again."""

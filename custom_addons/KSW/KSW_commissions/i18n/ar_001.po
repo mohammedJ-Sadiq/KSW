@@ -16688,3 +16688,45 @@ msgstr "لمن وماذا"
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_recurring_form
 msgid "How Much and When"
 msgstr "كم ومتى"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/hr_leave.py:0
+msgid "deleted since"
+msgstr "حُذف بعد ذلك"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/hr_leave.py:0
+msgid "no longer approved"
+msgstr "لم يعد معتمداً"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/hr_leave.py:0
+msgid "now %(amount)s"
+msgstr "أصبح %(amount)s"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/hr_leave.py:0
+msgid "no longer payable on this request"
+msgstr "لم يعد يُصرف ضمن هذا الطلب"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/hr_leave.py:0
+msgid "Approve it again in Commissions, or use Return to Approver to send the request back to Accounting to recalculate."
+msgstr "اعتمده من جديد في العمولات، أو استخدم «إعادة إلى المعتمد» لإرجاع الطلب إلى المحاسبة لإعادة الاحتساب."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/hr_leave.py:0
+msgid "Use Return to Approver to send the request back to Accounting to recalculate."
+msgstr "استخدم «إعادة إلى المعتمد» لإرجاع الطلب إلى المحاسبة لإعادة الاحتساب."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/hr_leave.py:0
+msgid "%(employee)s's settlement no longer matches what Accounting checked. These commissions were counted and would now be left out:\n%(rows)s\n\n%(way_out)s"
+msgstr "لم تعد تسوية %(employee)s مطابقة لما راجعته المحاسبة. احتُسبت هذه العمولات وستُستبعد الآن:\n%(rows)s\n\n%(way_out)s"

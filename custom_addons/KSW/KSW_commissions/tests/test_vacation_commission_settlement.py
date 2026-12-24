@@ -514,6 +514,116 @@ class TestCommissionLatch(_SettlementCommon):
         self.assertEqual(leave.x_commission_live_total, 1000.0)
 
 
+class TestApprovedAmountIsTheCheckedAmount(_SettlementCommon):
+    """GM final approval stops when a commission Accounting counted would be
+    left out of the payslip.
+
+    KSWCO leave 5449 (Dec 2026): Accounting checked 2,775, reopening the
+    month took the approval off 945 of it, and the end-of-service payslip
+    went out on 1,830.
+    """
+
+    def _at_gm_final(self, leave_type=None):
+        leave = self._leave(leave_type)
+        leave.sudo().write({'x_annual_approval_state': 'pending_acc'})
+        leave.sudo().write({'x_annual_approval_state': 'pending_gm_final'})
+        self.assertEqual(leave.x_commission_entries_total, 1000.0)
+        return leave
+
+    def _refused(self, leave):
+        with self.assertRaises(UserError) as caught:
+            leave.sudo().action_gm_final_approve()
+        self.assertEqual(leave.x_annual_approval_state, 'pending_gm_final')
+        return str(caught.exception)
+
+    def _approved(self, leave):
+        leave.sudo().action_gm_final_approve()
+        slip = self.env['hr.payslip'].search([
+            ('x_leave_id', '=', leave.id), ('state', '=', 'done')])
+        self.assertEqual(len(slip), 1)
+        return self._com_inputs(slip)
+
+    def test_unchanged_goes_through(self):
+        self.assertEqual(sum(self._approved(self._at_gm_final()).values()),
+                         1000.0)
+
+    def test_no_longer_approved_stops_it_and_says_which(self):
+        leave = self._at_gm_final()
+        self.aug.batch_id.write({'state': 'submitted'})
+        message = self._refused(leave)
+        self.assertIn('300.00', message)
+        self.assertIn('no longer approved', message)
+        self.assertIn('Return to Approver', message)
+        self.assertNotIn('700.00', message, 'July is still fine.')
+
+    def test_way_out_approve_it_again(self):
+        leave = self._at_gm_final()
+        self.aug.batch_id.write({'state': 'submitted'})
+        self._refused(leave)
+        self.aug.batch_id.write({'state': 'approved'})
+        self.assertEqual(sum(self._approved(leave).values()), 1000.0)
+
+    def test_way_out_accounting_recalculates(self):
+        leave = self._at_gm_final()
+        self.aug.batch_id.write({'state': 'submitted'})
+        self._refused(leave)
+        leave.sudo().write({'x_annual_approval_state': 'pending_acc'})
+        leave.sudo().action_refresh_commission_entries()
+        leave.sudo().write({'x_annual_approval_state': 'pending_gm_final'})
+        self.assertEqual(self._approved(leave),
+                         {'KSW_COM_%d' % self.jul.id: 700.0})
+
+    def test_a_changed_or_deleted_figure_stops_it(self):
+        leave = self._at_gm_final()
+        self.aug.write({'amount_override': 350.0})
+        message = self._refused(leave)
+        self.assertIn('now 350.00', message)
+        self.assertNotIn('Approve it again', message,
+                         'It is approved: only Accounting can take it in.')
+        leave.sudo().x_commission_snapshot_ids.filtered(
+            lambda l: l.entry_id == self.aug).write({'entry_id': False})
+        self.assertIn('deleted since', self._refused(leave))
+
+    def test_a_month_paid_since_does_not_stop_it(self):
+        leave = self._at_gm_final()
+        self._run_line(JUL, self.employee, 700.0, 'paid')
+        self.assertEqual(self._approved(leave),
+                         {'KSW_COM_%d' % self.aug.id: 300.0})
+
+    def test_a_later_commission_does_not_stop_it(self):
+        leave = self._at_gm_final()
+        self._entry(AUG, 50.0)
+        self.assertEqual(sum(self._approved(leave).values()), 1000.0)
+
+    def test_returning_it_is_never_blocked(self):
+        leave = self._at_gm_final()
+        self.aug.batch_id.write({'state': 'submitted'})
+        leave.sudo().write({'x_annual_approval_state': 'pending_acc'})
+        self.assertEqual(leave.x_annual_approval_state, 'pending_acc')
+
+    def test_annual_and_end_of_service_are_checked_too(self):
+        flags = [f for f in ('is_annual_leave', 'is_eos_leave')
+                 if f in self.env['hr.leave.type']._fields]
+        for flag in flags:
+            leave_type = self.env['hr.leave.type'].create({
+                'name': 'Settlement %s' % flag,
+                'requires_allocation': False,
+                'leave_validation_type': 'no_validation',
+                'request_unit': 'day', flag: True})
+            leave = self._leave(leave_type, date_to=date(2031, 8, 17)) \
+                if flag == 'is_eos_leave' else self._leave(
+                    leave_type, date_from=date(2031, 8, 18))
+            if flag == 'is_eos_leave':
+                leave.sudo().write({'x_eos_termination_reason': '85'})
+            leave.sudo().write({'x_annual_approval_state': 'pending_acc'})
+            leave.sudo().write({'x_annual_approval_state': 'pending_gm_final'})
+            self.aug.batch_id.write({'state': 'submitted'})
+            with self.subTest(flag=flag):
+                self.assertIn('300.00', self._refused(leave))
+            self.aug.batch_id.write({'state': 'approved'})
+            leave.sudo().unlink()
+
+
 class TestCommissionNeverPaidTwice(_SettlementCommon):
     """One commission, one payment — whichever of the run and the vacation
     (annual, unpaid or EOS) gets there first, the other sees it at once.

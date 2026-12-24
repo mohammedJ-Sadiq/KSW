@@ -242,6 +242,11 @@ msgid "Confirm Return"
 msgstr "تأكيد المباشرة"
 
 #. module: KSW_mobile_ui
+#: model_terms:ir.ui.view,arch_db:KSW_mobile_ui.ksw_attendance_sheet_view_kanban_mobile
+msgid "Confirm and Send to Payroll"
+msgstr "اعتماد وإرسال للرواتب"
+
+#. module: KSW_mobile_ui
 #: model_terms:ir.ui.view,arch_db:KSW_mobile_ui.hr_attendance_view_kanban_mobile
 msgid "Covered by Time Off"
 msgstr "مشمول بإجازة"

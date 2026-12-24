@@ -20,6 +20,7 @@ from markupsafe import Markup
 
 from odoo import _, api, models
 from odoo.exceptions import UserError
+from odoo.tools import float_compare
 
 
 #: Input code prefix for a commission entry paid on a vacation payslip —
@@ -133,6 +134,11 @@ class HrPayslip(models.Model):
         Cutting the link to the run line is what stops
         ``_unwind_loan_offset`` giving it back to pending when the confirm
         resyncs the month, and keeps it out of the month's BAS rows.
+
+        One the settlement covers only in part goes back to pending first:
+        the month never transferred that money, and a Paid installment
+        cannot be split (KSWCO leave 5449, PE00067: 2,280 of 2,775 covered,
+        and the GM could not approve).
         """
         held = self.env['ksw.deduction.line'].sudo().search([
             ('employee_id', '=', payslip.employee_id.id),
@@ -140,6 +146,10 @@ class HrPayslip(models.Model):
             ('state', '=', 'paid'),
             ('payslip_id', '=', False),
         ])
+        run_names = {
+            line.id: line.x_paid_via_pay_run_line_id.run_id.display_name or ''
+            for line in held}
+        self._ksw_release_short_installments(payslip, held)
         super()._sync_deductions_on_done(payslip)
         taken = held.filtered(lambda l: l.payslip_id == payslip)
         for line in taken:
@@ -152,19 +162,42 @@ class HrPayslip(models.Model):
                     'l_amt': _('Amount:'), 'amt': line.amount,
                     'why': _('%(run)s had settled it, but the vacation pays '
                              'that month instead, so %(slip)s collects it.',
-                             run=line.x_paid_via_pay_run_line_id.run_id
-                             .display_name or '',
+                             run=run_names[line.id],
                              slip=payslip.number or payslip.display_name),
                 },
                 subtype_xmlid='mail.mt_note',
             )
-        taken.with_context(_skip_installment_total_check=True).write({
-            'x_paid_via_pay_run_line_id': False,
-            'x_awaiting_commission': False,
-            'x_recover_from_run_id': False,
-            'x_recovery_date': False,
-            'x_recovery_by': False,
-        })
+        taken.with_context(_skip_installment_total_check=True).write(
+            self._KSW_CUT_RUN_LINK)
+
+    #: What ties an installment to the commission month that settled it.
+    _KSW_CUT_RUN_LINK = {
+        'x_paid_via_pay_run_line_id': False,
+        'x_awaiting_commission': False,
+        'x_recover_from_run_id': False,
+        'x_recovery_date': False,
+        'x_recovery_by': False,
+    }
+
+    @api.model
+    def _ksw_release_short_installments(self, payslip, held):
+        """Put back to pending the ``held`` installments this payslip does
+        not cover in full, so the settlement can split them (or leave them
+        owed). A deduction that had completed on one is active again, or
+        nothing would ever collect the rest."""
+        short_ids = {
+            int(i.code[8:]) for i in payslip.input_line_ids
+            if i.code and i.code.startswith('KSW_DED_')
+            and i.code[8:].isdigit()
+            and float_compare(i.x_ksw_uncollected or 0.0, 0.0,
+                              precision_digits=2) > 0}
+        short = held.filtered(lambda l: l.id in short_ids)
+        if not short:
+            return
+        short.with_context(_skip_installment_total_check=True).write(dict(
+            self._KSW_CUT_RUN_LINK, state='pending', x_settlement_date=False))
+        short.deduction_id.filtered(
+            lambda d: d.state == 'completed').write({'state': 'active'})
 
     # ------------------------------------------------------------------
     # Commission entries settled on a vacation payslip

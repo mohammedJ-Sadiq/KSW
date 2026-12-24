@@ -8,7 +8,17 @@
         <field name="name">ksw.attendance.sheet.kanban.mobile</field>
         <field name="model">ksw.attendance.sheet</field>
         <field name="arch" type="xml">
-            <kanban class="ksw_m_cards" sample="1">
+            <kanban class="ksw_m_cards" sample="1" create="0">
+                <!-- Same button as the list: nothing selected sends the
+                     supervisor's own team, selected cards send only those.
+                     create="0": a phone shows only the first button and folds
+                     the rest under More, and sheets are generated monthly;
+                     New stays on the list. -->
+                <header>
+                    <button name="action_confirm_my_team" type="object"
+                            string="Confirm and Send to Payroll" icon="fa-check"
+                            class="btn-primary" display="always"/>
+                </header>
                 <field name="state"/>
                 <field name="year"/>
                 <field name="x_is_blocked"/>

@@ -217,6 +217,11 @@
             display: none !important;
         }
     }
+    // A held card is selected, and header buttons act on it alone: the white
+    // backgrounds above hid core's highlight.
+    .o_kanban_renderer:is(.o_kanban_grouped, .o_kanban_ungrouped) .o_kanban_record.o_record_selected:not(.o_kanban_ghost) {
+        background: var(--KanbanColumn__highlight-selected);
+    }
     .o_kanban_renderer.o_kanban_grouped > .o_kanban_group {
         .o_kanban_header {
             margin: 0.25rem 0.75rem 0 !important;

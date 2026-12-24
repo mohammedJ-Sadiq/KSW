@@ -6244,13 +6244,6 @@ msgstr ""
 #. module: KSW_payroll
 #. odoo-python
 #: code:addons/KSW_payroll/models/payslip_advance.py:0
-msgid ""
-"%(n)s sheets have no supervisor with a login: the Sheet Manager sends them."
-msgstr ""
-
-#. module: KSW_payroll
-#. odoo-python
-#: code:addons/KSW_payroll/models/payslip_advance.py:0
 msgid "%(n)s supervisors were reminded."
 msgstr ""
 
@@ -6565,14 +6558,6 @@ msgid ""
 msgstr ""
 
 #. module: KSW_payroll
-#. odoo-python
-#: code:addons/KSW_payroll/models/payslip_advance.py:0
-msgid ""
-"Mark the absences up to today, then press Confirm & Send to Payroll. Days "
-"from %(day)s are paid as worked; you review them after the month ends."
-msgstr ""
-
-#. module: KSW_payroll
 #: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_day__final_status__missing
 #: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_day__status__missing
 msgid "Missing Punch"
@@ -6756,12 +6741,6 @@ msgstr ""
 
 #. module: KSW_payroll
 #. odoo-python
-#: code:addons/KSW_payroll/models/payslip_advance.py:0
-msgid "Salaries are paid early: %(n)s attendance sheets needed"
-msgstr ""
-
-#. module: KSW_payroll
-#. odoo-python
 #: code:addons/KSW_payroll/models/ksw_advance_review.py:0
 msgid ""
 "Salaries were paid before the month ended. Days from %(first)s to %(last)s "
@@ -6885,14 +6864,6 @@ msgstr ""
 
 #. module: KSW_payroll
 #. odoo-python
-#: code:addons/KSW_payroll/models/payslip_advance.py:0
-msgid ""
-"The salaries of %(month)s are paid before the month ends, and %(n)s "
-"attendance sheets of your team are not sent to payroll yet."
-msgstr ""
-
-#. module: KSW_payroll
-#. odoo-python
 #: code:addons/KSW_payroll/models/ksw_advance_review.py:0
 msgid "The selected employees are already confirmed."
 msgstr ""
@@ -6991,4 +6962,87 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_payroll/models/ksw_advance_review.py:0
 msgid "the supervisor"
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__x_sheets_due
+msgid "Attendance Sheets Due By"
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model.fields,help:KSW_payroll.field_hr_payslip_run__x_sheets_due
+msgid ""
+"The last day supervisors may send the attendance sheets of this month. They "
+"are reminded automatically two days before and on the day. Empty: the day "
+"the salaries are paid in advance from."
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+msgid "Attendance Sheets Due By must be a day of this period."
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+msgid ""
+"Salaries of %(month)s are paid early. Send the attendance sheets of your "
+"team to payroll by %(due)s: that is the last day they are accepted, not the "
+"last day of the month."
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+msgid "Sheets you still have to send: %(n)s"
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+msgid ""
+"Mark the days each employee was absent, up to the day you send the sheet."
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+msgid ""
+"Leave the remaining days of the month as present. They are paid as worked, "
+"and you review them after the month ends."
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+msgid ""
+"Press Confirm and Send to Payroll. On the list, it sends your whole team at "
+"once."
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+msgid "These need something fixed before they can be sent:"
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+msgid "Open my attendance sheets"
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+msgid "Attendance sheets due by %(due)s: %(n)s employees"
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+msgid ""
+"%(n)s sheets wait for the Sheet Manager: a supervisor's own, or no "
+"supervisor with a login."
 msgstr ""
