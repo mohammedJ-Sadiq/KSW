@@ -381,9 +381,9 @@ class KswFleetVehicle(models.Model):
         anchor = addition_line.request_id if addition_line else release_line.request_id
         if anchor and not self.env.context.get('ksw_fleet_batch'):
             anchor._ksw_fleet_post(Markup(
-                _('<b>%(v)s</b> is on its way to <b>%(d)s</b>. Confirm on its arrival under '
-                'Vehicle Allocation ▸ Transfers to Receive.%(n)s'))
-                % {'v': self.name, 'd': target.name, 'n': _note(note)})
+                _('<b>%(v)s</b> is on its way to <b>%(d)s</b>. %(a)s%(n)s'))
+                % {'v': self.name, 'd': target.name, 'a': self.env['ksw.fleet.move']._ksw_arrival_note(),
+                   'n': _note(note)})
         self._ksw_fleet_after_transfer_started(move)
         return move
 

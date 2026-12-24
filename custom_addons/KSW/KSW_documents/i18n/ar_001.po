@@ -3468,13 +3468,23 @@ msgstr "عدد المطلوب منهم هذه الوثيقة وليست لديه
 
 #. module: KSW_documents
 #: model:ir.model.fields,help:KSW_documents.field_ksw_document_type__required_for
-msgid "Who must hold it. Whoever has none, or an expired one, is listed under Renewals for HR."
-msgstr "الجهة المطلوب منها الوثيقة. من ليست لديه أو انتهت صلاحيتها يظهر للموارد البشرية في قائمة التجديدات."
+msgid ""
+"Who must hold it. Whoever has none, or an expired one, is listed under "
+"Renewals for HR."
+msgstr ""
+"الجهة المطلوب منها الوثيقة. من ليست لديه أو انتهت صلاحيتها يظهر للموارد "
+"البشرية في قائمة التجديدات."
 
 #. module: KSW_documents
 #: model:ir.model.fields,help:KSW_documents.field_ksw_document_type__handover_rule
-msgid "When the vehicle or its new driver has no valid one. Block: the handover stops until HR registers it. Warn Only: the handover goes on, and what was missing is written on it. Not Checked: nothing is said."
-msgstr "عندما لا تتوفر وثيقة سارية للمركبة أو لسائقها الجديد. إيقاف التسليم: يتوقف التسليم حتى تسجلها الموارد البشرية. تنبيه فقط: يستمر التسليم ويُدوَّن فيه ما كان ناقصاً. لا تُفحص: لا يظهر شيء."
+msgid ""
+"When the vehicle or its new driver has no valid one. Block: the handover "
+"stops until HR registers it. Warn Only: the handover goes on, and what was "
+"missing is written on it. Not Checked: nothing is said."
+msgstr ""
+"عندما لا تتوفر وثيقة سارية للمركبة أو لسائقها الجديد. إيقاف التسليم: يتوقف "
+"التسليم حتى تسجلها الموارد البشرية. تنبيه فقط: يستمر التسليم ويُدوَّن فيه ما"
+" كان ناقصاً. لا تُفحص: لا يظهر شيء."
 
 #. module: KSW_documents
 #: model:ir.model.fields,field_description:KSW_documents.field_ksw_document_type__required_for_options
@@ -3483,8 +3493,12 @@ msgstr "خيارات مطلوب من"
 
 #. module: KSW_documents
 #: model_terms:ir.actions.act_window,help:KSW_documents.action_ksw_document_overview
-msgid "Which documents each kind of employee and vehicle must hold is set under Configuration, Required Documents."
-msgstr "تُحدَّد الوثائق المطلوبة لكل فئة من الموظفين والمركبات من الإعدادات، الوثائق المطلوبة."
+msgid ""
+"Which documents each kind of employee and vehicle must hold is set under "
+"Configuration, Required Documents."
+msgstr ""
+"تُحدَّد الوثائق المطلوبة لكل فئة من الموظفين والمركبات من الإعدادات، الوثائق"
+" المطلوبة."
 
 #. module: KSW_documents
 #. odoo-python
@@ -3501,15 +3515,35 @@ msgstr "هذا يوقف عمليات التسليم من اليوم"
 #. module: KSW_documents
 #. odoo-python
 #: code:addons/KSW_documents/models/ksw_document_type.py:0
-msgid "%(n)s have no valid %(t)s: none of them can take part in a vehicle handover until HR registers it."
-msgstr "عدد %(n)s ليست لديهم «%(t)s» سارية: لن يتم أي تسليم مركبة يخصهم حتى تسجلها الموارد البشرية."
+msgid ""
+"%(n)s have no valid %(t)s: none of them can take part in a vehicle handover "
+"until HR registers it."
+msgstr ""
+"عدد %(n)s ليست لديهم «%(t)s» سارية: لن يتم أي تسليم مركبة يخصهم حتى تسجلها "
+"الموارد البشرية."
 
 #. module: KSW_documents
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_type_form
-msgid "Some of those who must hold it have no valid one. Their vehicle handovers stop until HR registers it."
-msgstr "بعض المطلوب منهم هذه الوثيقة ليست لديهم وثيقة سارية. يتوقف تسليم مركباتهم حتى تسجلها الموارد البشرية."
+msgid ""
+"Some of those who must hold it have no valid one. Their vehicle handovers "
+"stop until HR registers it."
+msgstr ""
+"بعض المطلوب منهم هذه الوثيقة ليست لديهم وثيقة سارية. يتوقف تسليم مركباتهم "
+"حتى تسجلها الموارد البشرية."
 
 #. module: KSW_documents
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_type_list
 msgid "Open, with the history of changes"
 msgstr "فتح مع سجل التغييرات"
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/models/ksw_document_request.py:0
+msgid "Document to register: %(t)s of %(o)s"
+msgstr "وثيقة للتسجيل: %(t)s لـ %(o)s"
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/models/ksw_document_request.py:0
+msgid "Asked by %(u)s. Waiting for it: %(r)s (%(s)s)."
+msgstr "طلبها %(u)s. بانتظارها: %(r)s (%(s)s)."

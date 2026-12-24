@@ -32,6 +32,8 @@
                          whose Send to the Workshop is the confirmation. -->
                     <button name="action_submit" type="object" string="Submit for Review"
                             class="oe_highlight" invisible="not x_can_prepare"/>
+                    <button name="action_open_unlisted" type="object" string="Driver Not Listed"
+                            invisible="not x_can_supervisor and not x_can_prepare"/>
                     <button name="action_ksw_open_send_back" type="object" string="Send Back…"
                             invisible="state != 'draft' or not x_can_review"/>
                     <button name="action_submit" type="object" string="Send to the Workshop (Another Driver)"
@@ -84,6 +86,24 @@
                     <div class="alert alert-info" role="status"
                          invisible="state != 'draft' or kind == 'relief' or x_back_to_driver_id or x_waiting_receipt_id or x_waits_for_vehicle_id">
                         Name the new user and send it to the workshop, which hands the vehicle over.
+                    </div>
+                    <!-- A step that cannot be done says why (user, 2026-12-24). -->
+                    <field name="x_listed_count" invisible="1"/>
+                    <field name="x_awaited_employee_id" invisible="1"/>
+                    <div class="alert alert-info" role="status" invisible="state != 'draft' or not x_awaited_employee_id">
+                        <div><b>Waiting for HR to register the documents of
+                            <field name="x_awaited_summary" readonly="1" class="d-inline"/>.</b></div>
+                        <div>He is named and the form goes to the workshop by itself once they are registered.
+                            <button name="action_stop_awaiting" type="object" class="btn btn-link p-0 ms-1"
+                                    string="Name another driver instead"
+                                    invisible="not x_can_supervisor and not x_can_prepare"/></div>
+                    </div>
+                    <div class="alert alert-warning" role="status"
+                         invisible="state != 'draft' or x_listed_count or x_awaited_employee_id or not x_unlisted_html or x_waiting_receipt_id or x_waits_for_vehicle_id">
+                        <div class="fw-bold">Nobody in the department can be named for this vehicle now.</div>
+                        <field name="x_unlisted_html" readonly="1" nolabel="1"/>
+                        <div class="mt-1">Press <b>Driver Not Listed</b> to choose the driver and ask HR for his
+                            documents. Someone from another department is transferred first.</div>
                     </div>
                     <!-- After a repair whose driver had a replacement (user, 2026-12-08). -->
                     <div class="alert alert-warning" role="status" invisible="not x_back_to_driver_id">
@@ -646,6 +666,36 @@
         <field name="name">Inspection Checklist</field>
         <field name="res_model">ksw.vehicle.custody.checklist</field>
         <field name="view_mode">list</field>
+    </record>
+
+    <record id="view_ksw_vehicle_custody_unlisted_wizard_form" model="ir.ui.view">
+        <field name="name">ksw.vehicle.custody.unlisted.wizard.form</field>
+        <field name="model">ksw.vehicle.custody.unlisted.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="request_id" invisible="1"/>
+                <field name="allowed_employee_ids" invisible="1"/>
+                <field name="can_request" invisible="1"/>
+                <p>The list offers only who can take the vehicle today. Choose the driver you want to see why
+                    he is not offered.</p>
+                <group>
+                    <field name="employee_id" options="{'no_create': True, 'no_open': True}"/>
+                    <field name="reason" invisible="not employee_id"/>
+                </group>
+                <div class="alert alert-info" role="status" invisible="not can_request">
+                    HR will be asked to register these documents. The form then waits on HR; once they are
+                    registered he is named and the form goes to the workshop by itself.
+                </div>
+                <div class="alert alert-warning" role="status" invisible="not employee_id or can_request">
+                    This is not settled by a document: he cannot take this vehicle as things stand.
+                </div>
+                <footer>
+                    <button name="action_confirm" type="object" string="Ask HR for His Documents" class="btn-primary"
+                            invisible="not can_request"/>
+                    <button string="Discard" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
     </record>
 
     <record id="view_ksw_vehicle_custody_refuse_wizard_form" model="ir.ui.view">

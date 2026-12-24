@@ -3395,12 +3395,17 @@ msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields,help:KSW_documents.field_ksw_document_type__required_for
-msgid "Who must hold it. Whoever has none, or an expired one, is listed under Renewals for HR."
+msgid ""
+"Who must hold it. Whoever has none, or an expired one, is listed under "
+"Renewals for HR."
 msgstr ""
 
 #. module: KSW_documents
 #: model:ir.model.fields,help:KSW_documents.field_ksw_document_type__handover_rule
-msgid "When the vehicle or its new driver has no valid one. Block: the handover stops until HR registers it. Warn Only: the handover goes on, and what was missing is written on it. Not Checked: nothing is said."
+msgid ""
+"When the vehicle or its new driver has no valid one. Block: the handover "
+"stops until HR registers it. Warn Only: the handover goes on, and what was "
+"missing is written on it. Not Checked: nothing is said."
 msgstr ""
 
 #. module: KSW_documents
@@ -3410,7 +3415,9 @@ msgstr ""
 
 #. module: KSW_documents
 #: model_terms:ir.actions.act_window,help:KSW_documents.action_ksw_document_overview
-msgid "Which documents each kind of employee and vehicle must hold is set under Configuration, Required Documents."
+msgid ""
+"Which documents each kind of employee and vehicle must hold is set under "
+"Configuration, Required Documents."
 msgstr ""
 
 #. module: KSW_documents
@@ -3428,15 +3435,31 @@ msgstr ""
 #. module: KSW_documents
 #. odoo-python
 #: code:addons/KSW_documents/models/ksw_document_type.py:0
-msgid "%(n)s have no valid %(t)s: none of them can take part in a vehicle handover until HR registers it."
+msgid ""
+"%(n)s have no valid %(t)s: none of them can take part in a vehicle handover "
+"until HR registers it."
 msgstr ""
 
 #. module: KSW_documents
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_type_form
-msgid "Some of those who must hold it have no valid one. Their vehicle handovers stop until HR registers it."
+msgid ""
+"Some of those who must hold it have no valid one. Their vehicle handovers "
+"stop until HR registers it."
 msgstr ""
 
 #. module: KSW_documents
 #: model_terms:ir.ui.view,arch_db:KSW_documents.view_ksw_document_type_list
 msgid "Open, with the history of changes"
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/models/ksw_document_request.py:0
+msgid "Document to register: %(t)s of %(o)s"
+msgstr ""
+
+#. module: KSW_documents
+#. odoo-python
+#: code:addons/KSW_documents/models/ksw_document_request.py:0
+msgid "Asked by %(u)s. Waiting for it: %(r)s (%(s)s)."
 msgstr ""

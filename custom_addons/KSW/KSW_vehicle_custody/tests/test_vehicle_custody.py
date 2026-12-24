@@ -1357,7 +1357,8 @@ class TestVehicleCustody(TransactionCase):
             mine = waiting.filtered(lambda r: r.vehicle_id in self.truck | trailer)
             self.assertTrue(mine)
             self.assertLessEqual(mine.workshop_request_id, shown)
-        self.assertFalse(card.message_ids.notified_partner_ids)  # the form's own to-do tells the workshop
+        self.assertIn('Vehicle to hand over: VC-T1', ''.join(card.message_ids.mapped('body')))
+        self.assertNotIn('New workshop request', ''.join(card.message_ids.mapped('body')))
         action = card.with_user(self.workshop).action_open_custody_forms()
         self.assertEqual(action['res_id'], form.id)
         # Returned to the supervisor and sent again: the same card; cancelled: it closes.
@@ -1367,6 +1368,177 @@ class TestVehicleCustody(TransactionCase):
         self.assertEqual((form.state, form.workshop_request_id), ('workshop', card))
         form._ksw_cancel('Not needed')
         self.assertEqual((card.state, card.x_list_status), ('completed', 'done'))
+
+    # ---- whose turn it is (user, 2026-12-24) --------------------------------
+    def test_request_says_whose_turn_it_is(self):
+        """VA/2026/0007 read "Waiting for GM" for 14 days after the GM had
+        decided: a decided request says it is being carried out, and names
+        who holds each vehicle's step."""
+        waiting = self.env['ksw.fleet.request'].with_user(self.user_b).create({
+            'request_type': 'addition', 'department_id': self.dept_b.id, 'reason': 'More work',
+            'addition_line_ids': [(0, 0, {'vehicle_type': 'trailer', 'quantity': 1, 'need': 'vehicle'})]})
+        self.assertEqual(waiting.x_progress, 'draft')
+        waiting.action_submit()
+        self.assertEqual(waiting.x_progress, 'gm')
+        line = waiting._ksw_standing_lines()
+        self.assertEqual((len(line), line[0]['record']), (1, waiting))
+        self.assertIn(self.gm, line[0]['users'])
+
+        request, receipt = self._release('transfer')
+        self.assertEqual((request.state, request.x_progress), ('submitted', 'carrying'))
+        line = request._ksw_standing_lines()
+        self.assertEqual([l['record'] for l in line], [receipt])
+        self.assertIn(self.workshop, line[0]['users'])
+        self.assertNotIn(self.user_a, line[0]['users'])
+        receipt.with_user(self.workshop).action_start()
+        self._findings(receipt.x_inspection_id)
+        form = self.truck.x_pending_move_id.sudo().x_custody_request_ids
+        addition = self.truck.x_pending_move_id.sudo().addition_line_id.request_id
+        for document in (request, addition):
+            line = document._ksw_standing_lines()
+            self.assertEqual([l['record'] for l in line], [form])
+            self.assertIn(self.user_b, line[0]['users'])  # names the driver
+            self.assertNotIn(self.gm, line[0]['users'])
+            self.assertIn(form.name, document.with_user(self.user_a if document == request else self.user_b).x_standing_html)
+        row = self.env['ksw.vehicle.request.overview'].search(
+            [('res_model', '=', 'ksw.fleet.request'), ('res_id', '=', addition.id)])
+        self.assertEqual(row.waiting_for, 'Decided: Being Carried Out')
+        self.assertIn('vc_user_b', row.waiting_users)
+        form.with_user(self.user_b).write({'new_employee_id': self.bravo_driver.id})
+        form.with_user(self.user_b).action_submit()
+        self.assertIn(self.workshop, addition._ksw_standing_lines()[0]['users'])
+        self._hand_over(form)
+        self.assertEqual((addition.x_progress, addition.x_standing_html), ('done', False))
+        note = ''.join(addition.message_ids.mapped('body'))
+        self.assertIn('names the driver on the vehicle handover form', note)
+        self.assertNotIn('Transfers to Receive', note)
+
+    def test_driver_not_listed_hr_registers_and_the_form_goes_on(self):
+        """VHF/2026/0030 offered nobody and said nothing: the form says why
+        each person is not offered, the supervisor asks HR for his driver's
+        documents, and once they are registered the form names him and goes
+        to the workshop by itself."""
+        request, receipt = self._release('holding')
+        self._receive(receipt)
+        addition = self.env['ksw.fleet.request'].with_user(self.user_b).create({
+            'request_type': 'addition', 'department_id': self.dept_b.id, 'reason': 'More work',
+            'addition_line_ids': [(0, 0, {'vehicle_type': 'isuzu', 'quantity': 1, 'need': 'vehicle'})]})
+        addition.action_submit()
+        self.env['ksw.fleet.allocate.wizard'].with_user(self.gm).create({
+            'addition_line_id': addition.addition_line_ids.id, 'mode': 'internal',
+            'vehicle_ids': [(6, 0, self.truck.ids)]}).action_confirm()
+        Form = self.env['ksw.vehicle.custody.request']
+        form = Form.search([('vehicle_id', '=', self.truck.id), ('kind', '=', 'receive')])
+        officer = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'vc_doc_officer', 'login': 'vc_doc_officer', 'email': 'vc_doc_officer@vc.test', 'group_ids': [(6, 0, [
+                self.env.ref('KSW_documents.group_document_officer').id, self.env.ref('hr.group_hr_user').id])]})
+        hire = self.env['hr.employee'].create({'name': 'VC New Hire', 'identification_id': '2400000009',
+                                               'department_id': self.dept_b.id})
+        busy = self.env['hr.employee'].create({'name': 'VC Busy', 'department_id': self.dept_b.id})
+        self._licence(busy)
+        self._trailer(busy)  # already answers for a vehicle
+        self.env.invalidate_all()
+        unlisted = form._ksw_unlisted()
+        self.assertEqual((unlisted[hire.id][2], unlisted[busy.id][2]), (True, False))
+        self.assertNotIn(self.bravo_driver.id, unlisted)  # he can be named
+        page = form.with_user(self.user_b).x_unlisted_html
+        self.assertIn('VC New Hire', page)
+        self.assertIn('HR can register it', page)
+        self.assertIn('already answers for VC-T1', page)
+        Wizard = self.env['ksw.vehicle.custody.unlisted.wizard'].with_user(self.user_b)
+        refused = Wizard.create({'request_id': form.id, 'employee_id': busy.id})
+        self.assertFalse(refused.can_request)
+        with self.assertRaises(UserError):
+            refused.action_confirm()
+        wizard = Wizard.create({'request_id': form.id, 'employee_id': hire.id})
+        self.assertTrue(wizard.can_request)
+        self.assertIn(hire.id, wizard.allowed_employee_ids.ids)
+        wizard.action_confirm()
+        self.assertEqual((form.state, form.x_awaited_employee_id, form.x_waiting_on), ('draft', hire, 'documents'))
+        self.assertIn('VC New Hire', form.with_user(self.user_b).x_awaited_summary)
+        asked = self.env['ksw.document.request'].search([('employee_id', '=', hire.id)])
+        self.assertEqual((asked.requested_by_id, asked.state), (self.user_b, 'requested'))
+        # HR's step now, not the supervisor's; the request he raised says so.
+        self.assertNotIn(form, Form.with_user(self.user_b).search(self.PENDING))
+        self.assertIn('Waiting for HR', dict(form._fields['x_waiting_on']._description_selection(self.env))[form.x_waiting_on])
+        line = addition._ksw_standing_lines()[0]
+        self.assertEqual((line['record'], line['step']), (form, 'Waiting for HR: Driver Documents'))
+        self.assertIn(officer, line['users'])  # by name: HR holds it
+        self.assertNotIn(self.user_b, line['users'])
+        told = asked.message_ids.filtered(lambda m: 'Document to register' in (m.body or ''))
+        self.assertIn(officer.partner_id, told.partner_ids)  # HR is told, not left to find a counter
+        form.sudo().write({'x_step_since': fields.Datetime.now() - timedelta(days=4)})
+        before = form.message_ids.ids
+        Form._cron_escalate()
+        chased = form.message_ids.filtered(lambda m: m.id not in before).partner_ids
+        self.assertIn(officer.partner_id, chased)
+        self.assertNotIn(self.user_b.partner_id, chased)
+        self._licence(hire, licence_class='نقل خفيف')  # HR registers it
+        self.assertEqual((form.state, form.new_employee_id, form.x_awaited_employee_id.id),
+                         ('workshop', hire, False), form.message_ids[:1].body)
+        self.assertEqual(asked.state, 'done')
+        self._hand_over(form)
+        self.assertEqual(self.truck.x_custodian_id, hire)
+
+    def test_driver_not_listed_request_dropped_goes_back_to_the_supervisor(self):
+        trailer = self._trailer(self.trailer_driver)
+        receipt = self._change(self.khalid, trailer)
+        form = self._receive(receipt)
+        self.env['ksw.vehicle.custody.refuse.wizard'].with_user(self.workshop).create(
+            {'request_id': form.id, 'reason': 'Did not come'}).action_confirm()
+        hire = self.env['hr.employee'].create({'name': 'VC Hire Two', 'department_id': self.dept_a.id})
+        form.with_user(self.user_a)._ksw_await_documents(hire)
+        Form = self.env['ksw.vehicle.custody.request'].with_user(self.user_a)
+        self.assertNotIn(form, Form.search(self.PENDING))
+        self.env['ksw.document.request'].search([('employee_id', '=', hire.id)]).with_user(self.user_a).action_cancel()
+        self.assertFalse(form.x_awaited_employee_id)
+        self.assertIn(form, Form.search(self.PENDING))
+        form.with_user(self.user_a)._ksw_await_documents(hire)
+        form.with_user(self.user_a).action_stop_awaiting()  # he names someone else instead
+        self.assertIn(form, Form.search(self.PENDING))
+
+    def test_receipt_of_a_vehicle_already_in_for_repair_says_so(self):
+        """KSWCO T132 / T133: "waiting for the vehicle" while under repair."""
+        visit = self._under_repair(self.truck, self.ahmed)
+        receipt = self._change(self.khalid)
+        self.assertEqual((receipt.x_receipt_step, receipt.x_receipt_repair_id), ('arrival', visit))
+        self.assertIn('already at the workshop under repair (%s)' % visit.name, ''.join(receipt.message_ids.mapped('body')))
+        receipt.with_user(self.workshop).action_start()
+        self.assertFalse(receipt.x_receipt_repair_id)  # received: nothing left to say
+
+    def test_request_waiting_for_an_outside_vehicle_says_so(self):
+        waiting = self.env['ksw.fleet.request'].with_user(self.user_b).create({
+            'request_type': 'addition', 'department_id': self.dept_b.id, 'reason': 'More work',
+            'addition_line_ids': [(0, 0, {'vehicle_type': 'trailer', 'quantity': 1, 'need': 'vehicle'})]})
+        waiting.action_submit()
+        waiting.addition_line_ids.sudo().write({'external_quantity': 1})
+        self.assertEqual((waiting.addition_line_ids.status, waiting.x_progress), ('waiting_external', 'carrying'))
+        line = waiting._ksw_standing_lines()
+        self.assertEqual(len(line), 1)
+        self.assertIn('outside vehicle', line[0]['step'])
+        self.assertIn('outside vehicle', waiting.x_standing_html)
+
+    def test_the_workshop_is_told_in_its_own_words(self):
+        """A receipt arrived titled "New workshop request" like a repair, and
+        a handover only as an email from its form."""
+        receipt = self._change(self.khalid)
+        bodies = ''.join(receipt.message_ids.mapped('body'))
+        self.assertIn('Vehicle to receive: VC-IS1', bodies)
+        self.assertIn('press Vehicle Received', bodies)
+        self.assertNotIn('New workshop request', bodies)
+        told = receipt.message_ids.filtered(lambda m: 'Vehicle to receive' in (m.body or ''))
+        self.assertIn(self.workshop.partner_id, told.partner_ids)
+        form = self._receive(receipt)
+        told = receipt.message_ids.filtered(lambda m: 'Vehicle to hand over: VC-IS1 to VC Khalid' in (m.body or ''))
+        self.assertEqual(len(told), 1)
+        self.assertIn(form.name, told.body)
+        self.assertIn(self.workshop.partner_id, told.partner_ids)
+        # An ordinary repair is still told as one.
+        visit = self.env['ksw.workshop.request'].sudo().create({
+            'employee_id': self.khalid.id, 'client_id': self.truck.client_id.id, 'vehicle_type': 'isuzu',
+            'vehicle_id': self.truck.id, 'driver_id': self.khalid.id,
+            'workshop_id': self.env['ksw.workshop']._for_department(self.dept_a).id, 'description': 'Brakes'})
+        self.assertIn('New workshop request', ''.join(visit.sudo().message_ids.mapped('body')))
 
     # ---- replacement vehicle while under repair (user, 2026-12-08) ---------
     def _spare(self, name, vehicle_type='isuzu', department=None):

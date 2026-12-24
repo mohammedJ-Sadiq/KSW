@@ -150,6 +150,12 @@ class KswFleetMove(models.Model):
                 and self._ksw_receipt_by_department()
             move.x_can_cancel = pending and is_gm
 
+    @api.model
+    def _ksw_arrival_note(self):
+        """What happens next to a vehicle on its way, in the words of the GM's
+        decision message. KSW_vehicle_custody: the handover form is the arrival."""
+        return _('Its department confirms the arrival under Vehicle Allocation ▸ Transfers to Receive.')
+
     def _ksw_fleet_post_summary(self, note=False):
         """One chatter message per request for a batch of GM decisions,
         instead of one per vehicle. The receiving department is notified on
@@ -162,9 +168,9 @@ class KswFleetMove(models.Model):
             parts, partners = [], self.env['res.partner']
             for target in moves.filtered(lambda m: m.kind == 'transfer').to_department_id:
                 group = moves.filtered(lambda m: m.kind == 'transfer' and m.to_department_id == target)
-                parts.append(Markup(_('<b>%(v)s</b> → <b>%(d)s</b>, to confirm on arrival under '
-                                    'Vehicle Allocation ▸ Transfers to Receive.'))
-                             % {'v': ', '.join(group.vehicle_id.mapped('name')), 'd': target.name})
+                parts.append(Markup(_('<b>%(v)s</b> → <b>%(d)s</b>. %(n)s'))
+                             % {'v': ', '.join(group.vehicle_id.mapped('name')), 'd': target.name,
+                                'n': self._ksw_arrival_note()})
             # Taken from a department that never released it: that department
             # is told, on the request it can now read (security.xml).
             # (A vehicle in use first goes to the workshop: a holding move

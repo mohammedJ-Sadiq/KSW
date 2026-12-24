@@ -55,7 +55,7 @@ RECEIPT_OPEN_STEPS = ('arrival', 'check', 'inspection')
 PREVIOUS_FIELDS = ('previous_employee_id', 'previous_holder', 'previous_name', 'previous_emp_no',
                    'previous_iqama', 'previous_phone')
 PROTECTED_FIELDS = ('state', 'workshop_request_id', 'workshop_id', 'inspection_id', 'handover_by_id', 'done_date',
-                    'x_waiting_receipt_id', 'x_waits_for_vehicle_id',
+                    'x_waiting_receipt_id', 'x_waits_for_vehicle_id', 'x_awaited_employee_id',
                     'gov_update_required', 'logisti_done', 'logisti_by_id', 'logisti_date', 'tamm_done', 'tamm_by_id',
                     'tamm_date', 'x_step_since', 'x_escalated_on')
 
@@ -269,6 +269,7 @@ class KswVehicleCustodyRequest(models.Model):
     # Who the form waits for now, in one word, for the list.
     x_waiting_on = fields.Selection([
         ('supervisor', 'Waiting for Supervisor'),
+        ('documents', 'Waiting for HR: Driver Documents'),
         ('handover', 'Waiting for Workshop (Handover)'),
         ('gov_update', 'Done · logisti.sa / TAMM to Update'),
         ('done', 'Done'),
@@ -277,6 +278,16 @@ class KswVehicleCustodyRequest(models.Model):
     ], string='Status', compute='_compute_waiting_on')
     x_can_workshop = fields.Boolean(compute='_compute_permissions')
     x_can_gov = fields.Boolean(compute='_compute_permissions')
+    # The driver the supervisor wants, while HR registers what the documents
+    # register lacks for him (user, 2026-12-24: VHF/2026/0030 offered nobody
+    # for 14 days and said nothing). He is named and the form sent on by
+    # itself once it is there; until then the step is HR's, not his.
+    x_awaited_employee_id = fields.Many2one('hr.employee', string='Driver Waiting for Documents', readonly=True,
+                                            copy=False, index=True, ondelete='set null')
+    x_awaited_summary = fields.Char(compute='_compute_awaited_summary')
+    # Why the people of the department who are not offered cannot be named.
+    x_unlisted_html = fields.Html(compute='_compute_unlisted_html', sanitize=False)
+    x_listed_count = fields.Integer(compute='_compute_unlisted_html')
     # TAMM updated through the TAMM module (KSW_tamm): the tick follows its
     # request, and the manual button is not offered (one home, user 2026-12-06).
     x_tamm_auto = fields.Boolean(compute='_compute_tamm_auto')
@@ -551,11 +562,11 @@ class KswVehicleCustodyRequest(models.Model):
         for form in self:
             form.allowed_department_ids = allowed
 
-    @api.depends('state', 'gov_update_required', 'logisti_done', 'tamm_done')
+    @api.depends('state', 'gov_update_required', 'logisti_done', 'tamm_done', 'x_awaited_employee_id')
     def _compute_waiting_on(self):
         for form in self:
             if form.state == 'draft':
-                form.x_waiting_on = 'supervisor'
+                form.x_waiting_on = 'documents' if form.x_awaited_employee_id else 'supervisor'
             elif form.state == 'workshop':
                 form.x_waiting_on = 'handover'
             elif form.state == 'done':
@@ -610,15 +621,18 @@ class KswVehicleCustodyRequest(models.Model):
         scope = user._ksw_fleet_department_ids()
         # A form waits for the supervisor only to name its new user (a
         # receipt, a relief) or after the workshop returned it to him.
-        mine = [['&', '&', '&', ('state', '=', 'draft'), ('department_id', 'in', scope),
-                 ('x_waiting_receipt_id', '=', False), ('x_waits_for_vehicle_id', '=', False)],
+        mine = [['&', '&', '&', '&', ('state', '=', 'draft'), ('department_id', 'in', scope),
+                 ('x_waiting_receipt_id', '=', False), ('x_waits_for_vehicle_id', '=', False),
+                 # Asked HR for his driver's documents: HR's step (its document requests).
+                 ('x_awaited_employee_id', '=', False)],
                 # His assistant prepared it, or he sent it back to him.
                 list(self._ksw_review_pending_domain())]
         assisted = user._ksw_fleet_assisted_department_ids()
         if assisted:
             # The assistant prepares the supervisor's step; once he submits,
             # it waits for the supervisor, not for him.
-            mine.append(['&', '&', '&', '&', '&', ('state', '=', 'draft'), ('department_id', 'in', assisted),
+            mine.append(['&', '&', '&', '&', '&', '&', ('state', '=', 'draft'), ('department_id', 'in', assisted),
+                         ('x_awaited_employee_id', '=', False),
                          ('x_waiting_receipt_id', '=', False), ('x_waits_for_vehicle_id', '=', False),
                          ('x_review_supervisor_id', '=', False), ('x_sent_back_reason', '=', False)])
         if self._is_hr():
@@ -1057,6 +1071,8 @@ class KswVehicleCustodyRequest(models.Model):
         workshop does not service (x_no_workshop) has no workshop step: the
         supervisor's decision is the handover, custody passes at once."""
         for form in self.sudo():
+            if form.x_awaited_employee_id:
+                form.x_awaited_employee_id = False  # named, him or someone else
             if form.vehicle_id.x_no_workshop:
                 form.write({'refuse_reason': False, 'handover_by_id': self.env.user.id,
                             'handover_datetime': form.handover_datetime or fields.Datetime.now()})
@@ -1064,6 +1080,146 @@ class KswVehicleCustodyRequest(models.Model):
             else:
                 form._advance('workshop', refuse_reason=False)
                 self.env['ksw.workshop.request']._ksw_open_for_handover(form)
+
+    # ------------------------------------------------------------------
+    # The driver is not in the list (user, 2026-12-24)
+    # ------------------------------------------------------------------
+    def _ksw_unlisted(self):
+        """{employee id: (employee, why he is not offered, whether HR settles
+        it by registering a document)} for the people of the department who
+        cannot be named now. Same checks as the list and as Submit."""
+        self.ensure_one()
+        vehicle, department = self.vehicle_id.sudo(), self._new_user_department()
+        if not (vehicle and department) or self.kind not in TO_NEW_USER:
+            return {}
+        people = self.env['hr.employee'].sudo().search([('department_id', 'child_of', department.id)]) \
+            - self.previous_employee_id.sudo()
+        listed = self._ksw_driver_candidates(vehicle, department, form=self)
+        Request, found = self.env['ksw.document.request'], {}
+        for employee in people - listed:
+            problems = self._ksw_driver_problems(employee, vehicle, department, form=self)
+            wrong = not problems and self._ksw_licence_problem(employee, vehicle)
+            if problems or wrong:
+                found[employee.id] = (employee, ' '.join(problems) or wrong, False)
+                continue
+            gaps = [gap for gap in self._ksw_document_gaps(employee, vehicle) if gap[0]._name == 'hr.employee']
+            if not gaps:
+                found[employee.id] = (employee, _('No confirmed driving licence in the documents register.'), False)
+                continue
+            parts = []
+            for owner, doc_type, status in gaps:
+                asked = Request._ksw_open_for(owner, doc_type)
+                parts.append('%s (%s)' % (doc_type.name, _('HR has %s', asked.name) if asked else (
+                    _('missing') if status == 'missing' else _('expired'))))
+            found[employee.id] = (employee, _('Not in the documents register: %s', ', '.join(parts)), True)
+        return found
+
+    @api.depends('state', 'vehicle_id', 'department_id', 'x_awaited_employee_id')
+    def _compute_unlisted_html(self):
+        head = Markup('<thead><tr><th>%s</th><th>%s</th></tr></thead>') % (_('Employee'), _('Why he cannot be named'))
+        for form in self:
+            form.x_listed_count = len(form.allowed_new_employee_ids)
+            unlisted = form._ksw_unlisted() if form.state == 'draft' else {}
+            rows = Markup('')
+            for employee, reason, fixable in sorted(unlisted.values(), key=lambda v: (not v[2], v[0].name)):
+                rows += Markup('<tr><td>%s</td><td>%s%s</td></tr>') % (
+                    employee.name, reason,
+                    Markup(' <span class="badge text-bg-info">%s</span>') % _('HR can register it') if fixable else '')
+            form.x_unlisted_html = Markup('<table class="table table-sm mb-0">%s<tbody>%s</tbody></table>') % (
+                head, rows) if rows else False
+
+    def _ksw_awaited_requests(self):
+        """The open document requests this form waits for."""
+        self.ensure_one()
+        Request = self.env['ksw.document.request'].sudo()
+        employee = self.x_awaited_employee_id.sudo()
+        requests = Request.browse()
+        for owner, doc_type, _status in (self._ksw_document_gaps(employee, self.vehicle_id.sudo()) if employee else []):
+            requests |= Request._ksw_open_for(owner, doc_type)
+        return requests
+
+    @api.depends('x_awaited_employee_id')
+    def _compute_awaited_summary(self):
+        for form in self:
+            employee = form.x_awaited_employee_id.sudo()
+            form.x_awaited_summary = '%s: %s' % (employee.name, ', '.join(
+                '%s (%s)' % (r.type_id.name, r.name) for r in form._ksw_awaited_requests())
+                or _('being registered')) if employee else False
+
+    def action_open_unlisted(self):
+        self.ensure_one()
+        if not (self.x_can_supervisor or self.x_can_prepare):
+            raise UserError(_('%s is not waiting for the supervisor.', self.name))
+        return {'type': 'ir.actions.act_window', 'name': _('Driver Not Listed'),
+                'res_model': 'ksw.vehicle.custody.unlisted.wizard', 'view_mode': 'form', 'target': 'new',
+                'context': {'default_request_id': self.id}}
+
+    def _ksw_await_documents(self, employee):
+        """Supervisor: this is the driver; HR is asked for what the register
+        lacks for him, and the form waits on HR."""
+        self.ensure_one()
+        employee = employee.sudo()
+        found = self._ksw_unlisted().get(employee.id)
+        if not found:
+            raise UserError(_('%s can be named: choose him as the new user.', employee.name))
+        if not found[2]:
+            raise UserError(found[1])
+        requests = self._ksw_request_documents(employee, self.vehicle_id.sudo(),
+                                               _('Handover of %(v)s', v=self.vehicle_id.sudo().name), self.name)
+        self.sudo().write({'x_awaited_employee_id': employee.id, 'new_employee_id': False})
+        self.sudo().message_post(body=Markup(_(
+            '<b>%(e)s is to take the vehicle</b> (%(u)s). HR was asked for his documents: %(r)s. He is named and '
+            'the form goes to the workshop by itself once they are registered.')) % {
+            'e': employee.name, 'u': self.env.user.name, 'r': ', '.join(requests.mapped('name'))},
+            subtype_xmlid='mail.mt_note')
+        self._sync_activities()
+        return requests
+
+    def action_stop_awaiting(self):
+        for form in self:
+            if not (form.x_can_supervisor or form.x_can_prepare):
+                raise UserError(_('%s is not waiting for the supervisor.', form.name))
+        for form in self.sudo().filtered('x_awaited_employee_id'):
+            form.message_post(body=_('%(u)s no longer waits for the documents of %(e)s: another driver is to be named.',
+                                     u=self.env.user.name, e=form.x_awaited_employee_id.name),
+                              subtype_xmlid='mail.mt_note')
+            form.x_awaited_employee_id = False
+        self._sync_activities()
+        return True
+
+    @api.model
+    def _ksw_documents_arrived(self, employees, vehicles):
+        """HR registered a document: the handovers waiting for it name their
+        driver and go to the workshop (or stay with their supervisor, with
+        the reason, when something else stops him)."""
+        forms = self.sudo().search([('state', '=', 'draft'), ('x_awaited_employee_id', '!=', False), '|',
+                                    ('x_awaited_employee_id', 'in', employees.ids),
+                                    ('vehicle_id', 'in', vehicles.ids)])
+        for form in forms:
+            employee, vehicle = form.x_awaited_employee_id, form.vehicle_id
+            if employee.id in form._ksw_unlisted() or self._ksw_document_gaps(employee, vehicle):
+                continue  # something is still missing
+            form.write({'new_employee_id': employee.id, 'x_awaited_employee_id': False})
+            partners = form.department_id._ksw_fleet_users().partner_id
+            form.message_post(body=Markup(_('<b>HR registered the documents of %s.</b> He is named as the new user.'))
+                              % employee.name, partner_ids=partners.ids, subtype_xmlid='mail.mt_comment')
+            form._ksw_try_submit()
+            form._sync_activities()
+
+    @api.model
+    def _ksw_documents_dropped(self, employees):
+        """A document request was cancelled: back to the supervisor."""
+        Request = self.env['ksw.document.request']
+        for form in self.sudo().search([('state', '=', 'draft'), ('x_awaited_employee_id', 'in', employees.ids)]):
+            employee = form.x_awaited_employee_id
+            gaps = self._ksw_document_gaps(employee, form.vehicle_id)
+            if gaps and not all(Request._ksw_open_for(owner, doc_type) for owner, doc_type, _status in gaps):
+                form.x_awaited_employee_id = False
+                form.message_post(
+                    body=_('The document request for %s was cancelled: name another driver, or ask HR again.',
+                           employee.name),
+                    partner_ids=form.department_id._ksw_fleet_users().partner_id.ids, subtype_xmlid='mail.mt_comment')
+                form._sync_activities()
 
     def _fill_licence_from_register(self):
         """The new user's licence as the register holds it, copied onto the
@@ -1308,10 +1464,23 @@ class KswVehicleCustodyRequest(models.Model):
         for form in due - gov:
             labels = dict(form._fields['x_waiting_on']._description_selection(self.env))
             partners = (form.department_id._ksw_fleet_users() | gm_users).partner_id
+            if form.state == 'draft':
+                # Whoever holds the step, by the rule that puts it on his Home:
+                # the supervisor and his assistant, or HR once it was asked
+                # for the driver's documents (never the supervisor who asked).
+                holders = self.env['ksw.vehicle.request.overview']._ksw_waiting_users(form)[form.id]
+                if holders:
+                    partners = (holders | gm_users).partner_id
             form.message_post(body=Markup(_('<b>Waiting %(d)s days</b>: %(w)s. Please follow it up.')) % {
                 'd': form.x_step_days, 'w': labels.get(form.x_waiting_on, '')},
                 partner_ids=partners.ids, subtype_xmlid='mail.mt_comment')
             form.x_escalated_on = today
+            if form.state == 'workshop':
+                # The workshop reads its own requests inside Odoo, not the forms' emails.
+                form.workshop_request_id._ksw_tell_workshop(
+                    _('Waiting %(d)s days to be handed over: %(v)s to %(e)s', d=form.x_step_days,
+                      v=form.vehicle_id.name, e=form.new_name or '-'),
+                    _('Handover form %s: open it and press Handed Over once he has the vehicle.', form.name))
         gov._escalate_gov_update(today)
         self.env['ksw.vehicle.inspection']._cron_escalate(limit, gm_users)
         self.env['ksw.workshop.request']._ksw_receipt_escalate(limit, gm_users)
@@ -1479,7 +1648,7 @@ class KswVehicleCustodyRequest(models.Model):
             if form.state == 'draft':
                 users = form.department_id._ksw_fleet_users() if form.department_id else self.env['res.users']
                 for user in users:
-                    if form.x_waiting_receipt_id or form.x_waits_for_vehicle_id:
+                    if form.x_waiting_receipt_id or form.x_waits_for_vehicle_id or form.x_awaited_employee_id:
                         continue
                     if form.kind == 'relief':
                         wanted[user.id] = _('Name a relief driver: %(v)s (%(e)s on vacation)',

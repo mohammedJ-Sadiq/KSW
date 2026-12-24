@@ -62,6 +62,19 @@ class KswFleetRequest(models.Model):
     ], default='draft', required=True, tracking=True, copy=False, index=True,
         group_expand='_group_expand_state')
 
+    # What people are shown (user, 2026-12-24: VA/2026/0007 read "Waiting for
+    # GM" for 14 days after the GM had decided; it waited for a driver to be
+    # named). `state` keeps its meaning for every rule and button: submitted
+    # until every line is settled. This says whose turn it is.
+    x_progress = fields.Selection([
+        ('draft', 'Draft'),
+        ('gm', 'Waiting for GM'),
+        ('carrying', 'Decided: Being Carried Out'),
+        ('done', 'Closed'),
+        ('cancelled', 'Cancelled'),
+    ], string='Status', compute='_compute_progress', store=True, index=True,
+        group_expand='_group_expand_progress')
+
     release_line_ids = fields.One2many('ksw.fleet.release.line', 'request_id', string='Vehicles to Release')
     addition_line_ids = fields.One2many('ksw.fleet.addition.line', 'request_id', string='Vehicles Needed')
     move_ids = fields.One2many('ksw.fleet.move', 'request_id', string='Movements')
@@ -81,6 +94,21 @@ class KswFleetRequest(models.Model):
         """Board columns in the order a request moves (Waiting for GM before
         Closed); without this they sort by the stored value, alphabetically."""
         return [key for key, _label in self._fields['state'].selection if key in states]
+
+    @api.model
+    def _group_expand_progress(self, values, domain):
+        return [key for key, _label in self._fields['x_progress'].selection if key in values]
+
+    @api.depends('state', 'release_line_ids.status', 'addition_line_ids.open_quantity')
+    def _compute_progress(self):
+        for request in self:
+            if request.state != 'submitted':
+                request.x_progress = request.state
+                continue
+            lines = bool(request.release_line_ids or request.addition_line_ids)
+            undecided = request.release_line_ids.filtered(lambda l: l.status == 'pending') \
+                or request.addition_line_ids.filtered(lambda l: l.open_quantity > 0)
+            request.x_progress = 'gm' if undecided or not lines else 'carrying'
 
     def _ksw_has_outcome(self):
         return True

@@ -26,6 +26,11 @@ SOURCES = [
      "AND x_receipt_step IN ('arrival', 'check', 'inspection')",
      'vehicle_id', 'x_outgoing_employee_id', 'x_receipt_department_id', 'COALESCE(x_receipt_since, create_date)'),
 ]
+# Who can hold a step of these flows: the people of these roles are asked,
+# each as himself, whether a record waits for him.
+ACTOR_GROUPS = ('KSW_fleet_allocation.group_fleet_allocation_user', 'KSW_fleet_allocation.group_fleet_allocation_gm',
+                'KSW_workshop.group_workshop_manager', 'KSW_vehicle_custody.group_custody_hr',
+                'KSW_vehicle_custody.group_custody_accounting', 'KSW_documents.group_document_officer')
 OFFSET = 100_000_000  # row id = source × OFFSET + record id, inside a 32-bit integer
 
 
@@ -52,6 +57,7 @@ class KswVehicleRequestOverview(models.Model):
     since = fields.Datetime(string='At This Step Since', readonly=True)
     days = fields.Integer(string='Days Waiting', compute='_compute_live')
     waiting_for = fields.Char(string='Waiting For', compute='_compute_live')
+    waiting_users = fields.Char(string='Who', compute='_compute_live')
     x_is_pending_my_action = fields.Boolean(string='Waiting for Me', compute='_compute_live',
                                             search='_search_is_pending_my_action')
 
@@ -73,20 +79,74 @@ class KswVehicleRequestOverview(models.Model):
         self.ensure_one()
         return self.env[self.res_model].browse(self.res_id)
 
+    @api.model
+    def _ksw_actors(self):
+        users = self.env['res.users']
+        for xmlid in ACTOR_GROUPS:
+            group = self.env.ref(xmlid, raise_if_not_found=False)
+            if group:
+                users |= group.sudo().all_user_ids
+        technical = self.env.ref('base.user_admin') | self.env.ref('base.user_root')
+        return (users - technical).filtered(lambda u: u.active and not u.share)
+
+    @api.model
+    def _ksw_waiting_users(self, records):
+        """{record id: the users it waits for}: everyone whose own "Waiting
+        for Me" holds the record. One rule, the model's pending domain, read
+        as each person: a name here is a line on that person's Home (user,
+        2026-12-24: nobody could say who held VA/2026/0007)."""
+        found = {rid: self.env['res.users'] for rid in records.ids}
+        if not records or 'x_is_pending_my_action' not in records._fields:
+            return found
+        for user in self._ksw_actors():
+            Model = self.env[records._name].with_user(user)
+            if not Model.has_access('read'):
+                continue
+            for rid in Model.search([('id', 'in', records.ids), ('x_is_pending_my_action', '=', True)]).ids:
+                found[rid] |= user.sudo()
+        if records._name == 'ksw.vehicle.custody.request':
+            # Waiting for a driver's documents: whoever holds those requests.
+            for form in records.sudo().filtered('x_awaited_employee_id'):
+                for users in self._ksw_waiting_users(form._ksw_awaited_requests()).values():
+                    found[form.id] |= users
+        return found
+
     @api.depends_context('uid')
     def _compute_live(self):
         now = fields.Datetime.now()
+        who = {}
+        for model in set(self.mapped('res_model')):
+            if model in self.env:
+                ids = self.filtered(lambda r: r.res_model == model).mapped('res_id')
+                who[model] = self._ksw_waiting_users(self.env[model].browse(ids))
         for row in self:
             record = row._records() if row.res_model in self.env else None
             row.days = (now - row.since).days if row.since else 0
             row.x_is_pending_my_action = bool(record and record.x_is_pending_my_action)
-            label = ''
+            label, users = '', who.get(row.res_model, {}).get(row.res_id) or self.env['res.users']
             if record:
                 if 'x_waiting_on' in record._fields and record.x_waiting_on:
                     label = dict(record._fields['x_waiting_on']._description_selection(self.env)).get(record.x_waiting_on)
+                elif 'x_progress' in record._fields:
+                    # A vehicle request the GM decided waits where its vehicles are.
+                    label = dict(record._fields['x_progress']._description_selection(self.env)).get(record.x_progress)
+                    if not users:
+                        for line in record._ksw_standing_lines():
+                            users |= line['users']
                 else:
                     label = dict(record._fields['state']._description_selection(self.env)).get(record.state)
+                # Employee requests and transfers (KSW_employee_transfer): the
+                # step, not "Submitted" or a date that has passed.
+                if 'x_waiting_gm' in record._fields and record.x_waiting_gm:
+                    label = _('Waiting for the GM')
+                elif 'x_waiting_hr' in record._fields and record.x_waiting_hr:
+                    label = _('With HR')
+                elif row.res_model == 'ksw.employee.transfer' and record.state == 'approved' \
+                        and record.effective_date and record.effective_date <= fields.Date.context_today(self) \
+                        and not record.sudo()._is_ready():
+                    label = _('Waiting for his vehicles to be handed over')
             row.waiting_for = label
+            row.waiting_users = ', '.join(users.mapped('name'))
 
     def _allowed_ids(self, pending_only=False):
         """Row ids the user may open: the open records each source model

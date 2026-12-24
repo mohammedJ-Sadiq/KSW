@@ -10,6 +10,11 @@
                 <div class="alert alert-info" role="status" invisible="not x_replacement_summary">
                     <field name="x_replacement_summary" readonly="1"/>
                 </div>
+                <!-- Whose turn it is, by name (user, 2026-12-24). -->
+                <div class="alert alert-info" role="status" invisible="not x_standing_html">
+                    <div class="fw-bold mb-1">Where it stands now</div>
+                    <field name="x_standing_html" readonly="1" nolabel="1"/>
+                </div>
             </xpath>
             <xpath expr="//field[@name='release_line_ids']/list/field[@name='status']" position="after">
                 <field name="x_custody_request_id" optional="show" readonly="1"/>
@@ -110,6 +115,10 @@
                 <div class="alert alert-info" role="status" invisible="not x_receipt_reason or state != 'new'">
                     <b>Vehicle receipt:</b> when the vehicle reaches the workshop, press <b>Vehicle Received</b>. It
                     leaves its driver's custody and is in the workshop's.
+                </div>
+                <div class="alert alert-warning" role="status" invisible="not x_receipt_repair_id">
+                    <b>It is already at the workshop</b> under repair
+                    <field name="x_receipt_repair_id" readonly="1" class="d-inline"/>: press <b>Vehicle Received</b>.
                 </div>
                 <div class="alert alert-warning" role="status" invisible="not x_can_receipt">
                     <b>Workshop:</b> check the vehicle. In good condition: <b>Condition Good</b>. Misuse found:

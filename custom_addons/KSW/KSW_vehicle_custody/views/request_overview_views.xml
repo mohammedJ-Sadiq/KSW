@@ -13,6 +13,7 @@
                 <field name="employee_id" optional="show"/>
                 <field name="department_id"/>
                 <field name="waiting_for" widget="badge"/>
+                <field name="waiting_users"/>
                 <field name="since" optional="hide"/>
                 <field name="days" decoration-danger="days &gt;= 3" decoration-warning="days == 2"/>
                 <field name="x_is_pending_my_action" column_invisible="True"/>

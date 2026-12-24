@@ -1,3 +1,5 @@
+from markupsafe import Markup
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
@@ -89,7 +91,26 @@ class KswDocumentRequest(models.Model):
                 raise UserError(_('The %(t)s of %(e)s is already registered and valid.',
                                   t=request.type_id.name, e=owner.sudo().name))
         requests._ksw_sync_renewals()
+        requests._ksw_tell_officers()
         return requests
+
+    def _ksw_officers(self):
+        technical = self.env.ref('base.user_admin') | self.env.ref('base.user_root')
+        officers = self.env.ref(OFFICER_GROUP).sudo().all_user_ids - technical
+        return officers.filtered(lambda u: u.active and not u.share)
+
+    def _ksw_tell_officers(self, title=False):
+        """A request used to be created in silence: HR saw only a counter on
+        Home (KSWCO DR/2026/0005 waited 14 days, and the handover and the
+        vehicle request behind it with it; user, 2026-12-24)."""
+        partners = self._ksw_officers().partner_id
+        for request in self.sudo().filtered(lambda r: r.state == 'requested'):
+            body = Markup('<b>%s</b><br/>%s') % (
+                title or _('Document to register: %(t)s of %(o)s', t=request.type_id.name, o=request._owner().name),
+                _('Asked by %(u)s. Waiting for it: %(r)s (%(s)s).', u=request.requested_by_id.name,
+                  r=request.reason, s=request.origin or '-'))
+            request.message_post(body=body, partner_ids=(partners - self.env.user.partner_id).ids,
+                                 subtype_xmlid='mail.mt_note')
 
     def _ksw_sync_renewals(self):
         """While a request is open, its Renewals row waits on it (one home)."""

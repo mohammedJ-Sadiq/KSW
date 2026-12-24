@@ -3667,8 +3667,8 @@ msgid "Vehicle to Release"
 msgstr ""
 
 #. module: KSW_vehicle_custody
-#: model:ir.ui.menu,name:KSW_vehicle_custody.menu_vehicle_custody_vehicles
 #. odoo-python
+#: model:ir.ui.menu,name:KSW_vehicle_custody.menu_vehicle_custody_vehicles
 #: code:addons/KSW_vehicle_custody/models/ksw_business_unit.py:0
 msgid "Vehicles"
 msgstr ""
@@ -4763,7 +4763,9 @@ msgstr ""
 #. module: KSW_vehicle_custody
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
-msgid "<b>Waiting %(d)s days</b>: logisti.sa / TAMM to update. HR has been reminded."
+msgid ""
+"<b>Waiting %(d)s days</b>: logisti.sa / TAMM to update. HR has been "
+"reminded."
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -4787,7 +4789,9 @@ msgstr ""
 #. module: KSW_vehicle_custody
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
-msgid "Update each vehicle on both, then press logisti.sa Updated and TAMM Updated on its form."
+msgid ""
+"Update each vehicle on both, then press logisti.sa Updated and TAMM Updated "
+"on its form."
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -4952,7 +4956,9 @@ msgstr ""
 #. module: KSW_vehicle_custody
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/driver_change_wizard.py:0
-msgid "Not serviced by the workshop: the vehicle passes to the new driver as soon as you confirm; HR then updates logisti.sa and TAMM."
+msgid ""
+"Not serviced by the workshop: the vehicle passes to the new driver as soon "
+"as you confirm; HR then updates logisti.sa and TAMM."
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -4979,17 +4985,25 @@ msgstr ""
 
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
-msgid "<i class=\"fa fa-arrow-right me-1\"/><b>Next:</b> once you <b>Send to Accounting</b>, the vehicle is\n                        received and its <b>handover</b>"
+msgid ""
+"<i class=\"fa fa-arrow-right me-1\"/><b>Next:</b> once you <b>Send to Accounting</b>, the vehicle is\n"
+"                        received and its <b>handover</b>"
 msgstr ""
 
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_inspection_form
-msgid "<span invisible=\"x_next_user_name\">(the supervisor names the new user first)</span> on"
+msgid ""
+"<span invisible=\"x_next_user_name\">(the supervisor names the new user "
+"first)</span> on"
 msgstr ""
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,help:KSW_vehicle_custody.field_ksw_vehicle_driver_change_wizard__new_employee_id
-msgid "Employees of the department whose driving licence in the documents register drives this vehicle: a Trailer heavy transport, an Isuzu light or heavy, a private car any licence. Someone missing: HR registers his licence under Documents."
+msgid ""
+"Employees of the department whose driving licence in the documents register "
+"drives this vehicle: a Trailer heavy transport, an Isuzu light or heavy, a "
+"private car any licence. Someone missing: HR registers his licence under "
+"Documents."
 msgstr ""
 
 #. module: KSW_vehicle_custody
@@ -5049,11 +5063,320 @@ msgstr ""
 #. module: KSW_vehicle_custody
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_driver_change_wizard_form
-msgid "Not valid in the documents register. The handover can go on; HR follows it up."
+msgid ""
+"Not valid in the documents register. The handover can go on; HR follows it "
+"up."
 msgstr ""
 
 #. module: KSW_vehicle_custody
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
 msgid "<b>Handed over without a valid document:</b> %s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid "%(r)s. From: %(h)s (%(d)s)."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid ""
+"%(u)s no longer waits for the documents of %(e)s: another driver is to be "
+"named."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "%s can be named: choose him as the new user."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid ""
+"<b>%(e)s is to take the vehicle</b> (%(u)s). HR was asked for his documents:"
+" %(r)s. He is named and the form goes to the workshop by itself once they "
+"are registered."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "<b>HR registered the documents of %s.</b> He is named as the new user."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_unlisted_wizard_form
+msgid "Ask HR for His Documents"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/unlisted_wizard.py:0
+msgid "Choose the driver."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+#: code:addons/KSW_vehicle_custody/models/unlisted_wizard.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Driver Not Listed"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__x_awaited_employee_id
+msgid "Driver Waiting for Documents"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid "Goes to: %s."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "HR can register it"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "HR has %s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_unlisted_wizard_form
+msgid ""
+"HR will be asked to register these documents. The form then waits on HR; once they are\n"
+"                    registered he is named and the form goes to the workshop by itself."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid ""
+"Handover form %s: open it and press Handed Over once he has the vehicle."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid ""
+"He is named and the form goes to the workshop by itself once they are "
+"registered."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid "It is already at the workshop: check its condition."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/standing.py:0
+msgid ""
+"Its supervisor names the driver on the vehicle handover form (Home, Waiting "
+"for you); the workshop then hands it over."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Name another driver instead"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "No confirmed driving licence in the documents register."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Nobody in the department can be named for this vehicle now."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/standing.py:0
+msgid "Nobody yet"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "Not in the documents register: %s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid ""
+"Press <b>Driver Not Listed</b> to choose the driver and ask HR for his\n"
+"                            documents. Someone from another department is transferred first."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/standing.py:0
+msgid "Step"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid ""
+"The document request for %s was cancelled: name another driver, or ask HR "
+"again."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_unlisted_wizard_form
+msgid ""
+"The list offers only who can take the vehicle today. Choose the driver you want to see why\n"
+"                    he is not offered."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_unlisted_wizard_form
+msgid ""
+"This is not settled by a document: he cannot take this vehicle as things "
+"stand."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model,name:KSW_vehicle_custody.model_ksw_vehicle_custody_unlisted_wizard
+msgid "Vehicle Handover: Driver Not Listed"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/standing.py:0
+msgid "Vehicle Inspection: %s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid "Vehicle to hand over: %(v)s to %(e)s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid "Vehicle to receive: %s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "Waiting %(d)s days to be handed over: %(v)s to %(e)s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
+msgid "Waiting for HR to register the documents of"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_vehicle_custody_request__x_waiting_on__documents
+msgid "Waiting for HR: Driver Documents"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid ""
+"When it reaches the workshop, open this request and press Vehicle Received."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/standing.py:0
+msgid "Where"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_fleet_request__x_standing_html
+msgid "Where It Stands"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_fleet_request_form_custody
+msgid "Where it stands now"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_request_overview__waiting_users
+msgid "Who"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_unlisted_wizard__reason
+msgid "Why He Is Not Listed"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "Why he cannot be named"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/ksw_vehicle_custody_request.py:0
+msgid "being registered"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_workshop_request_form_custody
+msgid ": press <b>Vehicle Received</b>."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_workshop_request_form_custody
+msgid "<b>It is already at the workshop</b> under repair"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_workshop_request__x_receipt_repair_id
+msgid "Already In for Repair"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid ""
+"It is already at the workshop under repair (%s): open this request and press"
+" Vehicle Received."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/standing.py:0
+msgid "Waiting for %s outside vehicle(s) to arrive"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/request_overview.py:0
+msgid "Waiting for his vehicles to be handed over"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/request_overview.py:0
+msgid "Waiting for the GM"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/request_overview.py:0
+msgid "With HR"
 msgstr ""

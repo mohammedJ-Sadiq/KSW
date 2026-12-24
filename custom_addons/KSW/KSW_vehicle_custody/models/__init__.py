@@ -6,5 +6,7 @@ from . import fleet_integration
 from . import refuse_wizard
 from . import driver_change_wizard
 from . import request_overview
+from . import standing
+from . import unlisted_wizard
 from . import replacement_wizard
 from . import ksw_business_unit

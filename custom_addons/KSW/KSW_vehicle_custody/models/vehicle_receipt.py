@@ -140,6 +140,18 @@ class KswWorkshopRequest(models.Model):
                                       copy=False, index=True, ondelete='set null')
     x_inspection_state = fields.Selection(related='x_inspection_id.state', string='Inspection Status')
     x_receipt_since = fields.Datetime(string='At This Step Since', readonly=True, copy=False)
+    # Waiting for a vehicle that is already in, under repair (KSWCO T132 and
+    # T133: nine days "waiting for the vehicle", eighteen under repair).
+    x_receipt_repair_id = fields.Many2one('ksw.workshop.request', string='Already In for Repair',
+                                          compute='_compute_receipt_repair', compute_sudo=True)
+
+    @api.depends('x_receipt_reason', 'x_receipt_step', 'state', 'vehicle_id', 'workshop_id')
+    def _compute_receipt_repair(self):
+        for request in self:
+            waiting = request.x_receipt_reason and request.state == 'new' and request.vehicle_id
+            request.x_receipt_repair_id = self.sudo().search([
+                ('vehicle_id', '=', request.vehicle_id.id), ('x_receipt_reason', '=', False),
+                ('state', '=', 'in_progress'), ('workshop_id', '=', request.workshop_id.id)], limit=1) if waiting else False
     x_receipt_escalated_on = fields.Date(readonly=True, copy=False)
 
     # The handovers this receipt issued.
@@ -293,7 +305,7 @@ class KswWorkshopRequest(models.Model):
         if not requester:
             raise UserError(_('Your user has no employee record, so the workshop request cannot name who raised '
                               'it. Ask the administrator to link one.'))
-        request = self.sudo().create({
+        request = self.sudo().with_context(ksw_receipt_notice=True).create({
             'employee_id': requester.id,
             'client_id': vehicle.client_id.id,
             'vehicle_type': vehicle.vehicle_type,
@@ -304,6 +316,7 @@ class KswWorkshopRequest(models.Model):
         })
         request.write(dict(holder, **dict(vals, x_receipt_reason=reason, x_receipt_step='arrival',
                                          x_receipt_department_id=department.id)))
+        request._ksw_tell_receipt()
         return request
 
     @api.model
@@ -341,11 +354,57 @@ class KswWorkshopRequest(models.Model):
                 'x_change_reason': form.change_reason,
                 'x_change_reason_note': form.change_reason_note,
             })
+        self._ksw_tell_handover(forms)
 
-    # The form tells both already: a to-do to the workshop when it arrives,
-    # a message to the department when it is done.
+    # ------------------------------------------------------------------
+    # Telling the workshop (user, 2026-12-24)
+    # ------------------------------------------------------------------
+    # A receipt arrived titled "New workshop request", like a repair, and a
+    # handover only as an email from its form: the workshop's managers read
+    # their requests inside Odoo. Both are told on the workshop's own
+    # request, in words that say the step.
+    def _ksw_workshop_managers(self):
+        self.ensure_one()
+        technical = self.env.ref('base.user_admin') | self.env.ref('base.user_root')
+        managers = self.env.ref(MANAGER_GROUP).sudo().all_user_ids - technical
+        return managers.filtered(lambda u: u.active and not u.share
+                                 and self.workshop_id.id in u._ksw_workshop_scope_ids())
+
+    def _ksw_tell_workshop(self, title, detail=False):
+        for request in self.sudo():
+            partners = request._ksw_workshop_managers().partner_id
+            if partners:
+                body = Markup('<b>%s</b>') % title + (Markup('<br/>%s') % detail if detail else Markup(''))
+                # A note to the people named: the requester who follows the
+                # request is not sent the workshop's instructions.
+                request.message_post(body=body, partner_ids=partners.ids, subtype_xmlid='mail.mt_note')
+
+    def _ksw_tell_receipt(self):
+        reasons = dict(self._fields['x_receipt_reason']._description_selection(self.env))
+        for request in self.sudo():
+            detail = Markup(_('%(r)s. From: %(h)s (%(d)s).')) % {
+                'r': reasons.get(request.x_receipt_reason, ''), 'h': request.x_outgoing_holder or '-',
+                'd': request.x_receipt_department_id.name or '-'}
+            if request.x_new_employee_id:
+                detail += Markup(' ') + Markup(_('Goes to: %s.')) % request.x_new_employee_id.name
+            detail += Markup('<br/>') + (
+                _('It is already at the workshop: check its condition.') if request.x_receipt_reason == 'after_repair'
+                else _('It is already at the workshop under repair (%s): open this request and press Vehicle Received.',
+                       request.x_receipt_repair_id.name) if request.x_receipt_repair_id
+                else _('When it reaches the workshop, open this request and press Vehicle Received.'))
+            request._ksw_tell_workshop(_('Vehicle to receive: %s', request.vehicle_id.name), detail)
+
+    @api.model
+    def _ksw_tell_handover(self, forms):
+        for form in forms.sudo().filtered(lambda f: f.state == 'workshop' and f.workshop_request_id):
+            form.workshop_request_id._ksw_tell_workshop(
+                _('Vehicle to hand over: %(v)s to %(e)s', v=form.vehicle_id.name, e=form.new_name or '-'),
+                _('Handover form %s: open it and press Handed Over once he has the vehicle.', form.name))
+
+    # A receipt and a handover are told in their own words (above); the
+    # department is told by the form when the handover is done.
     def _notify_workshop_managers(self, resubmitted=False):
-        if self.x_receipt_reason == HANDOVER_ONLY:
+        if self.env.context.get('ksw_receipt_notice') or self.x_receipt_reason == HANDOVER_ONLY:
             return
         return super()._notify_workshop_managers(resubmitted=resubmitted)
 
@@ -364,6 +423,7 @@ class KswWorkshopRequest(models.Model):
                 'x_outgoing_employee_id': holder.get('previous_employee_id') or False,
                 'x_outgoing_holder': holder.get('previous_holder') or False,
             })
+            request._ksw_tell_receipt()
 
     def _ksw_drop_receipt(self, reason):
         """A receipt whose vehicle never came in and is no longer wanted."""
@@ -671,6 +731,8 @@ class KswWorkshopRequest(models.Model):
             days = (fields.Datetime.now() - request.x_receipt_since).days
             department = request.x_receipt_department_id
             partners = ((department._ksw_fleet_users() if department else gm_users) | gm_users).partner_id
+            if request.x_receipt_step in ('arrival', 'check'):
+                partners |= request._ksw_workshop_managers().partner_id
             request.message_post(body=Markup(_('<b>Waiting %(d)s days</b>: %(w)s. Please follow it up.')) % {
                 'd': days, 'w': labels.get(request.x_receipt_step, '')},
                 partner_ids=partners.ids, subtype_xmlid='mail.mt_comment')

@@ -129,12 +129,8 @@ msgstr ""
 #. module: KSW_fleet_allocation
 #. odoo-python
 #: code:addons/KSW_fleet_allocation/models/ksw_fleet_vehicle.py:0
-msgid ""
-"<b>%(v)s</b> is on its way to <b>%(d)s</b>. Confirm on its arrival under "
-"Vehicle Allocation ▸ Transfers to Receive.%(n)s"
-msgstr ""
-"<b>%(v)s</b> في الطريق إلى <b>%(d)s</b>. يُؤكَّد الاستلام عند الوصول من "
-"تخصيص المركبات ▸ النقل ▸ بانتظار الاستلام.%(n)s"
+msgid "<b>%(v)s</b> is on its way to <b>%(d)s</b>. %(a)s%(n)s"
+msgstr "<b>%(v)s</b> في الطريق إلى <b>%(d)s</b>. %(a)s%(n)s"
 
 #. module: KSW_fleet_allocation
 #. odoo-python
@@ -179,12 +175,24 @@ msgstr "سيتم نقل <b>%(v)s</b> إلى <b>%(d)s</b>.%(n)s"
 #. module: KSW_fleet_allocation
 #. odoo-python
 #: code:addons/KSW_fleet_allocation/models/ksw_fleet_move.py:0
-msgid ""
-"<b>%(v)s</b> → <b>%(d)s</b>, to confirm on arrival under Vehicle Allocation "
-"▸ Transfers to Receive."
-msgstr ""
-"<b>%(v)s</b> ← <b>%(d)s</b>، ويُؤكَّد الاستلام عند الوصول من تخصيص المركبات "
-"▸ النقل ▸ بانتظار الاستلام."
+msgid "<b>%(v)s</b> → <b>%(d)s</b>. %(n)s"
+msgstr "<b>%(v)s</b> ← <b>%(d)s</b>. %(n)s"
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/ksw_fleet_move.py:0
+msgid "Its department confirms the arrival under Vehicle Allocation ▸ Transfers to Receive."
+msgstr "يؤكد القسم المستلم وصولها من تخصيص المركبات ▸ عمليات نقل بانتظار الاستلام."
+
+#. module: KSW_fleet_allocation
+#: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_request__x_progress__carrying
+msgid "Decided: Being Carried Out"
+msgstr "تم القرار: قيد التنفيذ"
+
+#. module: KSW_fleet_allocation
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_request_search
+msgid "Being Carried Out"
+msgstr "قيد التنفيذ"
 
 #. module: KSW_fleet_allocation
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_department_kanban_fleet_overview
@@ -443,6 +451,7 @@ msgstr "هل تريد إلغاء النقل؟ ستبقى المركبة حيث �
 #: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_move__state__cancelled
 #: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_release_line__status__cancelled
 #: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_request__state__cancelled
+#: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_request__x_progress__cancelled
 msgid "Cancelled"
 msgstr "ملغي"
 
@@ -510,6 +519,7 @@ msgstr ""
 
 #. module: KSW_fleet_allocation
 #: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_request__state__done
+#: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_request__x_progress__done
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_request_search
 msgid "Closed"
 msgstr "مغلق"
@@ -764,6 +774,7 @@ msgstr "منتهي"
 
 #. module: KSW_fleet_allocation
 #: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_request__state__draft
+#: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_request__x_progress__draft
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_request_search
 msgid "Draft"
 msgstr "مسودة"
@@ -1650,6 +1661,7 @@ msgstr "الحالة"
 #. module: KSW_fleet_allocation
 #: model:ir.model.fields,field_description:KSW_fleet_allocation.field_ksw_fleet_addition_line__status
 #: model:ir.model.fields,field_description:KSW_fleet_allocation.field_ksw_fleet_release_line__status
+#: model:ir.model.fields,field_description:KSW_fleet_allocation.field_ksw_fleet_request__x_progress
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_request_search
 msgid "Status"
 msgstr "الحالة"
@@ -2087,6 +2099,7 @@ msgstr "بانتظار التوفير الخارجي"
 #: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_release_line__decision__pending
 #: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_release_line__status__pending
 #: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_request__state__submitted
+#: model:ir.model.fields.selection,name:KSW_fleet_allocation.selection__ksw_fleet_request__x_progress__gm
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_release_line_search
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_request_search
 msgid "Waiting for GM"

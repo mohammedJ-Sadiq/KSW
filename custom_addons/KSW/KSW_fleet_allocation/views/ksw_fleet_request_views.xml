@@ -16,8 +16,9 @@
                 <field name="open_line_count"/>
                 <field name="user_id" optional="show"/>
                 <field name="submitted_date" optional="show"/>
-                <field name="state" widget="badge"
-                       decoration-info="state == 'submitted'" decoration-success="state == 'done'"/>
+                <field name="state" column_invisible="1"/>
+                <field name="x_progress" widget="badge" decoration-warning="x_progress == 'gm'"
+                       decoration-info="x_progress == 'carrying'" decoration-success="x_progress == 'done'"/>
             </list>
         </field>
     </record>
@@ -26,7 +27,7 @@
         <field name="name">ksw.fleet.request.kanban</field>
         <field name="model">ksw.fleet.request</field>
         <field name="arch" type="xml">
-            <kanban default_group_by="state" class="o_kanban_mobile" quick_create="0" group_create="0"
+            <kanban default_group_by="x_progress" class="o_kanban_mobile" quick_create="0" group_create="0"
                     group_delete="0" records_draggable="0">
                 <field name="state"/>
                 <field name="request_type"/>
@@ -81,7 +82,8 @@
                             confirm="Cancel this request?"/>
                     <button name="action_reset_draft" type="object" string="Back to Draft"
                             invisible="not x_ksw_can_act or (state != 'cancelled')"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,done"/>
+                    <field name="state" invisible="1"/>
+                    <field name="x_progress" widget="statusbar" statusbar_visible="draft,gm,carrying,done"/>
                 </header>
                 <sheet>
                     <div class="alert alert-info" role="status" invisible="state != 'draft' or not x_waits_on_supervisor">
@@ -197,7 +199,8 @@
                 <filter string="Waiting for Me" name="filter_mine" domain="[('x_is_pending_my_action', '=', True)]"/>
                 <separator/>
                 <filter string="Open" name="filter_open" domain="[('state', 'not in', ('done', 'cancelled'))]"/>
-                <filter string="Waiting for GM" name="filter_submitted" domain="[('state', '=', 'submitted')]"/>
+                <filter string="Waiting for GM" name="filter_submitted" domain="[('x_progress', '=', 'gm')]"/>
+                <filter string="Being Carried Out" name="filter_carrying" domain="[('x_progress', '=', 'carrying')]"/>
                 <filter string="Draft" name="filter_draft" domain="[('state', '=', 'draft')]"/>
                 <filter string="Closed" name="filter_done" domain="[('state', '=', 'done')]"/>
                 <separator/>
@@ -206,7 +209,7 @@
                 <group>
                     <filter string="Department" name="groupby_department" context="{'group_by': 'department_id'}"/>
                     <filter string="Request" name="groupby_type" context="{'group_by': 'request_type'}"/>
-                    <filter string="Status" name="groupby_state" context="{'group_by': 'state'}"/>
+                    <filter string="Status" name="groupby_state" context="{'group_by': 'x_progress'}"/>
                 </group>
             </search>
         </field>
