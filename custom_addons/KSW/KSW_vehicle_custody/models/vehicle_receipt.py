@@ -11,6 +11,7 @@ from .ksw_vehicle_custody_request import OPEN_STATES, RECEIPT_OPEN_STEPS
 # Why the vehicle comes in. Each reason decides what follows the receipt
 # (user, 2026-12-07): nothing (the GM keeps it at the workshop), the transfer
 # the GM decided, or a handover to the new user.
+HANDOVER_ONLY = 'handover'
 RECEIPT_REASONS = [
     ('workshop', 'Sent to Workshop: Check then Hold'),
     # Its driver leaves and the department keeps it, nobody's, at the
@@ -27,6 +28,10 @@ RECEIPT_REASONS = [
     ('replacement', 'Replacement Vehicle'),
     ('after_repair', 'After Repair: Driver to Name'),
     ('replacement_return', 'Replacement Given Back'),
+    # No receipt: a handover form of a vehicle nobody holds (the pool, a
+    # spare). Its card on All Requests, so everything that waits for the
+    # workshop manager is on that page (user, 2026-12-24).
+    (HANDOVER_ONLY, 'Handover Only: Nothing to Receive'),
 ]
 RECEIPT_STEPS = [
     ('arrival', 'Waiting for the Vehicle'),
@@ -300,6 +305,54 @@ class KswWorkshopRequest(models.Model):
         request.write(dict(holder, **dict(vals, x_receipt_reason=reason, x_receipt_step='arrival',
                                          x_receipt_department_id=department.id)))
         return request
+
+    @api.model
+    def _ksw_open_for_handover(self, forms):
+        """Handover forms that reached the workshop with no receipt behind
+        them get their card, at Waiting for Handover. Nothing to press on it:
+        it completes with its form (_ksw_handover_closed)."""
+        for form in forms.sudo().filtered(lambda f: f.state == 'workshop'):
+            card = form.workshop_request_id
+            if card:
+                # Returned to the supervisor, who named someone else.
+                if card.x_receipt_reason == HANDOVER_ONLY and card.x_new_employee_id != form.new_employee_id:
+                    card.write({'x_new_employee_id': form.new_employee_id.id})
+                continue
+            vehicle = form.vehicle_id
+            requester = self.env.user.employee_id or form.create_uid.employee_id or form.new_employee_id \
+                or form.previous_employee_id
+            form.workshop_request_id = self.sudo().create({
+                'employee_id': requester.id,
+                'client_id': vehicle.client_id.id,
+                'vehicle_type': vehicle.vehicle_type,
+                'vehicle_id': vehicle.id,
+                'driver_id': (form.new_employee_id or requester).id,
+                'workshop_id': form.workshop_id.id,
+                'description': _('Handover: %(v)s to %(e)s (%(f)s)', v=vehicle.name, e=form.new_name or '-',
+                                 f=form.name),
+                'state': 'in_progress',
+                'x_receipt_reason': HANDOVER_ONLY,
+                'x_receipt_step': 'handover',
+                'x_receipt_since': form.x_step_since,
+                'x_receipt_department_id': form.department_id.id,
+                'x_outgoing_employee_id': form.previous_employee_id.id,
+                'x_outgoing_holder': form.previous_holder,
+                'x_new_employee_id': form.new_employee_id.id,
+                'x_change_reason': form.change_reason,
+                'x_change_reason_note': form.change_reason_note,
+            })
+
+    # The form tells both already: a to-do to the workshop when it arrives,
+    # a message to the department when it is done.
+    def _notify_workshop_managers(self, resubmitted=False):
+        if self.x_receipt_reason == HANDOVER_ONLY:
+            return
+        return super()._notify_workshop_managers(resubmitted=resubmitted)
+
+    def _notify_requester(self, instruction, reason=None):
+        if self.x_receipt_reason == HANDOVER_ONLY:
+            return
+        return super()._notify_requester(instruction, reason=reason)
 
     def _ksw_mark_receipt(self, reason, holder):
         """A workshop request opened elsewhere (Vehicle Allocation, for the

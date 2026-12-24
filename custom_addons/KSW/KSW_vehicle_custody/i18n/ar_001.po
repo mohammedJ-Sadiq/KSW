@@ -4544,6 +4544,17 @@ msgid "Workshop Repair"
 msgstr "إصلاح في الورشة"
 
 #. module: KSW_vehicle_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_receipt_reason__handover
+msgid "Handover Only: Nothing to Receive"
+msgstr "تسليم فقط: لا يوجد استلام"
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid "Handover: %(v)s to %(e)s (%(f)s)"
+msgstr "تسليم المركبة: %(v)s إلى %(e)s (%(f)s)"
+
+#. module: KSW_vehicle_custody
 #: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_workshop_request__x_receipt_reason__spare
 msgid "Department Spare: Check then Keep"
 msgstr "احتياط القسم: فحص ثم إبقاء في الورشة"

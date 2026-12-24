@@ -401,11 +401,12 @@ class TestVehicleCustody(TransactionCase):
         form = self._change(self.khalid)
         self.assertEqual(form._name, 'ksw.vehicle.custody.request')
         self.assertEqual((form.kind, form.state, form.new_employee_id), ('driver_change', 'workshop', self.khalid))
-        self.assertFalse(form.workshop_request_id)
-        self.assertFalse(self._receipt_of(self.truck))
+        self.assertEqual(form.workshop_request_id.x_receipt_reason, 'handover')  # its card: nothing to receive
+        self.assertFalse(form._ksw_last_receipt(self.truck))
         self.assertFalse(form.x_needs_signed_copy)  # no inspection to sign
         form.with_user(self.workshop).action_confirm_handover()
         self.assertEqual(self.truck.x_custodian_id, self.khalid)
+        self.assertEqual(form.workshop_request_id.state, 'completed')
 
     # Both, across departments: the GM's transfer ------------------------------
     def test_transfer_receipt_then_receiving_departments_handover(self):
@@ -1072,7 +1073,8 @@ class TestVehicleCustody(TransactionCase):
         self._licence(self.ahmed)
         leave.sudo().write({'x_return_state': 'hr_confirmed'})
         back = self.env['ksw.vehicle.custody.request'].search([('leave_id', '=', leave.id), ('kind', '=', 'relief_return')])
-        self.assertEqual((back.state, back.new_employee_id, back.workshop_request_id.id), ('workshop', self.ahmed, False))
+        self.assertEqual((back.state, back.new_employee_id, back.workshop_request_id.x_receipt_reason),
+                         ('workshop', self.ahmed, 'handover'))
         self._hand_over(back)  # a handover only: it never left the workshop
         self.assertEqual(self.truck.x_custodian_id, self.ahmed)
 
@@ -1321,6 +1323,50 @@ class TestVehicleCustody(TransactionCase):
         empty = [g for g in groups if not g['__count']]
         self.assertTrue(empty)
         self.assertFalse([g for g in empty if '__records' in g])  # an empty one stays folded
+
+    def test_all_requests_opens_with_the_receipts(self):
+        """All Requests never opens on repairs only: that hid 16 open receipts
+        on KSWCO (user, 2026-12-24)."""
+        context = self.env.ref('KSW_workshop.action_ksw_workshop_request_all').context
+        self.assertIn('search_default_filter_new', context)
+        self.assertNotIn('filter_repairs', context)
+
+    def _all_requests(self, user):
+        """What Workshop, All Requests shows him when it opens."""
+        return self.env['ksw.workshop.request'].with_user(user).search([('state', 'in', ('new', 'in_progress'))])
+
+    def test_everything_waiting_for_the_workshop_is_on_all_requests(self):
+        """User, 2026-12-24: anything still pending to the workshop manager is
+        on All Requests: a repair, a receipt, an inspection, a handover, also
+        the handover of a vehicle nobody holds (KSWCO VHF/2026/0032)."""
+        Form = self.env['ksw.vehicle.custody.request'].with_user(self.workshop)
+        Inspection = self.env['ksw.vehicle.inspection'].with_user(self.workshop)
+        trailer = self._trailer(self.trailer_driver)
+        receipt = self._change(self.khalid, self.truck)
+        self.assertIn(receipt, self._all_requests(self.workshop))
+        receipt.with_user(self.workshop).action_start()  # an Isuzu: its inspection waits
+        self.assertIn(receipt.x_inspection_id, Inspection.search(self.PENDING))
+        trailer._ksw_set_custodian(self.env['hr.employee'])
+        self._licence(self.trailer_driver)
+        form = self._change(self.trailer_driver, trailer)
+        card = form.workshop_request_id
+        self.assertEqual((card.x_list_status, card.state, card.workshop_id, card.x_new_employee_id),
+                         ('handover', 'in_progress', form.workshop_id, self.trailer_driver))
+        shown = self._all_requests(self.workshop)
+        for waiting in (Form.search(self.PENDING), Inspection.search(self.PENDING)):
+            mine = waiting.filtered(lambda r: r.vehicle_id in self.truck | trailer)
+            self.assertTrue(mine)
+            self.assertLessEqual(mine.workshop_request_id, shown)
+        self.assertFalse(card.message_ids.notified_partner_ids)  # the form's own to-do tells the workshop
+        action = card.with_user(self.workshop).action_open_custody_forms()
+        self.assertEqual(action['res_id'], form.id)
+        # Returned to the supervisor and sent again: the same card; cancelled: it closes.
+        self.env['ksw.vehicle.custody.refuse.wizard'].with_user(self.workshop).create(
+            {'request_id': form.id, 'reason': 'Did not come'}).action_confirm()
+        form.with_user(self.user_a).action_submit()
+        self.assertEqual((form.state, form.workshop_request_id), ('workshop', card))
+        form._ksw_cancel('Not needed')
+        self.assertEqual((card.state, card.x_list_status), ('completed', 'done'))
 
     # ---- replacement vehicle while under repair (user, 2026-12-08) ---------
     def _spare(self, name, vehicle_type='isuzu', department=None):

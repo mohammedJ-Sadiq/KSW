@@ -927,9 +927,11 @@ class KswVehicleCustodyRequest(models.Model):
 
     @api.model
     def _ksw_last_receipt(self, vehicle):
-        """The vehicle's latest receipt (it may hold it since: the pool)."""
+        """The vehicle's latest receipt (it may hold it since: the pool); a
+        handover-only card received nothing."""
         return self.env['ksw.workshop.request'].sudo().search(
-            [('vehicle_id', '=', vehicle.id), ('x_receipt_reason', '!=', False), ('state', '!=', 'rejected')],
+            [('vehicle_id', '=', vehicle.id), ('x_receipt_reason', 'not in', (False, 'handover')),
+             ('state', '!=', 'rejected')],
             order='id desc', limit=1)
 
     @api.model
@@ -1061,6 +1063,7 @@ class KswVehicleCustodyRequest(models.Model):
                 form._finish()
             else:
                 form._advance('workshop', refuse_reason=False)
+                self.env['ksw.workshop.request']._ksw_open_for_handover(form)
 
     def _fill_licence_from_register(self):
         """The new user's licence as the register holds it, copied onto the
@@ -1227,8 +1230,11 @@ class KswVehicleCustodyRequest(models.Model):
             form.message_post(body=reason, subtype_xmlid='mail.mt_note')
         self._sync_activities()
         # The vehicle stays with the workshop that received it, in nobody's custody.
-        if not self.env.context.get('ksw_keep_receipt_open'):
-            self.sudo().workshop_request_id._ksw_handover_closed()
+        # A handover-only card has no receipt to keep: it closes with its form.
+        requests = self.sudo().workshop_request_id
+        if self.env.context.get('ksw_keep_receipt_open'):
+            requests = requests.filtered(lambda r: r.x_receipt_reason == 'handover')
+        requests._ksw_handover_closed()
 
     def action_back_to_driver(self):
         """Supervisor, after a repair: the vehicle goes back to the driver it
