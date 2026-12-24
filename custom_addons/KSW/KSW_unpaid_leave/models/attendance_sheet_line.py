@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import _, fields, models
 from odoo.exceptions import UserError
 
 
@@ -53,13 +53,18 @@ class KswAttendanceSheetLineLeave(models.Model):
             locked_by_leave = self.filtered(
                 lambda l: l.x_leave_id and l.is_attended != wanted)
             if locked_by_leave:
-                raise UserError(
+                # sudo: a supervisor may not read his staff's leaves, and
+                # the explanation must reach him, not an AccessError.
+                leaves = locked_by_leave.sudo().x_leave_id
+                raise UserError(_(
                     'Cannot modify attendance for days locked by an '
-                    'approved leave (%s).'
-                    % ', '.join(
-                        locked_by_leave.mapped(
-                            'x_leave_id.holiday_status_id.name'
-                        )
-                    )
-                )
+                    'approved leave (%(leaves)s): %(days)s. These days '
+                    'are settled by the leave.',
+                    leaves=', '.join(
+                        '%s %s → %s' % (l.holiday_status_id.name,
+                                        l.request_date_from, l.request_date_to)
+                        for l in leaves),
+                    days=', '.join(d.strftime('%d %b') for d in sorted(
+                        locked_by_leave.mapped('date'))),
+                ))
         return super().write(vals)

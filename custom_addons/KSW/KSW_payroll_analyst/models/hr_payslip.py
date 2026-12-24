@@ -165,7 +165,7 @@ class HrPayslip(models.Model):
         for wd in self.worked_days_line_ids:
             # OFF_PERIOD is not part of the deduction: it is explained with
             # the earnings (_ksw_explain_period).
-            if wd.code in ('WORK100', 'ATT_DED', 'OFF_PERIOD') \
+            if wd.code in ('WORK100', 'ATT_DED', 'OFF_PERIOD', 'ADV_DAYS') \
                     or wd.code not in _WD_UNITS:
                 continue
             count_unit, value_unit = _WD_UNITS[wd.code]

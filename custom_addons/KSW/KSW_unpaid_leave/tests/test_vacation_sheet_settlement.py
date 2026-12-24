@@ -3,6 +3,7 @@
 approval, and releases it on every route back. Replaces the DM dialog.
 """
 from datetime import date
+from unittest.mock import patch
 
 from odoo.exceptions import UserError
 from odoo.tests import tagged
@@ -98,8 +99,105 @@ class TestVacationSheetSettlement(LeaveAttendanceSheetCommon):
         todo = sheet.sudo().activity_ids
         self.assertEqual(len(todo), 1)
         self.assertEqual(todo.user_id, self.user_dm)
-        # the month stays settled by the vacation
-        self.assertTrue(all(not l.is_attended for l in self._workdays(sheet)))
+
+    # ------------------------------------------------------------------
+    # Same-month return corrects the sheet (user decision 2026-12-24)
+    # ------------------------------------------------------------------
+
+    def _away_then_back(self, year, month, start, end, back):
+        sheet = self._make_sheet(self.sheet_emp, year, month)
+        leave = self._make_leave(self.sheet_emp, start, end)
+        self._advance_to(leave, 'pending_employee_signature')
+        leave.sudo().write({'x_return_state': 'on_vacation',
+                            'x_return_date': back})
+        return sheet, leave
+
+    def _confirm_return(self, leave):
+        return leave.with_user(self.user_dm).sudo().action_confirm_return_manager()
+
+    def test_return_marks_present_from_return_and_locks_before(self):
+        sheet, leave = self._away_then_back(
+            2028, 3, date(2028, 3, 7), date(2028, 3, 18), date(2028, 3, 16))
+        self._confirm_return(leave)
+        # Working days: an off day is derived, never set by hand.
+        before = self._workdays(sheet, end=date(2028, 3, 15))
+        after = self._workdays(sheet, start=date(2028, 3, 16))
+        self.assertTrue(after and all(l.is_attended for l in after),
+                        'every working day from the return is present')
+        self.assertFalse(after.filtered('x_leave_id'))
+        self.assertFalse(after.filtered('x_settled_leave_id'))
+        self.assertTrue(before and all(l.x_leave_id for l in before),
+                        'every working day before the return is locked')
+        # Nobody but the system changes a day before the return...
+        first = before[:1]
+        with self.assertRaises(UserError):
+            first.write({'is_attended': not first.is_attended})
+        # ...while a real absence after the return can still be marked.
+        after[:1].write({'is_attended': False})
+        self.assertFalse(after[:1].is_attended)
+        self.assertEqual(sheet.state, 'draft')
+
+    def test_late_return_gap_stays_open(self):
+        """Planned back on the 13th, came back on the 16th: 13 to 15 are
+        neither vacation nor paid, so the supervisor still marks them."""
+        sheet, leave = self._away_then_back(
+            2028, 7, date(2028, 7, 4), date(2028, 7, 12), date(2028, 7, 16))
+        self._confirm_return(leave)
+        gap = self._workdays(sheet, date(2028, 7, 13), date(2028, 7, 15))
+        self.assertTrue(gap)
+        self.assertFalse(gap.filtered('x_leave_id'))
+        gap.write({'is_attended': False})
+        self.assertFalse(gap.filtered('is_attended'))
+        pre = self._workdays(sheet, end=date(2028, 7, 3))
+        self.assertTrue(all(l.x_leave_id for l in pre))
+        after = self._workdays(sheet, start=date(2028, 7, 16))
+        self.assertTrue(all(l.is_attended for l in after))
+
+    def test_return_reopens_a_sent_sheet(self):
+        """Scenario 04 on odoo_dev: the supervisor marked the vacation and
+        the rest of the month absent and sent the sheet before he left."""
+        sheet = self._make_sheet(self.sheet_emp, 2028, 4)
+        self._workdays(sheet, start=date(2028, 4, 9)).with_context(
+            ksw_system_write=True).write({'is_attended': False})
+        sheet.sudo().write({'state': 'confirmed', 'is_locked': True})
+        leave = self._make_leave(self.sheet_emp, date(2028, 4, 9), date(2028, 4, 20))
+        self._advance_to(leave, 'pending_employee_signature')
+        self.assertEqual(sheet.state, 'confirmed', 'nothing changed at GM final')
+        leave.sudo().write({'x_return_state': 'on_vacation',
+                            'x_return_date': date(2028, 4, 17)})
+        self._confirm_return(leave)
+        self.assertEqual(sheet.state, 'draft', 'the sent sheet is withdrawn')
+        after = self._workdays(sheet, start=date(2028, 4, 17))
+        self.assertTrue(all(l.is_attended for l in after))
+        self.assertIn('Mark any day he was really absent',
+                      ' '.join(sheet.sudo().message_ids.mapped('body')))
+        self.assertTrue(all(l.x_leave_id for l in self._workdays(
+            sheet, end=date(2028, 4, 16))))
+
+    def test_mark_all_absent_skips_locked_days(self):
+        sheet, leave = self._away_then_back(
+            2028, 5, date(2028, 5, 7), date(2028, 5, 18), date(2028, 5, 14))
+        self._confirm_return(leave)
+        before = sheet.sudo().line_ids.filtered(
+            lambda l: l.date < date(2028, 5, 14) and l.is_workday)
+        kept = {l.id: l.is_attended for l in before}
+        sheet.sudo().action_mark_all_absent()
+        self.assertEqual({l.id: l.is_attended for l in before}, kept)
+        self.assertFalse(self._workdays(sheet, start=date(2028, 5, 14))
+                         .filtered('is_attended'))
+
+    def test_return_leaves_a_paid_month_alone(self):
+        sheet, leave = self._away_then_back(
+            2028, 6, date(2028, 6, 4), date(2028, 6, 15), date(2028, 6, 11))
+        Sheet = type(self.env['ksw.attendance.sheet'])
+        with patch.object(Sheet, '_return_correction_blocker',
+                          lambda self: 'June is already paid.'):
+            self._confirm_return(leave)
+        self.assertFalse(self._workdays(sheet, start=date(2028, 6, 11))
+                         .filtered('is_attended'),
+                         'a paid month is a Payslip Revision, not a sheet edit')
+        self.assertIn('June is already paid.',
+                      ' '.join(sheet.sudo().message_ids.mapped('body')))
 
     def test_already_absent_vacation_day_is_locked_not_owned(self):
         sheet = self._make_sheet(self.sheet_emp, 2027, 12)

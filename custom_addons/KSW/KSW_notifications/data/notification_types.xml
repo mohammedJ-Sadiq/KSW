@@ -15,7 +15,7 @@
         <field name="app">Attendance</field>
         <field name="icon">fa-clock-o</field>
         <field name="sequence">20</field>
-        <field name="model_names">ksw.attendance.sheet,hr.attendance</field>
+        <field name="model_names">ksw.attendance.sheet,hr.attendance,ksw.advance.review.line</field>
     </record>
     <record id="type_deductions" model="ksw.notification.type">
         <field name="name">Loans and deductions</field>
@@ -31,7 +31,7 @@
         <field name="note">Payslips sent to employees are always emailed.</field>
         <field name="icon">fa-file-text-o</field>
         <field name="sequence">40</field>
-        <field name="model_names">hr.payslip,hr.payslip.run,ksw.payslip.revision.request,ksw.revision.bank.file</field>
+        <field name="model_names">hr.payslip,hr.payslip.run,ksw.payslip.revision.request,ksw.revision.bank.file,ksw.advance.review</field>
     </record>
     <record id="type_commissions" model="ksw.notification.type">
         <field name="name">Commission months and sub-batches</field>

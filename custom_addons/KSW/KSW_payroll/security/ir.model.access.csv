@@ -53,3 +53,7 @@ access_ksw_revision_bank_file_officer,ksw.revision.bank.file.officer,model_ksw_r
 access_ksw_revision_bank_file_leave_line_acc,ksw.revision.bank.file.leave.line.acc,model_ksw_revision_bank_file_leave_line,KSW_annual_leave.group_annual_leave_acc,1,1,1,1
 access_ksw_revision_bank_file_leave_line_officer,ksw.revision.bank.file.leave.line.officer,model_ksw_revision_bank_file_leave_line,om_hr_payroll.group_hr_payroll_user,1,0,0,0
 access_ksw_payslip_bank_release_wizard_manager,ksw.payslip.bank.release.wizard.manager,model_ksw_payslip_bank_release_wizard,om_hr_payroll.group_hr_payroll_manager,1,1,1,1
+access_ksw_advance_review_officer,ksw.advance.review.officer,model_ksw_advance_review,om_hr_payroll.group_hr_payroll_user,1,0,0,0
+access_ksw_advance_review_hr,ksw.advance.review.hr,model_ksw_advance_review,KSW_annual_leave.group_annual_leave_hr,1,0,0,0
+access_ksw_advance_review_line_user,ksw.advance.review.line.user,model_ksw_advance_review_line,base.group_user,1,1,0,0
+access_ksw_advance_review_day_user,ksw.advance.review.day.user,model_ksw_advance_review_day,base.group_user,1,0,0,0

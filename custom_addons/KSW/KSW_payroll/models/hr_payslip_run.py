@@ -420,6 +420,10 @@ class HrPayslipRun(models.Model):
 
         reasons = {}
         for slip in slips:
+            # Paid first, settled later: that vacation / EOS payslip left
+            # this month to this payslip (payslip_advance).
+            if done.filtered(lambda d: d.x_month_paid_slip_id == slip):
+                continue
             blocking = done.filtered(
                 lambda d: d.employee_id == slip.employee_id
                 and d.date_from <= slip.date_to

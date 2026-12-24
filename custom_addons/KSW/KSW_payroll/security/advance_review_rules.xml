@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- A supervisor reaches his own team's days; HR and the Sheet Manager
+         reach everyone's. Pay figures are gated on the fields themselves. -->
+    <record id="ksw_advance_review_line_rule_supervisor" model="ir.rule">
+        <field name="name">Days Paid in Advance: supervisor sees his team</field>
+        <field name="model_id" ref="model_ksw_advance_review_line"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">[('manager_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="ksw_advance_review_day_rule_supervisor" model="ir.rule">
+        <field name="name">Days Paid in Advance (days): supervisor sees his team</field>
+        <field name="model_id" ref="model_ksw_advance_review_day"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">[('line_id.manager_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="ksw_advance_review_line_rule_all" model="ir.rule">
+        <field name="name">Days Paid in Advance: HR and Sheet Manager see all</field>
+        <field name="model_id" ref="model_ksw_advance_review_line"/>
+        <field name="groups" eval="[(4, ref('om_hr_payroll.group_hr_payroll_user')), (4, ref('KSW_annual_leave.group_annual_leave_hr')), (4, ref('KSW_attendance_sheet.group_attendance_sheet_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="ksw_advance_review_day_rule_all" model="ir.rule">
+        <field name="name">Days Paid in Advance (days): HR and Sheet Manager see all</field>
+        <field name="model_id" ref="model_ksw_advance_review_day"/>
+        <field name="groups" eval="[(4, ref('om_hr_payroll.group_hr_payroll_user')), (4, ref('KSW_annual_leave.group_annual_leave_hr')), (4, ref('KSW_attendance_sheet.group_attendance_sheet_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+</odoo>

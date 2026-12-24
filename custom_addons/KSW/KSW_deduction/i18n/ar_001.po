@@ -1275,6 +1275,7 @@ msgstr "دعم القرار"
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review__deduction_id
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_cancel_wizard__deduction_id
 #: code:addons/KSW_deduction/wizard/ksw_deduction_reschedule_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_advance_review_line__x_deduction_id
 msgid "Deduction"
 msgstr "الخصم"
 
@@ -1509,6 +1510,7 @@ msgstr "تاريخ تأكيد الصرف"
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review__display_name
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review_line__display_name
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_cancel_wizard__display_name
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_advance_review_line__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -1961,6 +1963,7 @@ msgstr "تفصيل النسب اليومية لكل إصدار بصيغة قاب
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review__id
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_loan_step_review_line__id
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_cancel_wizard__id
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_advance_review_line__id
 msgid "ID"
 msgstr "المعرف"
 
@@ -7586,3 +7589,31 @@ msgid ""
 msgstr ""
 "لا يمكنك تقديم طلبات إلا لموظفي المديرين الذين تساعدهم: مرؤوسيهم المباشرين "
 "والأقسام التي يرأسونها."
+
+#. module: KSW_deduction
+#: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction__x_advance_line_ids
+#: model:ksw.deduction.type,name:KSW_deduction.type_advance_days
+msgid "Days Paid in Advance"
+msgstr "الأيام المدفوعة مقدماً"
+
+#. module: KSW_deduction
+#: model:ir.model,name:KSW_deduction.model_ksw_advance_review_line
+msgid "Days Paid in Advance to One Employee"
+msgstr "الأيام المدفوعة مقدماً لموظف"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/advance_review.py:0
+msgid "Days paid in advance and not worked: %(what)s"
+msgstr "أيام مدفوعة مقدماً لم يتم العمل فيها: %(what)s"
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/advance_review.py:0
+msgid ""
+"Salaries were paid before the month ended, with the days from %(first)s to "
+"%(last)s counted as worked (payslip %(slip)s). The real attendance of those "
+"days is settled here."
+msgstr ""
+"صرفت الرواتب قبل نهاية الشهر واحتسبت الأيام من %(first)s إلى %(last)s كأيام "
+"عمل (كشف الراتب %(slip)s)، ويسوى هنا الحضور الفعلي لتلك الأيام."

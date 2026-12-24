@@ -245,6 +245,9 @@ class BankFileExportWizard(models.TransientModel):
     def action_export(self):
         """Generate and download bank files based on the selected mode."""
         self.ensure_one()
+        if self.export_mode in ('all_txt', 'specific_txt'):
+            # Days paid in advance last month are settled on these payslips.
+            self.payslip_run_id._ksw_check_advance_settled()
         if self.payslip_run_id._ksw_pending_changes() \
                 and not self.confirm_pending:
             raise UserError(_(

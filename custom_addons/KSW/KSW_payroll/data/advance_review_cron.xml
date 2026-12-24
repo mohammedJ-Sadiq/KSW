@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- The day after the last day paid ahead, each supervisor is told once. -->
+    <record id="cron_advance_review_open" model="ir.cron">
+        <field name="name">KSW Payroll: Ask supervisors to confirm days paid in advance (daily)</field>
+        <field name="model_id" ref="model_ksw_advance_review"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_open_reviews()</field>
+        <field name="active" eval="True"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now() + relativedelta(days=1)).strftime('%Y-%m-%d 04:30:00')"/>
+    </record>
+</odoo>

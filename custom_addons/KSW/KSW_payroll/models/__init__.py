@@ -18,5 +18,7 @@ from . import payslip_value_lock        # Officers review, Managers change, paid
 from . import payslip_bank_freeze       # an exported payslip is frozen: what the bank was sent
 from . import payslip_run_steps         # the pay run as one document with steps
 from . import revision_request_page     # who acts now + the approvals as one card
+from . import payslip_advance           # salaries paid before the month ends
+from . import ksw_advance_review        # and the days paid ahead, settled afterwards
 from . import ir_ui_menu
 from . import ksw_business_unit

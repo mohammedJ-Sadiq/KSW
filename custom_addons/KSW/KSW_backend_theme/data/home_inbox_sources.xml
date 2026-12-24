@@ -304,6 +304,23 @@
         <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
         <field name="icon">fa-truck</field>
     </record>
+    <!-- Dec 2026: days paid before they were worked (salaries paid early):
+         the supervisor confirms his team's, HR settles. Existing databases get
+         them from KSW_payroll 19.0.1.38.0's end-migrate (same xml ids). -->
+    <record id="inbox_advance_confirm" model="ksw.home.inbox.source">
+        <field name="name">Days paid in advance to confirm</field>
+        <field name="sequence">37</field>
+        <field name="model_name">ksw.advance.review.line</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-calendar-check-o</field>
+    </record>
+    <record id="inbox_advance_settle" model="ksw.home.inbox.source">
+        <field name="name">Days paid in advance to settle</field>
+        <field name="sequence">38</field>
+        <field name="model_name">ksw.advance.review</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-balance-scale</field>
+    </record>
     <!-- Dec 2026: lessons of the Learning Centre whose app was updated after
          they were made; the content editor checks each against today's screens. -->
     <record id="inbox_learning_to_check" model="ksw.home.inbox.source">

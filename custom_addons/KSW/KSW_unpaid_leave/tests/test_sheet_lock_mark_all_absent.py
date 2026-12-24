@@ -85,11 +85,17 @@ class TestSheetLockMarkAllAbsent(TransactionCase):
             all(l.x_leave_id for l in locked),
             'The leave must keep ownership of the days it locked')
 
-    def test_mark_all_present_still_refused_on_locked_days(self):
-        sheet, _leave, _locked = self._locked_sheet()
+    def test_mark_all_present_leaves_locked_days_alone(self):
+        """Dec 2026: skipped, not refused. A refusal meant a supervisor with
+        a vacation in the month could never use Mark All Present."""
+        sheet, _leave, locked = self._locked_sheet()
 
-        with self.assertRaises(UserError):
-            sheet.action_mark_all_present()
+        sheet.action_mark_all_present()  # must not raise
+
+        self.assertTrue(all(not l.is_attended and l.x_leave_id for l in locked),
+                        'the leave keeps its days, absent')
+        self.assertTrue(all(l.is_attended for l in (
+            sheet.line_ids.filtered('is_workday') - locked)))
 
     def test_single_locked_day_cannot_be_set_attended(self):
         _sheet, _leave, locked = self._locked_sheet()

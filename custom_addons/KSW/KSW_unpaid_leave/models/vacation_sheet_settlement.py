@@ -49,17 +49,20 @@ class HrLeave(models.Model):
         return res
 
     def action_confirm_return_manager(self):
-        """After the return is confirmed, send the confirmer to the sheet.
+        """Confirming the return corrects the attendance sheet itself.
 
-        User decision (2026-09-29): the whole month stays settled by the
-        vacation, but whoever confirms the return is taken to the
-        employee's attendance sheet for the return month and asked to check
-        it again (a To-Do on the sheet, assigned to him, plus a note).
+        User decision (2026-12-24, replaces the 2026-09-29 "the whole month
+        stays settled, check the sheet again"): the manager who confirms the
+        return date has already said "he is back from this day", so the
+        sheet follows without asking the supervisor to repeat it day by
+        day — which he could not do anyway (the days were locked by the
+        vacation, and a sent sheet is read-only). See
+        `_apply_return_to_sheet`. The confirmer is still taken to the sheet.
         """
         res = super().action_confirm_return_manager()
         sheets = self.env['ksw.attendance.sheet']
         for leave in self:
-            sheets |= leave._flag_sheet_for_return_review()
+            sheets |= leave._apply_return_to_sheet()
         if len(self) == 1 and sheets:
             return {
                 'type': 'ir.actions.act_window',
@@ -72,17 +75,130 @@ class HrLeave(models.Model):
             }
         return res
 
+    def _return_month_sheets(self):
+        self.ensure_one()
+        back = self.x_return_date
+        return self.env['ksw.attendance.sheet'].sudo().search([
+            ('employee_id', '=', self.employee_id.id),
+            ('month', '=', str(back.month)),
+            ('year', '=', back.year),
+        ])
+
+    def _apply_return_to_sheet(self):
+        """Make the sheet say what the confirmed return date says.
+
+        - Every day of the return month before the return date that the
+          vacation settled is locked: its own days, and the days worked
+          before departure (paid on the vacation payslip). Nobody changes
+          them afterwards. For an early or on-time return that is every day
+          before the return date; a late return's gap stays open.
+        - From the return date on, the vacation lets go of every day it
+          held (its lock and its whole-month settlement) and every working
+          day to the end of the return month is marked present: a sheet day
+          is worked until the supervisor marks a real absence.
+        - A sheet already sent to payroll is withdrawn with that message,
+          so the supervisor marks any real absence and sends it again.
+
+        Nothing is changed when the return month's regular payslip is
+        already confirmed: that is a Payslip Revision, not a sheet edit.
+
+        Unpaid leave keeps its own route (`_shorten_to_confirmed_return`
+        unlocks and re-locks the shortened range); it only gets the review
+        note.
+        """
+        self.ensure_one()
+        Sheet = self.env['ksw.attendance.sheet']
+        emp = self.employee_id.sudo()
+        back = self.x_return_date
+        if not emp.x_is_attendance_sheet or not back:
+            return Sheet
+        if not self._settles_attendance_sheet(self):
+            return self._flag_sheet_for_return_review()
+        sheets = self._return_month_sheets()
+        blocker = sheets._return_correction_blocker() if sheets else ''
+        if blocker:
+            for sheet in sheets:
+                sheet.message_post(
+                    body=Markup(
+                        '<strong>🔁 Return confirmed: sheet not changed'
+                        '</strong><br/>%(emp)s returned on %(date)s '
+                        '(confirmed by %(user)s).<br/>%(why)s'
+                    ) % {'emp': emp.name, 'date': back,
+                         'user': self.env.user.name, 'why': blocker},
+                    subtype_xmlid='mail.mt_note',
+                )
+            return sheets.with_env(self.env)
+
+        Line = self.env['ksw.attendance.sheet.line'].sudo()
+        # 1. Before the return: settled, locked. The vacation's own days are
+        #    locked already; the days before departure (paid on the vacation
+        #    payslip) are locked here, without being owned, so a later release
+        #    leaves their value alone. A LATE return's gap (planned end to the
+        #    return date) is neither vacation nor paid: it stays the
+        #    supervisor's to mark (absent, or covered by another leave).
+        before = Line.search([
+            ('sheet_id', 'in', sheets.ids),
+            ('date', '<', min(back, self.request_date_from)),
+            ('x_leave_id', '=', False),
+        ])
+        before.write({'x_leave_id': self.id, 'x_lock_only': True})
+        # 2. From the return on: the vacation lets go of every day it held,
+        #    in this month and any later one it reached.
+        held = Line.search([
+            ('sheet_id.employee_id', '=', emp.id),
+            ('date', '>=', back),
+            '|', ('x_leave_id', '=', self.id),
+            ('x_settled_leave_id', '=', self.id),
+        ])
+        held.write({'x_leave_id': False, 'x_lock_only': False,
+                    'x_settled_leave_id': False})
+        # 3. ...and he is present on them. A day another leave locks stays
+        #    that leave's.
+        to_present = (Line.search([
+            ('sheet_id', 'in', sheets.ids),
+            ('date', '>=', back),
+            ('is_workday', '=', True),
+            ('is_attended', '=', False),
+            ('x_leave_id', '=', False),
+        ]) | held.filtered(lambda l: l.is_workday and not l.is_attended))
+        month_end = back.replace(day=monthrange(back.year, back.month)[1])
+        reason = _(
+            '%(emp)s returned on %(date)s (return confirmed by %(user)s). '
+            'Every working day from %(date)s to %(end)s is marked present; '
+            'the vacation days and the days before it were settled by the '
+            'vacation and are locked. Mark any day he was really absent, '
+            'then send the sheet to payroll again.',
+            emp=emp.name, date=back, end=month_end, user=self.env.user.name,
+        )
+        # Withdrawn first with the real reason, so the automatic withdrawal
+        # the day changes would trigger ("N day(s) changed") never fires.
+        (to_present | before).sheet_id.filtered(
+            lambda s: s.state == 'confirmed')._reopen_for_change(reason)
+        if to_present:
+            to_present.with_context(ksw_system_write=True).write(
+                {'is_attended': True})
+        for sheet in sheets:
+            sheet.message_post(
+                body=Markup('<strong>🔁 Return confirmed</strong><br/>'
+                            '%(reason)s') % {'reason': reason},
+                subtype_xmlid='mail.mt_note',
+            )
+            sheet.activity_schedule(
+                'mail.mail_activity_data_todo',
+                user_id=(sheet.manager_id.user_id or self.env.user).id,
+                summary=_('Mark any real absence after the return, then '
+                          'send the sheet'),
+                note=reason,
+            )
+        return sheets.with_env(self.env)
+
     def _flag_sheet_for_return_review(self):
         self.ensure_one()
         emp = self.employee_id.sudo()
         back = self.x_return_date
         if not emp.x_is_attendance_sheet or not back:
             return self.env['ksw.attendance.sheet']
-        sheets = self.env['ksw.attendance.sheet'].sudo().search([
-            ('employee_id', '=', emp.id),
-            ('month', '=', str(back.month)),
-            ('year', '=', back.year),
-        ])
+        sheets = self._return_month_sheets()
         for sheet in sheets:
             sheet.activity_schedule(
                 'mail.mail_activity_data_todo',
@@ -96,8 +212,7 @@ class HrLeave(models.Model):
                 body=Markup(
                     '<strong>🔁 Return confirmed</strong><br/>'
                     '%(emp)s returned on %(date)s (confirmed by %(user)s). '
-                    'The month is settled by the vacation; please check the '
-                    'sheet again.'
+                    'Please check the sheet again.'
                 ) % {'emp': emp.name, 'date': back,
                      'user': self.env.user.name},
                 subtype_xmlid='mail.mt_note',
@@ -187,6 +302,15 @@ class KswAttendanceSheet(models.Model):
     # mail.activity.mixin: the return-review To-Do lands on the sheet.
     _name = 'ksw.attendance.sheet'
     _inherit = ['ksw.attendance.sheet', 'mail.activity.mixin']
+
+    def _return_correction_blocker(self):
+        """Why a confirmed return may not correct this sheet ('' when it
+        may). KSW_payroll: the month's regular payslip is already paid."""
+        return ''
+
+    def _bulk_markable_lines(self):
+        return super()._bulk_markable_lines().filtered(
+            lambda l: not l.x_leave_id)
 
     def _approved_leaves(self):
         """Only the leaves that take the day off the sheet's pay.

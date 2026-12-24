@@ -1,19 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
 
-    <!-- Monthly Attendance Report dialog: one employee's month, or a
-         department's month as one summary table. -->
+    <!-- Monthly Attendance Report dialog: for whom, which month, a page or a
+         line each; on paper or in Excel. -->
     <record id="view_attendance_report_wizard_form" model="ir.ui.view">
         <field name="name">attendance.report.wizard.form</field>
         <field name="model">attendance.report.wizard</field>
         <field name="arch" type="xml">
             <form string="Monthly Attendance Report">
                 <sheet>
+                    <field name="is_hr" invisible="1"/>
                     <group>
                         <group>
                             <field name="scope" widget="radio" options="{'horizontal': true}"/>
-                            <field name="employee_id" invisible="scope != 'employee'" required="scope == 'employee'"
-                                   options="{'no_create': True}"/>
+                            <field name="employee_ids" widget="many2many_tags" invisible="scope != 'employee'"
+                                   required="scope == 'employee'" options="{'no_create': True}"
+                                   domain="[] if is_hr else [('parent_id.user_id', '=', uid)]"/>
                             <field name="department_id" invisible="scope != 'department'" required="scope == 'department'"
                                    options="{'no_create': True}"/>
                         </group>
@@ -21,12 +23,21 @@
                             <field name="month"/>
                             <field name="year" options="{'enable_formatting': false}"/>
                         </group>
+                        <group>
+                            <field name="layout" widget="radio"/>
+                        </group>
+                        <group>
+                            <field name="only_issues" invisible="scope == 'employee'"/>
+                            <field name="show_amounts" invisible="not is_hr"/>
+                        </group>
                     </group>
-                    <div class="text-muted small">One row a day with the status, the punches, the minutes, the deduction
-                        and what covers the day, then a line for the employee to sign.</div>
+                    <div class="text-muted small">Each day shows the planned hours, in and out, the minutes late or early,
+                        the deduction and what covers the day. The deduction follows the payslip's rules and is compared
+                        with the confirmed payslip.</div>
                 </sheet>
                 <footer>
                     <button name="action_print" string="Print" icon="fa-print" type="object" class="btn-primary"/>
+                    <button name="action_excel" string="Excel" icon="fa-file-excel-o" type="object" class="btn-secondary"/>
                     <button string="Discard" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>

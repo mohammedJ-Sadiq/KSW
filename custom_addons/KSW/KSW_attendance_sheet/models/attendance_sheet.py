@@ -1115,17 +1115,24 @@ class KswAttendanceSheet(models.Model):
                 'added': ', '.join(d.strftime('%d %b') for d in added) or '-',
             })
 
+    def _bulk_markable_lines(self):
+        """Hook: the days Mark All Absent / Present may set. Modules that
+        lock a day to a document (KSW_unpaid_leave) leave it out, so one
+        locked day does not abort the whole action."""
+        self.ensure_one()
+        return self.line_ids.filtered('is_workday')
+
     def action_mark_all_absent(self):
         """Set every workday to absent (off days are derived, not set)."""
         for sheet in self:
             sheet._check_editable()
-            sheet.line_ids.filtered('is_workday').write({'is_attended': False})
+            sheet._bulk_markable_lines().write({'is_attended': False})
 
     def action_mark_all_present(self):
         """Set every workday to present (off days are derived, not set)."""
         for sheet in self:
             sheet._check_editable()
-            sheet.line_ids.filtered('is_workday').write({'is_attended': True})
+            sheet._bulk_markable_lines().write({'is_attended': True})
 
     # ------------------------------------------------------------------
     # Confirmation blockers — the sheet must agree with the leave record

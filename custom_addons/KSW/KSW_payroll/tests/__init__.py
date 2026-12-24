@@ -53,3 +53,4 @@ from . import test_gosi_subscription
 from . import test_pay_run_steps
 from . import test_prorated_pay_period
 from . import test_payroll_officer_tier
+from . import test_paid_in_advance

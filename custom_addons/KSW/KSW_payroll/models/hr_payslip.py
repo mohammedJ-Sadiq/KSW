@@ -62,6 +62,7 @@ _WD_UNITS = {
     'ATT_EARLY': ('times', 'hours'),
     'ATT_DED':   ('',      ''),
     'OFF_PERIOD': ('days', 'hours'),
+    'ADV_DAYS': ('days', 'hours'),   # paid before they happened (payslip_advance)
 }
 
 # Days of the month this payslip does not pay at the monthly rate: on the
@@ -527,6 +528,12 @@ class HrPayslip(models.Model):
                 leave_start = payslip.x_leave_id.request_date_from
                 if leave_start and leave_start <= payslip.date_to:
                     effective_to = leave_start - timedelta(days=1)
+                if payslip._ksw_set_month_paid_by():
+                    # The month was already paid (salaries paid early, or the
+                    # regular payslip is with the bank): nothing of it is paid
+                    # here again, only the settlement (payslip_advance). Asked
+                    # whenever the leave starts, next month included.
+                    effective_to = payslip.date_from - timedelta(days=1)
 
             # Clear and regenerate when:
             #  - there is a vacation return (use return date as new start), OR
@@ -770,9 +777,14 @@ class HrPayslip(models.Model):
 
         # Find other non-cancelled payslips for the same employee whose
         # period overlaps the same month.
-        domain = [
+        issued = [('state', 'in', ('verify', 'done'))]
+        if payslip.x_leave_id:
+            # A settlement: a regular payslip already with the bank paid its
+            # HRA and GOSI too, confirmed or not.
+            issued = ['|'] + issued + [
+                '&', ('state', '=', 'draft'), ('x_bank_exported_date', '!=', False)]
+        domain = issued + [
             ('employee_id', '=', payslip.employee_id.id),
-            ('state', 'in', ('verify', 'done')),
             ('date_from', '<=', payslip.date_to),
             ('date_to', '>=', payslip.date_from),
             # A revision re-states the whole period rather than adding to
@@ -1055,7 +1067,12 @@ class HrPayslip(models.Model):
         start = effective_from or payslip.date_from
         end = effective_to if effective_to is not None else payslip.date_to
         ctx = self.with_context(ksw_absence_only=True) if absence_only else self
+        # Days paid before they happened (payslip_advance): counted as worked.
+        advance_days = payslip._ksw_advance_days(start, end)
+        if advance_days:
+            ctx = ctx.with_context(ksw_advance_dates=frozenset(advance_days))
         wd_vals = ctx.get_worked_day_lines(versions, start, end)
+        payslip._ksw_note_advance_days(wd_vals, versions[:1], advance_days)
 
         # A return after the period ends leaves the window empty: the whole
         # period is before the return. (It was skipped while the window was
@@ -1155,6 +1172,7 @@ class HrPayslip(models.Model):
           for the period, all calendar days are counted as unpresented.
         """
         res = []
+        advance_dates = self.env.context.get('ksw_advance_dates') or frozenset()
         d_from = (
             fields.Date.to_date(date_from) if isinstance(date_from, str)
             else date_from
@@ -1182,6 +1200,11 @@ class HrPayslip(models.Model):
                 ('check_in', '>=', datetime.combine(eff_from, time.min)),
                 ('check_in', '<=', datetime.combine(eff_to, time.max)),
             ])
+            if advance_dates:
+                # Paid as worked whatever is recorded so far, the posting
+                # day included: the review compares them afterwards.
+                attendances = attendances.filtered(
+                    lambda a: a.check_in.date() not in advance_dates)
 
             is_sheet = employee.sudo().x_is_attendance_sheet
             is_absence_only = self.env.context.get('ksw_absence_only')
@@ -1370,10 +1393,12 @@ class HrPayslip(models.Model):
             ('year', '=', date_from.year),
         ], limit=1)
         sheet_released = bool(sheet) and sheet.state == 'confirmed'
+        assumed = self._ksw_assumed_dates(date_from, date_to)
 
         if sheet_released:
-            attended_count = len(attendances)
-            attended_hours = sum(a.worked_hours or 0.0 for a in attendances)
+            attended_count = len(attendances) + len(assumed)
+            attended_hours = sum(a.worked_hours or 0.0 for a in attendances) \
+                + len(assumed) * DAILY_HOURS
         else:
             attended_count = 0
             attended_hours = 0.0
@@ -1393,7 +1418,7 @@ class HrPayslip(models.Model):
         if sheet_released:
             absent_lines = sheet.line_ids.filtered(
                 lambda l: date_from <= l.date <= date_to
-                and not l.is_attended
+                and not l.is_attended and l.date not in assumed
             )
             absent_count = len(absent_lines)
         else:
@@ -1457,6 +1482,13 @@ class HrPayslip(models.Model):
 
         return lines
 
+    @api.model
+    def _ksw_assumed_dates(self, date_from, date_to):
+        """Days of the window paid as worked before they happened: set by
+        ``_ensure_worked_days`` for a payslip paid in advance."""
+        return {d for d in (self.env.context.get('ksw_advance_dates') or ())
+                if date_from <= d <= date_to}
+
     def _paid_leave_dates(self, employee, date_from, date_to):
         """Days in [date_from, date_to] inside an approved, paid, full-day
         leave that is not an annual vacation.
@@ -1506,8 +1538,9 @@ class HrPayslip(models.Model):
         lines = []
 
         attended_dates = {a.check_in.date() for a in attendances if a.check_in}
-        on_paid_leave = self._paid_leave_dates(
-            employee, date_from, date_to) - attended_dates
+        on_paid_leave = (
+            self._paid_leave_dates(employee, date_from, date_to)
+            | self._ksw_assumed_dates(date_from, date_to)) - attended_dates
         attended_count = len(attended_dates) + len(on_paid_leave)
         attended_hours = sum(a.worked_hours or 0.0 for a in attendances) \
             + len(on_paid_leave) * DAILY_HOURS
@@ -1592,8 +1625,9 @@ class HrPayslip(models.Model):
 
         # --- Unpresented days (calendar days with no attendance record) ---
         attended_dates = {a.check_in.date() for a in attendances if a.check_in}
-        on_paid_leave = self._paid_leave_dates(
-            employee, date_from, date_to) - attended_dates
+        on_paid_leave = (
+            self._paid_leave_dates(employee, date_from, date_to)
+            | self._ksw_assumed_dates(date_from, date_to)) - attended_dates
         total_calendar_days = (date_to - date_from).days + 1
         unpresented_count = max(
             0, total_calendar_days - len(attended_dates) - len(on_paid_leave))
@@ -1619,6 +1653,8 @@ class HrPayslip(models.Model):
         # rest of the day is taken off the absence below, never deducted.
         sat_grant_dates, sat_grant_h = self._saturday_weekend_extension(
             employee, bio_calendar, date_from, date_to)
+        # A paid Saturday has no absence to take the grant off.
+        sat_grant_dates = sat_grant_dates - on_paid_leave
         sat_grant_hours = sat_grant_h * len(sat_grant_dates)
         sat_grant_amount = round(
             (daily_rate / DAILY_HOURS) * sat_grant_hours)
@@ -1941,8 +1977,11 @@ class HrPayslip(models.Model):
                 slip._overlapping_slips_domain(states=('done',)))
             if not blocking:
                 continue
+            # ...and a settlement approved after this payslip had paid the
+            # month: it paid nothing of the month itself.
             unresolved = blocking.filtered(
-                lambda s: not s._is_settled_vacation_payslip())
+                lambda s: not s._is_settled_vacation_payslip()
+                and s.x_month_paid_slip_id != slip)
             if not unresolved:
                 continue
             raise UserError(_(
@@ -2027,6 +2066,8 @@ class HrPayslip(models.Model):
         # pay back the deduction it never collected.
         prior_net = sum(
             max(self._get_net_total(slip), 0.0) for slip in prior_slips)
+        # Days paid in advance and already taken back are no longer paid.
+        prior_net += self._ksw_prior_net_adjustment()
         slip_refs = ', '.join(
             s.number or s.name or str(s.id) for s in prior_slips)
 

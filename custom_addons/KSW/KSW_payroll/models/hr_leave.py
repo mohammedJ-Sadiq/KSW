@@ -866,7 +866,9 @@ class HrLeave(models.Model):
         # payroll ACLs of their own.
         slips = self.env['hr.payslip'].sudo().search([
             ('employee_id', '=', employee.id),
-            ('state', 'in', ('verify', 'done')),
+            # A draft already with the bank is money out of the door too.
+            '|', ('state', 'in', ('verify', 'done')),
+            '&', ('state', '=', 'draft'), ('x_bank_exported_date', '!=', False),
             ('date_from', '<=', period_end),
             ('date_to', '>=', period_start),
             ('x_is_vacation_preview', '=', False),

@@ -872,3 +872,13 @@ msgstr "عرض أقل"
 #: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_learning_to_check
 msgid "Lessons to check after an update"
 msgstr "دروس تحتاج مراجعة بعد التحديث"
+
+#. module: KSW_backend_theme
+#: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_advance_confirm
+msgid "Days paid in advance to confirm"
+msgstr "أيام مدفوعة مقدماً بانتظار التأكيد"
+
+#. module: KSW_backend_theme
+#: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_advance_settle
+msgid "Days paid in advance to settle"
+msgstr "أيام مدفوعة مقدماً بانتظار التسوية"

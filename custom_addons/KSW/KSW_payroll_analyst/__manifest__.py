@@ -1,7 +1,7 @@
 {
     'name': 'KSW - Payroll Analyst',
     'category': 'Human Resources/Payroll',
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.2.1',
     'author': 'Mohammed Albadr',
     'summary': 'Pre-payment checks on payslip batches and a plain-language '
                'explanation on every payslip',

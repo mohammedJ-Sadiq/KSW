@@ -897,6 +897,15 @@ class TestVehicleCustody(TransactionCase):
         leave.sudo().write({'state': 'validate'})
         self.assertTrue(self.ahmed._ksw_is_away())
         self.assertFalse(Request._custody_driver(self.truck))
+        # A tedder follows the trailer pulling it, leave included.
+        head, tedder = self.env['ksw.fleet.vehicle'].create([
+            {'name': 'VC-T1', 'vehicle_type': 'trailer', 'x_department_id': self.dept_a.id},
+            {'name': 'VC-K1', 'vehicle_type': 'tank'}])
+        tedder._ksw_couple(head)
+        head.with_context(ksw_custody_unchecked=True)._ksw_set_custodian(self.khalid)
+        self.assertEqual(Request._custody_driver(tedder), self.khalid)
+        head.with_context(ksw_custody_unchecked=True)._ksw_set_custodian(self.ahmed)
+        self.assertFalse(Request._custody_driver(tedder))
 
     def test_driver_with_several_vehicles_is_shown_and_announced(self):
         self.ahmed.sudo().write({'x_vehicle_limit': 2, 'x_vehicle_limit_reason': 'Two Isuzus'})

@@ -128,13 +128,21 @@
                                    required="not is_cash_customer"
                                    readonly="state not in ('new', 'returned')"/>
                             <field name="x_driver_from_custody" invisible="1"/>
+                            <!-- Its own card and list: the standard ones show
+                                 the job title and department, which are read from
+                                 the contract (hr.version), and a requester may not
+                                 read his drivers' contracts. -->
                             <field name="driver_id"
                                    options="{'no_create': True}"
-                                   context="{'ksw_workshop_driver_picker': True}"
+                                   context="{'ksw_workshop_driver_picker': True,
+                                             'kanban_view_ref': 'KSW_workshop.view_hr_employee_driver_picker_kanban',
+                                             'list_view_ref': 'KSW_workshop.view_hr_employee_driver_picker_list'}"
                                    invisible="is_cash_customer"
                                    required="not is_cash_customer"
                                    readonly="x_driver_from_custody or state not in ('new', 'returned')"
                                    force_save="1"/>
+                            <field name="x_driver_coupling_note" nolabel="1" colspan="2" class="text-muted small"
+                                   invisible="is_cash_customer or not x_driver_coupling_note or state not in ('new', 'returned')"/>
                         </group>
                         <!-- Walk-in work: every field optional on purpose. What
                              the counter gets told varies, and the description

@@ -1,6 +1,6 @@
 {
     'name': 'KSW Deductions',
-    'version': '19.0.1.19.1',
+    'version': '19.0.1.20.0',
     'summary': 'Manage employee deductions (loans, penalties, advances, etc.)',
     'description': """
 Centralized deduction management for KSW payroll.
@@ -30,6 +30,7 @@ via the KSW_DEDUCTIONS salary rule (regular + vacation payslips).
         'security/line_rules.xml',
         'data/sequence.xml',
         'data/deduction_type_data.xml',
+        'data/advance_deduction_type.xml',
         'data/salary_rule_deduction.xml',
         'data/loan_return_steps.xml',
         'views/ksw_deduction_type_views.xml',
@@ -43,6 +44,7 @@ via the KSW_DEDUCTIONS salary rule (regular + vacation payslips).
         'views/ksw_deduction_line_views.xml',
         'views/hr_employee_views.xml',
         'views/hr_payslip_views.xml',
+        'views/advance_review_views.xml',
         'views/hr_leave_views.xml',
         'views/res_config_settings_views.xml',
         'wizard/loan_request_wizard_views.xml',

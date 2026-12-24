@@ -207,9 +207,12 @@ class KswWorkshopRequest(models.Model):
     )
     driver_id = fields.Many2one('hr.employee', string='Driver', tracking=True)
     # The vehicle's custodian (HR-12) is its driver: filled in and locked
-    # (user, 2026-11-30). Only a vehicle custody names nobody for, a tedder
-    # or one not yet handed over, keeps the picker.
+    # (user, 2026-11-30). A tedder has no custodian of its own: its driver is
+    # the custodian of the trailer it is coupled to (user, 2026-12-24). Only a
+    # vehicle neither names anybody for keeps the picker.
     x_driver_from_custody = fields.Boolean(compute='_compute_driver_from_custody')
+    # Says where a locked driver comes from, and what to do when it is wrong.
+    x_driver_coupling_note = fields.Char(compute='_compute_driver_from_custody')
 
     # --- Cash Customer (walk-in): free-text mirror of the structured
     # client/vehicle fields above, for one-off work with no client/vehicle
@@ -555,12 +558,28 @@ class KswWorkshopRequest(models.Model):
     @api.depends('vehicle_id', 'is_cash_customer')
     def _compute_driver_from_custody(self):
         for request in self:
-            request.x_driver_from_custody = bool(
-                not request.is_cash_customer and request._custody_driver(request.vehicle_id))
+            vehicle = request.vehicle_id
+            locked = bool(not request.is_cash_customer and request._custody_driver(vehicle))
+            request.x_driver_from_custody = locked
+            source = request._custody_vehicle(vehicle)
+            request.x_driver_coupling_note = _(
+                'Driver of %(h)s, the trailer pulling this tedder. If another trailer pulls it now, '
+                'have it coupled to that trailer first.', h=source.name,
+            ) if locked and source != vehicle else False
+
+    @api.model
+    def _custody_vehicle(self, vehicle):
+        """The vehicle whose custodian brings this one in: itself, or the
+        trailer pulling it for a tedder, which is never in anyone's custody.
+        Empty for a tedder on no trailer."""
+        vehicle = vehicle.sudo()
+        if vehicle.vehicle_type == 'tank' and not vehicle.x_custodian_id:
+            return vehicle.x_head_id
+        return vehicle
 
     @api.model
     def _custody_driver(self, vehicle):
-        return vehicle.sudo().x_custodian_id if vehicle else self.env['hr.employee']
+        return self._custody_vehicle(vehicle).x_custodian_id
 
     @api.onchange('vehicle_id')
     def _onchange_vehicle_id(self):
@@ -1023,6 +1042,12 @@ class KswWorkshopRequest(models.Model):
             for request in self.filtered(lambda r: not r.is_cash_customer):
                 custodian = self._custody_driver(request.vehicle_id)
                 if custodian and vals['driver_id'] != custodian.id:
+                    source = self._custody_vehicle(request.vehicle_id)
+                    if source != request.vehicle_id:
+                        raise UserError(_(
+                            '%(t)s is coupled to %(h)s, so its driver is %(e)s. If another trailer '
+                            'pulls it now, have it coupled to that trailer first.',
+                            t=request.vehicle_id.sudo().display_name, h=source.name, e=custodian.name))
                     raise UserError(_(
                         'The driver of %(v)s is its custodian, %(e)s. A different driver '
                         'needs a handover form (HR-12) first.',

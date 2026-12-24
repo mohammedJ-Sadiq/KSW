@@ -383,6 +383,8 @@ class KswPayrollAnalyst(models.AbstractModel):
             ('request_date_from', '<=', date_to),
         ])
         for slip in slips:
+            if done.filtered(lambda d: d.x_month_paid_slip_id == slip):
+                continue   # settled after this payslip paid the month: nothing paid twice
             net = self._net(slip)
             frozen = self._frozen_note(slip)
             if frozen:
@@ -592,7 +594,11 @@ class KswPayrollAnalyst(models.AbstractModel):
                     if not version_ids:
                         continue
                     try:
-                        vals = Payslip.get_worked_day_lines(
+                        # Days paid in advance are paid as worked whatever is
+                        # recorded: their review settles them.
+                        vals = Payslip.with_context(
+                            ksw_advance_dates=frozenset(slip._ksw_advance_date_set()),
+                        ).get_worked_day_lines(
                             self.env['hr.version'].sudo().browse(version_ids),
                             slip.date_from, slip.date_to)
                     except Exception:  # noqa: BLE001 - a check, not a gate

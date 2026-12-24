@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================================ -->
+    <!-- The pay run: one date, and what to check before paying early  -->
+    <!-- ============================================================ -->
+    <record id="hr_payslip_run_form_advance" model="ir.ui.view">
+        <field name="name">hr.payslip.run.form.advance</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="inherit_id" ref="om_hr_payroll.hr_payslip_run_form"/>
+        <!-- After the steps view (90), which builds the page it adds to. -->
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet//field[@name='credit_note']" position="before">
+                <field name="x_advance_can_edit" invisible="1"/>
+                <field name="x_advance_from" readonly="not x_advance_can_edit"
+                       invisible="not x_advance_can_edit and not x_advance_from"/>
+            </xpath>
+            <xpath expr="//field[@name='x_run_step']/.." position="after">
+                <div class="alert alert-warning" role="alert"
+                     invisible="not x_advance_from or state != 'draft' or (not x_advance_unsent_sheets and not x_advance_missing_punches)">
+                    <strong>Before you pay early</strong>
+                    <div invisible="not x_advance_unsent_sheets">
+                        <span class="me-1">Attendance sheets not sent to payroll:</span>
+                        <field name="x_advance_unsent_sheets" class="oe_inline fw-bold"/>
+                        <span class="ms-3 me-1">Supervisors holding them:</span>
+                        <field name="x_advance_unsent_supervisors" class="oe_inline fw-bold"/>
+                        <div>A sheet that is not sent is paid as zero attendance.</div>
+                        <button name="action_advance_remind_supervisors" type="object" string="Remind Supervisors"
+                                class="btn-link p-0" icon="fa-bell"
+                                groups="om_hr_payroll.group_hr_payroll_user"/>
+                    </div>
+                    <div class="mt-2" invisible="not x_advance_missing_punches">
+                        <span class="me-1">Missing punches not decided yet:</span>
+                        <field name="x_advance_missing_punches" class="oe_inline fw-bold"/>
+                        <div>Decide them first: Mark As Done closes them as paid.</div>
+                    </div>
+                </div>
+                <div class="alert alert-info" role="status" invisible="not x_advance_review_count">
+                    Some days of this month were paid before they were worked.
+                    <button name="action_open_advance_review" type="object" string="Open Their Review"
+                            class="btn-link p-0" icon="fa-calendar-check-o"
+                            groups="om_hr_payroll.group_hr_payroll_user,KSW_annual_leave.group_annual_leave_hr"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- The review: HR's page                                         -->
+    <!-- ============================================================ -->
+    <record id="view_ksw_advance_review_form" model="ir.ui.view">
+        <field name="name">ksw.advance.review.form</field>
+        <field name="model">ksw.advance.review</field>
+        <field name="arch" type="xml">
+            <form string="Days Paid in Advance" create="0" delete="0">
+                <header>
+                    <button name="action_settle" type="object" string="Settle" class="btn-primary"
+                            invisible="stage != 'hr'"
+                            confirm="Freeze these figures and deduct the differences from the next payslip?"
+                            groups="om_hr_payroll.group_hr_payroll_user,KSW_annual_leave.group_annual_leave_hr"/>
+                    <button name="action_view_lines" type="object" string="Employees" icon="fa-users"/>
+                    <field name="stage" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="o_ksw_eyebrow">Days Paid in Advance</div>
+                    <h1><field name="name" readonly="1"/></h1>
+                    <div class="o_ksw_next o_ksw_next_me" role="status" invisible="stage != 'hr'">
+                        <i class="fa fa-hand-o-right" title="Next" role="img" aria-label="Next"/>
+                        <span class="o_ksw_next_text"><field name="x_waiting_on" readonly="1"/></span>
+                    </div>
+                    <div class="o_ksw_next" role="status" invisible="stage not in ('waiting', 'supervisors')">
+                        <i class="fa fa-clock-o" title="Waiting" role="img" aria-label="Waiting"/>
+                        <span class="o_ksw_next_text"><field name="x_waiting_on" readonly="1"/></span>
+                    </div>
+                    <div class="o_ksw_facts">
+                        <div class="o_ksw_fact">
+                            <span class="o_ksw_fact_label">Employees Paid Ahead</span>
+                            <field name="employee_count"/>
+                        </div>
+                        <div class="o_ksw_fact">
+                            <span class="o_ksw_fact_label">Waiting for Supervisors</span>
+                            <field name="to_confirm_count"/>
+                        </div>
+                        <div class="o_ksw_fact">
+                            <span class="o_ksw_fact_label">With a Difference</span>
+                            <field name="difference_count"/>
+                        </div>
+                        <div class="o_ksw_fact" groups="om_hr_payroll.group_hr_payroll_user,KSW_annual_leave.group_annual_leave_hr">
+                            <span class="o_ksw_fact_label">To Deduct</span>
+                            <field name="total_amount"/>
+                        </div>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                        <group>
+                            <field name="run_id" groups="KSW_payroll.group_hr_payroll_reviewer"/>
+                            <field name="settled_by_id" invisible="state != 'done'"/>
+                            <field name="settled_on" invisible="state != 'done'"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ksw_advance_review_list" model="ir.ui.view">
+        <field name="name">ksw.advance.review.list</field>
+        <field name="model">ksw.advance.review</field>
+        <field name="arch" type="xml">
+            <list string="Days Paid in Advance" create="0" delete="0">
+                <field name="name"/>
+                <field name="employee_count"/>
+                <field name="to_confirm_count"/>
+                <field name="difference_count"/>
+                <field name="total_amount" groups="om_hr_payroll.group_hr_payroll_user,KSW_annual_leave.group_annual_leave_hr"/>
+                <field name="stage" widget="badge" decoration-success="stage == 'done'"
+                       decoration-warning="stage == 'hr'" decoration-info="stage in ('waiting', 'supervisors')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ksw_advance_review_search" model="ir.ui.view">
+        <field name="name">ksw.advance.review.search</field>
+        <field name="model">ksw.advance.review</field>
+        <field name="arch" type="xml">
+            <search string="Days Paid in Advance">
+                <field name="name"/>
+                <filter name="waiting_for_me" string="Waiting for Me" domain="[('x_is_pending_my_action', '=', True)]"/>
+                <separator/>
+                <filter name="open" string="Open" domain="[('state', '=', 'open')]"/>
+                <filter name="settled" string="Settled" domain="[('state', '=', 'done')]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- One employee's days                                           -->
+    <!-- ============================================================ -->
+    <record id="view_ksw_advance_review_line_form" model="ir.ui.view">
+        <field name="name">ksw.advance.review.line.form</field>
+        <field name="model">ksw.advance.review.line</field>
+        <field name="arch" type="xml">
+            <form string="Days Paid in Advance" create="0" delete="0">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm Attendance" class="btn-primary"
+                            invisible="state != 'to_confirm' or not can_confirm"/>
+                    <button name="action_reopen" type="object" string="Send Back to Supervisor"
+                            invisible="state != 'ready' or kind != 'sheet'"
+                            groups="om_hr_payroll.group_hr_payroll_user,KSW_annual_leave.group_annual_leave_hr"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <field name="can_confirm" invisible="1"/>
+                    <field name="kind" invisible="1"/>
+                    <div class="o_ksw_eyebrow">Days Paid in Advance</div>
+                    <h1><field name="employee_id" readonly="1" options="{'no_open': True}"/></h1>
+                    <div class="o_ksw_next o_ksw_next_me" role="status" invisible="state != 'to_confirm' or not can_confirm">
+                        <i class="fa fa-hand-o-right" title="Next" role="img" aria-label="Next"/>
+                        <span class="o_ksw_next_text">Choose the days the employee was absent, if any, then press Confirm Attendance.</span>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="absent_day_ids" widget="many2many_checkboxes"
+                                   readonly="state == 'settled' or not can_confirm" invisible="kind != 'sheet'"/>
+                            <field name="summary"/>
+                            <field name="amount" groups="om_hr_payroll.group_hr_payroll_user,KSW_annual_leave.group_annual_leave_hr"/>
+                        </group>
+                        <group>
+                            <field name="department_id" options="{'no_open': True}"/>
+                            <field name="manager_id" options="{'no_open': True}"/>
+                            <field name="slip_id" groups="om_hr_payroll.group_hr_payroll_user"/>
+                            <field name="confirmed_by_id" invisible="not confirmed_by_id" options="{'no_open': True}"/>
+                            <field name="confirmed_on" invisible="not confirmed_on"/>
+                        </group>
+                    </group>
+                    <field name="day_ids" readonly="1">
+                        <list create="0" delete="0" edit="0" no_open="1">
+                            <field name="display_name" string="Day"/>
+                            <field name="status" widget="badge" decoration-success="status in ('worked', 'rest', 'leave')"
+                                   decoration-danger="status in ('absent', 'away', 'out')"
+                                   decoration-warning="status in ('late', 'missing')"
+                                   decoration-muted="status in ('waiting', 'taken')"/>
+                            <field name="minutes" invisible="not minutes"/>
+                            <field name="amount" sum="To Deduct" groups="om_hr_payroll.group_hr_payroll_user,KSW_annual_leave.group_annual_leave_hr"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- The supervisor's list: pick the absences, tick the rest, confirm. -->
+    <record id="view_ksw_advance_review_line_list" model="ir.ui.view">
+        <field name="name">ksw.advance.review.line.list</field>
+        <field name="model">ksw.advance.review.line</field>
+        <field name="priority">10</field>
+        <field name="arch" type="xml">
+            <list string="Days Paid in Advance" create="0" delete="0" editable="bottom">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm Attendance" class="btn-primary" display="always"/>
+                </header>
+                <field name="can_confirm" column_invisible="1"/>
+                <field name="kind" column_invisible="1"/>
+                <field name="employee_id" readonly="1" options="{'no_open': True}"/>
+                <field name="department_id" readonly="1" optional="show" options="{'no_open': True}"/>
+                <field name="review_id" readonly="1" optional="hide" options="{'no_open': True}"/>
+                <field name="days_paid" readonly="1"/>
+                <field name="absent_day_ids" widget="many2many_tags" options="{'no_create': True}"
+                       readonly="not can_confirm" placeholder="None"/>
+                <field name="summary" readonly="1"/>
+                <field name="state" widget="badge" readonly="1" decoration-warning="state == 'to_confirm'"
+                       decoration-info="state == 'ready'" decoration-success="state == 'settled'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- HR's list: what happened and what it costs. -->
+    <record id="view_ksw_advance_review_line_list_hr" model="ir.ui.view">
+        <field name="name">ksw.advance.review.line.list.hr</field>
+        <field name="model">ksw.advance.review.line</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <list string="Days Paid in Advance" create="0" delete="0" edit="0">
+                <field name="employee_id" options="{'no_open': True}"/>
+                <field name="department_id" optional="show" options="{'no_open': True}"/>
+                <field name="manager_id" optional="show" options="{'no_open': True}"/>
+                <field name="kind" optional="show"/>
+                <field name="days_paid" optional="hide"/>
+                <field name="summary"/>
+                <field name="amount" sum="To Deduct" groups="om_hr_payroll.group_hr_payroll_user,KSW_annual_leave.group_annual_leave_hr"/>
+                <field name="confirmed_by_id" optional="hide" options="{'no_open': True}"/>
+                <field name="state" widget="badge" decoration-warning="state == 'to_confirm'"
+                       decoration-info="state == 'ready'" decoration-success="state == 'settled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ksw_advance_review_line_search" model="ir.ui.view">
+        <field name="name">ksw.advance.review.line.search</field>
+        <field name="model">ksw.advance.review.line</field>
+        <field name="arch" type="xml">
+            <search string="Days Paid in Advance">
+                <field name="employee_id"/>
+                <field name="manager_id"/>
+                <field name="department_id"/>
+                <field name="review_id"/>
+                <filter name="waiting_for_me" string="Waiting for Me" domain="[('x_is_pending_my_action', '=', True)]"/>
+                <separator/>
+                <filter name="with_difference" string="With a Difference" domain="[('has_difference', '=', True)]"/>
+                <filter name="to_confirm" string="To Confirm" domain="[('state', '=', 'to_confirm')]"/>
+                <filter name="open" string="Not Settled" domain="[('state', '!=', 'settled')]"/>
+                <separator/>
+                <filter name="sheet" string="Attendance Sheet Staff" domain="[('kind', '=', 'sheet')]"/>
+                <filter name="punch" string="Fingerprint Staff" domain="[('kind', '=', 'punch')]"/>
+                <group>
+                    <filter name="group_manager" string="Supervisor" context="{'group_by': 'manager_id'}"/>
+                    <filter name="group_department" string="Department" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- Actions and menus                                             -->
+    <!-- ============================================================ -->
+    <record id="action_ksw_advance_review" model="ir.actions.act_window">
+        <field name="name">Days Paid in Advance</field>
+        <field name="res_model">ksw.advance.review</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No salaries were paid in advance</p>
+            <p>To pay a month before it ends, set Paid in Advance From on the payslip batch. The days from that date are paid as worked and come here to be compared with the real attendance.</p>
+        </field>
+    </record>
+
+    <record id="action_ksw_advance_review_line_team" model="ir.actions.act_window">
+        <field name="name">Days Paid in Advance</field>
+        <field name="res_model">ksw.advance.review.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('kind', '=', 'sheet')]</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to confirm</p>
+            <p>When salaries are paid before the month ends, you confirm here which of the days paid in advance your team really worked.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_ksw_advance_review" name="Days Paid in Advance"
+              parent="om_hr_payroll.menu_hr_payroll_root" action="action_ksw_advance_review" sequence="17"
+              groups="om_hr_payroll.group_hr_payroll_user,KSW_annual_leave.group_annual_leave_hr"/>
+
+    <menuitem id="menu_ksw_advance_review_team" name="Days Paid in Advance"
+              parent="hr_attendance.menu_hr_attendance_root" action="action_ksw_advance_review_line_team" sequence="5"
+              groups="KSW_attendance_sheet.group_attendance_sheet_supervisor,KSW_attendance_sheet.group_attendance_sheet_manager"/>
+</odoo>

@@ -1,7 +1,7 @@
 {
     'name': 'KSW - Odoo 19 HR Payroll',
     'category': 'Human Resources/Payroll',
-    'version': '19.0.1.37.0',
+    'version': '19.0.1.38.0',
     'sequence': 1,
     'author': 'Mohammed Albadr',
     'summary': 'HR Payroll Management for Odoo 19 Community Edition',
@@ -34,6 +34,7 @@ Extends om_hr_payroll with:
         # Security
         'security/hr_payroll_security.xml',
         'security/ir.model.access.csv',
+        'security/advance_review_rules.xml',
 
         # Data
         'data/salary_rule_deduction.xml',
@@ -42,6 +43,7 @@ Extends om_hr_payroll with:
         'data/ksw_payslip_revision_sequence.xml',
         'data/mail_template_payslip.xml',
         'data/payslip_email_cron.xml',
+        'data/advance_review_cron.xml',
         'data/menu_labels.xml',
 
         # Wizard
@@ -58,6 +60,7 @@ Extends om_hr_payroll with:
         'wizard/payslip_bank_release_wizard_views.xml',
         'views/hr_payslip_views.xml',
         'views/payslip_run_steps_views.xml',
+        'views/ksw_advance_review_views.xml',
         'views/ksw_payslip_revision_request_views.xml',
         'views/ksw_revision_bank_file_views.xml',
         'views/hr_version_views.xml',

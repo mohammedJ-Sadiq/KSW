@@ -690,12 +690,15 @@ msgstr "خصم الغياب فقط"
 
 #. module: KSW_payroll
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.report_payslip_override
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_day__final_status__absent
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_day__status__absent
 msgid "Absent"
 msgstr "غائب"
 
 #. module: KSW_payroll
 #. odoo-python
 #: code:addons/KSW_payroll/models/hr_payslip.py:0
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__absent_day_ids
 msgid "Absent Days"
 msgstr "أيام الغياب"
 
@@ -725,6 +728,8 @@ msgstr "الإجراء"
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__message_needaction
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__message_needaction
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file__message_needaction
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__message_needaction
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__message_needaction
 msgid "Action Needed"
 msgstr "إجراء مطلوب"
 
@@ -735,21 +740,25 @@ msgstr "تنشيط البطاقة"
 
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__activity_ids
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__activity_ids
 msgid "Activities"
 msgstr "الأنشطة"
 
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__activity_exception_decoration
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__activity_exception_decoration
 msgid "Activity Exception Decoration"
 msgstr "زخرفة استثناء النشاط"
 
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__activity_state
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__activity_state
 msgid "Activity State"
 msgstr "حالة النشاط"
 
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__activity_type_icon
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__activity_type_icon
 msgid "Activity Type Icon"
 msgstr "أيقونة نوع النشاط"
 
@@ -919,6 +928,8 @@ msgstr "اعتمده %(user)s. أرسل إلى الموارد البشرية ل�
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__message_attachment_count
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__message_attachment_count
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file__message_attachment_count
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__message_attachment_count
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__message_attachment_count
 msgid "Attachment Count"
 msgstr "عدد المرفقات"
 
@@ -1315,6 +1326,7 @@ msgstr "العمولة —"
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__company_id
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file__company_id
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__company_id
 msgid "Company"
 msgstr "الشركة"
 
@@ -1385,6 +1397,7 @@ msgstr ""
 
 #. module: KSW_payroll
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_revision_bank_file_form
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__confirmed_on
 msgid "Confirmed On"
 msgstr "تاريخ الاعتماد"
 
@@ -1449,6 +1462,9 @@ msgstr "تجديد الرقم السري"
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_wps_file_wizard__create_uid
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_bank_release_wizard__create_uid
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file_leave_line__create_uid
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__create_uid
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_day__create_uid
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
@@ -1466,6 +1482,9 @@ msgstr "أنشئ بواسطة"
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_wps_file_wizard__create_date
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_bank_release_wizard__create_date
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file_leave_line__create_date
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__create_date
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_day__create_date
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
@@ -1532,6 +1551,7 @@ msgstr "الأجر اليومي / 8 ساعات."
 
 #. module: KSW_payroll
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.report_payslip_override
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_day__date
 msgid "Date"
 msgstr "التاريخ"
 
@@ -1542,11 +1562,13 @@ msgstr "التاريخ من"
 
 #. module: KSW_payroll
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.report_payslip_override
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_line_form
 msgid "Day"
 msgstr "اليوم"
 
 #. module: KSW_payroll
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.report_payslip_override
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__day_ids
 msgid "Days"
 msgstr "الأيام"
 
@@ -1617,6 +1639,8 @@ msgstr "حذف كشف الرواتب"
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_line__department_id
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__department_id
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_payslip_revision_request_search
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__department_id
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_line_search
 msgid "Department"
 msgstr "القسم"
 
@@ -1737,6 +1761,9 @@ msgstr "متجاهل"
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_wps_file_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_payroll.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:KSW_payroll.field_res_partner_bank__display_name
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__display_name
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_day__display_name
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -1785,6 +1812,7 @@ msgstr "خطأ في البريد الإلكتروني"
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_request_reason_wizard__employee_id
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_payslip_revision_request_search
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file_leave_line__employee_id
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__employee_id
 msgid "Employee"
 msgstr "الموظف"
 
@@ -1808,6 +1836,8 @@ msgstr "رقم الموظف"
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__x_slip_count
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_run_bank_total__slip_count
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_inherit_ksw
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__line_ids
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_form
 msgid "Employees"
 msgstr "الموظفون"
 
@@ -1932,6 +1962,8 @@ msgstr "بدل تذكرة الطيران"
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__message_follower_ids
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__message_follower_ids
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file__message_follower_ids
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__message_follower_ids
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__message_follower_ids
 msgid "Followers"
 msgstr "المتابعين"
 
@@ -1939,11 +1971,14 @@ msgstr "المتابعين"
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__message_partner_ids
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__message_partner_ids
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file__message_partner_ids
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__message_partner_ids
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__message_partner_ids
 msgid "Followers (Partners)"
 msgstr "المتابعين (الشركاء)"
 
 #. module: KSW_payroll
 #: model:ir.model.fields,help:KSW_payroll.field_ksw_payslip_revision_request__activity_type_icon
+#: model:ir.model.fields,help:KSW_payroll.field_ksw_advance_review__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
 msgstr "أيقونة من Font awesome مثال: fa-tasks"
 
@@ -2064,6 +2099,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__has_message
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__has_message
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file__has_message
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__has_message
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__has_message
 msgid "Has Message"
 msgstr "يحتوي على رسالة"
 
@@ -2137,16 +2174,21 @@ msgstr "كيف سوت المحاسبة الفرق."
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_wps_file_wizard__id
 #: model:ir.model.fields,field_description:KSW_payroll.field_res_config_settings__id
 #: model:ir.model.fields,field_description:KSW_payroll.field_res_partner_bank__id
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__id
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_day__id
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__id
 msgid "ID"
 msgstr "المعرف"
 
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__activity_exception_icon
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__activity_exception_icon
 msgid "Icon"
 msgstr "الأيقونة"
 
 #. module: KSW_payroll
 #: model:ir.model.fields,help:KSW_payroll.field_ksw_payslip_revision_request__activity_exception_icon
+#: model:ir.model.fields,help:KSW_payroll.field_ksw_advance_review__activity_exception_icon
 msgid "Icon to indicate an exception activity."
 msgstr "الأيقونة للإشارة إلى النشاط المستثنى."
 
@@ -2154,6 +2196,8 @@ msgstr "الأيقونة للإشارة إلى النشاط المستثنى."
 #: model:ir.model.fields,help:KSW_payroll.field_hr_payslip_run__message_needaction
 #: model:ir.model.fields,help:KSW_payroll.field_ksw_payslip_revision_request__message_needaction
 #: model:ir.model.fields,help:KSW_payroll.field_ksw_revision_bank_file__message_needaction
+#: model:ir.model.fields,help:KSW_payroll.field_ksw_advance_review__message_needaction
+#: model:ir.model.fields,help:KSW_payroll.field_ksw_advance_review_line__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr "إذا كان محددا، فهناك رسائل جديدة عليك رؤيتها."
 
@@ -2164,6 +2208,10 @@ msgstr "إذا كان محددا، فهناك رسائل جديدة عليك ر�
 #: model:ir.model.fields,help:KSW_payroll.field_ksw_payslip_revision_request__message_has_sms_error
 #: model:ir.model.fields,help:KSW_payroll.field_ksw_revision_bank_file__message_has_error
 #: model:ir.model.fields,help:KSW_payroll.field_ksw_revision_bank_file__message_has_sms_error
+#: model:ir.model.fields,help:KSW_payroll.field_ksw_advance_review__message_has_error
+#: model:ir.model.fields,help:KSW_payroll.field_ksw_advance_review__message_has_sms_error
+#: model:ir.model.fields,help:KSW_payroll.field_ksw_advance_review_line__message_has_error
+#: model:ir.model.fields,help:KSW_payroll.field_ksw_advance_review_line__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "إذا كان محددا، فقد حدث خطأ في تسليم بعض الرسائل."
 
@@ -2231,6 +2279,8 @@ msgstr "رقم الموظف الداخلي المستخدم من قِبَل ال
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__message_is_follower
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__message_is_follower
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file__message_is_follower
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__message_is_follower
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__message_is_follower
 msgid "Is Follower"
 msgstr "متابع"
 
@@ -2289,6 +2339,9 @@ msgstr "عملية الكوثر"
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_wps_file_wizard__write_uid
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_bank_release_wizard__write_uid
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file_leave_line__write_uid
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__write_uid
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_day__write_uid
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
@@ -2306,6 +2359,9 @@ msgstr "آخر تحديث بواسطة"
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_wps_file_wizard__write_date
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_bank_release_wizard__write_date
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file_leave_line__write_date
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__write_date
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_day__write_date
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
@@ -2333,6 +2389,7 @@ msgstr "مستبعد من كشف الراتب هذا؛ ويبقى كشف الر�
 
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_run_done_wizard__line_ids
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_day__line_id
 msgid "Line"
 msgstr "البند"
 
@@ -2395,6 +2452,8 @@ msgstr "حدد كمنته لبعض الحسابات البنكية"
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__message_has_error
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__message_has_error
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file__message_has_error
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__message_has_error
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__message_has_error
 msgid "Message Delivery error"
 msgstr "خطأ في تسليم الرسائل"
 
@@ -2402,6 +2461,8 @@ msgstr "خطأ في تسليم الرسائل"
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__message_ids
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__message_ids
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file__message_ids
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__message_ids
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__message_ids
 msgid "Messages"
 msgstr "الرسائل"
 
@@ -2472,6 +2533,7 @@ msgstr ""
 
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__my_activity_date_deadline
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__my_activity_date_deadline
 msgid "My Activity Deadline"
 msgstr "الموعد النهائي لنشاطاتي"
 
@@ -2542,21 +2604,25 @@ msgstr "جديد"
 
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__activity_calendar_event_id
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
 msgstr "الفعالية التالية في تقويم الأنشطة"
 
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__activity_date_deadline
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__activity_date_deadline
 msgid "Next Activity Deadline"
 msgstr "الموعد النهائي للنشاط التالي"
 
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__activity_summary
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__activity_summary
 msgid "Next Activity Summary"
 msgstr "ملخص النشاط التالي"
 
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__activity_type_id
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__activity_type_id
 msgid "Next Activity Type"
 msgstr "نوع النشاط التالي"
 
@@ -2743,6 +2809,8 @@ msgstr "لا يوجد ما ينتظر إجراءك"
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__message_needaction_counter
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__message_needaction_counter
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file__message_needaction_counter
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__message_needaction_counter
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__message_needaction_counter
 msgid "Number of Actions"
 msgstr "عدد الإجراءات"
 
@@ -2760,6 +2828,8 @@ msgstr "عدد الساعات"
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__message_has_error_counter
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__message_has_error_counter
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file__message_has_error_counter
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__message_has_error_counter
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__message_has_error_counter
 msgid "Number of errors"
 msgstr "عدد الأخطاء"
 
@@ -2767,6 +2837,8 @@ msgstr "عدد الأخطاء"
 #: model:ir.model.fields,help:KSW_payroll.field_hr_payslip_run__message_needaction_counter
 #: model:ir.model.fields,help:KSW_payroll.field_ksw_payslip_revision_request__message_needaction_counter
 #: model:ir.model.fields,help:KSW_payroll.field_ksw_revision_bank_file__message_needaction_counter
+#: model:ir.model.fields,help:KSW_payroll.field_ksw_advance_review__message_needaction_counter
+#: model:ir.model.fields,help:KSW_payroll.field_ksw_advance_review_line__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr "عدد الرسائل التي تتطلب اتخاذ إجراء"
 
@@ -2774,6 +2846,8 @@ msgstr "عدد الرسائل التي تتطلب اتخاذ إجراء"
 #: model:ir.model.fields,help:KSW_payroll.field_hr_payslip_run__message_has_error_counter
 #: model:ir.model.fields,help:KSW_payroll.field_ksw_payslip_revision_request__message_has_error_counter
 #: model:ir.model.fields,help:KSW_payroll.field_ksw_revision_bank_file__message_has_error_counter
+#: model:ir.model.fields,help:KSW_payroll.field_ksw_advance_review__message_has_error_counter
+#: model:ir.model.fields,help:KSW_payroll.field_ksw_advance_review_line__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr "عدد الرسائل الحادث بها خطأ في التسليم"
 
@@ -2964,6 +3038,8 @@ msgstr "فريق الرواتب وحده يمكنه مراجعة طلب التع
 
 #. module: KSW_payroll
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_payslip_revision_request_search
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review__state__open
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_search
 msgid "Open"
 msgstr "فتح"
 
@@ -3196,6 +3272,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.report_payslip_override
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_hr_payslip_form_page
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_payslip_revision_request_form
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__slip_id
 msgid "Payslip"
 msgstr "كشف الراتب"
 
@@ -3210,6 +3287,7 @@ msgstr "قالب الإرسال التلقائي لكشف الراتب"
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_run_bank_total__run_id
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_run_skip_line__run_id
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_wps_file_wizard__payslip_run_id
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__run_id
 msgid "Payslip Batch"
 msgstr "كشف الرواتب"
 
@@ -3510,6 +3588,8 @@ msgstr "في صف الانتظار"
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__rating_ids
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__rating_ids
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file__rating_ids
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__rating_ids
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__rating_ids
 msgid "Ratings"
 msgstr "التقييمات"
 
@@ -3680,6 +3760,7 @@ msgstr "دقائق العمل المطلوبة يومياً (480 ثابتة = 8 
 
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__activity_user_id
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__activity_user_id
 msgid "Responsible User"
 msgstr "المستخدم المسؤول"
 
@@ -3846,6 +3927,8 @@ msgstr "الدورة"
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__message_has_sms_error
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__message_has_sms_error
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file__message_has_sms_error
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__message_has_sms_error
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr "خطأ في تسليم الرسائل النصية القصيرة"
 
@@ -4073,11 +4156,15 @@ msgstr "الحالة"
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_run_bank_total__confirm_state
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file__state
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_payslip_revision_request_search
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__state
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__state
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_line_search
 msgid "Status"
 msgstr "الحالة"
 
 #. module: KSW_payroll
 #: model:ir.model.fields,help:KSW_payroll.field_ksw_payslip_revision_request__activity_state
+#: model:ir.model.fields,help:KSW_payroll.field_ksw_advance_review__activity_state
 msgid ""
 "Status based on activities\n"
 "Overdue: Due date is already passed\n"
@@ -4112,6 +4199,8 @@ msgstr ""
 
 #. module: KSW_payroll
 #: model:res.groups,name:KSW_payroll.group_hr_payroll_supervisor
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__manager_id
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_line_search
 msgid "Supervisor"
 msgstr "المشرف"
 
@@ -4908,6 +4997,7 @@ msgstr "نوع عملية بطاقة الرواتب المراد تضمينها 
 
 #. module: KSW_payroll
 #: model:ir.model.fields,help:KSW_payroll.field_ksw_payslip_revision_request__activity_exception_decoration
+#: model:ir.model.fields,help:KSW_payroll.field_ksw_advance_review__activity_exception_decoration
 msgid "Type of the exception activity on record."
 msgstr "نوع النشاط المستثنى في السجل."
 
@@ -5013,6 +5103,10 @@ msgstr "بانتظاري"
 #. module: KSW_payroll
 #: model:ir.actions.act_window,name:KSW_payroll.action_ksw_revision_requests_todo
 #: model:ir.ui.menu,name:KSW_payroll.menu_ksw_revision_requests_todo
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__x_is_pending_my_action
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__x_is_pending_my_action
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_line_search
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_search
 msgid "Waiting for Me"
 msgstr "بانتظاري"
 
@@ -5020,6 +5114,8 @@ msgstr "بانتظاري"
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__website_message_ids
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__website_message_ids
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_revision_bank_file__website_message_ids
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__website_message_ids
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__website_message_ids
 msgid "Website Messages"
 msgstr "رسائل الموقع الإلكتروني"
 
@@ -5027,6 +5123,8 @@ msgstr "رسائل الموقع الإلكتروني"
 #: model:ir.model.fields,help:KSW_payroll.field_hr_payslip_run__website_message_ids
 #: model:ir.model.fields,help:KSW_payroll.field_ksw_payslip_revision_request__website_message_ids
 #: model:ir.model.fields,help:KSW_payroll.field_ksw_revision_bank_file__website_message_ids
+#: model:ir.model.fields,help:KSW_payroll.field_ksw_advance_review__website_message_ids
+#: model:ir.model.fields,help:KSW_payroll.field_ksw_advance_review_line__website_message_ids
 msgid "Website communication history"
 msgstr "سجل تواصل الموقع الإلكتروني"
 
@@ -5301,6 +5399,7 @@ msgstr "الموظفون غير المرتبطين بإدارة"
 #. odoo-python
 #: code:addons/KSW_payroll/models/hr_payslip.py:0
 #: code:addons/KSW_payroll/models/hr_payslip_run.py:0
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
 msgid "id"
 msgstr "المعرف"
 
@@ -6203,6 +6302,7 @@ msgstr "<i class=\"fa fa-check\" title=\"منتهية\" role=\"img\" aria-label=
 
 #. module: KSW_payroll
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_payslip_revision_request_form
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_form
 msgid "<i class=\"fa fa-clock-o\" title=\"Waiting\" role=\"img\" aria-label=\"Waiting\"/>"
 msgstr ""
 "<i class=\"fa fa-clock-o\" title=\"بالانتظار\" role=\"img\" aria-"
@@ -6210,6 +6310,7 @@ msgstr ""
 
 #. module: KSW_payroll
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_steps
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_form
 msgid "<i class=\"fa fa-hand-o-right\" title=\"Next\" role=\"img\" aria-label=\"Next\"/>"
 msgstr "<i class=\"fa fa-hand-o-right\" title=\"التالي\" role=\"img\" aria-label=\"التالي\"/>"
 
@@ -6340,6 +6441,7 @@ msgstr "الموارد البشرية"
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__x_run_next
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_revision_request__x_next_text
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__x_waiting_on
 msgid "Next"
 msgstr "التالي"
 
@@ -6419,6 +6521,7 @@ msgstr "الإعداد"
 
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__x_run_step
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__stage
 msgid "Step"
 msgstr "المرحلة"
 
@@ -6541,3 +6644,820 @@ msgstr "في إجازة"
 #: code:addons/KSW_payroll/models/hr_payslip.py:0
 msgid "before the return from unpaid leave"
 msgstr "قبل العودة من الإجازة غير المدفوعة"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid "%(day)s (%(n)s min)"
+msgstr "%(day)s (%(n)s دقيقة)"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid ""
+"%(day)s is not a day the employee was due to work, so it is not marked here."
+msgstr "يوم %(day)s ليس يوم عمل مستحقاً على الموظف، لذلك لا يحدد هنا."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid "%(n)s employees are not confirmed yet. %(who)s"
+msgstr "لم يؤكد حضور %(n)s من الموظفين بعد. %(who)s"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid "%(n)s employees have no supervisor: the Sheet Manager confirms them."
+msgstr "%(n)s من الموظفين بلا مشرف: يؤكدهم مدير كشوف الحضور."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+msgid ""
+"%(n)s sheets have no supervisor with a login: the Sheet Manager sends them."
+msgstr "%(n)s من الكشوف ليس لمشرفها حساب دخول: يرسلها مدير كشوف الحضور."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+msgid "%(n)s supervisors were reminded."
+msgstr "تم تذكير %(n)s من المشرفين."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid ""
+"%(name)s uses the fingerprint device: that attendance is corrected in "
+"Attendance."
+msgstr "%(name)s يعمل على جهاز البصمة: يصحح الحضور من تطبيق الحضور والانصراف."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+msgid ""
+"%(reason)s. This month is already paid, so the sheet stays sent: the change "
+"is settled with the days paid in advance."
+msgstr ""
+"%(reason)s. هذا الشهر مدفوع، لذلك يبقى الكشف مرسلاً إلى الرواتب، ويسوى "
+"التغيير مع الأيام المدفوعة مقدماً."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid "%(review)s is already settled."
+msgstr "تمت تسوية %(review)s من قبل."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+msgid ""
+"%(review)s is not settled yet, and what it finds is deducted from these payslips. Settle it, then export the bank file.\n"
+"\n"
+"%(who)s"
+msgstr ""
+"لم تتم تسوية %(review)s بعد، وما ينتج عنها يخصم من كشوف الرواتب هذه. أتم التسوية ثم صدّر ملف البنك.\n"
+"\n"
+"%(who)s"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid "%(review)s: ready to settle"
+msgstr "%(review)s: جاهزة للتسوية"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_line_form
+msgid ""
+"<i class=\"fa fa-hand-o-right\" title=\"Next\" role=\"img\" aria-label=\"Next\"/>\n"
+"                        <span class=\"o_ksw_next_text\">Choose the days the employee was absent, if any, then press Confirm Attendance.</span>"
+msgstr ""
+"<i class=\"fa fa-hand-o-right\" title=\"التالي\" role=\"img\" aria-label=\"التالي\"/>\n"
+"                        <span class=\"o_ksw_next_text\">اختر الأيام التي غاب فيها الموظف إن وجدت، ثم اضغط تأكيد الحضور.</span>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_advance
+msgid "<span class=\"me-1\">Attendance sheets not sent to payroll:</span>"
+msgstr "<span class=\"me-1\">كشوف حضور لم ترسل إلى الرواتب:</span>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_advance
+msgid "<span class=\"me-1\">Missing punches not decided yet:</span>"
+msgstr "<span class=\"me-1\">بصمات ناقصة لم يبت فيها:</span>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_advance
+msgid "<span class=\"ms-3 me-1\">Supervisors holding them:</span>"
+msgstr "<span class=\"ms-3 me-1\">لدى عدد من المشرفين:</span>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_form
+msgid "<span class=\"o_ksw_fact_label\">Employees Paid Ahead</span>"
+msgstr "<span class=\"o_ksw_fact_label\">موظفون دفع لهم مقدماً</span>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_form
+msgid "<span class=\"o_ksw_fact_label\">To Deduct</span>"
+msgstr "<span class=\"o_ksw_fact_label\">المبلغ المستحق خصمه</span>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_form
+msgid "<span class=\"o_ksw_fact_label\">Waiting for Supervisors</span>"
+msgstr "<span class=\"o_ksw_fact_label\">بانتظار المشرفين</span>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_form
+msgid "<span class=\"o_ksw_fact_label\">With a Difference</span>"
+msgstr "<span class=\"o_ksw_fact_label\">عليهم فرق</span>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_advance
+msgid "<strong>Before you pay early</strong>"
+msgstr "<strong>قبل الصرف المبكر</strong>"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_advance
+msgid "A sheet that is not sent is paid as zero attendance."
+msgstr "الكشف الذي لا يرسل يحتسب بحضور صفر."
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip__x_advance_taken_dates
+msgid "Advance Days Taken Back"
+msgstr "أيام مدفوعة مقدماً تم استردادها"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid "All days are confirmed. HR checks the differences and settles."
+msgstr "تم تأكيد جميع الأيام. تراجع الموارد البشرية الفروقات ثم تجري التسوية."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+msgid "Already paid in advance on %(slip)s: %(n)s days from %(first)s"
+msgstr "مدفوع مقدماً في %(slip)s: %(n)s أيام من %(first)s"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__kind
+msgid "Attendance By"
+msgstr "طريقة إثبات الحضور"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__sheet_id
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_line__kind__sheet
+msgid "Attendance Sheet"
+msgstr "كشف الحضور والانصراف"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_line_search
+msgid "Attendance Sheet Staff"
+msgstr "موظفو كشف الحضور"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__x_advance_unsent_sheets
+msgid "Attendance Sheets Not Sent"
+msgstr "كشوف حضور لم ترسل"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid "Check the days paid in advance again: %(name)s"
+msgstr "راجع الأيام المدفوعة مقدماً مرة أخرى: %(name)s"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid "Choose the absent days, then confirm: nothing else is changed here."
+msgstr "اختر أيام الغياب ثم أكد: لا يعدل شيء آخر من هنا."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid ""
+"Choose the days anyone was absent, then confirm the rest. You find them on "
+"Home, under Waiting for You."
+msgstr ""
+"اختر أيام الغياب لمن غاب، ثم أكد حضور البقية. تجدهم في الصفحة الرئيسية ضمن "
+"ما ينتظرك."
+
+#. module: KSW_payroll
+#: model:ir.model.fields,help:KSW_payroll.field_ksw_advance_review_line__absent_day_ids
+msgid ""
+"Choose the days the employee was absent. They are written on the attendance "
+"sheet."
+msgstr "اختر الأيام التي غاب فيها الموظف، وتسجل في كشف الحضور والانصراف."
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_line_form
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_line_list
+msgid "Confirm Attendance"
+msgstr "تأكيد الحضور"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid "Confirm the days paid in advance: %(n)s employees"
+msgstr "أكد الأيام المدفوعة مقدماً: %(n)s من الموظفين"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__confirmed_by_id
+msgid "Confirmed By"
+msgstr "أكده"
+
+#. module: KSW_payroll
+#: model:ir.model,name:KSW_payroll.model_ksw_advance_review_day
+msgid "Day Paid in Advance"
+msgstr "يوم مدفوع مقدماً"
+
+#. module: KSW_payroll
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review__stage__waiting
+msgid "Days Not Over Yet"
+msgstr "الأيام لم تنته بعد"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__days_paid
+msgid "Days Paid Ahead"
+msgstr "أيام مدفوعة مقدماً"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+#: model:ir.actions.act_window,name:KSW_payroll.action_ksw_advance_review
+#: model:ir.actions.act_window,name:KSW_payroll.action_ksw_advance_review_line_team
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip__x_advance_dates
+#: model:ir.ui.menu,name:KSW_payroll.menu_ksw_advance_review
+#: model:ir.ui.menu,name:KSW_payroll.menu_ksw_advance_review_team
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_form
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_line_form
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_line_list
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_line_list_hr
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_line_search
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_list
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_search
+msgid "Days Paid in Advance"
+msgstr "الأيام المدفوعة مقدماً"
+
+#. module: KSW_payroll
+#: model:ir.model,name:KSW_payroll.model_ksw_advance_review_line
+msgid "Days Paid in Advance to One Employee"
+msgstr "الأيام المدفوعة مقدماً لموظف"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid "Days Paid in Advance: %(first)s to %(last)s"
+msgstr "الأيام المدفوعة مقدماً: %(first)s إلى %(last)s"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_advance
+msgid "Decide them first: Mark As Done closes them as paid."
+msgstr "يجب البت فيها أولاً: تحديد الكشف كمنته يغلقها مدفوعة دون خصم."
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__employee_count
+msgid "Employees Paid Ahead"
+msgstr "موظفون دفع لهم مقدماً"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid ""
+"Every day is confirmed. Check the differences and settle them: they are "
+"deducted from the next payslip."
+msgstr ""
+"تم تأكيد جميع الأيام. راجع الفروقات وأجر التسوية: تخصم من كشف الراتب التالي."
+
+#. module: KSW_payroll
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_line__kind__punch
+msgid "Fingerprint"
+msgstr "البصمة"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_line_search
+msgid "Fingerprint Staff"
+msgstr "موظفو البصمة"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__date_from
+msgid "First Day"
+msgstr "أول يوم"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,help:KSW_payroll.field_hr_payslip_run__x_advance_from
+msgid ""
+"For salaries paid before the month ends: days from this date (included) to "
+"the end of the period are paid as worked. After the month they are compared "
+"with the real attendance and the difference is deducted from the next "
+"payslip. Leave empty for a normal month."
+msgstr ""
+"للرواتب التي تصرف قبل نهاية الشهر: الأيام من هذا التاريخ (شاملاً) إلى نهاية "
+"الفترة تدفع كأيام عمل. بعد انتهاء الشهر تقارن بالحضور الفعلي ويخصم الفرق من "
+"كشف الراتب التالي. يترك فارغاً في الشهر العادي."
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_form
+msgid "Freeze these figures and deduct the differences from the next payslip?"
+msgstr ""
+"هل تريد اعتماد هذه المبالغ نهائياً وخصم الفروقات من كشف الراتب التالي؟"
+
+#. module: KSW_payroll
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review__stage__hr
+msgid "HR Settles"
+msgstr "تسوية الموارد البشرية"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid ""
+"HR sent these days back to you. Check the absences, then confirm again."
+msgstr ""
+"أعادت الموارد البشرية هذه الأيام إليك. راجع أيام الغياب ثم أكد مرة أخرى."
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__has_difference
+msgid "Has Difference"
+msgstr "عليه فرق"
+
+#. module: KSW_payroll
+#: model:ir.actions.server,name:KSW_payroll.cron_advance_review_open_ir_actions_server
+msgid "KSW Payroll: Ask supervisors to confirm days paid in advance (daily)"
+msgstr "الرواتب: طلب تأكيد المشرفين للأيام المدفوعة مقدماً (يومياً)"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__date_to
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__date_to
+msgid "Last Day"
+msgstr "آخر يوم"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_day__minutes
+msgid "Late or Early (min)"
+msgstr "التأخير أو الخروج المبكر (دقيقة)"
+
+#. module: KSW_payroll
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_day__final_status__late
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_day__status__late
+msgid "Late or Left Early"
+msgstr "تأخير أو خروج مبكر"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,help:KSW_payroll.field_hr_payslip__x_advance_taken_dates
+msgid ""
+"Leave days the regular payslip had paid in advance, taken back on this "
+"payslip."
+msgstr ""
+"أيام إجازة سبق دفعها مقدماً في كشف الراتب الشهري، واستردت في هذا الكشف."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+msgid ""
+"Mark the absences up to today, then press Confirm & Send to Payroll. Days "
+"from %(day)s are paid as worked; you review them after the month ends."
+msgstr ""
+"حدد أيام الغياب حتى اليوم، ثم أكد الكشف وأرسله إلى الرواتب. الأيام من "
+"%(day)s تدفع كأيام عمل، وتراجعها بعد نهاية الشهر."
+
+#. module: KSW_payroll
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_day__final_status__missing
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_day__status__missing
+msgid "Missing Punch"
+msgstr "بصمة ناقصة"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__x_advance_missing_punches
+msgid "Missing Punches Undecided"
+msgstr "بصمات ناقصة لم يبت فيها"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip__x_month_paid_slip_id
+msgid "Month Already Paid By"
+msgstr "الشهر مدفوع في الكشف"
+
+#. module: KSW_payroll
+#: model_terms:ir.actions.act_window,help:KSW_payroll.action_ksw_advance_review
+msgid "No salaries were paid in advance"
+msgstr "لم تصرف رواتب مقدماً"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_line_list
+msgid "None"
+msgstr "لا يوجد"
+
+#. module: KSW_payroll
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_day__final_status__waiting
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_day__status__waiting
+msgid "Not Over Yet"
+msgstr "لم ينته بعد"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_line_search
+msgid "Not Settled"
+msgstr "لم تتم تسويته"
+
+#. module: KSW_payroll
+#: model_terms:ir.actions.act_window,help:KSW_payroll.action_ksw_advance_review_line_team
+msgid "Nothing to confirm"
+msgstr "لا يوجد ما يحتاج إلى تأكيد"
+
+#. module: KSW_payroll
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_day__final_status__away
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_day__status__away
+msgid "On Unpaid Leave or Vacation"
+msgstr "في إجازة سنوية أو بدون أجر"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__daily_rate
+msgid "One Day"
+msgstr "أجر اليوم"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid ""
+"Only %(name)s (the supervisor) or the Sheet Manager may confirm these days."
+msgstr "يؤكد هذه الأيام %(name)s (المشرف) أو مدير كشوف الحضور فقط."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid "Only HR sends the days back to the supervisor."
+msgstr "إعادة الأيام إلى المشرف من صلاحية الموارد البشرية فقط."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid "Only HR settles the days paid in advance."
+msgstr "تسوية الأيام المدفوعة مقدماً من صلاحية الموارد البشرية فقط."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid ""
+"Only confirmed attendance-sheet days, not settled yet, go back to the "
+"supervisor."
+msgstr "لا يعاد إلى المشرف إلا أيام كشف الحضور المؤكدة التي لم تتم تسويتها."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+msgid "Only the payroll team may remind the supervisors."
+msgstr "تذكير المشرفين من صلاحية فريق الرواتب فقط."
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_advance
+msgid "Open Their Review"
+msgstr "فتح المراجعة"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid ""
+"Opened when the first payslips of %(run)s were confirmed. After %(last)s "
+"each supervisor confirms these days for the attendance-sheet staff, then HR "
+"settles them."
+msgstr ""
+"فتحت عند تأكيد أول كشوف %(run)s. بعد %(last)s يؤكد كل مشرف هذه الأيام لموظفي"
+" كشف الحضور، ثم تجري الموارد البشرية التسوية."
+
+#. module: KSW_payroll
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_day__final_status__out
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_day__status__out
+msgid "Outside the Contract"
+msgstr "خارج مدة العقد"
+
+#. module: KSW_payroll
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_day__final_status__leave
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_day__status__leave
+msgid "Paid Time Off"
+msgstr "إجازة مدفوعة"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip__x_advance_from
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__x_advance_from
+msgid "Paid in Advance From"
+msgstr "مدفوع مقدماً من تاريخ"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+msgid ""
+"Paid in Advance From must be a day after %(first)s and not later than "
+"%(last)s: it is the first day of this period that is paid before it is "
+"worked."
+msgstr ""
+"يجب أن يكون تاريخ الدفع المقدم بعد %(first)s ولا يتجاوز %(last)s: وهو أول "
+"يوم في الفترة يدفع قبل العمل فيه."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+msgid ""
+"Paid in Advance: %(first)s to %(last)s, settled with the next payslip "
+"against the real attendance"
+msgstr ""
+"مدفوع مقدماً: %(first)s إلى %(last)s، ويسوى مع كشف الراتب التالي حسب الحضور "
+"الفعلي"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+msgid ""
+"Payslips of this batch are already with the bank or confirmed, so the days "
+"paid in advance can no longer change."
+msgstr ""
+"أرسلت كشوف من هذه الدفعة إلى البنك أو تم تأكيدها، لذلك لا يمكن تغيير الأيام "
+"المدفوعة مقدماً."
+
+#. module: KSW_payroll
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_line__state__ready
+msgid "Ready"
+msgstr "جاهز"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_advance
+msgid "Remind Supervisors"
+msgstr "تذكير المشرفين"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+msgid "Reminder Sent"
+msgstr "تم إرسال التذكير"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_day__is_rest
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_day__final_status__rest
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_day__status__rest
+msgid "Rest Day"
+msgstr "يوم الراحة"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__review_id
+msgid "Review"
+msgstr "المراجعة"
+
+#. module: KSW_payroll
+#: model:ir.model,name:KSW_payroll.model_ksw_advance_review
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip__x_advance_line_ids
+msgid "Review of Days Paid in Advance"
+msgstr "مراجعة الأيام المدفوعة مقدماً"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__x_advance_review_ids
+msgid "Reviews of Days Paid in Advance"
+msgstr "مراجعات الأيام المدفوعة مقدماً"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+msgid "Salaries are paid early: %(n)s attendance sheets needed"
+msgstr "صرف مبكر للرواتب: مطلوب %(n)s من كشوف الحضور"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid ""
+"Salaries were paid before the month ended. Days from %(first)s to %(last)s "
+"were paid as worked for %(n)s employees of your team."
+msgstr ""
+"صرفت الرواتب قبل نهاية الشهر، ودفعت الأيام من %(first)s إلى %(last)s كأيام "
+"عمل لعدد %(n)s من موظفي فريقك."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid "Select the employees to confirm first."
+msgstr "اختر الموظفين المراد تأكيدهم أولاً."
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_line_form
+msgid "Send Back to Supervisor"
+msgstr "إعادة إلى المشرف"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+msgid "Set Paid in Advance From first."
+msgstr "حدد تاريخ الدفع المقدم أولاً."
+
+#. module: KSW_payroll
+#: model:ir.model.fields,help:KSW_payroll.field_hr_payslip__x_advance_from
+msgid ""
+"Set by the pay run: days from this date were paid as worked before they "
+"happened."
+msgstr "يحدد من كشف الرواتب: الأيام من هذا التاريخ دفعت كأيام عمل قبل حلولها."
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_form
+msgid "Settle"
+msgstr "إجراء التسوية"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+msgid ""
+"Settle %(review)s first: its deductions belong on these payslips. %(who)s"
+msgstr "أجر تسوية %(review)s أولاً: خصوماتها تخص كشوف الرواتب هذه. %(who)s"
+
+#. module: KSW_payroll
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review__stage__done
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review__state__done
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_line__state__settled
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_search
+msgid "Settled"
+msgstr "تمت التسوية"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__settled_by_id
+msgid "Settled By"
+msgstr "أجرى التسوية"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__settled_on
+msgid "Settled On"
+msgstr "تاريخ التسوية"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid ""
+"Settled by %(user)s: %(n)s of %(all)s employees with a difference, %(total)s"
+" SAR"
+msgstr ""
+"أجرى التسوية %(user)s: %(n)s من %(all)s من الموظفين عليهم فرق، بإجمالي "
+"%(total)s ريال"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_advance
+msgid "Some days of this month were paid before they were worked."
+msgstr "بعض أيام هذا الشهر دفعت قبل العمل فيها."
+
+#. module: KSW_payroll
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review__stage__supervisors
+msgid "Supervisors Confirm"
+msgstr "تأكيد المشرفين"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__x_advance_unsent_supervisors
+msgid "Supervisors Holding Them"
+msgstr "المشرفون المعنيون"
+
+#. module: KSW_payroll
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_day__final_status__taken
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_day__status__taken
+msgid "Taken Back on the Settlement"
+msgstr "استرد في كشف التسوية"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid ""
+"The days run to %(last)s. Confirm them once they are over; you may already "
+"mark the absences."
+msgstr ""
+"تنتهي الأيام في %(last)s. أكدها بعد انتهائها، ويمكنك تحديد أيام الغياب من "
+"الآن."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid "The days run to %(last)s. Settle them once they are over."
+msgstr "تنتهي الأيام في %(last)s. أجر التسوية بعد انتهائها."
+
+#. module: KSW_payroll
+#: model:ir.model.fields,help:KSW_payroll.field_hr_payslip__x_advance_dates
+msgid "The days this payslip paid as worked before they happened."
+msgstr "الأيام التي دفعها هذا الكشف كأيام عمل قبل حلولها."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid "The last day is %(day)s. Supervisors confirm from the day after."
+msgstr "آخر يوم هو %(day)s. يبدأ تأكيد المشرفين من اليوم التالي."
+
+#. module: KSW_payroll
+#: model:ir.model.fields,help:KSW_payroll.field_hr_payslip__x_month_paid_slip_id
+msgid ""
+"The regular payslip that had already paid this month when the vacation or "
+"end of service was approved. This payslip then pays the settlement only."
+msgstr ""
+"كشف الراتب الشهري الذي سبق أن دفع هذا الشهر قبل اعتماد الإجازة أو نهاية "
+"الخدمة. لذلك يدفع هذا الكشف التسوية فقط."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+msgid ""
+"The salaries of %(month)s are paid before the month ends, and %(n)s "
+"attendance sheets of your team are not sent to payroll yet."
+msgstr ""
+"تصرف رواتب %(month)s قبل نهاية الشهر، ولم يرسل بعد %(n)s من كشوف حضور فريقك "
+"إلى الرواتب."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid "The selected employees are already confirmed."
+msgstr "الموظفون المختارون تم تأكيدهم من قبل."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid "These are your own days: your manager confirms them."
+msgstr "هذه أيامك أنت: يؤكدها مديرك."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid "These days are already settled."
+msgstr "تمت تسوية هذه الأيام من قبل."
+
+#. module: KSW_payroll
+#: model:ir.model.constraint,message:KSW_payroll.constraint_ksw_advance_review_line_one_line_per_slip
+msgid "This payslip is already on a review."
+msgstr "كشف الراتب هذا مدرج في مراجعة من قبل."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid "Time off request waiting: %(what)s"
+msgstr "طلب إجازة بانتظار الاعتماد: %(what)s"
+
+#. module: KSW_payroll
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_line__state__to_confirm
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_line_search
+msgid "To Confirm"
+msgstr "بانتظار التأكيد"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__total_amount
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_day__amount
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__amount
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_line_form
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_line_list_hr
+msgid "To Deduct"
+msgstr "المبلغ المستحق خصمه"
+
+#. module: KSW_payroll
+#: model_terms:ir.actions.act_window,help:KSW_payroll.action_ksw_advance_review
+msgid ""
+"To pay a month before it ends, set Paid in Advance From on the payslip "
+"batch. The days from that date are paid as worked and come here to be "
+"compared with the real attendance."
+msgstr ""
+"لصرف رواتب الشهر قبل نهايته، حدد تاريخ الدفع المقدم في كشف الرواتب. الأيام "
+"من ذلك التاريخ تدفع كأيام عمل ثم تقارن هنا بالحضور الفعلي."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid "Waiting for %(n)s supervisors: %(names)s"
+msgstr "بانتظار %(n)s من المشرفين: %(names)s"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__to_confirm_count
+msgid "Waiting for Supervisors"
+msgstr "بانتظار المشرفين"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_day__status
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__summary
+msgid "What Happened"
+msgstr "الحضور الفعلي"
+
+#. module: KSW_payroll
+#: model_terms:ir.actions.act_window,help:KSW_payroll.action_ksw_advance_review_line_team
+msgid ""
+"When salaries are paid before the month ends, you confirm here which of the "
+"days paid in advance your team really worked."
+msgstr ""
+"عند صرف الرواتب قبل نهاية الشهر، تؤكد هنا الأيام المدفوعة مقدماً التي عمل "
+"فيها فريقك فعلاً."
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__difference_count
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_line_search
+msgid "With a Difference"
+msgstr "عليهم فرق"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_day__final_status__worked
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_advance_review_day__status__worked
+msgid "Worked"
+msgstr "حاضر"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_advance.py:0
+msgid "already paid on %(slip)s"
+msgstr "مدفوع في %(slip)s"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_advance_review.py:0
+msgid "the supervisor"
+msgstr "المشرف"

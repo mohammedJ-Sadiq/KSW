@@ -159,6 +159,40 @@ class KswAttendanceSheet(models.Model):
             ('date_to', '>=', date_from),
         ])
 
+    def _regular_paid_payslips(self):
+        """Confirmed payslips that paid this month's sheet days.
+
+        Leaves out the vacation payslip of an employee who came back within
+        this month (confirmed return): it paid the days before he left, and
+        those days are locked by the return (`_apply_return_to_sheet`). The
+        days from the return on are paid by the regular payslip, so the
+        vacation payslip does not make the month "paid" for them.
+        """
+        self.ensure_one()
+        slips = self._paid_payslips()
+        date_from, date_to = self._period_bounds()
+        return slips.filtered(lambda s: not (
+            s.x_leave_id
+            and s.x_leave_id.x_return_state == 'hr_confirmed'
+            and s.x_leave_id.x_return_date
+            and date_from <= s.x_leave_id.x_return_date <= date_to))
+
+    def _return_correction_blocker(self):
+        reason = super()._return_correction_blocker()
+        if reason:
+            return reason
+        for sheet in self:
+            slips = sheet._regular_paid_payslips()
+            if slips:
+                return _(
+                    '%(period)s is already paid (payslip %(slip)s is '
+                    'confirmed), so the sheet was left as it is. Ask HR to '
+                    'pay the days from the return through a Payslip '
+                    'Revision.',
+                    period=sheet.display_name,
+                    slip=slips[0].number or slips[0].id)
+        return ''
+
     def _reset_denial_reason(self, user):
         """Also refuse a supervisor once the month has actually been paid.
 
@@ -176,7 +210,7 @@ class KswAttendanceSheet(models.Model):
         reason = super()._reset_denial_reason(user)
         if reason or self.env.su or self._is_sheet_administrator(user):
             return reason
-        slips = self._paid_payslips()
+        slips = self._regular_paid_payslips()
         if slips:
             return _(
                 '%(period)s has already been paid (payslip %(slip)s is '

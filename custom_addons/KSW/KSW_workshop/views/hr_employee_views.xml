@@ -16,4 +16,44 @@
         </field>
     </record>
 
+    <!-- The workshop request's Driver picker (phone card, "Search more" list).
+         Only fields stored on the employee itself: anything inherited from
+         hr.version (job title, department, work location) is read with the
+         user's own rights on the contract and would refuse the whole page. -->
+    <record id="view_hr_employee_driver_picker_kanban" model="ir.ui.view">
+        <field name="name">hr.employee.kanban.workshop.driver.picker</field>
+        <field name="model">hr.employee</field>
+        <field name="priority">999</field>
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+            <kanban create="false" edit="false" delete="false">
+                <templates>
+                    <t t-name="card" class="flex-row align-items-center">
+                        <field name="avatar_128" widget="image" options="{'size': [40, 40]}" class="me-3"/>
+                        <main>
+                            <field name="name" class="fw-bold"/>
+                            <div t-if="record.work_phone.raw_value" class="text-muted">
+                                <i class="fa fa-fw fa-phone" title="Phone"/>
+                                <field name="work_phone"/>
+                            </div>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hr_employee_driver_picker_list" model="ir.ui.view">
+        <field name="name">hr.employee.list.workshop.driver.picker</field>
+        <field name="model">hr.employee</field>
+        <field name="priority">999</field>
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false">
+                <field name="name"/>
+                <field name="work_phone"/>
+            </list>
+        </field>
+    </record>
+
 </odoo>
