@@ -1,9 +1,22 @@
 # -*- coding: utf-8 -*-
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class ResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
+
+    # Both read ir.config_parameter under sudo and create no record, so the
+    # model's administrators-only access row was never asked: any login got the
+    # stored API keys and client secrets over RPC (Dec 2026).
+    @api.model
+    def default_get(self, fields):
+        self.check_access('create')
+        return super().default_get(fields)
+
+    @api.model
+    def get_values(self):
+        self.check_access('create')
+        return super().get_values()
 
     x_default_gm_id = fields.Many2one(
         'hr.employee',

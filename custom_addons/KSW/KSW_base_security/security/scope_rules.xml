@@ -77,6 +77,18 @@
         <field name="groups" eval="[(4, ref('group_hr_attendance_supervisor_cascading'))]"/>
     </record>
 
+    <!-- Departments name the approvers (GM, accountants) and hr.department.write() gives
+         those people the approver groups, so who may edit a department decides who may
+         approve. Odoo's rows let any login write one (fixed upstream in Dec 2025, but the
+         hr module is never upgraded here) and let Employees / Officer do everything, a
+         group the unit GMs and Time Off accountants hold by implication. Both become
+         read-only; HR Manager and Settings administrators edit, as on Business Units
+         (ir.model.access.csv). A function, not a record: it is reapplied on every update. -->
+    <function model="ir.model.access" name="write">
+        <value eval="[ref('hr.access_hr_department_employee'), ref('hr.access_hr_department_user')]"/>
+        <value eval="{'perm_read': True, 'perm_write': False, 'perm_create': False, 'perm_unlink': False}"/>
+    </function>
+
     <!-- Core hr_skills / hr_homeworking rules of Employees / Officer: see
          res.users._ksw_scope_core_hr_rules. -->
     <function model="res.users" name="_ksw_scope_core_hr_rules"/>

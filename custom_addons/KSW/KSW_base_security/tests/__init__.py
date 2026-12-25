@@ -9,3 +9,4 @@ from . import test_business_unit
 from . import test_employee_form
 from . import test_access_policy
 from . import test_access_roles
+from . import test_department_rights

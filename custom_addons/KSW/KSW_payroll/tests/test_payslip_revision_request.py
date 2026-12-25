@@ -33,7 +33,7 @@ from datetime import date
 
 from dateutil.relativedelta import relativedelta
 
-from odoo.exceptions import UserError, AccessError
+from odoo.exceptions import UserError, AccessError, ValidationError
 from odoo.tests.common import TransactionCase
 
 
@@ -914,6 +914,52 @@ class TestPayslipRevisionRequest(TransactionCase):
         with self.assertRaises(UserError):
             req.with_user(self.user_employee).write({'state': 'paid'})
         self.assertEqual(req.state, 'pending_hr')
+
+    def test_a_request_cannot_be_born_approved(self):
+        """Audit C4 (Dec 2026): write() refused these fields, create() took
+        them, so an employee queued a second salary for the bank."""
+        slip = self._make_done_payslip()
+        for extra in (
+                {'state': 'pending_bank_file'}, {'state': 'paid'},
+                {'revision_payslip_id': slip.id}, {'payment_method': 'bank'},
+                {'gm_user_id': self.user_gm.id}, {'hr_comment': 'Fine.'},
+                {'name': 'REVREQ/9999'}):
+            for user in (self.user_employee, self.user_manager, self.user_hr):
+                with self.assertRaises(UserError):
+                    self.Request.with_user(user).create(
+                        dict({'payslip_id': slip.id, 'reason': 'x'}, **extra))
+
+    def test_defaults_in_the_context_do_not_get_in_either(self):
+        slip = self._make_done_payslip()
+        req = self.Request.with_user(self.user_employee).with_context(
+            default_state='pending_bank_file', default_payment_method='bank',
+            default_revision_payslip_id=slip.id,
+            default_gm_user_id=self.user_gm.id,
+        ).create({'payslip_id': slip.id, 'reason': 'x'})
+        self.assertEqual(req.state, 'draft')
+        self.assertFalse(req.sudo().revision_payslip_id)
+        self.assertFalse(req.payment_method)
+        self.assertFalse(req.gm_user_id)
+        self.assertEqual(req.difference_amount, 0.0)
+
+    def test_the_header_sent_by_the_form_is_ignored(self):
+        """The form sends the employee and period back; the payslip decides."""
+        slip = self._make_done_payslip()
+        req = self.Request.with_user(self.user_employee).create({
+            'payslip_id': slip.id, 'reason': 'x', 'claimed_amount': 50.0,
+            'state': 'draft', 'employee_id': self.outsider.id,
+            'date_from': date(2020, 1, 1)})
+        self.assertEqual(req.employee_id, self.employee)
+        self.assertEqual(req.date_from, self.month_start)
+        self.assertEqual(req.claimed_amount, 50.0)
+        self.assertEqual(req.company_id, slip.company_id)
+        self.assertTrue(req.request_date)
+
+    def test_only_this_employees_revision_can_be_attached(self):
+        slip = self._make_done_payslip()
+        req = self._file(slip)
+        with self.assertRaises(ValidationError):
+            req.sudo().revision_payslip_id = slip   # not a revision
 
     def test_employee_cannot_edit_after_submitting(self):
         req = self._submitted()

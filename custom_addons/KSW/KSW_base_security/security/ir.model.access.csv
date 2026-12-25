@@ -14,3 +14,5 @@ access_ksw_access_role_erp_manager,ksw.access.role.erp.manager,model_ksw_access_
 access_ksw_access_role_system,ksw.access.role.system,model_ksw_access_role,base.group_system,1,1,1,1
 access_ksw_access_conflict_erp_manager,ksw.access.conflict.erp.manager,model_ksw_access_conflict,base.group_erp_manager,1,0,0,0
 access_ksw_access_conflict_system,ksw.access.conflict.system,model_ksw_access_conflict,base.group_system,1,1,1,1
+access_hr_department_hr_manager,hr.department.hr.manager,hr.model_hr_department,hr.group_hr_manager,1,1,1,1
+access_hr_department_system,hr.department.system,hr.model_hr_department,base.group_system,1,1,1,1

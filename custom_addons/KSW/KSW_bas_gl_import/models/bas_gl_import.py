@@ -848,8 +848,10 @@ class BasGlImport(models.Model):
         return self.action_sync_names(company=self.company_id, english=False)
 
     @api.model
-    def action_export_missing_english(self, path='/tmp/bas_missing_english.csv'):
-        """CSV of accounts with no English name, for the accountants to fill in."""
+    def _export_missing_english(self, path='/tmp/bas_missing_english.csv'):
+        """CSV of accounts with no English name, for the accountants to fill in.
+        For the server shell only. Private because it writes to `path`: as a
+        public method any login could overwrite a file on the server over RPC."""
         import csv
         recs = self.env['account.account'].search(
             [('x_bas_code', '!=', False), ('x_bas_name_en', '=', False)], order='code')

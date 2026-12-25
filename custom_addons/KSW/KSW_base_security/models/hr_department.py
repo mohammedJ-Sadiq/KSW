@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 
 class HrDepartment(models.Model):
@@ -276,6 +276,10 @@ class HrDepartment(models.Model):
         so a user left in a capability group after being replaced has
         nothing to act on -- whereas auto-revoking would silently strip a
         group somebody was granted for another reason.
+
+        Nobody gets a new approver right by naming himself: the same rule as
+        the user form (ksw.user.group.log), which this grant would bypass
+        because it runs under sudo.
         """
         groups = self.env['res.groups']
         for xmlid in group_xmlids:
@@ -290,6 +294,10 @@ class HrDepartment(models.Model):
                 continue
             missing = groups.filtered(
                 lambda g: user not in g.sudo().all_user_ids)
+            if missing and user == self.env.user and not self.env.su:
+                raise UserError(_(
+                    "You cannot name yourself as an approver. Ask another HR "
+                    "Manager or a Settings administrator to do it."))
             if missing:
                 missing.sudo().write({'user_ids': [(4, user.id)]})
 

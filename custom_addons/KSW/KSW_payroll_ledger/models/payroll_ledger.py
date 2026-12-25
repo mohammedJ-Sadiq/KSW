@@ -54,6 +54,15 @@ class HrDepartment(models.Model):
         help="Whose staff this department is. Empty: the parent department's, else the "
              "default entity.")
 
+    def write(self, vals):
+        # Departments are edited by HR Managers only (KSW_base_security), but where
+        # their salaries are booked is the accountants' to set, from the posting groups.
+        if (vals and not self.env.su and set(vals) <= {'x_posting_group_id', 'x_ledger_entity_id'}
+                and self.env.user.has_group('account.group_account_manager')):
+            self.check_access('read')
+            return super(HrDepartment, self.sudo()).write(vals)
+        return super().write(vals)
+
 
 class HrEmployee(models.Model):
     _inherit = 'hr.employee'

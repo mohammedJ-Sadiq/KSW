@@ -4,7 +4,7 @@ import re
 from markupsafe import Markup
 
 from odoo import api, fields, models, _
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
 
 _logger = logging.getLogger(__name__)
@@ -146,14 +146,14 @@ class KswPayslipRevisionRequest(models.Model):
     # ------------------------------------------------------------------
     # Step stamps
     # ------------------------------------------------------------------
-    dm_comment = fields.Text(string='DM Comment', tracking=True)
+    dm_comment = fields.Text(string='DM Comment', tracking=True, copy=False)
     dm_user_id = fields.Many2one('res.users', string='Approved By (DM)',
                                  readonly=True, copy=False)
     dm_date = fields.Datetime(string='Approved On (DM)', readonly=True,
                               copy=False)
 
     hr_comment = fields.Text(
-        string='HR Findings', tracking=True,
+        string='HR Findings', tracking=True, copy=False,
         help="HR's conclusion after checking the complaint. Required "
              'before the request can be accepted or refused.',
     )
@@ -161,7 +161,7 @@ class KswPayslipRevisionRequest(models.Model):
                                  readonly=True, copy=False)
     hr_date = fields.Datetime(string='Reviewed On', readonly=True, copy=False)
 
-    gm_comment = fields.Text(string='GM Comment', tracking=True)
+    gm_comment = fields.Text(string='GM Comment', tracking=True, copy=False)
     gm_user_id = fields.Many2one('res.users', string='Approved By (GM)',
                                  readonly=True, copy=False)
     gm_date = fields.Datetime(string='Approved On (GM)', readonly=True,
@@ -453,8 +453,60 @@ class KswPayslipRevisionRequest(models.Model):
     # Create / write guards
     # ==================================================================
 
+    @api.constrains('payslip_id', 'revision_payslip_id')
+    def _check_revision_matches_payslip(self):
+        """The payslip that gets paid is a revision, of the same employee."""
+        for req in self.sudo():
+            revision = req.revision_payslip_id
+            if revision and (
+                    not revision.x_is_revision
+                    or revision.employee_id != req.payslip_id.employee_id):
+                raise ValidationError(_(
+                    '"%(slip)s" is not a salary revision of the employee this '
+                    'request is about.', slip=payslip_name(revision)))
+
+    # Derived from the payslip by create(); the form sends them back.
+    _HEADER_FIELDS = {
+        'employee_id', 'department_id', 'company_id', 'date_from', 'date_to',
+    }
+
+    @api.model
+    def _filing_vals(self, vals):
+        """What a person may set when filing: the draft fields, nothing else.
+
+        write() refuses the status, the stamps, the revision and the payment
+        fields, but create() took them, so a request could be born approved.
+        Everything else gets its default *explicitly*, because a value left
+        out would still be filled from a ``default_state`` in the caller's
+        context. A new field is therefore closed until it is added to
+        ``_DRAFT_WRITABLE``.
+        """
+        open_fields = self._DRAFT_WRITABLE | self._non_business_fields()
+        clean, forbidden = {}, []
+        for name, field in self._fields.items():
+            if name in open_fields:
+                if name in vals:
+                    clean[name] = vals[name]
+                continue
+            if (not field.store or not field.column_type or field.compute
+                    or name in models.MAGIC_COLUMNS):
+                continue
+            default = field.default(self) if field.default else False
+            if (vals.get(name) and name not in self._HEADER_FIELDS
+                    and vals[name] != default):
+                forbidden.append(field.string)
+            clean[name] = default
+        if forbidden:
+            raise UserError(_(
+                'You cannot set %(fields)s when filing a revision request. '
+                'They are filled as the request is approved.',
+                fields=', '.join(sorted(forbidden))))
+        return clean
+
     @api.model_create_multi
     def create(self, vals_list):
+        if not self.env.su:
+            vals_list = [self._filing_vals(vals) for vals in vals_list]
         for vals in vals_list:
             if vals.get('name', _('New')) == _('New'):
                 vals['name'] = self.env['ir.sequence'].next_by_code(

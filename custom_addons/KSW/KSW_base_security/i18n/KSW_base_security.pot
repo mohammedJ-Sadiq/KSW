@@ -2367,3 +2367,9 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_base_security.view_ksw_assistant_send_back_form
 msgid "Discard"
 msgstr ""
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/hr_department.py:0
+msgid "You cannot name yourself as an approver. Ask another HR Manager or a Settings administrator to do it."
+msgstr ""

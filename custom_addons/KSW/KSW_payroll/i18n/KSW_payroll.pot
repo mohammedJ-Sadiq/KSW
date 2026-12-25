@@ -7046,3 +7046,15 @@ msgid ""
 "%(n)s sheets wait for the Sheet Manager: a supervisor's own, or no "
 "supervisor with a login."
 msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_payslip_revision_request.py:0
+msgid "\"%(slip)s\" is not a salary revision of the employee this request is about."
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/ksw_payslip_revision_request.py:0
+msgid "You cannot set %(fields)s when filing a revision request. They are filled as the request is approved."
+msgstr ""

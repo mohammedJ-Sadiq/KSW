@@ -2471,3 +2471,9 @@ msgstr "مُنحت تلقائياً"
 #: model_terms:ir.ui.view,arch_db:KSW_base_security.view_ksw_assistant_send_back_form
 msgid "Discard"
 msgstr "تجاهل"
+
+#. module: KSW_base_security
+#. odoo-python
+#: code:addons/KSW_base_security/models/hr_department.py:0
+msgid "You cannot name yourself as an approver. Ask another HR Manager or a Settings administrator to do it."
+msgstr "لا يمكنك تعيين نفسك معتمِدًا. اطلب ذلك من مدير موارد بشرية آخر أو من مسؤول النظام."
