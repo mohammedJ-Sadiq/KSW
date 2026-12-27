@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="type_fuel_event" model="ksw.notification.type">
+        <field name="name">Diesel events to check</field>
+        <field name="app">Vehicles</field>
+        <field name="note">A drop while parked, a trip far above its usual use, a sensor that stopped moving.</field>
+        <field name="icon">fa-tint</field>
+        <field name="sequence">82</field>
+        <field name="model_names">ksw.fuel.event</field>
+    </record>
+</odoo>

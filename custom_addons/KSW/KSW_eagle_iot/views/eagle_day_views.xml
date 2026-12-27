@@ -112,7 +112,7 @@
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No daily records yet</p>
             <p>Every night Eagle IoT records what each tracked vehicle did the day before: distance, driving and
-               idling time, trips and top speed. The first records appear the morning after the connection is set.</p>
+               idling time, drives and top speed. The first records appear the morning after the connection is set.</p>
         </field>
     </record>
 

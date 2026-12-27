@@ -897,3 +897,8 @@ msgstr "بدلاء بانتظار التحديد أو التأكيد"
 #: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_health_checks
 msgid "System jobs that have stopped"
 msgstr "مهام نظام متوقفة"
+
+#. module: KSW_backend_theme
+#: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_fuel_events
+msgid "Diesel events to check"
+msgstr "أحداث ديزل بانتظار التحقق"

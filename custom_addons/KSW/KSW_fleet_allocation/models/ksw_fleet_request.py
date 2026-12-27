@@ -409,7 +409,7 @@ class KswFleetReleaseLine(models.Model):
     department_id = fields.Many2one(related='request_id.department_id', store=True, string='Department')
     vehicle_id = fields.Many2one(
         'ksw.fleet.vehicle', string='Vehicle', required=True, index=True,
-        domain="[('x_department_id', 'child_of', department_id), ('x_allocation_state', '=', 'assigned')]")
+        domain="[('x_department_id', '=', department_id), ('x_allocation_state', '=', 'assigned')]")
     vehicle_type = fields.Selection(related='vehicle_id.vehicle_type', store=True)
     plate_number = fields.Char(related='vehicle_id.plate_number')
     # Who answers for it (custody), not the default driver: see the vehicle list.

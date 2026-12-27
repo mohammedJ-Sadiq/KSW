@@ -85,6 +85,11 @@ class HrLeave(models.Model):
                     first_step |= leave
 
         remaining = self - first_step - hr_direct
+        if not self.env.su:
+            # Before core's own routing, whose refusal only says "You cannot
+            # approve this leave."
+            for leave in remaining.filtered(lambda l: l.state == 'validate1' and l._ksw_two_step()):
+                leave._ksw_check_second_step_user()
         res = True
         if remaining:
             res = super(HrLeave, remaining).action_approve(check_state=check_state)
@@ -196,12 +201,7 @@ class HrLeave(models.Model):
         if not self.env.su:
             for leave in self:
                 if not leave._is_annual_leave_logic() and leave.validation_type == 'both':
-                    hr_manager = leave.company_id.x_hr_leave_manager_id
-                    if not hr_manager:
-                        raise UserError(_("HR Leave Manager is not configured in settings."))
-                    approvers = leave._ksw_second_step_users()
-                    if self.env.user not in approvers:
-                        raise UserError(_("Only the configured HR Manager (%s) can give the final approval.") % hr_manager.name)
+                    leave._ksw_check_second_step_user()
 
         attendance_leaves = self.filtered('x_attendance_ids')
         non_attendance = self - attendance_leaves
@@ -234,16 +234,60 @@ class HrLeave(models.Model):
 
     def _ksw_second_step_users(self):
         """Who gives the HR step of a two-step leave: the configured HR
-        Manager, unless they signed the manager step of this same request;
-        then any other HR approver (16 KSWCO requests had both steps by one
-        person, Dec 2026). Never the employee themselves."""
+        Manager, also when they signed the manager step as the employee's
+        direct manager (user decision, 27 Dec 2026, KSWCO 5458; it went to
+        another HR approver before). Never the employee themselves."""
         self.ensure_one()
-        hr_manager = self.company_id.x_hr_leave_manager_id
-        users = hr_manager
-        if hr_manager and self.first_approver_id and self.first_approver_id.user_id == hr_manager:
-            users = self.env.ref('KSW_annual_leave.group_annual_leave_hr').sudo().user_ids.filtered(
-                lambda u: u.active and u != hr_manager) or hr_manager
-        return users - self.employee_id.sudo().user_id
+        return self.company_id.x_hr_leave_manager_id - self.employee_id.sudo().user_id
+
+    def _ksw_signed_manager_step(self):
+        """The vacation chain's HR step, same decision: the HR Manager may
+        give it after signing as direct manager. Other HR approvers may not."""
+        self.ensure_one()
+        if self.env.user == self.company_id.sudo().x_hr_leave_manager_id:
+            return False
+        return super()._ksw_signed_manager_step()
+
+    @api.model
+    def _ksw_hr_step_domain(self, user):
+        """Same decision for the Waiting for Me search."""
+        return list(Domain(super()._ksw_hr_step_domain(user)) | Domain([
+            ('x_annual_approval_state', '=', 'pending_hr'),
+            ('company_id.x_hr_leave_manager_id', '=', user.id)]))
+
+    def _ksw_waiting_users(self):
+        """Name the HR Manager as a holder of the vacation chain's HR step,
+        also when they signed the manager step."""
+        users = super()._ksw_waiting_users()
+        hr_manager = self.company_id.sudo().x_hr_leave_manager_id
+        if (self.x_stage == 'hr' and self._uses_multi_step_chain(self)
+                and hr_manager.has_group('KSW_annual_leave.group_annual_leave_hr')):
+            users |= hr_manager - self.employee_id.sudo().user_id
+        return users
+
+    def _ksw_check_second_step_user(self):
+        """Refuse anyone but the HR Manager, naming them."""
+        self.ensure_one()
+        if not self.company_id.x_hr_leave_manager_id:
+            raise UserError(_("HR Leave Manager is not configured in settings."))
+        approvers = self._ksw_second_step_users()
+        user = self.env.user
+        if user in approvers:
+            return
+        raise UserError(_("Only the HR Manager can give the final approval of this request: %s.") % (
+            ', '.join(approvers.sudo().mapped('name')) or '-'))
+
+    @api.depends_context('uid')
+    @api.depends('first_approver_id', 'holiday_status_id')
+    def _compute_can_validate(self):
+        """Core offers Validate to every time off officer; on a two-step
+        request it belongs to the HR Manager only."""
+        super()._compute_can_validate()
+        if self.env.su:
+            return
+        for leave in self:
+            if leave.can_validate and leave.state == 'validate1' and leave._ksw_two_step():
+                leave.can_validate = self.env.user in leave._ksw_second_step_users()
 
     def _get_responsible_for_approval(self):
         """Direct activities to the configured HR Manager for the second step."""
@@ -252,7 +296,7 @@ class HrLeave(models.Model):
                     self.state == 'validate1' or (self.state == 'confirm' and not self._ksw_step_runs('confirm'))):
                 users = self._ksw_second_step_users()
                 if users:
-                    return users[:1]
+                    return users
         return super()._get_responsible_for_approval()
 
     # ==================================================================

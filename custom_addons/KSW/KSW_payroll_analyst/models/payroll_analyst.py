@@ -646,10 +646,9 @@ class KswPayrollAnalyst(models.AbstractModel):
                 + self._frozen_note(slip)
                 + self._para(_(
                     'Attendance, or how it is counted, changed after this '
-                    'payslip was generated. Compute Sheet does not rebuild '
-                    'worked days, so it still pays the old figures. Correct it by '
-                    'regenerating the payslip, or by a revision once it is '
-                    'paid.')),
+                    'payslip was generated, so it still pays the old figures. '
+                    'Press Recompute All on the batch, or issue a revision '
+                    'once it is paid.')),
                 -delta))
         return out
 
@@ -773,10 +772,14 @@ class KswPayrollAnalyst(models.AbstractModel):
                 'sheet_unconfirmed', 'warning', slip,
                 _('Attendance sheet not confirmed'),
                 self._para(detail)
-                + self._para(_(
-                    'The payslip counts %(days)s absent days. Confirming '
-                    'the sheet later does not update it (Compute Sheet '
-                    'keeps the worked days).', days='%g' % absent))))
+                + self._frozen_note(slip)
+                + self._para(
+                    _('The payslip counts %(days)s absent days. Once the sheet '
+                      'is sent, correct it with a revision.', days='%g' % absent)
+                    if slip.x_bank_exported_date else
+                    _('The payslip counts %(days)s absent days. It is updated '
+                      'by itself when the sheet is sent to payroll.',
+                      days='%g' % absent))))
         return out
 
     # ------------------------------------------------------------------

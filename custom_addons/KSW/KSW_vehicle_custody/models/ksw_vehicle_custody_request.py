@@ -6,6 +6,7 @@ from odoo import _, api, fields, models
 from odoo.tools import format_date
 from odoo.fields import Domain
 from odoo.exceptions import RedirectWarning, UserError, ValidationError
+from odoo.addons.KSW_form_guide import at_field
 
 from odoo.addons.KSW_documents.models.ksw_document_import import LICENCE_CLASSES, licence_classes_for
 
@@ -534,7 +535,9 @@ class KswVehicleCustodyRequest(models.Model):
             employee, vehicle = form.new_employee_id.sudo(), form.vehicle_id.sudo()
             problems = self._ksw_driver_problems(employee, vehicle, form._new_user_department(), form=form)
             if problems:
-                raise UserError('\n'.join(problems))
+                error = UserError('\n'.join(problems))
+                # At the workshop's step the new user is no longer his to choose.
+                raise at_field(error, form, 'new_employee_id') if form.state == 'draft' else error
             self._ksw_check_documents(
                 employee, vehicle, 'KSW_vehicle_custody.action_request_new_user_licence',
                 {'active_model': form._name, 'active_id': form.id, 'active_ids': [form.id]},
@@ -1054,9 +1057,9 @@ class KswVehicleCustodyRequest(models.Model):
             if not (form.x_can_supervisor or form.x_can_prepare):
                 raise UserError(_('%s is not waiting for the supervisor.', form.name))
             if not form.new_employee_id:
-                raise UserError(_('Choose the new user of the vehicle.'))
+                raise at_field(UserError(_('Choose the new user of the vehicle.')), form, 'new_employee_id')
             if form.kind in ('driver_change', 'relief') and form.new_employee_id == form.previous_employee_id:
-                raise UserError(_('The new user is the current custodian.'))
+                raise at_field(UserError(_('The new user is the current custodian.')), form, 'new_employee_id')
         self._check_one_open_form()
         self._check_new_driver()
         # Prepared by an assistant: it waits for his supervisor, who

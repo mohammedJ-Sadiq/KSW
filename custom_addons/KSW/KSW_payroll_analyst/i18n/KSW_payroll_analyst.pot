@@ -1049,3 +1049,21 @@ msgstr ""
 #: code:addons/KSW_payroll_analyst/models/payroll_analyst.py:0
 msgid "The settlement was computed before this attendance arrived, and no other payslip pays these days. Raise a Salary Revision Request for this period: the revision pays about %(owed)s."
 msgstr ""
+
+#. module: KSW_payroll_analyst
+#. odoo-python
+#: code:addons/KSW_payroll_analyst/models/payroll_analyst.py:0
+msgid "Attendance, or how it is counted, changed after this payslip was generated, so it still pays the old figures. Press Recompute All on the batch, or issue a revision once it is paid."
+msgstr ""
+
+#. module: KSW_payroll_analyst
+#. odoo-python
+#: code:addons/KSW_payroll_analyst/models/payroll_analyst.py:0
+msgid "The payslip counts %(days)s absent days. It is updated by itself when the sheet is sent to payroll."
+msgstr ""
+
+#. module: KSW_payroll_analyst
+#. odoo-python
+#: code:addons/KSW_payroll_analyst/models/payroll_analyst.py:0
+msgid "The payslip counts %(days)s absent days. Once the sheet is sent, correct it with a revision."
+msgstr ""

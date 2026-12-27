@@ -10,6 +10,9 @@ from odoo.tools import float_compare
 
 _logger = logging.getLogger(__name__)
 
+# Findings that compare payslips with each other, not one on its own.
+BATCH_CHECKS = ('duplicate_in_batch', 'missing_employee')
+
 
 class HrPayslipRun(models.Model):
     _inherit = 'hr.payslip.run'
@@ -78,6 +81,27 @@ class HrPayslipRun(models.Model):
                 'x_analysis_date': fields.Datetime.now(),
                 'x_analysis_by': self.env.uid,
             })
+
+    def _ksw_recheck_slips(self, slips):
+        """Check only these payslips of an already checked batch again.
+
+        The findings that need the whole batch (the same employee twice) are
+        left to Check Payroll, and so is the date it was last checked."""
+        self.ensure_one()
+        run = self.sudo()
+        if not run.x_analysis_date or not slips:
+            return
+        old = run.x_finding_ids.filtered(
+            lambda f: f.slip_id in slips and f.check_code not in BATCH_CHECKS)
+        # In the batch's own language: these findings are read by payroll,
+        # not by the supervisor whose sheet started this.
+        lang = run.x_analysis_by.lang or self.env.lang
+        vals_list = self.env['ksw.payroll.analyst'].with_context(lang=lang)._analyze_slips(slips)
+        for vals in vals_list:
+            vals['run_id'] = run.id
+        self._ksw_carry_reviews(vals_list, {f.key: f for f in old if f.state == 'reviewed'})
+        old.unlink()
+        self.env['ksw.payroll.finding'].sudo().create(vals_list)
 
     @api.model
     def _ksw_carry_reviews(self, vals_list, previous):

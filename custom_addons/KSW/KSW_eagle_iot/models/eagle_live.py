@@ -42,8 +42,8 @@ CAPABILITIES = [
      'Totals, enabled, reported in 3 h / 24 h, never reported, with trends.', 'Live Map header'),
     ('motion', 'Motion graph', 'GET', '/assets/stats/motion', True,
      'Moving / idle / stopped counts over the last 24 h, every 30 minutes.', 'Live Map header'),
-    ('history', 'Trip history', 'GET', '/v2/Tracking/GetAssetHistory/{id}?startDate&endDate', False,
-     'Every GPS point of one asset for a period: speed, ignition, address, geofences, battery.', 'Trip History'),
+    ('history', 'Route history', 'GET', '/v2/Tracking/GetAssetHistory/{id}?startDate&endDate', False,
+     'Every GPS point of one asset for a period: speed, ignition, address, geofences, battery.', 'Route History'),
     ('geofences', 'Geofences', 'GET', '/geofences/read', True,
      'Zones (circle, polygon, rectangle, route) with speed limit, severity and assets.', 'Geofences, Live Map'),
     ('drivers', 'Drivers', 'GET', '/employees/drivers', True,
@@ -89,8 +89,8 @@ CAPABILITIES_KEY = [
      'Every vehicle at once: position, status, speed, ignition, driver, site, odometer, address.', 'Live Map, Assets'),
     ('k_details', 'Vehicle detail', 'POST', '/external/asset/details', False,
      'All sensors of one vehicle, by asset id, reference or plate.', 'Asset form, Live Map'),
-    ('k_history', 'Trip history', 'POST', '/external/tracking/history', False,
-     'Every GPS point of a vehicle, up to 7 days per call.', 'Trip History'),
+    ('k_history', 'Route history', 'POST', '/external/tracking/history', False,
+     'Every GPS point of a vehicle, up to 7 days per call.', 'Route History'),
     ('k_drivers', 'Drivers', 'GET', '/external/driver/read', True,
      'Driver name, driver code, mobile and iqama.', 'Drivers'),
     ('k_reports', 'Report history', 'GET', '/external/reports/history', True,
@@ -219,12 +219,18 @@ class KswEagleLive(models.AbstractModel):
         }
 
     @api.model
+    def _read_detail(self, eagle_id):
+        if self._key_mode():
+            return self._post('/external/asset/details', {'asset_id': int(eagle_id)}) or {}
+        return self._get('/assets/details/%d' % int(eagle_id)) or {}
+
+    @api.model
     def get_asset_detail(self, eagle_id):
         self._check_user()
-        if self._key_mode():
-            reply = self._post('/external/asset/details', {'asset_id': int(eagle_id)})
-        else:
-            reply = self._get('/assets/details/%d' % int(eagle_id))
+        return self._format_detail(eagle_id, self._read_detail(eagle_id))
+
+    @api.model
+    def _format_detail(self, eagle_id, reply):
         vehicle = reply.get('vehicle') or {}
         driver = reply.get('driver') or {}
         sensors = []

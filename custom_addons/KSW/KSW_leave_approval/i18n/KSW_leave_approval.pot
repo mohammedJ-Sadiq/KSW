@@ -68,7 +68,7 @@ msgstr ""
 #. module: KSW_leave_approval
 #. odoo-python
 #: code:addons/KSW_leave_approval/models/hr_leave.py:0
-msgid "Only the configured HR Manager (%s) can give the final approval."
+msgid "Only the HR Manager can give the final approval of this request: %s."
 msgstr ""
 
 #. module: KSW_leave_approval

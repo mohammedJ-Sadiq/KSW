@@ -45,7 +45,7 @@ class KswDriverScorecard(models.Model):
                                     help='The department that had his vehicle on his latest day.')
     vehicle_count = fields.Integer('Vehicles Driven', readonly=True,
                                    help='Vehicles in his custody that drove in the 28 days.')
-    days_driven = fields.Integer('Days Driven', readonly=True, help='Days with at least one trip.')
+    days_driven = fields.Integer('Days Driven', readonly=True, help='Days with at least one drive.')
     distance_km = fields.Float('Distance (km)', digits=(16, 0), readonly=True,
                                help='Kilometres his vehicles drove in the 28 days, from the tracker.')
     driving_hours = fields.Float('Driving (h)', readonly=True,
@@ -303,7 +303,7 @@ class KswDriverScorecard(models.Model):
                 env._('%(pct)s%% of engine-on time (%(idle)s idling, %(drive)s driving)',
                       pct=num(card.idle_pct), idle=hours(card.idle_hours), drive=hours(card.driving_hours)))
             details += fact % (
-                env._('Days driven'), env._('Days with at least one trip.'),
+                env._('Days driven'), env._('Days with at least one drive.'),
                 env._('%(days)s of %(window)s days', days=card.days_driven, window=WINDOW_DAYS))
             details += fact % (
                 env._('Vehicles driven'), env._('Vehicles in his custody that drove in the period.'),

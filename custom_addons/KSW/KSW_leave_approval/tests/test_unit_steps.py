@@ -18,8 +18,8 @@ class TestTimeOffUnitSteps(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         sup = 'base.group_user,KSW_annual_leave.group_leave_supervisor'
-        cls.dm = new_test_user(cls.env, 'tus_dm', groups=sup)
-        cls.hr = new_test_user(cls.env, 'tus_hr', groups=sup + ',KSW_annual_leave.group_annual_leave_hr')
+        cls.dm = new_test_user(cls.env, 'tus_dm', groups=sup, password='Test-pass-2026')
+        cls.hr = new_test_user(cls.env, 'tus_hr', groups=sup + ',KSW_annual_leave.group_annual_leave_hr', password='Test-pass-2026')
         Emp = cls.env['hr.employee']
         dm_emp = Emp.create({'name': 'TUS DM', 'user_id': cls.dm.id})
         Emp.create({'name': 'TUS HR', 'user_id': cls.hr.id})

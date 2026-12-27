@@ -2,11 +2,12 @@
 
 The daily table every telematics platform keeps (Geotab's VehicleKpi_Daily):
 distance, driving / idling / stopped time, trips, top speed. Eagle has no such
-table and keeps GPS history queryable only 7 days at a time, so without this a
+table and answers GPS history only 7 days per request, so without this a
 month's utilisation cannot be answered at all. Built nightly from the GPS
 history, one call per vehicle per day (about a second each).
 """
 import logging
+import random
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -16,7 +17,6 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from .eagle_api import EagleApiError
-from .eagle_external import MAX_EXTERNAL_DAYS
 from .eagle_live import MOVING_KMH, _iso_to_dt
 
 _logger = logging.getLogger(__name__)
@@ -25,6 +25,9 @@ DAY_TZ = 'Asia/Riyadh'       # the day a driver means is the local one
 SILENT_GAP_S = 30 * 60       # no fix for this long: the time is not counted (tracker silent)
 OVERSPEED_KMH = 120
 MAX_ODOMETER_JUMP_KM = 2000  # a larger daily odometer delta is a tracker reset, not driving
+CATCH_UP_DAYS = 14           # missed days rebuilt by the nightly job (Eagle keeps about 180 days)
+BATCH_SECONDS = 60           # one call of the nightly job; a normal night (about 200 records) takes 3 to 4
+OUTAGE_FAILURES = 5          # this many failures and nothing built: Eagle is down, try again tomorrow
 DAYS_LOCK = 0x45414744       # "EAGD": one daily-record build at a time
 METRICS_VERSION = 3          # rows built with fewer measures are rebuilt while Eagle still has the day
 
@@ -195,15 +198,15 @@ class KswEagleAssetDay(models.Model):
     idle_hours = fields.Float('Idling', readonly=True, aggregator='sum',
                               help='Ignition on while standing still.')
     stopped_hours = fields.Float('Stopped', readonly=True, aggregator='sum')
-    trip_count = fields.Integer('Trips', readonly=True, aggregator='sum')
+    trip_count = fields.Integer('Drives', readonly=True, aggregator='sum')
     max_speed = fields.Float('Top Speed (km/h)', digits=(16, 0), readonly=True, aggregator='max')
-    overspeed_count = fields.Integer('Trips over 120 km/h', readonly=True, aggregator='sum')
+    overspeed_count = fields.Integer('Drives over 120 km/h', readonly=True, aggregator='sum')
     first_move = fields.Datetime('First Movement', readonly=True)
     last_move = fields.Datetime('Last Movement', readonly=True)
     point_count = fields.Integer('GPS Points', readonly=True, aggregator='sum')
     drivers = fields.Char('Drivers Seen', readonly=True)
     used = fields.Boolean('Used', compute='_compute_used', store=True,
-                          help='The vehicle drove that day (at least one trip).')
+                          help='The vehicle drove that day (at least one drive).')
     built_on = fields.Datetime('Read from Eagle', readonly=True)
     metrics_version = fields.Integer(readonly=True, default=0)
     # Driving behaviour
@@ -319,8 +322,8 @@ class KswEagleDays(models.AbstractModel):
     # ------------------------------------------------------------------
     @api.model
     def _cron_build_days(self):
-        """Yesterday for every enabled tracker, plus any day of the last week
-        still missing (a failed night is caught up, within Eagle's 7 days)."""
+        """Yesterday for every enabled tracker, plus any of the last
+        CATCH_UP_DAYS still missing (a failed night is caught up)."""
         if not self._is_configured():
             _logger.info('Eagle-IoT daily records skipped: not configured.')
             return
@@ -331,7 +334,15 @@ class KswEagleDays(models.AbstractModel):
         self.sudo()._build_missing_days()
 
     @api.model
-    def _build_missing_days(self, back=MAX_EXTERNAL_DAYS - 1):
+    def _build_missing_days(self, back=CATCH_UP_DAYS):
+        """Build what is missing; in the scheduled job, as much as its time allows.
+
+        Odoo calls a job again only while it reports work left: without that
+        report the first 2 to 9 records counted as the whole night (21 to
+        27 Dec 2026). Its time budget is 10 seconds for all the calls of a
+        pass together, so a call that obeyed it alone would build one record
+        from the second call on: each call works BATCH_SECONDS instead.
+        """
         started, clock = fields.Datetime.now(), time.monotonic()
         today = local_today()
         # Oldest first: a day judges harsh driving by what the tracker sent before it (_reports_harsh).
@@ -340,9 +351,16 @@ class KswEagleDays(models.AbstractModel):
         Day = self.env['ksw.eagle.asset.day']
         done = {(r.asset_id.id, r.date) for r in Day.search([('date', 'in', days),
                                                              ('metrics_version', '>=', METRICS_VERSION)])}
-        todo = [(a, d) for d in days for a in assets if (a.id, d) not in done]
+        todo = []
+        for day in days:
+            missing = [(a, day) for a in assets if (a.id, day) not in done]
+            random.shuffle(missing)     # a few trackers that always fail must not look like an outage
+            todo += missing
         built, errors = 0, []
         in_cron = bool(self.env.context.get('ir_cron_progress_id'))
+        Cron = self.env['ir.cron']
+        if in_cron:
+            Cron._commit_progress(remaining=len(todo))
         for asset, day in todo:
             try:
                 with self.env.cr.savepoint():
@@ -351,9 +369,15 @@ class KswEagleDays(models.AbstractModel):
             except EagleApiError as e:
                 errors.append('%s %s: %s' % (asset.name, day, e.args[0]))
                 _logger.warning('Eagle-IoT daily record of %s on %s failed: %s', asset.name, day, e)
-            if in_cron and self.env['ir.cron']._commit_progress(1) <= 0:
+            if not built and len(errors) >= OUTAGE_FAILURES:
+                if in_cron:
+                    Cron._commit_progress(1, remaining=0)
                 break
-        message = _('%(n)s daily record(s) built', n=built)
+            if in_cron and Cron._commit_progress(1) <= 0 and time.monotonic() - clock >= BATCH_SECONDS:
+                break
+        left = len(todo) - built - len(errors)
+        message = _('%(n)s daily record(s) built, %(left)s left', n=built, left=left) if left \
+            else _('%(n)s daily record(s) built', n=built)
         if errors:
             message = '%s. %s' % (message, _('Failed: %s', '; '.join(errors[:5])))
         self.env['ksw.eagle.sync.log']._record('days', started, time.monotonic() - clock, message, bool(errors))

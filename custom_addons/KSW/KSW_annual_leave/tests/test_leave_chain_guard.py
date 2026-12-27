@@ -19,12 +19,12 @@ class TestLeaveChainGuard(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         sup = 'base.group_user,KSW_annual_leave.group_leave_supervisor'
-        cls.dm = new_test_user(cls.env, 'lcg_dm', groups=sup)
-        cls.hr = new_test_user(cls.env, 'lcg_hr', groups='base.group_user,KSW_annual_leave.group_annual_leave_hr')
-        cls.hr2 = new_test_user(cls.env, 'lcg_hr2', groups='base.group_user,KSW_annual_leave.group_annual_leave_hr')
-        cls.dmhr = new_test_user(cls.env, 'lcg_dmhr', groups=sup + ',KSW_annual_leave.group_annual_leave_hr')
-        cls.acc = new_test_user(cls.env, 'lcg_acc', groups='base.group_user,KSW_annual_leave.group_annual_leave_acc')
-        cls.gm = new_test_user(cls.env, 'lcg_gm', groups='base.group_user,KSW_annual_leave.group_annual_leave_gm')
+        cls.dm = new_test_user(cls.env, 'lcg_dm', groups=sup, password='Test-pass-2026')
+        cls.hr = new_test_user(cls.env, 'lcg_hr', groups='base.group_user,KSW_annual_leave.group_annual_leave_hr', password='Test-pass-2026')
+        cls.hr2 = new_test_user(cls.env, 'lcg_hr2', groups='base.group_user,KSW_annual_leave.group_annual_leave_hr', password='Test-pass-2026')
+        cls.dmhr = new_test_user(cls.env, 'lcg_dmhr', groups=sup + ',KSW_annual_leave.group_annual_leave_hr', password='Test-pass-2026')
+        cls.acc = new_test_user(cls.env, 'lcg_acc', groups='base.group_user,KSW_annual_leave.group_annual_leave_acc', password='Test-pass-2026')
+        cls.gm = new_test_user(cls.env, 'lcg_gm', groups='base.group_user,KSW_annual_leave.group_annual_leave_gm', password='Test-pass-2026')
         Emp = cls.env['hr.employee']
         gm_emp = Emp.create({'name': 'LCG GM', 'user_id': cls.gm.id})
         acc_emp = Emp.create({'name': 'LCG ACC', 'user_id': cls.acc.id})

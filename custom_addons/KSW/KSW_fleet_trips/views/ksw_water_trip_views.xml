@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ksw_water_trip_view_list" model="ir.ui.view">
+        <field name="name">ksw.water.trip.list</field>
+        <field name="model">ksw.water.trip</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-muted="state == 'no_run'">
+                <field name="date" optional="hide"/>
+                <field name="vehicle_id"/>
+                <field name="client_id" string="Client"/>
+                <field name="client_name" optional="hide"/>
+                <field name="driver_id" optional="show" widget="many2one"/>
+                <field name="note_number" optional="hide"/>
+                <field name="note_time" optional="hide"/>
+                <field name="start_time"/>
+                <field name="arrive_time" optional="show"/>
+                <field name="client_minutes" optional="show" avg="Average"/>
+                <field name="end_time" optional="show"/>
+                <field name="hours" widget="float_time" avg="Average"/>
+                <field name="km" avg="Average"/>
+                <field name="fill_minutes" optional="hide" avg="Average"/>
+                <field name="fuel_measured" column_invisible="1"/>
+                <field name="refuelled" column_invisible="1"/>
+                <field name="fuel_start" optional="hide" invisible="not fuel_measured"/>
+                <field name="fuel_end" optional="hide" invisible="not fuel_measured"/>
+                <field name="fuel_used" optional="show" invisible="not fuel_measured or refuelled"/>
+                <field name="fuel_basis" column_invisible="1"/>
+                <field name="fuel_high" column_invisible="1"/>
+                <field name="fuel_split" column_invisible="1"/>
+                <field name="fuel_expected" optional="hide" invisible="not fuel_basis"/>
+                <field name="fuel_excess" optional="show" invisible="not fuel_basis" decoration-danger="fuel_high"/>
+                <field name="fuel_out" optional="hide" invisible="not fuel_split"/>
+                <field name="fuel_at_client" optional="hide" invisible="not fuel_split"/>
+                <field name="fuel_back" optional="hide" invisible="not fuel_split"/>
+                <field name="fuel_per_100km" optional="hide" invisible="not fuel_per_100km"/>
+                <field name="idle_minutes" optional="hide" avg="Average"/>
+                <field name="fuel_litres" optional="show" invisible="not fuel_litres"/>
+                <field name="litres_per_100km" optional="hide" invisible="not litres_per_100km"/>
+                <field name="location_check" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'running'"
+                       decoration-warning="state == 'no_note'" decoration-muted="state == 'no_run'"/>
+                <button name="action_open_map" type="object" icon="fa-map-marker" title="Where it stopped" invisible="not latitude"/>
+                <field name="latitude" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ksw_water_trip_view_form" model="ir.ui.view">
+        <field name="name">ksw.water.trip.form</field>
+        <field name="model">ksw.water.trip</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_open_map" type="object" string="Where It Stopped" icon="fa-map-marker" invisible="not latitude"/>
+                    <button name="action_open_fuel_readings" type="object" string="Diesel During the Trip" icon="fa-line-chart"
+                            invisible="not fuel_measured"/>
+                    <field name="state" widget="statusbar" statusbar_visible="running,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="display_name"/></h1></div>
+                    <group>
+                        <group string="Delivery">
+                            <field name="client_id"/>
+                            <field name="client_name" invisible="client_id"/>
+                            <field name="note_number" invisible="not note_number"/>
+                            <field name="note_time" invisible="not note_time"/>
+                            <field name="vehicle_id"/>
+                            <field name="driver_id"/>
+                            <field name="driver_name" invisible="driver_id or not driver_name"/>
+                            <field name="department_id"/>
+                        </group>
+                        <group string="On the Road" invisible="state == 'no_run'">
+                            <field name="site_id"/>
+                            <field name="fill_minutes" invisible="not fill_minutes"/>
+                            <field name="start_time"/>
+                            <field name="arrive_time"/>
+                            <field name="client_minutes"/>
+                            <field name="end_time" invisible="not end_time"/>
+                            <field name="hours" widget="float_time" invisible="not end_time"/>
+                            <field name="km_out"/>
+                            <field name="km"/>
+                            <field name="location_check" invisible="not location_check"/>
+                            <field name="client_metres" invisible="location_check not in ('ok', 'far')"/>
+                        </group>
+                    </group>
+                    <group invisible="not fuel_measured">
+                        <group string="Diesel">
+                            <field name="fuel_measured" invisible="1"/>
+                            <field name="fuel_start"/>
+                            <field name="fuel_end"/>
+                            <field name="refuelled" invisible="not refuelled"/>
+                            <field name="fuel_used" invisible="refuelled"/>
+                            <field name="fuel_litres" invisible="not fuel_litres"/>
+                            <field name="litres_per_100km" invisible="not litres_per_100km"/>
+                        </group>
+                        <group string="Where It Went" invisible="not fuel_split">
+                            <field name="fuel_split" invisible="1"/>
+                            <field name="fuel_out"/>
+                            <field name="fuel_at_client"/>
+                            <field name="fuel_back"/>
+                            <field name="idle_minutes"/>
+                        </group>
+                        <div colspan="2" invisible="state != 'done' or refuelled">
+                            <field name="fuel_high" invisible="1"/>
+                            <field name="fuel_text" nolabel="1" decoration-danger="fuel_high"/>
+                        </div>
+                        <p colspan="2" class="text-muted">
+                            The tank level is read in whole percents and moves while driving, so one trip can be off by
+                            1 or 2 points. Compare the averages of many trips to the same client.
+                        </p>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="ksw_water_trip_view_search" model="ir.ui.view">
+        <field name="name">ksw.water.trip.search</field>
+        <field name="model">ksw.water.trip</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="vehicle_id"/>
+                <field name="client_id" filter_domain="['|', ('client_id', 'ilike', self), ('client_name', 'ilike', self)]"/>
+                <field name="driver_id"/>
+                <field name="note_number"/>
+                <field name="department_id"/>
+                <filter string="Completed" name="filter_done" domain="[('state', '=', 'done')]"/>
+                <filter string="On the Way" name="filter_running" domain="[('state', '=', 'running')]"/>
+                <filter string="No Note for This Truck" name="filter_no_note" domain="[('state', '=', 'no_note')]"/>
+                <filter string="Not Matched on GPS" name="filter_no_run" domain="[('state', '=', 'no_run')]"/>
+                <separator/>
+                <filter string="Diesel Measured" name="filter_fuel" domain="[('fuel_measured', '=', True), ('refuelled', '=', False)]"/>
+                <filter string="High Diesel Use" name="filter_high" domain="[('fuel_high', '=', True)]"/>
+                <filter string="Away from the Client Location" name="filter_far" domain="[('location_check', '=', 'far')]"/>
+                <filter string="Client Not Located" name="filter_unlocated" domain="[('location_check', '=', 'unknown')]"/>
+                <separator/>
+                <filter string="Last 7 Days" name="filter_week" domain="[('date', '&gt;=', (context_today() - relativedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                <filter string="Date" name="filter_date" date="date"/>
+                <group>
+                    <filter string="Client" name="group_client" context="{'group_by': 'client_id'}"/>
+                    <filter string="Vehicle" name="group_vehicle" context="{'group_by': 'vehicle_id'}"/>
+                    <filter string="Driver" name="group_driver" context="{'group_by': 'driver_id'}"/>
+                    <filter string="Department" name="group_department" context="{'group_by': 'department_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Day" name="group_day" context="{'group_by': 'date:day'}"/>
+                    <filter string="Week" name="group_week" context="{'group_by': 'date:week'}"/>
+                    <filter string="Month" name="group_month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="ksw_water_trip_view_pivot" model="ir.ui.view">
+        <field name="name">ksw.water.trip.pivot</field>
+        <field name="model">ksw.water.trip</field>
+        <field name="arch" type="xml">
+            <pivot string="Average per Trip" display_quantity="1">
+                <field name="client_id" type="row"/>
+                <field name="km" type="measure"/>
+                <field name="hours" type="measure" widget="float_time"/>
+                <field name="client_minutes" type="measure"/>
+                <field name="fuel_used" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="ksw_water_trip_view_graph" model="ir.ui.view">
+        <field name="name">ksw.water.trip.graph</field>
+        <field name="model">ksw.water.trip</field>
+        <field name="arch" type="xml">
+            <graph string="Water Trips" type="bar">
+                <field name="date" interval="day"/>
+                <field name="state"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="ksw_water_trip_action" model="ir.actions.act_window">
+        <field name="name">Water Trips</field>
+        <field name="res_model">ksw.water.trip</field>
+        <field name="view_mode">list,pivot,graph,form</field>
+        <field name="context">{'search_default_filter_week': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No water trips yet</p>
+            <p>A trip is one load: filled at our filling site, dispensed at a client, and back. Each delivery note is
+               matched with the run the vehicle's tracker shows.</p>
+        </field>
+    </record>
+
+    <!-- Same trips, three questions: where the diesel goes, who uses more than usual, is it getting worse. -->
+    <record id="ksw_water_trip_view_pivot_diesel" model="ir.ui.view">
+        <field name="name">ksw.water.trip.pivot.diesel</field>
+        <field name="model">ksw.water.trip</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <pivot string="Average per Trip" display_quantity="1">
+                <field name="client_id" type="row"/>
+                <field name="km" type="measure"/>
+                <field name="fuel_used" type="measure"/>
+                <field name="fuel_out" type="measure"/>
+                <field name="fuel_at_client" type="measure"/>
+                <field name="fuel_back" type="measure"/>
+                <field name="fuel_per_100km" type="measure"/>
+                <field name="fuel_excess" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="ksw_water_trip_view_graph_diesel" model="ir.ui.view">
+        <field name="name">ksw.water.trip.graph.diesel</field>
+        <field name="model">ksw.water.trip</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <graph string="Diesel per 100 km" type="line">
+                <field name="date" interval="week"/>
+                <field name="vehicle_id"/>
+                <field name="fuel_per_100km" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Diesel per client: only trips whose level is known at both ends, or the averages count zeros. -->
+    <record id="ksw_water_trip_diesel_action" model="ir.actions.act_window">
+        <field name="name">Diesel per Trip</field>
+        <field name="res_model">ksw.water.trip</field>
+        <field name="view_mode">pivot,list,graph,form</field>
+        <field name="domain">[('state', '=', 'done'), ('fuel_measured', '=', True), ('refuelled', '=', False)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No trip with diesel readings yet</p>
+            <p>Trucks whose tracker is wired to the CANBUS or a diesel sensor show here what each trip used, on average
+               per client.</p>
+        </field>
+    </record>
+    <record id="ksw_water_trip_diesel_action_pivot" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">pivot</field>
+        <field name="view_id" ref="ksw_water_trip_view_pivot_diesel"/>
+        <field name="act_window_id" ref="ksw_water_trip_diesel_action"/>
+    </record>
+    <record id="ksw_water_trip_diesel_action_graph" model="ir.actions.act_window.view">
+        <field name="sequence">3</field>
+        <field name="view_mode">graph</field>
+        <field name="view_id" ref="ksw_water_trip_view_graph_diesel"/>
+        <field name="act_window_id" ref="ksw_water_trip_diesel_action"/>
+    </record>
+
+    <menuitem id="menu_ksw_water_trips" name="Water Trips"
+              parent="KSW_fleet_allocation.menu_ksw_fleet_allocation_reporting" action="ksw_water_trip_action" sequence="1"/>
+    <menuitem id="menu_ksw_water_trips_diesel" name="Diesel per Trip"
+              parent="KSW_fleet_allocation.menu_ksw_fleet_allocation_reporting" action="ksw_water_trip_diesel_action" sequence="2"/>
+</odoo>

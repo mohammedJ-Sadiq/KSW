@@ -347,6 +347,15 @@
         <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
         <field name="icon">fa-bank</field>
     </record>
+    <!-- Dec 2026: diesel gone while parked, a trip far above its usual use or a
+         silent sensor: the supervisor of the vehicle's department answers. -->
+    <record id="inbox_fuel_events" model="ksw.home.inbox.source">
+        <field name="name">Diesel events to check</field>
+        <field name="sequence">27</field>
+        <field name="model_name">ksw.fuel.event</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-tint</field>
+    </record>
     <!-- A job outside Odoo (the backup) stopped succeeding. -->
     <record id="inbox_health_checks" model="ksw.home.inbox.source">
         <field name="name">System jobs that have stopped</field>

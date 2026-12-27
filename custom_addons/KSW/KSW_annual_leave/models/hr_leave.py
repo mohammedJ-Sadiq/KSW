@@ -1038,6 +1038,13 @@ class HrLeave(models.Model):
         return candidates.filtered(lambda l: l._ksw_chain_pending(user, is_hr)).ids
 
     @api.model
+    def _ksw_hr_step_domain(self, user):
+        """Requests whose HR step is `user`'s (an HR approver): the search
+        side of _ksw_signed_manager_step; override the two together."""
+        return [('x_annual_approval_state', '=', 'pending_hr'),
+                ('x_dm_approved_by.user_id', '!=', user.id)]
+
+    @api.model
     def _ksw_return_due_domain(self):
         """Approved leave whose last day has passed and whose return nobody
         has confirmed: the manager's step."""
@@ -1100,8 +1107,7 @@ class HrLeave(models.Model):
                 # HR as DM fallback when no manager is configured
                 [('x_annual_approval_state', '=', 'pending_dm'),
                  ('employee_id.leave_manager_id', '=', False)],
-                [('x_annual_approval_state', '=', 'pending_hr'),
-                 ('x_dm_approved_by.user_id', '!=', uid)],
+                self._ksw_hr_step_domain(user),
                 [('x_annual_approval_state', '=', 'pending_employee_signature')],
             ])
 

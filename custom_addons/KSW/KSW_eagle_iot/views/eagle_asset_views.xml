@@ -20,6 +20,8 @@
                 <field name="location_name" optional="show"/>
                 <field name="current_geofence" optional="hide"/>
                 <field name="odometer_km" optional="hide"/>
+                <field name="fuel_measured" column_invisible="1"/>
+                <field name="fuel_level" optional="show" invisible="not fuel_measured"/>
                 <field name="battery_voltage" optional="hide"/>
                 <field name="imei" optional="hide"/>
                 <field name="device_type" optional="hide"/>
@@ -27,7 +29,7 @@
                 <field name="expiry_date" optional="hide"/>
                 <field name="enabled" column_invisible="1"/>
                 <button name="action_open_live_map" type="object" icon="fa-map-marker" title="Show on live map"/>
-                <button name="action_open_trip_history" type="object" icon="fa-road" title="Trip history"/>
+                <button name="action_open_trip_history" type="object" icon="fa-road" title="Route history"/>
             </list>
         </field>
     </record>
@@ -79,8 +81,10 @@
             <form create="0" edit="0" delete="0">
                 <header>
                     <button name="action_open_live_map" type="object" string="Live Map" class="btn-primary" icon="fa-map-marker"/>
-                    <button name="action_open_trip_history" type="object" string="Trip History" icon="fa-road"/>
+                    <button name="action_open_trip_history" type="object" string="Route History" icon="fa-road"/>
                     <button name="action_refresh_sensors" type="object" string="Read Sensors Now" icon="fa-refresh"/>
+                    <button name="action_open_engine_readings" type="object" string="Diesel History" icon="fa-line-chart"
+                            invisible="not engine_read_on"/>
                     <field name="status" widget="statusbar" statusbar_visible="moving,idle,stopped,offline"/>
                 </header>
                 <sheet>
@@ -113,6 +117,17 @@
                             <field name="driver_name" invisible="driver_id"/>
                             <field name="driver_phone" widget="phone"/>
                             <field name="enabled"/>
+                        </group>
+                    </group>
+                    <group invisible="not engine_read_on">
+                        <group string="Diesel and Engine">
+                            <field name="fuel_measured" invisible="1"/>
+                            <field name="fuel_level" invisible="not fuel_measured"/>
+                            <field name="engine_rpm"/>
+                            <field name="engine_temp"/>
+                            <field name="doors_open"/>
+                            <field name="engine_read_on"/>
+                            <field name="engine_data"/>
                         </group>
                     </group>
                     <notebook>
@@ -210,6 +225,8 @@
                 <separator/>
                 <filter name="reported_3h" string="Reported in Last 3 h" domain="[('communicated_3h', '=', True)]"/>
                 <filter name="ignition_on" string="Ignition On" domain="[('ignition', '=', True)]"/>
+                <separator/>
+                <filter name="engine_data" string="With CANBUS Data" domain="[('engine_data', '=', True)]"/>
                 <separator/>
                 <filter name="enabled" string="Enabled" domain="[('enabled', '=', True)]"/>
                 <filter name="disabled" string="Disabled" domain="[('enabled', '=', False)]"/>

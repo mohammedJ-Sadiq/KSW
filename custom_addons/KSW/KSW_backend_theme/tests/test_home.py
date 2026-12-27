@@ -80,7 +80,8 @@ class TestHomeCounters(TransactionCase):
         # - 1 documents: renewals replace the two "missing documents" lines (Dec 2026).
         # + 1 Learning Centre lessons to check after an update (Dec 2026).
         # + 2 days paid in advance: to confirm, to settle (Dec 2026).
-        self.assertEqual(len(seeded), 40)
+        # + 1 diesel events to check (Dec 2026).
+        self.assertEqual(len(seeded), 41)
         admin = self.env.ref('base.user_admin')
         for source in seeded:
             Model = self.env.get(source.model_name)

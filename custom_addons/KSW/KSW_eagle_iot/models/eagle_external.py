@@ -26,6 +26,7 @@ from datetime import datetime, timezone
 from odoo import _, api, models
 
 from .eagle_asset import ms_to_dt
+from .eagle_engine import has_engine_data
 from .eagle_sync import _float, _int, _sensor
 
 MAX_EXTERNAL_DAYS = 7
@@ -182,6 +183,10 @@ class KswEagleExternal(models.AbstractModel):
                 'odometer_km': _float(v.get('odometer_reading')),
                 'status_since': status_since(status, v.get('motion_status'), last_contact),
             })
+            # Only ever switched on here: this feed has no diesel level, so a
+            # tracker with a diesel sensor alone must not be switched off by it.
+            if has_engine_data(v):
+                rows[-1]['engine_data'] = True
         return self._upsert('ksw.eagle.asset', rows)
 
     @api.model
@@ -255,6 +260,8 @@ class KswEagleExternal(models.AbstractModel):
             if lat in (None, '') or lng in (None, ''):
                 continue
             lat, lng = float(lat), float(lng)
+            if not lat and not lng:
+                continue    # no fix (tracker restarted): not a trip to 0,0 and back (12,000 km on T147)
             ts = ms_to_dt(g.get('last_log'))
             if not ts:
                 continue

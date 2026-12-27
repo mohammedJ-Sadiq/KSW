@@ -1,6 +1,6 @@
 {
     'name': 'KSW Vehicle Custody (Vehicle Handover Form)',
-    'version': '19.0.2.13.0',
+    'version': '19.0.2.13.1',
     'summary': 'Vehicle handover form and vehicle inspection form: who answers for each vehicle, handed over at the workshop',
     'description': """
 Vehicle Custody
@@ -19,7 +19,7 @@ report). No HR step, no signature, no scan.
     """,
     'author': 'KSW',
     'category': 'Human Resources',
-    'depends': ['hr', 'hr_holidays', 'mail', 'KSW_fleet', 'KSW_workshop', 'KSW_fleet_allocation', 'KSW_documents'],
+    'depends': ['hr', 'hr_holidays', 'mail', 'KSW_form_guide', 'KSW_fleet', 'KSW_workshop', 'KSW_fleet_allocation', 'KSW_documents'],
     'data': [
         'security/security.xml',
         'security/ir.model.access.csv',

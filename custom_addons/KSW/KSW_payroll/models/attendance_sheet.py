@@ -1,4 +1,12 @@
+from markupsafe import Markup
+
 from odoo import _, api, models
+
+
+class _MovedSheets(set):
+    """Ids of the sheets a bulk action moved, so their payslips are updated
+    once at the end. A class of our own: what an RPC caller puts in the
+    context can never be one."""
 
 
 class KswAttendanceSheet(models.Model):
@@ -219,3 +227,79 @@ class KswAttendanceSheet(models.Model):
                 period=self.display_name, slip=slips[0].number or slips[0].id,
             )
         return ''
+
+    # ------------------------------------------------------------------
+    # The payslip follows the sheet
+    # ------------------------------------------------------------------
+    # Payroll reads the sheet when the payslip is built, and an unsent sheet
+    # as a month absent. A sheet sent afterwards changed nothing on the
+    # payslip, although it told the supervisor payroll "will now use these
+    # figures" (KSWCO batch 263, 43 people paid nothing; batch 280, 22).
+    # Every route in or out of "confirmed" writes ``state``, so it is caught
+    # there and not on a button.
+
+    def write(self, vals):
+        moved = self.filtered(lambda s: s.state != vals['state']) if vals.get('state') else self.browse()
+        res = super().write(vals)
+        if moved:
+            together = self.env.context.get('ksw_moved_sheets')
+            if isinstance(together, _MovedSheets):
+                together.update(moved.ids)
+            else:
+                moved._ksw_update_draft_payslips()
+        return res
+
+    def action_supervisor_confirm(self):
+        moved = _MovedSheets()
+        res = super(KswAttendanceSheet, self.with_context(ksw_moved_sheets=moved)).action_supervisor_confirm()
+        self.browse(sorted(moved))._ksw_update_draft_payslips()
+        return res
+
+    def action_reset_to_draft(self):
+        moved = _MovedSheets()
+        res = super(KswAttendanceSheet, self.with_context(ksw_moved_sheets=moved)).action_reset_to_draft()
+        self.browse(sorted(moved))._ksw_update_draft_payslips()
+        return res
+
+    def _ksw_draft_payslips(self):
+        """The regular draft payslip(s) that read this sheet.
+
+        Not a vacation or end of service payslip (its own flow builds it, and
+        rebuilds it on every compute) and not a revision."""
+        self.ensure_one()
+        first, last = self._period_bounds()
+        if not self.employee_id.x_is_attendance_sheet:
+            return self.env['hr.payslip'].sudo()
+        return self.env['hr.payslip'].sudo().search([
+            ('employee_id', '=', self.employee_id.id), ('state', '=', 'draft'),
+            ('date_from', '>=', first), ('date_from', '<=', last),
+            ('x_leave_id', '=', False), ('x_is_revision', '=', False), ('credit_note', '=', False)])
+
+    def _ksw_update_draft_payslips(self):
+        """Bring the draft payslips of these sheets up to date.
+
+        A payslip already sent to the bank is left alone: its money is on its
+        way. The sheet says so, and payroll sees it under Check Payroll."""
+        touched = self.env['hr.payslip'].sudo()
+        # sudo: the supervisor has no access to payroll. No figure of the
+        # payslip is written on the sheet, which the supervisor reads.
+        for sheet in self.sudo():
+            slips = sheet._ksw_draft_payslips()
+            if not slips:
+                continue
+            sent = slips.filtered('x_bank_exported_date')
+            reason = (
+                _('The attendance sheet was sent to payroll by %(user)s.', user=self.env.user.name)
+                if sheet.state == 'confirmed' else
+                _('The attendance sheet is back in draft (%(user)s): until it is sent again the month '
+                  'counts as absent.', user=self.env.user.name))
+            updated, failed = (slips - sent)._ksw_reread_attendance(reason)
+            touched |= sent | updated
+            notes = [_('Payslip %(slip)s now uses this sheet.', slip=s.number or s.name) for s in updated]
+            notes += [_('Payslip %(slip)s was already sent to the bank, so it was not changed. Payroll '
+                        'corrects it with a Payslip Revision.', slip=s.number or s.name) for s in sent]
+            notes += [_('Payslip %(slip)s could not be updated. Payroll sees the reason on the payslip.',
+                        slip=s.number or s.name) for s in failed]
+            sheet.message_post(body=Markup('<br/>').join(notes), subtype_xmlid='mail.mt_note')
+        if touched:
+            touched._ksw_refresh_checks()

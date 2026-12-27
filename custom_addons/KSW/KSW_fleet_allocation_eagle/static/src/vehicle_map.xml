@@ -89,7 +89,7 @@
                         <t t-if="state.cardDay">
                             <div class="mt-2 mb-1 d-flex gap-3">
                                 <span><b><t t-esc="(state.cardDay.stats.distance_km || 0).toFixed(0)"/> km</b> today</span>
-                                <span><b t-esc="state.cardDay.stats.trip_count"/> trips</span>
+                                <span><b t-esc="state.cardDay.stats.trip_count"/> drives</span>
                                 <span><b t-esc="fmtSpan(state.cardDay.stats.driving_hours * 3600)"/> driving</span>
                             </div>
                             <ActivityTimeline segments="state.cardDay.segments" dayStart="state.cardDay.day_start"
@@ -147,7 +147,7 @@
                     <div class="o_ksw_fact"><span class="o_ksw_fact_label">Distance</span><span class="o_ksw_fact_strong"><t t-esc="(stats.distance_km || 0).toFixed(1)"/> km</span></div>
                     <div class="o_ksw_fact"><span class="o_ksw_fact_label">Driving</span><span class="o_ksw_fact_strong" t-esc="fmtSpan(stats.driving_hours * 3600)"/></div>
                     <div class="o_ksw_fact"><span class="o_ksw_fact_label">Idling</span><span class="o_ksw_fact_strong" t-esc="fmtSpan(stats.idle_hours * 3600)"/></div>
-                    <div class="o_ksw_fact"><span class="o_ksw_fact_label">Trips</span><span class="o_ksw_fact_strong" t-esc="stats.trip_count"/></div>
+                    <div class="o_ksw_fact"><span class="o_ksw_fact_label">Drives</span><span class="o_ksw_fact_strong" t-esc="stats.trip_count"/></div>
                     <div class="o_ksw_fact"><span class="o_ksw_fact_label">Top speed</span>
                         <span class="o_ksw_fact_strong" t-att-class="{'text-danger': stats.overspeed_count}"><t t-esc="Math.round(stats.max_speed || 0)"/> km/h</span></div>
                     <div class="o_ksw_fact"><span class="o_ksw_fact_label">On the road</span>
@@ -167,7 +167,7 @@
                     <div t-if="state.data and !state.data.points.length" class="o_ksw_vday_empty">No GPS points on this day.</div>
                 </div>
                 <div class="o_ksw_vday_side">
-                    <div class="o_ksw_vday_side_title">Trips <span t-if="state.data" class="text-muted" t-esc="state.data.trips.length"/></div>
+                    <div class="o_ksw_vday_side_title">Drives <span t-if="state.data" class="text-muted" t-esc="state.data.trips.length"/></div>
                     <div t-if="state.data and !state.data.trips.length" class="small text-muted px-2">The vehicle did not move.</div>
                     <t t-if="state.data">
                         <t t-foreach="state.data.trips" t-as="trip" t-key="trip_index">

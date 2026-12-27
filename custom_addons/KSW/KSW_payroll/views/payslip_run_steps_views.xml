@@ -22,7 +22,7 @@
                 <button name="action_recompute_all" type="object" string="Recompute All"
                         icon="fa-refresh" groups="om_hr_payroll.group_hr_payroll_user"
                         invisible="state != 'draft' or x_run_step not in ('check', 'bank')"
-                        confirm="Recompute every draft payslip not yet sent to the bank?"/>
+                        confirm="Read the attendance again and recompute every draft payslip not yet sent to the bank?"/>
                 <button name="action_open_export_wizard" type="object" string="Export Bank File"
                         icon="fa-download" class="btn-primary" invisible="x_run_step != 'bank'"
                         groups="om_hr_payroll.group_hr_payroll_user"/>

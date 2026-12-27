@@ -11,9 +11,13 @@ sent (``x_bank_exported_date``), payslips confirmed, posted to the ledger
 (KSW_payroll_ledger). Nothing here decides or blocks anything: the same
 buttons do the same things; the page shows the one that comes next.
 """
+from markupsafe import Markup
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import format_amount
+
+from .payslip_value_lock import PAYSLIP_SYSTEM, SYSTEM_CTX
 
 RUN_STEPS = [
     ('generate', 'Generate'),
@@ -105,7 +109,8 @@ class HrPayslipRunSteps(models.Model):
 
         The reason people built a copy batch to "see" a month: a draft batch
         had no way to refresh its payslips once attendance, leave or
-        deductions moved. Frozen payslips (already with the bank) are left
+        deductions moved. The worked days are read again too: a plain compute
+        keeps the ones it finds. Frozen payslips (already with the bank) are left
         alone: their changes go through Pending Changes, as before.
         """
         self.ensure_one()
@@ -115,7 +120,7 @@ class HrPayslipRunSteps(models.Model):
             raise UserError(_('Only payroll officers can recompute a batch.'))
         slips = self.slip_ids.filtered(lambda s: s.state == 'draft' and not s.x_bank_exported_date)
         before = {s.id: s._ksw_net_amount() for s in slips}
-        slips.compute_sheet()
+        slips._ksw_recompute_from_attendance()
         moved = slips.filtered(lambda s: round(s._ksw_net_amount() - before[s.id], 2))
         self._refresh_bank_totals()
         return {
@@ -137,6 +142,68 @@ class HrPayslipRunSteps(models.Model):
             raise UserError(_('A batch ends with Mark As Done. Closing it without confirming '
                               'its payslips is for the administrator only.'))
         return super().close_payslip_run()
+
+
+class HrPayslipFromAttendance(models.Model):
+    """A draft payslip built before its attendance was final (KSWCO batches
+    263 and 280): how it catches up."""
+    _inherit = 'hr.payslip'
+
+    def _ksw_recompute_from_attendance(self):
+        """Compute these payslips on today's attendance.
+
+        ``compute_sheet`` fills the worked days only when there are none, so
+        they are dropped first, all at once: one by one costs half as much
+        again on a full batch. Drafts not yet with the bank only: any other
+        payslip keeps the days it was paid on."""
+        slips = self.filtered(lambda s: s.state == 'draft' and not s.x_bank_exported_date)
+        slips.sudo().with_context(**{SYSTEM_CTX: PAYSLIP_SYSTEM}).worked_days_line_ids.unlink()
+        return slips.compute_sheet()
+
+    def _ksw_reread_attendance(self, reason):
+        """Rebuild the worked days of these draft payslips from today's
+        attendance and compute them again.
+
+        Compute Sheet keeps the worked days it finds (pitfall 249), so a
+        payslip built before its attendance sheet was sent went on reading
+        the whole month as absent (KSWCO batches 263 and 280).
+
+        Returns ``(updated, failed)``: ``failed`` is ``{payslip: message}``.
+        A payslip payroll cannot compute is left exactly as it was and never
+        stops the caller, who is a supervisor sending a sheet or a time off
+        being approved, not payroll.
+        """
+        updated, failed = self.browse(), {}
+        for slip in self.sudo():
+            before = slip._ksw_net_amount()
+            try:
+                with self.env.cr.savepoint():
+                    slip._ksw_recompute_from_attendance()
+                    self.env.flush_all()
+            except UserError as error:
+                self.env.invalidate_all()   # a rollback leaves the ORM cache behind
+                failed[slip] = str(error)
+                slip.message_post(
+                    body=Markup('<strong>%s</strong><br/>%s<br/>%s') % (
+                        _('Attendance changed, payslip not updated'), reason, error),
+                    subtype_xmlid='mail.mt_note')
+                continue
+            updated |= slip
+            after = slip._ksw_net_amount()
+            if round(after - before, 2):
+                slip.message_post(
+                    body=Markup('<strong>%s</strong><br/>%s<br/>%s') % (
+                        _('Updated from the attendance sheet'), reason,
+                        _('Net %(before)s → %(after)s',
+                          before='{:,.2f}'.format(before), after='{:,.2f}'.format(after))),
+                    subtype_xmlid='mail.mt_note')
+        for run in updated.payslip_run_id:
+            run._refresh_bank_totals()
+        return updated, failed
+
+    def _ksw_refresh_checks(self):
+        """Hook: the attendance behind these payslips moved. KSW_payroll_analyst
+        checks them again, so a warning does not outlive its cause."""
 
 
 class HrPayslipPage(models.Model):

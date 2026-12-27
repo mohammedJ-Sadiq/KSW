@@ -8,6 +8,7 @@ from PIL import Image
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
+from odoo.addons.KSW_form_guide import at_field
 
 from .ksw_vehicle_custody_request import ACCOUNTING_GROUP, LINE_TYPES, WORKSHOP_GROUP
 
@@ -334,13 +335,17 @@ class KswVehicleInspection(models.Model):
             if not inspection.x_can_workshop:
                 raise UserError(_('Only the workshop sends %s on.', inspection.name))
             if not inspection.inspection_datetime:
-                raise ValidationError(_('Fill in when the vehicle was inspected.'))
+                raise at_field(
+                    ValidationError(_('Fill in when the vehicle was inspected.')), inspection, 'inspection_datetime')
             if not inspection.line_ids:
-                raise ValidationError(_('Record what was found: add at least one line.'))
+                raise at_field(
+                    ValidationError(_('Record what was found: add at least one line.')), inspection, 'line_ids')
             missing = inspection.line_ids.filtered(lambda l: l._ksw_missing())
             if missing:
-                raise ValidationError(_('Fill in the lines marked "To fill" (in red): %s.',
-                                        ', '.join(missing.mapped('name'))))
+                raise at_field(
+                    ValidationError(_('Fill in the lines marked "To fill" (in red): %s.',
+                                      ', '.join(missing.mapped('name')))),
+                    missing, 'tank_state' if missing[0].line_type == 'tank' else 'text_value')
         for inspection in self.sudo():
             inspection.write({'state': 'accounting', 'inspected_by_id': self.env.user.id})
         # The findings are in: the vehicle is received (Accounting's values
@@ -377,8 +382,9 @@ class KswVehicleInspection(models.Model):
                 raise UserError(_('Only Accounting enters the values of %s.', inspection.name))
             undated = inspection.line_ids.filtered(lambda l: l._ksw_missing())
             if undated:
-                raise ValidationError(_('Enter the date of the last change on the lines marked "To fill" (in red): '
-                                        '%s.', ', '.join(undated.mapped('name'))))
+                raise at_field(
+                    ValidationError(_('Enter the date of the last change on the lines marked "To fill" (in red): '
+                                      '%s.', ', '.join(undated.mapped('name')))), undated, 'last_change_date')
         for inspection in self.sudo():
             inspection.write({'state': 'done', 'valued_by_id': self.env.user.id,
                               'valued_date': fields.Datetime.now()})
@@ -594,7 +600,8 @@ class KswVehicleInspectionLine(models.Model):
     def _check_percent(self):
         for line in self:
             if not 0 <= line.percent <= 100:
-                raise ValidationError(_('Depreciation is a percentage between 0 and 100.'))
+                raise at_field(
+                    ValidationError(_('Depreciation is a percentage between 0 and 100.')), line, 'percent')
 
     def _check_who_writes(self, fields_written):
         """The workshop fills its columns while the form is with it,

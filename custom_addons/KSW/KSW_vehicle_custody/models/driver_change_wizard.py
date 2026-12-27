@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 
 class KswVehicleDriverChangeWizard(models.TransientModel):
@@ -99,10 +100,10 @@ class KswVehicleDriverChangeWizard(models.TransientModel):
             raise UserError(_('%s is not a vehicle of your departments that can change drivers now (it is being '
                               'moved, released, stopped, or a Tedder).', vehicle.name))
         if employee.id == Form._ksw_previous_holder(vehicle)['previous_employee_id']:
-            raise UserError(_('The new driver is the current custodian.'))
+            raise at_field(UserError(_('The new driver is the current custodian.')), self, 'new_employee_id')
         problems = Form._ksw_driver_problems(employee, vehicle, vehicle.x_department_id)
         if problems:
-            raise UserError('\n'.join(problems))
+            raise at_field(UserError('\n'.join(problems)), self, 'new_employee_id')
         Form._ksw_check_documents(
             employee, vehicle, 'KSW_vehicle_custody.action_request_driver_change_documents',
             {'active_model': self._name, 'active_id': self.id, 'active_ids': [self.id]}, can_request=True)

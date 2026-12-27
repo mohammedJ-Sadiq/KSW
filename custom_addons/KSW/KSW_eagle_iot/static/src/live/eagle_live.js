@@ -603,7 +603,7 @@ export class EagleLive extends Component {
         const params = this.props.action?.params || {};
         this.tabs = [
             ["map", _t("Live Map"), "fa-map-marker"],
-            ["history", _t("Trip History"), "fa-road"],
+            ["history", _t("Route History"), "fa-road"],
             ["fuel", _t("Fuel"), "fa-tint"],
             ["reports", _t("Reports"), "fa-file-text-o"],
             ["caps", _t("API Capabilities"), "fa-plug"],

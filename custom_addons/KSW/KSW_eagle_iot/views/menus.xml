@@ -35,6 +35,8 @@
     <menuitem id="menu_ksw_eagle_reports" name="Reports" parent="menu_ksw_eagle_root" sequence="20"/>
     <menuitem id="menu_ksw_eagle_reports_daily" name="Daily Vehicle Report" parent="menu_ksw_eagle_reports"
               action="ksw_eagle_asset_day_action" sequence="0"/>
+    <menuitem id="menu_ksw_eagle_reports_engine" name="Diesel and Engine Readings" parent="menu_ksw_eagle_reports"
+              action="ksw_eagle_engine_reading_action" sequence="0"/>
     <menuitem id="menu_ksw_eagle_reports_generated" name="Generated Reports" parent="menu_ksw_eagle_reports"
               action="ksw_eagle_report_action" sequence="1"/>
     <menuitem id="menu_ksw_eagle_reports_scheduled" name="Scheduled Reports" parent="menu_ksw_eagle_reports"

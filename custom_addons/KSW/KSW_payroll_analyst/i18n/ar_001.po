@@ -1091,3 +1091,21 @@ msgstr "أيام الغياب قبل المغادرة"
 #: code:addons/KSW_payroll_analyst/models/payroll_analyst.py:0
 msgid "The settlement was computed before this attendance arrived, and no other payslip pays these days. Raise a Salary Revision Request for this period: the revision pays about %(owed)s."
 msgstr "احتُسبت التسوية قبل وصول هذا الحضور، ولا يوجد مسير آخر يصرف هذه الأيام. ارفع طلب تعديل راتب لهذه الفترة: التعديل يصرف قرابة %(owed)s."
+
+#. module: KSW_payroll_analyst
+#. odoo-python
+#: code:addons/KSW_payroll_analyst/models/payroll_analyst.py:0
+msgid "Attendance, or how it is counted, changed after this payslip was generated, so it still pays the old figures. Press Recompute All on the batch, or issue a revision once it is paid."
+msgstr "تغير الحضور والانصراف، أو طريقة احتسابه، بعد إنشاء كشف الراتب هذا، فما زال يصرف على الأرقام القديمة. اضغط إعادة احتساب الكل في الدفعة، أو أصدر تعديلا لكشف الراتب بعد صرفه."
+
+#. module: KSW_payroll_analyst
+#. odoo-python
+#: code:addons/KSW_payroll_analyst/models/payroll_analyst.py:0
+msgid "The payslip counts %(days)s absent days. It is updated by itself when the sheet is sent to payroll."
+msgstr "كشف الراتب يحتسب %(days)s يوم غياب. يتحدث تلقائيا عند إرسال كشف الحضور إلى الرواتب."
+
+#. module: KSW_payroll_analyst
+#. odoo-python
+#: code:addons/KSW_payroll_analyst/models/payroll_analyst.py:0
+msgid "The payslip counts %(days)s absent days. Once the sheet is sent, correct it with a revision."
+msgstr "كشف الراتب يحتسب %(days)s يوم غياب. بعد إرسال كشف الحضور، يصحح بتعديل كشف الراتب."

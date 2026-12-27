@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Same scope as the vehicle requests: own departments, everything from the Reviewer up. -->
+    <record id="rule_ksw_water_trip_user" model="ir.rule">
+        <field name="name">Water trip: own departments</field>
+        <field name="model_id" ref="model_ksw_water_trip"/>
+        <field name="domain_force">[('department_id', 'in', user._ksw_fleet_department_ids())]</field>
+        <field name="groups" eval="[(4, ref('KSW_fleet_allocation.group_fleet_allocation_user'))]"/>
+    </record>
+    <record id="rule_ksw_water_trip_all" model="ir.rule">
+        <field name="name">Water trip: Reviewer, GM and administrator see all</field>
+        <field name="model_id" ref="model_ksw_water_trip"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('KSW_fleet_allocation.group_fleet_allocation_reviewer')), (4, ref('KSW_fleet_allocation.group_fleet_allocation_gm')), (4, ref('base.group_system'))]"/>
+    </record>
+
+    <record id="rule_ksw_fuel_event_user" model="ir.rule">
+        <field name="name">Diesel event: departments he heads, is named for or assists</field>
+        <field name="model_id" ref="model_ksw_fuel_event"/>
+        <field name="domain_force">[('department_id', 'in', user._ksw_fuel_department_ids())]</field>
+        <!-- Every employee, because a manager needs no vehicle role to answer for his own trucks; the list is empty for the rest. -->
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_ksw_fuel_event_reviewer" model="ir.rule">
+        <field name="name">Diesel event: Reviewer reads all</field>
+        <field name="model_id" ref="model_ksw_fuel_event"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="groups" eval="[(4, ref('KSW_fleet_allocation.group_fleet_allocation_reviewer'))]"/>
+    </record>
+    <record id="rule_ksw_fuel_event_gm" model="ir.rule">
+        <field name="name">Diesel event: GM and administrator see all</field>
+        <field name="model_id" ref="model_ksw_fuel_event"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('KSW_fleet_allocation.group_fleet_allocation_gm')), (4, ref('base.group_system'))]"/>
+    </record>
+</odoo>

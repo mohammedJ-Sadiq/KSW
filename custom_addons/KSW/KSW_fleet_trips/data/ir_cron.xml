@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ir_cron_water_trips_diesel" model="ir.cron">
+        <field name="name">Water Trips: trucks that measure diesel</field>
+        <field name="model_id" ref="model_ksw_water_trip"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_build(only_diesel=True)</field>
+        <field name="interval_number">20</field>
+        <field name="interval_type">minutes</field>
+    </record>
+    <!-- 04:00 Riyadh, after the daily vehicle records (01:30). -->
+    <record id="ir_cron_water_trips" model="ir.cron">
+        <field name="name">Water Trips: all water trucks</field>
+        <field name="model_id" ref="model_ksw_water_trip"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_build()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now().replace(hour=1, minute=0, second=0) + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+    </record>
+</odoo>

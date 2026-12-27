@@ -339,10 +339,10 @@ msgstr "قيادة كافية للحكم"
 #: model_terms:ir.actions.act_window,help:KSW_fleet_allocation_eagle.ksw_eagle_asset_day_action_allocation
 msgid ""
 "Every night the tracker of each vehicle is read for the day before: distance, driving and idling\n"
-"               time, trips and top speed, under the department that had the vehicle that day."
+"               time, drives and top speed, under the department that had the vehicle that day."
 msgstr ""
 "يُقرأ جهاز تتبع كل مركبة كل ليلة عن اليوم السابق: المسافة ومدة القيادة "
-"والتشغيل دون حركة والرحلات وأعلى سرعة، تحت القسم الذي كانت المركبة لديه في "
+"والتشغيل دون حركة والتحركات وأعلى سرعة، تحت القسم الذي كانت المركبة لديه في "
 "ذلك اليوم."
 
 #. module: KSW_fleet_allocation_eagle
@@ -903,8 +903,8 @@ msgstr "التتبع: %s"
 #. module: KSW_fleet_allocation_eagle
 #. odoo-javascript
 #: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "Trips"
-msgstr "الرحلات"
+msgid "Drives"
+msgstr "التحركات"
 
 #. module: KSW_fleet_allocation_eagle
 #: model:ir.model,name:KSW_fleet_allocation_eagle.model_ksw_fleet_vehicle
@@ -1004,8 +1004,8 @@ msgstr "جهاز تتبع يُرسل موقعاً خارج المملكة."
 #. module: KSW_fleet_allocation_eagle
 #. odoo-javascript
 #: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "trips"
-msgstr "رحلة"
+msgid "drives"
+msgstr "تحرك"
 
 #. module: KSW_fleet_allocation_eagle
 #. odoo-javascript
@@ -1040,8 +1040,8 @@ msgstr "مقاسة أيضاً، دون احتساب في الدرجة"
 #. odoo-python
 #: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__days_driven
 #: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
-msgid "Days with at least one trip."
-msgstr "الأيام التي فيها رحلة واحدة على الأقل."
+msgid "Days with at least one drive."
+msgstr "الأيام التي فيها تحرك واحد على الأقل."
 
 #. module: KSW_fleet_allocation_eagle
 #: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__long_drives_per_1000
@@ -1473,3 +1473,78 @@ msgid ""
 msgstr ""
 "عدد المرات التي قاد فيها أكثر من 4.5 ساعات إجمالاً دون توقف لمدة 30 دقيقة أو"
 " أكثر؛ التوقفات الأقصر لا تقطع فترة القيادة (قاعدة ساعات القيادة الأوروبية)."
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_fuel_level
+msgid "Diesel Level (%)"
+msgstr "مستوى الديزل (%)"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_fuel_measured
+msgid "Diesel Measured"
+msgstr "الديزل مقاس"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_engine_rpm
+msgid "Engine RPM"
+msgstr "دورات المحرك في الدقيقة"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_engine_temp
+msgid "Engine Temperature (°C)"
+msgstr "حرارة المحرك (°م)"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_doors_open
+msgid "Door Open"
+msgstr "باب مفتوح"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_engine_read_on
+msgid "Engine Data Read At"
+msgstr "وقت قراءة بيانات المحرك"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "Diesel History"
+msgstr "سجل الديزل"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.ui.menu,name:KSW_fleet_allocation_eagle.menu_ksw_fleet_allocation_engine_readings
+msgid "Diesel and Engine Readings"
+msgstr "قراءات الديزل والمحرك"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "<span class=\"o_ksw_fact_label\">Diesel Level</span>"
+msgstr "<span class=\"o_ksw_fact_label\">مستوى الديزل</span>"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "<span class=\"o_ksw_fact_label\">Engine RPM</span>"
+msgstr "<span class=\"o_ksw_fact_label\">دورات المحرك في الدقيقة</span>"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "<span class=\"o_ksw_fact_label\">Engine Temperature</span>"
+msgstr "<span class=\"o_ksw_fact_label\">حرارة المحرك</span>"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "<span class=\"o_ksw_fact_label\">Door Open</span>"
+msgstr "<span class=\"o_ksw_fact_label\">باب مفتوح</span>"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "<span class=\"o_ksw_fact_label\">Engine Data Read At</span>"
+msgstr "<span class=\"o_ksw_fact_label\">وقت قراءة بيانات المحرك</span>"
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "<span class=\"o_ksw_fact_label\">Odometer (CANBUS)</span>"
+msgstr "<span class=\"o_ksw_fact_label\">عداد المسافة (CANBUS)</span>"
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_engine_data
+msgid "CANBUS Data"
+msgstr "بيانات CANBUS"

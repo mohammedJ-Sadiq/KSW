@@ -1,6 +1,6 @@
 {
     'name': 'KSW Vehicle Allocation: Eagle IoT Tracking',
-    'version': '19.0.1.7.0',
+    'version': '19.0.1.9.0',
     'author': 'Mohammed Albadr',
     'category': 'Operations/Fleet',
     'summary': 'Eagle-IoT tracking data and a live map on the Vehicle Allocation vehicles',

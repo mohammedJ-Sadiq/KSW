@@ -36,7 +36,7 @@
                                     <field name="eagle_short_name" class="col-lg-8"/>
                                 </div>
                                 <div class="text-muted small mt8" invisible="eagle_auth_mode != 'api_key'">
-                                    The API key gives vehicles, live positions, trip history, drivers and reports.
+                                    The API key gives vehicles, live positions, route history, drivers and reports.
                                     Geofences, sites, devices, trailers, report schedules and fuel analytics need the user login.
                                 </div>
                                 <div class="mt16 d-flex gap-2">
@@ -45,7 +45,7 @@
                                 </div>
                             </div>
                         </setting>
-                        <setting string="Synchronisation" help="Assets, drivers, devices, geofences and reports are refreshed every 30 minutes. The live map and trip history always read Eagle directly.">
+                        <setting string="Synchronisation" help="Assets, drivers, devices, geofences and reports are refreshed every 30 minutes. The live map and route history always read Eagle directly.">
                             <div class="content-group mt16">
                                 <div class="row"><span class="col-lg-4 o_light_label">Last sync</span><field name="eagle_last_sync" class="col-lg-8"/></div>
                                 <div class="row"><span class="col-lg-4 o_light_label">Result</span><field name="eagle_last_sync_message" class="col-lg-8"/></div>

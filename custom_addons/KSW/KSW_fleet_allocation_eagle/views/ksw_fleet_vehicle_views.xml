@@ -26,6 +26,8 @@
                 <field name="x_eagle_speed" optional="hide"/>
                 <field name="x_eagle_driver" optional="hide"/>
                 <field name="x_eagle_odometer" optional="hide"/>
+                <field name="x_eagle_fuel_measured" column_invisible="True"/>
+                <field name="x_eagle_fuel_level" optional="hide" invisible="not x_eagle_fuel_measured"/>
                 <field name="x_eagle_asset_id" optional="hide"/>
                 <field name="x_eagle_latitude" column_invisible="True"/>
                 <field name="x_eagle_longitude" column_invisible="True"/>
@@ -84,6 +86,36 @@
                         No Eagle tracker is linked to this vehicle. Trackers are matched by plate or VIN at every
                         Eagle sync; the GM or an administrator can link one with Link Tracker.
                     </p>
+                    <div class="o_ksw_facts o_ksw_vehicle_engine_facts mb-3" invisible="not x_eagle_engine_read_on">
+                        <field name="x_eagle_fuel_measured" invisible="1"/>
+                        <field name="x_eagle_engine_data" invisible="1"/>
+                        <div class="o_ksw_fact" invisible="not x_eagle_engine_data or not x_eagle_odometer">
+                            <span class="o_ksw_fact_label">Odometer (CANBUS)</span>
+                            <span><field name="x_eagle_odometer" digits="[16, 0]"/> km</span>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not x_eagle_fuel_measured">
+                            <span class="o_ksw_fact_label">Diesel Level</span>
+                            <span><field name="x_eagle_fuel_level"/>%</span>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not x_eagle_engine_read_on">
+                            <span class="o_ksw_fact_label">Engine RPM</span>
+                            <field name="x_eagle_engine_rpm"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not x_eagle_engine_read_on">
+                            <span class="o_ksw_fact_label">Engine Temperature</span>
+                            <span><field name="x_eagle_engine_temp"/> °C</span>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not x_eagle_engine_read_on">
+                            <span class="o_ksw_fact_label">Door Open</span>
+                            <field name="x_eagle_doors_open"/>
+                        </div>
+                        <div class="o_ksw_fact" invisible="not x_eagle_engine_read_on">
+                            <span class="o_ksw_fact_label">Engine Data Read At</span>
+                            <field name="x_eagle_engine_read_on"/>
+                        </div>
+                        <button name="action_eagle_engine_readings" type="object" string="Diesel History"
+                                icon="fa-line-chart" class="btn-link btn-sm p-0"/>
+                    </div>
                     <widget name="ksw_vehicle_tracking_day" invisible="not x_eagle_asset_id"/>
                     <div class="o_ksw_facts o_ksw_vehicle_tracker_facts mt-2" invisible="not x_eagle_asset_id">
                         <div class="o_ksw_fact">
@@ -246,13 +278,17 @@
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No daily records yet</p>
             <p>Every night the tracker of each vehicle is read for the day before: distance, driving and idling
-               time, trips and top speed, under the department that had the vehicle that day.</p>
+               time, drives and top speed, under the department that had the vehicle that day.</p>
         </field>
     </record>
 
     <menuitem id="menu_ksw_fleet_allocation_daily_report" name="Daily Vehicle Report"
               parent="KSW_fleet_allocation.menu_ksw_fleet_allocation_reporting"
               action="ksw_eagle_asset_day_action_allocation" sequence="5"/>
+
+    <menuitem id="menu_ksw_fleet_allocation_engine_readings" name="Diesel and Engine Readings"
+              parent="KSW_fleet_allocation.menu_ksw_fleet_allocation_reporting"
+              action="KSW_eagle_iot.ksw_eagle_engine_reading_action" sequence="6"/>
 
     <!-- Workshop: the reading next to what the tracker expected. -->
     <record id="view_ksw_workshop_request_form_eagle_odometer" model="ir.ui.view">

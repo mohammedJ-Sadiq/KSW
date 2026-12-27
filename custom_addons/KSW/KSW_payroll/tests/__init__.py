@@ -56,3 +56,4 @@ from . import test_payroll_officer_tier
 from . import test_paid_in_advance
 from . import test_salary_bank_account
 from . import test_reviewer_reads_only
+from . import test_payslip_follows_sheet

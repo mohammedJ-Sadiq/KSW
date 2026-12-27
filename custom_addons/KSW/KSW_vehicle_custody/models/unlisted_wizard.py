@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 
 class KswVehicleCustodyUnlistedWizard(models.TransientModel):
@@ -39,6 +40,6 @@ class KswVehicleCustodyUnlistedWizard(models.TransientModel):
         if not (form.x_can_supervisor or form.x_can_prepare):
             raise UserError(_('%s is not waiting for the supervisor.', form.name))
         if not self.employee_id:
-            raise UserError(_('Choose the driver.'))
+            raise at_field(UserError(_('Choose the driver.')), self, 'employee_id')
         form._ksw_await_documents(self.employee_id)
         return {'type': 'ir.actions.act_window_close'}

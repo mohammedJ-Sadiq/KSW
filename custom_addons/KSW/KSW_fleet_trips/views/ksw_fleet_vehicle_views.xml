@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ksw_fleet_vehicle_form_trips" model="ir.ui.view">
+        <field name="name">ksw.fleet.vehicle.form.trips</field>
+        <field name="model">ksw.fleet.vehicle</field>
+        <field name="inherit_id" ref="KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('o_ksw_vehicle_tracking')]" position="before">
+                <div class="o_ksw_section o_ksw_vehicle_trips mb-4" invisible="not x_trip_ids"
+                     groups="KSW_fleet_allocation.group_fleet_allocation_user,base.group_system">
+                    <div class="o_horizontal_separator d-flex align-items-center gap-2 mb-2">
+                        <span>Water Trips</span>
+                        <span class="ms-auto">
+                            <button name="action_open_fuel_events" type="object" string="Diesel Events" icon="fa-tint"
+                                    class="btn-link btn-sm p-0" invisible="not x_diesel_since"/>
+                            <button name="action_open_water_trips" type="object" string="All Trips by Client" icon="fa-list"
+                                    class="btn-link btn-sm p-0"/>
+                        </span>
+                    </div>
+                    <group invisible="not x_eagle_fuel_measured">
+                        <field name="x_fuel_tank_l" placeholder="Litres"/>
+                    </group>
+                    <div class="alert alert-warning py-2" role="status" invisible="not x_fuel_event_count">
+                        <field name="x_fuel_event_count" class="d-inline fw-bold"/> diesel event(s) wait for an answer.
+                    </div>
+                    <div class="text-muted d-flex flex-wrap align-items-baseline column-gap-1 mb-2" invisible="not x_diesel_since">
+                        Diesel is recorded since <field name="x_diesel_since" class="d-inline mb-0 w-auto" readonly="1"/>: earlier trips have
+                        no diesel figure. On a trip under way it is what was used so far.
+                    </div>
+                    <field name="x_trip_ids" readonly="1" nolabel="1">
+                        <list limit="10" decoration-muted="state == 'no_run'">
+                            <field name="start_time"/>
+                            <field name="client_id"/>
+                            <field name="driver_id" optional="hide"/>
+                            <field name="arrive_time"/>
+                            <field name="client_minutes"/>
+                            <field name="end_time"/>
+                            <field name="km"/>
+                            <field name="fuel_measured" column_invisible="1"/>
+                            <field name="refuelled" column_invisible="1"/>
+                            <field name="fuel_start" optional="show" invisible="not fuel_measured"/>
+                            <field name="fuel_end" optional="show" invisible="not fuel_measured"/>
+                            <field name="fuel_used" invisible="not fuel_measured or refuelled"/>
+                            <field name="fuel_basis" column_invisible="1"/>
+                            <field name="fuel_high" column_invisible="1"/>
+                            <field name="fuel_excess" optional="show" invisible="not fuel_basis" decoration-danger="fuel_high"/>
+                            <field name="fuel_litres" invisible="not fuel_litres"/>
+                            <field name="state" widget="badge" decoration-success="state == 'done'"
+                                   decoration-info="state == 'running'" decoration-warning="state == 'no_note'"
+                                   decoration-muted="state == 'no_run'"/>
+                        </list>
+                    </field>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,8 +1,13 @@
+import logging
 import re
 from datetime import timedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+
+from odoo.addons.KSW_eagle_iot.models.eagle_api import EagleApiError
+
+_logger = logging.getLogger(__name__)
 
 LINK_GROUPS = ('KSW_fleet_allocation.group_fleet_allocation_gm', 'base.group_system')
 VIEW_GROUPS = ('KSW_fleet_allocation.group_fleet_allocation_user', 'KSW_fleet_allocation.group_fleet_allocation_reviewer',
@@ -73,6 +78,15 @@ class KswFleetVehicle(models.Model):
     x_eagle_status_since = fields.Datetime(related='x_eagle_asset_id.status_since', string='In This State Since')
     x_eagle_status_for = fields.Char('For', compute='_compute_eagle_status_for',
                                      help='How long the vehicle has been in its current state.')
+
+    # Trackers wired to the truck's CANBUS (or a diesel sensor)
+    x_eagle_engine_data = fields.Boolean(related='x_eagle_asset_id.engine_data', string='CANBUS Data')
+    x_eagle_engine_read_on = fields.Datetime(related='x_eagle_asset_id.engine_read_on', string='Engine Data Read At')
+    x_eagle_fuel_measured = fields.Boolean(related='x_eagle_asset_id.fuel_measured', string='Diesel Measured')
+    x_eagle_fuel_level = fields.Float(related='x_eagle_asset_id.fuel_level', string='Diesel Level (%)')
+    x_eagle_engine_rpm = fields.Integer(related='x_eagle_asset_id.engine_rpm', string='Engine RPM')
+    x_eagle_engine_temp = fields.Float(related='x_eagle_asset_id.engine_temp', string='Engine Temperature (°C)')
+    x_eagle_doors_open = fields.Boolean(related='x_eagle_asset_id.doors_open', string='Door Open')
 
     x_eagle_can_link = fields.Boolean(compute='_compute_eagle_can_link')
     x_eagle_day_ids = fields.One2many('ksw.eagle.asset.day', 'vehicle_id', string='Daily Records')
@@ -252,8 +266,19 @@ class KswFleetVehicle(models.Model):
             return True     # read less than a minute ago: Eagle has nothing newer to say
         if Api._try_sync_lock():
             Api._sync_assets()
+            try:
+                with self.env.cr.savepoint():
+                    Api._sync_engine()
+            except EagleApiError as e:   # positions are read: do not lose them for the diesel level
+                _logger.warning('Eagle-IoT engine data not refreshed: %s', e)
         # else: a sync is running now and brings the same data.
         return True
+
+    def action_eagle_engine_readings(self):
+        self.ensure_one()
+        if not any(self.env.user.has_group(g) for g in VIEW_GROUPS):
+            raise UserError(_('You cannot see tracking data.'))
+        return self.sudo().x_eagle_asset_id.action_open_engine_readings()
 
     def action_eagle_link(self):
         self.ensure_one()

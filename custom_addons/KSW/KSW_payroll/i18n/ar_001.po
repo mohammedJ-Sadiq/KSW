@@ -6497,8 +6497,8 @@ msgstr "إعادة احتساب الكل"
 
 #. module: KSW_payroll
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_steps
-msgid "Recompute every draft payslip not yet sent to the bank?"
-msgstr "إعادة احتساب كل كشوف الرواتب المسودة التي لم تُرسل إلى البنك بعد؟"
+msgid "Read the attendance again and recompute every draft payslip not yet sent to the bank?"
+msgstr "قراءة الحضور والانصراف من جديد وإعادة احتساب كل كشوف الرواتب المسودة التي لم تُرسل إلى البنك بعد؟"
 
 #. module: KSW_payroll
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_payslip_revision_request_form
@@ -7819,3 +7819,51 @@ msgstr "اكتب سبب الرفض ثم ارفضه."
 #: code:addons/KSW_payroll/models/salary_bank_account.py:0
 msgid "the person named in Settings"
 msgstr "الشخص المحدد في الإعدادات"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_run_steps.py:0
+msgid "Attendance changed, payslip not updated"
+msgstr "تغير الحضور والانصراف، ولم يُحدَّث كشف الراتب"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_run_steps.py:0
+msgid "Updated from the attendance sheet"
+msgstr "تم التحديث من كشف الحضور والانصراف"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_run_steps.py:0
+msgid "Net %(before)s → %(after)s"
+msgstr "الصافي %(before)s ← %(after)s"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/attendance_sheet.py:0
+msgid "The attendance sheet was sent to payroll by %(user)s."
+msgstr "أرسل %(user)s كشف الحضور والانصراف إلى الرواتب."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/attendance_sheet.py:0
+msgid "The attendance sheet is back in draft (%(user)s): until it is sent again the month counts as absent."
+msgstr "عاد كشف الحضور والانصراف إلى مسودة (%(user)s): يُحتسب الشهر غيابا حتى يُرسل من جديد."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/attendance_sheet.py:0
+msgid "Payslip %(slip)s now uses this sheet."
+msgstr "كشف الراتب %(slip)s يعتمد الآن على هذا الكشف."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/attendance_sheet.py:0
+msgid "Payslip %(slip)s was already sent to the bank, so it was not changed. Payroll corrects it with a Payslip Revision."
+msgstr "كشف الراتب %(slip)s أُرسل إلى البنك من قبل، فلم يتغير. تصححه الرواتب بتعديل كشف الراتب."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/attendance_sheet.py:0
+msgid "Payslip %(slip)s could not be updated. Payroll sees the reason on the payslip."
+msgstr "تعذر تحديث كشف الراتب %(slip)s. يظهر السبب للرواتب على كشف الراتب."

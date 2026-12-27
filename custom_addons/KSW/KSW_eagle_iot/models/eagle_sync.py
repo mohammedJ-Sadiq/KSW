@@ -55,6 +55,7 @@ class KswEagleSync(models.AbstractModel):
         ('categories', '_sync_categories'),
         ('drivers', '_sync_drivers'),
         ('assets', '_sync_assets'),
+        ('engine readings', '_sync_engine'),
         ('devices', '_sync_devices'),
         ('geofences', '_sync_geofences'),
         ('trailers', '_sync_trailers'),
@@ -67,6 +68,7 @@ class KswEagleSync(models.AbstractModel):
     _SYNC_STEPS_KEY = [
         ('drivers', '_ext_sync_drivers'),
         ('assets', '_ext_sync_assets'),
+        ('engine readings', '_sync_engine'),
         ('reports', '_ext_sync_reports'),
     ]
 

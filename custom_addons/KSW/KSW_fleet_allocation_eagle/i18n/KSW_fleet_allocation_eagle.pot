@@ -174,7 +174,7 @@ msgstr ""
 #. odoo-python
 #: model:ir.model.fields,help:KSW_fleet_allocation_eagle.field_ksw_driver_scorecard__days_driven
 #: code:addons/KSW_fleet_allocation_eagle/models/ksw_driver_scorecard.py:0
-msgid "Days with at least one trip."
+msgid "Days with at least one drive."
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
@@ -292,7 +292,7 @@ msgstr ""
 #: model_terms:ir.actions.act_window,help:KSW_fleet_allocation_eagle.ksw_eagle_asset_day_action_allocation
 msgid ""
 "Every night the tracker of each vehicle is read for the day before: distance, driving and idling\n"
-"               time, trips and top speed, under the department that had the vehicle that day."
+"               time, drives and top speed, under the department that had the vehicle that day."
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
@@ -1079,7 +1079,7 @@ msgstr ""
 #. module: KSW_fleet_allocation_eagle
 #. odoo-javascript
 #: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "Trips"
+msgid "Drives"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
@@ -1133,7 +1133,7 @@ msgstr ""
 #. module: KSW_fleet_allocation_eagle
 #. odoo-javascript
 #: code:addons/KSW_fleet_allocation_eagle/static/src/vehicle_map.xml:0
-msgid "trips"
+msgid "drives"
 msgstr ""
 
 #. module: KSW_fleet_allocation_eagle
@@ -1413,4 +1413,79 @@ msgstr ""
 msgid ""
 "Times he drove more than 4.5 hours in total with no stop of 30 minutes or "
 "more; shorter stops do not break the drive (the EU driving-time rule)."
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_fuel_level
+msgid "Diesel Level (%)"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_fuel_measured
+msgid "Diesel Measured"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_engine_rpm
+msgid "Engine RPM"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_engine_temp
+msgid "Engine Temperature (°C)"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_doors_open
+msgid "Door Open"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_engine_read_on
+msgid "Engine Data Read At"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "Diesel History"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.ui.menu,name:KSW_fleet_allocation_eagle.menu_ksw_fleet_allocation_engine_readings
+msgid "Diesel and Engine Readings"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "<span class=\"o_ksw_fact_label\">Diesel Level</span>"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "<span class=\"o_ksw_fact_label\">Engine RPM</span>"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "<span class=\"o_ksw_fact_label\">Engine Temperature</span>"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "<span class=\"o_ksw_fact_label\">Door Open</span>"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "<span class=\"o_ksw_fact_label\">Engine Data Read At</span>"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation_eagle.view_ksw_fleet_vehicle_form_allocation_eagle
+msgid "<span class=\"o_ksw_fact_label\">Odometer (CANBUS)</span>"
+msgstr ""
+
+#. module: KSW_fleet_allocation_eagle
+#: model:ir.model.fields,field_description:KSW_fleet_allocation_eagle.field_ksw_fleet_vehicle__x_eagle_engine_data
+msgid "CANBUS Data"
 msgstr ""

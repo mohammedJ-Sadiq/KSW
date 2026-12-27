@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Measured from T147's fills, 13 to 27 Dec 2026 (117 visits, 15 minutes each as a rule). -->
+    <record id="site_nabiya" model="ksw.water.site">
+        <field name="name">Nabiya</field>
+        <field name="bas_branch">120</field>
+        <field name="latitude">26.46277</field>
+        <field name="longitude">50.01143</field>
+    </record>
+</odoo>

@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ksw_water_trip_user,ksw.water.trip.user,model_ksw_water_trip,KSW_fleet_allocation.group_fleet_allocation_user,1,0,0,0
+access_ksw_water_trip_system,ksw.water.trip.system,model_ksw_water_trip,base.group_system,1,0,0,0
+access_ksw_water_site_user,ksw.water.site.user,model_ksw_water_site,KSW_fleet_allocation.group_fleet_allocation_user,1,0,0,0
+access_ksw_water_site_gm,ksw.water.site.gm,model_ksw_water_site,KSW_fleet_allocation.group_fleet_allocation_gm,1,1,1,1
+access_ksw_water_site_system,ksw.water.site.system,model_ksw_water_site,base.group_system,1,1,1,1
+access_ksw_fuel_event_user,ksw.fuel.event.user,model_ksw_fuel_event,KSW_fleet_allocation.group_fleet_allocation_user,1,1,0,0
+access_ksw_fuel_event_system,ksw.fuel.event.system,model_ksw_fuel_event,base.group_system,1,1,0,0
+access_ksw_fuel_event_manager,ksw.fuel.event.manager,model_ksw_fuel_event,base.group_user,1,1,0,0

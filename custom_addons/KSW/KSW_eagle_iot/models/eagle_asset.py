@@ -167,10 +167,12 @@ class KswEagleAsset(models.Model):
 
     def action_refresh_sensors(self):
         """Read the asset's full sensor set from Eagle now."""
-        self.env['ksw.eagle.api']._check_user()
+        Api = self.env['ksw.eagle.api']
+        Api._check_user()
         Sensor = self.env['ksw.eagle.asset.sensor'].sudo()
         for asset in self:
-            detail = self.env['ksw.eagle.api'].get_asset_detail(asset.eagle_id)
+            reply = Api._read_detail(asset.eagle_id)
+            detail = Api._format_detail(asset.eagle_id, reply)
             asset.sudo().sensor_ids.unlink()
             Sensor.create([{
                 'asset_id': asset.id,
@@ -181,6 +183,9 @@ class KswEagleAsset(models.Model):
                 'reading_time': ms_to_dt(s['ts']),
             } for s in detail['sensors']])
             asset.sudo().sensors_read_on = fields.Datetime.now()
+            # A running sync stores the same reading itself.
+            if Api._try_sync_lock():
+                Api.sudo()._record_engine(asset, reply)
         return True
 
 

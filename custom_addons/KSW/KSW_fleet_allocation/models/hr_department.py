@@ -130,7 +130,9 @@ class HrDepartment(models.Model):
         self.ensure_one()
         action = self.env['ir.actions.act_window']._for_xml_id(
             'KSW_fleet_allocation.action_ksw_fleet_allocation_vehicles')
-        action['domain'] = [('x_department_id', 'child_of', self.id)]
+        # The department's own vehicles, as many as its card counts: Sales sits
+        # above Tariq, Disouky and VO, which have their own cards.
+        action['domain'] = [('x_department_id', '=', self.id)]
         action['context'] = {}
         return action
 

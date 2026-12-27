@@ -1,6 +1,7 @@
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.addons.KSW_base_security.tests.common import ksw_make_default_gm
 from odoo.tests import TransactionCase, tagged
+from odoo.tools.safe_eval import safe_eval
 
 
 @tagged('post_install', '-at_install')
@@ -58,6 +59,24 @@ class TestFleetAllocation(TransactionCase):
         self.isuzu_a2.with_user(self.user_a).action_back_in_service()
         self.isuzu_a2._ksw_set_custodian(driver)
         self.assertEqual(self.isuzu_a2.x_custodian_id, driver)
+
+    def test_card_opens_the_vehicles_it_counts(self):
+        # Sales is above Tariq, Disouky and VO: its card said 6 vehicles and
+        # opened the branches' too (KSWCO, Dec 2026).
+        branch = self.env['hr.department'].create(
+            {'name': 'FA Branch', 'parent_id': self.dept_a.id, 'x_fleet_holder': True})
+        theirs = self.env['ksw.fleet.vehicle'].create(
+            {'name': 'FA-IS9', 'vehicle_type': 'isuzu', 'x_department_id': branch.id})
+        for department, vehicles in ((self.dept_a, self.isuzu_a1 | self.isuzu_a2), (branch, theirs)):
+            department = department.with_user(self.gm)
+            opened = self.env['ksw.fleet.vehicle'].with_user(self.gm).search(
+                department.action_open_fleet_vehicles()['domain'])
+            self.assertEqual(opened, vehicles)
+            self.assertEqual(department.x_fleet_vehicle_count, len(vehicles))
+        # The release picker offers the same vehicles, not ones Submit refuses.
+        line = self.env['ksw.fleet.release.line']
+        domain = safe_eval(line._fields['vehicle_id'].domain, {'department_id': self.dept_a.id})
+        self.assertNotIn(theirs, self.env['ksw.fleet.vehicle'].search(domain))
 
     def _release(self, user, department, vehicles):
         request = self.env['ksw.fleet.request'].with_user(user).create({

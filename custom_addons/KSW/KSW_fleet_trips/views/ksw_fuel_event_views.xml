@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ksw_fuel_event_view_list" model="ir.ui.view">
+        <field name="name">ksw.fuel.event.list</field>
+        <field name="model">ksw.fuel.event</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="start_time"/>
+                <field name="vehicle_id"/>
+                <field name="kind"/>
+                <field name="level_before"/>
+                <field name="level_after"/>
+                <field name="change"/>
+                <field name="litres" optional="show" invisible="not litres"/>
+                <field name="driver_id" optional="show"/>
+                <field name="department_id" optional="hide"/>
+                <field name="trip_id" optional="hide"/>
+                <field name="engine_off" optional="hide"/>
+                <field name="tracker_silent" optional="hide"/>
+                <field name="location_name" optional="show"/>
+                <field name="note" optional="hide"/>
+                <field name="state" widget="badge" decoration-warning="state == 'to_check'" decoration-success="state == 'explained'"
+                       decoration-danger="state == 'problem'" decoration-muted="state == 'info'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ksw_fuel_event_view_form" model="ir.ui.view">
+        <field name="name">ksw.fuel.event.form</field>
+        <field name="model">ksw.fuel.event</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0">
+                <header>
+                    <field name="x_can_answer" invisible="1"/>
+                    <button name="action_explained" type="object" string="Explained" class="btn-primary" invisible="not x_can_answer"/>
+                    <button name="action_problem" type="object" string="Real Problem" invisible="not x_can_answer"/>
+                    <button name="action_open_readings" type="object" string="Diesel Around the Event" icon="fa-line-chart"/>
+                    <field name="state" widget="statusbar" statusbar_visible="to_check,explained" invisible="state == 'info'"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="display_name"/></h1></div>
+                    <group>
+                        <group string="What Happened">
+                            <field name="kind"/>
+                            <field name="start_time"/>
+                            <field name="end_time"/>
+                            <field name="level_before"/>
+                            <field name="level_after"/>
+                            <field name="change" invisible="kind == 'sensor'"/>
+                            <field name="litres" invisible="not litres"/>
+                            <field name="engine_off" invisible="kind != 'drop'"/>
+                            <field name="tracker_silent" invisible="not tracker_silent"/>
+                        </group>
+                        <group string="Who and Where">
+                            <field name="vehicle_id"/>
+                            <field name="driver_id"/>
+                            <field name="department_id"/>
+                            <field name="trip_id" invisible="not trip_id"/>
+                            <field name="location_name" invisible="not location_name"/>
+                        </group>
+                    </group>
+                    <p class="text-muted" invisible="state != 'to_check'">
+                        A reading is a question, not a proof: the sensor, the slope of the parking place or a repair can explain it.
+                        Ask the driver and check the gauge before answering.
+                    </p>
+                    <group invisible="state == 'info'">
+                        <field name="note" readonly="not x_can_answer" placeholder="What happened to the diesel"/>
+                        <field name="reviewed_by_id" invisible="not reviewed_by_id"/>
+                        <field name="reviewed_on" invisible="not reviewed_on"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="ksw_fuel_event_view_search" model="ir.ui.view">
+        <field name="name">ksw.fuel.event.search</field>
+        <field name="model">ksw.fuel.event</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="vehicle_id"/>
+                <field name="driver_id"/>
+                <field name="department_id"/>
+                <filter string="Waiting for Me" name="filter_pending" domain="[('x_is_pending_my_action', '=', True)]"/>
+                <filter string="To Check" name="filter_to_check" domain="[('state', '=', 'to_check')]"/>
+                <filter string="Real Problem" name="filter_problem" domain="[('state', '=', 'problem')]"/>
+                <separator/>
+                <filter string="Diesel Drops" name="filter_drop" domain="[('kind', '=', 'drop')]"/>
+                <filter string="Refills" name="filter_refill" domain="[('kind', '=', 'refill')]"/>
+                <filter string="Without Refills" name="filter_no_refill" domain="[('kind', '!=', 'refill')]"/>
+                <separator/>
+                <filter string="Date" name="filter_date" date="start_time"/>
+                <group>
+                    <filter string="Vehicle" name="group_vehicle" context="{'group_by': 'vehicle_id'}"/>
+                    <filter string="Driver" name="group_driver" context="{'group_by': 'driver_id'}"/>
+                    <filter string="Kind" name="group_kind" context="{'group_by': 'kind'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Month" name="group_month" context="{'group_by': 'start_time:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="ksw_fuel_event_action" model="ir.actions.act_window">
+        <field name="name">Diesel Events</field>
+        <field name="res_model">ksw.fuel.event</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_filter_no_refill': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No diesel events</p>
+            <p>A sudden drop of the level, a trip far above its usual use or a sensor that stopped moving appears here, and on
+               the Home page of the department's manager and his assistants.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_ksw_fuel_events" name="Diesel Events"
+              parent="KSW_fleet_allocation.menu_ksw_fleet_allocation_reporting" action="ksw_fuel_event_action" sequence="3"/>
+</odoo>

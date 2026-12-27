@@ -1,0 +1,1180 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* KSW_fleet_trips
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 08:22+0000\n"
+"PO-Revision-Date: 2026-12-27 08:22+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__fuel_per_100km
+msgid "% per 100 km"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.view_ksw_fleet_vehicle_form_trips
+msgid ""
+": earlier trips have\n"
+"                        no diesel figure. On a trip under way it is what was used so far."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.view_ksw_fleet_vehicle_form_trips
+msgid "<span>Water Trips</span>"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ksw.notification.type,note:KSW_fleet_trips.type_fuel_event
+msgid ""
+"A drop while parked, a trip far above its usual use, a sensor that stopped "
+"moving."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_form
+msgid ""
+"A reading is a question, not a proof: the sensor, the slope of the parking place or a repair can explain it.\n"
+"                        Ask the driver and check the gauge before answering."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.actions.act_window,help:KSW_fleet_trips.ksw_fuel_event_action
+msgid ""
+"A sudden drop of the level, a trip far above its usual use or a sensor that stopped moving appears here, and on\n"
+"               the Home page of the department's manager and his assistants."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.actions.act_window,help:KSW_fleet_trips.ksw_water_trip_action
+msgid ""
+"A trip is one load: filled at our filling site, dispensed at a client, and back. Each delivery note is\n"
+"               matched with the run the vehicle's tracker shows."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_water_site__radius_m
+msgid "A truck this close to the point is at the filling site."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__fuel_excess
+msgid "Above Usual (%)"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_site__active
+msgid "Active"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.actions.act_window,help:KSW_fleet_trips.ksw_water_site_action
+msgid "Add a filling site"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__level_after
+msgid "After (%)"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.view_ksw_fleet_vehicle_form_trips
+msgid "All Trips by Client"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields.selection,name:KSW_fleet_trips.selection__ksw_water_trip__fuel_basis__truck
+msgid "All Trips of This Truck"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__note
+msgid "Answer"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__reviewed_by_id
+msgid "Answered by"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__reviewed_on
+msgid "Answered on"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_site_view_search
+msgid "Archived"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__arrive_time
+msgid "At the Client"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields.selection,name:KSW_fleet_trips.selection__ksw_water_trip__location_check__ok
+msgid "At the Client Location"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__fill_minutes
+msgid "At the Filling Site (min)"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_list
+msgid "Average"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_pivot
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_pivot_diesel
+msgid "Average per Trip"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields.selection,name:KSW_fleet_trips.selection__ksw_water_trip__location_check__far
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_search
+msgid "Away from the Client Location"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_site__bas_branch
+msgid "BAS Branch"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__end_time
+msgid "Back"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_water_trip__fuel_end
+msgid ""
+"Back at the filling site. While the truck is on the way: its latest reading."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__level_before
+msgid "Before (%)"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__change
+msgid "Change (%)"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__client_id
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_list
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_search
+msgid "Client"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields.selection,name:KSW_fleet_trips.selection__ksw_water_trip__location_check__unknown
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_search
+msgid "Client Not Located"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__client_name
+msgid "Client on the Note"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__fuel_basis
+msgid "Compared With"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields.selection,name:KSW_fleet_trips.selection__ksw_water_trip__state__done
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_search
+msgid "Completed"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_water_trip__state
+msgid ""
+"Completed: the delivery note and the GPS run agree. No Note for This Truck: "
+"it went out, stopped and came back, and no note names it; many BAS notes are"
+" typed without a truck, so ask before drawing conclusions. Not Matched on "
+"GPS: the tracker was silent, or the client is beside the filling site and "
+"not located yet."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__create_uid
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_site__create_uid
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__create_date
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_site__create_date
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__date
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_search
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_search
+msgid "Date"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_search
+msgid "Day"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_form
+msgid "Delivery"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__note_number
+msgid "Delivery Note"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__start_time
+msgid "Departed"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__department_id
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__department_id
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_search
+msgid "Department"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_form
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "Diesel"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_form
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "Diesel Around the Event"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields.selection,name:KSW_fleet_trips.selection__ksw_fuel_event__kind__drop
+msgid "Diesel Drop"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_fuel_event__kind
+msgid ""
+"Diesel Drop: the level fell by 5 points of the tank or more while the truck "
+"stood, or while its tracker was silent, beyond what engine and distance "
+"explain, and did not come back. High Use on a Trip: far above what the same "
+"truck usually uses for the same client. Sensor Not Moving: 150 km without "
+"any change of level."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_search
+msgid "Diesel Drops"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_form
+#: code:addons/KSW_fleet_trips/models/ksw_water_trip.py:0
+msgid "Diesel During the Trip"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model,name:KSW_fleet_trips.model_ksw_fuel_event
+msgid "Diesel Event"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.actions.act_window,name:KSW_fleet_trips.ksw_fuel_event_action
+#: model:ir.ui.menu,name:KSW_fleet_trips.menu_ksw_fuel_events
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.view_ksw_fleet_vehicle_form_trips
+msgid "Diesel Events"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fleet_vehicle__x_fuel_event_count
+msgid "Diesel Events to Check"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__fuel_measured
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_search
+msgid "Diesel Measured"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fleet_vehicle__x_diesel_since
+msgid "Diesel Recorded Since"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__fuel_split
+msgid "Diesel Split Known"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fleet_vehicle__x_fuel_tank_l
+msgid "Diesel Tank (L)"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__fuel_used
+msgid "Diesel Used (% of Tank)"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__fuel_litres
+msgid "Diesel Used (L)"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__fuel_end
+msgid "Diesel at End (%)"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__fuel_start
+msgid "Diesel at Start (%)"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ksw.notification.type,name:KSW_fleet_trips.type_fuel_event
+msgid "Diesel events to check"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.view_ksw_fleet_vehicle_form_trips
+msgid "Diesel is recorded since"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_graph_diesel
+msgid "Diesel per 100 km"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.actions.act_window,name:KSW_fleet_trips.ksw_water_trip_diesel_action
+#: model:ir.ui.menu,name:KSW_fleet_trips.menu_ksw_water_trips_diesel
+msgid "Diesel per Trip"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fleet_vehicle__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_site__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__display_name
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_res_users__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__km
+msgid "Distance (km)"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__driver_id
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__driver_id
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_search
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_search
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "Driver"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__driver_name
+msgid "Driver on the Note"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__hours
+msgid "Duration"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__engine_off
+msgid "Engine Off"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__idle_minutes
+msgid "Engine On, Standing (min)"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields.selection,name:KSW_fleet_trips.selection__ksw_fuel_event__state__explained
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_form
+msgid "Explained"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__site_id
+msgid "Filling Site"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.actions.act_window,name:KSW_fleet_trips.ksw_water_site_action
+#: model:ir.ui.menu,name:KSW_fleet_trips.menu_ksw_water_sites
+msgid "Filling Sites"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields.selection,name:KSW_fleet_trips.selection__ksw_fuel_event__state__info
+msgid "For Information"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__start_time
+msgid "From"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_water_trip__fill_minutes
+msgid "From arriving at the filling site to leaving it, waiting included."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_water_trip__hours
+msgid "From leaving the filling site to being back."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_water_trip__fuel_back
+msgid "From the client back to the filling site."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_water_trip__fuel_out
+msgid "From the filling site to the client."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_search
+msgid "High Diesel Use"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__fuel_high
+msgid "High Use"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields.selection,name:KSW_fleet_trips.selection__ksw_fuel_event__kind__trip
+msgid "High Use on a Trip"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__fuel_text
+msgid "How It Compares"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fleet_vehicle__id
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__id
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_site__id
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__id
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_res_users__id
+msgid "ID"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_fuel_event__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_fuel_event__message_has_error
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_fuel_event__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__kind
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_search
+msgid "Kind"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__km_out
+msgid "Km to the Client"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__litres_per_100km
+msgid "L per 100 km"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_search
+msgid "Last 7 Days"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__write_uid
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_site__write_uid
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__write_date
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_site__write_date
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_site__latitude
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__latitude
+msgid "Latitude"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__litres
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.view_ksw_fleet_vehicle_form_trips
+msgid "Litres"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__location_name
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "Location"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__location_check
+msgid "Location Check"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_site__longitude
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__longitude
+msgid "Longitude"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__client_metres
+msgid "Metres from the Client Location"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_search
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_search
+msgid "Month"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ksw.water.site,name:KSW_fleet_trips.site_nabiya
+msgid "Nabiya"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_site__name
+msgid "Name"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields.selection,name:KSW_fleet_trips.selection__ksw_water_trip__state__no_note
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_search
+msgid "No Note for This Truck"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.actions.act_window,help:KSW_fleet_trips.ksw_fuel_event_action
+msgid "No diesel events"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.actions.act_window,help:KSW_fleet_trips.ksw_water_trip_diesel_action
+msgid "No trip with diesel readings yet"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.actions.act_window,help:KSW_fleet_trips.ksw_water_trip_action
+msgid "No water trips yet"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__fuel_limit
+msgid "Normal up to (%)"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields.selection,name:KSW_fleet_trips.selection__ksw_water_trip__state__no_run
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_search
+msgid "Not Matched on GPS"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__note_time
+msgid "Note Issued"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__note_key
+msgid "Note Key"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__notified_on
+msgid "Notified On"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_fuel_event__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_fuel_event__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_form
+msgid "On the Road"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields.selection,name:KSW_fleet_trips.selection__ksw_water_trip__state__running
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_search
+msgid "On the Way"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_water_trip__fuel_excess
+msgid ""
+"Points of the tank above what this truck usually uses for the trip; below "
+"zero is less. Fair between drivers: a far client is compared with trips to "
+"the same client."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_water_trip__idle_minutes
+msgid "Pumping at the client and waiting with the engine on."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_site__radius_m
+msgid "Radius (m)"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__rating_ids
+msgid "Ratings"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields.selection,name:KSW_fleet_trips.selection__ksw_fuel_event__state__problem
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_search
+msgid "Real Problem"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields.selection,name:KSW_fleet_trips.selection__ksw_fuel_event__kind__refill
+msgid "Refill"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__refuelled
+msgid "Refilled on the Way"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_search
+msgid "Refills"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields.selection,name:KSW_fleet_trips.selection__ksw_fuel_event__kind__sensor
+msgid "Sensor Not Moving"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_fleet_vehicle__x_fuel_tank_l
+msgid ""
+"Size of the diesel tank. Turns the tank level the tracker reads (%) into "
+"litres."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__state
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__state
+msgid "State"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_search
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_search
+msgid "Status"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_water_site__bas_branch
+msgid ""
+"The branch code of the delivery notes issued here. Trucks whose notes carry "
+"this code are followed from this site."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_form
+msgid ""
+"The tank level is read in whole percents and moves while driving, so one trip can be off by\n"
+"                            1 or 2 points. Compare the averages of many trips to the same client."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_water_trip__km
+msgid "There and back, by GPS."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.constraint,message:KSW_fleet_trips.constraint_ksw_water_trip_note_uniq
+msgid "This delivery note already has its trip."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__client_minutes
+msgid "Time at the Client (min)"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__end_time
+msgid "To"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields.selection,name:KSW_fleet_trips.selection__ksw_fuel_event__state__to_check
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_search
+msgid "To Check"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__tracker_silent
+msgid "Tracker Silent"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__fuel_basis_count
+msgid "Trips Compared"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields.selection,name:KSW_fleet_trips.selection__ksw_water_trip__fuel_basis__client
+msgid "Trips to This Client"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.actions.act_window,help:KSW_fleet_trips.ksw_water_trip_diesel_action
+msgid ""
+"Trucks whose tracker is wired to the CANBUS or a diesel sensor show here what each trip used, on average\n"
+"               per client."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__fuel_back
+msgid "Used Empty (%)"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__fuel_out
+msgid "Used Loaded (%)"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__fuel_at_client
+msgid "Used at the Client (%)"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model,name:KSW_fleet_trips.model_res_users
+msgid "User"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__fuel_expected
+msgid "Usual Use (%)"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model,name:KSW_fleet_trips.model_ksw_fleet_vehicle
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__vehicle_id
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__vehicle_id
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_search
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_search
+msgid "Vehicle"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ksw.notification.type,app:KSW_fleet_trips.type_fuel_event
+msgid "Vehicles"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__x_is_pending_my_action
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_search
+msgid "Waiting for Me"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model,name:KSW_fleet_trips.model_ksw_water_site
+msgid "Water Filling Site"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model,name:KSW_fleet_trips.model_ksw_water_trip
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__trip_id
+msgid "Water Trip"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.actions.act_window,name:KSW_fleet_trips.ksw_water_trip_action
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fleet_vehicle__x_trip_ids
+#: model:ir.ui.menu,name:KSW_fleet_trips.menu_ksw_water_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_graph
+msgid "Water Trips"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.actions.server,name:KSW_fleet_trips.ir_cron_water_trips_ir_actions_server
+msgid "Water Trips: all water trucks"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.actions.server,name:KSW_fleet_trips.ir_cron_water_trips_diesel_ir_actions_server
+msgid "Water Trips: trucks that measure diesel"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_fuel_event__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_search
+msgid "Week"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_form
+msgid "What Happened"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_form
+msgid "What happened to the diesel"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_fuel_event__note
+msgid "What happened, in a few words. Asked for before closing the event."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_water_trip__start_time
+msgid ""
+"When the truck left the filling site (the note's time when GPS shows no "
+"run)."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_form
+msgid "Where It Stopped"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_form
+msgid "Where It Went"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_list
+msgid "Where it stopped"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.actions.act_window,help:KSW_fleet_trips.ksw_water_site_action
+msgid ""
+"Where tankers fill. Water trips are followed for the trucks of each site's "
+"BAS branch."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_form
+msgid "Who and Where"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_search
+msgid "Without Refills"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__x_can_answer
+msgid "X Can Answer"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.view_ksw_fleet_vehicle_form_trips
+msgid "diesel event(s) wait for an answer."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_water_trip.py:0
+msgid "Not enough earlier trips to compare with yet."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_water_trip.py:0
+msgid ""
+"Used %(used)s%%. This truck usually uses %(usual)s%% for this client (its "
+"last %(count)s trips there); up to %(limit)s%% is normal."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_water_trip.py:0
+msgid ""
+"Used %(used)s%%. By its last %(count)s trips to any client, this truck would"
+" use %(usual)s%% for this distance; up to %(limit)s%% is normal."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fleet_vehicle.py:0
+msgid "Diesel Events: %s"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid ""
+"Diesel events are recorded from the tracker. Only the answer can be written."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "This event is already answered, or belongs to another department."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "Write the answer first: what happened to the diesel."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "%(kind)s: %(vehicle)s"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "When"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "Level"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "Trip"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "%(level)s%% without any change"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "%(before)s%% to %(after)s%%"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "%(level)s (about %(litres)s litres)"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "A diesel event waits for your answer."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid ""
+"It may have a simple explanation: ask the driver, then write the answer on "
+"the event."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_water_trip.py:0
+msgid "Not enough earlier trips to compare with yet."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_water_trip.py:0
+msgid ""
+"Used %(used)s%%. This truck usually uses %(usual)s%% for this client (its "
+"last %(count)s trips there); up to %(limit)s%% is normal."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_water_trip.py:0
+msgid ""
+"Used %(used)s%%. By its last %(count)s trips to any client, this truck would"
+" use %(usual)s%% for this distance; up to %(limit)s%% is normal."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fleet_vehicle.py:0
+msgid "Diesel Events: %s"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid ""
+"Diesel events are recorded from the tracker. Only the answer can be written."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "This event is already answered, or belongs to another department."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "Write the answer first: what happened to the diesel."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_water_trip.py:0
+msgid "GPS shows no stop for this delivery note."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fleet_vehicle.py:0
+msgid "Water Trips: %s"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_water_site.py:0
+msgid ""
+"%s: the position is outside Saudi Arabia. Check latitude and longitude."
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_water_site.py:0
+msgid "%s: the radius is between 50 and 3,000 metres."
+msgstr ""

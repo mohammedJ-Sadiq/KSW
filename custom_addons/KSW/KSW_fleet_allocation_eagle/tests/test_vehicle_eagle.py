@@ -5,6 +5,7 @@ from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
+from odoo.addons.KSW_eagle_iot.models.eagle_api import EagleApiError
 from odoo.addons.KSW_eagle_iot.models.eagle_day import day_stats
 from odoo.addons.KSW_fleet_allocation_eagle.models.ksw_fleet_vehicle import duration_text, match_key
 from odoo.addons.KSW_fleet_allocation_eagle.models.ksw_odometer import odometer_off
@@ -104,6 +105,17 @@ class TestVehicleEagle(TransactionCase):
             [('id', '=', self.v_plate.id)], ['x_eagle_status', 'x_eagle_asset_id'])
         self.assertEqual(rows[0]['x_eagle_asset_id'][0], self.asset_plate.id)
 
+    def test_allocation_user_sees_the_diesel_level(self):
+        self.v_plate.x_eagle_asset_id = self.asset_plate
+        self.env['ksw.eagle.api']._record_engine(self.asset_plate, {'sensors': {
+            'fllvlp': {'val': 85, 'ts': 1798347903000}, 'drs': {'val': 256, 'ts': 1798347903000}}})
+        vehicle = self.v_plate.with_user(self.user)
+        data = vehicle.read(['x_eagle_fuel_level', 'x_eagle_fuel_measured', 'x_eagle_doors_open'])[0]
+        self.assertEqual(data['x_eagle_fuel_level'], 85)
+        self.assertTrue(data['x_eagle_fuel_measured'] and data['x_eagle_doors_open'])
+        action = vehicle.action_eagle_engine_readings()
+        self.assertEqual(self.env[action['res_model']].with_user(self.user).search_count(action['domain']), 1)
+
     def test_status_follows_sync(self):
         self.v_plate.x_eagle_asset_id = self.asset_plate
         self.asset_plate.status = 'offline'
@@ -163,6 +175,7 @@ class TestVehicleEagle(TransactionCase):
         Api = type(self.env['ksw.eagle.api'])
         Asset = self.env['ksw.eagle.asset']
         Asset.search([]).write({'last_sync': fields.Datetime.now()})
+        self.startPatcher(patch.object(Api, '_sync_engine', side_effect=EagleApiError('no answer')))
         with patch.object(Api, '_sync_assets') as sync:
             self.v_plate.with_user(self.user).action_eagle_refresh()
         sync.assert_not_called()

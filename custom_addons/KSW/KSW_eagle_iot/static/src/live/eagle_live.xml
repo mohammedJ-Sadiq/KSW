@@ -123,7 +123,7 @@
                                 <tr t-if="a.imei"><th>IMEI</th><td t-esc="a.imei"/></tr>
                             </table>
                             <div class="d-flex gap-2 mb-2">
-                                <button class="btn btn-sm btn-primary" t-on-click="() => props.openHistory(a.id)"><i class="fa fa-road me-1"/>Trip history</button>
+                                <button class="btn btn-sm btn-primary" t-on-click="() => props.openHistory(a.id)"><i class="fa fa-road me-1"/>Route history</button>
                                 <button class="btn btn-sm btn-secondary" t-if="a.odoo_id" t-on-click="() => props.openRecord(a.odoo_id)"><i class="fa fa-external-link me-1"/>Open asset</button>
                                 <a class="btn btn-sm btn-light" t-if="a.lat !== null" target="_blank" t-attf-href="https://www.google.com/maps?q={{a.lat}},{{a.lng}}"><i class="fa fa-map"/></a>
                             </div>
@@ -209,15 +209,15 @@
                     </div>
                     <div class="d-flex flex-wrap gap-2 p-2 border-bottom">
                         <div class="o_ksw_kpi"><span class="o_ksw_kpi_value"><t t-esc="num(tt.distance_km, 1)"/> km</span><span class="o_ksw_kpi_label">Distance</span></div>
-                        <div class="o_ksw_kpi"><span class="o_ksw_kpi_value" t-esc="tt.trips"/><span class="o_ksw_kpi_label">Trips</span></div>
+                        <div class="o_ksw_kpi"><span class="o_ksw_kpi_value" t-esc="tt.trips"/><span class="o_ksw_kpi_label">Drives</span></div>
                         <div class="o_ksw_kpi"><span class="o_ksw_kpi_value" t-esc="fmtDuration(tt.driving_s)"/><span class="o_ksw_kpi_label">Driving</span></div>
                         <div class="o_ksw_kpi"><span class="o_ksw_kpi_value"><t t-esc="num(tt.max_speed)"/></span><span class="o_ksw_kpi_label">Max km/h</span></div>
                         <div class="o_ksw_kpi"><span class="o_ksw_kpi_value"><t t-esc="num(tt.avg_speed)"/></span><span class="o_ksw_kpi_label">Avg km/h</span></div>
                         <div class="o_ksw_kpi"><span class="o_ksw_kpi_value" t-esc="tt.points"/><span class="o_ksw_kpi_label">GPS points</span></div>
                     </div>
                     <div class="p-2">
-                        <div class="fw-bold mb-1">Trip log</div>
-                        <div t-if="!state.data.trips.length" class="small text-muted">No trips: the asset did not move in this period.</div>
+                        <div class="fw-bold mb-1">Drive log</div>
+                        <div t-if="!state.data.trips.length" class="small text-muted">No drives: the asset did not move in this period.</div>
                         <t t-foreach="state.data.trips" t-as="trip" t-key="trip_index">
                             <div class="o_ksw_asset_row border rounded p-2 mb-2 small" t-att-class="{'selected': state.tripIndex === trip_index}" t-on-click="() => this.focusTrip(trip_index)">
                                 <div class="d-flex">
@@ -316,7 +316,7 @@
                     </div>
                 </div>
             </div>
-            <p class="text-muted small mt-3">Reports are requested on the Eagle-IoT platform (or by its schedules); this page lists them and links the files. Trip, stop and speed figures for any asset and period are on the Trip History tab.</p>
+            <p class="text-muted small mt-3">Reports are requested on the Eagle-IoT platform (or by its schedules); this page lists them and links the files. Drive, stop and speed figures for any asset and period are on the Route History tab.</p>
         </div>
     </t>
 

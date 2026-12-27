@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 
 class KswVehicleHandoverReportWizard(models.TransientModel):
@@ -21,7 +22,7 @@ class KswVehicleHandoverReportWizard(models.TransientModel):
     def _check_dates(self):
         for wizard in self:
             if wizard.date_from > wizard.date_to:
-                raise UserError(_('The start date is after the end date.'))
+                raise at_field(UserError(_('The start date is after the end date.')), wizard, 'date_from')
 
     def _domain(self):
         self.ensure_one()

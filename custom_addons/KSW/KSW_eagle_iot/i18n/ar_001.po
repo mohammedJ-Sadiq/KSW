@@ -224,10 +224,10 @@ msgstr "عدد الأصول"
 #: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.res_config_settings_view_form
 msgid ""
 "Assets, drivers, devices, geofences and reports are refreshed every 30 "
-"minutes. The live map and trip history always read Eagle directly."
+"minutes. The live map and route history always read Eagle directly."
 msgstr ""
 "تُحدَّث الأصول والسائقون والأجهزة والنطاقات الجغرافية والتقارير كل 30 دقيقة."
-" أما الخريطة المباشرة وسجل الرحلات فيُقرآن من Eagle مباشرة دائماً."
+" أما الخريطة المباشرة وسجل المسار فيُقرآن من Eagle مباشرة دائماً."
 
 #. module: KSW_eagle_iot
 #: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_driver__asset_ids
@@ -475,11 +475,13 @@ msgstr "السجلات اليومية"
 #. module: KSW_eagle_iot
 #: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__date
 #: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_day_view_search
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_engine_reading_view_search
 msgid "Date"
 msgstr "التاريخ"
 
 #. module: KSW_eagle_iot
 #: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_day_view_search
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_engine_reading_view_search
 msgid "Day"
 msgstr "اليوم"
 
@@ -889,10 +891,10 @@ msgstr "ينتهي"
 #: model_terms:ir.actions.act_window,help:KSW_eagle_iot.ksw_eagle_asset_day_action
 msgid ""
 "Every night Eagle IoT records what each tracked vehicle did the day before: distance, driving and\n"
-"               idling time, trips and top speed. The first records appear the morning after the connection is set."
+"               idling time, drives and top speed. The first records appear the morning after the connection is set."
 msgstr ""
 "يسجّل Eagle IoT كل ليلة ما قامت به كل مركبة متتبَّعة في اليوم السابق: "
-"المسافة ومدة القيادة والتشغيل دون حركة والرحلات وأعلى سرعة. تظهر أولى "
+"المسافة ومدة القيادة والتشغيل دون حركة والتحركات وأعلى سرعة. تظهر أولى "
 "السجلات صباح اليوم التالي لإعداد الاتصال."
 
 #. module: KSW_eagle_iot
@@ -1150,6 +1152,8 @@ msgstr "المحرك"
 
 #. module: KSW_eagle_iot
 #: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_search
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_engine_reading__ignition
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_engine_reading_view_search
 msgid "Ignition On"
 msgstr "المحرك يعمل"
 
@@ -1334,6 +1338,7 @@ msgstr "الخريطة المباشرة"
 #. odoo-javascript
 #: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
 #: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__location_name
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_engine_reading__location_name
 msgid "Location"
 msgstr "الموقع"
 
@@ -1502,8 +1507,8 @@ msgstr "لا توجد تقارير بعد"
 #. module: KSW_eagle_iot
 #. odoo-javascript
 #: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
-msgid "No trips: the asset did not move in this period."
-msgstr "لا توجد رحلات: لم يتحرك الأصل في هذه الفترة."
+msgid "No drives: the asset did not move in this period."
+msgstr "لا توجد تحركات: لم يتحرك الأصل في هذه الفترة."
 
 #. module: KSW_eagle_iot
 #: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_geofence__shape_json
@@ -1687,6 +1692,7 @@ msgstr "بطاقة RFID / iButton"
 
 #. module: KSW_eagle_iot
 #: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_sensor__reading_time
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_engine_reading__reading_time
 msgid "Read At"
 msgstr "وقت القراءة"
 
@@ -1790,12 +1796,12 @@ msgstr "التقارير"
 #: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
 msgid ""
 "Reports are requested on the Eagle-IoT platform (or by its schedules); this "
-"page lists them and links the files. Trip, stop and speed figures for any "
-"asset and period are on the Trip History tab."
+"page lists them and links the files. Drive, stop and speed figures for any "
+"asset and period are on the Route History tab."
 msgstr ""
 "تُطلب التقارير من منصة Eagle-IoT (أو من جداولها)، وتعرضها هذه الصفحة مع "
-"روابط ملفاتها. أرقام الرحلات والتوقفات والسرعة لأي أصل وأي فترة موجودة في "
-"تبويب سجل الرحلات."
+"روابط ملفاتها. أرقام التحركات والتوقفات والسرعة لأي أصل وأي فترة موجودة في "
+"تبويب سجل المسار."
 
 #. module: KSW_eagle_iot
 #: model_terms:ir.actions.act_window,help:KSW_eagle_iot.ksw_eagle_report_action
@@ -2084,10 +2090,10 @@ msgstr "اختبار الاتصال"
 #. module: KSW_eagle_iot
 #: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.res_config_settings_view_form
 msgid ""
-"The API key gives vehicles, live positions, trip history, drivers and reports.\n"
+"The API key gives vehicles, live positions, route history, drivers and reports.\n"
 "                                    Geofences, sites, devices, trailers, report schedules and fuel analytics need the user login."
 msgstr ""
-"يتيح مفتاح الربط المركبات والمواقع المباشرة وسجل الرحلات والسائقين "
+"يتيح مفتاح الربط المركبات والمواقع المباشرة وسجل المسار والسائقين "
 "والتقارير. أما النطاقات الجغرافية والفروع والأجهزة والتريلات وجداول التقارير"
 " وتحليلات الوقود فتحتاج إلى دخول المستخدم."
 
@@ -2130,8 +2136,8 @@ msgstr ""
 
 #. module: KSW_eagle_iot
 #: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_asset_day__used
-msgid "The vehicle drove that day (at least one trip)."
-msgstr "تحركت المركبة في ذلك اليوم (رحلة واحدة على الأقل)."
+msgid "The vehicle drove that day (at least one drive)."
+msgstr "تحركت المركبة في ذلك اليوم (تحرك واحد على الأقل)."
 
 #. module: KSW_eagle_iot
 #. odoo-javascript
@@ -2236,6 +2242,8 @@ msgstr "الإجمالي"
 #: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__asset_id
 #: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_day_view_search
 #: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_form
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_engine_reading__asset_id
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_engine_reading_view_search
 msgid "Tracker"
 msgstr "جهاز التتبع"
 
@@ -2265,33 +2273,33 @@ msgstr "التريلات"
 #. odoo-javascript
 #: code:addons/KSW_eagle_iot/static/src/live/eagle_live.js:0
 #: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_form
-msgid "Trip History"
-msgstr "سجل الرحلات"
+msgid "Route History"
+msgstr "سجل المسار"
 
 #. module: KSW_eagle_iot
 #. odoo-javascript
 #: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
 #: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_list
-msgid "Trip history"
-msgstr "سجل الرحلات"
+msgid "Route history"
+msgstr "سجل المسار"
 
 #. module: KSW_eagle_iot
 #. odoo-javascript
 #: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
-msgid "Trip log"
-msgstr "سجل الرحلة"
+msgid "Drive log"
+msgstr "سجل التحركات"
 
 #. module: KSW_eagle_iot
 #. odoo-javascript
 #: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
 #: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__trip_count
-msgid "Trips"
-msgstr "الرحلات"
+msgid "Drives"
+msgstr "التحركات"
 
 #. module: KSW_eagle_iot
 #: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset_day__overspeed_count
-msgid "Trips over 120 km/h"
-msgstr "رحلات فوق 120 كم/س"
+msgid "Drives over 120 km/h"
+msgstr "تحركات فوق 120 كم/س"
 
 #. module: KSW_eagle_iot
 #: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_geofence__geofence_type
@@ -2534,3 +2542,122 @@ msgstr "· المحرك"
 #: code:addons/KSW_eagle_iot/static/src/live/eagle_live.xml:0
 msgid "· Odometer"
 msgstr "· عداد المسافة"
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_engine_reading__fuel_level
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__fuel_level
+msgid "Diesel Level (%)"
+msgstr "مستوى الديزل (%)"
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_engine_reading_view_graph
+msgid "Diesel Level"
+msgstr "مستوى الديزل"
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_engine_reading__fuel_measured
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__fuel_measured
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_engine_reading_view_search
+msgid "Diesel Measured"
+msgstr "الديزل مقاس"
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_engine_reading__fuel_change
+msgid "Diesel Change (%)"
+msgstr "تغير الديزل (%)"
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_engine_reading__fuel_change
+msgid "Difference from the previous reading, in points of the tank: a refill is positive, consumption is negative."
+msgstr "الفرق عن القراءة السابقة كنسبة من سعة الخزان: التعبئة موجبة والاستهلاك سالب."
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_engine_reading__engine_rpm
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__engine_rpm
+msgid "Engine RPM"
+msgstr "دورات المحرك في الدقيقة"
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_engine_reading__engine_temp
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__engine_temp
+msgid "Engine Temperature (°C)"
+msgstr "حرارة المحرك (°م)"
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_engine_reading__doors_open
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__doors_open
+msgid "Door Open"
+msgstr "باب مفتوح"
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_engine_reading__odometer_km
+msgid "Tracker Odometer (km)"
+msgstr "عداد جهاز التتبع (كم)"
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__engine_data
+msgid "CANBUS Data"
+msgstr "بيانات CANBUS"
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,help:KSW_eagle_iot.field_ksw_eagle_asset__engine_data
+msgid "The tracker is wired to the truck's CANBUS or a diesel sensor and sends engine data. Noticed by itself at the sync after the installation."
+msgstr "جهاز التتبع موصول بنظام CANBUS في الشاحنة أو بحساس ديزل ويرسل بيانات المحرك. يُكتشف تلقائياً عند أول مزامنة بعد التركيب."
+
+#. module: KSW_eagle_iot
+#: model:ir.model.fields,field_description:KSW_eagle_iot.field_ksw_eagle_asset__engine_read_on
+msgid "Engine Data Read At"
+msgstr "وقت قراءة بيانات المحرك"
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_form
+msgid "Diesel and Engine"
+msgstr "الديزل والمحرك"
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_form
+msgid "Diesel History"
+msgstr "سجل الديزل"
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.ui.view,arch_db:KSW_eagle_iot.ksw_eagle_asset_view_search
+msgid "With CANBUS Data"
+msgstr "لديها بيانات CANBUS"
+
+#. module: KSW_eagle_iot
+#: model:ir.ui.menu,name:KSW_eagle_iot.menu_ksw_eagle_reports_engine
+#: model:ir.actions.act_window,name:KSW_eagle_iot.ksw_eagle_engine_reading_action
+msgid "Diesel and Engine Readings"
+msgstr "قراءات الديزل والمحرك"
+
+#. module: KSW_eagle_iot
+#: model:ir.model,name:KSW_eagle_iot.model_ksw_eagle_engine_reading
+msgid "Diesel and Engine Reading (Eagle-IoT)"
+msgstr "قراءة الديزل والمحرك (Eagle-IoT)"
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.actions.act_window,help:KSW_eagle_iot.ksw_eagle_engine_reading_action
+msgid "No engine readings yet"
+msgstr "لا توجد قراءات للمحرك بعد"
+
+#. module: KSW_eagle_iot
+#: model_terms:ir.actions.act_window,help:KSW_eagle_iot.ksw_eagle_engine_reading_action
+msgid "Vehicles whose tracker is wired to the truck's CANBUS are read at every Eagle sync: diesel level,\n               engine RPM and temperature, and doors."
+msgstr "المركبات التي وُصل جهاز تتبعها بنظام CANBUS تُقرأ عند كل مزامنة مع Eagle: مستوى الديزل ودورات المحرك وحرارته والأبواب."
+
+#. module: KSW_eagle_iot
+#: model:ir.model.constraint,message:KSW_eagle_iot.constraint_ksw_eagle_engine_reading_asset_time_uniq
+msgid "This reading is already stored."
+msgstr "هذه القراءة محفوظة من قبل."
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_engine.py:0
+msgid "Diesel and Engine: %s"
+msgstr "الديزل والمحرك: %s"
+
+#. module: KSW_eagle_iot
+#. odoo-python
+#: code:addons/KSW_eagle_iot/models/eagle_day.py:0
+msgid "%(n)s daily record(s) built, %(left)s left"
+msgstr "تم إنشاء %(n)s سجل يومي، والمتبقي %(left)s"

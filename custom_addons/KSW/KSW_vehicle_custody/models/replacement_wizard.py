@@ -4,6 +4,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from odoo.addons.KSW_fleet_allocation.models.ksw_fleet_request import VEHICLE_TYPES
+from odoo.addons.KSW_form_guide import at_field
 
 from .ksw_vehicle_custody_request import OPEN_STATES
 
@@ -147,12 +148,16 @@ class KswVehicleReplacementWizard(models.TransientModel):
         replacement = self.replacement_id.sudo()
         if self.source == 'department':
             if not replacement:
-                raise UserError(_('Choose the free vehicle, or ask the GM for one.'))
+                raise at_field(
+                    UserError(_('Choose the free vehicle, or ask the GM for one.')), self, 'replacement_id')
             if replacement not in self.allowed_replacement_ids:
-                raise UserError(_('%(r)s is not a free vehicle of %(d)s.', r=replacement.name,
-                                  d=vehicle.x_department_id.name))
+                raise at_field(
+                    UserError(_('%(r)s is not a free vehicle of %(d)s.', r=replacement.name,
+                                d=vehicle.x_department_id.name)), self, 'replacement_id')
         elif not (self.vehicle_type and self.note):
-            raise UserError(_('Give the vehicle type wanted and the reason, so the GM knows why.'))
+            raise at_field(
+                UserError(_('Give the vehicle type wanted and the reason, so the GM knows why.')),
+                self, 'note' if self.vehicle_type else 'vehicle_type')
         if self.outcome == 'fix':
             repair = self._repair_of(vehicle) or self._raise_repair(vehicle)
             if self.source == 'gm':
@@ -165,7 +170,7 @@ class KswVehicleReplacementWizard(models.TransientModel):
                 problems = Form._ksw_driver_problems(driver, replacement, vehicle.x_department_id,
                                                      giving_back=vehicle)
                 if problems:
-                    raise UserError('\n'.join(problems))
+                    raise at_field(UserError('\n'.join(problems)), self, 'replacement_id')
                 Form._ksw_check_documents(driver, replacement, False, {}, can_request=False)
             raised = [self._release(vehicle, driver)]
             if self.source == 'gm':
@@ -184,7 +189,9 @@ class KswVehicleReplacementWizard(models.TransientModel):
             raise UserError(_('No workshop request is open for %s, and you may not raise one: ask the workshop.',
                               vehicle.name))
         if not self.repair_description:
-            raise UserError(_('No workshop request is open for %s: say what needs fixing.', vehicle.name))
+            raise at_field(
+                UserError(_('No workshop request is open for %s: say what needs fixing.', vehicle.name)),
+                self, 'repair_description')
         return Repair.create({
             'vehicle_id': vehicle.id, 'vehicle_type': vehicle.vehicle_type, 'client_id': vehicle.client_id.id,
             'description': self.repair_description,

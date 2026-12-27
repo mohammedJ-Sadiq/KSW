@@ -6071,7 +6071,7 @@ msgstr ""
 
 #. module: KSW_payroll
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_steps
-msgid "Recompute every draft payslip not yet sent to the bank?"
+msgid "Read the attendance again and recompute every draft payslip not yet sent to the bank?"
 msgstr ""
 
 #. module: KSW_payroll
@@ -7326,4 +7326,52 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_payroll/models/salary_bank_account.py:0
 msgid "the person named in Settings"
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_run_steps.py:0
+msgid "Attendance changed, payslip not updated"
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_run_steps.py:0
+msgid "Updated from the attendance sheet"
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_run_steps.py:0
+msgid "Net %(before)s → %(after)s"
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/attendance_sheet.py:0
+msgid "The attendance sheet was sent to payroll by %(user)s."
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/attendance_sheet.py:0
+msgid "The attendance sheet is back in draft (%(user)s): until it is sent again the month counts as absent."
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/attendance_sheet.py:0
+msgid "Payslip %(slip)s now uses this sheet."
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/attendance_sheet.py:0
+msgid "Payslip %(slip)s was already sent to the bank, so it was not changed. Payroll corrects it with a Payslip Revision."
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/attendance_sheet.py:0
+msgid "Payslip %(slip)s could not be updated. Payroll sees the reason on the payslip."
 msgstr ""

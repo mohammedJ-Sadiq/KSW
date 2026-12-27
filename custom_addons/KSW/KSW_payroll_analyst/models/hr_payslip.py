@@ -56,6 +56,11 @@ class HrPayslip(models.Model):
                         ('run_id', '=', False)]).unlink()
         Finding.create(vals_list)
 
+    def _ksw_refresh_checks(self):
+        super()._ksw_refresh_checks()
+        for run in self.payslip_run_id:
+            run._ksw_recheck_slips(self.filtered(lambda s: s.payslip_run_id == run))
+
     @api.depends('x_finding_ids.state')
     def _compute_open_finding_count(self):
         for slip in self:
