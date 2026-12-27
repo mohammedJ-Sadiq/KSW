@@ -37,6 +37,7 @@ Two rules learned the hard way and encoded here:
 """
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.addons.KSW_form_guide import at_field
 
 CALCULATION = [
     ('fixed', 'Fixed amount'),
@@ -326,10 +327,10 @@ class KswPayComponent(models.Model):
         """
         for rec in self:
             if rec.entries_import_only and not rec.importer:
-                raise ValidationError(_(
+                raise at_field(ValidationError(_(
                     "'%(name)s' is set to be filled by import only, so it "
                     "needs an Import Source — otherwise its components can "
-                    "never be filled at all.", name=rec.name))
+                    "never be filled at all.", name=rec.name)), rec, 'importer')
 
 
     @api.onchange('wage_unit')
@@ -352,10 +353,10 @@ class KswPayComponent(models.Model):
     def _check_calculation(self):
         for rec in self:
             if rec.calculation == 'wage_rate' and not rec.divisor:
-                raise ValidationError(_(
+                raise at_field(ValidationError(_(
                     "'%(name)s' derives its rate from the salary, so it needs "
                     "a divisor (KSW uses 240 for hours, 30 for days).",
-                    name=rec.name))
+                    name=rec.name)), rec, 'divisor')
             if rec.calculation == 'wage_rate':
                 is_day_divisor = rec.divisor <= DAY_DIVISOR_MAX
                 if (rec.wage_unit == 'day') != is_day_divisor:
@@ -370,9 +371,9 @@ class KswPayComponent(models.Model):
                         other=_('day') if is_day_divisor else _('hour'),
                         divisor=rec.divisor))
             if rec.calculation == 'tiered' and not rec.tier_ids:
-                raise ValidationError(_(
+                raise at_field(ValidationError(_(
                     "'%(name)s' is tiered but has no rate tiers configured.",
-                    name=rec.name))
+                    name=rec.name)), rec, 'tier_ids')
 
     # ------------------------------------------------------------------
     # The resolver — the whole point of this model

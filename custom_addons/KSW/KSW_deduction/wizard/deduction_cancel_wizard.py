@@ -2,6 +2,7 @@ from markupsafe import Markup
 
 from odoo import _, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 
 class KswDeductionCancelWizard(models.TransientModel):
@@ -16,7 +17,7 @@ class KswDeductionCancelWizard(models.TransientModel):
     def action_confirm(self):
         self.ensure_one()
         if not (self.reason or '').strip():
-            raise UserError(_('Write why this deduction is cancelled.'))
+            raise at_field(UserError(_('Write why this deduction is cancelled.')), self, 'reason')
         deduction = self.deduction_id
         deduction.with_context(ksw_cancel_reason=self.reason).action_cancel()
         deduction.sudo().message_post(

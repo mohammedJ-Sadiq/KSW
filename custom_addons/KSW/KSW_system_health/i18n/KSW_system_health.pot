@@ -1,0 +1,310 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 08:04+0000\n"
+"PO-Revision-Date: 2026-12-26 08:04+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: KSW_system_health
+#. odoo-python
+#: code:addons/KSW_system_health/models/ksw_health_check.py:0
+msgid "%(name)s has not succeeded for %(hours)s hours. %(todo)s"
+msgstr ""
+
+#. module: KSW_system_health
+#. odoo-python
+#: code:addons/KSW_system_health/models/ksw_health_check.py:0
+msgid "%s is working again."
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__active
+msgid "Active"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__alerted_on
+msgid "Alerted On"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ksw.health.check,name:KSW_system_health.check_backup_onedrive
+msgid "Backup copy on OneDrive"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__code
+msgid "Code"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.constraint,message:KSW_system_health.constraint_ksw_health_check_code_unique
+msgid "Each check has its own code."
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,help:KSW_system_health.field_ksw_health_check__owner_ids
+msgid "Empty: the Settings administrators."
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields.selection,name:KSW_system_health.selection__ksw_health_check__state__ok
+msgid "Good"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__hours_since
+msgid "Hours Since"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__id
+msgid "ID"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,help:KSW_system_health.field_ksw_health_check__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,help:KSW_system_health.field_ksw_health_check__message_has_error
+#: model:ir.model.fields,help:KSW_system_health.field_ksw_health_check__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__last_note
+msgid "Last Note"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__last_success
+msgid "Last Success"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__name
+msgid "Name"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ksw.health.check,name:KSW_system_health.check_backup_full
+msgid "Nightly backup"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ksw.health.check,what_to_do:KSW_system_health.check_backup_full
+msgid ""
+"No fresh copy of the system exists. Ask IT to read the backup log on the "
+"server and to check that the backup computer (192.168.1.111) is reachable."
+msgstr ""
+
+#. module: KSW_system_health
+#: model_terms:ir.ui.view,arch_db:KSW_system_health.ksw_health_check_view_form
+msgid "No success for"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields.selection,name:KSW_system_health.selection__ksw_health_check__state__waiting
+msgid "Not reporting yet"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,help:KSW_system_health.field_ksw_health_check__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,help:KSW_system_health.field_ksw_health_check__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__rating_ids
+msgid "Ratings"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: KSW_system_health
+#: model_terms:ir.ui.view,arch_db:KSW_system_health.ksw_health_check_view_form
+msgid "Settings administrators"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__state
+msgid "State"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields.selection,name:KSW_system_health.selection__ksw_health_check__state__late
+msgid "Stopped"
+msgstr ""
+
+#. module: KSW_system_health
+#. odoo-python
+#: code:addons/KSW_system_health/models/ksw_health_check.py:0
+msgid "Stopped: %s"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.actions.act_window,name:KSW_system_health.action_ksw_health_check
+#: model:ir.ui.menu,name:KSW_system_health.menu_ksw_health_check
+#: model_terms:ir.ui.view,arch_db:KSW_system_health.ksw_health_check_view_list
+msgid "System Health"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model,name:KSW_system_health.model_ksw_health_check
+#: model_terms:ir.ui.view,arch_db:KSW_system_health.ksw_health_check_view_form
+msgid "System Health Check"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.actions.server,name:KSW_system_health.cron_health_check_ir_actions_server
+msgid "System Health: warn when a job has stopped"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__owner_ids
+msgid "Tell"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ksw.health.check,what_to_do:KSW_system_health.check_backup_onedrive
+msgid ""
+"The copy outside the building is not being updated. The OneDrive sign-in may"
+" have expired: connect it again on the server."
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,help:KSW_system_health.field_ksw_health_check__code
+msgid "The job uses it to report that it succeeded."
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,help:KSW_system_health.field_ksw_health_check__max_age_hours
+msgid "The longest time without a success before the people below are told."
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__x_is_pending_my_action
+#: model_terms:ir.ui.view,arch_db:KSW_system_health.ksw_health_check_view_search
+msgid "Waiting for Me"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__max_age_hours
+msgid "Warn After (Hours)"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,help:KSW_system_health.field_ksw_health_check__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: KSW_system_health
+#: model:ir.model.fields,field_description:KSW_system_health.field_ksw_health_check__what_to_do
+msgid "What To Do"
+msgstr ""
+
+#. module: KSW_system_health
+#: model_terms:ir.ui.view,arch_db:KSW_system_health.ksw_health_check_view_form
+msgid "hours."
+msgstr ""

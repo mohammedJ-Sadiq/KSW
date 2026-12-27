@@ -32,6 +32,7 @@ from markupsafe import Markup, escape
 from odoo import _, SUPERUSER_ID, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools.misc import format_date, formatLang
+from odoo.addons.KSW_form_guide import at_field
 
 from .ksw_commission_lock import (
     HANDED_STATES, check_period_unlocked, gm_for_department,
@@ -52,7 +53,7 @@ BATCH_STATES = [
 
 class KswPayBatch(models.Model):
     _name = 'ksw.pay.batch'
-    _WORKFLOW_FIELDS = frozenset({'state', 'submitted_by', 'submitted_date'})
+    _WORKFLOW_FIELDS = frozenset({'state', 'submitted_by', 'submitted_date', 'handed_over_date'})
     _description = 'Component'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'period desc, component_id, id desc'
@@ -614,13 +615,13 @@ class KswPayBatch(models.Model):
         for rec in self:
             scope = rec.component_id.scope
             if scope == 'department' and not rec.department_id:
-                raise ValidationError(_(
+                raise at_field(ValidationError(_(
                     "'%(name)s' is recorded per department, so this component "
-                    "needs one.", name=rec.component_id.name))
+                    "needs one.", name=rec.component_id.name)), rec, 'department_id')
             if scope == 'site' and not rec.site_id:
-                raise ValidationError(_(
+                raise at_field(ValidationError(_(
                     "'%(name)s' is recorded per work site, so this component "
-                    "needs one.", name=rec.component_id.name))
+                    "needs one.", name=rec.component_id.name)), rec, 'site_id')
 
     @api.constrains('component_id', 'period', 'department_id', 'site_id')
     def _check_unique_scope(self):
@@ -932,9 +933,9 @@ class KswPayBatch(models.Model):
                 raise UserError(_(
                     "Only a draft component can be submitted."))
             if not rec.entry_ids:
-                raise UserError(_(
+                raise at_field(UserError(_(
                     "There is nothing to submit — %(name)s has no entries.",
-                    name=rec.name))
+                    name=rec.name)), rec, 'entry_ids')
             rec._check_component_rights()
             check_period_unlocked(self.env, rec.period, _("Submitting"),
                                   gm=rec._lock_gm())
@@ -2048,11 +2049,11 @@ class KswPayEntry(models.Model):
                 # Zero is how people try to cancel a line, so the refusal
                 # has to name the way that works, or the rejected value
                 # stays in the form and every later save fails on it too.
-                raise ValidationError(_(
+                raise at_field(ValidationError(_(
                     "%(label)s must be greater than zero. To remove a line, "
                     "press Discard, then delete it with the bin icon at the "
                     "end of its row.",
-                    label=rec.component_id.qty_label or _('Quantity')))
+                    label=rec.component_id.qty_label or _('Quantity'))), rec, 'quantity')
 
     @api.constrains('option_id', 'component_id')
     def _check_option(self):
@@ -2061,11 +2062,11 @@ class KswPayEntry(models.Model):
             if not component:
                 continue
             if component.has_options and not rec.option_id:
-                raise ValidationError(_(
+                raise at_field(ValidationError(_(
                     "Every %(name)s row has to say which one it is: "
                     "%(options)s.",
                     name=component.name,
-                    options=', '.join(component.option_ids.mapped('name'))))
+                    options=', '.join(component.option_ids.mapped('name')))), rec, 'option_id')
             if rec.option_id and rec.option_id.component_id != component:
                 raise ValidationError(_(
                     "'%(option)s' is not one of %(name)s's choices.",
@@ -2240,17 +2241,17 @@ class KswPayEntry(models.Model):
     def _check_date_required(self):
         for rec in self:
             if rec.component_id.needs_date and not rec.date:
-                raise ValidationError(_(
+                raise at_field(ValidationError(_(
                     "%(name)s is recorded per occurrence, so each entry needs "
-                    "a date.", name=rec.component_id.name))
+                    "a date.", name=rec.component_id.name)), rec, 'date')
 
     @api.constrains('reason', 'component_id')
     def _check_reason_required(self):
         for rec in self:
             if rec.component_id.needs_reason and not (rec.reason or '').strip():
-                raise ValidationError(_(
+                raise at_field(ValidationError(_(
                     "%(name)s needs a reason on every entry.",
-                    name=rec.component_id.name))
+                    name=rec.component_id.name)), rec, 'reason')
 
     # ------------------------------------------------------------------
     # CRUD — a submitted batch is closed to its supervisor

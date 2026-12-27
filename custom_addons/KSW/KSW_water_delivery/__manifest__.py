@@ -1,6 +1,6 @@
 {
     'name': 'KSW Water Delivery Notes',
-    'version': '19.0.1.37.0',
+    'version': '19.0.1.37.1',
     'summary': 'Issue the water delivery note at the client, online or off',
     'description': """
 Water Delivery Notes
@@ -22,6 +22,7 @@ accounting the finished list.
     'author': 'Mohammed Albadr',
     'category': 'Inventory/Delivery',
     'depends': [
+        'KSW_form_guide',
         'sale_management',
         'sale_stock',
         'stock',

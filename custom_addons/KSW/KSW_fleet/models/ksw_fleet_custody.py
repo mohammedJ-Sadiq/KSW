@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 
 class KswFleetVehicleCustody(models.Model):
@@ -166,4 +167,6 @@ class HrEmployee(models.Model):
             if employee.x_vehicle_limit < 1:
                 raise UserError(_('An employee may hold at least one vehicle.'))
             if employee.x_vehicle_limit > 1 and not (employee.x_vehicle_limit_reason or '').strip():
-                raise UserError(_('Say why %s may hold more than one vehicle.', employee.name))
+                raise at_field(
+                    UserError(_('Say why %s may hold more than one vehicle.', employee.name)),
+                    employee, 'x_vehicle_limit_reason')

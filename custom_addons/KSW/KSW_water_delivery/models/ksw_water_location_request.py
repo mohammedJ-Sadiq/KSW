@@ -2,6 +2,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 DISPATCHER_GROUP = 'KSW_water_delivery.group_water_dispatcher'
 ASSISTANT_GROUP = 'KSW_base_security.group_manager_assistant'
@@ -292,7 +293,9 @@ class KswWaterLocationRequest(models.Model):
             if request.state != 'pending':
                 raise UserError(_('Only a location waiting for approval can be rejected.'))
             if not request.reject_reason:
-                raise UserError(_('Write the reason for rejecting it first, so the driver knows.'))
+                raise at_field(
+                    UserError(_('Write the reason for rejecting it first, so the driver knows.')),
+                    request, 'reject_reason')
             request.write({
                 'state': 'rejected',
                 'reviewed_by': self.env.user.id,

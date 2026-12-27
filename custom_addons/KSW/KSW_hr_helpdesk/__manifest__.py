@@ -1,6 +1,6 @@
 {
     'name': 'KSW HR Desk',
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.2.2',
     'author': 'Mohammed Albadr',
     'category': 'Human Resources',
     'summary': 'Employees ask HR: certificates, questions, data changes, government services, '
@@ -26,6 +26,7 @@ HRSD run HR cases (design review, 16 Dec 2026):
 * Home "Waiting for you", Waiting for Me worklists, an Overview page
 """,
     'depends': [
+        'KSW_form_guide',
         'KSW_service_desk', 'KSW_base_security', 'KSW_backend_theme',
         'KSW_erp_dashboard', 'KSW_payroll', 'KSW_facilities', 'KSW_fleet_allocation',
     ],

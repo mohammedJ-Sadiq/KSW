@@ -18,6 +18,7 @@ from markupsafe import Markup, escape
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.addons.KSW_form_guide import at_field
 
 from .ksw_salesperson_profile import LINE_TYPE_SELECTION, ROLE_SELECTION
 
@@ -239,7 +240,7 @@ class KswSalesCommissionSheet(models.Model):
                 'The commission sheet must be in draft state to pull '
                 'from BAS.'))
         if not self.period:
-            raise UserError(_('Set the period before pulling from BAS.'))
+            raise at_field(UserError(_('Set the period before pulling from BAS.')), self, 'period')
 
         # New rep codes and renamed labels first, so attribution never runs
         # on a stale mapping.

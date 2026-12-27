@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 
 def _job_warning(release_lines, addition_line):
@@ -98,7 +99,7 @@ class KswEmployeeAdditionDecisionWizard(models.TransientModel):
         self.ensure_one()
         if self.decision == 'fill':
             if not self.release_line_ids:
-                raise UserError(_('Choose the released employees to give.'))
+                raise at_field(UserError(_('Choose the released employees to give.')), self, 'release_line_ids')
             self.release_line_ids._ksw_decide('transfer', addition_line=self.addition_line_id,
                                               effective_date=self.effective_date, note=self.note)
         else:

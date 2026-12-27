@@ -46,6 +46,7 @@ from markupsafe import Markup, escape
 
 from odoo import _, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 _logger = logging.getLogger(__name__)
 
@@ -84,9 +85,9 @@ class KswSalesCommissionImportWizard(models.TransientModel):
         if not openpyxl:
             raise UserError(_('openpyxl is required for Excel import.'))
         if not self.sales_file and not self.collection_file:
-            raise UserError(_(
+            raise at_field(UserError(_(
                 'Please upload at least one Excel file '
-                '(Sales and/or Collection).'))
+                '(Sales and/or Collection).')), self, 'sales_file')
 
         sheet = self.sheet_id
         if sheet.state != 'draft':

@@ -37,9 +37,12 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
+from odoo.addons.KSW_form_guide import at_field
 
-#: Context key the request uses to write the status — the only writer.
+#: Context key the request uses to write the status — the only writer. Its
+#: value is the token below, never True: a client can send True.
 _DECISION_CTX = '_ksw_commission_only_decision'
+_DECISION_STEP = object()
 
 #: Deduction states the status can be asked for or decided on.
 _OPEN_STATES = ('draft', 'active')
@@ -112,7 +115,7 @@ class KswDeductionCommissionOnly(models.Model):
     def _pending_domain(self):
         return Domain([
             ('state', '=', 'pending_gm'),
-            ('gm_user_id', '=', self.env.uid),
+            ('gm_user_id', 'in', self.env.user._ksw_signs_for_ids()),
             ('deduction_state', 'in', list(_OPEN_STATES)),
         ])
 
@@ -120,9 +123,10 @@ class KswDeductionCommissionOnly(models.Model):
     @api.depends('state', 'gm_user_id', 'deduction_state', 'requested_by')
     def _compute_is_pending_my_action(self):
         uid = self.env.uid
+        signs_for = self.env.user._ksw_signs_for_ids()
         for rec in self:
             rec.x_is_pending_my_action = (
-                rec.state == 'pending_gm' and rec.gm_user_id.id == uid
+                rec.state == 'pending_gm' and rec.gm_user_id.id in signs_for
                 and rec.deduction_state in _OPEN_STATES)
             rec.x_can_withdraw = (rec.state == 'pending_gm'
                                   and rec.requested_by.id == uid)
@@ -155,7 +159,7 @@ class KswDeductionCommissionOnly(models.Model):
                     'A commission-only request is changed only through its '
                     'buttons.'))
             for rec in self:
-                if rec.state != 'pending_gm' or rec.gm_user_id != self.env.user:
+                if rec.state != 'pending_gm' or rec.gm_user_id.id not in self.env.user._ksw_signs_for_ids():
                     raise UserError(_(
                         'Only %(gm)s can write the decision note, and only '
                         'while the request is waiting.',
@@ -176,7 +180,10 @@ class KswDeductionCommissionOnly(models.Model):
         if self.env.su:
             return
         for rec in self:
-            if rec.gm_user_id != self.env.user:
+            if rec.gm_user_id != self.env.user and rec.requested_by == self.env.user:
+                raise UserError(_('You asked for this: %(gm)s decides it, not whoever signs for the GM.',
+                                  gm=rec.gm_user_id.name or _('the General Manager')))
+            if rec.gm_user_id.id not in self.env.user._ksw_signs_for_ids():
                 raise UserError(_(
                     'Only %(gm)s, the General Manager of this employee\'s '
                     'department, can decide this request.',
@@ -215,9 +222,9 @@ class KswDeductionCommissionOnly(models.Model):
         self._check_waiting()
         for rec in self:
             if not (rec.decision_note or '').strip():
-                raise UserError(_(
+                raise at_field(UserError(_(
                     'Write the reason for refusing in the Decision Note '
-                    'first.'))
+                    'first.')), rec, 'decision_note')
         for rec in self.sudo():
             rec.write({'state': 'refused', 'decided_by': self.env.uid,
                        'decided_on': fields.Datetime.now()})
@@ -348,9 +355,26 @@ class KswDeduction(models.Model):
             if rec.state not in _OPEN_STATES:
                 raise UserError(_('%(ded)s is closed.', ded=rec.name))
 
+    @api.model
+    def _check_commission_only_vals(self, vals_list):
+        if self.env.su or self.env.context.get(_DECISION_CTX) is _DECISION_STEP:
+            return
+        for name in ('x_commission_only', 'x_commission_only_request_id'):
+            sent = [vals[name] for vals in vals_list if name in vals]
+            sent.append(self.env.context.get('default_' + name))
+            if any(sent):
+                raise UserError(_(
+                    'Settling from commission only is set by a General Manager\'s '
+                    'decision, not edited directly.'))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        self._check_commission_only_vals(vals_list)
+        return super().create(vals_list)
+
     def write(self, vals):
         if ('x_commission_only' in vals or 'x_commission_only_request_id'
-                in vals) and not self.env.context.get(_DECISION_CTX):
+                in vals) and self.env.context.get(_DECISION_CTX) is not _DECISION_STEP:
             raise UserError(_(
                 'Settling from commission only is set by a General Manager\'s '
                 'decision, not edited directly.'))
@@ -471,7 +495,7 @@ class KswDeduction(models.Model):
         """The one writer of the status, then everything that reads it."""
         self.ensure_one()
         ded = self.sudo()
-        ded.with_context(**{_DECISION_CTX: True}).write({
+        ded.with_context(**{_DECISION_CTX: _DECISION_STEP}).write({
             'x_commission_only': value,
             'x_commission_only_request_id': request.id,
         })

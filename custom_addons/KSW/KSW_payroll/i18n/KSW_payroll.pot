@@ -6201,7 +6201,10 @@ msgstr ""
 
 #. module: KSW_payroll
 #: model:ir.model.fields,help:KSW_payroll.field_hr_payslip__x_period_fraction
-msgid "Share of the month this payslip pays at the monthly rate: the days of the month less the days not in this pay period (vacation settled here, before a return, outside the contract), over the days of the month."
+msgid ""
+"Share of the month this payslip pays at the monthly rate: the days of the "
+"month less the days not in this pay period (vacation settled here, before a "
+"return, outside the contract), over the days of the month."
 msgstr ""
 
 #. module: KSW_payroll
@@ -7050,11 +7053,277 @@ msgstr ""
 #. module: KSW_payroll
 #. odoo-python
 #: code:addons/KSW_payroll/models/ksw_payslip_revision_request.py:0
-msgid "\"%(slip)s\" is not a salary revision of the employee this request is about."
+msgid ""
+"\"%(slip)s\" is not a salary revision of the employee this request is about."
 msgstr ""
 
 #. module: KSW_payroll
 #. odoo-python
 #: code:addons/KSW_payroll/models/ksw_payslip_revision_request.py:0
-msgid "You cannot set %(fields)s when filing a revision request. They are filled as the request is approved."
+msgid ""
+"You cannot set %(fields)s when filing a revision request. They are filled as"
+" the request is approved."
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/salary_bank_account.py:0
+msgid "%(name)s: new salary account"
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/salary_bank_account.py:0
+msgid ""
+"%(who)s asked to change the salary account of %(name)s. Please check it with"
+" the bank letter and confirm."
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/salary_bank_account.py:0
+msgid "A change is confirmed or refused only with its buttons."
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/salary_bank_account.py:0
+msgid "A confirmed change stays on record."
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/salary_bank_account.py:0
+msgid ""
+"A salary bank account changes only once it is confirmed. Open the employee "
+"(%(names)s) and use \"Change Salary Bank Account\"."
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_salary_bank_request__acc_holder_name
+msgid "Account Holder"
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_salary_bank_request__old_acc_number
+msgid "Account Used Now"
+msgstr ""
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.ksw_salary_bank_request_view_list
+msgid "Asked On"
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_salary_bank_request__bank_id
+msgid "Bank"
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_salary_bank_request__attachment_ids
+msgid "Bank Letter"
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/salary_bank_account.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_employee_view_form_salary_bank_rights
+msgid "Change Salary Bank Account"
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model,name:KSW_payroll.model_res_company
+msgid "Companies"
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_salary_bank_request__state__done
+msgid "Confirmed"
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/salary_bank_account.py:0
+msgid "Confirmed by %(who)s: salaries now go to %(acc)s."
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_salary_bank_request__decided_by_id
+msgid "Decided By"
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_salary_bank_request__decided_date
+msgid "Decided On"
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model.fields,help:KSW_payroll.field_res_company__x_salary_bank_confirmer_ids
+#: model:ir.model.fields,help:KSW_payroll.field_res_config_settings__x_salary_bank_confirmer_ids
+msgid ""
+"Empty: a Payroll Administrator changes the account an employee is paid into "
+"directly. With people named here, a change waits until one of them confirms "
+"it, and salaries go to the old account until then."
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model.fields,help:KSW_payroll.field_ksw_salary_bank_request__acc_holder_name
+msgid "Empty: the employee."
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/salary_bank_account.py:0
+msgid "Enter the new account number."
+msgstr ""
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.res_config_settings_view_form_ksw_payroll
+msgid ""
+"Leave empty: the Payroll Administrator changes the account an employee is\n"
+"                                paid into directly. Name one or more people and every change waits for\n"
+"                                one of them; salaries go to the old account until then."
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review__name
+msgid "Name"
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_salary_bank_request__acc_number
+msgid "New Account Number (IBAN)"
+msgstr ""
+
+#. module: KSW_payroll
+#: model_terms:ir.actions.act_window,help:KSW_payroll.action_ksw_salary_bank_request
+msgid "No change is waiting"
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/salary_bank_account.py:0
+msgid ""
+"Nobody else can confirm this change. Name a second person in Settings, "
+"Payroll, \"Salary bank accounts are confirmed by\"."
+msgstr ""
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.res_config_settings_view_form_ksw_payroll
+msgid "Nobody: no confirmation"
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/salary_bank_account.py:0
+msgid ""
+"Only %(who)s can confirm this change, and never the person who asked for it."
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/salary_bank_account.py:0
+msgid "Only a Payroll Administrator can ask to change a salary bank account."
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/salary_bank_account.py:0
+msgid ""
+"Only a Payroll Administrator can change the bank account a salary is paid "
+"into (%(names)s)."
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/salary_bank_account.py:0
+msgid "Only the person who asked for the change can edit it."
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/salary_bank_account.py:0
+msgid ""
+"Refused by %(who)s: %(why)s. Salaries keep going to the account used before."
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_salary_bank_request__requested_by_id
+msgid "Requested By"
+msgstr ""
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.ksw_salary_bank_request_view_form
+msgid ""
+"Salaries will go to the new account from now on. Did you check it with the "
+"bank letter?"
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.actions.act_window,name:KSW_payroll.action_ksw_salary_bank_request
+#: model:ir.ui.menu,name:KSW_payroll.menu_ksw_salary_bank_request
+msgid "Salary Account Changes"
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model,name:KSW_payroll.model_ksw_salary_bank_request
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.ksw_salary_bank_request_view_form
+msgid "Salary Bank Account Change"
+msgstr ""
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.ksw_salary_bank_request_view_list
+msgid "Salary Bank Account Changes"
+msgstr ""
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.res_config_settings_view_form_ksw_payroll
+msgid "Salary Bank Accounts"
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_res_company__x_salary_bank_confirmer_ids
+#: model:ir.model.fields,field_description:KSW_payroll.field_res_config_settings__x_salary_bank_confirmer_ids
+msgid "Salary Bank Accounts Are Confirmed By"
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/salary_bank_account.py:0
+msgid "This change has already been decided."
+msgstr ""
+
+#. module: KSW_payroll
+#: model_terms:ir.actions.act_window,help:KSW_payroll.action_ksw_salary_bank_request
+msgid ""
+"Used once Settings, Payroll, \"Salary bank accounts are confirmed by\" names somebody. Start a\n"
+"               change from the employee's page."
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model,name:KSW_payroll.model_res_users
+msgid "User"
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_salary_bank_request__state__waiting
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.ksw_salary_bank_request_view_search
+msgid "Waiting for Confirmation"
+msgstr ""
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_salary_bank_request__refuse_reason
+msgid "Why Refused"
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/salary_bank_account.py:0
+msgid "Write why the change is refused, then refuse it."
+msgstr ""
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/salary_bank_account.py:0
+msgid "the person named in Settings"
 msgstr ""

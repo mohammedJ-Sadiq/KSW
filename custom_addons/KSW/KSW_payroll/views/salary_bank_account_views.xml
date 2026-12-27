@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The employee's accounts are read-only to everybody but the Payroll
+         Administrator, and to him too once Settings names who confirms. -->
+    <record id="hr_employee_view_form_salary_bank_rights" model="ir.ui.view">
+        <field name="name">hr.employee.form.salary.bank.rights</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="KSW_base_security.hr_employee_view_form_bank_accounts"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='personal_information']//label[@for='bank_account_ids']" position="before">
+                <field name="x_can_edit_salary_bank" invisible="1"/>
+                <field name="x_can_request_salary_bank" invisible="1"/>
+            </xpath>
+            <xpath expr="(//page[@name='personal_information']//field[@name='bank_account_ids'][@widget='many2many_tags_salary_bank'])[1]" position="attributes">
+                <attribute name="readonly">not id or not x_can_edit_salary_bank</attribute>
+            </xpath>
+            <xpath expr="(//page[@name='personal_information']//field[@name='bank_account_ids'][@widget='many2many_tags_salary_bank'])[2]" position="attributes">
+                <attribute name="readonly">not id or not x_can_edit_salary_bank</attribute>
+            </xpath>
+            <xpath expr="//page[@name='personal_information']//button[@name='action_open_allocation_wizard']" position="attributes">
+                <attribute name="invisible">not x_can_edit_salary_bank</attribute>
+            </xpath>
+            <xpath expr="(//page[@name='personal_information']//button[@name='action_toggle_primary_bank_account_trust'])[1]" position="attributes">
+                <attribute name="invisible">is_trusted_bank_account or not x_can_edit_salary_bank</attribute>
+            </xpath>
+            <xpath expr="(//page[@name='personal_information']//button[@name='action_toggle_primary_bank_account_trust'])[2]" position="attributes">
+                <attribute name="invisible">not is_trusted_bank_account or not x_can_edit_salary_bank</attribute>
+            </xpath>
+            <xpath expr="//page[@name='hr_settings']//field[@name='bank_account_ids']" position="attributes">
+                <attribute name="readonly">not id or not x_can_edit_salary_bank</attribute>
+            </xpath>
+            <xpath expr="//page[@name='personal_information']//label[@for='bank_account_ids']" position="before">
+                <button name="action_request_salary_bank" type="object" string="Change Salary Bank Account"
+                        class="btn btn-link p-0 text-start" colspan="2" icon="fa-bank"
+                        invisible="not x_can_request_salary_bank"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="ksw_salary_bank_request_view_form" model="ir.ui.view">
+        <field name="name">ksw.salary.bank.request.form</field>
+        <field name="model">ksw.salary.bank.request</field>
+        <field name="arch" type="xml">
+            <form string="Salary Bank Account Change">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm" class="oe_highlight" icon="fa-check"
+                            invisible="not x_is_pending_my_action"
+                            confirm="Salaries will go to the new account from now on. Did you check it with the bank letter?"/>
+                    <button name="action_refuse" type="object" string="Refuse" icon="fa-times"
+                            invisible="not x_is_pending_my_action"/>
+                    <field name="state" widget="statusbar" statusbar_visible="waiting,done"/>
+                </header>
+                <sheet>
+                    <field name="x_is_pending_my_action" invisible="1"/>
+                    <div class="oe_title"><h1><field name="display_name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="employee_id" readonly="id" options="{'no_create': True}"/>
+                            <field name="old_acc_number" invisible="not id"/>
+                            <field name="acc_number" readonly="state != 'waiting' or x_is_pending_my_action"/>
+                            <field name="bank_id" readonly="state != 'waiting' or x_is_pending_my_action"/>
+                            <field name="acc_holder_name" readonly="state != 'waiting' or x_is_pending_my_action"/>
+                        </group>
+                        <group>
+                            <field name="attachment_ids" widget="many2many_binary"
+                                   readonly="state != 'waiting' or x_is_pending_my_action"/>
+                            <field name="reason" readonly="state != 'waiting' or x_is_pending_my_action"/>
+                            <field name="requested_by_id" invisible="not id"/>
+                            <field name="decided_by_id" invisible="state == 'waiting'"/>
+                            <field name="decided_date" invisible="state == 'waiting'"/>
+                            <field name="refuse_reason" readonly="state != 'waiting'"
+                                   invisible="state == 'done' or (state == 'waiting' and not x_is_pending_my_action)"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="ksw_salary_bank_request_view_list" model="ir.ui.view">
+        <field name="name">ksw.salary.bank.request.list</field>
+        <field name="model">ksw.salary.bank.request</field>
+        <field name="arch" type="xml">
+            <list string="Salary Bank Account Changes" create="0">
+                <field name="employee_id"/>
+                <field name="old_acc_number"/>
+                <field name="acc_number"/>
+                <field name="requested_by_id"/>
+                <field name="create_date" string="Asked On" widget="date"/>
+                <field name="decided_by_id" optional="show"/>
+                <field name="state" widget="badge" decoration-warning="state == 'waiting'"
+                       decoration-success="state == 'done'" decoration-danger="state == 'refused'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ksw_salary_bank_request_view_search" model="ir.ui.view">
+        <field name="name">ksw.salary.bank.request.search</field>
+        <field name="model">ksw.salary.bank.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="acc_number"/>
+                <filter name="pending_my_action" string="Waiting for Me" domain="[('x_is_pending_my_action', '=', True)]"/>
+                <filter name="waiting" string="Waiting for Confirmation" domain="[('state', '=', 'waiting')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ksw_salary_bank_request" model="ir.actions.act_window">
+        <field name="name">Salary Account Changes</field>
+        <field name="res_model">ksw.salary.bank.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No change is waiting</p>
+            <p>Used once Settings, Payroll, "Salary bank accounts are confirmed by" names somebody. Start a
+               change from the employee's page.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_ksw_salary_bank_request" name="Salary Account Changes"
+              parent="om_hr_payroll.menu_hr_payroll_configuration" action="action_ksw_salary_bank_request" sequence="80"
+              groups="om_hr_payroll.group_hr_payroll_manager"/>
+</odoo>

@@ -3,6 +3,7 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.fields import Domain
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 HR_GROUP = 'KSW_employee_transfer.group_transfer_hr'
 GM_GROUP = 'KSW_employee_transfer.group_transfer_gm'
@@ -219,13 +220,15 @@ class KswEmployeeRequest(models.Model):
                 raise UserError(_('%s was already submitted.', request.name))
             if request.request_type == 'release':
                 if not request.release_line_ids:
-                    raise UserError(_('Add the employees you release.'))
+                    raise at_field(UserError(_('Add the employees you release.')), request, 'release_line_ids')
                 if request.addition_line_ids:
                     raise UserError(_('A release lists employees to release only.'))
                 request.release_line_ids._check_releasable()
             else:
                 if not request.addition_line_ids:
-                    raise UserError(_('Add the job and number of employees you need.'))
+                    raise at_field(
+                        UserError(_('Add the job and number of employees you need.')),
+                        request, 'addition_line_ids')
                 if request.release_line_ids:
                     raise UserError(_('A request for employees lists the employees needed only.'))
         # Prepared by an assistant: it waits for his supervisor, who

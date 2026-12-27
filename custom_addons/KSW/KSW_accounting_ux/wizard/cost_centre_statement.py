@@ -25,6 +25,7 @@ from collections import defaultdict
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 _PL_TYPES = ('income', 'income_other', 'expense', 'expense_depreciation', 'expense_direct_cost')
 _SCOPES = [
@@ -136,15 +137,15 @@ class KswCostCentreStatement(models.TransientModel):
         allowed = [('root_plan_id', 'in', self.allowed_plan_ids.ids)]
         if self.selection_mode == 'one':
             if not self.analytic_account_id:
-                raise UserError(_('Choose the cost centre.'))
+                raise at_field(UserError(_('Choose the cost centre.')), self, 'analytic_account_id')
             return self.analytic_account_id
         if self.selection_mode == 'several':
             if not self.analytic_account_ids:
-                raise UserError(_('Choose the cost centres.'))
+                raise at_field(UserError(_('Choose the cost centres.')), self, 'analytic_account_ids')
             return self.analytic_account_ids
         if self.selection_mode == 'group':
             if not self.group_plan_id:
-                raise UserError(_('Choose the group.'))
+                raise at_field(UserError(_('Choose the group.')), self, 'group_plan_id')
             return Account.search(allowed + [('plan_id', 'child_of', self.group_plan_id.id)], order='code, name')
         low, high = (self.code_from or '').strip(), (self.code_to or '').strip()
         if not low and not high:
@@ -184,7 +185,7 @@ class KswCostCentreStatement(models.TransientModel):
             return [('account_id.account_type', 'not in', _PL_TYPES)]
         if self.account_scope == 'accounts':
             if not self.account_ids:
-                raise UserError(_('Choose the accounts, or show all accounts.'))
+                raise at_field(UserError(_('Choose the accounts, or show all accounts.')), self, 'account_ids')
             return [('account_id', 'in', self.account_ids.ids)]
         return []
 

@@ -882,3 +882,18 @@ msgstr "أيام مدفوعة مقدماً بانتظار التأكيد"
 #: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_advance_settle
 msgid "Days paid in advance to settle"
 msgstr "أيام مدفوعة مقدماً بانتظار التسوية"
+
+#. module: KSW_backend_theme
+#: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_salary_bank_requests
+msgid "Salary bank accounts to confirm"
+msgstr "حسابات بنكية للرواتب بانتظار التأكيد"
+
+#. module: KSW_backend_theme
+#: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_substitutions
+msgid "Substitutes to name or confirm"
+msgstr "بدلاء بانتظار التحديد أو التأكيد"
+
+#. module: KSW_backend_theme
+#: model:ksw.home.inbox.source,name:KSW_backend_theme.inbox_health_checks
+msgid "System jobs that have stopped"
+msgstr "مهام نظام متوقفة"

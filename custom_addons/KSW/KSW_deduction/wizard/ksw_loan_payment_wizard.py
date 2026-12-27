@@ -4,6 +4,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.addons.KSW_form_guide import at_field
 
 from ..models.ksw_deduction_line import PAYMENT_METHODS
 
@@ -273,10 +274,12 @@ class KswLoanPaymentWizard(models.TransientModel):
         self.ensure_one()
         ded = self.deduction_id
         if not self.env.su and not (self.note or '').strip():
-            raise UserError(_('Write the receipt or transfer reference: it is the only trace of a payment '
-                              'made outside payroll.'))
+            raise at_field(UserError(_('Write the receipt or transfer reference: it is the only trace of a payment '
+                              'made outside payroll.')), self, 'note')
         if not self.env.su and not self.payment_method:
-            raise UserError(_('Choose how the money was received: cash, bank transfer or cheque.'))
+            raise at_field(
+                UserError(_('Choose how the money was received: cash, bank transfer or cheque.')),
+                self, 'payment_method')
 
         # Same per-record matrix the Installments tab uses: accounting
         # with Loan Modification = Full closes any type, the accounting

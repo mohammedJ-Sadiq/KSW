@@ -1,6 +1,6 @@
 {
     'name': 'KSW Accounting UX',
-    'version': '19.0.1.22.0',
+    'version': '19.0.1.22.1',
     'author': 'Mohammed Albadr',
     'category': 'Accounting',
     'summary': 'Accounting menus laid out like Odoo Enterprise, plus the statements Community lacks',
@@ -27,6 +27,7 @@ Bank Reconciliation, Entries to Review, and menus for the existing core
 Partner Ledger and Bills Analysis.
 """,
     'depends': [
+        'KSW_form_guide',
         'account', 'account_debit_note', 'account_financial_report',
         'account_tax_balance', 'mis_builder', 'mis_builder_budget',
         'account_asset_management', 'account_budget_oca', 'account_usability',

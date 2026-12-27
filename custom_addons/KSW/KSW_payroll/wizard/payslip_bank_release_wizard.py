@@ -11,6 +11,7 @@ from markupsafe import Markup
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 
+from odoo.addons.KSW_form_guide import at_field
 from odoo.addons.KSW_payroll.models.payslip_bank_freeze import _check_manager
 
 
@@ -50,10 +51,10 @@ class KswPayslipBankReleaseWizard(models.TransientModel):
         if not reason:
             raise UserError(_('A reason is required.'))
         if not self.confirm_not_paid:
-            raise UserError(_(
+            raise at_field(UserError(_(
                 'Confirm that the bank did not pay these payslips. If it '
                 'did, keep them frozen: deleting or recomputing a paid '
-                'payslip makes Odoo disagree with the bank.'))
+                'payslip makes Odoo disagree with the bank.')), self, 'confirm_not_paid')
         slips = self.slip_ids.sudo().filtered(lambda s: s._ksw_is_bank_frozen())
         if not slips:
             raise UserError(_('None of these payslips is frozen.'))

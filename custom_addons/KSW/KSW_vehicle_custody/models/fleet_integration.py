@@ -3,6 +3,9 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+# Unset (the default): a driver's vacation raises no vehicle request.
+VACATION_RELIEF_PARAM = 'KSW_vehicle_custody.vacation_relief'
+
 
 class KswFleetRequest(models.Model):
     """A request is an intent (release these / we need these) and only the
@@ -403,10 +406,15 @@ class KswWorkshopPart(models.Model):
 
 
 class HrLeave(models.Model):
-    """A custodian's vacation opens a relief for each vehicle he holds; his
-    confirmed return (or a vacation that does not happen) brings it back.
-    The leave modules mark it on `x_return_state` (KSW_annual_leave,
-    KSW_unpaid_leave); without them nothing is opened."""
+    """A custodian's vacation raises nothing for the vehicles he holds (user,
+    2026-12-26): they stay in his custody, and their supervisor decides:
+    Change a Driver, a workshop request, or leave them with him.
+    Until then each vehicle came in to the workshop by itself; that is off
+    unless the system parameter KSW_vehicle_custody.vacation_relief is set.
+    A relief already started is still finished: his confirmed return (or a
+    vacation that does not happen) brings the vehicle back to him.
+    The leave modules mark the vacation on `x_return_state`
+    (KSW_annual_leave, KSW_unpaid_leave)."""
     _inherit = 'hr.leave'
 
     def write(self, vals):
@@ -414,7 +422,8 @@ class HrLeave(models.Model):
         if 'x_return_state' in vals and 'x_return_state' in self._fields:
             Form = self.env['ksw.vehicle.custody.request'].sudo()
             if vals['x_return_state'] == 'on_vacation':
-                Form._ksw_open_reliefs(self)
+                if self.env['ir.config_parameter'].sudo().get_param(VACATION_RELIEF_PARAM) in ('1', 'True', 'true'):
+                    Form._ksw_open_reliefs(self)
             elif vals['x_return_state'] == 'hr_confirmed':
                 Form._ksw_return_reliefs(self, _('Back from vacation: return confirmed.'))
         if vals.get('state') in ('refuse', 'cancel'):

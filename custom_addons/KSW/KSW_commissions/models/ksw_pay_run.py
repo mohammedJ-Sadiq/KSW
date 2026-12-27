@@ -24,7 +24,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
-from .ksw_commission_lock import check_workflow_fields, pay_step_methods
+from .ksw_commission_lock import PAY_STEP, check_workflow_fields, pay_step_methods
 from odoo.tools import float_compare, float_round
 from odoo.tools.misc import format_datetime
 
@@ -51,7 +51,9 @@ TOTALS_GROUPS = ','.join([
 
 class KswPayRun(models.Model):
     _name = 'ksw.pay.run'
-    _WORKFLOW_FIELDS = frozenset({'state', 'submitted_by', 'submitted_date', 'approved_by', 'approved_date'})
+    _WORKFLOW_FIELDS = frozenset({
+        'state', 'submitted_by', 'submitted_date', 'approved_by', 'approved_date',
+        'gm_id'})
     _description = 'Commission Month'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'period desc, id desc'
@@ -202,14 +204,14 @@ class KswPayRun(models.Model):
         allowed = self.env['ksw.pay.batch']._allowed_departments()
         is_officer = self.env.user.has_group(
             'KSW_commissions.group_commission_officer')
-        user = self.env.user
+        signs_for = self.env.user._ksw_signs_for_ids()
         for rec in self:
             visible = Submission.search([('run_id', '=', rec.id)])
             rec.x_visible_submission_ids = visible
             # Anything in front of him — a handed-over department or a
             # sub-batch sent early — not only departments on 'submitted'.
             rec.x_gm_submission_ids = visible.filtered(
-                lambda s: s.pending_entry_count and s.gm_id == user)
+                lambda s: s.pending_entry_count and s.gm_id.id in signs_for)
             # "Mine" is narrower than "visible": an officer sees every
             # department but hands over none of them.
             mine = visible if not is_officer else visible.filtered(
@@ -544,7 +546,7 @@ class KswPayRun(models.Model):
         a way out, not a desk."""
         user = user or self.env.user
         runs = self.sudo().search([
-            ('gm_id', '=', user.id), ('state', 'not in', LOCKING_STATES)])
+            ('gm_id', 'in', user._ksw_signs_for_ids()), ('state', 'not in', LOCKING_STATES)])
         return runs.filtered(lambda r: r._ready_to_finalise()).ids
 
     def _notify_unconfirmed(self, waiting):
@@ -633,9 +635,10 @@ class KswPayRun(models.Model):
         # role cannot read the month, let alone finalise it (gotcha #38).
         if self.env.user.has_group('base.group_system'):
             return True
-        user = self.env.user
+        # He, or whoever signs for him (a substitute during his leave).
+        signs_for = self.env.user._ksw_signs_for_ids()
         return bool(self) and all(
-            rec.sudo().gm_id == user for rec in self)
+            rec.sudo().gm_id.id in signs_for for rec in self)
 
     def action_approve(self):
         """The GM approves **his own** departments' handovers.
@@ -660,7 +663,7 @@ class KswPayRun(models.Model):
                         "%(period)s, so there is nothing to approve.",
                         period=rec.display_name))
                 with_accounting = waiting.filtered(
-                    lambda s: s.gm_id == self.env.user and s.acc_entry_count)
+                    lambda s: s.gm_id.id in self.env.user._ksw_signs_for_ids() and s.acc_entry_count)
                 if with_accounting:
                     raise UserError(_(
                         "Your departments for %(period)s are still with "
@@ -1493,6 +1496,32 @@ class KswPayRunLine(models.Model):
     _unique_employee_per_run = models.Constraint(
         'UNIQUE(run_id, employee_id)',
         'An employee can only appear once in a pay run.')
+
+    # ------------------------------------------------------------------
+    # Generated, not typed (audit H5, Dec 2026: an accountant or a GM could
+    # raise the amount the bank file pays, or tick a line Paid). Every figure
+    # comes from the approved entries and the installments, Paid from Mark
+    # Paid: those routes run under sudo or with the workflow token.
+    # ------------------------------------------------------------------
+    def _check_register_write(self):
+        if self.env.su or self.env.context.get('ksw_pay_step') is PAY_STEP:
+            return
+        raise UserError(_(
+            "The payment register is built from the approved entries: correct the entry, and use "
+            "Export, Mark Paid or Returned Transfers for the payment. It is never edited by hand."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        self._check_register_write()
+        return super().create(vals_list)
+
+    def write(self, vals):
+        self._check_register_write()
+        return super().write(vals)
+
+    def unlink(self):
+        self._check_register_write()
+        return super().unlink()
 
     @api.depends('state')
     def _compute_is_preview(self):

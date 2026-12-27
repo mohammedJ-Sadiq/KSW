@@ -1,6 +1,6 @@
 {
     'name': 'KSW Deductions',
-    'version': '19.0.1.20.0',
+    'version': '19.0.1.21.1',
     'summary': 'Manage employee deductions (loans, penalties, advances, etc.)',
     'description': """
 Centralized deduction management for KSW payroll.
@@ -18,6 +18,7 @@ via the KSW_DEDUCTIONS salary rule (regular + vacation payslips).
     'author': 'KSW',
     'category': 'Human Resources/Payroll',
     'depends': [
+        'KSW_form_guide',
         'hr',
         'hr_holidays',
         'mail',

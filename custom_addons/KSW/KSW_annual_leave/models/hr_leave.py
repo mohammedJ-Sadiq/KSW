@@ -11,6 +11,7 @@ from odoo.fields import Domain
 from odoo.tools import float_round
 from odoo.tools.misc import format_date
 from odoo.osv import expression as odoo_expr
+from odoo.addons.KSW_form_guide import at_field
 
 # Reversing a finalised request (refuse / back to approval / reset to draft /
 # cancel / delete) is reserved for this group alone — see
@@ -1849,8 +1850,8 @@ class HrLeave(models.Model):
             if leave.x_return_state != 'on_vacation':
                 raise UserError('This leave is not in "On Vacation" status.')
             if not leave.x_return_date:
-                raise UserError(
-                    'Please set the Return Date before confirming.')
+                raise at_field(UserError(
+                    'Please set the Return Date before confirming.'), leave, 'x_return_date')
             if not self.env.su:
                 is_manager = (
                     leave.employee_id.leave_manager_id
@@ -2983,9 +2984,9 @@ class HrLeave(models.Model):
                     raise UserError(
                         'Only an HR Approver can confirm the document upload.')
             if not leave.x_attachment_ids:
-                raise UserError(
+                raise at_field(UserError(
                     'Please upload the signed vacation form as an attachment '
-                    'before confirming.')
+                    'before confirming.'), leave, 'x_attachment_ids')
 
             leave.write({
                 'x_annual_approval_state': 'approved',

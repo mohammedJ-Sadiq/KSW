@@ -63,6 +63,7 @@ within the same scope, lower ``priority`` wins.
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools.safe_eval import safe_eval
+from odoo.addons.KSW_form_guide import at_field
 
 
 KIND_SELECTION = [
@@ -173,16 +174,16 @@ class KswSalesCommissionRule(models.Model):
         for rec in self:
             if rec.scope in ('employee', 'employee_client') \
                     and not rec.employee_id:
-                raise ValidationError(_(
+                raise at_field(ValidationError(_(
                     "Rule '%(n)s' has scope %(s)s but no employee.",
                     n=rec.name, s=rec.scope,
-                ))
+                )), rec, 'employee_id')
             if rec.scope in ('client', 'employee_client') \
                     and not rec.partner_ids:
-                raise ValidationError(_(
+                raise at_field(ValidationError(_(
                     "Rule '%(n)s' has scope %(s)s but no clients selected.",
                     n=rec.name, s=rec.scope,
-                ))
+                )), rec, 'partner_ids')
 
     @api.constrains('condition_type', 'condition_formula')
     def _check_formula(self):
@@ -190,9 +191,9 @@ class KswSalesCommissionRule(models.Model):
             if rec.condition_type != 'formula':
                 continue
             if not (rec.condition_formula or '').strip():
-                raise ValidationError(_(
+                raise at_field(ValidationError(_(
                     "Rule '%(n)s' uses 'Custom Formula' but no "
-                    "formula was provided.", n=rec.name))
+                    "formula was provided.", n=rec.name)), rec, 'condition_formula')
             ctx = {
                 'sales_pct': 0.0, 'collection_pct': 0.0,
                 'sales_target': 0.0, 'collection_target': 0.0,
@@ -211,10 +212,10 @@ class KswSalesCommissionRule(models.Model):
     def _check_has_tiers(self):
         for rec in self:
             if not rec.tier_ids:
-                raise ValidationError(_(
+                raise at_field(ValidationError(_(
                     "Rule '%(n)s' must define at least one tier.",
                     n=rec.name,
-                ))
+                )), rec, 'tier_ids')
 
     # ------------------------------------------------------------------
     # Resolver — used by ksw.sales.commission.line._compute_commission.

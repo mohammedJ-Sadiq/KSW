@@ -9,6 +9,7 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
+from odoo.addons.KSW_form_guide import at_field
 
 from .hijri import parse_date
 from .ksw_document import OFFICER_GROUP
@@ -231,7 +232,7 @@ class KswDocumentImport(models.Model):
         """The export as a list of {header: text}, from .xlsx or .csv."""
         self.ensure_one()
         if not self.file:
-            raise UserError(_('Attach the export file first.'))
+            raise at_field(UserError(_('Attach the export file first.')), self, 'file')
         raw = base64.b64decode(self.file)
         name = (self.file_name or '').lower()
         if name.endswith(('.xlsx', '.xlsm')) or raw[:2] == b'PK':

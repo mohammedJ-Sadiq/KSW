@@ -4,6 +4,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 from ..models.helpdesk_ticket_category import AGENT
 
@@ -55,7 +56,7 @@ class HelpdeskTicketAssignWizard(models.TransientModel):
         if not t.x_can_assign:
             raise UserError(_('Only the IT Team assigns tickets.'))
         if t.user_id and t.user_id != self.user_id and not (self.reason or '').strip():
-            raise UserError(_('Say why it moves from %s: they will read it.', t.user_id.name))
+            raise at_field(UserError(_('Say why it moves from %s: they will read it.', t.user_id.name)), self, 'reason')
         t._assign_to(self.user_id, reason=self.reason)
         return {'type': 'ir.actions.act_window_close'}
 
@@ -184,7 +185,9 @@ class HelpdeskTicketResolveWizard(models.TransientModel):
     def action_resolve(self):
         self.ensure_one()
         if self.solution and not (self.solution_title or '').strip():
-            raise UserError(_('Give the reusable solution a title people will recognise.'))
+            raise at_field(
+                UserError(_('Give the reusable solution a title people will recognise.')),
+                self, 'solution_title')
         self.ticket_id._do_resolve(self.notes, self.solution, self.solution_title)
         return {'type': 'ir.actions.act_window_close'}
 

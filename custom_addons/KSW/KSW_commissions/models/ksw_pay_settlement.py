@@ -33,6 +33,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 ACCOUNTANT = 'KSW_commissions.group_commission_accountant'
 # Only an approved month has a register whose lines can be paid or settle a
@@ -541,7 +542,7 @@ class KswPaySettlement(models.Model):
                 'There is nothing to post — every payment and deduction is '
                 'already in BAS.'))
         if not (self.journal_number or '').strip():
-            raise UserError(_('Enter the journal number before generating.'))
+            raise at_field(UserError(_('Enter the journal number before generating.')), self, 'journal_number')
         self._check_fresh()
         self._generate_file()
         return self.action_download()

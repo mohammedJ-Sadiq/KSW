@@ -8,7 +8,7 @@
         <field name="name">Commission-only request: mine to ask or decide</field>
         <field name="model_id" ref="model_ksw_deduction_commission_only"/>
         <field name="groups" eval="[(4, ref('base.group_user'))]"/>
-        <field name="domain_force">['|', ('requested_by', '=', user.id), ('gm_user_id', '=', user.id)]</field>
+        <field name="domain_force">['|', ('requested_by', '=', user.id), ('gm_user_id', 'in', user._ksw_signs_for_ids())]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>
@@ -18,7 +18,7 @@
         <field name="name">Commission-only request: the GM writes his note</field>
         <field name="model_id" ref="model_ksw_deduction_commission_only"/>
         <field name="groups" eval="[(4, ref('base.group_user'))]"/>
-        <field name="domain_force">[('gm_user_id', '=', user.id), ('state', '=', 'pending_gm')]</field>
+        <field name="domain_force">[('gm_user_id', 'in', user._ksw_signs_for_ids()), ('state', '=', 'pending_gm')]</field>
         <field name="perm_read" eval="False"/>
         <field name="perm_write" eval="True"/>
         <field name="perm_create" eval="False"/>

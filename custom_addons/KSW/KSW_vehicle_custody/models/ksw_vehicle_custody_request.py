@@ -1441,50 +1441,8 @@ class KswVehicleCustodyRequest(models.Model):
         return True
 
     # ------------------------------------------------------------------
-    # Escalation
+    # HR's logisti.sa / TAMM reminder (the others: waiting_reminders.py)
     # ------------------------------------------------------------------
-    @api.model
-    def _cron_escalate(self):
-        """Steps waiting longer than the limit: the department's supervisors
-        and the GM are told, again every `limit` days while it waits. HR's
-        logisti.sa / TAMM step goes to HR alone, as one list (user,
-        2026-12-10: the GM got eight emails for a step only HR can do)."""
-        limit = int(self.env['ir.config_parameter'].sudo().get_param(
-            'KSW_vehicle_custody.escalation_days', 3) or 3)
-        today = fields.Date.context_today(self)
-        cutoff = fields.Datetime.now() - timedelta(days=limit)
-        gm = self.env.ref('KSW_fleet_allocation.group_fleet_allocation_gm', raise_if_not_found=False)
-        technical = self.env.ref('base.user_admin') | self.env.ref('base.user_root')
-        gm_users = (gm.all_user_ids.filtered(lambda u: u.active and not u.share) - technical) if gm else self.env['res.users']
-        stuck = self.sudo().search(['&', ('x_step_since', '<', cutoff), '|', ('state', 'in', OPEN_STATES),
-                                    '&', '&', ('state', '=', 'done'), ('gov_update_required', '=', True),
-                                    '|', ('logisti_done', '=', False), ('tamm_done', '=', False)])
-        due = stuck.filtered(lambda f: not f.x_escalated_on or (today - f.x_escalated_on).days >= limit)
-        gov = due.filtered(lambda f: f._gov_update_open())
-        for form in due - gov:
-            labels = dict(form._fields['x_waiting_on']._description_selection(self.env))
-            partners = (form.department_id._ksw_fleet_users() | gm_users).partner_id
-            if form.state == 'draft':
-                # Whoever holds the step, by the rule that puts it on his Home:
-                # the supervisor and his assistant, or HR once it was asked
-                # for the driver's documents (never the supervisor who asked).
-                holders = self.env['ksw.vehicle.request.overview']._ksw_waiting_users(form)[form.id]
-                if holders:
-                    partners = (holders | gm_users).partner_id
-            form.message_post(body=Markup(_('<b>Waiting %(d)s days</b>: %(w)s. Please follow it up.')) % {
-                'd': form.x_step_days, 'w': labels.get(form.x_waiting_on, '')},
-                partner_ids=partners.ids, subtype_xmlid='mail.mt_comment')
-            form.x_escalated_on = today
-            if form.state == 'workshop':
-                # The workshop reads its own requests inside Odoo, not the forms' emails.
-                form.workshop_request_id._ksw_tell_workshop(
-                    _('Waiting %(d)s days to be handed over: %(v)s to %(e)s', d=form.x_step_days,
-                      v=form.vehicle_id.name, e=form.new_name or '-'),
-                    _('Handover form %s: open it and press Handed Over once he has the vehicle.', form.name))
-        gov._escalate_gov_update(today)
-        self.env['ksw.vehicle.inspection']._cron_escalate(limit, gm_users)
-        self.env['ksw.workshop.request']._ksw_receipt_escalate(limit, gm_users)
-
     def _escalate_gov_update(self, today):
         """One list to HR of every handover still to update on logisti.sa /
         TAMM, in each reader's language; the forms keep a note of it."""
@@ -1522,7 +1480,8 @@ class KswVehicleCustodyRequest(models.Model):
         return self.env.ref(HR_GROUP).sudo().all_user_ids.filtered(lambda u: u.active and not u.share) - technical
 
     # ------------------------------------------------------------------
-    # Vacation relief (user, 2026-12-06; through the workshop 2026-12-07)
+    # Vacation relief (user, 2026-12-06; through the workshop 2026-12-07).
+    # No longer raised by itself (user, 2026-12-26): see hr.leave.write.
     # ------------------------------------------------------------------
     @api.model
     def _ksw_open_reliefs(self, leaves):

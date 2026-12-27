@@ -22,6 +22,7 @@ import pytz
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
+from odoo.addons.KSW_form_guide import at_field
 
 DATE_GROUPS = ('day', 'week', 'month', 'quarter', 'year')
 
@@ -108,7 +109,7 @@ class KswServiceReportMixin(models.AbstractModel):
         domain = Domain.TRUE
         if self.period_mode == 'period':
             if not self.date_from or not self.date_to:
-                raise UserError(_('Give the period: from and to.'))
+                raise at_field(UserError(_('Give the period: from and to.')), self, 'date_from')
             if self.date_from > self.date_to:
                 raise UserError(_('The period starts after it ends.'))
             field = self._report_date_field()

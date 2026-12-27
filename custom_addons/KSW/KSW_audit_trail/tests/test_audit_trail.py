@@ -1,18 +1,20 @@
 # -*- coding: utf-8 -*-
 from odoo.exceptions import AccessError, UserError
+from odoo.tests import tagged
 from odoo.tests.common import TransactionCase, new_test_user
 
 
+@tagged('post_install', '-at_install')
 class TestAuditTrail(TransactionCase):
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         cls.hr_user = new_test_user(
-            cls.env, login='audit_hr', groups='base.group_user,hr.group_hr_user')
+            cls.env, login='audit_hr', password='Audit-Test-2026', groups='base.group_user,hr.group_hr_user')
         cls.hr_manager = new_test_user(
-            cls.env, login='audit_hrm', groups='base.group_user,hr.group_hr_manager')
-        cls.plain = new_test_user(cls.env, login='audit_plain',
+            cls.env, login='audit_hrm', password='Audit-Test-2026', groups='base.group_user,hr.group_hr_manager')
+        cls.plain = new_test_user(cls.env, login='audit_plain', password='Audit-Test-2026',
                                   groups='base.group_user')
         cls.employee = cls.env['hr.employee'].create({
             'name': 'Audited Employee', 'user_id': cls.plain.id})
@@ -103,3 +105,9 @@ class TestAuditTrail(TransactionCase):
         new_user.write({'name': 'Still Not Saved'})
         self.env['res.users'].onchange({}, [], {'karma': {}, 'next_rank_id': {}})
         self.assertEqual(self.Log.search_count([]), before)
+
+    def test_a_caller_cannot_switch_the_trail_off(self):
+        for key in ('ksw_audit_skip', 'install_mode'):
+            self.employee.with_user(self.hr_user).with_context(**{key: True}).write({'job_title': key})
+            self.assertTrue(self._logs(model='hr.employee', res_id=self.employee.id, field_name='job_title')
+                            or self._logs(res_id=self.employee.current_version_id.id, field_name='job_title'), key)

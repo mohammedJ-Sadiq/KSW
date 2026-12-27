@@ -35,7 +35,7 @@
     <record id="salesperson_profile_rule_gm" model="ir.rule">
         <field name="name">Salesperson profile: GM, own departments</field>
         <field name="model_id" ref="model_ksw_salesperson_profile"/>
-        <field name="domain_force">[('employee_id.department_id.x_effective_gm_id.user_id', '=', user.id)]</field>
+        <field name="domain_force">[('employee_id.department_id.x_effective_gm_signer_ids.user_id', '=', user.id)]</field>
         <field name="groups" eval="[(4, ref('group_commission_gm'))]"/>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>
@@ -68,7 +68,7 @@
     <record id="salesperson_target_line_rule_gm" model="ir.rule">
         <field name="name">Salesperson target: GM, own departments</field>
         <field name="model_id" ref="model_ksw_salesperson_target_line"/>
-        <field name="domain_force">[('profile_id.employee_id.department_id.x_effective_gm_id.user_id', '=', user.id)]</field>
+        <field name="domain_force">[('profile_id.employee_id.department_id.x_effective_gm_signer_ids.user_id', '=', user.id)]</field>
         <field name="groups" eval="[(4, ref('group_commission_gm'))]"/>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>
@@ -101,7 +101,7 @@
     <record id="salesperson_profile_client_split_rule_gm" model="ir.rule">
         <field name="name">Salesperson client split: GM, own departments</field>
         <field name="model_id" ref="model_ksw_salesperson_profile_client_split"/>
-        <field name="domain_force">[('profile_id.employee_id.department_id.x_effective_gm_id.user_id', '=', user.id)]</field>
+        <field name="domain_force">[('profile_id.employee_id.department_id.x_effective_gm_signer_ids.user_id', '=', user.id)]</field>
         <field name="groups" eval="[(4, ref('group_commission_gm'))]"/>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>
@@ -134,7 +134,7 @@
     <record id="salesperson_profile_type_rule_rule_gm" model="ir.rule">
         <field name="name">Salesperson type rule: GM, own departments</field>
         <field name="model_id" ref="model_ksw_salesperson_profile_type_rule"/>
-        <field name="domain_force">[('profile_id.employee_id.department_id.x_effective_gm_id.user_id', '=', user.id)]</field>
+        <field name="domain_force">[('profile_id.employee_id.department_id.x_effective_gm_signer_ids.user_id', '=', user.id)]</field>
         <field name="groups" eval="[(4, ref('group_commission_gm'))]"/>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>
@@ -167,7 +167,7 @@
     <record id="sales_commission_rule_rule_gm" model="ir.rule">
         <field name="name">Sales commission rule: GM, own departments</field>
         <field name="model_id" ref="model_ksw_sales_commission_rule"/>
-        <field name="domain_force">['|', ('employee_id', '=', False)] + [('employee_id.department_id.x_effective_gm_id.user_id', '=', user.id)]</field>
+        <field name="domain_force">['|', ('employee_id', '=', False)] + [('employee_id.department_id.x_effective_gm_signer_ids.user_id', '=', user.id)]</field>
         <field name="groups" eval="[(4, ref('group_commission_gm'))]"/>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>
@@ -200,7 +200,7 @@
     <record id="sales_commission_tier_rule_gm" model="ir.rule">
         <field name="name">Sales commission tier: GM, own departments</field>
         <field name="model_id" ref="model_ksw_sales_commission_tier"/>
-        <field name="domain_force">['|', ('rule_id.employee_id', '=', False)] + [('rule_id.employee_id.department_id.x_effective_gm_id.user_id', '=', user.id)]</field>
+        <field name="domain_force">['|', ('rule_id.employee_id', '=', False)] + [('rule_id.employee_id.department_id.x_effective_gm_signer_ids.user_id', '=', user.id)]</field>
         <field name="groups" eval="[(4, ref('group_commission_gm'))]"/>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>
@@ -233,7 +233,7 @@
     <record id="pay_employee_rate_rule_gm" model="ir.rule">
         <field name="name">Employee pay rate: GM, own departments</field>
         <field name="model_id" ref="model_ksw_pay_employee_rate"/>
-        <field name="domain_force">[('employee_id.department_id.x_effective_gm_id.user_id', '=', user.id)]</field>
+        <field name="domain_force">[('employee_id.department_id.x_effective_gm_signer_ids.user_id', '=', user.id)]</field>
         <field name="groups" eval="[(4, ref('group_commission_gm'))]"/>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>

@@ -18,6 +18,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 from ..models.ksw_commission_lock import HANDED_STATES, LOCKING_STATES
 from ..models.ksw_pay_sub_batch import OPEN_STATES
@@ -297,10 +298,10 @@ class KswPaySubmitWizard(models.TransientModel):
             self.sub_batch_id.action_submit()
             return self._sent_notification(self.sub_batch_id, send)
         if not self.employee_ids:
-            raise UserError(_("Pick at least one employee to send."))
+            raise at_field(UserError(_("Pick at least one employee to send.")), self, 'employee_ids')
         if self.target == 'append':
             if not self.sub_batch_id:
-                raise UserError(_("Choose the sub-batch to add them to."))
+                raise at_field(UserError(_("Choose the sub-batch to add them to.")), self, 'sub_batch_id')
             if self.sub_batch_id.state != 'draft':
                 raise UserError(_(
                     "%(name)s has already been submitted, so nobody can be "
@@ -309,9 +310,9 @@ class KswPaySubmitWizard(models.TransientModel):
             subs = self.sub_batch_id
         else:
             if not (self.note or '').strip():
-                raise UserError(_(
+                raise at_field(UserError(_(
                     "Say why these employees are sent early — the General "
-                    "Manager sees it on the sub-batch."))
+                    "Manager sees it on the sub-batch.")), self, 'note')
             if not (self.date_from and self.date_to):
                 raise UserError(_("Give the days this sub-batch covers."))
             # One per department, with the employees who belong to it.
@@ -535,6 +536,14 @@ class KswPayGmReviewWizard(models.TransientModel):
     def _container(self):
         return self.sub_batch_id or self.submission_id
 
+    def _reviewable(self):
+        """The rows this screen may touch: what its department or sub-batch
+        has in front of this step now. The lines are only a copy the client
+        could have written, and _act moves rows under sudo, so a row of
+        another department must never pass here (audit H5, Dec 2026)."""
+        self.ensure_one()
+        return self._container()._review_entries(self.mode).sudo()
+
     def _check_actor(self):
         """Accounting checks; the General Manager approves and reopens."""
         if self.mode == 'view':
@@ -580,6 +589,10 @@ class KswPayGmReviewWizard(models.TransientModel):
                 else lines.entry_ids).sudo()
         if not rows:
             raise UserError(_("Tick the entries to send back."))
+        rows &= self._reviewable()
+        if not rows:
+            raise UserError(_(
+                "Those entries have already moved on — reload the page."))
         if action == 'check':
             moved = rows._wf_acc_check()
         elif action == 'approve':
@@ -737,9 +750,9 @@ class KswPayGmReviewLine(models.TransientModel):
 
     def _open_reason(self, action):
         wizard = self._wizard()
-        if wizard.mode == 'view':
-            wizard._check_actor()
-        wizard = self.wizard_id
+        # Before the dialog too: it copies each entry's amount and reason.
+        wizard._check_actor()
+        reviewable = wizard._reviewable()
         # One pick per entry: a line is a man's whole claim, but what is
         # wrong may be one occurrence of it — the dialog lets the GM keep
         # the rest (all ticked, as before, until he unticks).
@@ -752,7 +765,7 @@ class KswPayGmReviewLine(models.TransientModel):
                 row.component_id, row),
             'amount': row.amount,
             'what_for': row.reason,
-        }) for line in self for row in line.entry_ids.sudo().sorted(
+        }) for line in self for row in (line.entry_ids.sudo() & reviewable).sorted(
             lambda r: (r.date or date.min, r.id))]
         dialog = self.env['ksw.pay.gm.review.reason'].create({
             'action': action, 'line_ids': [(6, 0, self.ids)],

@@ -5,6 +5,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 _logger = logging.getLogger(__name__)
 
@@ -531,10 +532,10 @@ class KswWaterCapture(models.Model):
             if capture.state != 'held':
                 raise UserError(_('Only a delivery waiting for review can be rejected.'))
             if not capture.review_note:
-                raise UserError(_(
+                raise at_field(UserError(_(
                     'Say why this delivery is being rejected. The driver '
                     'recorded it as delivered, so the reason is the record.'
-                ))
+                )), capture, 'review_note')
             picking = capture.picking_id.sudo()
             if picking:
                 order = picking.sale_id

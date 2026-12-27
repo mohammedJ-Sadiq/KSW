@@ -21,7 +21,7 @@ class TestWizardUplift(DeductionCommon):
         super().setUpClass()
         cls.employee.current_version_id.write({'wage': 5000.0})
         cls.gross = cls.env['ksw.deduction']._ksw_gross_of(cls.employee)
-        cls.user_full = new_test_user(cls.env, 'wu_full', groups='base.group_user,KSW_deduction.group_installment_edit,'
+        cls.user_full = new_test_user(cls.env, 'wizard_uplift_full', groups='base.group_user,KSW_deduction.group_installment_edit,'
                                                                  'KSW_deduction.group_acc_data_entry')
 
     def _attachment(self, name, user=None):

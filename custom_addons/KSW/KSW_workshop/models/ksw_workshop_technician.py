@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.addons.KSW_form_guide import at_field
 
 
 class KswWorkshopTechnician(models.Model):
@@ -56,9 +57,9 @@ class KswWorkshopTechnician(models.Model):
     def _check_name(self):
         for technician in self:
             if not (technician.name or '').strip():
-                raise ValidationError(_(
+                raise at_field(ValidationError(_(
                     'A workshop technician needs a name. Link an employee, or type one.'
-                ))
+                )), technician, 'name')
 
     # The technician record rule reads the workshop through the user's
     # employee (res.users._ksw_workshop_scope_ids), and rule domains are

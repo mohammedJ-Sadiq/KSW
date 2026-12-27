@@ -3,6 +3,7 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.fields import Domain
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 from .ksw_employee_request import _is_unit_gm, _unit_gm_users
 
@@ -275,10 +276,11 @@ class KswEmployeeTransfer(models.Model):
         for transfer in self:
             if not transfer.x_can_hr:
                 raise UserError(_('Only HR confirms %s at this step.', transfer.name))
-            missing = [transfer._fields[f].get_description(self.env)['string'] for f in
-                       ('to_manager_id', 'to_leave_manager_id', 'to_hr_responsible_id') if not transfer[f]]
-            if missing:
-                raise UserError(_('%(t)s: set %(f)s before confirming.', t=transfer.name, f=', '.join(missing)))
+            empty = [f for f in ('to_manager_id', 'to_leave_manager_id', 'to_hr_responsible_id') if not transfer[f]]
+            if empty:
+                names = [transfer._fields[f].get_description(self.env)['string'] for f in empty]
+                raise at_field(UserError(_('%(t)s: set %(f)s before confirming.', t=transfer.name, f=', '.join(names))),
+                               transfer, empty[0])
         self._advance('approved', hr_user_id=self.env.uid, hr_date=fields.Datetime.now())
         self._apply_due()
         return True

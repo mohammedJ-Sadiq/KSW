@@ -17,6 +17,7 @@ import pytz
 
 from odoo import _, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 #: Past this the selection is too wide for one screen, and for the HTTP
 #: worker's time limit.
@@ -127,7 +128,8 @@ class KswStockMovementWizard(models.TransientModel):
         if self.layout == 'flat':
             self.group_by = self.group_by_2 = 'none'
         elif self.group_by == 'none':
-            raise UserError(_('Choose what to group by, or show all lines without grouping.'))
+            raise at_field(
+                UserError(_('Choose what to group by, or show all lines without grouping.')), self, 'group_by')
 
     def _title(self):
         return _('Stock Movement %(from)s → %(to)s',

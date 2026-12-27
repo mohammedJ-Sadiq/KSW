@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.addons.KSW_form_guide import at_field
 
 
 class KswWorkshopPartLine(models.Model):
@@ -91,7 +92,7 @@ class KswWorkshopPartLine(models.Model):
     def _check_quantity(self):
         for line in self:
             if line.quantity <= 0:
-                raise ValidationError(_('The quantity issued must be greater than zero.'))
+                raise at_field(ValidationError(_('The quantity issued must be greater than zero.')), line, 'quantity')
 
     # ------------------------------------------------------------------
     # CRUD — one guard, reused

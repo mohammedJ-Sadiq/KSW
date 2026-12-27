@@ -31,6 +31,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.tools import float_compare, format_date
 
 from .hr_payslip import DAILY_HOURS, _days_in_month
+from .payslip_value_lock import PAYSLIP_SYSTEM
 
 # Worked-days line naming the days paid ahead. Information only: they are
 # already counted in WORK100, and it never carries an amount.
@@ -241,7 +242,7 @@ class HrPayslip(models.Model):
     def _ksw_set_month_paid_by(self):
         """Refresh ``x_month_paid_slip_id`` and what it takes back."""
         self.ensure_one()
-        slip = self.sudo().with_context(ksw_payslip_system=True)
+        slip = self.sudo().with_context(ksw_payslip_system=PAYSLIP_SYSTEM)
         if slip.x_is_revision:
             # Revising a settlement: its month stays paid by the same payslip.
             slip.x_month_paid_slip_id = slip.x_revised_payslip_id.x_month_paid_slip_id
@@ -393,7 +394,7 @@ class HrPayslipRun(models.Model):
                 lambda s: s.state == 'draft' and not s.x_leave_id and not s.x_is_revision)
             if not slips:
                 continue
-            slips = slips.with_context(ksw_payslip_system=True)
+            slips = slips.with_context(ksw_payslip_system=PAYSLIP_SYSTEM)
             slips.write({'x_advance_from': run.x_advance_from, 'x_advance_dates': False})
             slips.worked_days_line_ids.unlink()
             slips.compute_sheet()

@@ -1,6 +1,6 @@
 {
     'name': 'KSW - Learning Centre',
-    'version': '19.0.1.1.1',
+    'version': '19.0.1.1.2',
     'author': 'Mohammed Albadr',
     'summary': 'Short videos, written steps and rules for every app, opened from the screen you are on',
     'description': """
@@ -24,7 +24,7 @@ screens it helps on and the roles it is for.
     """,
     'license': 'LGPL-3',
     'category': 'Productivity',
-    'depends': ['KSW_backend_theme', 'KSW_mobile_ui', 'hr'],
+    'depends': ['KSW_form_guide', 'KSW_backend_theme', 'KSW_mobile_ui', 'hr'],
     'data': [
         'security/security.xml',
         'security/ir.model.access.csv',

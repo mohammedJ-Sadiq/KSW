@@ -6,6 +6,9 @@ from markupsafe import Markup
 from odoo.tools.misc import format_date
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.addons.KSW_form_guide import at_field
+
+from .ksw_deduction import WORKFLOW_STEP
 
 # How a payment made outside payroll was received (Record Payment).
 PAYMENT_METHODS = [
@@ -21,6 +24,15 @@ PAYMENT_METHODS = [
 # "Loan Installment Modification" privilege (group_installment_edit)
 # and the line must be in state='pending'.
 _INSTALLMENT_EDIT_KEYS = frozenset({'year', 'month', 'amount'})
+
+# How an installment was settled, and whose it is: written by payroll, Record
+# Payment, Reschedule and the commission month (all under sudo after their own
+# checks) or by a button of the deduction (WORKFLOW_STEP), never typed in
+# (audit H3, Dec 2026: a supervisor marked a pending installment paid).
+_SETTLEMENT_FIELDS = frozenset({
+    'state', 'payslip_id', 'deduction_id', 'is_manual', 'manual_by', 'manual_date', 'manual_note',
+    'x_payment_method', 'x_settlement_date', 'forwarded_from_payslip_id', 'split_origin_id',
+})
 
 
 class KswDeductionLine(models.Model):
@@ -268,7 +280,35 @@ class KswDeductionLine(models.Model):
     #      do NOT cascade (the accountant can only postpone, not
     #      pull forward).
     # ------------------------------------------------------------------
+    def _settlement_fields(self):
+        """The fields only a settlement route writes; other modules add theirs."""
+        return _SETTLEMENT_FIELDS | {
+            name for name, field in self._fields.items()
+            if field.store and field.readonly and (field.compute or field.related)}
+
+    def _is_system_write(self):
+        """Superuser, or a button of the deduction (its token, never `True`,
+        which a client can send in the context)."""
+        return self.env.su or self.env.context.get('ksw_workflow') is WORKFLOW_STEP
+
+    def _check_line_write(self, vals):
+        if self._is_system_write():
+            return
+        if self._settlement_fields() & set(vals):
+            raise UserError(_(
+                "How an installment was settled is recorded by payroll, Record Payment or the "
+                "commission month, never typed in. Use Record Payment, at the top of the deduction."))
+        # What is left (amount, month, order) is an installment edit: any
+        # login with write access to the model could reach every line, as the
+        # record rules here are for reading only.
+        self._check_can_edit_lines()
+
     def write(self, vals):
+        self._check_line_write(vals)
+        if not self.env.su and self.env.context.get('_skip_installment_total_check') is not WORKFLOW_STEP:
+            # Sent by a client: constraints run as superuser, so they could
+            # not tell it from the parent's own flag.
+            self = self.with_context(_skip_installment_total_check=False)  # noqa: PLW0642
         if not (_INSTALLMENT_EDIT_KEYS & set(vals)):
             return super().write(vals)
 
@@ -434,7 +474,7 @@ class KswDeductionLine(models.Model):
     # records:
     #
     #   1. AUTO — the parent's `_generate_installment_lines()` runs
-    #      on activation. It sets `_ksw_auto_generating=True` in the
+    #      on activation. It sets `_ksw_auto_generating` (WORKFLOW_STEP) in the
     #      env context before dispatching the x2m `(0, 0, {...})`
     #      commands, so we recognise it here and leave those creates
     #      untouched (they default to `is_manual=False`, `state='pending'`).
@@ -451,7 +491,7 @@ class KswDeductionLine(models.Model):
     # ==================================================================
     @api.model_create_multi
     def create(self, vals_list):
-        if (self.env.context.get('_ksw_auto_generating')
+        if (self.env.context.get('_ksw_auto_generating') is WORKFLOW_STEP
                 or self.env.su):
             return super().create(vals_list)
 
@@ -527,9 +567,9 @@ class KswDeductionLine(models.Model):
             # A payment outside payroll leaves no payslip behind: the receipt
             # or transfer reference is its only trace (exploit probe, Dec 2026).
             if not self.env.su and not (line.manual_note or '').strip():
-                raise UserError(_(
+                raise at_field(UserError(_(
                     "Write the receipt or transfer reference in the Note column of %(label)s, "
-                    "then press Mark Paid.", label=line.display_name))
+                    "then press Mark Paid.", label=line.display_name)), line, 'manual_note')
             if line.state != 'pending':
                 raise UserError(_(
                     "Only pending installments can be marked as paid. "

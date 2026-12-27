@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 from ..models.ksw_document import OFFICER_GROUP
 from ..models.ksw_document_import import LICENCE_CLASSES
@@ -210,7 +211,7 @@ class KswDocumentRenewWizard(models.TransientModel):
         today = fields.Date.context_today(self)
         # The date comes from the card or the portal: a renewal without one renews nothing.
         if doc_type.has_expiry and doc_type.expiry_on_document and not self.expiry_date:
-            raise UserError(_('Fill in the expiry date.'))
+            raise at_field(UserError(_('Fill in the expiry date.')), self, 'expiry_date')
         if old and self.expiry_date and self.expiry_date <= today:
             raise UserError(_('%s has already passed: a renewal is valid after today.', self.expiry_date))
         reference = old or self.current_id
@@ -218,9 +219,9 @@ class KswDocumentRenewWizard(models.TransientModel):
             raise UserError(_('%(o)s already holds %(d)s valid to %(e)s: a new one must expire later.',
                               o=self.owner_name, d=doc_type.name, e=reference.expiry_date))
         if self.number_required and not self.number:
-            raise UserError(_('Fill in the document number.'))
+            raise at_field(UserError(_('Fill in the document number.')), self, 'number')
         if doc_type.has_class and not old and not self.license_class:
-            raise UserError(_('Choose the class of the licence.'))
+            raise at_field(UserError(_('Choose the class of the licence.')), self, 'license_class')
         if old:
             owner_vals = {'vehicle_id': old.vehicle_id.id, 'employee_id': old.employee_id.id,
                           'company_id': old.company_id.id, 'registration_id': old.registration_id.id}

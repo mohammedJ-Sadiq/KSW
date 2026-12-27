@@ -162,6 +162,21 @@ class ResUsers(models.Model):
         return any(user.has_group(x) for x in self.KSW_COMPANY_WIDE_HR
                    if self.env.ref(x, raise_if_not_found=False))
 
+    # Reads every employee, changes none: the Payroll Reviewer.
+    KSW_COMPANY_WIDE_READ_ONLY = ('KSW_payroll.group_hr_payroll_reviewer',)
+
+    def _ksw_company_wide_hr_edit(self):
+        """May this user change any employee? The read-only roles of
+        KSW_COMPANY_WIDE_HR do not count: a Payroll Reviewer who also holds
+        Employees / Officer by implication (a Time Off accountant, a GM) could
+        edit and create every employee (Dec 2026)."""
+        self.ensure_one()
+        user = self.sudo()
+        if user._is_superuser() or self.env.ref('hr.group_hr_user') in user.group_ids:
+            return True
+        return any(user.has_group(x) for x in self.KSW_COMPANY_WIDE_HR
+                   if x not in self.KSW_COMPANY_WIDE_READ_ONLY and self.env.ref(x, raise_if_not_found=False))
+
     # Core "Employees / Officer" rules that grant every employee's record, rewritten so
     # they cover everyone only for a company-wide HR role; anyone else holding the group
     # by implication keeps their own records (Dec 2026: 15 supervisors could edit other
@@ -241,6 +256,23 @@ class ResUsers(models.Model):
         return self.env['hr.department'].sudo().with_context(
             active_test=False,
         ).search([('x_effective_gm_id.user_id', '=', self.id)]).ids
+
+    def _ksw_signs_for_ids(self):
+        """Ids of the users whose decisions this user may sign: himself, and the
+        General Managers he is named to sign for (on a unit or a department).
+
+        For documents that carry one GM by name (a commission month, a client
+        multiplier change, a helpdesk approval): ask `gm_id in user._ksw_signs_for_ids()`,
+        never `gm_id == user`, or whoever signs for the GM is locked out
+        (audit H15, Dec 2026). Record rules call it too."""
+        self.ensure_one()
+        ids = {self.id}
+        people = self.sudo().employee_ids
+        if people:
+            units = self.env['ksw.business.unit'].sudo().search([('gm_acting_ids', 'in', people.ids)])
+            departments = self.env['hr.department'].sudo().search([('x_gm_acting_ids', 'in', people.ids)])
+            ids.update((units.gm_id | departments.x_gm_id).user_id.ids)
+        return sorted(ids)
 
     def _ksw_accountant_department_ids(self):
         """Ids of the departments this user may clear the accounting step of.

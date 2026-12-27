@@ -154,6 +154,8 @@ class KswBusinessUnit(models.Model):
         res = super().write(vals)
         if 'gm_id' in vals or 'gm_acting_ids' in vals:
             self._ksw_grant_signers()
+            # Record rules cache res.users._ksw_signs_for_ids().
+            self.env.registry.clear_cache()
         if 'is_default' in vals or 'active' in vals or (
                 self.filtered('is_default') and ('gm_id' in vals or 'gm_acting_ids' in vals)):
             self._ksw_recompute_departments()

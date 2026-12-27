@@ -1,6 +1,6 @@
 {
     'name': 'KSW Workshop Stock',
-    'version': '19.0.1.5.0',
+    'version': '19.0.1.5.1',
     'author': 'Mohammed Albadr',
     'category': 'Inventory/Inventory',
     'summary': 'Workshop spare parts are issued from real stock, charged to the vehicle cost centre',
@@ -17,7 +17,7 @@ Completion is refused while stock is short or the vehicle has no cost centre.
 The pass-through item list of KSW_workshop is hidden: it was never used in
 production (0 items, 0 lines on KSWCO, 2026-10-06).
 """,
-    'depends': ['KSW_workshop', 'KSW_inventory'],
+    'depends': ['KSW_form_guide', 'KSW_workshop', 'KSW_inventory'],
     'data': [
         'data/vehicle_parts_data.xml',
         'views/workshop_views.xml',

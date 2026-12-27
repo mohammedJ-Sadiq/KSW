@@ -10,3 +10,4 @@ from . import standing
 from . import unlisted_wizard
 from . import replacement_wizard
 from . import ksw_business_unit
+from . import waiting_reminders

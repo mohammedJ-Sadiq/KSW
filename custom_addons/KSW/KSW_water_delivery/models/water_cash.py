@@ -21,6 +21,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 
 class StockPickingType(models.Model):
@@ -310,9 +311,9 @@ class KswWaterDispatch(models.Model):
                 raise UserError(dispatch._water_income_problem())
             branch = dispatch.picking_type_id.sudo()
             if not branch.x_cash_journal_id:
-                raise UserError(_(
+                raise at_field(UserError(_(
                     '%s has no cash till set. Set it in Water Delivery ▸ '
-                    'Configuration ▸ Branches.', branch.display_name))
+                    'Configuration ▸ Branches.', branch.display_name)), branch, 'x_cash_journal_id')
             if branch._water_till_problem():
                 raise UserError(branch._water_till_problem())
             if not dispatch._water_cash_total():
@@ -333,7 +334,7 @@ class KswWaterDispatch(models.Model):
                 raise UserError(_("The customer's tanker is not ours, so its trip volume "
                                   "is unknown: enter the quantity in the product's unit."))
             if dispatch.entered_qty <= 0:
-                raise UserError(_('The quantity must be greater than zero.'))
+                raise at_field(UserError(_('The quantity must be greater than zero.')), dispatch, 'entered_qty')
         cash = self.filtered('x_is_cash')
         cash._water_cash_checks()
         (self - cash)._water_credit_pickup_checks()

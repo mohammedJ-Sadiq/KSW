@@ -2,6 +2,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 
 class KswFleetReleaseDecisionWizard(models.TransientModel):
@@ -70,7 +71,7 @@ class KswFleetReleaseDecisionWizard(models.TransientModel):
             raise UserError(_('Already decided: %s. Remove them from the list.',
                               ', '.join(decided.vehicle_id.mapped('name'))))
         if self.decision == 'keep' and not self.note:
-            raise UserError(_('Write why they are kept: the department asked to give them up.'))
+            raise at_field(UserError(_('Write why they are kept: the department asked to give them up.')), self, 'note')
         moves = self.env['ksw.fleet.move']
         note_part = Markup('<br/><i>%s</i>') % self.note if self.note else Markup('')
         if self.decision == 'transfer':

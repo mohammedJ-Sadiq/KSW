@@ -14,6 +14,7 @@ from odoo.tools import float_compare
 from odoo.tools.misc import format_amount, format_date
 
 from odoo.tools.safe_eval import safe_eval
+from odoo.addons.KSW_form_guide import at_field
 
 _logger = logging.getLogger(__name__)
 
@@ -466,6 +467,7 @@ class KswDeduction(models.Model):
     #   mandatory reason) instead of cancelling.
     # - Non-loans: Deduction Officer/Manager only.
     x_can_cancel = fields.Boolean(compute='_compute_x_can_cancel')
+    x_can_reset = fields.Boolean(compute='_compute_can_reset')
 
     # Self-service edit window. True only for a plain employee (no
     # management, approval, delegation or Loan Modification group) looking
@@ -863,19 +865,128 @@ class KswDeduction(models.Model):
                     name=rec.name))
 
     def _check_running_write(self, vals):
-        """A running or closed deduction keeps its employee, type, amount and plan."""
+        """The status and approvals of any deduction, a draft included, change
+        only through its buttons (audit H3, Dec 2026: a supervisor wrote a
+        draft loan straight to the pay-out step with all four approvals on
+        it); a running or closed one also keeps its employee, type, amount
+        and plan."""
         if self.env.su or self.env.user.has_group('base.group_system'):
             return
         keys = set(vals)
-        for rec in self.filtered(lambda r: r.state in ('active', 'completed', 'cancelled')):
-            if keys & RUNNING_FROZEN:
+        step = self.env.context.get('ksw_workflow') is WORKFLOW_STEP
+        locked = keys & (WORKFLOW_FIELDS | self._ksw_derived_fields())
+        for rec in self:
+            if locked and not step:
+                raise UserError(_(
+                    "The status of %(name)s changes only through its buttons.", name=rec.name))
+            if keys & RUNNING_FROZEN and rec.state in ('active', 'completed', 'cancelled'):
                 raise UserError(_(
                     "%(name)s is running: its employee, type, amount, installments and start month stay "
                     "as approved. Use Reschedule Installments or Record Payment, or cancel it with a reason.",
                     name=rec.name))
-            if keys & WORKFLOW_FIELDS and self.env.context.get('ksw_workflow') is not WORKFLOW_STEP:
+
+    @api.model
+    def _ksw_derived_fields(self):
+        """Stored figures the system derives (is_loan and managed_by from the
+        type, totals from the installments). The ORM stores a value written
+        to one of them as given, so is_loan=False turned a loan into a
+        deduction that starts with no approval."""
+        return {name for name, field in self._fields.items()
+                if field.store and field.readonly and (field.compute or field.related)}
+
+    def _check_create_values(self, vals_list):
+        """A new deduction starts as an unsubmitted draft. The web client sends
+        the starting values themselves, so only a different one is refused; a
+        `default_<field>` in the context counts, create() applies it later.
+        Returns self without the defaults of derived fields (the Loans menu
+        passes default_is_loan for its onchange; the type decides it)."""
+        if self.env.su or self.env.user.has_group('base.group_system') \
+                or self.env.context.get('ksw_workflow') is WORKFLOW_STEP:
+            return self
+        derived = self._ksw_derived_fields()
+        for vals in vals_list:
+            for name in derived & set(vals):
+                vals.pop(name)
+        for name in WORKFLOW_FIELDS - derived:
+            if name not in self._fields:
+                continue
+            field = self._fields[name]
+            start = (field.default(self) if field.default else False) or False
+            sent = [vals[name] for vals in vals_list if name in vals]
+            if 'default_' + name in self.env.context:
+                sent.append(self.env.context['default_' + name])
+            if any((value or False) != start for value in sent):
                 raise UserError(_(
-                    "The status of %(name)s changes only through its buttons.", name=rec.name))
+                    "A new deduction starts as a draft with no approvals: press Submit and each "
+                    "approver uses his own button."))
+        return self.with_context({key: value for key, value in self.env.context.items()
+                                  if not (key.startswith('default_') and key[8:] in derived)})
+
+    def _ksw_owns_non_loan(self):
+        """May the current user start, cancel or reopen this non-loan
+        deduction? Its owner in Accounting (August 2026): Accounting Data
+        Entry, or Loan Modification = Full. The Deduction Manager always."""
+        self.ensure_one()
+        user = self.env.user
+        if self.env.su or user.has_group('KSW_deduction.group_deduction_manager') \
+                or user.has_group('KSW_deduction.group_installment_edit'):
+            return True
+        if self.managed_by == 'acc_data_entry':
+            return user.has_group('KSW_deduction.group_acc_data_entry')
+        return user.has_group('KSW_deduction.group_deduction_officer')
+
+    def _check_owns_non_loan(self):
+        for rec in self:
+            if not rec.is_loan and not rec._ksw_owns_non_loan():
+                raise UserError(_(
+                    "%(name)s belongs to Accounting: only Accounting Data Entry (or Loan "
+                    "Modification = Full) can start, cancel or reopen it.", name=rec.name))
+
+    def _ksw_can_reset(self):
+        """Who may take this deduction back to draft: whoever may stop it.
+
+        A refused loan: its requester or an Officer. One that has a schedule
+        (paid out, running, or cancelled after it ran): the Deduction Manager
+        only, because resetting it removes the schedule. One in the approval
+        chain: nobody, it is returned or refused from its step."""
+        self.ensure_one()
+        user = self.env.user
+        if self.env.su or user.has_group('KSW_deduction.group_deduction_manager') \
+                or user.has_group('base.group_system'):
+            return True
+        if self.is_loan and self.approval_state == 'refused':
+            return (self._employee_user_id() == user.id
+                    or user.has_group('KSW_deduction.group_deduction_officer'))
+        if self.state != 'cancelled' or self.sudo().line_ids:
+            return False
+        if self.is_loan:
+            return user.has_group('KSW_deduction.group_deduction_officer')
+        return self._ksw_owns_non_loan()
+
+    @api.depends_context('uid')
+    @api.depends('state', 'approval_state', 'is_loan', 'managed_by', 'line_ids', 'employee_id')
+    def _compute_can_reset(self):
+        for rec in self:
+            rec.x_can_reset = bool(rec.id) and (
+                rec.state in ('active', 'cancelled') or rec.approval_state == 'refused'
+            ) and rec._ksw_can_reset()
+
+    # Every approval the pay-out relies on, and the step that leaves it.
+    _KSW_STEP_STAMPS = {'pending_dm': 'dm_approved_date', 'pending_hr': 'hr_approved_date',
+                        'pending_acc': 'acc_approved_date', 'pending_gm': 'gm_approved_date'}
+
+    def _check_approvals_complete(self):
+        """Money leaves on the approvals themselves, not on the status that
+        says they were given (audit H3, Dec 2026)."""
+        labels = dict(self._fields['approval_state']._description_selection(self.env))
+        for rec in self:
+            missing = [state for state, stamp in self._KSW_STEP_STAMPS.items()
+                       if rec._ksw_step_runs(state) and not rec[stamp]]
+            if missing:
+                raise UserError(_(
+                    "%(name)s cannot be paid out: these approvals are not on it: %(steps)s. Use Return "
+                    "to Approver so each of them is given.", name=rec.name,
+                    steps=', '.join(labels[state] for state in missing)))
 
     def _check_not_own_request(self):
         """Nobody approves or pays out his own loan."""
@@ -1533,6 +1644,7 @@ class KswDeduction(models.Model):
                     else:
                         code = 'ksw.deduction.regular'
                 vals['name'] = Seq.next_by_code(code) or 'New'
+        self = self._check_create_values(vals_list)  # noqa: PLW0642
         self._check_acc_data_entry_ownership(vals_list)
         for vals in vals_list:
             if vals.get('employee_id'):
@@ -1550,7 +1662,6 @@ class KswDeduction(models.Model):
         records = super().create(vals_list)
         return records
 
-    @api.model
     @api.model
     def _ksw_assistant_reaches(self, user, employee):
         """Is `employee` within the Manager Assistant `user`'s delegation?
@@ -1718,6 +1829,9 @@ class KswDeduction(models.Model):
         - Non-loan types: draft -> active (instant, with attachments).
         - Loan types:     draft -> pending_dm (starts approval chain).
         """
+        # Its writes are the step itself: allowed past the workflow-field guard.
+        self = self.with_context(ksw_workflow=WORKFLOW_STEP)  # noqa: PLW0642
+        self._check_owns_non_loan()
         for rec in self:
             if rec.state != 'draft':
                 raise UserError(_("Only draft deductions can be submitted."))
@@ -1756,18 +1870,18 @@ class KswDeduction(models.Model):
                             "direct subordinates of a manager you assist."
                         ))
             if rec.amount <= 0:
-                raise ValidationError(_("Amount must be greater than zero."))
+                raise at_field(ValidationError(_("Amount must be greater than zero.")), rec, 'amount')
             if rec.installments < 1:
                 raise ValidationError(
                     _("Installments must be at least 1."))
             # Labour Law Art. 92. Not exempt for sudo: the loan request
             # dialog submits as superuser, and this is the law, not a role.
             if rec.is_loan and rec.x_art92_status == 'consent' and not rec.x_consent_attachment_ids:
-                raise UserError(_(
+                raise at_field(UserError(_(
                     "The installment is over 10%% of %(emp)s's salary, so his signed "
                     "consent to this monthly deduction is needed (Labour Law, Art. 92). "
                     "Attach it under Employee's Signed Consent, then submit.",
-                    emp=rec.employee_id.name))
+                    emp=rec.employee_id.name)), rec, 'x_consent_attachment_ids')
             if rec.is_loan:
                 # More than one personal loan at a time is allowed, but
                 # never silently: the request carries a warning that each
@@ -1836,11 +1950,13 @@ class KswDeduction(models.Model):
             deliberately excludes approvers — they must use the
             "Refuse" flow (which records a mandatory reason) instead of
             cancelling.
-          - Non-loan records: Deduction Officer/Manager (via the
-            standard model-level ACL).
+          - Non-loan records: whoever owns them (`_ksw_owns_non_loan`).
+            Not "write access": a supervisor has it on his own team, and
+            could end a penalty of one of them (audit H3, Dec 2026).
         """
         # Its writes are the step itself: allowed past the workflow-field guard.
         self = self.with_context(ksw_workflow=WORKFLOW_STEP)  # noqa: PLW0642
+        self._check_owns_non_loan()
         for rec in self:
             if rec.state == 'completed':
                 raise UserError(
@@ -1897,13 +2013,9 @@ class KswDeduction(models.Model):
     def action_reset_to_draft(self):
         """Reset to draft.
 
-        Allowed when:
-          - state is 'active' or 'cancelled' (existing behaviour,
-            officer/manager via model ACL), OR
-          - approval_state is 'refused' — the requesting employee, an
-            officer/manager, or superuser may reset so the employee can
-            modify the request and resubmit it. The employee only has
-            read access, so we elevate with sudo() after the auth check.
+        Who may: `_ksw_can_reset` (the button reads the same rule). The
+        requesting employee has read access only, so the writes go through
+        sudo() after that check.
 
         All refusal / approval snapshots are cleared so the record is
         returned to a clean draft state.
@@ -1914,20 +2026,18 @@ class KswDeduction(models.Model):
             if rec.line_ids.filtered(lambda l: l.state == 'paid'):
                 raise UserError(_(
                     "Cannot reset to draft: some installments are already paid."))
-            target = rec
-            if rec.approval_state == 'refused' and not self.env.su:
-                is_employee_owner = (rec._employee_user_id() == self.env.uid)
-                is_officer = self.env.user.has_group(
-                    'KSW_deduction.group_deduction_officer')
-                if not (is_employee_owner or is_officer):
+            if not rec._ksw_can_reset():
+                if rec.is_loan and rec.approval_state == 'refused':
                     raise UserError(_(
                         "Only the requesting employee or a Deduction "
                         "Officer/Manager can reset a refused loan "
                         "request to draft."
                     ))
-                # Employee has read-only access on ksw.deduction; elevate.
-                if is_employee_owner and not is_officer:
-                    target = rec.sudo()
+                raise UserError(_(
+                    "%(name)s cannot be reset to draft here: a request in its approval steps is "
+                    "returned or refused by its approver, and a deduction with a schedule is reset "
+                    "only by the Deduction Manager.", name=rec.name))
+            target = rec.sudo()
             target.line_ids.unlink()
             target.write({
                 'state': 'draft',
@@ -2503,6 +2613,8 @@ class KswDeduction(models.Model):
                     'Only the Loan Disbursement Officer can confirm disbursement.'))
             if rec.approval_state != 'pending_disbursement':
                 raise UserError(_('Loan is not in Pending Disbursement state.'))
+            if not self.env.su:
+                rec._check_approvals_complete()
             rec.write({
                 'approval_state': 'approved',
                 'disbursement_confirmed_by': self.env.user.employee_id.id,
@@ -2782,7 +2894,7 @@ class KswDeduction(models.Model):
         # ------------------------------------------------------------------
         has_line_commands = bool(vals.get('line_ids'))
         self_for_write = (
-            self.with_context(_skip_installment_total_check=True)
+            self.with_context(_skip_installment_total_check=WORKFLOW_STEP)
             if has_line_commands else self
         )
         res = super(KswDeduction, self_for_write).write(vals)
@@ -2880,7 +2992,7 @@ class KswDeduction(models.Model):
                 rec.x_can_edit_installments = False
 
     @api.depends_context('uid')
-    @api.depends('employee_id', 'employee_id.parent_id.user_id', 'create_uid')
+    @api.depends('employee_id', 'employee_id.parent_id.user_id', 'create_uid', 'is_loan', 'managed_by')
     def _compute_x_can_submit(self):
         """Submit button visible to:
         - Deduction officers/managers (any employee)
@@ -2899,6 +3011,10 @@ class KswDeduction(models.Model):
         assisted_manager_ids = user._ksw_assisted_manager_ids()
         uid = self.env.uid
         for rec in self:
+            if rec.id and not rec.is_loan:
+                # Submitting one starts it at once: its owner only.
+                rec.x_can_submit = rec._ksw_owns_non_loan()
+                continue
             mgr_user_id = rec._manager_user_id()
             is_subordinate = is_supervisor and mgr_user_id == uid
             is_assistant = bool(assisted_manager_ids) \
@@ -3236,20 +3352,19 @@ class KswDeduction(models.Model):
         return [('id', 'not in', matching_ids)]
 
     @api.depends_context('uid')
-    @api.depends('is_loan', 'state', 'employee_id.user_id')
+    @api.depends('is_loan', 'state', 'managed_by', 'employee_id.user_id')
     def _compute_x_can_cancel(self):
         """Who may click the Cancel button.
 
         - Loan: only the requesting employee (employee_id.user_id ==
           env.user) or superuser. Approvers must use "Refuse" instead.
-        - Non-loan: Deduction Officer/Manager (via
-          group_deduction_officer implication) or superuser.
+        - Non-loan: whoever owns it in Accounting (`_ksw_owns_non_loan`).
+          It read the Officer until Dec 2026, who has only read them since
+          August: he had a button that failed, their owners had none.
         In both cases, completed/already-cancelled records hide the
         button.
         """
         uid = self.env.uid
-        is_officer = self.env.user.has_group(
-            'KSW_deduction.group_deduction_officer')
         is_super = self.env.su or uid == self.env.ref('base.user_root').id
         for rec in self:
             if rec.state in ('cancelled', 'completed'):
@@ -3261,7 +3376,7 @@ class KswDeduction(models.Model):
                     rec._employee_user_id() == uid and rec.state != 'active') or (
                     rec.state == 'active' and self.env.user.has_group('base.group_system'))
             else:
-                rec.x_can_cancel = is_super or is_officer
+                rec.x_can_cancel = is_super or rec._ksw_owns_non_loan()
 
     # ------------------------------------------------------------------
     # Employee / manager identity (always read with sudo)
@@ -3493,6 +3608,9 @@ class KswDeduction(models.Model):
         """
         if not self._is_plain_deduction_user():
             return
+        if self.env.context.get('ksw_workflow') is WORKFLOW_STEP:
+            # His own Submit button, which checked him already.
+            return
         business_vals = set(vals) - MAIL_BOOKKEEPING_FIELDS
         if not business_vals:
             return
@@ -3699,7 +3817,8 @@ class KswDeduction(models.Model):
         # that these are schedule lines, not manual entries — so it
         # skips the manual-entry guards (privilege check, forced
         # is_manual/state=paid stamping, audit post).
-        self.with_context(_ksw_auto_generating=True).write(
+        # The token itself, not True: a client can send True.
+        self.with_context(_ksw_auto_generating=WORKFLOW_STEP).write(
             {'line_ids': lines})
 
     # ==================================================================

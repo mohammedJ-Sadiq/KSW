@@ -7617,3 +7617,33 @@ msgid ""
 msgstr ""
 "صرفت الرواتب قبل نهاية الشهر واحتسبت الأيام من %(first)s إلى %(last)s كأيام "
 "عمل (كشف الراتب %(slip)s)، ويسوى هنا الحضور الفعلي لتلك الأيام."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "A new deduction starts as a draft with no approvals: press Submit and each approver uses his own button."
+msgstr "تبدأ الخصومات الجديدة كمسودة دون أي اعتماد: اضغط «إرسال» ثم يعتمد كل معتمد من زره الخاص."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "%(name)s belongs to Accounting: only Accounting Data Entry (or Loan Modification = Full) can start, cancel or reopen it."
+msgstr "%(name)s من اختصاص المحاسبة: لا يستطيع تفعيله أو إلغاءه أو إعادة فتحه إلا مدخل بيانات المحاسبة (أو من لديه صلاحية تعديل القروض الكاملة)."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "%(name)s cannot be paid out: these approvals are not on it: %(steps)s. Use Return to Approver so each of them is given."
+msgstr "لا يمكن صرف %(name)s لعدم وجود هذه الاعتمادات عليه: %(steps)s. استخدم «إعادة إلى المعتمد» لاستكمالها."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "%(name)s cannot be reset to draft here: a request in its approval steps is returned or refused by its approver, and a deduction with a schedule is reset only by the Deduction Manager."
+msgstr "لا يمكن إعادة %(name)s إلى مسودة: الطلب في مراحل الاعتماد يعيده المعتمد أو يرفضه، والخصم الذي له جدول أقساط لا يعيده إلى مسودة إلا مدير الخصومات."
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction_line.py:0
+msgid "How an installment was settled is recorded by payroll, Record Payment or the commission month, never typed in. Use Record Payment, at the top of the deduction."
+msgstr "بيانات سداد القسط تُسجَّل من الرواتب أو «تسجيل دفعة» أو شهر العمولات ولا تُكتب يدوياً. استخدم «تسجيل دفعة» أعلى الخصم."

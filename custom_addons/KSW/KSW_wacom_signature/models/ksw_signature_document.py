@@ -7,6 +7,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.addons.KSW_form_guide import at_field
 
 
 # Fields only the server may set: the signing outcome and the hashes that
@@ -147,16 +148,18 @@ class KswSignatureDocument(models.Model):
     def _check_sig_size(self):
         for rec in self:
             if rec.sig_width <= 0 or rec.sig_height <= 0:
-                raise ValidationError(_('Signature width/height must be positive.'))
+                raise at_field(ValidationError(_('Signature width/height must be positive.')), rec, 'sig_width')
 
     def action_apply_signature(self):
         for rec in self:
             if rec.state != 'draft':
                 raise UserError(_('Only draft documents can be signed.'))
             if not rec.source_pdf:
-                raise UserError(_('Upload a source PDF first.'))
+                raise at_field(UserError(_('Upload a source PDF first.')), rec, 'source_pdf')
             if not rec.signature_image:
-                raise UserError(_('Capture a signature first (Wacom pad or draw with mouse/touch).'))
+                raise at_field(
+                    UserError(_('Capture a signature first (Wacom pad or draw with mouse/touch).')),
+                    rec, 'signature_image')
 
             pdf_bytes = rec._stamp_signature_on_pdf()
             base_name = os.path.splitext(rec.source_pdf_filename or rec.name or 'document')[0]

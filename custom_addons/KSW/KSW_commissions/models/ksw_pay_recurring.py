@@ -18,6 +18,7 @@ chain — through :meth:`ksw.pay.batch._allowed_departments` and
 """
 from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.addons.KSW_form_guide import at_field
 
 from .ksw_vacation_hold import hold_blocks, vacation_holds
 
@@ -217,20 +218,20 @@ class KswPayRecurring(models.Model):
     def _check_reason_required(self):
         for rec in self:
             if rec.component_id.needs_reason and not (rec.reason or '').strip():
-                raise ValidationError(_(
+                raise at_field(ValidationError(_(
                     "A recurring %(name)s needs a reason saying what it is "
-                    "for.", name=rec.component_id.name))
+                    "for.", name=rec.component_id.name)), rec, 'reason')
 
     @api.constrains('option_id', 'component_id')
     def _check_option(self):
         for rec in self:
             if rec.component_id.has_options and not rec.option_id:
-                raise ValidationError(_(
+                raise at_field(ValidationError(_(
                     "A recurring %(name)s has to say which one it is: "
                     "%(options)s.",
                     name=rec.component_id.name,
                     options=', '.join(
-                        rec.component_id.option_ids.mapped('name'))))
+                        rec.component_id.option_ids.mapped('name')))), rec, 'option_id')
             if rec.option_id and rec.option_id.component_id != rec.component_id:
                 raise ValidationError(_(
                     "'%(option)s' is not one of %(name)s's choices.",

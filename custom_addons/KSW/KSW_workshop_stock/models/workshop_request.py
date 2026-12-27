@@ -4,6 +4,7 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import float_compare
 
+from odoo.addons.KSW_form_guide import at_field
 from odoo.addons.KSW_workshop.models.ksw_workshop_request import KswWorkshopRequest as _Base
 
 
@@ -144,7 +145,7 @@ class KswWorkshopPartLine(models.Model):
     def _check_item(self):
         for line in self:
             if not line.part_id and not line.product_id:
-                raise ValidationError(self.env._('Choose the spare part item.'))
+                raise at_field(ValidationError(self.env._('Choose the spare part item.')), line, 'part_id')
 
     @api.onchange('product_id')
     def _onchange_product_id(self):

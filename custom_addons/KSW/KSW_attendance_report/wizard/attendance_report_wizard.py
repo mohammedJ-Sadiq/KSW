@@ -7,6 +7,7 @@ import xlsxwriter
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools.misc import format_date
+from odoo.addons.KSW_form_guide import at_field
 
 
 # A page each in one print: 120 took 30 seconds on KSWCO, 180 broke wkhtmltopdf.
@@ -102,10 +103,10 @@ class AttendanceReportWizard(models.TransientModel):
         self.ensure_one()
         if self.scope == 'employee':
             if not self.employee_ids:
-                raise UserError(_('Choose the employees.'))
+                raise at_field(UserError(_('Choose the employees.')), self, 'employee_ids')
             return self.sudo().employee_ids.sorted('name')
         if self.scope == 'department' and not self.department_id:
-            raise UserError(_('Choose the department.'))
+            raise at_field(UserError(_('Choose the department.')), self, 'department_id')
         domain = [('department_id', 'child_of', self.department_id.id)] if self.scope == 'department' \
             else [('company_id', 'in', self.env.companies.ids)]
         return self._month_staff(domain, *self._period())

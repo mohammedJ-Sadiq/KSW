@@ -24,6 +24,8 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from odoo.addons.KSW_deduction.models.ksw_deduction import WORKFLOW_STEP
+
 from .ksw_commission_lock import LOCKING_STATES, gm_for_department
 
 
@@ -94,6 +96,12 @@ class KswDeductionLine(models.Model):
     x_recovery_by = fields.Many2one(
         'res.users', string='Recovery Decided By', readonly=True, copy=False,
     )
+    def _settlement_fields(self):
+        """Which commission month settled an installment is that month's to write."""
+        return super()._settlement_fields() | {
+            'x_original_amount', 'x_paid_via_pay_run_line_id', 'x_pending_pay_run_id',
+            'x_recover_from_run_id', 'x_recovery_date', 'x_recovery_by'}
+
     def _recovery_posting_date(self):
         """The date this recovery is posted on.
 
@@ -307,7 +315,7 @@ class KswDeductionLine(models.Model):
         if normal_vals:
             results |= super().create(normal_vals)
         # Awaiting-commission rows: gate the privilege ourselves and
-        # forward to super with ``_ksw_auto_generating=True`` so the
+        # forward to super with the ``_ksw_auto_generating`` token so the
         # parent skips its manual-create gate (which would force
         # ``is_manual=True, state='paid'``).
         if flagged and not self.env.su:
@@ -318,6 +326,11 @@ class KswDeductionLine(models.Model):
                     "requires the 'Loan Installment Modification' "
                     "privilege. Ask an administrator to grant it."
                 ))
+            # Pending and unsettled, whatever was sent: only the commission
+            # month pays it (audit H3, Dec 2026).
+            for v in flagged:
+                for name in self._settlement_fields() - {'deduction_id'}:
+                    v.pop(name, None)
         for v in flagged:
             v.setdefault('state', 'pending')
             v.setdefault('is_manual', False)
@@ -332,7 +345,7 @@ class KswDeductionLine(models.Model):
                     "routed to the commission sheet."
                 ))
         results |= super(KswDeductionLine, self.with_context(
-            _ksw_auto_generating=True,
+            _ksw_auto_generating=WORKFLOW_STEP,
         )).create(flagged)
         results._refresh_pay_run_estimates()
         return results

@@ -5,6 +5,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 _logger = logging.getLogger(__name__)
 
@@ -647,12 +648,12 @@ class HrLeave(models.Model):
         missing = self.filtered(
             lambda l: l.x_is_eos_leave and not l.x_eos_termination_reason)
         if missing:
-            raise UserError(_(
+            raise at_field(UserError(_(
                 'Select a Termination Reason (Article 84 — Termination or '
                 'Article 85 — Resignation) in the EOS Review tab first.\n\n'
                 'Without it the End-of-Service payout is computed as 0 and '
                 'will not appear on the EOS payslip.'
-            ))
+            )), missing, 'x_eos_termination_reason')
 
     def _check_annual_approval_can_advance(self):
         """Make the Termination Reason unskippable for EOS requests.

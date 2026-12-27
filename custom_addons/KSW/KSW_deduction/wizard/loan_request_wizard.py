@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.addons.KSW_form_guide import at_field
 from ..models.ksw_deduction import ART92_STATES, PLAN_BY
 
 
@@ -188,11 +189,11 @@ class KswLoanRequestWizard(models.TransientModel):
                 t=self.type_id.name,
             ))
         if self.amount <= 0:
-            raise ValidationError(_("Amount must be greater than zero."))
+            raise at_field(ValidationError(_("Amount must be greater than zero.")), self, 'amount')
         if self.plan_by == 'amount' and (self.monthly_amount or 0.0) <= 0:
-            raise ValidationError(_("Enter the monthly amount."))
+            raise at_field(ValidationError(_("Enter the monthly amount.")), self, 'monthly_amount')
         if self.plan_by != 'amount' and self.installments < 1:
-            raise ValidationError(_("Installments must be at least 1."))
+            raise at_field(ValidationError(_("Installments must be at least 1.")), self, 'installments')
 
         # An employee carrying another personal loan is no longer blocked
         # from requesting one. `action_submit` posts the concurrent-loan

@@ -1,6 +1,6 @@
 {
     'name': 'KSW Service Desk Engine',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.1.2',
     'author': 'Mohammed Albadr',
     'category': 'Services/Helpdesk',
     'summary': 'What every KSW ticket desk shares: due times, Waiting for Me, the caller card',
@@ -23,7 +23,7 @@ the same rules drift apart).
 No models of its own, no screens: each desk keeps its own ticket model,
 security and workflow.
 """,
-    'depends': ['hr', 'mail', 'resource'],
+    'depends': ['KSW_form_guide', 'hr', 'mail', 'resource'],
     'data': [],
     'installable': True,
     'license': 'LGPL-3',

@@ -5,6 +5,7 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools.misc import formatLang
+from odoo.addons.KSW_form_guide import at_field
 
 from ..models.hr_desk import TEAM
 
@@ -58,7 +59,9 @@ class KswHrTicketAssignWizard(models.TransientModel):
         if not ticket.x_can_assign:
             raise UserError(_('Only the HR Desk Manager and the Coordinators assign requests.'))
         if ticket.user_id and ticket.user_id != self.user_id and not (self.reason or '').strip():
-            raise UserError(_('Say why it moves from %s: they will read it.', ticket.user_id.name))
+            raise at_field(
+                UserError(_('Say why it moves from %s: they will read it.', ticket.user_id.name)),
+                self, 'reason')
         if self.user_id not in self.allowed_user_ids:
             raise UserError(_('Choose someone from the HR Desk Team other than the employee.'))
         ticket._assign_to(self.user_id, reason=self.reason)

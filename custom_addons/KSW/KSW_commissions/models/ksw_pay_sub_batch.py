@@ -51,7 +51,12 @@ OPEN_STATES = ('draft', 'returned') + HANDED_STATES
 
 class KswPaySubBatch(models.Model):
     _name = 'ksw.pay.sub.batch'
-    _WORKFLOW_FIELDS = frozenset({'state', 'submitted_by', 'submitted_date', 'approved_by', 'approved_date'})
+    _WORKFLOW_FIELDS = frozenset({
+        'state', 'submitted_by', 'submitted_date', 'approved_by', 'approved_date',
+        # Whose decision it is: they follow the department's month.
+        'gm_id', 'run_id', 'period', 'department_id'})
+    #: What it was made for; chosen when it is created, never moved.
+    _SCOPE_FIELDS = frozenset({'submission_id', 'batch_id'})
     _description = 'Commission Sub-Batch'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'period desc, id desc'
@@ -225,9 +230,10 @@ class KswPaySubBatch(models.Model):
         is_supervisor = user.has_group(
             'KSW_commissions.group_commission_supervisor')
         is_admin = user.has_group('base.group_system')
+        signs_for = user._ksw_signs_for_ids()
         for rec in self:
             month_open = rec.run_id.state not in LOCKING_STATES
-            is_my_gm = bool(rec.gm_id) and rec.gm_id == user
+            is_my_gm = bool(rec.gm_id) and rec.gm_id.id in signs_for
             open_ = rec.state in ('draft', 'returned')
             signs = rec.submission_id._may_hand_over(user)
             rec.x_hand_over_user_id = \
@@ -269,7 +275,7 @@ class KswPaySubBatch(models.Model):
         rec = self.sudo()
         if rec.run_id.state in LOCKING_STATES:
             return False
-        return bool(rec.pending_count and rec.gm_id == user) \
+        return bool(rec.pending_count and rec.gm_id.id in user._ksw_signs_for_ids()) \
             or rec._is_accounting_pending_for(user) \
             or rec._is_send_on_pending_for(user)
 
@@ -366,7 +372,7 @@ class KswPaySubBatch(models.Model):
         return records
 
     def write(self, vals):
-        check_workflow_fields(self, [vals], self._WORKFLOW_FIELDS)
+        check_workflow_fields(self, [vals], self._WORKFLOW_FIELDS | self._SCOPE_FIELDS)
         if self.env.context.get('ksw_sub_batch_employees'):
             return super().write(vals)
         commands = vals.pop('employee_ids', None)
@@ -558,7 +564,7 @@ class KswPaySubBatch(models.Model):
         if self.env.su:
             return
         for rec in self:
-            if not rec.gm_id or rec.gm_id != self.env.user:
+            if not rec.gm_id or rec.gm_id.id not in self.env.user._ksw_signs_for_ids():
                 raise UserError(_(
                     "Only %(gm)s, the General Manager of %(scope)s, can act "
                     "on %(name)s.", gm=rec.gm_id.name or _('the department GM'),

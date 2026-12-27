@@ -2,6 +2,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 
 class KswFleetAllocateWizard(models.TransientModel):
@@ -119,7 +120,7 @@ class KswFleetAllocateWizard(models.TransientModel):
         moves = self.env['ksw.fleet.move']
         if self.mode in ('internal', 'external_arrival'):
             if not self.vehicle_ids:
-                raise UserError(_('Choose the vehicles to give.'))
+                raise at_field(UserError(_('Choose the vehicles to give.')), self, 'vehicle_ids')
             limit = line.open_quantity if self.mode == 'internal' else self.external_waiting
             if len(self.vehicle_ids) > limit:
                 raise UserError(_('Only %s more can be given on this line.', limit))
@@ -166,7 +167,7 @@ class KswFleetAllocateWizard(models.TransientModel):
             if not 0 < self.decide_quantity <= line.open_quantity:
                 raise UserError(_('Between 1 and %s.', line.open_quantity))
             if not self.note:
-                raise UserError(_('Give the reason, so the department knows why.'))
+                raise at_field(UserError(_('Give the reason, so the department knows why.')), self, 'note')
             line.write({
                 'refused_quantity': line.refused_quantity + self.decide_quantity,
                 'refuse_reason': '\n'.join(filter(None, [line.refuse_reason, self.note])),

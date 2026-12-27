@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 
 class ItConsumableIssueWizard(models.TransientModel):
@@ -22,7 +23,7 @@ class ItConsumableIssueWizard(models.TransientModel):
     def _check_quantity_positive(self):
         for wizard in self:
             if wizard.quantity <= 0:
-                raise UserError(_('The quantity must be greater than zero.'))
+                raise at_field(UserError(_('The quantity must be greater than zero.')), wizard, 'quantity')
 
     @api.onchange('employee_id')
     def _onchange_employee_id(self):

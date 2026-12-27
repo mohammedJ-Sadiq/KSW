@@ -4,6 +4,7 @@ import zipfile
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 try:
     import openpyxl
@@ -250,12 +251,12 @@ class BankFileExportWizard(models.TransientModel):
             self.payslip_run_id._ksw_check_advance_settled()
         if self.payslip_run_id._ksw_pending_changes() \
                 and not self.confirm_pending:
-            raise UserError(_(
+            raise at_field(UserError(_(
                 'This batch has changes waiting behind the bank freeze, and '
                 'this file will not include them:\n%(rows)s\n\nApply them '
                 'first (Pending Changes on the batch), or tick "Export '
                 'without the pending changes".',
-                rows=self.pending_change_summary))
+                rows=self.pending_change_summary)), self, 'confirm_pending')
         # A vacation / EOS approved after generation leaves a slip the batch
         # would no longer generate; it must not reach the file.
         self.payslip_run_id._ksw_drop_superseded_slips()
@@ -321,7 +322,7 @@ class BankFileExportWizard(models.TransientModel):
     def _export_all_txt(self):
         groups = self._group_and_validate()
         if not self.value_date:
-            raise UserError(_('Please set a Value Date for the text file.'))
+            raise at_field(UserError(_('Please set a Value Date for the text file.')), self, 'value_date')
         files = []
         bl = self._batch_label()
         vd = self.value_date.strftime('%Y%m%d')
@@ -339,11 +340,11 @@ class BankFileExportWizard(models.TransientModel):
 
     def _export_specific_excel(self):
         if not self.bank_account_id:
-            raise UserError(_('Please select a bank account.'))
+            raise at_field(UserError(_('Please select a bank account.')), self, 'bank_account_id')
         bank = self.bank_account_id
         if not bank.x_file_type:
-            raise UserError(_(
-                'The selected bank account has no Payroll File Type set.'))
+            raise at_field(UserError(_(
+                'The selected bank account has no Payroll File Type set.')), bank, 'x_file_type')
         groups = self._group_and_validate()
         slips = groups.get(bank)
         if not slips:
@@ -363,13 +364,13 @@ class BankFileExportWizard(models.TransientModel):
 
     def _export_specific_txt(self):
         if not self.bank_account_id:
-            raise UserError(_('Please select a bank account.'))
+            raise at_field(UserError(_('Please select a bank account.')), self, 'bank_account_id')
         bank = self.bank_account_id
         if not bank.x_file_type:
-            raise UserError(_(
-                'The selected bank account has no Payroll File Type set.'))
+            raise at_field(UserError(_(
+                'The selected bank account has no Payroll File Type set.')), bank, 'x_file_type')
         if not self.value_date:
-            raise UserError(_('Please set a Value Date for the text file.'))
+            raise at_field(UserError(_('Please set a Value Date for the text file.')), self, 'value_date')
         groups = self._group_and_validate()
         slips = groups.get(bank)
         if not slips:

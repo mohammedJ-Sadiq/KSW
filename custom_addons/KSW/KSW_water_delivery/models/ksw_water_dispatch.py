@@ -2,6 +2,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 DISPATCH_GROUP = 'KSW_water_delivery.group_water_dispatch'
 DRIVER_GROUP = 'KSW_water_delivery.group_water_driver'
@@ -315,9 +316,9 @@ class KswWaterDispatch(models.Model):
                     product=dispatch.product_id.display_name,
                     client=dispatch.partner_id.display_name))
             if dispatch.entered_qty <= 0:
-                raise UserError(_('The quantity must be greater than zero.'))
+                raise at_field(UserError(_('The quantity must be greater than zero.')), dispatch, 'entered_qty')
             if not dispatch.driver_user_id:
-                raise UserError(_('Choose the driver.'))
+                raise at_field(UserError(_('Choose the driver.')), dispatch, 'driver_user_id')
             if dispatch.driver_user_id not in dispatch.allowed_driver_user_ids:
                 raise UserError(_(
                     '%(driver)s is not driving a tanker of %(branch)s.',
@@ -330,10 +331,10 @@ class KswWaterDispatch(models.Model):
                     'Tanker %(tanker)s belongs to another branch.',
                     tanker=vehicle.display_name))
             if dispatch.entered_uom == 'trip' and not vehicle.x_capacity_m3:
-                raise UserError(_(
+                raise at_field(UserError(_(
                     'Tanker %s has no trip volume, so the quantity cannot be '
                     'given in trips. Enter it in m³, or set the trip volume.',
-                    vehicle.display_name))
+                    vehicle.display_name)), vehicle, 'x_capacity_m3')
             values = {
                 'state': 'dispatched',
                 'vehicle_id': vehicle.id,

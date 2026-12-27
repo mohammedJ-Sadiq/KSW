@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.addons.KSW_form_guide import at_field
 
 
 class ItConsumableMove(models.Model):
@@ -38,4 +39,6 @@ class ItConsumableMove(models.Model):
     def _check_quantity_positive(self):
         for move in self:
             if move.quantity <= 0:
-                raise ValidationError(_('The quantity of a stock move must be greater than zero.'))
+                raise at_field(
+                    ValidationError(_('The quantity of a stock move must be greater than zero.')),
+                    move, 'quantity')

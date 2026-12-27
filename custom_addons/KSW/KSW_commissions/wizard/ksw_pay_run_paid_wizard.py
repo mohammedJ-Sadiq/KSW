@@ -2,6 +2,7 @@ from markupsafe import Markup
 
 from odoo import fields, models, _
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 
 class KswPayRunPaidWizard(models.TransientModel):
@@ -43,7 +44,7 @@ class KswPayRunPaidWizard(models.TransientModel):
         if not lines:
             raise UserError(_('The selected bank accounts have nothing left to mark as paid.'))
         if not (self.journal_number or '').strip():
-            raise UserError(_('Enter the BAS journal number of the payment.'))
+            raise at_field(UserError(_('Enter the BAS journal number of the payment.')), self, 'journal_number')
         voucher = run._mark_lines_paid(
             lines, journal_number=self.journal_number,
             voucher_date=self.voucher_date)

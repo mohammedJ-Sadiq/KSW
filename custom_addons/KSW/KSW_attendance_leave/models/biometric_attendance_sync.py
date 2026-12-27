@@ -64,6 +64,20 @@ class BiometricAttendanceSyncKSW(models.AbstractModel):
         return result
 
     def _sync_attendance_record(self, new_cr, env, emp_id, day, times, emp_tz):
+        # An automatic absence is a placeholder at 00:00 UTC, not a punch.
+        # Upstream keeps the earliest check-in of the row it finds, so punches
+        # arriving after the absence (device back from an outage) kept 00:00
+        # as the arrival: 03:00 in Riyadh, and any lateness hidden. Hand the
+        # row to the punches first. A first punch dated after `day` (a night
+        # shift with only its morning punch) stays with upstream's merge.
+        if times['check_in'].date() == day:
+            new_cr.execute(
+                "UPDATE hr_attendance SET check_in = %s, check_out = %s "
+                "WHERE employee_id = %s AND x_is_absent "
+                "  AND check_in = %s AND check_out = check_in",
+                (times['check_in'], times['check_out'], emp_id,
+                 dt.combine(day, time.min)))
+
         created, updated = super()._sync_attendance_record(
             new_cr, env, emp_id, day, times, emp_tz)
 

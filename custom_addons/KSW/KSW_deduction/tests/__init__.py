@@ -41,3 +41,4 @@ from . import test_unit_steps_ui
 from . import test_access_scope
 from . import test_card_names_employee
 from . import test_advance_deduction
+from . import test_status_only_by_buttons

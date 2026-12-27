@@ -2,6 +2,7 @@ import re
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 from ..models.ksw_document import OFFICER_GROUP
 
@@ -47,9 +48,9 @@ class KswDocumentUploadWizard(models.TransientModel):
         if not (self.env.su or self.env.user.has_group(OFFICER_GROUP)):
             raise UserError(_('Only HR uploads documents.'))
         if not self.attachment_ids:
-            raise UserError(_('Add at least one scan or photo.'))
+            raise at_field(UserError(_('Add at least one scan or photo.')), self, 'attachment_ids')
         if not self.use_ai and not self.type_id:
-            raise UserError(_('Choose the document type (or read it with AI).'))
+            raise at_field(UserError(_('Choose the document type (or read it with AI).')), self, 'type_id')
         types = self.type_id or self.env['ksw.document.type'].search([('applies_to', '=', self.applies_to)])
         Reader = self.env['ksw.document.ai.reader']
         docs = self.env['ksw.document']

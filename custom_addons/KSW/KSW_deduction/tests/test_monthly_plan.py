@@ -52,7 +52,7 @@ class TestMonthlyPlan(DeductionCommon):
         self.assertEqual(self._pending(ded).mapped('amount'), [6500.0])
 
     def test_loan_request_by_monthly_amount(self):
-        user = new_test_user(self.env, 'mp_emp', groups='base.group_user')
+        user = new_test_user(self.env, 'monthly_plan_emp', groups='base.group_user')
         self.employee.user_id = user
         wiz = self.env['ksw.loan.request.wizard'].with_user(user).create({
             'type_id': self.type_loan.id, 'amount': 6500.0, 'plan_by': 'amount', 'monthly_amount': 1500.0,
@@ -63,7 +63,7 @@ class TestMonthlyPlan(DeductionCommon):
         self.assertEqual((loan.x_plan_by, loan.installments, loan.x_monthly_amount), ('amount', 5, 1500.0))
 
     def test_hr_cannot_change_the_monthly_amount(self):
-        user_hr = new_test_user(self.env, 'mp_hr', groups='base.group_user,KSW_deduction.group_loan_hr')
+        user_hr = new_test_user(self.env, 'monthly_plan_hr', groups='base.group_user,KSW_deduction.group_loan_hr')
         loan = self._monthly(ded_type=self.type_loan)
         loan.action_submit()
         loan.action_dm_approve()

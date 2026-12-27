@@ -93,16 +93,17 @@
                          acknowledgement / Art. 92 consent). -->
                     <button name="%(KSW_deduction.action_report_deduction_record)d" type="action"
                             string="Print" icon="fa-print"/>
-                    <!-- Cancel: loans by the requester, non-loans by officers;
+                    <!-- Cancel: loans by the requester, non-loans by their owner in Accounting;
                          approvers Refuse instead (it records a reason). -->
                     <!-- A running deduction asks for the reason (action_open_cancel). -->
                     <button name="action_open_cancel" type="object"
                             string="Cancel"
                             invisible="state in ('cancelled', 'completed') or not x_can_cancel"/>
-                    <!-- Refused once anything is paid (action_reset_to_draft), so not offered then. -->
+                    <!-- Refused once anything is paid (action_reset_to_draft), so not offered then.
+                         x_can_reset: the same rule the server applies (_ksw_can_reset). -->
                     <button name="action_reset_to_draft" type="object"
                             string="Reset to Draft"
-                            invisible="(state not in ('active', 'cancelled') and approval_state != 'refused') or total_paid"/>
+                            invisible="not x_can_reset or total_paid"/>
 
                     <!-- A loan in its approval chain shows the chain; once it
                          is decided (or for any other deduction) the lifecycle. -->
@@ -123,6 +124,7 @@
                     <field name="x_can_submit" invisible="1"/>
                     <field name="x_can_dm_approve" invisible="1"/>
                     <field name="x_can_cancel" invisible="1"/>
+                    <field name="x_can_reset" invisible="1"/>
                     <field name="x_can_edit_installments" invisible="1"/>
                     <field name="x_can_employee_edit" invisible="1"/>
                     <field name="x_can_gm_return" invisible="1"/>

@@ -1,6 +1,6 @@
 {
     'name': 'KSW Vehicle Allocation: Vehicles with Their Drivers',
-    'version': '19.0.1.9.0',
+    'version': '19.0.1.9.1',
     'summary': 'Release vehicles together with their drivers: HR checks, the GM approves, both move at once',
     'description': """
 The one transfer that skips the workshop. On a release request a vehicle can
@@ -15,7 +15,7 @@ itself when all three are present.
     """,
     'author': 'KSW',
     'category': 'Human Resources',
-    'depends': ['KSW_fleet_allocation', 'KSW_vehicle_custody', 'KSW_employee_transfer'],
+    'depends': ['KSW_form_guide', 'KSW_fleet_allocation', 'KSW_vehicle_custody', 'KSW_employee_transfer'],
     'data': [
         'security/security.xml',
         'security/ir.model.access.csv',

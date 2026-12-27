@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="check_backup_full" model="ksw.health.check">
+        <field name="name">Nightly backup</field>
+        <field name="code">backup_full</field>
+        <field name="sequence">10</field>
+        <field name="what_to_do">No fresh copy of the system exists. Ask IT to read the backup log on the server and to check that the backup computer (192.168.1.111) is reachable.</field>
+    </record>
+    <record id="check_backup_onedrive" model="ksw.health.check">
+        <field name="name">Backup copy on OneDrive</field>
+        <field name="code">backup_upload</field>
+        <field name="sequence">20</field>
+        <field name="what_to_do">The copy outside the building is not being updated. The OneDrive sign-in may have expired: connect it again on the server.</field>
+    </record>
+</odoo>

@@ -285,7 +285,27 @@ class HrEmployeeLeaver(models.Model):
     """
     _inherit = 'hr.employee'
 
+    # What Accounting keeps on the employee: the BAS accounts and the posting
+    # data. Its people may read every employee and change none (Payroll
+    # Reviewer, Dec 2026), except these.
+    _KSW_ACCOUNTING_KEYS = frozenset({
+        'x_loan_acc_no', 'x_site_id', 'x_posting_exception_ids', 'x_commission_import_name',
+        'x_bas_driver_cost_center', 'x_bas_equipment_code', 'x_bas_driver_cost_center_alt',
+        'x_debt_account_id', 'x_amanat_account_id', 'x_personal_accounts_confirmed'})
+    _KSW_ACCOUNTING_EDITORS = (
+        'account.group_account_manager', 'KSW_deduction.group_loan_acc', 'KSW_annual_leave.group_annual_leave_acc')
+
+    def _ksw_is_accounting_edit(self, vals):
+        user = self.env.user
+        return (not self.env.su and bool(vals) and set(vals) <= self._KSW_ACCOUNTING_KEYS
+                and not user._ksw_company_wide_hr_edit()
+                and any(self.env.ref(g, raise_if_not_found=False) and user.has_group(g)
+                        for g in self._KSW_ACCOUNTING_EDITORS))
+
     def write(self, vals):
+        if self._ksw_is_accounting_edit(vals):
+            self.check_access('read')
+            return self.sudo().write(vals)
         if 'active' not in vals:
             return super().write(vals)
         leaving = self.filtered('active') if not vals['active'] else self.browse()

@@ -3,6 +3,7 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import RedirectWarning, UserError
 from odoo.fields import Domain
+from odoo.addons.KSW_form_guide import at_field
 
 
 class KswEmployeeReleaseVehicle(models.Model):
@@ -71,9 +72,9 @@ class KswEmployeeReleaseVehicle(models.Model):
         for row in self:
             vehicle = row.vehicle_id.sudo()
             if not row.disposition:
-                raise UserError(_('%(e)s answers for %(v)s: say in Vehicles in Their Custody what happens to '
+                raise at_field(UserError(_('%(e)s answers for %(v)s: say in Vehicles in Their Custody what happens to '
                                   'it if he leaves.',
-                                  e=row.employee_id.sudo().name, v=vehicle.name))
+                                  e=row.employee_id.sudo().name, v=vehicle.name)), row, 'disposition')
             if row.disposition == 'driver_change':
                 driver = row.new_driver_id.sudo()
                 if not driver:

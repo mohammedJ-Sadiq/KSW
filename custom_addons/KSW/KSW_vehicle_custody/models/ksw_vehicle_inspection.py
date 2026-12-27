@@ -1,7 +1,6 @@
 import base64
 import binascii
 import io
-from datetime import timedelta
 
 from markupsafe import Markup
 from PIL import Image
@@ -211,19 +210,6 @@ class KswVehicleInspection(models.Model):
         for inspection in self:
             inspection.x_step_days = (now - inspection.x_step_since).days \
                 if inspection.state in ('workshop', 'accounting') and inspection.x_step_since else 0
-
-    @api.model
-    def _cron_escalate(self, limit, gm_users):
-        today = fields.Date.context_today(self)
-        cutoff = fields.Datetime.now() - timedelta(days=limit)
-        for inspection in self.sudo().search([('state', 'in', ('workshop', 'accounting')), ('x_step_since', '<', cutoff)]):
-            if inspection.x_escalated_on and (today - inspection.x_escalated_on).days < limit:
-                continue
-            partners = (inspection.department_id._ksw_fleet_users() | gm_users).partner_id
-            inspection.message_post(body=Markup(_('<b>Waiting %(d)s days</b> with %(w)s. Please follow it up.')) % {
-                'd': inspection.x_step_days, 'w': dict(self._fields['state']._description_selection(self.env))[inspection.state]},
-                partner_ids=partners.ids, subtype_xmlid='mail.mt_comment')
-            inspection.x_escalated_on = today
 
     def write(self, vals):
         if 'state' in vals:

@@ -1,0 +1,1183 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 08:04+0000\n"
+"PO-Revision-Date: 2026-12-26 08:04+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_approval_duty.py:0
+msgid "%(duty)s: %(count)s employees"
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_approval_duty.py:0
+msgid "%(duty)s: %(names)s"
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid ""
+"%(name)s is away from %(date)s and is the only one for the duties below. "
+"Name a substitute."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/hr_leave.py:0
+msgid ""
+"%(name)s is the only one who can do these approval steps:\n"
+"%(duties)s\n"
+"\n"
+"Choose who stands in from %(date)s until the return is confirmed."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "%(name)s, from %(date)s"
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "%(names)s stands in for %(name)s from today, %(until)s."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "%(reason)s %(name)s has these duties again."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "%(who)s asked for another substitute than %(names)s."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "%(who)s made it permanent: %(names)s keeps these duties."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "%(who)s named %(names)s to stand in for %(name)s. Please confirm."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/hr_leave.py:0
+msgid ""
+"%s cannot stand in: a substitute needs an active login and employee record, "
+"and is not a Settings administrator."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid ""
+"%s has no approval step that waits for them alone: nobody needs to stand in."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "%s is not available: another substitute is needed."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/hr_leave.py:0
+msgid "%s is on leave in the same days. Choose somebody else."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_approval_duty.py:0
+msgid "%s: choose the access right."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_approval_duty.py:0
+msgid "%s: the field must be a list on the user."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_approval_duty.py:0
+msgid "%s: the field must hold employees or users."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model_terms:ir.actions.act_window,help:KSW_substitutes.action_ksw_substitution
+msgid ""
+"A time off request of an only approver brings its substitute here by itself. Use New for an\n"
+"               absence with no request."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_approval_duty__group_id
+msgid "Access Right"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields.selection,name:KSW_substitutes.selection__ksw_substitution_grant__kind__group
+msgid "Access right"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields.selection,name:KSW_substitutes.selection__ksw_approval_duty__kind__accountant
+msgid "Accounting approver of a department"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_approval_duty__active
+msgid "Active"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields.selection,name:KSW_substitutes.selection__ksw_substitution_grant__kind__add
+msgid "Added to a list"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields.selection,name:KSW_substitutes.selection__ksw_substitution_grant__kind__scope
+msgid "Added to the login"
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "Another HR approver decides this: you are the substitute."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.actions.act_window,name:KSW_substitutes.action_ksw_approval_duty
+#: model:ir.ui.menu,name:KSW_substitutes.menu_ksw_approval_duty
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.ksw_approval_duty_view_list
+msgid "Approval Duties"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model,name:KSW_substitutes.model_ksw_approval_duty
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.ksw_approval_duty_view_form
+msgid "Approval Duty"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.ksw_approval_duty_view_form
+msgid "Archived"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.ksw_substitution_view_form
+msgid "Ask for Another"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_res_company__x_substitute_min_days
+#: model:ir.model.fields,field_description:KSW_substitutes.field_res_config_settings__x_substitute_min_days
+msgid "Ask for Leaves of at Least (Days)"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ksw.approval.duty,name:KSW_substitutes.duty_sheet_manager
+msgid "Attendance sheets: closing the month"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__employee_id
+msgid "Away"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields.selection,name:KSW_substitutes.selection__ksw_substitution__state__cancelled
+msgid "Cancelled"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__candidate_ids
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_line__candidate_ids
+msgid "Candidate"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.hr_leave_view_form_substitute
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.ksw_substitution_view_form
+msgid "Choose a colleague"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ksw.approval.duty,name:KSW_substitutes.duty_commission_acc
+msgid "Commissions: Accounting check and payment"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model,name:KSW_substitutes.model_res_company
+msgid "Companies"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__company_id
+msgid "Company"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model,name:KSW_substitutes.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.ksw_substitution_view_form
+msgid "Confirm"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__confirmed_by_id
+msgid "Confirmed By"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__confirmed_date
+msgid "Confirmed On"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ksw.approval.duty,name:KSW_substitutes.duty_salary_bank
+msgid "Confirming salary bank accounts"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_approval_duty__create_uid
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__create_uid
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_grant__create_uid
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_line__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_approval_duty__create_date
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__create_date
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_grant__create_date
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_line__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model,name:KSW_substitutes.model_hr_department
+msgid "Department"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_hr_department__display_name
+#: model:ir.model.fields,field_description:KSW_substitutes.field_hr_leave__display_name
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_approval_duty__display_name
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__display_name
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_grant__display_name
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_line__display_name
+#: model:ir.model.fields,field_description:KSW_substitutes.field_res_company__display_name
+#: model:ir.model.fields,field_description:KSW_substitutes.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:KSW_substitutes.field_res_users__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,help:KSW_substitutes.field_hr_leave__x_substitute_user_id
+msgid ""
+"Does the approval steps only this employee can do, from the first day of the"
+" leave until the return is confirmed."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__line_ids
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.ksw_substitution_view_form
+msgid "Duties"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_line__duty_id
+msgid "Duty"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model,name:KSW_substitutes.model_ksw_substitution_line
+msgid "Duty of a Substitute"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ksw.approval.duty,name:KSW_substitutes.duty_documents
+msgid "Employee and vehicle documents"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ksw.approval.duty,name:KSW_substitutes.duty_transfer_hr
+msgid "Employee transfers and releases: HR step"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.ksw_substitution_view_form
+msgid "End Now"
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "End it first: the substitute still holds the duties."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,help:KSW_substitutes.field_ksw_substitution__is_leaving
+msgid ""
+"End of service: there is no return. The substitute keeps the duties until HR"
+" makes it permanent or names somebody else in the apps."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields.selection,name:KSW_substitutes.selection__ksw_substitution__state__ended
+msgid "Ended"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__ended_on
+msgid "Ended On"
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "Ended by %s."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "Enter the last day away."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_approval_duty__field_name
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_grant__field
+msgid "Field"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,help:KSW_substitutes.field_ksw_substitution__reason
+msgid "For an absence with no time off request."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__date_from
+msgid "From"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ksw.approval.duty,name:KSW_substitutes.duty_gm
+msgid "General Manager"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields.selection,name:KSW_substitutes.selection__ksw_approval_duty__kind__gm
+msgid "General Manager of a unit or department"
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_approval_duty.py:0
+msgid "General Managers' own requests"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_line__is_given
+msgid "Given"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.ksw_substitution_view_form
+msgid "Given Now, Taken Back at the End"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,help:KSW_substitutes.field_ksw_approval_duty__right_ids
+msgid "Given to the substitute too, only those the absent approver holds."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ksw.approval.duty,name:KSW_substitutes.duty_hr_desk
+msgid "HR Desk: giving out requests"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields.selection,name:KSW_substitutes.selection__ksw_approval_duty__kind__group
+msgid "Holds an access right"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_hr_department__id
+#: model:ir.model.fields,field_description:KSW_substitutes.field_hr_leave__id
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_approval_duty__id
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__id
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_grant__id
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_line__id
+#: model:ir.model.fields,field_description:KSW_substitutes.field_res_company__id
+#: model:ir.model.fields,field_description:KSW_substitutes.field_res_config_settings__id
+#: model:ir.model.fields,field_description:KSW_substitutes.field_res_users__id
+msgid "ID"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,help:KSW_substitutes.field_ksw_substitution__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,help:KSW_substitutes.field_ksw_substitution__message_has_error
+#: model:ir.model.fields,help:KSW_substitutes.field_ksw_substitution__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,help:KSW_substitutes.field_ksw_substitution__user_id
+msgid "Kept when the employee leaves the company and the login is closed."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_grant__kind
+msgid "Kind"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_approval_duty__write_uid
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__write_uid
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_grant__write_uid
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_line__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_approval_duty__write_date
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__write_date
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_grant__write_date
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_line__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__is_leaving
+msgid "Leaves the Company"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_grant__line_id
+msgid "Line"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields.selection,name:KSW_substitutes.selection__ksw_approval_duty__kind__scope
+msgid "Listed on their login"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ksw.approval.duty,name:KSW_substitutes.duty_loan_acc
+msgid "Loans: Accounting step"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ksw.approval.duty,name:KSW_substitutes.duty_loan_hr
+msgid "Loans: HR step"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ksw.approval.duty,name:KSW_substitutes.duty_loan_pay
+msgid "Loans: handing over the money"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__user_id
+msgid "Login Away"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.ksw_substitution_view_form
+msgid "Make Permanent"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ksw.approval.duty,name:KSW_substitutes.duty_manager
+msgid "Manager of a team"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields.selection,name:KSW_substitutes.selection__ksw_approval_duty__kind__manager
+msgid "Manager of employees"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_approval_duty__model_name
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_grant__model
+msgid "Model"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_approval_duty__name
+msgid "Name"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields.selection,name:KSW_substitutes.selection__ksw_substitution__state__to_name
+msgid "Name a Substitute"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__named_by_id
+msgid "Named By"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields.selection,name:KSW_substitutes.selection__ksw_approval_duty__kind__named
+msgid "Named in a setting"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_grant__new_id
+msgid "New"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model_terms:ir.actions.act_window,help:KSW_substitutes.action_ksw_approval_duty
+msgid "No approval duty is listed"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model_terms:ir.actions.act_window,help:KSW_substitutes.action_ksw_substitution
+msgid "No approver is being replaced"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.ksw_substitution_view_form
+msgid ""
+"Nobody else can do the duties below while this person is away. Choose who "
+"stands in."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.hr_leave_view_form_substitute
+msgid ""
+"Nobody else can do these approval steps. The substitute does them from the first day of\n"
+"                        the leave until the return is confirmed."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/hr_leave.py:0
+msgid "Nobody stands in for himself."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields.selection,name:KSW_substitutes.selection__res_company__x_substitute_level__off
+msgid "Not asked"
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "Nothing is waiting for a confirmation here."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,help:KSW_substitutes.field_ksw_substitution__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,help:KSW_substitutes.field_ksw_substitution__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_grant__old_id
+msgid "Old"
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "Only %s can confirm this."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "Only %s can send this back."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "Only an HR approver names substitutes here."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "Only for somebody who has left the company."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "Only the substitute can be changed."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.ksw_substitution_view_search
+msgid "Open"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.hr_leave_view_form_substitute
+msgid "Open the Substitute's Page"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,help:KSW_substitutes.field_ksw_substitution__one_substitute_id
+msgid "Or choose somebody else on one of the duties below."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ksw.approval.duty,name:KSW_substitutes.duty_leave_hr_second
+msgid "Ordinary time off: second approval"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ksw.approval.duty,name:KSW_substitutes.duty_payroll
+msgid "Payroll: payslips and salary bank accounts"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields.selection,name:KSW_substitutes.selection__ksw_substitution__state__planned
+msgid "Planned"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__rating_ids
+msgid "Ratings"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__reason
+msgid "Reason"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields.selection,name:KSW_substitutes.selection__ksw_substitution_grant__kind__set
+msgid "Replaced"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields.selection,name:KSW_substitutes.selection__res_company__x_substitute_level__block
+msgid "Required: the manager cannot approve without one"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_grant__res_id
+msgid "Res"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model,name:KSW_substitutes.model_ksw_substitution_grant
+msgid "Right Given to a Substitute"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_approval_duty__right_ids
+msgid "Rights That Go With It"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__one_substitute_id
+msgid "Same Person for All"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_approval_duty__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_approval_duty.py:0
+msgid "Settings and Access Rights are never handed to a substitute."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,help:KSW_substitutes.field_res_company__x_substitute_min_days
+#: model:ir.model.fields,help:KSW_substitutes.field_res_config_settings__x_substitute_min_days
+msgid "Shorter leaves do not ask: the steps wait for the approver."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields.selection,name:KSW_substitutes.selection__res_company__x_substitute_level__warn
+msgid "Shown, not required"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields.selection,name:KSW_substitutes.selection__ksw_substitution__state__active
+msgid "Standing In"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.ksw_substitution_view_search
+msgid "Standing In Now"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__started_on
+msgid "Started On"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__state
+msgid "State"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.ksw_substitution_view_search
+msgid "Status"
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/hr_leave.py:0
+#: model:ir.model.fields,field_description:KSW_substitutes.field_hr_leave__x_substitute_user_id
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__substitute_names
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_line__substitute_id
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.hr_leave_view_form_substitute
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.ksw_substitution_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.ksw_substitution_view_search
+msgid "Substitute"
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "Substitute for %s"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model,name:KSW_substitutes.model_ksw_substitution
+msgid "Substitute for an Approver"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_res_company__x_substitute_level
+#: model:ir.model.fields,field_description:KSW_substitutes.field_res_config_settings__x_substitute_level
+msgid "Substitute for an Only Approver"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.actions.act_window,name:KSW_substitutes.action_ksw_substitution
+#: model:ir.model.fields,field_description:KSW_substitutes.field_hr_leave__x_substitution_ids
+#: model:ir.ui.menu,name:KSW_substitutes.menu_ksw_substitution
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.ksw_substitution_view_list
+msgid "Substitutes"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.res_config_settings_view_form_substitute
+msgid "Substitutes for Approvers"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.actions.server,name:KSW_substitutes.cron_substitution_sync_ir_actions_server
+msgid "Substitutes: start and end on the day"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_grant__substitution_id
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_line__substitution_id
+msgid "Substitution"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ksw.approval.duty,name:KSW_substitutes.duty_tamm
+msgid "TAMM: actual driver updates"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_line__targets
+msgid "Targets"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.ksw_substitution_view_form
+msgid "The absent approver gets the duties back now. Continue?"
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "The dates follow the time off request."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "The duties are worked out by the system."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "The last day away has passed."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "The last day away is before the first one."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,help:KSW_substitutes.field_ksw_substitution__date_to
+msgid "The last day away. The duties go back when the return is confirmed."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "The return was confirmed."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,help:KSW_substitutes.field_ksw_approval_duty__group_id
+msgid ""
+"The right that makes somebody an approver. On a duty named in a setting it "
+"narrows the list: the technicians of a workshop do not cover for its "
+"manager."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "The status changes only with its buttons."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/hr_leave.py:0
+msgid ""
+"The substitute is named by the approver of the current step. After the final"
+" approval, HR changes it in Time Off, Substitutes."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.ksw_substitution_view_form
+msgid "The substitute keeps these duties for good. Continue?"
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "The time off request is no longer approved."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "This one is closed."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model,name:KSW_substitutes.model_hr_leave
+msgid "Time Off"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__leave_id
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.ksw_substitution_view_form
+msgid "Time Off Request"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ksw.approval.duty,name:KSW_substitutes.duty_accountant
+msgid "Time off: Accounting step"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ksw.approval.duty,name:KSW_substitutes.duty_leave_hr
+msgid "Time off: HR step"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields.selection,name:KSW_substitutes.selection__ksw_substitution__state__to_confirm
+msgid "To Confirm"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__date_to
+msgid "Until"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model,name:KSW_substitutes.model_res_users
+msgid "User"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ksw.approval.duty,name:KSW_substitutes.duty_custody_hr
+msgid "Vehicle handover: HR step"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ksw.approval.duty,name:KSW_substitutes.duty_custody_acc
+msgid "Vehicle inspection: values"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ksw.approval.duty,name:KSW_substitutes.duty_vehicle_departments
+msgid "Vehicles of a department"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.ksw_substitution_view_form
+msgid "Waiting for"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__x_is_pending_my_action
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.ksw_substitution_view_search
+msgid "Waiting for Me"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ksw.approval.duty,name:KSW_substitutes.duty_dispatch
+msgid "Water: dispatching a branch"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ksw.approval.duty,name:KSW_substitutes.duty_water_supervisor
+msgid "Water: supervisor of a tanker group"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,help:KSW_substitutes.field_ksw_substitution__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_grant__summary
+msgid "What"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution_line__description
+msgid "What It Covers"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__grant_ids
+msgid "What Was Given"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,help:KSW_substitutes.field_res_company__x_substitute_level
+#: model:ir.model.fields,help:KSW_substitutes.field_res_config_settings__x_substitute_level
+msgid ""
+"What a time off request does when the employee is the only one who can do an"
+" approval step."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model_terms:ir.actions.act_window,help:KSW_substitutes.action_ksw_approval_duty
+msgid ""
+"When the only holder of one of these duties asks for leave, the request asks"
+" for a substitute."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.res_config_settings_view_form_substitute
+msgid ""
+"When the only person for an approval step asks for leave, the request asks "
+"who stands in."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_substitution__confirmer_ids
+msgid "Who Confirms"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_ksw_approval_duty__kind
+msgid "Who Holds It"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.ksw_substitution_view_form
+msgid "Who is away?"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.hr_leave_view_form_substitute
+msgid "Who stands in"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ksw.approval.duty,name:KSW_substitutes.duty_workshop
+msgid "Workshop manager"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_hr_leave__x_can_name_substitute
+msgid "X Can Name Substitute"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_hr_leave__x_needs_substitute
+msgid "X Needs Substitute"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_hr_leave__x_sole_duties_html
+msgid "X Sole Duties Html"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_hr_leave__x_substitute_candidate_ids
+msgid "X Substitute Candidate"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_hr_leave__x_substitution_count
+msgid "X Substitution Count"
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/hr_leave.py:0
+msgid "id"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.ksw_substitution_view_form
+msgid "to confirm."
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "until %s"
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "until HR ends it"
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/ksw_substitution.py:0
+msgid "until the return is confirmed"
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-python
+#: code:addons/KSW_substitutes/models/hr_leave.py:0
+msgid "Choose Who Stands In"
+msgstr ""
+
+#. module: KSW_substitutes
+#. odoo-javascript
+#: code:addons/KSW_substitutes/static/src/ask_substitute/ask_substitute.js:0
+msgid "Choose who stands in, then approve."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model_terms:ir.ui.view,arch_db:KSW_substitutes.hr_leave_view_form_substitute
+msgid "Choose somebody here: the request cannot be approved without it."
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,field_description:KSW_substitutes.field_hr_leave__x_substitute_required
+msgid "X Substitute Required"
+msgstr ""
+
+#. module: KSW_substitutes
+#: model:ir.model.fields,help:KSW_substitutes.field_hr_leave__x_substitute_required
+msgid "The request cannot be approved until somebody is named."
+msgstr ""

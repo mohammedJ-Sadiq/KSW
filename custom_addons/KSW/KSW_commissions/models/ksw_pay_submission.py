@@ -55,7 +55,10 @@ CONFIRM_ESCALATION_DAYS = 3
 
 class KswPaySubmission(models.Model):
     _name = 'ksw.pay.submission'
-    _WORKFLOW_FIELDS = frozenset({'state', 'submitted_by', 'submitted_date', 'returned_by'})
+    _WORKFLOW_FIELDS = frozenset({
+        'state', 'submitted_by', 'submitted_date', 'returned_by',
+        # Whose decision it is, and what decides that.
+        'gm_id', 'responsible_id', 'run_id', 'period', 'department_id', 'site_id'})
     _description = 'Batch'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'period desc, department_id, site_id, id'
@@ -226,9 +229,9 @@ class KswPaySubmission(models.Model):
         """
         if self.env.su:
             return
-        user = self.env.user
+        signs_for = self.env.user._ksw_signs_for_ids()
         for rec in self:
-            if rec.gm_id and rec.gm_id == user:
+            if rec.gm_id and rec.gm_id.id in signs_for:
                 continue
             if rec.gm_id:
                 raise UserError(_(
@@ -315,11 +318,12 @@ class KswPaySubmission(models.Model):
             'KSW_commissions.group_commission_supervisor')
         is_admin = user.has_group('base.group_system')
         is_officer = user.has_group('KSW_commissions.group_commission_officer')
+        signs_for = user._ksw_signs_for_ids()
         for rec in self:
             locked = rec.run_id.state in LOCKING_STATES
             # Per record, not per user: being a GM somewhere says nothing
             # about whether this department is his.
-            is_my_gm = bool(rec.gm_id) and rec.gm_id == user
+            is_my_gm = bool(rec.gm_id) and rec.gm_id.id in signs_for
             preparing = (
                 not locked
                 and rec.state in ('draft', 'returned')
@@ -460,7 +464,7 @@ class KswPaySubmission(models.Model):
         self.ensure_one()
         rec = self.sudo()
         gm_step = rec.run_id.state not in LOCKING_STATES \
-            and bool(rec.pending_entry_count) and rec.gm_id == user
+            and bool(rec.pending_entry_count) and rec.gm_id.id in user._ksw_signs_for_ids()
         return gm_step or rec._is_accounting_pending_for(user) \
             or rec._is_correction_pending_for(user) \
             or rec._is_handover_pending_for(user) \
@@ -564,6 +568,13 @@ class KswPaySubmission(models.Model):
     # ------------------------------------------------------------------
     # CRUD
     # ------------------------------------------------------------------
+    @api.model_create_multi
+    def create(self, vals_list):
+        # Made by the first component of the scope (_for_scope, under sudo).
+        check_workflow_fields(self, vals_list, self._WORKFLOW_FIELDS - {
+            'run_id', 'department_id', 'site_id'}, create=True)
+        return super().create(vals_list)
+
     def write(self, vals):
         check_workflow_fields(self, [vals], self._WORKFLOW_FIELDS)
         if not self.env.su:

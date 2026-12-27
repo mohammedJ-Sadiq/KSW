@@ -17,6 +17,9 @@ class TestBusinessUnits(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        if 'x_substitute_level' in cls.env['res.company']._fields:
+            # These tests are about who signs, not who stands in (KSW_substitutes).
+            cls.env['res.company'].search([]).write({'x_substitute_level': 'off'})
         base = 'base.group_user'
 
         def person(login, name, groups=''):

@@ -1,6 +1,6 @@
 {
     'name': 'KSW Inventory',
-    'version': '19.0.1.3.0',
+    'version': '19.0.1.3.1',
     'author': 'Mohammed Albadr',
     'category': 'Inventory/Inventory',
     'summary': 'BAS warehouses and item classes, perpetual stock valuation, stock issues to an account and cost centre',
@@ -25,7 +25,7 @@ Inventory / Odoo Enterprise:
   suggests the item and quantity per bill line; a person confirms (or splits),
   and the product gets a Vendor Bills history. No stock moves are created.
 """,
-    'depends': ['stock_account', 'purchase_stock', 'stock_analytic', 'KSW_bas_gl_import'],
+    'depends': ['KSW_form_guide', 'stock_account', 'purchase_stock', 'stock_analytic', 'KSW_bas_gl_import'],
     'data': [
         'security/ir.model.access.csv',
         'data/stock_data.xml',

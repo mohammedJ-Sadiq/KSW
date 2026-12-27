@@ -7015,3 +7015,33 @@ msgid ""
 "%(last)s counted as worked (payslip %(slip)s). The real attendance of those "
 "days is settled here."
 msgstr ""
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "A new deduction starts as a draft with no approvals: press Submit and each approver uses his own button."
+msgstr ""
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "%(name)s belongs to Accounting: only Accounting Data Entry (or Loan Modification = Full) can start, cancel or reopen it."
+msgstr ""
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "%(name)s cannot be paid out: these approvals are not on it: %(steps)s. Use Return to Approver so each of them is given."
+msgstr ""
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction.py:0
+msgid "%(name)s cannot be reset to draft here: a request in its approval steps is returned or refused by its approver, and a deduction with a schedule is reset only by the Deduction Manager."
+msgstr ""
+
+#. module: KSW_deduction
+#. odoo-python
+#: code:addons/KSW_deduction/models/ksw_deduction_line.py:0
+msgid "How an installment was settled is recorded by payroll, Record Payment or the commission month, never typed in. Use Record Payment, at the top of the deduction."
+msgstr ""

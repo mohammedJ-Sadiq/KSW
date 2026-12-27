@@ -73,8 +73,10 @@ class KswAuditMixin(models.AbstractModel):
     # Subclass hooks
     # ------------------------------------------------------------------
     def _ksw_audit_enabled(self):
-        return not self.env.context.get('install_mode') \
-            and not self.env.context.get('ksw_audit_skip')
+        # Only the system may switch the trail off: any RPC caller can send
+        # these two keys (audit M12, Dec 2026).
+        return not (self.env.su and (self.env.context.get('install_mode')
+                                     or self.env.context.get('ksw_audit_skip')))
 
     def _ksw_audit_records(self):
         """The subset of self that is audited (bank accounts: employees' only)."""

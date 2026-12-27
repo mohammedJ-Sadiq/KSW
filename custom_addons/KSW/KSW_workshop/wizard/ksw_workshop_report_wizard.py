@@ -28,6 +28,7 @@ import xlsxwriter
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools.misc import format_date
+from odoo.addons.KSW_form_guide import at_field
 
 # A printed report of 7,000 oil changes helps nobody, and wkhtmltopdf would
 # take minutes over it. Past this the summary tables are still complete; only
@@ -305,13 +306,13 @@ class KswWorkshopReportWizard(models.TransientModel):
 
     def action_view(self):
         if self.report_type == 'vehicle' and not self.vehicle_id:
-            raise UserError(_('Choose the vehicle whose history you want to print.'))
+            raise at_field(UserError(_('Choose the vehicle whose history you want to print.')), self, 'vehicle_id')
         self._check_inputs()
         return self.env.ref('KSW_workshop.action_report_workshop_html').report_action(self)
 
     def action_print(self):
         if self.report_type == 'vehicle' and not self.vehicle_id:
-            raise UserError(_('Choose the vehicle whose history you want to print.'))
+            raise at_field(UserError(_('Choose the vehicle whose history you want to print.')), self, 'vehicle_id')
         self._check_inputs()
         return self.env.ref('KSW_workshop.action_report_workshop_pdf').report_action(self)
 
@@ -466,14 +467,17 @@ class KswWorkshopReportWizard(models.TransientModel):
             if wizard.period_mode == 'all':
                 wizard.write({'date_from': False, 'date_to': False})
             elif not wizard.date_from and not wizard.date_to:
-                raise UserError(_('Enter the period: a start date, an end date, or both.'))
+                raise at_field(
+                    UserError(_('Enter the period: a start date, an end date, or both.')),
+                    wizard, 'date_from')
             if wizard.date_from and wizard.date_to and wizard.date_from > wizard.date_to:
                 raise UserError(_('The start date is after the end date.'))
             if wizard.layout == 'flat':
                 # The printed report reads the same answer: no grouping.
                 wizard.group_by = 'none'
             elif wizard.group_by == 'none':
-                raise UserError(_('Choose what to group by, or show all records without grouping.'))
+                raise at_field(
+                    UserError(_('Choose what to group by, or show all records without grouping.')), wizard, 'group_by')
             # Fail on the form, not as an empty or crashing list.
             on_lines = wizard._shows_part_lines()
             for key in (wizard.group_by, wizard.group_by_2):
@@ -511,7 +515,8 @@ class KswWorkshopReportWizard(models.TransientModel):
     def _notes_domain(self):
         text = (self.text_search or '').strip()
         if not text:
-            raise UserError(_('Enter the text to look for in the repair notes, e.g. فلتر زيت.'))
+            raise at_field(
+                UserError(_('Enter the text to look for in the repair notes, e.g. فلتر زيت.')), self, 'text_search')
         return ['|', '|', '|', ('repairs_parts', 'ilike', text), ('work_statement', 'ilike', text),
                 ('description', 'ilike', text), ('part_line_ids.description', 'ilike', text)]
 

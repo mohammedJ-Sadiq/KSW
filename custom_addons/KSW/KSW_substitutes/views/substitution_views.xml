@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ksw_substitution_view_form" model="ir.ui.view">
+        <field name="name">ksw.substitution.form</field>
+        <field name="model">ksw.substitution</field>
+        <field name="arch" type="xml">
+            <form string="Substitute">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm" class="oe_highlight" icon="fa-check"
+                            invisible="state != 'to_confirm' or not x_is_pending_my_action"/>
+                    <button name="action_send_back" type="object" string="Ask for Another" icon="fa-undo"
+                            invisible="state != 'to_confirm' or not x_is_pending_my_action"/>
+                    <button name="action_end_now" type="object" string="End Now" icon="fa-stop"
+                            groups="KSW_annual_leave.group_annual_leave_hr"
+                            invisible="not id or state in ('ended', 'cancelled')"
+                            confirm="The absent approver gets the duties back now. Continue?"/>
+                    <button name="action_make_permanent" type="object" string="Make Permanent" icon="fa-lock"
+                            groups="KSW_annual_leave.group_annual_leave_hr"
+                            invisible="not is_leaving or state != 'active'"
+                            confirm="The substitute keeps these duties for good. Continue?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="to_name,to_confirm,planned,active,ended"/>
+                </header>
+                <sheet>
+                    <field name="x_is_pending_my_action" invisible="1"/>
+                    <field name="is_leaving" invisible="1"/>
+                    <div name="button_box" class="oe_button_box"/>
+                    <div class="alert alert-info" role="status" invisible="state != 'to_name' or not id">
+                        Nobody else can do the duties below while this person is away. Choose who stands in.
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="state != 'to_confirm'">
+                        Waiting for <field name="confirmer_ids" widget="many2many_tags" class="oe_inline" readonly="1"/>
+                        to confirm.
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="employee_id" readonly="id" options="{'no_create': True, 'no_open': True}"
+                                   placeholder="Who is away?"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="leave_id" invisible="not leave_id" string="Time Off Request"/>
+                            <field name="reason" invisible="leave_id" readonly="state in ('ended', 'cancelled')"/>
+                            <field name="date_from" readonly="leave_id or state in ('ended', 'cancelled')"/>
+                            <field name="date_to" readonly="leave_id or state in ('ended', 'cancelled')"
+                                   required="not is_leaving" invisible="is_leaving"/>
+                        </group>
+                        <group invisible="not id">
+                            <field name="named_by_id" invisible="not named_by_id"/>
+                            <field name="confirmed_by_id" invisible="not confirmed_by_id"/>
+                            <field name="started_on" invisible="not started_on"/>
+                            <field name="ended_on" invisible="not ended_on"/>
+                        </group>
+                    </group>
+                    <div class="o_ksw_card" invisible="not id">
+                        <div class="o_ksw_card_title">Duties</div>
+                        <field name="candidate_ids" invisible="1"/>
+                        <group invisible="state in ('ended', 'cancelled')">
+                            <field name="one_substitute_id" domain="[('id', 'in', candidate_ids)]"
+                                   options="{'no_create': True, 'no_open': True}" placeholder="Choose a colleague"/>
+                        </group>
+                        <field name="line_ids" readonly="state in ('ended', 'cancelled')">
+                            <list editable="bottom" create="0" delete="0">
+                                <field name="description"/>
+                                <field name="candidate_ids" column_invisible="1"/>
+                                <field name="substitute_id" domain="[('id', 'in', candidate_ids)]"
+                                       options="{'no_create': True, 'no_open': True}"/>
+                                <field name="is_given" column_invisible="parent.state != 'active'"/>
+                            </list>
+                        </field>
+                    </div>
+                    <div class="o_ksw_card" invisible="not grant_ids" groups="KSW_annual_leave.group_annual_leave_hr">
+                        <div class="o_ksw_card_title">Given Now, Taken Back at the End</div>
+                        <field name="grant_ids" readonly="1">
+                            <list limit="20"><field name="kind"/><field name="summary"/></list>
+                        </field>
+                    </div>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="ksw_substitution_view_list" model="ir.ui.view">
+        <field name="name">ksw.substitution.list</field>
+        <field name="model">ksw.substitution</field>
+        <field name="arch" type="xml">
+            <list string="Substitutes">
+                <field name="employee_id" widget="many2one_avatar_employee"/>
+                <field name="substitute_names"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="state" widget="badge" decoration-warning="state in ('to_name', 'to_confirm')"
+                       decoration-info="state == 'planned'" decoration-success="state == 'active'"
+                       decoration-muted="state in ('ended', 'cancelled')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ksw_substitution_view_search" model="ir.ui.view">
+        <field name="name">ksw.substitution.search</field>
+        <field name="model">ksw.substitution</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="line_ids" string="Substitute" filter_domain="[('line_ids.substitute_id', 'ilike', self)]"/>
+                <filter name="pending_my_action" string="Waiting for Me" domain="[('x_is_pending_my_action', '=', True)]"/>
+                <filter name="open" string="Open" domain="[('state', 'not in', ('ended', 'cancelled'))]"/>
+                <filter name="active_now" string="Standing In Now" domain="[('state', '=', 'active')]"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ksw_substitution" model="ir.actions.act_window">
+        <field name="name">Substitutes</field>
+        <field name="res_model">ksw.substitution</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No approver is being replaced</p>
+            <p>A time off request of an only approver brings its substitute here by itself. Use New for an
+               absence with no request.</p>
+        </field>
+    </record>
+    <menuitem id="menu_ksw_substitution" name="Substitutes" parent="hr_holidays.menu_hr_holidays_root"
+              action="action_ksw_substitution" sequence="4" groups="KSW_annual_leave.group_annual_leave_hr"/>
+</odoo>

@@ -47,3 +47,4 @@ from . import test_manager_assistant
 from . import test_month_confirmation
 from . import test_workflow_guard
 from . import test_access_scope
+from . import test_money_only_by_buttons

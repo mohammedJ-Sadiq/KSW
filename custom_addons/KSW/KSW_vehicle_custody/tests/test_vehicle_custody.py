@@ -1023,7 +1023,30 @@ class TestVehicleCustody(TransactionCase):
             'employee_id': employee.id, 'holiday_status_id': leave_type.id,
             'request_date_from': date.today(), 'request_date_to': date.today() + timedelta(days=30)})
 
+    def _vacation_relief_on(self):
+        self.env['ir.config_parameter'].sudo().set_param('KSW_vehicle_custody.vacation_relief', 'True')
+
+    def test_vacation_raises_nothing_and_the_supervisor_decides(self):
+        """User, 2026-12-26: no automatic receipt; the vehicle stays with its
+        driver, on vacation or not, until its supervisor changes it."""
+        Form, Receipt = self.env['ksw.vehicle.custody.request'], self.env['ksw.workshop.request']
+        leave = self._vacation(self.ahmed)
+        leave.sudo().write({'x_return_state': 'on_vacation'})
+        self.assertFalse(Receipt.search([('vehicle_id', '=', self.truck.id)]))
+        self.assertFalse(Form.search([('vehicle_id', '=', self.truck.id)]))
+        self.assertEqual(self.truck.x_custodian_id, self.ahmed)
+        # The supervisor's own decision still works while he is away.
+        receipt = self._change(self.khalid)
+        self.assertEqual((receipt.x_receipt_reason, receipt.x_change_reason), ('driver_change', 'vacation'))
+        self._hand_over(self._receive(receipt))
+        self.assertEqual(self.truck.x_custodian_id, self.khalid)
+        # Back: nothing by itself either.
+        leave.sudo().write({'x_return_state': 'hr_confirmed'})
+        self.assertFalse(Receipt.search([('vehicle_id', '=', self.truck.id), ('state', 'in', ('new', 'in_progress'))]))
+        self.assertEqual(self.truck.x_custodian_id, self.khalid)
+
     def test_vacation_relief_and_return_go_through_the_workshop(self):
+        self._vacation_relief_on()
         leave = self._vacation(self.ahmed)
         Form, Receipt = self.env['ksw.vehicle.custody.request'], self.env['ksw.workshop.request']
         leave.sudo().write({'x_return_state': 'on_vacation'})
@@ -1063,6 +1086,7 @@ class TestVehicleCustody(TransactionCase):
         self.assertEqual(self.truck.x_custodian_id, self.ahmed)
 
     def test_vacation_relief_kept_at_the_workshop_then_handed_back(self):
+        self._vacation_relief_on()
         leave = self._vacation(self.ahmed)
         leave.sudo().write({'x_return_state': 'on_vacation'})
         receipt = self.env['ksw.workshop.request'].search([('x_leave_id', '=', leave.id)])
@@ -1079,6 +1103,7 @@ class TestVehicleCustody(TransactionCase):
         self.assertEqual(self.truck.x_custodian_id, self.ahmed)
 
     def test_vacation_over_before_the_vehicle_came_in(self):
+        self._vacation_relief_on()
         leave = self._vacation(self.ahmed)
         leave.sudo().write({'x_return_state': 'on_vacation'})
         receipt = self.env['ksw.workshop.request'].search([('x_leave_id', '=', leave.id)])
@@ -1086,24 +1111,95 @@ class TestVehicleCustody(TransactionCase):
         self.assertEqual(receipt.state, 'rejected')
         self.assertEqual(self.truck.x_custodian_id, self.ahmed)
 
-    def test_a_step_waiting_too_long_is_escalated(self):
+    def _told(self, record, before):
+        return record.message_ids.filtered(lambda m: m.id not in before).partner_ids
+
+    def test_a_step_waiting_too_long_reminds_whoever_holds_it(self):
+        """User, 2026-12-26: three days on, the holder; never the GMs."""
+        Form = self.env['ksw.vehicle.custody.request']
         trailer = self._trailer(self.trailer_driver)
         receipt = self._change(self.khalid, trailer)
+        receipt.sudo().message_subscribe(self.gm.partner_id.ids)  # his decision may have opened it
         receipt.sudo().x_receipt_since = fields.Datetime.now() - timedelta(days=4)
         before = receipt.message_ids.ids
-        self.env['ksw.vehicle.custody.request']._cron_escalate()
+        Form._cron_escalate()
         told = receipt.message_ids.filtered(lambda m: m.id not in before)
         self.assertIn('Waiting 4 days', told.body)
-        self.assertTrue({self.user_a.partner_id, self.gm.partner_id} <= set(told.partner_ids))
+        # still to come in: the department brings it, the workshop receives it
+        self.assertTrue({self.user_a.partner_id, self.workshop.partner_id} <= set(told.partner_ids))
+        self.assertNotIn(self.gm.partner_id, told.notified_partner_ids)
+        self.assertNotIn(self.user_b.partner_id, told.partner_ids)
+        # at the workshop's handover: the workshop alone, on its own request
         form = self._receive(receipt)
         form.sudo().x_step_since = form.x_step_since - timedelta(days=4)
         form.invalidate_recordset(['x_step_days'])
         self.assertEqual(form.x_step_days, 4)
-        before = form.message_ids.ids
-        self.env['ksw.vehicle.custody.request']._cron_escalate()
+        before, card_before = form.message_ids.ids, receipt.message_ids.ids
+        Form._cron_escalate()
         self.assertIn('Waiting 4 days', form.message_ids.filtered(lambda m: m.id not in before).body)
-        self.env['ksw.vehicle.custody.request']._cron_escalate()  # not again the same day
+        self.assertFalse(self._told(form, before))
+        self.assertIn(self.workshop.partner_id, self._told(receipt, card_before))
+        self.assertNotIn(self.user_a.partner_id, self._told(receipt, card_before))
+        Form._cron_escalate()  # not again the same day
         self.assertEqual(len(form.message_ids.filtered(lambda m: m.id not in before)), 1)
+
+    def test_gm_gets_one_daily_list_of_his_own_unit(self):
+        """One message a day: his undecided requests after 3 days, his unit's
+        steps stuck for 7; another unit's go to its own GM."""
+        Form, Message = self.env['ksw.vehicle.custody.request'], self.env['mail.message']
+        Param = self.env['ir.config_parameter'].sudo()
+        other_gm = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'vc_gm_b', 'login': 'vc_gm_b', 'email': 'vc_gm_b@vc.test',
+            'group_ids': [(6, 0, [self.env.ref('KSW_fleet_allocation.group_fleet_allocation_gm').id])]})
+        boss = self.env['hr.employee'].create({'name': 'vc_gm_b', 'user_id': other_gm.id})
+        self.dept_b.sudo().x_business_unit_id = self.env['ksw.business.unit'].sudo().create(
+            {'name': 'VC Unit B', 'gm_id': boss.id})
+        trailer = self._trailer(self.trailer_driver)
+        receipt = self._change(self.khalid, trailer)
+        request = self.env['ksw.fleet.request'].with_user(self.user_a).create({
+            'request_type': 'release', 'department_id': self.dept_a.id, 'reason': 'x',
+            'release_line_ids': [(0, 0, {'vehicle_id': self.truck.id})]})
+        request.action_submit()
+
+        def sent(user, days_stuck, days_undecided):
+            Param.set_param('KSW_vehicle_custody.gm_report_sent_on', '')
+            receipt.sudo().x_receipt_since = fields.Datetime.now() - timedelta(days=days_stuck)
+            request.sudo().submitted_date = fields.Datetime.now() - timedelta(days=days_undecided)
+            last = Message.search([], order='id desc', limit=1).id
+            Form._cron_escalate()
+            return Message.search([('id', '>', last), ('partner_ids', 'in', user.partner_id.ids)])
+
+        early = sent(self.gm, 6, 2)
+        self.assertNotIn(receipt.name, ' '.join(early.mapped('body')))
+        self.assertNotIn(request.name, ' '.join(early.mapped('body')))
+        report = sent(self.gm, 8, 4)
+        self.assertEqual(len(report), 1)  # one list, not one message per vehicle
+        self.assertIn(receipt.name, report.body)
+        self.assertIn(request.name, report.body)
+        self.assertIn(self.user_a.name, report.body)  # who holds it
+        self.assertNotIn('nobody is named', report.body.split(receipt.name)[1].split('</li>')[0])
+        self.assertFalse(sent(other_gm, 8, 4))  # not his unit
+        last = Message.search([], order='id desc', limit=1).id
+        Form._cron_escalate()  # not again the same day
+        self.assertFalse(Message.search([('id', '>', last), ('partner_ids', 'in', self.gm.partner_id.ids)]))
+        # The department moves to the other unit: its GM is told, not the first.
+        self.dept_a.sudo().x_business_unit_id = self.dept_b.x_business_unit_id
+        self.assertIn(receipt.name, sent(other_gm, 8, 4).body)
+        self.assertNotIn(receipt.name, ' '.join(sent(self.gm, 8, 4).mapped('body')))
+        # Nobody named for the department: the list says so.
+        step = {'record': receipt, 'vehicle': trailer, 'department': self.dept_a, 'users': self.env['res.users'],
+                'since': receipt.x_receipt_since, 'days': 8}
+        last = Message.search([], order='id desc', limit=1).id
+        Form._ksw_send_gm_report(self.gm, [], [step], 7)
+        self.assertIn('nobody is named', Message.search([('id', '>', last), ('partner_ids', 'in', self.gm.partner_id.ids)]).body)
+
+    def test_gm_list_leaves_out_the_government_update(self):
+        """logisti.sa / TAMM is HR's alone (user, 2026-12-10)."""
+        Form = self.env['ksw.vehicle.custody.request']
+        form = self._hand_over(self._receive(self._change(self.khalid, self._trailer(self.trailer_driver))))
+        form.sudo().x_step_since = fields.Datetime.now() - timedelta(days=20)
+        self.assertEqual(form.x_waiting_on, 'gov_update')
+        self.assertNotIn(form, [s['record'] for s in Form._ksw_stuck_steps(7)])
 
     def test_overdue_government_update_goes_to_hr_alone_in_one_list(self):
         # KSWCO 2026-12-10: the GM got eight emails for HR's logisti.sa / TAMM step.
@@ -1167,7 +1263,6 @@ class TestVehicleCustody(TransactionCase):
         expect = {
             self.user_a: {'menu_vehicle_custody_overview', 'menu_vehicle_custody_driver_change',
                           'menu_vehicle_custody_replacement',
-                          'menu_vehicle_custody_relief',
                           'menu_vehicle_custody_receipts', 'menu_vehicle_custody_forms',
                           'menu_vehicle_custody_history', 'menu_vehicle_custody_documents'},
             self.accounting: {'menu_vehicle_custody_overview', 'menu_vehicle_custody_forms',
@@ -1648,6 +1743,132 @@ class TestVehicleCustody(TransactionCase):
         self.assertEqual(trailer.x_custodian_id, self.khalid)
         self.assertEqual(spare.x_custodian_id, self.trailer_driver)
 
+    def _replacement_not_taken(self, name='VC-T40'):
+        """T151 / T123 (KSWCO, 10 Dec 2026): the replacement is checked and at
+        its handover; its driver never came for it."""
+        self._licence(self.trailer_driver)
+        trailer = self._trailer(self.trailer_driver)
+        spare = self._spare(name, 'trailer')
+        visit = self._under_repair(trailer, self.trailer_driver)
+        receipt = self._replace(trailer, spare)
+        return trailer, spare, visit, receipt, self._receive(receipt)
+
+    def _repaired(self, visit):
+        _fill_report(self.env, visit)
+        visit.with_user(self.workshop).action_complete()
+
+    def test_repaired_before_the_replacement_is_taken(self):
+        """The reason for the replacement is gone: it is withdrawn, he has his
+        own vehicle back, and nobody is asked anything (user, 2026-12-26)."""
+        trailer, spare, visit, receipt, form = self._replacement_not_taken()
+        form.with_user(self.workshop)._refuse('He did not come')
+        self.assertEqual((form.state, form.new_employee_id), ('draft', self.trailer_driver))
+        self.assertIn('withdrawn', visit.x_replacement_note)
+        before = visit.message_ids.ids
+        self._repaired(visit)
+        self.assertEqual(trailer.x_custodian_id, self.trailer_driver)
+        self.assertEqual((form.state, receipt.state, receipt.x_receipt_step), ('cancelled', 'completed', 'done'))
+        self.assertFalse(spare.x_custodian_id)
+        self.assertEqual(spare.x_department_id, self.dept_a)
+        self.assertFalse(self._receipt_of(trailer))
+        Form = self.env['ksw.vehicle.custody.request']
+        self.assertFalse(Form.with_user(self.user_a).search(self.PENDING).filtered(
+            lambda f: f.vehicle_id in (trailer | spare)))
+        self.assertIn(self.user_a.partner_id, self._told(visit, before))  # his decision: he is told
+        # Free again: it can be given to someone else at once.
+        self._licence(self.khalid)
+        self.assertEqual(self._change(self.khalid, spare).new_employee_id, self.khalid)
+
+    def test_repaired_while_the_replacement_goes_to_someone_else(self):
+        """The supervisor gave the replacement to another driver meanwhile:
+        that handover goes on; the repaired one goes back to its driver."""
+        trailer, spare, visit, receipt, form = self._replacement_not_taken()
+        self._licence(self.khalid)
+        form.with_user(self.workshop)._refuse('He did not come')
+        form.with_user(self.user_a).new_employee_id = self.khalid
+        form.with_user(self.user_a).action_submit()
+        self._repaired(visit)
+        self.assertEqual(trailer.x_custodian_id, self.trailer_driver)
+        self.assertEqual((form.state, receipt.state), ('workshop', 'in_progress'))
+        self._hand_over(form)
+        self.assertEqual(spare.x_custodian_id, self.khalid)
+        self.assertEqual(receipt.state, 'completed')
+
+    def test_repaired_before_the_replacement_is_checked(self):
+        """Not in yet: its receipt is dropped. In already: its inspection is
+        finished, and nothing is handed over after it."""
+        self._licence(self.ahmed)
+        spare = self._spare('VC-IS41')
+        visit = self._under_repair(self.truck, self.ahmed)
+        receipt = self._replace(self.truck, spare)
+        self._repaired(visit)
+        self.assertEqual((receipt.state, self.truck.x_custodian_id), ('rejected', self.ahmed))
+
+        visit = self._under_repair(self.truck, self.ahmed)
+        receipt = self._replace(self.truck, spare)
+        receipt.with_user(self.workshop).action_start()
+        self.assertEqual(receipt.x_receipt_step, 'inspection')
+        self._repaired(visit)
+        self.assertEqual(self.truck.x_custodian_id, self.ahmed)
+        self._findings(receipt.x_inspection_id)
+        self.assertEqual((receipt.x_receipt_step, receipt.state), ('done', 'completed'))
+        self.assertFalse(receipt.x_custody_request_ids)
+        self.assertFalse(spare.x_custodian_id)
+
+    def test_repaired_before_the_gm_vehicle_is_taken(self):
+        """A vehicle the GM gave still comes to the department, his decision:
+        its supervisor names another driver."""
+        self._licence(self.ahmed)
+        visit = self._under_repair(self.truck, self.ahmed)
+        request = self._ask_gm(self.truck)
+        pool = self._pool('VC-IS42')
+        self._allocate(request, pool)
+        form = self._receive(self._receipt_of(pool))
+        self._repaired(visit)
+        self.assertEqual(self.truck.x_custodian_id, self.ahmed)
+        self.assertEqual((form.state, form.new_employee_id), ('draft', self.env['hr.employee']))
+        self.assertIn(form, self.env['ksw.vehicle.custody.request'].with_user(self.user_a).search(self.PENDING))
+        self._licence(self.khalid)
+        form.with_user(self.user_a).new_employee_id = self.khalid
+        form.with_user(self.user_a).action_submit()
+        self._hand_over(form)
+        self.assertEqual((pool.x_custodian_id, pool.x_department_id), (self.khalid, self.dept_a))
+
+    def test_repaired_but_its_driver_holds_another_vehicle(self):
+        """He cannot take his own back: its supervisor names who drives it."""
+        trailer, spare, visit, receipt, form = self._replacement_not_taken()
+        other = self._spare('VC-T43', 'trailer')
+        other.with_context(ksw_custody_unchecked=True)._ksw_set_custodian(self.trailer_driver)
+        self._repaired(visit)
+        self.assertEqual(form.state, 'cancelled')
+        self.assertFalse(trailer.x_custodian_id)
+        self.assertEqual(self._receipt_of(trailer).x_receipt_reason, 'after_repair')
+
+    def test_repair_closed_before_the_replacement_is_taken(self):
+        """Closed as "no work needed": the same end as a completed repair."""
+        trailer, spare, visit, receipt, form = self._replacement_not_taken()
+        visit.with_user(self.workshop).action_close_no_work('no_fault')
+        self.assertEqual((visit.state, form.state, receipt.state), ('rejected', 'cancelled', 'completed'))
+        self.assertEqual(trailer.x_custodian_id, self.trailer_driver)
+
+    def test_a_request_and_its_handover_form_close_together(self):
+        """T123 (KSWCO, 26 Dec 2026): closed "not received" while its form
+        stayed open. Now the form goes back to whoever named the driver."""
+        trailer, spare, visit, receipt, form = self._replacement_not_taken()
+        card = receipt.with_user(self.workshop)
+        self.assertTrue(card.x_can_return_handover)
+        self.assertEqual(card.action_open_close_wizard()['res_model'], 'ksw.vehicle.custody.refuse.wizard')
+        with self.assertRaises(UserError):
+            card.write({'state': 'rejected'})
+        card.action_close_no_work('other', 'Not received')
+        self.assertEqual((receipt.state, form.state, form.refuse_reason), ('in_progress', 'draft', 'Not received'))
+        self.assertIn(form, self.env['ksw.vehicle.custody.request'].with_user(self.user_a).search(self.PENDING))
+        self.assertFalse(card.x_can_return_handover)
+        with self.assertRaisesRegex(UserError, 'is with its supervisor'):
+            card.action_open_close_wizard()
+        form.with_user(self.user_a).action_park()
+        self.assertEqual((form.state, receipt.state), ('cancelled', 'completed'))
+
     def test_replacement_only_from_the_departments_free_vehicles(self):
         """Only the department's own free vehicles (user, 2026-12-08): not one
         someone holds, not another department's, not the holding pool; and only
@@ -1920,6 +2141,7 @@ class TestVehicleCustody(TransactionCase):
         self.assertFalse(form.with_user(self.workshop).x_can_workshop)
 
     def test_no_workshop_vacation_leaves_the_vehicle_with_its_driver(self):
+        self._vacation_relief_on()
         self._no_workshop()
         leave = self._vacation(self.ahmed)
         leave.sudo().write({'x_return_state': 'on_vacation'})

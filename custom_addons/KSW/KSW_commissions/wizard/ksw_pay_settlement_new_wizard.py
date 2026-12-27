@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 
 class KswPaySettlementNewWizard(models.TransientModel):
@@ -64,9 +65,9 @@ class KswPaySettlementNewWizard(models.TransientModel):
     def action_create(self):
         self.ensure_one()
         if (self.draft_ids or self.last_posted_id) and not self.confirmed:
-            raise UserError(_(
+            raise at_field(UserError(_(
                 'Tick the confirmation first: there are vouchers before this '
-                'one, and the new voucher carries only what they do not.'))
+                'one, and the new voucher carries only what they do not.')), self, 'confirmed')
         if not self.pending_count:
             raise UserError(_(
                 'There is nothing new to post: every payment and deduction '

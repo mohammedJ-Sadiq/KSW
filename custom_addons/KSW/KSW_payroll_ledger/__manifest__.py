@@ -1,6 +1,6 @@
 {
     'name': 'KSW Payroll & Commissions in the Ledger',
-    'version': '19.0.1.13.1',
+    'version': '19.0.1.13.2',
     'summary': 'Posts the payslip batch and the paid commission month as '
                'Odoo journal entries, booked the way BAS books them.',
     'description': """
@@ -16,7 +16,7 @@ Mark Paid; it is written on the record for the accountant to fix and post.
 """,
     'author': 'KSW',
     'category': 'Accounting',
-    'depends': ['account', 'KSW_commissions'],
+    'depends': ['KSW_form_guide', 'account', 'KSW_commissions'],
     'data': [
         'security/ir.model.access.csv',
         'security/settlement_payment_security.xml',

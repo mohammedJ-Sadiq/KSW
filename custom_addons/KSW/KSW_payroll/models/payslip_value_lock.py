@@ -19,7 +19,9 @@ The rule now:
 
 What the system writes while building or computing a payslip runs under the
 ``ksw_payslip_system`` context flag (or ``sudo()``), so generation and the
-compute keep working for an Officer.
+compute keep working for an Officer. The flag counts only when its value is
+the ``PAYSLIP_SYSTEM`` object of this module: a plain key can be sent by any
+RPC caller, and it opened paid payslips to the Officer (audit H6, Dec 2026).
 """
 from odoo import _, api, models
 from odoo.exceptions import UserError
@@ -27,6 +29,8 @@ from odoo.exceptions import UserError
 from .hr_payslip import PAYROLL_MANAGER_GROUP
 
 SYSTEM_CTX = 'ksw_payslip_system'
+# Compared with `is`: what a client sends arrives as another object.
+PAYSLIP_SYSTEM = object()
 _FREE_PREFIXES = ('message_', 'activity_', 'website_message_')
 # Delivery bookkeeping, not payroll values: re-sending a payslip email is an
 # Officer task and must work on a paid payslip too.
@@ -35,7 +39,7 @@ _VALUE_O2M = ('line_ids', 'input_line_ids', 'worked_days_line_ids')
 
 
 def _unrestricted(env):
-    return env.su or env.context.get(SYSTEM_CTX)
+    return env.su or env.context.get(SYSTEM_CTX) is PAYSLIP_SYSTEM
 
 
 def _is_manager(env):
@@ -77,7 +81,7 @@ class HrPayslip(models.Model):
             for vals in vals_list:
                 for key in _VALUE_O2M:
                     vals.pop(key, None)
-        records = super(HrPayslip, self.with_context(**{SYSTEM_CTX: True})
+        records = super(HrPayslip, self.with_context(**{SYSTEM_CTX: PAYSLIP_SYSTEM})
                         ).create(vals_list)
         return records.with_env(self.env)
 
@@ -112,7 +116,7 @@ class HrPayslip(models.Model):
         # The caller may compute; the computation itself is the system's.
         # It reads what the Officer tier cannot (contract dates, wages, the
         # leave a settlement pays), so it runs under sudo (pitfall #5).
-        return super(HrPayslip, self.sudo().with_context(**{SYSTEM_CTX: True})
+        return super(HrPayslip, self.sudo().with_context(**{SYSTEM_CTX: PAYSLIP_SYSTEM})
                      ).compute_sheet()
 
     def action_payslip_done(self):
@@ -121,7 +125,7 @@ class HrPayslip(models.Model):
             raise UserError(_(
                 'Only a Payroll Manager may confirm payslips. Payroll '
                 'Officers prepare and review them.'))
-        return super(HrPayslip, self.with_context(**{SYSTEM_CTX: True})
+        return super(HrPayslip, self.with_context(**{SYSTEM_CTX: PAYSLIP_SYSTEM})
                      ).action_payslip_done()
 
     # The reversal buttons already refuse a non-Manager (_check_payroll_
@@ -129,17 +133,17 @@ class HrPayslip(models.Model):
     # paid payslip's state, so they run as a system operation.
     def action_payslip_cancel(self):
         self._check_payroll_manager(_('reject (cancel) a payslip'))
-        return super(HrPayslip, self.with_context(**{SYSTEM_CTX: True})
+        return super(HrPayslip, self.with_context(**{SYSTEM_CTX: PAYSLIP_SYSTEM})
                      ).action_payslip_cancel()
 
     def action_payslip_draft(self):
         self._check_payroll_manager(_('reset a payslip to draft'))
-        return super(HrPayslip, self.with_context(**{SYSTEM_CTX: True})
+        return super(HrPayslip, self.with_context(**{SYSTEM_CTX: PAYSLIP_SYSTEM})
                      ).action_payslip_draft()
 
     def refund_sheet(self):
         self._check_payroll_manager(_('refund a payslip'))
-        return super(HrPayslip, self.with_context(**{SYSTEM_CTX: True})
+        return super(HrPayslip, self.with_context(**{SYSTEM_CTX: PAYSLIP_SYSTEM})
                      ).refund_sheet()
 
 
@@ -237,7 +241,7 @@ class HrPayslipRun(models.Model):
             raise UserError(_(
                 'Only a Payroll Manager may confirm a payslip batch (Mark as '
                 'Done). Payroll Officers prepare and review it.'))
-        return super(HrPayslipRun, self.with_context(**{SYSTEM_CTX: True})
+        return super(HrPayslipRun, self.with_context(**{SYSTEM_CTX: PAYSLIP_SYSTEM})
                      ).done_payslip_run()
 
 
@@ -247,5 +251,5 @@ class HrPayslipEmployees(models.TransientModel):
     def compute_sheet(self):
         # The generate wizard is the Officer's sanctioned way in: the
         # payslips it builds (and their figures) come from the system.
-        return super(HrPayslipEmployees, self.with_context(**{SYSTEM_CTX: True})
+        return super(HrPayslipEmployees, self.with_context(**{SYSTEM_CTX: PAYSLIP_SYSTEM})
                      ).compute_sheet()

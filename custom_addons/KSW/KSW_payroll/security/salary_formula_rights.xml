@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Salary formulas belong to the Payroll Administrator (audit H6, Dec
+         2026). om_hr_payroll gives the Officer full rights on the rules, the
+         structures and what feeds them, so whoever prepares a batch could
+         also rewrite the Python that computes everybody's salary. The Officer
+         reads them (computing a payslip needs that); the Administrator's own
+         rows are in ir.model.access.csv.
+
+         write() on om_hr_payroll's own rows, not a <record>: that module is
+         third party and is not upgraded with ours. -->
+    <function model="ir.model.access" name="write">
+        <value eval="[ref('om_hr_payroll.access_hr_salary_rule_user'), ref('om_hr_payroll.access_hr_rule_input_officer'),
+                      ref('om_hr_payroll.access_hr_payroll_structure'), ref('om_hr_payroll.access_hr_salary_rule_category'),
+                      ref('om_hr_payroll.access_hr_contribution_register')]"/>
+        <value eval="{'perm_read': True, 'perm_write': False, 'perm_create': False, 'perm_unlink': False}"/>
+    </function>
+
+    <!-- A change of salary account: the Payroll Administrator who asks for it,
+         and the people named in Settings to confirm it. -->
+    <record id="rule_salary_bank_request_confirmer" model="ir.rule">
+        <field name="name">Salary account changes: to confirm, or my own requests</field>
+        <field name="model_id" ref="model_ksw_salary_bank_request"/>
+        <field name="domain_force">['|', ('requested_by_id', '=', user.id), ('company_id.x_salary_bank_confirmer_ids', 'in', user.ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_salary_bank_request_manager" model="ir.rule">
+        <field name="name">Salary account changes: Payroll Administrator sees all</field>
+        <field name="model_id" ref="model_ksw_salary_bank_request"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('om_hr_payroll.group_hr_payroll_manager'))]"/>
+    </record>
+</odoo>

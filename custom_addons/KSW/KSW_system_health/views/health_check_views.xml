@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ksw_health_check_view_form" model="ir.ui.view">
+        <field name="name">ksw.health.check.form</field>
+        <field name="model">ksw.health.check</field>
+        <field name="arch" type="xml">
+            <form string="System Health Check">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="ok,late"/>
+                </header>
+                <sheet>
+                    <field name="x_is_pending_my_action" invisible="1"/>
+                    <div class="alert alert-danger" role="alert" invisible="state != 'late'">
+                        No success for <field name="hours_since" class="oe_inline"/> hours.
+                        <field name="what_to_do" readonly="1" nolabel="1"/>
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="last_success"/>
+                            <field name="last_note"/>
+                        </group>
+                        <group>
+                            <field name="max_age_hours"/>
+                            <field name="owner_ids" widget="many2many_tags" options="{'no_create': True}"
+                                   placeholder="Settings administrators"/>
+                            <field name="code"/>
+                        </group>
+                        <field name="what_to_do" colspan="2" invisible="state == 'late'"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="ksw_health_check_view_list" model="ir.ui.view">
+        <field name="name">ksw.health.check.list</field>
+        <field name="model">ksw.health.check</field>
+        <field name="arch" type="xml">
+            <list string="System Health">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="last_success"/>
+                <field name="last_note"/>
+                <field name="max_age_hours"/>
+                <field name="owner_ids" widget="many2many_tags"/>
+                <field name="state" widget="badge" decoration-success="state == 'ok'"
+                       decoration-danger="state == 'late'" decoration-muted="state == 'waiting'"/>
+            </list>
+        </field>
+    </record>
+    <record id="ksw_health_check_view_search" model="ir.ui.view">
+        <field name="name">ksw.health.check.search</field>
+        <field name="model">ksw.health.check</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="pending_my_action" string="Waiting for Me" domain="[('x_is_pending_my_action', '=', True)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_ksw_health_check" model="ir.actions.act_window">
+        <field name="name">System Health</field>
+        <field name="res_model">ksw.health.check</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_ksw_health_check" name="System Health" parent="base.menu_administration"
+              action="action_ksw_health_check" sequence="4" groups="base.group_system"/>
+</odoo>

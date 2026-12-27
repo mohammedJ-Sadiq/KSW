@@ -1,6 +1,6 @@
 {
     'name': 'KSW Annual Leave',
-    'version': '19.0.1.21.3',
+    'version': '19.0.1.21.4',
     'author': 'Mohammed Albadr',
     'category': 'Human Resources',
     'summary': 'Auto-computed annual leave allocation dashboard',
@@ -17,6 +17,7 @@
         (including weekends) per Saudi labor law.
     """,
     'depends': [
+        'KSW_form_guide',
         'hr_holidays',
         'KSW_attendance_leave',
         # For the Manager Assistant delegation (res.users.x_assistant_ids

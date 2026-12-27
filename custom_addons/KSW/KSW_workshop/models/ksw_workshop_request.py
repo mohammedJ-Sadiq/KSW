@@ -3,6 +3,7 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
+from odoo.addons.KSW_form_guide import at_field
 
 # Suffix stamped on the bare hr.employee records the legacy history import
 # creates for requesters who never had an Odoo account (scripts/import_history.py).
@@ -677,9 +678,9 @@ class KswWorkshopRequest(models.Model):
                 # required for every request — is the part that always exists.
                 continue
             if not request.client_id or not request.vehicle_id:
-                raise ValidationError(_(
+                raise at_field(ValidationError(_(
                     'Client and Vehicle are required unless this is a Cash Customer request.'
-                ))
+                )), request, 'client_id')
             # Vehicle Type and Driver are required of anyone submitting a
             # normal request, but NOT retro-applied to the 17,079 imported
             # rows: the Google Sheet never had a driver column (exactly one of
@@ -687,10 +688,10 @@ class KswWorkshopRequest(models.Model):
             # legacy history uneditable the moment a manager corrected a
             # vehicle on it.
             if not request.x_imported and not (request.vehicle_type and request.driver_id):
-                raise ValidationError(_(
+                raise at_field(ValidationError(_(
                     'Vehicle Type and Driver are required unless this is a Cash '
                     'Customer request.'
-                ))
+                )), request, 'vehicle_type')
             if request.vehicle_id.client_id != request.client_id:
                 raise ValidationError(_(
                     'The selected vehicle does not belong to %s.', request.client_id.display_name
@@ -1356,8 +1357,10 @@ class KswWorkshopRequest(models.Model):
                 raise UserError(_('Only in-progress requests can be completed.'))
             missing = request._ksw_completion_problems()
             if missing and not self.env.su:
-                raise UserError(_('%(name)s cannot be completed yet. Record first:\n- %(missing)s',
-                                  name=request.name, missing='\n- '.join(missing)))
+                # To the first of them: the labour lines, then the odometer.
+                field = 'odometer_reading' if request.labor_line_ids.filtered('technician_id') else 'labor_line_ids'
+                raise at_field(UserError(_('%(name)s cannot be completed yet. Record first:\n- %(missing)s',
+                                           name=request.name, missing='\n- '.join(missing))), request, field)
             if not request.exit_datetime:
                 request.exit_datetime = now
         self.write({'state': 'completed', 'completion_date': now})

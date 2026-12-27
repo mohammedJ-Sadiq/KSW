@@ -17,9 +17,9 @@ class TestLoanTermsGuard(DeductionCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.user_hr = new_test_user(cls.env, 'guard_hr', groups='base.group_user,KSW_deduction.group_loan_hr')
-        cls.user_acc = new_test_user(cls.env, 'guard_acc', groups='base.group_user,KSW_deduction.group_loan_acc')
-        cls.user_gm = new_test_user(cls.env, 'guard_gm', groups='base.group_user,KSW_deduction.group_loan_gm')
+        cls.user_hr = new_test_user(cls.env, 'loan_terms_guard_hr', groups='base.group_user,KSW_deduction.group_loan_hr')
+        cls.user_acc = new_test_user(cls.env, 'loan_terms_guard_acc', groups='base.group_user,KSW_deduction.group_loan_acc')
+        cls.user_gm = new_test_user(cls.env, 'loan_terms_guard_gm', groups='base.group_user,KSW_deduction.group_loan_gm')
         gm_emp = cls.env['hr.employee'].create({'name': 'Guard GM', 'user_id': cls.user_gm.id})
         cls.dept_a.x_gm_id = gm_emp
 

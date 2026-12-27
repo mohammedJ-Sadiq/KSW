@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 
 class KswLoanStepReview(models.TransientModel):
@@ -52,7 +53,9 @@ class KswLoanStepReview(models.TransientModel):
             raise UserError(_('Tick every check that needs attention to confirm you have read it: %s',
                               ', '.join(unseen.mapped('label'))))
         if not self.attested:
-            raise UserError(_('Confirm the last statement before approving: %s', self.attest_label))
+            raise at_field(
+                UserError(_('Confirm the last statement before approving: %s', self.attest_label)),
+                self, 'attested')
         review = {
             'checks': [{'label': l.label, 'status': l.status, 'detail': l.detail, 'acknowledged': l.acknowledged}
                        for l in self.line_ids.sorted('sequence')],

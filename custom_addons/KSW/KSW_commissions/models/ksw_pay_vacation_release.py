@@ -93,7 +93,7 @@ class KswPayVacationRelease(models.Model):
         for rec in self:
             employee = rec.employee_id.sudo()
             gm = employee.department_id.x_effective_gm_id or default_gm
-            if gm.sudo().user_id == user:
+            if gm.sudo().user_id.id in user._ksw_signs_for_ids():
                 continue
             raise UserError(_(
                 "%(employee)s is not in a department you are the General "

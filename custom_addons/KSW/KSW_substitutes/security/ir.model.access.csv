@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ksw_approval_duty_user,ksw.approval.duty.user,model_ksw_approval_duty,base.group_user,1,0,0,0
+access_ksw_approval_duty_system,ksw.approval.duty.system,model_ksw_approval_duty,base.group_system,1,1,1,1
+access_ksw_substitution_user,ksw.substitution.user,model_ksw_substitution,base.group_user,1,0,0,0
+access_ksw_substitution_hr,ksw.substitution.hr,model_ksw_substitution,KSW_annual_leave.group_annual_leave_hr,1,1,1,1
+access_ksw_substitution_line_user,ksw.substitution.line.user,model_ksw_substitution_line,base.group_user,1,0,0,0
+access_ksw_substitution_line_hr,ksw.substitution.line.hr,model_ksw_substitution_line,KSW_annual_leave.group_annual_leave_hr,1,1,0,0
+access_ksw_substitution_grant_hr,ksw.substitution.grant.hr,model_ksw_substitution_grant,KSW_annual_leave.group_annual_leave_hr,1,0,0,0
+access_ksw_substitution_grant_system,ksw.substitution.grant.system,model_ksw_substitution_grant,base.group_system,1,0,0,0

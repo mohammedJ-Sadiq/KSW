@@ -34,6 +34,7 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 _QTY_RE = re.compile(r'عدد\s*(\d+)')
 _SIZE_RE = re.compile(r'\d{2,3}\s*/\s*\d{2,3}')
@@ -280,8 +281,8 @@ class KswBasPurchaseReview(models.Model):
                 continue
             if not rec.part_ids:
                 if not rec.product_id or rec.quantity <= 0:
-                    raise UserError(_('Choose the item and the quantity for "%(text)s", or split it.',
-                                      text=rec.text))
+                    raise at_field(UserError(_('Choose the item and the quantity for "%(text)s", or split it.',
+                                      text=rec.text)), rec, 'product_id')
                 rec.part_ids = [fields.Command.create({
                     'product_id': rec.product_id.id, 'quantity': rec.quantity,
                     'amount': rec.amount})]

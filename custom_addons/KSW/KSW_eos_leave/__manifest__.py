@@ -1,6 +1,6 @@
 {
     'name': 'KSW End of Service Leave',
-    'version': '19.0.1.4.1',
+    'version': '19.0.1.4.2',
     'author': 'Mohammed Albadr',
     'category': 'Human Resources',
     'summary': 'End-of-Service request leave type with 6-step approval and EOS payslip',
@@ -20,6 +20,7 @@
         employee's regular final-month salary plus the EOS-specific amounts.
     """,
     'depends': [
+        'KSW_form_guide',
         'KSW_annual_leave',
         'KSW_unpaid_leave',
         'KSW_payroll',

@@ -1,6 +1,6 @@
 {
     'name': 'KSW Helpdesk',
-    'version': '19.0.1.12.0',
+    'version': '19.0.1.12.2',
     'summary': 'Internal IT support ticketing system and asset register for employees',
     'description': """
 Helpdesk / IT Ticketing for KSW
@@ -65,6 +65,7 @@ their direct report).
     'author': 'KSW',
     'category': 'Services/Helpdesk',
     'depends': [
+        'KSW_form_guide',
         'hr',
         'mail',
         'KSW_service_desk',

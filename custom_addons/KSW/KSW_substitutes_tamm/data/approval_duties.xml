@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="duty_tamm" model="ksw.approval.duty">
+        <field name="name">TAMM: actual driver updates</field>
+        <field name="sequence">190</field>
+        <field name="kind">group</field>
+        <field name="group_id" ref="KSW_tamm.group_tamm_operator"/>
+    </record>
+</odoo>

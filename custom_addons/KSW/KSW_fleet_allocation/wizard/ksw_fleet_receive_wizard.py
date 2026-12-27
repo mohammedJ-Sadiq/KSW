@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 
 class KswFleetReceiveWizard(models.TransientModel):
@@ -14,7 +15,9 @@ class KswFleetReceiveWizard(models.TransientModel):
             raise UserError(_('No vehicle to receive.'))
         for line in self.line_ids:
             if line.condition != 'good' and not line.note:
-                raise UserError(_('Describe what is wrong with %s.', line.move_id.vehicle_id.name))
+                raise at_field(
+                    UserError(_('Describe what is wrong with %s.', line.move_id.vehicle_id.name)),
+                    line, 'note')
         self.line_ids.move_id._ksw_fleet_receive({
             line.move_id.id: {
                 'received_odometer': line.odometer,

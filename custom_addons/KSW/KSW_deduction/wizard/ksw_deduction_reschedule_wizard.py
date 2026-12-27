@@ -4,6 +4,7 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools.misc import format_amount, format_date
+from odoo.addons.KSW_form_guide import at_field
 
 from ..models.ksw_deduction import ART92_STATES, plan_amounts
 
@@ -485,10 +486,10 @@ class KswDeductionRescheduleWizard(models.TransientModel):
         consent_loans = self._consent_loans(
             by_ded, n_months, self.env['ksw.deduction']._ksw_gross_of(self.employee_id))
         if consent_loans and not self.consent_ids:
-            raise UserError(_(
+            raise at_field(UserError(_(
                 "The new plan raises the monthly installment of %(names)s above 10%% of the salary. "
                 "Attach the employee's signed consent (Labour Law, Art. 92).",
-                names=', '.join(consent_loans.mapped('name'))))
+                names=', '.join(consent_loans.mapped('name')))), self, 'consent_ids')
         if consent_loans:
             consent = self.consent_ids.sudo()
             consent.write({'res_model': 'ksw.deduction', 'res_id': consent_loans[:1].id})

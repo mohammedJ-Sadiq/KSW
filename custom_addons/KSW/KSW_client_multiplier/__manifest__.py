@@ -1,6 +1,6 @@
 {
     'name': 'KSW Client Multiplier',
-    'version': '19.0.1.7.0',
+    'version': '19.0.1.7.2',
     'author': 'Mohammed Albadr',
     'category': 'Inventory/Delivery',
     'summary': '«الرد المضاعف» per client: dated history, changed only by a '
@@ -19,7 +19,7 @@ Odoo is the master of each client's «الرد المضاعف» (distance multip
 * ``ksw.client.multiplier._multiplier_on(codes, day)`` is the one resolver
   every consumer reads.
 """,
-    'depends': ['mail', 'account', 'KSW_ext_sync', 'KSW_base_security', 'KSW_water_delivery'],
+    'depends': ['KSW_form_guide', 'mail', 'account', 'KSW_ext_sync', 'KSW_base_security', 'KSW_water_delivery'],
     'data': [
         'security/security.xml',
         'security/ir.model.access.csv',

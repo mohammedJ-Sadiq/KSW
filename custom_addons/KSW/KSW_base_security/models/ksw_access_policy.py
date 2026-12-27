@@ -10,7 +10,7 @@
   template included). The Access Rights role alone was equivalent to Settings.
 - Every privileged grant waits on the other Settings administrators' Home list
   until one of them acknowledges it.
-- Attendance badge, PIN and job title are HR's to set, not the employee's.
+- Attendance badge, PIN, job title and salary account are not the employee's to set.
 """
 import copy
 
@@ -18,7 +18,9 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 PRIVILEGED_GROUPS = ('base.group_system', 'base.group_erp_manager')
-_HR_ONLY_SELF_FIELDS = ('barcode', 'pin', 'job_title')
+# employee_bank_account_ids: My Profile saves self-writable fields as superuser,
+# so an employee could move his own salary past every guard (Dec 2026).
+_HR_ONLY_SELF_FIELDS = ('barcode', 'pin', 'job_title', 'employee_bank_account_ids')
 _GROUP_DEFINITION_KEYS = ('implied_ids', 'implied_by_ids')
 
 # The Access Rights tab, by business area instead of Odoo's module categories

@@ -13,7 +13,7 @@
     <record id="rule_request_gm" model="ir.rule">
         <field name="name">Multiplier requests: mine to decide or raised by me</field>
         <field name="model_id" ref="model_ksw_client_multiplier_request"/>
-        <field name="domain_force">['|', ('gm_user_id', '=', user.id), ('requested_by_id', '=', user.id)]</field>
+        <field name="domain_force">['|', ('gm_user_id', 'in', user._ksw_signs_for_ids()), ('requested_by_id', '=', user.id)]</field>
         <field name="groups" eval="[(4, ref('base.group_user'))]"/>
     </record>
 </odoo>

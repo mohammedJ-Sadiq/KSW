@@ -1,6 +1,6 @@
 {
     'name': 'KSW Workshop',
-    'version': '19.0.13.12.0',
+    'version': '19.0.13.12.1',
     'summary': 'Workshop service requests: submission, triage, and repair report',
     'description': """
 Workshop Service Requests
@@ -31,6 +31,7 @@ is the lighter thing asked for instead, not a resumption of that design.
     'author': 'KSW',
     'category': 'Human Resources',
     'depends': [
+        'KSW_form_guide',
         'hr',
         'mail',
         # customer_rank — the client-role marker used by client_id's domain.

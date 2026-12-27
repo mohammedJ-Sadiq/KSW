@@ -18,6 +18,7 @@ from collections import defaultdict
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 #: Past this many accounts a detailed statement is unreadable; the summary is not.
 _MAX_DETAILED = 200
@@ -85,11 +86,11 @@ class KswAccountStatement(models.TransientModel):
         Account = self.env['account.account']
         if self.selection_mode == 'one':
             if not self.account_id:
-                raise UserError(_('Choose the account.'))
+                raise at_field(UserError(_('Choose the account.')), self, 'account_id')
             return self.account_id
         if self.selection_mode == 'several':
             if not self.account_ids:
-                raise UserError(_('Choose the accounts.'))
+                raise at_field(UserError(_('Choose the accounts.')), self, 'account_ids')
             return self.account_ids.sorted(lambda a: a.code or '')
         low, high = (self.code_from or '').strip(), (self.code_to or '').strip()
         if not low and not high:

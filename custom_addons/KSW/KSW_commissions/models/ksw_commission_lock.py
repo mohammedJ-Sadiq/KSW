@@ -29,7 +29,7 @@ Two subtleties, both learned the hard way elsewhere in this codebase:
 """
 import functools
 
-from odoo import _, fields
+from odoo import _, fields, models
 from odoo.exceptions import UserError
 
 # A run in one of these states freezes its whole period.
@@ -112,8 +112,10 @@ def check_period_unlocked(env, period, what, allow_su=True, gm=None):
 # ----------------------------------------------------------------------
 # Workflow fields (Dec 2026, exploit probe): a row, batch, department,
 # sub-batch or month changes state, and its stamps are written, only by its
-# own workflow methods. They run with this token; a direct write or create
-# without it is refused. An object, never True: over RPC the client's
+# own workflow methods. Whose month it is (`gm_id`, the department and the run
+# behind it) and what the register pays are locked the same way (audit H5, Dec
+# 2026: a supervisor named himself the approver of his own department). They
+# run with this token; a direct write or create without it is refused. An object, never True: over RPC the client's
 # context arrives as sent (odoo/service/model.py), and JSON cannot carry
 # this. A superuser (data fixes, the sudo() primitives, crons) is exempt.
 # ----------------------------------------------------------------------
@@ -157,6 +159,8 @@ def check_workflow_fields(records, vals_list, names, create=False):
     for name in names:
         field = records._fields[name]
         start = (field.default(records) if field.default else False) or False
+        if isinstance(start, models.BaseModel):
+            start = start.id or False
         for vals in vals_list:
             if name in vals and not (create and (vals[name] or False) == start):
                 touched.add(name)

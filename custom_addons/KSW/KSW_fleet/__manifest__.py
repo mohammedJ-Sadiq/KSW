@@ -1,6 +1,6 @@
 {
     'name': 'KSW Fleet',
-    'version': '19.0.2.16.0',
+    'version': '19.0.2.16.1',
     'summary': 'Vehicle master data shared across KSW modules',
     'description': """
 Vehicle Master Data
@@ -15,6 +15,7 @@ each keeping its own free-text field.
     'author': 'KSW',
     'category': 'Human Resources',
     'depends': [
+        'KSW_form_guide',
         'hr',
         # customer_rank — the client-role marker on res.partner — is
         # defined in account (addons/account/models/partner.py).

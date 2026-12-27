@@ -336,6 +336,8 @@ class HrDepartment(models.Model):
         res = super().write(vals)
         if 'x_gm_id' in vals or 'x_gm_acting_ids' in vals:
             self.filtered('x_gm_id')._ksw_sync_gm_capability()
+            # Record rules cache res.users._ksw_signs_for_ids().
+            self.env.registry.clear_cache()
         if 'x_accountant_ids' in vals:
             self.filtered('x_accountant_ids')._ksw_sync_accountant_capability()
         return res

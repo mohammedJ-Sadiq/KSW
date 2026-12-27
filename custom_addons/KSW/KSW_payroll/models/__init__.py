@@ -12,6 +12,7 @@ from . import hr_version
 from . import biometric_attendance_sync
 from . import res_config_settings
 from . import res_partner_bank
+from . import salary_bank_account      # only the Payroll Administrator changes a salary IBAN
 from . import ksw_payslip_revision_request
 from . import ksw_revision_bank_file       # one bank file for many revisions
 from . import payslip_value_lock        # Officers review, Managers change, paid is sealed

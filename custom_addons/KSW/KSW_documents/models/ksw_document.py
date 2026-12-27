@@ -5,6 +5,7 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
+from odoo.addons.KSW_form_guide import at_field
 
 from .plates import plate_key, vin_key
 
@@ -250,13 +251,15 @@ class KswDocument(models.Model):
             if doc.state != 'draft':
                 raise UserError(_('%s is already confirmed.', doc.name))
             if not (doc.vehicle_id or doc.employee_id or doc.company_id):
-                raise UserError(_('Choose whose document %s is.', doc.name))
+                raise at_field(UserError(_('Choose whose document %s is.', doc.name)), doc, 'vehicle_id')
             if not doc.number and not self.env.context.get('ksw_document_number_optional'):
-                raise UserError(_('Fill in the document number of %s.', doc.name))
+                raise at_field(UserError(_('Fill in the document number of %s.', doc.name)), doc, 'number')
             if doc.company_id and not doc.registration_id and doc.type_id.code != 'commercial_registration':
-                raise UserError(_('Choose which registration (main CR or branch) %s is for.', doc.name))
+                raise at_field(
+                    UserError(_('Choose which registration (main CR or branch) %s is for.', doc.name)),
+                    doc, 'registration_id')
             if doc.type_id.has_expiry and doc.type_id.expiry_on_document and not doc.expiry_date:
-                raise UserError(_('Fill in the expiry date of %s.', doc.name))
+                raise at_field(UserError(_('Fill in the expiry date of %s.', doc.name)), doc, 'expiry_date')
             # No scan needed (user decision 2026-11-19): the number and the
             # dates are what the register is for; a copy is optional.
         replaced = self.browse()

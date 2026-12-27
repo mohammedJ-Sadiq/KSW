@@ -16730,3 +16730,15 @@ msgstr "استخدم «إعادة إلى المعتمد» لإرجاع الطل�
 #: code:addons/KSW_commissions/models/hr_leave.py:0
 msgid "%(employee)s's settlement no longer matches what Accounting checked. These commissions were counted and would now be left out:\n%(rows)s\n\n%(way_out)s"
 msgstr "لم تعد تسوية %(employee)s مطابقة لما راجعته المحاسبة. احتُسبت هذه العمولات وستُستبعد الآن:\n%(rows)s\n\n%(way_out)s"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_run.py:0
+msgid "The payment register is built from the approved entries: correct the entry, and use Export, Mark Paid or Returned Transfers for the payment. It is never edited by hand."
+msgstr "يُنشأ سجل الصرف من القيود المعتمدة: صحّح القيد نفسه، واستخدم «تصدير» أو «تسجيل السداد» أو «الحوالات المرتجعة» لما يخص السداد. لا يُعدَّل السجل يدوياً."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_deduction_commission_only.py:0
+msgid "You asked for this: %(gm)s decides it, not whoever signs for the GM."
+msgstr "أنت من طلب هذا: يقرره %(gm)s، لا من يوقّع نيابة عن المدير العام."

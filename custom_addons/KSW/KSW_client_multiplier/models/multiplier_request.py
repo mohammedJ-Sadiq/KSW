@@ -49,6 +49,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.addons.KSW_form_guide import at_field
 
 SUPERVISOR = 'KSW_water_delivery.group_water_dispatcher'
 
@@ -134,8 +135,9 @@ class KswClientMultiplierRequest(models.Model):
     @api.depends('state', 'gm_user_id', 'requested_by_id')
     def _compute_permissions(self):
         user = self.env.user
+        signs_for = user._ksw_signs_for_ids()
         for rec in self:
-            rec.can_approve = rec.state == 'pending' and rec.gm_user_id == user
+            rec.can_approve = rec.state == 'pending' and rec.gm_user_id.id in signs_for
             rec.can_cancel = rec.state in ('draft', 'pending', 'returned') and (
                 rec.requested_by_id == user or user.has_group('base.group_system'))
         in_force = self.env['ksw.client.multiplier.rate'].sudo().search(
@@ -144,7 +146,7 @@ class KswClientMultiplierRequest(models.Model):
             reviewable = rec.state == 'refused' or (
                 rec.state == 'approved' and rec._origin in in_force)
             rec.can_review = reviewable and (
-                (rec.gm_user_id == user and rec.requested_by_id != user)
+                (rec.gm_user_id.id in signs_for and rec.requested_by_id != user)
                 or user.has_group('base.group_system'))
 
     @api.model
@@ -152,7 +154,7 @@ class KswClientMultiplierRequest(models.Model):
         """The steps a person takes on a request: the GM's decision, and the
         requester's correction of one the GM returned."""
         return ['|',
-                '&', ('state', '=', 'pending'), ('gm_user_id', '=', self.env.uid),
+                '&', ('state', '=', 'pending'), ('gm_user_id', 'in', self.env.user._ksw_signs_for_ids()),
                 '&', ('state', '=', 'returned'), ('requested_by_id', '=', self.env.uid)]
 
     @api.depends_context('uid')
@@ -183,7 +185,9 @@ class KswClientMultiplierRequest(models.Model):
     def _check_multiplier(self):
         for rec in self:
             if rec.new_multiplier <= 0:
-                raise ValidationError(_('The new multiplier must be greater than zero.'))
+                raise at_field(
+                    ValidationError(_('The new multiplier must be greater than zero.')),
+                    rec, 'new_multiplier')
 
     # ------------------------------------------------------------------
     # Nothing changes after submission except through the actions below.
@@ -242,7 +246,7 @@ class KswClientMultiplierRequest(models.Model):
                 'driver trips were weighted on «رد الفاتورة», not on the '
                 'client\'s multiplier.', day=floor))
         if self.new_multiplier <= 0:
-            raise ValidationError(_('The new multiplier must be greater than zero.'))
+            raise at_field(ValidationError(_('The new multiplier must be greater than zero.')), self, 'new_multiplier')
         before = self.client_id.sudo()._rate_on(self.effective_date)
         if before and abs(before.multiplier - self.new_multiplier) < 0.0001:
             raise UserError(_('%(client)s is already at %(value)s on that date.',
@@ -348,7 +352,7 @@ class KswClientMultiplierRequest(models.Model):
             if rec.requested_by_id == self.env.user:
                 raise UserError(_('You cannot decide on a request you raised yourself (%(ref)s).',
                                   ref=rec.name))
-            if rec.gm_user_id != self.env.user:
+            if rec.gm_user_id.id not in self.env.user._ksw_signs_for_ids():
                 raise UserError(_('Only %(gm)s, the General Manager of %(dept)s, can decide on '
                                   '%(ref)s.', gm=rec.gm_user_id.name or _('the GM'),
                                   dept=rec.department_id.display_name or _('this department'),

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_substitution_mine" model="ir.rule">
+        <field name="name">Substitutes: I am away, I stand in, or I confirm</field>
+        <field name="model_id" ref="model_ksw_substitution"/>
+        <field name="domain_force">['|', '|', ('user_id', '=', user.id), ('line_ids.substitute_id', '=', user.id), ('confirmer_ids', 'in', user.ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_substitution_hr" model="ir.rule">
+        <field name="name">Substitutes: HR approvers see all</field>
+        <field name="model_id" ref="model_ksw_substitution"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('KSW_annual_leave.group_annual_leave_hr'))]"/>
+    </record>
+    <record id="rule_substitution_line_mine" model="ir.rule">
+        <field name="name">Duties of a substitute: mine</field>
+        <field name="model_id" ref="model_ksw_substitution_line"/>
+        <field name="domain_force">['|', '|', ('substitution_id.user_id', '=', user.id), ('substitute_id', '=', user.id), ('substitution_id.confirmer_ids', 'in', user.ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_substitution_line_hr" model="ir.rule">
+        <field name="name">Duties of a substitute: HR approvers see all</field>
+        <field name="model_id" ref="model_ksw_substitution_line"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('KSW_annual_leave.group_annual_leave_hr'))]"/>
+    </record>
+</odoo>

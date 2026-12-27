@@ -54,12 +54,28 @@
              and keeps the scope of their own tier rules (Dec 2026). -->
         <field name="domain_force">[(1, '=', 1)] if user._ksw_company_wide_hr() else [(0, '=', 1)]</field>
         <field name="groups" eval="[(4, ref('hr.group_hr_user')), (4, ref('hr.group_hr_manager'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <!-- Reading everybody is not changing everybody (Dec 2026): the Payroll
+         Reviewer reads; HR roles change. -->
+    <record id="rule_hr_employee_officer_edit" model="ir.rule">
+        <field name="name">HR roles: change any employee</field>
+        <field name="model_id" ref="hr.model_hr_employee"/>
+        <field name="domain_force">[(1, '=', 1)] if user._ksw_company_wide_hr_edit() else [(0, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('hr.group_hr_user')), (4, ref('hr.group_hr_manager'))]"/>
+        <field name="perm_read" eval="False"/>
     </record>
     <record id="rule_hr_employee_self" model="ir.rule">
         <field name="name">Employee: Own records only</field>
         <field name="model_id" ref="hr.model_hr_employee"/>
         <field name="domain_force">[('user_id', '=', user.id)]</field>
         <field name="groups" eval="[(4, ref('group_hr_employee_subordinate')), (4, ref('base.group_user'))]"/>
+        <!-- To see oneself; My Profile saves what is one's own to change. -->
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
     </record>
     <record id="rule_hr_employee_supervisor" model="ir.rule">
         <field name="name">Supervisor: Immediate Subordinates</field>

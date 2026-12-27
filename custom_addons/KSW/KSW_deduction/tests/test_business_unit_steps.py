@@ -11,7 +11,7 @@ class TestLoanUnitSteps(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        user = new_test_user(cls.env, 'lus_emp', groups='base.group_user')
+        user = new_test_user(cls.env, 'loan_unit_steps_emp', groups='base.group_user')
         cls.unit = cls.env['ksw.business.unit'].create({'name': 'LUS Unit'})
         cls.dept = cls.env['hr.department'].create({'name': 'LUS Dept', 'x_business_unit_id': cls.unit.id})
         cls.employee = cls.env['hr.employee'].create({'name': 'LUS Employee', 'user_id': user.id,

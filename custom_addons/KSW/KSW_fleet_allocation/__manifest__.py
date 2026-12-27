@@ -1,6 +1,6 @@
 {
     'name': 'KSW Vehicle Allocation',
-    'version': '19.0.1.16.0',
+    'version': '19.0.1.16.1',
     'summary': 'Move vehicles between departments: release and addition requests decided by the GM',
     'description': """
 Vehicle Allocation
@@ -25,6 +25,7 @@ history on the vehicle.
     'author': 'KSW',
     'category': 'Human Resources',
     'depends': [
+        'KSW_form_guide',
         'hr',
         'mail',
         'KSW_fleet',

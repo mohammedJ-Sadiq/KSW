@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What an approver may be the only one for. noupdate: HR edits the list.
+     The rights are those that go with the duty; the substitute gets only
+     the ones the absent approver really holds. -->
+<odoo noupdate="1">
+    <record id="duty_manager" model="ksw.approval.duty">
+        <field name="name">Manager of a team</field>
+        <field name="sequence">10</field>
+        <field name="kind">manager</field>
+        <field name="right_ids" eval="[(4, ref('KSW_annual_leave.group_leave_supervisor')), (4, ref('KSW_annual_leave.group_leave_supervisor_cascading')), (4, ref('KSW_attendance_sheet.group_attendance_sheet_supervisor')), (4, ref('KSW_base_security.group_hr_attendance_supervisor')), (4, ref('KSW_base_security.group_hr_attendance_supervisor_cascading')), (4, ref('KSW_base_security.group_hr_employee_supervisor')), (4, ref('KSW_base_security.group_hr_employee_supervisor_cascading')), (4, ref('KSW_commissions.group_commission_supervisor')), (4, ref('KSW_commissions.group_commission_supervisor_gm')), (4, ref('KSW_deduction.group_deduction_supervisor')), (4, ref('KSW_payroll.group_hr_payroll_supervisor')), (4, ref('KSW_payroll.group_hr_payroll_supervisor_cascade')), (4, ref('KSW_employee_transfer.group_transfer_requester')), (4, ref('KSW_workshop.group_workshop_requester'))]"/>
+    </record>
+    <record id="duty_gm" model="ksw.approval.duty">
+        <field name="name">General Manager</field>
+        <field name="sequence">20</field>
+        <field name="kind">gm</field>
+        <field name="right_ids" eval="[(4, ref('KSW_commissions.group_commission_gm')), (4, ref('KSW_commissions.group_commission_supervisor_gm')), (4, ref('KSW_employee_transfer.group_transfer_gm')), (4, ref('KSW_water_delivery.group_water_gm'))]"/>
+    </record>
+    <record id="duty_accountant" model="ksw.approval.duty">
+        <field name="name">Time off: Accounting step</field>
+        <field name="sequence">30</field>
+        <field name="kind">accountant</field>
+    </record>
+    <record id="duty_leave_hr" model="ksw.approval.duty">
+        <field name="name">Time off: HR step</field>
+        <field name="sequence">40</field>
+        <field name="kind">group</field>
+        <field name="group_id" ref="KSW_annual_leave.group_annual_leave_hr"/>
+    </record>
+    <record id="duty_leave_hr_second" model="ksw.approval.duty">
+        <field name="name">Ordinary time off: second approval</field>
+        <field name="sequence">50</field>
+        <field name="kind">named</field>
+        <field name="right_ids" eval="[(4, ref('KSW_annual_leave.group_annual_leave_hr'))]"/>
+        <field name="model_name">res.company</field>
+        <field name="field_name">x_hr_leave_manager_id</field>
+    </record>
+    <record id="duty_payroll" model="ksw.approval.duty">
+        <field name="name">Payroll: payslips and salary bank accounts</field>
+        <field name="sequence">60</field>
+        <field name="kind">group</field>
+        <field name="group_id" ref="om_hr_payroll.group_hr_payroll_manager"/>
+        <field name="right_ids" eval="[(4, ref('KSW_attendance_sheet.group_attendance_sheet_manager'))]"/>
+    </record>
+    <record id="duty_salary_bank" model="ksw.approval.duty">
+        <field name="name">Confirming salary bank accounts</field>
+        <field name="sequence">70</field>
+        <field name="kind">named</field>
+        <field name="model_name">res.company</field>
+        <field name="field_name">x_salary_bank_confirmer_ids</field>
+    </record>
+    <record id="duty_sheet_manager" model="ksw.approval.duty">
+        <field name="name">Attendance sheets: closing the month</field>
+        <field name="sequence">80</field>
+        <field name="kind">group</field>
+        <field name="group_id" ref="KSW_attendance_sheet.group_attendance_sheet_manager"/>
+    </record>
+    <record id="duty_loan_hr" model="ksw.approval.duty">
+        <field name="name">Loans: HR step</field>
+        <field name="sequence">90</field>
+        <field name="kind">group</field>
+        <field name="group_id" ref="KSW_deduction.group_loan_hr"/>
+    </record>
+    <record id="duty_loan_acc" model="ksw.approval.duty">
+        <field name="name">Loans: Accounting step</field>
+        <field name="sequence">100</field>
+        <field name="kind">group</field>
+        <field name="group_id" ref="KSW_deduction.group_loan_acc"/>
+    </record>
+    <record id="duty_loan_pay" model="ksw.approval.duty">
+        <field name="name">Loans: handing over the money</field>
+        <field name="sequence">110</field>
+        <field name="kind">group</field>
+        <field name="group_id" ref="KSW_deduction.group_loan_disbursement"/>
+    </record>
+    <record id="duty_commission_acc" model="ksw.approval.duty">
+        <field name="name">Commissions: Accounting check and payment</field>
+        <field name="sequence">120</field>
+        <field name="kind">group</field>
+        <field name="group_id" ref="KSW_commissions.group_commission_accountant"/>
+    </record>
+    <record id="duty_transfer_hr" model="ksw.approval.duty">
+        <field name="name">Employee transfers and releases: HR step</field>
+        <field name="sequence">130</field>
+        <field name="kind">group</field>
+        <field name="group_id" ref="KSW_employee_transfer.group_transfer_hr"/>
+    </record>
+    <record id="duty_documents" model="ksw.approval.duty">
+        <field name="name">Employee and vehicle documents</field>
+        <field name="sequence">140</field>
+        <field name="kind">group</field>
+        <field name="group_id" ref="KSW_documents.group_document_officer"/>
+    </record>
+    <record id="duty_custody_hr" model="ksw.approval.duty">
+        <field name="name">Vehicle handover: HR step</field>
+        <field name="sequence">150</field>
+        <field name="kind">group</field>
+        <field name="group_id" ref="KSW_vehicle_custody.group_custody_hr"/>
+    </record>
+    <record id="duty_custody_acc" model="ksw.approval.duty">
+        <field name="name">Vehicle inspection: values</field>
+        <field name="sequence">160</field>
+        <field name="kind">group</field>
+        <field name="group_id" ref="KSW_vehicle_custody.group_custody_accounting"/>
+    </record>
+    <record id="duty_vehicle_departments" model="ksw.approval.duty">
+        <field name="name">Vehicles of a department</field>
+        <field name="sequence">170</field>
+        <field name="kind">scope</field>
+        <field name="right_ids" eval="[(4, ref('KSW_fleet_allocation.group_fleet_allocation_user'))]"/>
+        <field name="field_name">x_fleet_department_ids</field>
+    </record>
+    <record id="duty_workshop" model="ksw.approval.duty">
+        <field name="name">Workshop manager</field>
+        <field name="sequence">180</field>
+        <field name="kind">named</field>
+        <field name="group_id" ref="KSW_workshop.group_workshop_manager"/>
+        <field name="model_name">ksw.workshop</field>
+        <field name="field_name">user_ids</field>
+    </record>
+    <record id="duty_hr_desk" model="ksw.approval.duty">
+        <field name="name">HR Desk: giving out requests</field>
+        <field name="sequence">200</field>
+        <field name="kind">group</field>
+        <field name="group_id" ref="KSW_hr_helpdesk.group_hr_desk_team"/>
+        <field name="right_ids" eval="[(4, ref('KSW_hr_helpdesk.group_hr_desk_manager'))]"/>
+    </record>
+    <record id="duty_dispatch" model="ksw.approval.duty">
+        <field name="name">Water: dispatching a branch</field>
+        <field name="sequence">210</field>
+        <field name="kind">named</field>
+        <field name="group_id" ref="KSW_water_delivery.group_water_dispatcher"/>
+        <field name="model_name">stock.picking.type</field>
+        <field name="field_name">x_dispatcher_user_ids</field>
+    </record>
+    <record id="duty_water_supervisor" model="ksw.approval.duty">
+        <field name="name">Water: supervisor of a tanker group</field>
+        <field name="sequence">220</field>
+        <field name="kind">named</field>
+        <field name="right_ids" eval="[(4, ref('KSW_water_delivery.group_water_dispatcher'))]"/>
+        <field name="model_name">ksw.water.tanker.group</field>
+        <field name="field_name">supervisor_ids</field>
+    </record>
+</odoo>

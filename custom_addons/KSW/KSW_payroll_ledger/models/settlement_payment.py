@@ -33,6 +33,7 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.osv import expression as odoo_expr
+from odoo.addons.KSW_form_guide import at_field
 
 ACC_GROUP = 'KSW_annual_leave.group_annual_leave_acc'
 DISB_GROUP = 'KSW_deduction.group_loan_disbursement'
@@ -180,8 +181,8 @@ class HrPayslip(models.Model):
         if not bank:
             raise UserError(_('%(name)s has no paying bank account.', name=self.employee_id.name))
         if not bank.x_ledger_journal_id:
-            raise UserError(_('The paying account %(bank)s names no bank journal (Paid From) in '
-                              'Accounting.', bank=bank.display_name))
+            raise at_field(UserError(_('The paying account %(bank)s names no bank journal (Paid From) in '
+                              'Accounting.', bank=bank.display_name)), bank, 'x_ledger_journal_id')
         return bank.x_ledger_journal_id
 
     def _ksw_disb_entry(self, journal, date, debit, credit, what, amount=None, shortfall=False):
@@ -723,8 +724,8 @@ class KswSettlementPaymentWizard(models.TransientModel):
         # Stamped before the payment is posted: the entry reads it.
         slips.write(partial)
         if not self.journal_id or self.journal_id.type != self.journal_type:
-            raise UserError(_('Choose the cash box that pays.') if self.method == 'cash'
-                            else _('Choose the bank the money leaves from.'))
+            raise at_field(UserError(_('Choose the cash box that pays.') if self.method == 'cash'
+                            else _('Choose the bank the money leaves from.')), self, 'journal_id')
         if self.method == 'cash' and not self.journal_id.x_pays_settlements:
             raise UserError(_('%(box)s does not pay leave settlements. Choose a cash box marked '
                               '"Pays Leave Settlements".', box=self.journal_id.display_name))
@@ -732,7 +733,7 @@ class KswSettlementPaymentWizard(models.TransientModel):
             return self._pay_by_transfer(leave, slips)
         if self.method == 'cheque':
             if not (self.cheque_no or '').strip():
-                raise UserError(_('Enter the cheque number.'))
+                raise at_field(UserError(_('Enter the cheque number.')), self, 'cheque_no')
             # Handed over is paid: the employee holds it, so no bank file and
             # no leave reversal may pay or release it again.
             slips.write({
@@ -778,7 +779,7 @@ class KswSettlementPaymentWizard(models.TransientModel):
             raise UserError(_('The unpaid part cannot stay on the settlements account: a partial '
                               'payment closes the settlement, nothing would pay it later.'))
         if not (self.shortfall_reason or '').strip():
-            raise UserError(_('Say why the settlement is not paid in full.'))
+            raise at_field(UserError(_('Say why the settlement is not paid in full.')), self, 'shortfall_reason')
         return {'x_disb_paid_amount': paid, 'x_disb_shortfall_account_id': account.id,
                 'x_disb_shortfall_reason': self.shortfall_reason.strip()}
 
@@ -791,8 +792,8 @@ class KswSettlementPaymentWizard(models.TransientModel):
         if not channel or channel not in self._pay_from_channels(channel).sudo():
             raise UserError(_('Choose the company account the transfer leaves from.'))
         if not channel.x_ledger_journal_id:
-            raise UserError(_('The paying account %(bank)s names no bank journal (Paid From) in '
-                              'Accounting.', bank=channel.display_name))
+            raise at_field(UserError(_('The paying account %(bank)s names no bank journal (Paid From) in '
+                              'Accounting.', bank=channel.display_name)), channel, 'x_ledger_journal_id')
         default = slips[:1]._ksw_ledger_run()._resolve_slip_bank_account(slips[:1]).sudo()
         if channel != default:
             if channel not in self._pay_from_channels(default).sudo():
@@ -822,7 +823,7 @@ class KswSettlementPaymentWizard(models.TransientModel):
             raise UserError(_('%(name)s has no bank account of his own to transfer to. Add it on '
                               'his employee record, or pay by cheque or cash.', name=self.employee_name))
         if not (self.reference or '').strip():
-            raise UserError(_("Enter the bank's transfer reference."))
+            raise at_field(UserError(_("Enter the bank's transfer reference.")), self, 'reference')
         # Sent is paid: no payroll bank file may pay it again, and no leave
         # reversal may release it.
         slips.write({

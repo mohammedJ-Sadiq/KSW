@@ -10,6 +10,7 @@ import zipfile
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 try:
     import openpyxl
@@ -709,7 +710,7 @@ class KswCommissionBankExportWizard(models.TransientModel):
                 'updated. Ask IT to deploy it, or use one of the bank-file '
                 'exports above.'))
         if not (self.journal_number or '').strip():
-            raise UserError(_('Enter the journal number before exporting.'))
+            raise at_field(UserError(_('Enter the journal number before exporting.')), self, 'journal_number')
         voucher = run._bas_export_month(
             journal_number=self.journal_number, date=self.journal_date)
         return voucher.action_download()
@@ -757,7 +758,7 @@ class KswCommissionBankExportWizard(models.TransientModel):
 
     def _export_specific_excel(self):
         if not self.bank_account_id:
-            raise UserError(_('Please select a bank account.'))
+            raise at_field(UserError(_('Please select a bank account.')), self, 'bank_account_id')
         bank = self.bank_account_id
         groups = self._group_and_validate()
         lines = groups.get(bank)
@@ -774,9 +775,9 @@ class KswCommissionBankExportWizard(models.TransientModel):
 
     def _export_specific_txt(self):
         if not self.bank_account_id:
-            raise UserError(_('Please select a bank account.'))
+            raise at_field(UserError(_('Please select a bank account.')), self, 'bank_account_id')
         if not self.value_date:
-            raise UserError(_('Please set a value date for the text file.'))
+            raise at_field(UserError(_('Please set a value date for the text file.')), self, 'value_date')
         bank = self.bank_account_id
         groups = self._group_and_validate()
         lines = groups.get(bank)

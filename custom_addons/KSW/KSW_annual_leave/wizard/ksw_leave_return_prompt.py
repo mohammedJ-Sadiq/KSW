@@ -3,6 +3,7 @@ from datetime import timedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools.misc import format_date
+from odoo.addons.KSW_form_guide import at_field
 
 
 class KswLeaveReturnPrompt(models.TransientModel):
@@ -51,7 +52,7 @@ class KswLeaveReturnPrompt(models.TransientModel):
         self.ensure_one()
         leave = self.leave_id
         if not self.return_date:
-            raise UserError(_('Set the day the employee came back.'))
+            raise at_field(UserError(_('Set the day the employee came back.')), self, 'return_date')
         if leave.x_return_date != self.return_date:
             leave.write({'x_return_date': self.return_date})
         leave.action_confirm_return_manager()

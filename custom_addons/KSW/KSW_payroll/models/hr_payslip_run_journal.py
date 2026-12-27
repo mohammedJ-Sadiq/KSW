@@ -19,6 +19,7 @@ the two and refuses the export by name instead.
 """
 from odoo import _, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 # Totals, not postings: never a journal line of their own.
 TOTAL_CODES = ('GROSS', 'NET')
@@ -151,9 +152,9 @@ class HrPayslipRun(models.Model):
                 'Configuration ▸ Salary Rules).',
                 name=slip.employee_id.sudo().name or ''))
         if not rule.x_bas_account_code:
-            raise UserError(_(
+            raise at_field(UserError(_(
                 'The salary rule "%(rule)s" is marked net payable but has '
-                'no BAS Account Code.', rule=rule.name or rule.code))
+                'no BAS Account Code.', rule=rule.name or rule.code)), rule, 'x_bas_account_code')
         return rule.x_bas_account_code, rule.x_bas_account_name
 
     def _check_loan_accounts(self):

@@ -30,6 +30,7 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools.date_utils import end_of
+from odoo.addons.KSW_form_guide import at_field
 
 # Commissions follow the department that recorded them, not the salary rules.
 COMMISSION = 'COMMISSION'
@@ -159,10 +160,10 @@ class KswPayrollPostingMap(models.Model):
     def _check_commission_from(self):
         for row in self:
             if row.category_id.code == COMMISSION and not row.date_from:
-                raise ValidationError(_(
+                raise at_field(ValidationError(_(
                     'Say from which commission month %(group)s uses its own commission account '
                     '(Commissions From). Months already exported would otherwise be reversed and '
-                    'posted again.', group=row.group_id.name))
+                    'posted again.', group=row.group_id.name)), row, 'date_from')
 
     _group_category_unique = models.Constraint(
         'unique(group_id, category_id)', 'One account per posting group and category.')

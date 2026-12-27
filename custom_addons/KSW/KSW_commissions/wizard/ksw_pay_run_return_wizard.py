@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 
 class KswPayRunReturnWizard(models.TransientModel):
@@ -46,7 +47,7 @@ class KswPayRunReturnWizard(models.TransientModel):
     def action_confirm(self):
         self.ensure_one()
         if not self.line_ids:
-            raise UserError(_('Select the employees whose transfer came back.'))
+            raise at_field(UserError(_('Select the employees whose transfer came back.')), self, 'line_ids')
         voucher = self.run_id._return_lines(
             self.line_ids, self.reason, return_date=self.return_date,
             journal_number=self.journal_number)

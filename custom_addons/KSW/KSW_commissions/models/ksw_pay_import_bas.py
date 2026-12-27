@@ -57,6 +57,7 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import _, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 from .ksw_vacation_hold import vacation_holds
 
@@ -140,9 +141,9 @@ class KswPayBatchBasImport(models.Model):
             raise UserError(_(
                 "Import is only available while the component is in Draft."))
         if not self.department_id:
-            raise UserError(_(
+            raise at_field(UserError(_(
                 "Select a Department on the component before importing — the "
-                "drivers are taken from it."))
+                "drivers are taken from it.")), self, 'department_id')
 
         month_start = self.period.replace(day=1)
         month_end = month_start + relativedelta(months=1, days=-1)

@@ -1,0 +1,15 @@
+# Translation of KSW_form_guide.
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: ar_001\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: KSW_form_guide
+#. odoo-javascript
+#: code:addons/KSW_form_guide/static/src/form_guide.js:0
+msgid "Take Me There"
+msgstr "الانتقال إلى الحقل"

@@ -10,6 +10,7 @@ from datetime import timedelta
 from odoo import _, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
+from odoo.addons.KSW_form_guide import at_field
 
 AGENT = 'KSW_helpdesk.group_helpdesk_agent'
 
@@ -126,7 +127,7 @@ class ItAssetReportWizard(models.TransientModel):
         date_field = self._DATES[self.report]
         if self.period_mode == 'period':
             if not self.date_from or not self.date_to or self.date_from > self.date_to:
-                raise UserError(_('Give a period that starts before it ends.'))
+                raise at_field(UserError(_('Give a period that starts before it ends.')), self, 'date_from')
             domain &= Domain(date_field, '>=', self.date_from) & Domain(date_field, '<', self.date_to + timedelta(days=1))
         prefix = '' if self.report == 'register' else 'asset_id.'
         if self.category_ids:

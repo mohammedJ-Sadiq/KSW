@@ -160,11 +160,13 @@ class TestUserPermissions(DeductionCommon):
     # x_can_submit
     # ------------------------------------------------------------------
     def test_officer_can_submit_any_draft(self):
-        """Officers can submit on behalf of anyone (covers employees
-        without a user account)."""
-        ded = self._make_deduction()
-        rec = ded.with_user(self.user_officer)
-        self.assertTrue(rec.x_can_submit)
+        """Officers can submit a loan on behalf of anyone (covers employees
+        without a user account). A non-loan is Accounting's: he only reads it
+        (August 2026), so he is not offered a button that fails."""
+        loan = self._make_deduction(self.type_loan)
+        self.assertTrue(loan.with_user(self.user_officer).x_can_submit)
+        advance = self._make_deduction()
+        self.assertFalse(advance.with_user(self.user_officer).x_can_submit)
 
     def test_peer_cannot_submit_somebody_elses_draft(self):
         ded = self._make_deduction()  # created by admin

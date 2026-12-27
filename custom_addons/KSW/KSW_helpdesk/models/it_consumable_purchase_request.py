@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 
 class ItConsumablePurchaseRequest(models.Model):
@@ -60,8 +61,8 @@ class ItConsumablePurchaseRequest(models.Model):
             if request.state != 'draft':
                 raise UserError(_('Only a draft request can be marked as purchased.'))
             if not request.line_ids:
-                raise UserError(_(
-                    'Add at least one item before marking this request as purchased.'))
+                raise at_field(UserError(_(
+                    'Add at least one item before marking this request as purchased.')), request, 'line_ids')
             # Free-text lines (no consumable, e.g. a laptop) have no stock to receive into
             for line in request.line_ids.filtered(lambda l: l.consumable_id and l.quantity > 0):
                 self.env['it.consumable.move'].create({

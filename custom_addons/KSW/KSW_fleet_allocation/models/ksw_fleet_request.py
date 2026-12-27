@@ -3,6 +3,7 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.fields import Domain
 from odoo.exceptions import UserError, ValidationError
+from odoo.addons.KSW_form_guide import at_field
 
 VEHICLE_TYPES = [
     ('trailer', 'Trailer (تريلا)'),
@@ -273,13 +274,15 @@ class KswFleetRequest(models.Model):
                 raise UserError(_('%s was already submitted.', request.name))
             if request.request_type == 'release':
                 if not request.release_line_ids:
-                    raise UserError(_('Add the vehicles you want to release.'))
+                    raise at_field(UserError(_('Add the vehicles you want to release.')), request, 'release_line_ids')
                 if request.addition_line_ids:
                     raise UserError(_('A release request lists vehicles to release only.'))
                 request.release_line_ids._check_vehicles()
             else:
                 if not request.addition_line_ids:
-                    raise UserError(_('Add the type and number of vehicles you need.'))
+                    raise at_field(
+                        UserError(_('Add the type and number of vehicles you need.')),
+                        request, 'addition_line_ids')
                 if request.release_line_ids:
                     raise UserError(_('An additional vehicles request lists vehicles needed only.'))
         # Prepared by an assistant: it waits for his supervisor, who

@@ -7,6 +7,7 @@ from datetime import timedelta
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Domain
+from odoo.addons.KSW_form_guide import at_field
 
 _logger = logging.getLogger(__name__)
 
@@ -183,8 +184,8 @@ class KswLearningLesson(models.Model):
         self._check_editor()
         for lesson in self:
             if not lesson.media_ids and not (lesson.body_ar or lesson.body_en):
-                raise UserError(self.env._(
-                    '"%s" has no video and no written steps yet.', lesson.display_name))
+                raise at_field(UserError(self.env._(
+                    '"%s" has no video and no written steps yet.', lesson.display_name)), lesson, 'media_ids')
         self.filtered(lambda l: not l.published_on).write({'published_on': fields.Date.context_today(self)})
         self.write({'state': 'published'})
 

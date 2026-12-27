@@ -7,6 +7,7 @@ the sheet.
 """
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 
 class KswSalesCommissionOverrideWizard(models.TransientModel):
@@ -81,8 +82,8 @@ class KswSalesCommissionOverrideWizard(models.TransientModel):
     def action_apply(self):
         self.ensure_one()
         if not (self.reason or '').strip():
-            raise UserError(_("A reason is required to override the "
-                              "commission condition."))
+            raise at_field(UserError(_("A reason is required to override the "
+                              "commission condition.")), self, 'reason')
         self.line_id._apply_override(self.reason.strip())
         return {'type': 'ir.actions.act_window_close'}
 

@@ -1,7 +1,7 @@
 {
     'name': 'KSW - Odoo 19 HR Payroll',
     'category': 'Human Resources/Payroll',
-    'version': '19.0.1.38.2',
+    'version': '19.0.1.39.1',
     'sequence': 1,
     'author': 'Mohammed Albadr',
     'summary': 'HR Payroll Management for Odoo 19 Community Edition',
@@ -22,6 +22,7 @@ Extends om_hr_payroll with:
     """,
     'license': 'LGPL-3',
     'depends': [
+        'KSW_form_guide',
         'om_hr_payroll',
         'KSW_attendance_leave',
         'KSW_annual_leave',
@@ -35,6 +36,7 @@ Extends om_hr_payroll with:
         'security/hr_payroll_security.xml',
         'security/ir.model.access.csv',
         'security/advance_review_rules.xml',
+        'security/salary_formula_rights.xml',
 
         # Data
         'data/salary_rule_deduction.xml',
@@ -67,6 +69,7 @@ Extends om_hr_payroll with:
         'views/hr_salary_rule_views.xml',
         'views/res_config_settings_views.xml',
         'views/res_partner_bank_views.xml',
+        'views/salary_bank_account_views.xml',
 
         # Reports
         'report/report_payslip_deduction_templates.xml',

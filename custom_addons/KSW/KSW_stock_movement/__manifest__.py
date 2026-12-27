@@ -1,6 +1,6 @@
 {
     'name': 'KSW Stock Movement',
-    'version': '19.0.1.4.0',
+    'version': '19.0.1.4.1',
     'author': 'Mohammed Albadr',
     'category': 'Inventory/Inventory',
     'summary': 'Stock movement report: pick stocks, items and a period, then a '
@@ -20,7 +20,7 @@ stock moves (Inventory > Reporting > Stock Movement):
 
 Depends on stock only, so it runs wherever Inventory does.
 """,
-    'depends': ['stock'],
+    'depends': ['KSW_form_guide', 'stock'],
     'assets': {
         'web.assets_backend': [
             'KSW_stock_movement/static/src/record_dialog.js',

@@ -1,6 +1,6 @@
 {
     'name': 'KSW Wacom Signature',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.1.1',
     'author': 'KSW',
     'category': 'Human Resources',
     'summary': 'Sign uploaded PDF documents with a Wacom STU signature pad',
@@ -13,7 +13,7 @@ client PC - see README.md), or as a fallback, by drawing with mouse,
 touch, or any pointer device using Odoo's built-in signature pad, which
 also works out of the box with a Wacom tablet used as a plain HID pointer.
 """,
-    'depends': ['mail', 'hr'],
+    'depends': ['KSW_form_guide', 'mail', 'hr'],
     'data': [
         'security/security.xml',
         'security/ir.model.access.csv',

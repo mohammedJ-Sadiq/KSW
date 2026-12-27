@@ -204,6 +204,29 @@ class KswServiceTicketMixin(models.AbstractModel):
     def _pending_domain(self):
         return Domain.FALSE
 
+    @api.model
+    def _ksw_approver_ids(self):
+        """Users whose named approvals the current user may give: his own, and
+        those of whoever he signs or stands in for (KSW_base_security)."""
+        user = self.env.user
+        return user._ksw_signs_for_ids() if hasattr(user, '_ksw_signs_for_ids') else [user.id]
+
+    def _ksw_is_approver(self):
+        """Never of one's own request while standing in for the approver."""
+        self.ensure_one()
+        user = self.env.user
+        if self.approver_id == user:
+            return True
+        return self.approver_id.id in self._ksw_approver_ids() and self.employee_id.sudo().user_id != user
+
+    @api.model
+    def _ksw_approval_domain(self):
+        uid = self.env.uid
+        others = [i for i in self._ksw_approver_ids() if i != uid]
+        return Domain('state', '=', 'approval') & (
+            Domain('approver_id', '=', uid)
+            | (Domain('approver_id', 'in', others) & Domain('employee_id.user_id', '!=', uid)))
+
     @api.depends_context('uid')
     def _compute_is_pending_my_action(self):
         mine = set(self.search(Domain('id', 'in', self.ids) & self._pending_domain()).ids) if self.ids else set()

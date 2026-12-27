@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ksw_approval_duty_view_list" model="ir.ui.view">
+        <field name="name">ksw.approval.duty.list</field>
+        <field name="model">ksw.approval.duty</field>
+        <field name="arch" type="xml">
+            <list string="Approval Duties">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="kind"/>
+                <field name="group_id" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="ksw_approval_duty_view_form" model="ir.ui.view">
+        <field name="name">ksw.approval.duty.form</field>
+        <field name="model">ksw.approval.duty</field>
+        <field name="arch" type="xml">
+            <form string="Approval Duty">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="kind"/>
+                            <field name="group_id" required="kind == 'group'"
+                                   invisible="kind not in ('group', 'named', 'scope')"/>
+                            <field name="model_name" required="kind == 'named'" invisible="kind != 'named'"/>
+                            <field name="field_name" required="kind in ('named', 'scope')"
+                                   invisible="kind not in ('named', 'scope')"/>
+                        </group>
+                        <group>
+                            <field name="right_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_ksw_approval_duty" model="ir.actions.act_window">
+        <field name="name">Approval Duties</field>
+        <field name="res_model">ksw.approval.duty</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No approval duty is listed</p>
+            <p>When the only holder of one of these duties asks for leave, the request asks for a substitute.</p>
+        </field>
+    </record>
+    <menuitem id="menu_ksw_approval_duty" name="Approval Duties" parent="hr_holidays.menu_hr_holidays_configuration"
+              action="action_ksw_approval_duty" sequence="90" groups="base.group_system"/>
+</odoo>

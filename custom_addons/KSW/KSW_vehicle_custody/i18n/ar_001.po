@@ -5554,3 +5554,123 @@ msgstr "بانتظار المدير العام"
 #: code:addons/KSW_vehicle_custody/models/request_overview.py:0
 msgid "With HR"
 msgstr "لدى الموارد البشرية"
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/waiting_reminders.py:0
+msgid "Waiting %(d)s days to be inspected: %(v)s"
+msgstr "بانتظار الفحص منذ %(d)s أيام: %(v)s"
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/waiting_reminders.py:0
+msgid "Inspection form %s: record what was found and send it to Accounting."
+msgstr "نموذج الفحص %s: سجّل نتائج الفحص ثم أرسله إلى المحاسبة."
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/waiting_reminders.py:0
+msgid "%s days"
+msgstr "%s أيام"
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/waiting_reminders.py:0
+msgid "Vehicles: %(d)s to decide, %(s)s stuck for %(n)s days or more"
+msgstr "المركبات: %(d)s بانتظار قرارك، و%(s)s متوقفة منذ %(n)s أيام أو أكثر"
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/waiting_reminders.py:0
+msgid "Vehicles: %s waiting for your decision"
+msgstr "المركبات: %s بانتظار قرارك"
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/waiting_reminders.py:0
+msgid "Vehicles: %(s)s stuck for %(n)s days or more"
+msgstr "المركبات: %(s)s متوقفة منذ %(n)s أيام أو أكثر"
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/waiting_reminders.py:0
+msgid "Waiting for your decision"
+msgstr "بانتظار قرارك"
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/waiting_reminders.py:0
+msgid "Stuck in your unit for %s days or more, with who holds each"
+msgstr "متوقفة في وحدتك منذ %s أيام أو أكثر، مع اسم المسؤول عن كل خطوة"
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/waiting_reminders.py:0
+msgid "nobody is named for this step"
+msgstr "لا يوجد مسؤول محدد لهذه الخطوة"
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid "%(r)s still has its handover form open (%(f)s): they close together."
+msgstr "%(r)s لا يزال نموذج تسليمه مفتوحاً (%(f)s): يُغلقان معاً."
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid "%s is with its supervisor, who names the driver or keeps the vehicle at the workshop. This request closes with it."
+msgstr "%s لدى المشرف، وهو من يحدد السائق أو يُبقي المركبة في الورشة. ويُغلق هذا الطلب معه."
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid "The repair of %(v)s (%(r)s) ended before %(e)s took %(n)s: he keeps his own vehicle."
+msgstr "انتهى إصلاح %(v)s (%(r)s) قبل أن يستلم %(e)s المركبة %(n)s: يبقى على مركبته."
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid "%(n)s goes on to %(e)s (%(f)s), as its supervisor decided."
+msgstr "يستمر تسليم %(n)s إلى %(e)s (%(f)s) حسب قرار المشرف."
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid "%s was given by the GM: name its driver."
+msgstr "%s مخصصة من المدير العام: حدّد سائقها."
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid "%s is free in the department."
+msgstr "%s متاحة في الإدارة."
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid "<b>Replacement withdrawn.</b> %(n)s %(a)s"
+msgstr "<b>أُلغيت المركبة البديلة.</b> %(n)s %(a)s"
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid "%s is stopped."
+msgstr "%s موقوفة."
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid "Back from its repair; he had not taken %s."
+msgstr "عادت من الإصلاح ولم يكن قد استلم %s."
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid "Repaired on %(r)s; %(e)s drove it before."
+msgstr "تم إصلاحها في %(r)s، وكان يقودها %(e)s."
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
+msgid "%(v)s is on its way to its driver %(e)s. If this repair is completed before he takes it, it is withdrawn and he keeps this vehicle."
+msgstr "%(v)s في طريقها إلى السائق %(e)s. إذا اكتمل هذا الإصلاح قبل أن يستلمها، تُلغى ويبقى على هذه المركبة."

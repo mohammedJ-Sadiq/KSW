@@ -34,6 +34,7 @@ from odoo.fields import Domain
 from odoo.tools import html2plaintext, is_html_empty
 from odoo.tools.misc import format_date, format_datetime
 
+from odoo.addons.KSW_form_guide import at_field
 from odoo.addons.KSW_service_desk.models.service_ticket_mixin import KPI_FIELDS, wanted_from
 
 from .helpdesk_ticket_category import AGENT
@@ -481,7 +482,7 @@ class HelpdeskTicket(models.Model):
             t.x_can_work_done = bool(t.id) and t.state == 'hold' and t.x_hold_reason == 'colleague' \
                 and (su or t.executor_user_id == user)
             t.x_can_take_back = bool(t.id) and agent and t.state == 'hold' and t.x_hold_reason in ('colleague', 'vendor')
-            t.x_can_approve = bool(t.id) and t.state == 'approval' and (su or t.approver_id == user)
+            t.x_can_approve = bool(t.id) and t.state == 'approval' and (su or t._ksw_is_approver())
             t.x_can_reopen = bool(t.id) and agent and t.state == 'resolved'
             t.x_can_cancel = bool(t.id) and open_ and (mine or agent)
             t.x_can_edit_request = not t.id or (open_ and (agent or (
@@ -493,7 +494,7 @@ class HelpdeskTicket(models.Model):
         today = fields.Date.context_today(self)
         hold = Domain('state', '=', 'hold')
         parts = [Domain('state', '=', 'progress') & Domain('user_id', '=', user.id),
-                 Domain('state', '=', 'approval') & Domain('approver_id', '=', user.id),
+                 self._ksw_approval_domain(),
                  hold & Domain('x_hold_reason', '=', 'colleague') & Domain('executor_user_id', '=', user.id),
                  hold & Domain('x_hold_reason', '=', 'requester') & (
                      Domain('x_reply_user_id', '=', user.id)
@@ -518,7 +519,7 @@ class HelpdeskTicket(models.Model):
             since = format_date(self.env, t.x_step_since, date_format='d MMM') if t.x_step_since else ''
             due = format_datetime(self.env, t.x_due_date, dt_format='EEE d MMM, HH:mm') if t.x_due_date else ''
             if t.state == 'approval':
-                t.x_next_text = _('Your step: approve or refuse it before IT acts.') if t.approver_id == user else \
+                t.x_next_text = _('Your step: approve or refuse it before IT acts.') if t._ksw_is_approver() else \
                     _('Waiting for %(who)s to approve it since %(since)s.', who=t.approver_id.name, since=since)
             elif t.state == 'new':
                 t.x_next_text = _('Your step: take it or assign it. Received %(since)s, due %(due)s.',
@@ -649,11 +650,14 @@ class HelpdeskTicket(models.Model):
                 vals.setdefault('category_id', parent.category_id.id)
             elif not step:
                 if not (vals.get('description') and not is_html_empty(vals['description'])):
-                    raise ValidationError(_('Describe the problem or the need in the Detailed Description.'))
+                    raise at_field(
+                        ValidationError(_('Describe the problem or the need in the Detailed Description.')),
+                        self, 'description')
                 for field, label in (('needed_by', _('Needed By')), ('location', _('Location')),
                                      ('asset_id', _('Asset'))):
                     if category['f_' + field.replace('_id', '')] == 'required' and not vals.get(field):
-                        raise ValidationError(_('Fill in %s: this request needs it.', label))
+                        raise at_field(
+                            ValidationError(_('Fill in %s: this request needs it.', label)), self, field)
             if not agent:
                 for key in ('priority', 'deadline', 'x_is_known_issue', 'x_known_issue_title'):
                     vals.pop(key, None)
@@ -667,7 +671,7 @@ class HelpdeskTicket(models.Model):
         tickets._relink_orphan_attachments()
         for t in tickets:
             if t.category_id.f_attachment == 'required' and not t.attachment_ids and not t.parent_id:
-                raise ValidationError(_('Attach the document this request needs.'))
+                raise at_field(ValidationError(_('Attach the document this request needs.')), t, 'attachment_ids')
             reply = t.employee_id.sudo().user_id
             if not reply and t.raised_by_id and not t.raised_by_id.has_group(AGENT) \
                     and not t.raised_by_id._is_superuser():

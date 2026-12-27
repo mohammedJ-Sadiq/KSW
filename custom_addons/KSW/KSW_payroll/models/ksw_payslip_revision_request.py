@@ -6,6 +6,7 @@ from markupsafe import Markup
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
+from odoo.addons.KSW_form_guide import at_field
 
 _logger = logging.getLogger(__name__)
 
@@ -754,9 +755,9 @@ class KswPayslipRevisionRequest(models.Model):
                     'You may only submit your own request, or one you filed '
                     'for an employee who reports to you.'))
             if not (req.reason or '').strip():
-                raise UserError(_(
+                raise at_field(UserError(_(
                     'Describe what is wrong with the payslip before '
-                    'submitting.'))
+                    'submitting.')), req, 'reason')
             manager_user = req._direct_manager_user()
             if not req._ksw_step_runs('pending_dm'):
                 # The employee's business unit has no manager step here.
@@ -844,10 +845,10 @@ class KswPayslipRevisionRequest(models.Model):
             req._check_step('pending_hr', HR_GROUPS, _(
                 'Only the payroll team may review a revision request.'))
             if not (req.hr_comment or '').strip():
-                raise UserError(_(
+                raise at_field(UserError(_(
                     'Record your findings in "HR Findings" before accepting '
                     'the request — the GM approves on the strength of that '
-                    'note.'))
+                    'note.')), req, 'hr_comment')
             revision = req._issue_revision_payslip()
             req.sudo().write({
                 'state': 'pending_gm',
@@ -1045,9 +1046,9 @@ class KswPayslipRevisionRequest(models.Model):
             req._check_step('pending_acc', (ACC_GROUP,), _(
                 'Only the accounting team may pay a revision request.'))
             if not req.payment_method:
-                raise UserError(_(
+                raise at_field(UserError(_(
                     'Choose how the difference is being paid — bank '
-                    'transfer or cash — before confirming.'))
+                    'transfer or cash — before confirming.')), req, 'payment_method')
             revision = req.revision_payslip_id.sudo()
             if not revision:
                 raise UserError(_(

@@ -87,6 +87,15 @@
             <xpath expr="//header/button[@name='action_complete']" position="attributes">
                 <attribute name="invisible">state != 'in_progress' or (x_receipt_reason and x_receipt_step != 'done')</attribute>
             </xpath>
+            <!-- With its handover form open the request is not closed alone: the
+                 vehicle goes back to whoever named the driver (user, 2026-12-26). -->
+            <xpath expr="//header/button[@name='action_open_close_wizard']" position="attributes">
+                <attribute name="invisible">state not in ('new', 'returned', 'in_progress') or not id or x_custody_pending</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_open_close_wizard']" position="after">
+                <button name="action_open_close_wizard" type="object" string="Return to Supervisor"
+                        groups="KSW_workshop.group_workshop_manager" invisible="not x_can_return_handover"/>
+            </xpath>
             <xpath expr="//header/button[@name='action_open_return_wizard']" position="attributes">
                 <attribute name="invisible">state != 'new' or x_receipt_reason</attribute>
             </xpath>
@@ -104,6 +113,7 @@
                 <field name="x_can_cancel_receipt" invisible="1"/>
                 <field name="x_custody_count" invisible="1"/>
                 <field name="x_custody_pending" invisible="1"/>
+                <field name="x_can_return_handover" invisible="1"/>
                 <field name="x_replacement_vehicle_id" invisible="1"/>
                 <div class="alert alert-warning" role="status"
                      invisible="not x_replacement_vehicle_id or x_receipt_reason or state not in ('new', 'in_progress')">

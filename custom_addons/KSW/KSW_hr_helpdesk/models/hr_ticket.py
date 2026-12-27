@@ -38,6 +38,7 @@ from odoo.fields import Domain
 from odoo.tools import is_html_empty
 from odoo.tools.misc import format_date, format_datetime
 
+from odoo.addons.KSW_form_guide import at_field
 from odoo.addons.KSW_service_desk.models.service_ticket_mixin import KPI_FIELDS
 
 from .hr_desk import MANAGER, TEAM
@@ -359,7 +360,7 @@ class KswHrTicket(models.Model):
                 and (su or t.executor_user_id == user)
             t.x_can_take_back = bool(t.id) and t.state == 'handed' and (handler or is_coord) \
                 and (su or not about_me)
-            t.x_can_approve = bool(t.id) and t.state == 'approval' and (su or t.approver_id == user)
+            t.x_can_approve = bool(t.id) and t.state == 'approval' and (su or t._ksw_is_approver())
             t.x_can_reopen = t.state == 'resolved' and (handler or is_coord) and (su or not about_me)
             t.x_can_withdraw = bool(t.id) and open_ and mine
             t.x_can_edit_request = not t.id or (open_ and (
@@ -373,7 +374,7 @@ class KswHrTicket(models.Model):
         parts.append(Domain('state', '=', 'waiting') & (
             Domain('x_reply_user_id', '=', user.id)
             | (Domain('x_reply_user_id', '=', False) & Domain('user_id', '=', user.id))))
-        parts.append(Domain('state', '=', 'approval') & Domain('approver_id', '=', user.id))
+        parts.append(self._ksw_approval_domain())
         parts.append(Domain('state', '=', 'handed') & Domain('fulfilment', '=', 'colleague')
                      & Domain('executor_user_id', '=', user.id))
         # An outside agent past the date they gave: the handler chases them.
@@ -399,7 +400,7 @@ class KswHrTicket(models.Model):
             since = format_date(self.env, t.x_step_since, date_format='d MMM') if t.x_step_since else ''
             due = format_datetime(self.env, t.x_due_date, dt_format='EEE d MMM, HH:mm') if t.x_due_date else ''
             if t.state == 'approval':
-                if t.approver_id == user:
+                if t._ksw_is_approver():
                     t.x_next_text = _('Your step: approve or refuse it before HR acts.')
                 else:
                     t.x_next_text = _('Waiting for %(who)s to approve it since %(since)s.',
@@ -592,7 +593,7 @@ class KswHrTicket(models.Model):
         tickets._relink_orphan_attachments()
         for t in tickets:
             if t.category_id.f_attachment == 'required' and not t.attachment_ids:
-                raise ValidationError(_('Attach the document this request needs.'))
+                raise at_field(ValidationError(_('Attach the document this request needs.')), t, 'attachment_ids')
             reply = t.employee_id.sudo().user_id
             if not reply and t.raised_by_id and not t.raised_by_id.has_group(TEAM) \
                     and not t.raised_by_id._is_superuser():

@@ -2,6 +2,8 @@ import logging
 
 from odoo import api, fields, models, _
 
+from odoo.addons.KSW_payroll.models.payslip_value_lock import PAYSLIP_SYSTEM
+
 _logger = logging.getLogger(__name__)
 
 # Order in which pending installments are collected: penalties / advances
@@ -28,7 +30,7 @@ class HrPayslip(models.Model):
         # before KSW_payroll's compute_sheet() sets the same flag; without it
         # the payslip value lock (KSW_payroll/models/payslip_value_lock.py)
         # would refuse them to a Payroll Officer pressing Compute.
-        self = self.with_context(ksw_payslip_system=True)  # noqa: PLW0642
+        self = self.with_context(ksw_payslip_system=PAYSLIP_SYSTEM)  # noqa: PLW0642
         live = self.filtered(lambda s: s.state != 'done')
         for payslip in live:
             self._inject_ksw_deduction_inputs(payslip)
@@ -122,7 +124,7 @@ class HrPayslip(models.Model):
             order=_KSW_LINE_ORDER,
         )
         if full:
-            lines |= self._ksw_vacation_held_lines(payslip.x_leave_id)
+            lines |= self._ksw_vacation_held_lines(payslip.sudo().x_leave_id)
         if not lines:
             return
         version_id = (

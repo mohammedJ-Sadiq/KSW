@@ -3,6 +3,7 @@ import re
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.KSW_form_guide import at_field
 
 # Words that say nothing about what is wrong: vehicle nouns, "problem",
 # "please", verbs of requesting. They dominate any frequency count and would
@@ -120,10 +121,10 @@ class KswWorkshopKeywordSuggestion(models.TransientModel):
         self.env['ksw.workshop.request.type']._check_taxonomy_admin()
         for suggestion in self:
             if not suggestion.type_id:
-                raise UserError(_(
+                raise at_field(UserError(_(
                     'Pick a type in "File Under" first — that is where %s will be added.',
                     suggestion.name,
-                ))
+                )), suggestion, 'type_id')
             rtype = suggestion.type_id
             existing = [
                 term.strip()

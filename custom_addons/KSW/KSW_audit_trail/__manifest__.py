@@ -1,6 +1,6 @@
 {
     'name': 'KSW Audit Trail',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Human Resources',
     'author': 'Mohammed Albadr',
     'summary': 'Permanent log + chatter for every change to users, '
