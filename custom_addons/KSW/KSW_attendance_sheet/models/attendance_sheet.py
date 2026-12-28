@@ -137,7 +137,12 @@ class KswAttendanceSheet(models.Model):
     # ── Supervisor worklist and the object page (Dec 2026 UI revision) ──
     x_manager_is_self = fields.Boolean(
         compute='_compute_manager_is_self', store=True,
-        help='The employee is recorded as their own manager: the Sheet Manager confirms.')
+        help='The employee is recorded as their own manager: the Sheet Manager confirms, '
+             'unless the employee may confirm their own attendance.')
+    x_self_confirm = fields.Boolean(
+        string='Confirmed by the Employee', compute='_compute_self_confirm', store=True,
+        help='No one is above the employee and "Confirms Own Attendance" is on: '
+             'they mark and send this sheet themselves while the month is open.')
     x_is_pending_my_action = fields.Boolean(
         string='Waiting for Me', compute='_compute_is_pending_my_action',
         search='_search_is_pending_my_action')
@@ -168,12 +173,19 @@ class KswAttendanceSheet(models.Model):
         for sheet in self:
             sheet.x_manager_is_self = bool(sheet.manager_id) and sheet.manager_id == sheet.employee_id
 
+    @api.depends('manager_id', 'employee_id', 'employee_id.x_confirms_own_sheet')
+    def _compute_self_confirm(self):
+        for sheet in self:
+            sheet.x_self_confirm = bool(sheet.employee_id._ksw_confirms_own_attendance())
+
     def _pending_domain(self):
         """What waits for the current user (Home ▸ Waiting for you, Waiting for Me).
 
         A supervisor: their team's sheets of the current month. The Sheet
         Manager: months that closed unconfirmed and employees with no manager
-        above them. Anyone a blocked sheet waits on. Never your own sheet.
+        above them. Anyone a blocked sheet waits on. Never your own sheet,
+        unless you confirm your own attendance (x_self_confirm): then it is
+        yours while the month is open, and the Sheet Manager's after.
         """
         uid = self.env.uid
         draft = [('state', '=', 'draft'), ('employee_id.user_id', '!=', uid)]
@@ -183,12 +195,15 @@ class KswAttendanceSheet(models.Model):
             Domain([('x_action_owner_id', '=', uid)]),
         ])
         if self._is_sheet_administrator(self.env.user):
-            mine = Domain.OR([mine, Domain(['|', '|', ('manager_id', '=', False), ('x_manager_is_self', '=', True),
+            mine = Domain.OR([mine, Domain(['|', '|', ('manager_id', '=', False),
+                                            '&', ('x_manager_is_self', '=', True), ('x_self_confirm', '=', False),
                                             ('x_is_current_month', '=', False)])])
-        return Domain.AND([Domain(draft), mine])
+        own = Domain([('state', '=', 'draft'), ('x_self_confirm', '=', True),
+                      ('employee_id.user_id', '=', uid), ('x_is_current_month', '=', True)])
+        return Domain.OR([Domain.AND([Domain(draft), mine]), own])
 
     @api.depends_context('uid')
-    @api.depends('state', 'manager_id', 'employee_id', 'x_action_owner_id', 'month', 'year')
+    @api.depends('state', 'manager_id', 'employee_id', 'x_action_owner_id', 'month', 'year', 'x_self_confirm')
     def _compute_is_pending_my_action(self):
         pending = self.filtered('id').filtered_domain(self._pending_domain()) if self.ids else self.browse()
         for sheet in self:
@@ -443,11 +458,14 @@ class KswAttendanceSheet(models.Model):
         # Nobody confirms their own month, administrators included; an
         # employee who is their own manager (or has none) is confirmed by
         # the Sheet Manager (Dec 2026: five months self-confirmed that way).
+        # The exception is a decision recorded on the employee, by a Sheet
+        # Manager: "Confirms Own Attendance" (x_self_confirm).
         employee = self.sudo().employee_id
-        if employee.user_id and employee.user_id == user:
+        own = bool(employee.user_id) and employee.user_id == user
+        if own and not self.x_self_confirm:
             return _('This is your own attendance sheet: your manager confirms it, '
                      'or the Sheet Manager when no one is above you.')
-        if not self.sudo().manager_id or self.sudo().manager_id == employee:
+        if not own and (not self.sudo().manager_id or self.sudo().manager_id == employee):
             if not is_admin:
                 return _('%(name)s has no manager above them: the Sheet Manager confirms this sheet.',
                          name=employee.name)
@@ -460,8 +478,9 @@ class KswAttendanceSheet(models.Model):
                          or _('the direct manager')),
             )
 
+        # A closed month of one's own is another Sheet Manager's, always.
         today = fields.Date.context_today(self)
-        if not is_admin and (self.year, int(self.month)) != (
+        if (own or not is_admin) and (self.year, int(self.month)) != (
                 today.year, today.month):
             return _(
                 'Supervisors can only act on the current month. %(period)s '
@@ -485,7 +504,7 @@ class KswAttendanceSheet(models.Model):
         return self._authority_denial_reason(user)
 
     @api.depends_context('uid')
-    @api.depends('state', 'line_ids', 'manager_id', 'month', 'year')
+    @api.depends('state', 'line_ids', 'manager_id', 'month', 'year', 'x_self_confirm')
     def _compute_x_can_confirm(self):
         user = self.env.user
         for rec in self:
@@ -520,7 +539,7 @@ class KswAttendanceSheet(models.Model):
         return self._authority_denial_reason(user)
 
     @api.depends_context('uid')
-    @api.depends('state', 'manager_id', 'month', 'year')
+    @api.depends('state', 'manager_id', 'month', 'year', 'x_self_confirm')
     def _compute_x_can_reset(self):
         user = self.env.user
         for rec in self:
@@ -1312,15 +1331,17 @@ class KswAttendanceSheet(models.Model):
                 'x_confirmed_on': fields.Datetime.now(),
             })
             sheet._recompute_blocked()
+            own = sheet.sudo().employee_id.user_id == user
             sheet.message_post(
                 body=Markup(
                     '<strong>✅ Attendance Sent to Payroll</strong><br/>'
-                    '<b>Confirmed by:</b> %(user)s<br/>'
+                    '<b>Confirmed by:</b> %(user)s%(own)s<br/>'
                     '<b>Attended:</b> %(attended)s day(s)<br/>'
                     '<b>Absent:</b> %(absent)s day(s)<br/>'
                     '<i>The payslip batch will now use these figures.</i>'
                 ) % {
                     'user': user.name,
+                    'own': _(' (their own attendance, as allowed on the employee record)') if own else '',
                     'attended': sheet.total_attended,
                     'absent': sheet.total_absent,
                 },

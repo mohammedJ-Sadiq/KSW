@@ -10,6 +10,13 @@
                 <separator string="Attendance Sheet"/>
                 <group>
                     <field name="x_is_attendance_sheet" widget="boolean_toggle"/>
+                    <!-- Only for someone with no one above them; still shown when on, so it can be turned off. -->
+                    <field name="x_confirms_own_sheet" widget="boolean_toggle"
+                           groups="KSW_attendance_sheet.group_attendance_sheet_manager"
+                           invisible="not x_is_attendance_sheet or (parent_id != id and not x_confirms_own_sheet)"/>
+                    <field name="x_confirms_own_sheet" readonly="1"
+                           groups="!KSW_attendance_sheet.group_attendance_sheet_manager"
+                           invisible="not x_is_attendance_sheet or not x_confirms_own_sheet"/>
                 </group>
             </xpath>
             <div name="button_box" position="inside">

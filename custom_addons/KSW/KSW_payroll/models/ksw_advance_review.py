@@ -419,10 +419,21 @@ class KswAdvanceReviewLine(models.Model):
         if self.env.user.has_group(SHEET_MANAGER_GROUP):
             # Same rule as the sheets: nobody above him, the Sheet Manager.
             alone = self.env['ksw.advance.review.line'].sudo().search([('state', '=', 'to_confirm')]).filtered(
-                lambda l: not l.manager_id.user_id or l.manager_id == l.employee_id)
+                lambda l: not l.manager_id.user_id or (l.manager_id == l.employee_id and not l._self_confirmed()))
             mine |= Domain([('id', 'in', alone.ids)])
-        return Domain([('state', '=', 'to_confirm'), ('date_to', '<', fields.Date.context_today(self)),
-                       '|', ('employee_id.user_id', '=', False), ('employee_id.user_id', '!=', uid)]) & mine
+        # sudo: which of his own lines the employee record lets him confirm.
+        own = self.env['ksw.advance.review.line'].sudo().search([
+            ('state', '=', 'to_confirm'), ('employee_id.user_id', '=', uid)]).filtered(lambda l: l._self_confirmed())
+        return Domain([('state', '=', 'to_confirm'), ('date_to', '<', fields.Date.context_today(self))]) & (
+            (Domain(['|', ('employee_id.user_id', '=', False), ('employee_id.user_id', '!=', uid)]) & mine)
+            | Domain([('id', 'in', own.ids)]))
+
+    def _self_confirmed(self):
+        """No one is above the employee and a Sheet Manager lets them confirm
+        their own attendance: the same rule as their sheet."""
+        self.ensure_one()
+        line = self.sudo()
+        return line.manager_id == line.employee_id and bool(line.employee_id._ksw_confirms_own_attendance())
 
     @api.depends_context('uid')
     @api.depends('state', 'manager_id', 'employee_id', 'date_to')
@@ -444,7 +455,7 @@ class KswAdvanceReviewLine(models.Model):
                      name=line.employee_id.name)
         if line.state == 'settled':
             return _('These days are already settled.')
-        if line.employee_id.user_id and line.employee_id.user_id == user:
+        if line.employee_id.user_id and line.employee_id.user_id == user and not line._self_confirmed():
             return _('These are your own days: your manager confirms them.')
         if line.manager_id.user_id != user and not user.has_group(SHEET_MANAGER_GROUP):
             return _('Only %(name)s (the supervisor) or the Sheet Manager may confirm these days.',

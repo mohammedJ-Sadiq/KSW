@@ -335,6 +335,24 @@ class TestPaidInAdvance(PaidInAdvanceCommon):
         _sheet, _slip, _review, line = self._sheet_review()
         self.assertIn('your own', line._confirm_denial(self.sup_user))
 
+    def test_someone_with_no_one_above_confirms_his_own_days_when_allowed(self):
+        self.clerk.parent_id = self.clerk
+        self.clerk.user_id = own = new_test_user(
+            self.env, login='adv_own', groups='base.group_user,KSW_attendance_sheet.group_attendance_sheet_supervisor')
+        keeper = new_test_user(self.env, login='adv_keeper',
+                               groups='base.group_user,KSW_attendance_sheet.group_attendance_sheet_manager')
+        _sheet, _slip, _review, line = self._sheet_review()
+        with freeze_time('2026-09-01 09:00:00'):
+            self.assertIn('your own', line._confirm_denial(own))
+            self.assertTrue(line.with_user(keeper).x_is_pending_my_action)
+            self.clerk.x_confirms_own_sheet = True
+            self.env.invalidate_all()
+            mine = line.with_user(own)
+            self.assertEqual(mine.search([('x_is_pending_my_action', '=', True)]), mine)
+            self.assertFalse(line.with_user(keeper).x_is_pending_my_action, 'one home per decision')
+            mine.action_confirm()
+        self.assertEqual((line.state, line.confirmed_by_id), ('ready', own))
+
     def test_hr_sends_the_days_back(self):
         _sheet, _slip, review, line = self._sheet_review()
         line.with_user(self.sup_user).action_confirm()

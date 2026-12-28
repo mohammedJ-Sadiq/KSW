@@ -447,13 +447,14 @@ class HrPayslipRun(models.Model):
         """Ask every supervisor, in their own language, for the sheets they
         still hold. Returns ``(supervisors told, what to say about it)``.
 
-        A supervisor never sends their own sheet, so it is not asked of them."""
+        A supervisor never sends their own sheet, so it is not asked of them,
+        unless the employee record lets them (x_self_confirm)."""
         self.ensure_one()
         sheets = self._ksw_advance_unsent()
         Sheet = self.env['ksw.attendance.sheet'].sudo()
         others = sheets.filtered(
-            lambda s: s.manager_id.user_id and s.manager_id != s.employee_id
-            and s.employee_id.user_id != s.manager_id.user_id)
+            lambda s: s.manager_id.user_id and (s.x_self_confirm or (
+                s.manager_id != s.employee_id and s.employee_id.user_id != s.manager_id.user_id)))
         link = '%s/odoo/action-KSW_attendance_sheet.action_ksw_attendance_sheet_waiting' % self.get_base_url()
         for manager in others.manager_id:
             user = manager.user_id

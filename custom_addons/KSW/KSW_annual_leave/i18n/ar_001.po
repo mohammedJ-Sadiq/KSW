@@ -2667,7 +2667,9 @@ msgid "Final Approval (GM)"
 msgstr "الاعتماد النهائي (المدير العام)"
 
 #. module: KSW_annual_leave
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_list_worklist
+#: code:addons/KSW_annual_leave/models/hr_leave_print.py:0
 msgid "From"
 msgstr "من"
 
@@ -2759,7 +2761,9 @@ msgstr ""
 " عام أو محاسبة."
 
 #. module: KSW_annual_leave
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_list_worklist
+#: code:addons/KSW_annual_leave/models/hr_leave_print.py:0
 msgid "To"
 msgstr "إلى"
 
@@ -3396,3 +3400,57 @@ msgstr "الإجازات ونهاية الخدمة"
 #: code:addons/KSW_annual_leave/models/hr_leave.py:0
 msgid "check the penalty and the iqama renewal, then approve for HR"
 msgstr "تحقّق من الجزاءات وتجديد الإقامة، ثم اعتمد عن الموارد البشرية"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave_print.py:0
+msgid "Day"
+msgstr "اليوم"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave_print.py:0
+msgid "Duration"
+msgstr "المدة"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave_print.py:0
+msgid "Days Concerned"
+msgstr "عدد الأيام"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave_print.py:0
+msgid "Time Missed"
+msgstr "الوقت الفائت"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave_print.py:0
+msgid "Excused"
+msgstr "المعذور"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave_print.py:0
+msgid "Not Excused"
+msgstr "غير المعذور"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave_print.py:0
+msgid "Asked to Excuse"
+msgstr "المطلوب عذره"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave_print.py:0
+msgid "h"
+msgstr "س"
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave_print.py:0
+msgid "min"
+msgstr "د"

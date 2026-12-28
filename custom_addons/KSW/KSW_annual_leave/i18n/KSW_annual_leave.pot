@@ -2499,7 +2499,9 @@ msgid "Final Approval (GM)"
 msgstr ""
 
 #. module: KSW_annual_leave
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_list_worklist
+#: code:addons/KSW_annual_leave/models/hr_leave_print.py:0
 msgid "From"
 msgstr ""
 
@@ -2589,7 +2591,9 @@ msgid ""
 msgstr ""
 
 #. module: KSW_annual_leave
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:KSW_annual_leave.hr_leave_view_list_worklist
+#: code:addons/KSW_annual_leave/models/hr_leave_print.py:0
 msgid "To"
 msgstr ""
 
@@ -3213,4 +3217,58 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_annual_leave/models/hr_leave.py:0
 msgid "check the penalty and the iqama renewal, then approve for HR"
+msgstr ""
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave_print.py:0
+msgid "Day"
+msgstr ""
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave_print.py:0
+msgid "Duration"
+msgstr ""
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave_print.py:0
+msgid "Days Concerned"
+msgstr ""
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave_print.py:0
+msgid "Time Missed"
+msgstr ""
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave_print.py:0
+msgid "Excused"
+msgstr ""
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave_print.py:0
+msgid "Not Excused"
+msgstr ""
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave_print.py:0
+msgid "Asked to Excuse"
+msgstr ""
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave_print.py:0
+msgid "h"
+msgstr ""
+
+#. module: KSW_annual_leave
+#. odoo-python
+#: code:addons/KSW_annual_leave/models/hr_leave_print.py:0
+msgid "min"
 msgstr ""

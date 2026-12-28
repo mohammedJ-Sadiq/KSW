@@ -79,3 +79,59 @@ class TestMissingPunchHold(TransactionCase):
         self.env.flush_all()
         self.assertEqual(self.att.x_day_status, 'late')
         self.assertEqual(self.att.x_deduction_amount, 0.0)
+
+    # ------------------------------------------------------------------
+    # Excused by an approved late / early request
+    # ------------------------------------------------------------------
+    def _excuse(self, minutes):
+        """An approved excuse accepting ``minutes`` of the day's lateness."""
+        leave_type = self.env['hr.leave.type'].create({
+            'name': 'MPH Excuse', 'requires_allocation': False, 'is_attendance_issue': True,
+            'leave_validation_type': 'no_validation', 'request_unit': 'hour'})
+        leave = self.env['hr.leave'].with_context(
+            tracking_disable=True, mail_create_nosubscribe=True, leave_skip_state_check=True,
+        ).create({
+            'employee_id': self.emp.id, 'holiday_status_id': leave_type.id,
+            'request_date_from': self.day, 'request_date_to': self.day,
+            'request_hour_from': 8.0, 'request_hour_to': 12.0,
+            'x_attendance_ids': [(6, 0, self.att.ids)],
+            'x_attendance_line_ids': [(5, 0, 0), (0, 0, {
+                'attendance_id': self.att.id, 'date': self.day, 'issue_type': 'late',
+                'hour_from': 8.0, 'hour_to': 12.0, 'accepted_minutes': minutes})]})
+        self._set_leave_state(leave, 'validate')
+        return leave
+
+    def _set_leave_state(self, leave, state):
+        self.env.flush_all()
+        self.env.cr.execute("UPDATE hr_leave SET state = %s WHERE id = %s", (state, leave.id))
+        leave.invalidate_recordset(['state'])
+        self.att._recompute_deductions()
+        self.env.flush_all()
+
+    def _waiting(self):
+        return self.env['hr.attendance'].with_user(self.admin).search([('x_is_pending_my_action', '=', True)])
+
+    def test_fully_excused_is_not_a_missing_punch(self):
+        """KSWCO request 5488, Dec 2026: every minute of a one-punch day was
+        excused, yet it still read "Missing punch" and waited for a decision."""
+        leave = self._excuse(240)
+        self.assertEqual(self.att.x_day_status, 'excused')
+        self.assertFalse(self.att.x_is_exception)
+        self.assertFalse(self.att.x_is_missing_held)
+        self.assertFalse(self.att.x_out_label, 'there is still no check-out to show')
+        self.assertEqual(self.att.x_deduction_amount, 0.0)
+        self.assertNotIn(self.att, self._waiting())
+
+        # The excuse is taken back: the day waits for a decision again.
+        self._set_leave_state(leave, 'refuse')
+        self.assertEqual(self.att.x_day_status, 'missing')
+        self.assertTrue(self.att.x_is_missing_held)
+        self.assertIn(self.att, self._waiting())
+
+    def test_partly_excused_still_waits(self):
+        self._excuse(100)
+        self.assertEqual(self.att.x_net_late_minutes, 140)
+        self.assertEqual(self.att.x_day_status, 'missing')
+        self.assertTrue(self.att.x_is_missing_held)
+        self.assertEqual(self.att.x_deduction_amount, 0.0)
+        self.assertIn(self.att, self._waiting())

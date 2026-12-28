@@ -95,8 +95,8 @@ class BiometricAttendanceSyncKSW(models.AbstractModel):
                  (day + timedelta(days=1)).strftime("%Y-%m-%d")))
 
         # Patch net columns = raw columns for the record just inserted/updated.
-        # Skip records already covered by a validated leave so we don't clobber
-        # accepted-minutes that _compute_net_minutes stored on approval.
+        # Records with a validated leave are left out: their accepted minutes
+        # must be taken off, which the ORM recompute below does.
         new_cr.execute(
             "UPDATE hr_attendance ha "
             "SET x_net_late_minutes = ha.x_late_minutes, "
@@ -132,6 +132,17 @@ class BiometricAttendanceSyncKSW(models.AbstractModel):
                 ('check_in', '>=', day.strftime("%Y-%m-%d")),
                 ('check_in', '<', (day + timedelta(days=1)).strftime("%Y-%m-%d"))])
             day_rows.invalidate_recordset()
+            # A day with an approved excuse was left out of the net patch
+            # above, so its net minutes still belong to the previous punches:
+            # an excuse approved before the check-out left the whole shift as
+            # early leave (KSWCO 384882, 27 Dec 2026: left on time, charged
+            # 388 min). Work them out again: raw minutes minus accepted ones.
+            # Flushed because KSW_payroll reads the net columns by SQL next.
+            excused = day_rows.filtered(
+                lambda a: 'validate' in a.x_leave_ids.mapped('state'))
+            if excused:
+                excused._recompute_deductions()
+                excused.flush_recordset()
             day_rows._compute_day_status()
         return created, updated
 

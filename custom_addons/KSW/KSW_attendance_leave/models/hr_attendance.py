@@ -94,6 +94,11 @@ class HrAttendance(models.Model):
                  'x_early_leave_minutes', 'employee_id.x_check_in_only')
     def _compute_day_status(self):
         for att in self:
+            late, early = att.x_net_late_minutes > 0, att.x_net_early_leave_minutes > 0
+            # Every late or early minute of the day is covered by an approved
+            # excuse; a partly excused day keeps the status of what is left.
+            fully_excused = bool(att.x_is_covered and not late and not early
+                                 and (att.x_late_minutes or att.x_early_leave_minutes))
             if att.x_public_holiday_id:
                 status = 'holiday'
             elif att.x_is_weekend:
@@ -101,22 +106,20 @@ class HrAttendance(models.Model):
             elif att.x_is_absent:
                 status = 'covered' if (att.x_is_covered or not att.x_net_is_absent) else 'absent'
             elif (att.check_in and att.check_out and att.check_in == att.check_out
-                    and not att.employee_id.sudo().x_check_in_only):
+                    and not fully_excused and not att.employee_id.sudo().x_check_in_only):
                 # A check-in-only employee's day is one punch by design: judged
-                # on lateness like anyone else, never a missing punch.
+                # on lateness like anyone else, never a missing punch. Nor is a
+                # single punch whose missing time is all excused: nothing is
+                # left to correct or deduct (KSWCO request 5488, Dec 2026).
                 status = 'missing'
+            elif late and early:
+                status = 'late_early'
+            elif late:
+                status = 'late'
+            elif early:
+                status = 'early'
             else:
-                late, early = att.x_net_late_minutes > 0, att.x_net_early_leave_minutes > 0
-                if late and early:
-                    status = 'late_early'
-                elif late:
-                    status = 'late'
-                elif early:
-                    status = 'early'
-                elif att.x_is_covered and (att.x_late_minutes or att.x_early_leave_minutes):
-                    status = 'excused'
-                else:
-                    status = 'present'
+                status = 'excused' if fully_excused else 'present'
             att.x_day_status = status
             att.x_is_exception = status in ATT_EXCEPTIONS
 
@@ -232,7 +235,11 @@ class HrAttendance(models.Model):
                 att.x_net_early_leave_minutes = max(0.0, att.x_early_leave_minutes - accepted_early)
             att.x_net_is_absent = att.x_is_absent and not absent_covered
             # Net worked hours = raw worked hours + accepted time-off hours
-            total_accepted_hours = (accepted_late + accepted_early) / 60.0
+            # (never more than was missing: a later punch may show the employee
+            # worked part of the excused time).
+            total_accepted_hours = (
+                min(accepted_late, att.x_late_minutes or 0.0)
+                + min(accepted_early, att.x_early_leave_minutes or 0.0)) / 60.0
             # For absent days covered by leave, add full scheduled hours
             absent_covered_hours = 0.0
             if absent_covered and covering_leave:

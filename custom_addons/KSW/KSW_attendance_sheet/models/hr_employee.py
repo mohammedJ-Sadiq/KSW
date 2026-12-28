@@ -4,7 +4,7 @@ from datetime import timedelta
 from markupsafe import Markup
 
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 
 class HrEmployee(models.Model):
@@ -18,10 +18,47 @@ class HrEmployee(models.Model):
              'the monthly attendance sheet by their manager, instead of '
              'biometric device punch-in/punch-out.',
     )
+    x_confirms_own_sheet = fields.Boolean(
+        string='Confirms Own Attendance',
+        default=False,
+        groups='hr.group_hr_user',
+        help='For someone with no one above them (their Manager is '
+             'themselves): they mark and send their own attendance sheet to '
+             'payroll. Off: the Sheet Manager does it. It has no effect while '
+             'they have another manager. Only a Sheet Manager can change it, '
+             'and never for themselves.',
+    )
     x_attendance_sheet_count = fields.Integer(
         string='Attendance Sheet Count',
         compute='_compute_x_attendance_sheet_count',
     )
+
+    # The employee form's Attendance tab (KSW_base_security arranges it).
+    _KSW_ATTENDANCE_FIELDS = (
+        'x_is_attendance_sheet', 'x_confirms_own_sheet', 'x_check_in_only')
+
+    def _ksw_confirms_own_attendance(self):
+        """Those of self who confirm their own attendance: the setting is on
+        and no one is above them. The single rule, read by the sheet and by
+        the days paid in advance (KSW_payroll)."""
+        # sudo: a supervisor reads neither the flag nor hr.employee.
+        allowed = self.sudo().filtered(
+            lambda e: e.x_confirms_own_sheet and e.parent_id == e)
+        return self.filtered(lambda e: e.id in allowed.ids)
+
+    def _check_may_set_confirms_own_sheet(self):
+        """Letting someone confirm their own month is the Sheet Manager's
+        decision about another person, never one's own."""
+        if self.env.su:
+            return
+        user = self.env.user
+        if not user.has_group('KSW_attendance_sheet.group_attendance_sheet_manager'):
+            raise UserError(_(
+                'Only an Attendance Sheet Manager can change "Confirms Own Attendance".'))
+        if user in self.sudo().user_id:
+            raise UserError(_(
+                'You cannot change "Confirms Own Attendance" for yourself: '
+                'another Attendance Sheet Manager does it.'))
 
     def _compute_x_attendance_sheet_count(self):
         counts = self.env['ksw.attendance.sheet']._read_group(
@@ -88,6 +125,9 @@ class HrEmployee(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         employees = super().create(vals_list)
+        allowed_own = employees.sudo().filtered('x_confirms_own_sheet')
+        if allowed_own:
+            allowed_own.with_env(self.env)._check_may_set_confirms_own_sheet()
         # A module that still has values to settle on the new employees
         # (KSW_payroll: the salary structure) defers this and calls it itself.
         if not self.env.context.get('ksw_defer_sheet_finalize'):
@@ -104,6 +144,11 @@ class HrEmployee(models.Model):
 
     def write(self, vals):
         """Auto-create current-month attendance sheet when the flag is turned ON."""
+        if 'x_confirms_own_sheet' in vals:
+            changed = self.sudo().filtered(
+                lambda e: e.x_confirms_own_sheet != bool(vals['x_confirms_own_sheet']))
+            if changed:
+                changed.with_env(self.env)._check_may_set_confirms_own_sheet()
         # Detect employees that are being switched ON
         newly_enabled = newly_disabled = self.env['hr.employee']
         if 'x_is_attendance_sheet' in vals:

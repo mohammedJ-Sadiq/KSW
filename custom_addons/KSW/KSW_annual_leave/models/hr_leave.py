@@ -3303,7 +3303,9 @@ class HrLeave(models.Model):
 
     @api.depends('employee_id', 'employee_id.country_id', 'holiday_status_id', 'request_date_from',
                  'request_date_to', 'number_of_days', 'x_requested_days', 'x_balance_at_request',
-                 'x_unpaid_portion_days', 'x_return_state', 'x_return_date', 'name')
+                 'x_unpaid_portion_days', 'x_return_state', 'x_return_date', 'name', 'x_request_kind', 'x_stage',
+                 'x_attendance_line_ids.duration_minutes', 'x_attendance_line_ids.accepted_minutes',
+                 'request_unit_hours', 'request_hour_from', 'request_hour_to')
     @api.depends_context('lang')
     def _compute_summary_html(self):
         """The head of the page (Fiori object page header): who, then the
@@ -3325,6 +3327,8 @@ class HrLeave(models.Model):
             facts = [(self.env._('Type'), rec.holiday_status_id.name or '—')]
             if getattr(rec, 'x_is_eos_leave', False):
                 facts.append((self.env._('Termination Date'), day(rec.request_date_from)))
+            elif rec._ksw_time_off_measure() != 'days':
+                facts += rec._ksw_hour_facts(day)
             else:
                 days = rec.x_requested_days if self._is_annual_leave(rec) and rec.x_requested_days else rec.number_of_days
                 facts += [(self.env._('First Day'), day(rec.request_date_from)),

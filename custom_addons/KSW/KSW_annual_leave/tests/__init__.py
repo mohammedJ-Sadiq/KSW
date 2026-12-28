@@ -1,4 +1,5 @@
 from . import test_toggle_state
+from . import test_time_off_print
 from . import test_opening_balance
 from . import test_leave_access
 from . import test_gm_return_approver

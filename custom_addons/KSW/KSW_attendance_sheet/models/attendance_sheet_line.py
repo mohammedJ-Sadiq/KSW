@@ -85,10 +85,17 @@ class KswAttendanceSheetLine(models.Model):
                 self.mapped('sheet_id')._check_editable()
                 # Nobody marks their own days: a person who is their own
                 # manager marked themselves present (exploit probe, Dec 2026).
-                if not self.env.su and any(
-                        l.sheet_id.sudo().employee_id.user_id == self.env.user for l in self):
-                    raise UserError(self.env._(
-                        'This is your own attendance sheet: your manager marks it.'))
+                # Except where a Sheet Manager allowed it on the employee.
+                if not self.env.su:
+                    own = self.sheet_id.filtered(
+                        lambda s: s.sudo().employee_id.user_id == self.env.user)
+                    if own.filtered(lambda s: not s.x_self_confirm):
+                        raise UserError(self.env._(
+                            'This is your own attendance sheet: your manager marks it.'))
+                    for sheet in own:
+                        reason = sheet._authority_denial_reason(self.env.user)
+                        if reason:
+                            raise UserError(reason)
         result = super().write(vals)
         if 'is_attended' in vals:
             self._log_attendance_change(old_values)

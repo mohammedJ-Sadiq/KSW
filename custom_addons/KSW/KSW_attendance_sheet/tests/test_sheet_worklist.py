@@ -14,8 +14,8 @@ class TestSheetWorklist(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cal = cls.env.ref('resource.resource_calendar_std')
-        cls.sup_user = new_test_user(cls.env, 'sw_sup', groups='base.group_user,KSW_attendance_sheet.group_attendance_sheet_supervisor')
-        cls.mgr_user = new_test_user(cls.env, 'sw_mgr', groups='base.group_user,KSW_attendance_sheet.group_attendance_sheet_manager')
+        cls.sup_user = new_test_user(cls.env, 'sw_sup', password='own-sheet-test-1', groups='base.group_user,KSW_attendance_sheet.group_attendance_sheet_supervisor')
+        cls.mgr_user = new_test_user(cls.env, 'sw_mgr', password='own-sheet-test-1', groups='base.group_user,KSW_attendance_sheet.group_attendance_sheet_manager')
         cls.sup = cls.env['hr.employee'].create({'name': 'SW Supervisor', 'user_id': cls.sup_user.id, 'resource_calendar_id': cal.id})
         cls.emp = cls.env['hr.employee'].create({'name': 'SW Employee', 'parent_id': cls.sup.id, 'resource_calendar_id': cal.id,
                                                  'x_is_attendance_sheet': True})

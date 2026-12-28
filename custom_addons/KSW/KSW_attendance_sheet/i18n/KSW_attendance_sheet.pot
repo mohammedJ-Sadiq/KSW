@@ -1309,7 +1309,8 @@ msgstr ""
 #. module: KSW_attendance_sheet
 #: model:ir.model.fields,help:KSW_attendance_sheet.field_ksw_attendance_sheet__x_manager_is_self
 msgid ""
-"The employee is recorded as their own manager: the Sheet Manager confirms."
+"The employee is recorded as their own manager: the Sheet Manager confirms, "
+"unless the employee may confirm their own attendance."
 msgstr ""
 
 #. module: KSW_attendance_sheet
@@ -1397,4 +1398,42 @@ msgstr ""
 msgid ""
 "to\n"
 "                            confirm the month. Until then payroll reads it as zero attendance."
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,field_description:KSW_attendance_sheet.field_hr_employee__x_confirms_own_sheet
+msgid "Confirms Own Attendance"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,help:KSW_attendance_sheet.field_hr_employee__x_confirms_own_sheet
+msgid "For someone with no one above them (their Manager is themselves): they mark and send their own attendance sheet to payroll. Off: the Sheet Manager does it. It has no effect while they have another manager. Only a Sheet Manager can change it, and never for themselves."
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,field_description:KSW_attendance_sheet.field_ksw_attendance_sheet__x_self_confirm
+msgid "Confirmed by the Employee"
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#: model:ir.model.fields,help:KSW_attendance_sheet.field_ksw_attendance_sheet__x_self_confirm
+msgid "No one is above the employee and \"Confirms Own Attendance\" is on: they mark and send this sheet themselves while the month is open."
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#. odoo-python
+#: code:addons/KSW_attendance_sheet/models/hr_employee.py:0
+msgid "Only an Attendance Sheet Manager can change \"Confirms Own Attendance\"."
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#. odoo-python
+#: code:addons/KSW_attendance_sheet/models/hr_employee.py:0
+msgid "You cannot change \"Confirms Own Attendance\" for yourself: another Attendance Sheet Manager does it."
+msgstr ""
+
+#. module: KSW_attendance_sheet
+#. odoo-python
+#: code:addons/KSW_attendance_sheet/models/attendance_sheet.py:0
+msgid " (their own attendance, as allowed on the employee record)"
 msgstr ""

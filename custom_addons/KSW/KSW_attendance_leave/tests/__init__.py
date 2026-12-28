@@ -17,3 +17,4 @@ from . import test_day_status
 from . import test_request_time_off_from_day
 from . import test_stale_device_alert
 from . import test_punch_replaces_absence
+from . import test_punch_after_excuse

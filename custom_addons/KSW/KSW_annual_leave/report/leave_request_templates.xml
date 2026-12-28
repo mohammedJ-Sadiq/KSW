@@ -2,10 +2,11 @@
 <odoo>
 
     <!-- Time Off Request (Dec 2026, KSW print kit): the form the employee signs
-         and HR files at the last step of a vacation, printable for any type:
-         facts, the request, the balance, the approvals with their stamps, the
-         employee's statement and three signatures. Bilingual labels, so the
-         page is t-translation="off". -->
+         and HR files at the last step of a vacation, end of service, unpaid
+         leave or extension: facts, the balance, the settlement, the employee's
+         statement and the signatures. Any other type (excuses, hours, sick
+         leave, business trips) prints report_time_off_document instead.
+         Bilingual labels, so the page is t-translation="off". -->
     <record id="action_report_leave_request" model="ir.actions.report">
         <field name="name">Time Off Request</field>
         <field name="model">hr.leave</field>
@@ -20,6 +21,8 @@
     <template id="report_leave_request">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="o">
+                <t t-if="not o._ksw_prints_signed_form()" t-call="KSW_annual_leave.report_time_off_document"/>
+                <t t-else="">
                 <t t-set="rd" t-value="o._ksw_request_print_data()"/>
                 <t t-set="r" t-value="rd['rec']"/>
                 <t t-set="emp" t-value="rd['emp']"/>
@@ -156,6 +159,7 @@
                         </t>
                         </div>
                     </div>
+                </t>
                 </t>
             </t>
         </t>
