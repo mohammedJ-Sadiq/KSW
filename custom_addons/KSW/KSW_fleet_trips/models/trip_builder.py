@@ -4,11 +4,14 @@ Measured on T147, 14 to 27 Dec 2026: 62 of 63 delivery notes matched a run (the
 63rd was under way), and at every client whose location is approved the truck
 had stopped within 200 m of it.
 """
+import re
 from datetime import timedelta
 from statistics import median
 
 from odoo.addons.KSW_eagle_iot.models.eagle_external import haversine_km
 from odoo.addons.KSW_eagle_iot.models.eagle_live import MOVING_KMH, _iso_to_dt
+
+from . import fuel_analysis
 
 SITE_VISIT_MIN = 4       # shorter than this at the filling site is driving past it
 SILENT_GAP = timedelta(minutes=30)
@@ -21,7 +24,7 @@ NOTE_EARLY = timedelta(hours=10)     # the note is issued up to this long before
 NOTE_LATE = timedelta(hours=4)       # ... or typed up to this long after it left
 SKIP_NOTE, SKIP_RUN = 2.5, 0.4       # cost of leaving a note / a run without its pair
 IMPOSSIBLE = 1e6
-REFUEL_STEP = 10         # points of the tank: a rise this big is a refill, not fuel moving in the tank
+STATION_NAMES = re.compile(r'\b(sasco|al ?drees|petromin|naft|tas-?helat|petrol|fuel|gas station)\b|ساسكو|الدريس|بترومين|نفط|تسهيلات|محطة', re.I)
 
 
 def find_runs(points, sites):
@@ -114,7 +117,27 @@ def nearest_stop(run, places):
 
 
 def longest_stop(run):
-    return max(run['stops'], key=lambda s: s['end'] - s['start'])
+    """Where it delivered, when nobody located the client: never the fuel station, if it stopped elsewhere."""
+    return max([s for s in run['stops'] if not s.get('refill')] or run['stops'], key=lambda s: s['end'] - s['start'])
+
+
+def event_place(points, event):
+    """{'lat', 'lng', 'start', 'end', 'address'}: where the truck stood when the tank level jumped, or {}.
+
+    The readings on both sides can be minutes apart; the GPS points between
+    them show the stop itself.
+    """
+    margin = timedelta(minutes=20)
+    pts = [(_iso_to_dt(p['t']), p['lat'], p['lng'], p.get('addr') or '') for p in points]
+    pts = [p for p in pts if event['start'] - margin <= p[0] <= event['end'] + margin]
+    stops = [s for s in find_stops(pts) if s['start'] <= event['end'] and s['end'] >= event['start']]
+    if not stops:
+        return {}
+    stop = max(stops, key=lambda s: min(s['end'], event['end']) - max(s['start'], event['start']))
+    there = [p[3] for p in pts if stop['start'] <= p[0] <= stop['end'] and p[3]]
+    # The address changes with every few metres; the one that names the station says most.
+    named = [a for a in there if STATION_NAMES.search(a)] if event['kind'] == 'refill' else []
+    return dict(stop, address=(named or there[len(there) // 2:] or [''])[0], named=bool(named))
 
 
 def pair_cost(note, run, located, learned):
@@ -190,31 +213,38 @@ def client_stop(note, run, located, learned=None):
     return longest_stop(run), None
 
 
-def diesel(readings, run, next_out=None):
-    """Tank level before and after a run: {'start', 'end', 'used', 'refuelled'} or {}.
+def diesel(readings, run, next_out=None, events=()):
+    """Diesel of a run: {'start', 'end', 'used', 'refilled', 'lost'} or {}.
 
     ``readings`` is [(time, level %)] in order. Fuel moves in the tank while
     driving (T147 read 80 then 82 within five minutes), so each end is the
     median of up to five readings taken at the filling site. While the truck is
     still out, the end is its latest readings: what the trip used so far.
+
+    ``events`` are the refills and losses found in the same readings. They are
+    taken out first, so used = start + refilled - lost - end.
     """
     quarter = timedelta(minutes=20)
+    burned = burned_levels(readings, events)
     fill_from = run['fill_from'] or run['out'] - quarter
-    before = [v for t, v in readings if max(fill_from, run['out'] - 3 * quarter) <= t <= run['out']][-5:] \
-        or [v for t, v in readings if run['out'] <= t <= run['out'] + quarter / 2][:1]
-    if not run['back']:
-        after = [v for t, v in readings if t > run['out']][-3:]
-        return _diesel_result(readings, run, before, after)
-    until = min(run['back'] + 2 * quarter, next_out or run['back'] + 2 * quarter)
-    after = [v for t, v in readings if run['back'] <= t <= until][:5] \
-        or [v for t, v in readings if run['back'] - quarter / 2 <= t <= run['back']][-1:]
-    return _diesel_result(readings, run, before, after)
-
-
-def _diesel_result(readings, run, before, after):
+    before = [v for t, v in burned if max(fill_from, run['out'] - 3 * quarter) <= t <= run['out']][-5:] \
+        or [v for t, v in burned if run['out'] <= t <= run['out'] + quarter / 2][:1]
+    if run['back']:
+        until = min(run['back'] + 2 * quarter, next_out or run['back'] + 2 * quarter)
+        after = [v for t, v in burned if run['back'] <= t <= until][:5] \
+            or [v for t, v in burned if run['back'] - quarter / 2 <= t <= run['back']][-1:]
+    else:
+        after = [v for t, v in burned if t > run['out']][-3:]
     if not before or not after:
         return {}
-    start, end = median(before), median(after)
-    levels = [start] + [v for t, v in readings if run['out'] < t and (not run['back'] or t < run['back'])] + [end]
-    refuelled = any(b - a >= REFUEL_STEP for a, b in zip(levels, levels[1:])) or end - start >= REFUEL_STEP
-    return {'start': start, 'end': end, 'refuelled': refuelled, 'used': None if refuelled else max(start - end, 0.0)}
+    during = [e for e in events if e['end'] > run['out'] and (not run['back'] or e['end'] <= run['back'] + quarter / 4)]
+    refilled = sum(e['change'] for e in during if e['kind'] == 'refill')
+    lost = -sum(e['change'] for e in during if e['kind'] == 'drop')
+    start = median(before) + fuel_analysis.change_until(events, run['out'])
+    return {'start': start, 'end': median(after) + start - median(before) + refilled - lost, 'refilled': refilled, 'lost': lost,
+            'used': max(median(before) - median(after), 0.0)}
+
+
+def burned_levels(readings, events):
+    """[(time, level)] with refills and losses taken out."""
+    return [(r['time'], r['level']) for r in fuel_analysis.corrected([{'time': t, 'level': v} for t, v in readings], events)]

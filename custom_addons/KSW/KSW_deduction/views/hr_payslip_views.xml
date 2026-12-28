@@ -45,6 +45,19 @@
                 </group>
             </xpath>
 
+            <!-- The deduction behind each line, as a link that opens it.
+                 widget="many2one" is what makes it a link: without it a list
+                 cell is plain text (see test_statement_ui.py). -->
+            <xpath expr="//field[@name='input_line_ids']/list/field[@name='name']"
+                   position="after">
+                <field name="x_deduction_id" widget="many2one" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='input_line_ids']/form//field[@name='name']"
+                   position="after">
+                <field name="x_deduction_id" readonly="1"
+                       invisible="not x_deduction_id"/>
+            </xpath>
+
             <!-- Per-installment shortfall in "Other Inputs". -->
             <xpath expr="//field[@name='input_line_ids']/list/field[@name='amount']"
                    position="after">

@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 from unittest.mock import patch
 
+from odoo import fields
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
@@ -85,10 +86,11 @@ class TestTripBuilder(TransactionCase):
             return [(T0 + timedelta(minutes=m), v) for m, v in pairs]
         fuel = tb.diesel(at((3, 85), (6, 84), (9, 85), (30, 79), (60, 86), (98, 81), (101, 82), (104, 82)), run)
         self.assertEqual((fuel['start'], fuel['end'], fuel['used']), (85, 82, 3), 'fuel moving on the road is ignored')
-        self.assertFalse(fuel['refuelled'])
-        refill = tb.diesel(at((9, 40), (50, 38), (55, 90), (98, 88)), run)
-        self.assertTrue(refill['refuelled'])
-        self.assertIsNone(refill['used'])
+        self.assertFalse(fuel['refilled'])
+        filled = {'kind': 'refill', 'start': T0 + timedelta(minutes=50), 'end': T0 + timedelta(minutes=55), 'change': 52}
+        refill = tb.diesel(at((9, 40), (50, 38), (55, 90), (98, 88)), run, events=[filled])
+        self.assertEqual((refill['start'], refill['refilled'], refill['end'], refill['used']), (40, 52, 88, 4),
+                         'used = start + refilled - end')
         self.assertEqual(tb.diesel(at((9, 85)), run), {}, 'one end only says nothing')
         out = dict(run, back=False)
         self.assertEqual(tb.diesel(at((9, 85)), out), {})
@@ -117,8 +119,9 @@ class TestWaterTrips(TransactionCase):
 
     def _build(self, legs, notes, start=T0 - timedelta(hours=13), readings=()):
         self.env['ksw.eagle.engine.reading'].create([{
-            'asset_id': self.asset.id, 'reading_time': T0 + timedelta(minutes=m), 'fuel_measured': True, 'fuel_level': v}
-            for m, v in readings])
+            'asset_id': self.asset.id, 'reading_time': T0 + timedelta(minutes=m), 'fuel_measured': True, 'fuel_level': v,
+            'odometer_km': odo[0] if odo else 0, 'ignition': True}
+            for m, v, *odo in readings])
         with patch.object(type(self.env['ksw.eagle.api']), '_history_points', autospec=True, return_value=(route(legs), {})), \
                 patch.object(type(self.Trip), '_bas_notes', autospec=True, return_value={self.truck.id: notes}):
             self.Trip._build(self.truck, start, T0 + timedelta(hours=20))
@@ -137,6 +140,82 @@ class TestWaterTrips(TransactionCase):
         self.assertAlmostEqual(trip.litres_per_100km, 18 / trip.km * 100, delta=0.6)   # shown in whole litres
         self.assertEqual(trip.department_id, self.dept)
         self.assertIn('WT Client A', trip.display_name)
+
+    # Leaves at 35 (first point away from the site), at the client 35-75, at the station 95-107, back at 126.
+    STATION = (26.54, 49.95)
+    WITH_STATION = [(SITE, 15), (CLIENT_A, 40), (STATION, 12), (SITE, 20)]
+
+    def test_trip_that_stops_at_a_fuel_station(self):
+        self.truck.x_fuel_tank_l = 400
+        trip = self._build(self.WITH_STATION, [note(5, 'WT-A', 'k1')], readings=[
+            (3, 80, 1000), (9, 80, 1000), (15, 80, 1000), (25, 79, 1009), (45, 78, 1017), (70, 77, 1017), (85, 76, 1030),
+            # T147, 27 Dec: 76 at the pump, and already 700 m away when it next reads
+            (97, 76, 1044), (109, 100, 1044.7), (120, 99, 1052), (128, 99, 1055), (134, 99, 1055), (140, 99, 1055)])
+        self.assertEqual((trip.state, trip.refuelled, trip.fuel_start, trip.fuel_refilled, trip.fuel_end), ('done', True, 80, 23, 99))
+        self.assertEqual((trip.fuel_used, trip.fuel_litres), (4, 16), 'the refill does not hide what the trip used')
+        self.assertAlmostEqual(trip.fuel_per_100km, 4 / trip.km * 100, places=1)
+        self.assertEqual(round(trip.fuel_out + trip.fuel_at_client + trip.fuel_back, 1), 4)
+        self.assertFalse(trip.fuel_basis, 'not compared')
+        self.assertIn('jumped', trip.fuel_text)
+        event = trip.fuel_event_ids
+        self.assertEqual((event.kind, event.change, event.state), ('refill', 23, 'info'))
+        self.assertAlmostEqual(event.latitude, self.STATION[0], places=3)
+        self.assertAlmostEqual(event.stop_minutes, 12, delta=2)
+        self.assertIn('%.6f' % self.STATION[0], event.action_open_map()['url'])
+
+    def test_two_stations_on_one_trip(self):
+        """T147, 28 Dec: SASCO from 25 to 44, then ALDREES from 40 to 100, before it was back."""
+        second = (26.48, 50.03)
+        trip = self._build([(SITE, 15), (CLIENT_A, 40), (self.STATION, 12), (second, 12), (SITE, 20)], [note(5, 'WT-A', 'k1')], readings=[
+            (3, 25, 1000), (9, 25, 1000), (15, 25, 1000), (45, 25, 1017), (70, 25, 1017), (97, 24, 1044), (106, 25, 1044), (109, 44, 1044.5),
+            (113, 44, 1047), (117, 42, 1050), (127, 40, 1053), (131, 40, 1053), (141, 100, 1053.5), (150, 100, 1054), (160, 100, 1056), (166, 100, 1056)])
+        self.assertEqual(trip.fuel_event_ids.sorted('start_time').mapped('change'), [19, 60])
+        self.assertEqual((trip.fuel_refilled, trip.fuel_used, trip.fuel_end), (79, 4, 100), 'used = 25 + 79 - 100')
+
+    def test_the_station_keeps_its_name(self):
+        points = [{'t': (T0 + timedelta(minutes=m)).strftime('%Y-%m-%dT%H:%M:%SZ'), 'lat': 26.5, 'lng': 49.9, 'addr': a}
+                  for m, a in ((0, 'ALDREES, Some Road'), (5, 'An Nabiah'), (12, 'An Nabiah'))]
+        event = {'kind': 'refill', 'start': T0 + timedelta(minutes=2), 'end': T0 + timedelta(minutes=14)}
+        place = tb.event_place(points, event)
+        self.assertEqual((place['address'], place['named']), ('ALDREES, Some Road', True))
+        plain = tb.event_place(points[1:], event)
+        self.assertEqual((plain['address'], plain['named']), ('An Nabiah', False))
+        Event = self.env['ksw.fuel.event']
+        self.assertFalse(Event._station_name(plain))
+        Event.create({'kind': 'refill', 'vehicle_id': self.truck.id, 'start_time': T0, 'latitude': 26.5003, 'longitude': 49.9002,
+                      'location_name': 'ALDREES, Some Road', 'state': 'info'})
+        self.assertEqual(Event._station_name(plain), 'ALDREES, Some Road')
+
+    def test_station_is_not_taken_for_the_client(self):
+        """A client nobody located: the longest stop is his, unless that stop was the pump."""
+        legs = [(SITE, 15), (CLIENT_B, 10), (self.STATION, 25), (SITE, 20)]
+        trip = self._build(legs, [note(5, 'WT-B', 'k1')], readings=[
+            (9, 50, 1000), (40, 48, 1032), (70, 48, 1055), (95, 90, 1055), (100, 90, 1060), (120, 89, 1066), (126, 89, 1066)])
+        self.assertTrue(trip.refuelled)
+        self.assertAlmostEqual(trip.latitude, CLIENT_B[0], places=2)
+
+    def test_a_loss_is_not_diesel_used(self):
+        trip = self._build(self.WITH_STATION, [note(5, 'WT-A', 'k1')], readings=[
+            (3, 97, 1000), (9, 97, 1000), (15, 97, 1000), (45, 95, 1017), (70, 95, 1017), (97, 94, 1044), (103, 50, 1044),
+            (109, 50, 1044.2), (120, 49, 1052), (128, 49, 1055), (134, 49, 1055), (140, 49, 1055)])
+        self.assertFalse(trip.refuelled)
+        self.assertAlmostEqual(trip.fuel_lost, 44, delta=1.5)
+        self.assertAlmostEqual(trip.fuel_used, 4, delta=1.5)
+        self.assertEqual(trip.fuel_start - trip.fuel_lost - trip.fuel_used, trip.fuel_end)
+        event = self.env['ksw.fuel.event'].search([('trip_id', '=', trip.id)])
+        self.assertEqual((event.kind, event.state), ('drop', 'to_check'))
+        self.assertAlmostEqual(event.latitude, self.STATION[0], places=3)
+        self.assertGreaterEqual(event.stop_minutes, 12)
+
+    def test_averages_weigh_by_distance(self):
+        def trip(km, used, **vals):
+            return dict({'vehicle_id': self.truck.id, 'state': 'done', 'start_time': T0, 'date': T0.date(), 'km': km,
+                         'fuel_measured': True, 'fuel_used': used}, **vals)
+        self.Trip.create([trip(10, 4), trip(90, 6), trip(500, 0, fuel_measured=False)])
+        rows = self.Trip._read_group([('vehicle_id', '=', self.truck.id)], ['vehicle_id'], ['fuel_per_100km:avg', 'fuel_used:avg'])
+        self.assertEqual([round(float(v), 2) for v in rows[0][1:]], [10, 5], '10 points over 100 km, not the average of 40 and 6.7')
+        self.Trip.search([('vehicle_id', '=', self.truck.id)]).date = fields.Date.today()
+        self.assertIn('10.0%', self.truck.x_diesel_rate_text)
 
     def test_diesel_of_a_trip_under_way(self):
         trip = self._build([(SITE, 15), (CLIENT_A, 60)], [note(5, 'WT-A', 'k1')], readings=[(9, 85), (60, 80)])

@@ -49,35 +49,76 @@ def _burned(readings, first, last):
     return hours * BURN_PER_HOUR
 
 
-def find_level_events(readings):
-    """Drops and refills while standing: [{'kind', 'start', 'end', 'before', 'after', 'change', 'engine_off'}]."""
-    events = []
-    for first, last in standing_blocks(readings):
-        if last == first:
+def find_refills(readings):
+    """Refills, standing or not: nothing else raises the settled level by MIN_REFILL.
+
+    The truck may have left the station before the next reading (T147, 27 Dec: 76
+    at the pump, 100 seven hundred metres on), so standing still is not asked.
+    """
+    levels = [r['level'] for r in readings]
+    events, begin, i = [], 0, 1
+    while i < len(readings) - 1:        # one high reading with nothing after it: wait for the next one
+        top = i
+        while (top + 1 < len(readings) and levels[top + 1] > levels[top]
+               and readings[top + 1]['odo'] - readings[i]['odo'] <= STAND_KM):
+            top += 1                    # still filling
+        # A fill read half way: go back to where it began, at the same stop.
+        bottom = i - 1
+        while bottom > begin and levels[bottom - 1] < levels[bottom] and (
+                readings[i - 1]['odo'] - readings[bottom - 1]['odo'] <= STAND_KM):
+            bottom -= 1
+        before = median(levels[max(begin, bottom - SETTLE + 1):bottom + 1])
+        after = median(levels[top:top + SETTLE])
+        if levels[i] > levels[i - 1] and min(levels[top], after) - before >= MIN_REFILL and top + 1 < len(readings):
+            events.append(_event('refill', readings, bottom, top, before, after))
+            begin, i = top, top + 1
+        else:
+            i += 1
+    return events
+
+
+def corrected(readings, events):
+    """The same readings as if nothing had been filled or lost: only what the truck burned.
+
+    Readings taken during an event are left out.
+    """
+    kept = []
+    for r in readings:
+        if any(e['start'] < r['time'] < e['end'] for e in events):
             continue
-        levels = smooth([r['level'] for r in readings[first:last + 1]])
-        # Cut the stop at every refill, then judge each part on its own: a tank
-        # emptied and filled again in one night is two events, not none.
-        parts, begin = [], 0
-        for i in range(1, len(levels)):
-            if i <= begin:
-                continue        # still inside the refill just found
-            low = min(levels[begin:i])
-            if levels[i] - low >= MIN_REFILL and median(levels[i:i + SETTLE]) - low >= MIN_REFILL:
-                bottom = begin + levels[begin:i].index(low)
-                top = i
-                while top + 1 < len(levels) and levels[top + 1] > levels[top]:
-                    top += 1
-                parts.append((begin, bottom))
-                events.append(_event('refill', readings, first + bottom, first + top, low, levels[top]))
-                begin = top
-        parts.append((begin, len(levels) - 1))
-        for a, b in parts:
-            event = _drop(readings, levels, first, a, b, confirm=(first + b == last))
+        kept.append(dict(r, level=r['level'] - change_until(events, r['time'])))
+    return kept
+
+
+def change_until(events, time):
+    return sum(e['change'] for e in events if e['end'] <= time)
+
+
+def find_level_events(readings):
+    """Drops and refills: [{'kind', 'start', 'end', 'before', 'after', 'change', 'engine_off'}]."""
+    refills = find_refills(readings)
+    burned = corrected(readings, refills)
+    drops = []
+    for first, last in standing_blocks(burned):
+        # Each part between two refills is judged on its own: a tank emptied
+        # and filled again in one night is two events, not none.
+        cuts = [i for i in range(first + 1, last + 1)
+                if any(burned[i - 1]['time'] < e['end'] <= burned[i]['time'] for e in refills)]
+        for a, b in zip([first] + cuts, [c - 1 for c in cuts] + [last]):
+            confirm = b == last
+            if confirm and last + 1 < len(burned) and burned[last + 1]['odo'] - burned[last]['odo'] <= STAND_KM and not any(
+                    burned[last]['time'] < e['end'] <= burned[last + 1]['time'] for e in refills):
+                b += 1          # just rolling off: this reading still tells how the stop ended
+            levels = smooth([r['level'] for r in burned[a:b + 1]])
+            event = _drop(burned, levels, a, 0, b - a, confirm)
             if event:
-                events.append(event)
-    events += _silent_drops(readings)
-    return sorted(events, key=lambda e: e['start'])
+                drops.append(event)
+    # With the standing drops out as well, or one just after a silence is found twice.
+    drops += [dict(e, before=e['before'] + change_until(drops, e['start'])) for e in _silent_drops(corrected(burned, drops))]
+    for event in drops:         # back to the levels the gauge showed
+        event['before'] += change_until(refills, event['start'])
+        event['after'] = event['before'] + event['change']
+    return sorted(refills + drops, key=lambda e: e['start'])
 
 
 def _silent_drops(readings):
@@ -106,14 +147,21 @@ def _event(kind, readings, a, b, before, after):
 def _drop(readings, levels, first, a, b, confirm):
     if b <= a:
         return None
-    before = median(levels[a:min(a + SETTLE, b)])
-    after = median(levels[max(b - SETTLE + 1, a + 1):b + 1])
-    # The steepest place says when it happened.
+    # The steepest place says when it happened, and the fall is followed to both its
+    # ends: read half way (97, 82, 52 in eight minutes) it is still one loss.
     at = max(range(a + 1, b + 1), key=lambda i: levels[i - 1] - levels[i])
+    top, bottom = at - 1, at
+    while top > a and levels[top - 1] - levels[top] > 1:
+        top -= 1
+    while bottom < b and levels[bottom] - levels[bottom + 1] > 1:
+        bottom += 1
+    before = median(levels[a:min(a + SETTLE, top + 1)])
+    after = median(levels[max(b - SETTLE + 1, bottom):b + 1])
     if before - after - _burned(readings, first + a, first + b) < MIN_DROP:
-        # Short stops have too few readings for medians on both sides; look across the step itself.
-        before, after = median(levels[max(a, at - SETTLE):at]), median(levels[at:min(at + SETTLE, b + 1)])
-        if before - after - _burned(readings, first + at - 1, first + min(at + SETTLE - 1, b)) < MIN_DROP:
+        # Over a long stop the engine explains it; look across the fall itself.
+        before = median(levels[max(a, top - SETTLE + 1):top + 1])
+        after = median(levels[bottom:min(bottom + SETTLE, b + 1)])
+        if before - after - _burned(readings, first + top, first + min(bottom + SETTLE - 1, b)) < MIN_DROP:
             return None
     if confirm:
         # The truck drove on: the lower level must still be there, or it was only the slope it stood on.
@@ -121,9 +169,9 @@ def _drop(readings, levels, first, a, b, confirm):
         later = [r['level'] for r in readings[first + b + 1:] if r['odo'] - left > CONFIRM_KM][:5]
         if later and median(later) > before - MIN_DROP + 1:
             return None
-        if not later and b - at < 1:
+        if not later and b == bottom:
             return None         # a single low reading, nothing after it yet: wait for the next one
-    return _event('drop', readings, first + at - 1, first + at, before, after)
+    return _event('drop', readings, first + top, first + bottom, before, after)
 
 
 def find_dead_sensor(readings):

@@ -34,6 +34,7 @@
                     <field name="x_can_answer" invisible="1"/>
                     <button name="action_explained" type="object" string="Explained" class="btn-primary" invisible="not x_can_answer"/>
                     <button name="action_problem" type="object" string="Real Problem" invisible="not x_can_answer"/>
+                    <button name="action_open_map" type="object" string="Show on the Map" icon="fa-map-marker" invisible="not latitude"/>
                     <button name="action_open_readings" type="object" string="Diesel Around the Event" icon="fa-line-chart"/>
                     <field name="state" widget="statusbar" statusbar_visible="to_check,explained" invisible="state == 'info'"/>
                 </header>
@@ -57,6 +58,8 @@
                             <field name="department_id"/>
                             <field name="trip_id" invisible="not trip_id"/>
                             <field name="location_name" invisible="not location_name"/>
+                            <field name="latitude" invisible="1"/>
+                            <field name="stop_minutes" invisible="not stop_minutes"/>
                         </group>
                     </group>
                     <p class="text-muted" invisible="state != 'to_check'">

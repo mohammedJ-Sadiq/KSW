@@ -1,6 +1,6 @@
 {
     'name': 'KSW Water Trips',
-    'version': '19.0.1.3.0',
+    'version': '19.0.1.4.0',
     'author': 'Mohammed Albadr',
     'category': 'Operations/Fleet',
     'summary': 'Each water trip (fill, deliver, back) with its distance, times and diesel',
@@ -12,7 +12,8 @@ to a client, dispenses there and comes back. One delivery note is one trip.
   the truck left, how long it stood at the client, when it was back and how far
   it drove. The two are matched in time order and by the client's location.
 * On trucks whose tracker reads the diesel level, each trip carries the level
-  before and after, and the litres once the tank size is known.
+  before and after, and the litres once the tank size is known. A stop at a fuel
+  station is found, shown with its place, and taken out of the trip's use.
 * Diesel analysis: what each trip used loaded, at the client and empty, against
   what the same truck's trips to the same client usually use.
 * Diesel events: a drop while parked, a trip far above its usual use, a sensor

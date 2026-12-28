@@ -23,7 +23,9 @@
                 <field name="refuelled" column_invisible="1"/>
                 <field name="fuel_start" optional="hide" invisible="not fuel_measured"/>
                 <field name="fuel_end" optional="hide" invisible="not fuel_measured"/>
-                <field name="fuel_used" optional="show" invisible="not fuel_measured or refuelled"/>
+                <field name="fuel_refilled" optional="show" invisible="not refuelled"/>
+                <field name="fuel_lost" optional="show" invisible="not fuel_lost" decoration-danger="fuel_lost"/>
+                <field name="fuel_used" optional="show" invisible="not fuel_measured"/>
                 <field name="fuel_basis" column_invisible="1"/>
                 <field name="fuel_high" column_invisible="1"/>
                 <field name="fuel_split" column_invisible="1"/>
@@ -88,8 +90,11 @@
                             <field name="fuel_measured" invisible="1"/>
                             <field name="fuel_start"/>
                             <field name="fuel_end"/>
-                            <field name="refuelled" invisible="not refuelled"/>
-                            <field name="fuel_used" invisible="refuelled"/>
+                            <field name="refuelled" invisible="1"/>
+                            <field name="fuel_refilled" invisible="not refuelled"/>
+                            <field name="fuel_lost" invisible="not fuel_lost" decoration-danger="fuel_lost"/>
+                            <field name="fuel_used"/>
+                            <field name="fuel_per_100km" invisible="not fuel_per_100km"/>
                             <field name="fuel_litres" invisible="not fuel_litres"/>
                             <field name="litres_per_100km" invisible="not litres_per_100km"/>
                         </group>
@@ -100,13 +105,31 @@
                             <field name="fuel_back"/>
                             <field name="idle_minutes"/>
                         </group>
-                        <div colspan="2" invisible="state != 'done' or refuelled">
+                        <group string="Refills and Losses" colspan="2" invisible="not refuelled and not fuel_lost">
+                            <field name="fuel_event_ids" nolabel="1" colspan="2">
+                                <list create="0" delete="0" default_order="start_time">
+                                    <field name="start_time"/>
+                                    <field name="kind"/>
+                                    <field name="level_before"/>
+                                    <field name="level_after"/>
+                                    <field name="change"/>
+                                    <field name="litres" invisible="not litres"/>
+                                    <field name="stop_minutes" invisible="not stop_minutes"/>
+                                    <field name="location_name"/>
+                                    <field name="latitude" column_invisible="1"/>
+                                    <button name="action_open_map" type="object" icon="fa-map-marker" title="Show on the Map" invisible="not latitude"/>
+                                    <field name="state" widget="badge" decoration-warning="state == 'to_check'"
+                                           decoration-success="state == 'explained'" decoration-danger="state == 'problem'"/>
+                                </list>
+                            </field>
+                        </group>
+                        <div colspan="2" invisible="state != 'done'">
                             <field name="fuel_high" invisible="1"/>
                             <field name="fuel_text" nolabel="1" decoration-danger="fuel_high"/>
                         </div>
                         <p colspan="2" class="text-muted">
-                            The tank level is read in whole percents and moves while driving, so one trip can be off by
-                            1 or 2 points. Compare the averages of many trips to the same client.
+                            The tank level is read in whole percents and the gauge lags while driving, so one trip can be off by 3 or 4
+                            points. Judge by the averages of many trips.
                         </p>
                     </group>
                 </sheet>
@@ -129,7 +152,9 @@
                 <filter string="No Note for This Truck" name="filter_no_note" domain="[('state', '=', 'no_note')]"/>
                 <filter string="Not Matched on GPS" name="filter_no_run" domain="[('state', '=', 'no_run')]"/>
                 <separator/>
-                <filter string="Diesel Measured" name="filter_fuel" domain="[('fuel_measured', '=', True), ('refuelled', '=', False)]"/>
+                <filter string="Diesel Measured" name="filter_fuel" domain="[('fuel_measured', '=', True)]"/>
+                <filter string="Refilled on the Way" name="filter_refilled" domain="[('refuelled', '=', True)]"/>
+                <filter string="Diesel Lost While Standing" name="filter_lost" domain="[('fuel_lost', '&gt;', 0)]"/>
                 <filter string="High Diesel Use" name="filter_high" domain="[('fuel_high', '=', True)]"/>
                 <filter string="Away from the Client Location" name="filter_far" domain="[('location_check', '=', 'far')]"/>
                 <filter string="Client Not Located" name="filter_unlocated" domain="[('location_check', '=', 'unknown')]"/>
@@ -224,7 +249,7 @@
         <field name="name">Diesel per Trip</field>
         <field name="res_model">ksw.water.trip</field>
         <field name="view_mode">pivot,list,graph,form</field>
-        <field name="domain">[('state', '=', 'done'), ('fuel_measured', '=', True), ('refuelled', '=', False)]</field>
+        <field name="domain">[('state', '=', 'done'), ('fuel_measured', '=', True)]</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No trip with diesel readings yet</p>
             <p>Trucks whose tracker is wired to the CANBUS or a diesel sensor show here what each trip used, on average

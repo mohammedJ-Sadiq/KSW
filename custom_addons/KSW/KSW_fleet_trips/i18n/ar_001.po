@@ -338,6 +338,7 @@ msgstr "حدث ديزل"
 #: model:ir.actions.act_window,name:KSW_fleet_trips.ksw_fuel_event_action
 #: model:ir.ui.menu,name:KSW_fleet_trips.menu_ksw_fuel_events
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.view_ksw_fleet_vehicle_form_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__fuel_event_ids
 msgid "Diesel Events"
 msgstr "أحداث الديزل"
 
@@ -597,6 +598,7 @@ msgstr "آخر تحديث في"
 #. module: KSW_fleet_trips
 #: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_site__latitude
 #: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__latitude
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__latitude
 msgid "Latitude"
 msgstr "خط العرض"
 
@@ -621,6 +623,7 @@ msgstr "التحقق من الموقع"
 #. module: KSW_fleet_trips
 #: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_site__longitude
 #: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__longitude
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__longitude
 msgid "Longitude"
 msgstr "خط الطول"
 
@@ -772,6 +775,7 @@ msgstr "تعبئة ديزل"
 
 #. module: KSW_fleet_trips
 #: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__refuelled
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_search
 msgid "Refilled on the Way"
 msgstr "عُبئ الديزل أثناء الردّة"
 
@@ -817,15 +821,6 @@ msgid ""
 msgstr ""
 "رمز الفرع في أذونات التسليم الصادرة هنا. تُتابَع من هذا الموقع المركبات التي"
 " تحمل أذوناتها هذا الرمز."
-
-#. module: KSW_fleet_trips
-#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_form
-msgid ""
-"The tank level is read in whole percents and moves while driving, so one trip can be off by\n"
-"                            1 or 2 points. Compare the averages of many trips to the same client."
-msgstr ""
-"يُقرأ مستوى الخزان بنسبة مئوية صحيحة ويتأرجح أثناء القيادة، فقد يختلف رقم "
-"الردّة الواحدة بنقطة أو نقطتين. قارن متوسطات عدد كبير من الردود للعميل نفسه."
 
 #. module: KSW_fleet_trips
 #: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_water_trip__km
@@ -1213,3 +1208,85 @@ msgstr "%s: الموقع خارج المملكة العربية السعودية
 #: code:addons/KSW_fleet_trips/models/ksw_water_site.py:0
 msgid "%s: the radius is between 50 and 3,000 metres."
 msgstr "%s: نصف القطر بين 50 و3,000 متر."
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_water_trip__fuel_lost
+msgid "A sudden fall while the truck stood, which the engine cannot have burned. Not part of the diesel used: it has its own diesel event."
+msgstr "انخفاض مفاجئ أثناء وقوف الشاحنة لا يمكن أن يكون المحرك قد استهلكه. لا يُحسب ضمن الديزل المستهلك، وله حدث ديزل خاص به."
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fleet_vehicle__x_diesel_rate_text
+msgid "Average Diesel"
+msgstr "متوسط استهلاك الديزل"
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_search
+msgid "Diesel Lost While Standing"
+msgstr "فقد ديزل أثناء الوقوف"
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_water_trip__fuel_refilled
+msgid "Diesel filled between leaving the filling site and being back, in points of the tank."
+msgstr "الديزل المعبأ بين مغادرة موقع التعبئة والعودة إليه، بنقاط مئوية من الخزان."
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__fuel_lost
+msgid "Lost While Standing (%)"
+msgstr "المفقود أثناء الوقوف (%)"
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__fuel_refilled
+msgid "Refilled (%)"
+msgstr "الديزل المعبأ (%)"
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_form
+msgid "Refills and Losses"
+msgstr "تعبئات الديزل والفقد"
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_form
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_form
+msgid "Show on the Map"
+msgstr "عرض على الخريطة"
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__stop_minutes
+msgid "Stood There (min)"
+msgstr "مدة الوقوف (دقيقة)"
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_form
+msgid ""
+"The tank level is read in whole percents and the gauge lags while driving, so one trip can be off by 3 or 4\n"
+"                            points. Judge by the averages of many trips."
+msgstr "يُقرأ مستوى الخزان بنسبة مئوية صحيحة ويتأخر المؤشر أثناء القيادة، فقد يختلف رقم الردّة الواحدة بثلاث أو أربع نقاط. اعتمد على متوسطات عدد كبير من الردود."
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_water_trip__fuel_used
+msgid "What the engine burned: diesel at start, plus refills, minus losses, minus diesel at end."
+msgstr "ما استهلكه المحرك: الديزل عند البداية زائد المعبأ ناقص المفقود ناقص الديزل عند النهاية."
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_water_trip.py:0
+msgid "The level jumped during this trip, so its use is worked out around the jump. That is less exact, so the trip is not compared with others."
+msgstr "تغيّر مستوى الديزل فجأة أثناء هذه الردّة، فحُسب استهلاكها دون هذا التغيّر. هذا الحساب أقل دقة، لذلك لا تُقارن هذه الردّة بغيرها."
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "GPS shows no stop for this event."
+msgstr "لا يُظهر GPS توقفاً لهذا الحدث."
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fleet_vehicle.py:0
+msgid "%(rate)s%% of the tank per 100 km (%(litres)s L), over %(count)s trips and %(km)s km."
+msgstr "%(rate)s%% من الخزان لكل 100 كم (%(litres)s لتر)، خلال %(count)s ردّة و%(km)s كم."
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fleet_vehicle.py:0
+msgid "%(rate)s%% of the tank per 100 km, over %(count)s trips and %(km)s km."
+msgstr "%(rate)s%% من الخزان لكل 100 كم، خلال %(count)s ردّة و%(km)s كم."

@@ -19,6 +19,7 @@
                     </div>
                     <group invisible="not x_eagle_fuel_measured">
                         <field name="x_fuel_tank_l" placeholder="Litres"/>
+                        <field name="x_diesel_rate_text" invisible="not x_diesel_rate_text"/>
                     </group>
                     <div class="alert alert-warning py-2" role="status" invisible="not x_fuel_event_count">
                         <field name="x_fuel_event_count" class="d-inline fw-bold"/> diesel event(s) wait for an answer.
@@ -32,7 +33,7 @@
                             <field name="start_time"/>
                             <field name="client_id"/>
                             <field name="driver_id" optional="hide"/>
-                            <field name="arrive_time"/>
+                            <field name="arrive_time" optional="hide"/>
                             <field name="client_minutes"/>
                             <field name="end_time"/>
                             <field name="km"/>
@@ -40,11 +41,14 @@
                             <field name="refuelled" column_invisible="1"/>
                             <field name="fuel_start" optional="show" invisible="not fuel_measured"/>
                             <field name="fuel_end" optional="show" invisible="not fuel_measured"/>
-                            <field name="fuel_used" invisible="not fuel_measured or refuelled"/>
+                            <field name="fuel_refilled" optional="show" invisible="not refuelled"/>
+                            <field name="fuel_lost" optional="show" invisible="not fuel_lost" decoration-danger="fuel_lost"/>
+                            <field name="fuel_used" invisible="not fuel_measured"/>
+                            <field name="fuel_per_100km" optional="show" invisible="not fuel_per_100km"/>
                             <field name="fuel_basis" column_invisible="1"/>
                             <field name="fuel_high" column_invisible="1"/>
                             <field name="fuel_excess" optional="show" invisible="not fuel_basis" decoration-danger="fuel_high"/>
-                            <field name="fuel_litres" invisible="not fuel_litres"/>
+                            <field name="fuel_litres" column_invisible="not parent.x_fuel_tank_l" invisible="not fuel_litres"/>
                             <field name="state" widget="badge" decoration-success="state == 'done'"
                                    decoration-info="state == 'running'" decoration-warning="state == 'no_note'"
                                    decoration-muted="state == 'no_run'"/>

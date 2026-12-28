@@ -1264,6 +1264,7 @@ msgstr "دعم القرار"
 
 #. module: KSW_deduction
 #. odoo-python
+#: model:ir.model.fields,field_description:KSW_deduction.field_hr_payslip_input__x_deduction_id
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_line__deduction_id
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_reschedule_wizard__deduction_id
 #: model:ir.model.fields,field_description:KSW_deduction.field_ksw_deduction_statement_line__deduction_id
@@ -7647,3 +7648,8 @@ msgstr "لا يمكن إعادة %(name)s إلى مسودة: الطلب في م�
 #: code:addons/KSW_deduction/models/ksw_deduction_line.py:0
 msgid "How an installment was settled is recorded by payroll, Record Payment or the commission month, never typed in. Use Record Payment, at the top of the deduction."
 msgstr "بيانات سداد القسط تُسجَّل من الرواتب أو «تسجيل دفعة» أو شهر العمولات ولا تُكتب يدوياً. استخدم «تسجيل دفعة» أعلى الخصم."
+
+#. module: KSW_deduction
+#: model:ir.model.fields,help:KSW_deduction.field_hr_payslip_input__x_deduction_id
+msgid "The loan, penalty or advance this line collects. Press it to open the deduction."
+msgstr "القرض أو الجزاء أو السلفة التي يحصّلها هذا البند. اضغط عليه لفتح الخصم."

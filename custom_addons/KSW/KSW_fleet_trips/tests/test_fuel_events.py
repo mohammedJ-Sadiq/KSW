@@ -38,6 +38,36 @@ class TestFuelAnalysis(TransactionCase):
         kinds = self._kinds(stand([60, 60, 60, 50, 50, 50, 95, 95, 95]))
         self.assertEqual(kinds, [('drop', -10), ('refill', 45)])
 
+    def test_refill_read_after_driving_off_and_half_way(self):
+        def at(*rows):
+            return [{'time': T0 + timedelta(minutes=m), 'level': v, 'odo': 1000.0 + km, 'ignition': True} for m, v, km in rows]
+        # T147 as read: 27 Dec 18:44 (gone 700 m when read again) and 28 Dec 10:23 (SASCO)
+        self.assertEqual(self._kinds(at((0, 76, 0), (3, 76, 2.5), (4, 75, 2.6), (7, 76, 2.6), (15, 100, 3.3), (18, 100, 3.7), (28, 100, 3.7))),
+                         [('refill', 24)])
+        self.assertEqual(self._kinds(at((0, 24, 0), (1, 24, .6), (9, 25, .7), (15, 44, .9), (18, 44, 3.5), (21, 42, 6.9))), [('refill', 20)])
+        self.assertEqual(self._kinds(at((0, 25, 0), (6, 25, 0), (9, 38, 0), (12, 60, 0), (15, 60, 1), (18, 60, 3))), [('refill', 35)])
+        # Fuel moving in the tank, as read on 28 Dec 02:43 and 08:41
+        self.assertFalse(self._kinds(at((0, 30, 0), (3, 30, 1), (6, 34, 2), (9, 30, 3), (12, 30, 4), (15, 31, 5))))
+        self.assertFalse(self._kinds(at((0, 25, 0), (3, 26, 0), (6, 30, 2), (9, 30, 4), (12, 30, 6), (15, 28, 9))))
+        self.assertFalse(self._kinds(at((0, 40, 0), (3, 40, 1), (6, 90, 2))), 'one high reading alone: wait for the next')
+
+    def test_drop_hours_after_a_refill(self):
+        parked = stand([100] * 8, odo=1003.7, start=20, every=20)
+        road = [{'time': T0 + timedelta(minutes=m), 'level': v, 'odo': o, 'ignition': True} for m, v, o in (
+            (0, 76, 1002.6), (10, 100, 1003.3), (190, 97, 1004.8), (193, 98, 1006.1), (197, 97, 1007.2), (205, 52, 1007.3),
+            (208, 50, 1009.3), (211, 49, 1010.8), (215, 47, 1014.2))]
+        found = fa.find_level_events(sorted(parked + road, key=lambda r: r['time']))
+        self.assertEqual([e['kind'] for e in found], ['refill', 'drop'])
+        self.assertAlmostEqual(found[1]['before'], 97, delta=1)
+        self.assertAlmostEqual(found[1]['after'], 52, delta=1, msg='levels as the gauge showed them')
+
+    def test_drop_read_half_way_is_measured_whole(self):
+        """T147, 27 Dec 22:53 to 23:08, as read."""
+        rows = [(0, 97, .6), (3, 97, .9), (8, 82, .9), (11, 52, 1.0), (12, 50, 1.6), (14, 50, 3.0), (15, 48, 3.7), (17, 49, 4.5)]
+        events = fa.find_level_events([{'time': T0 + timedelta(minutes=m), 'level': v, 'odo': 1000 + o, 'ignition': True} for m, v, o in rows])
+        self.assertEqual([(e['kind'], e['before'], e['after']) for e in events], [('drop', 97, 52)])
+        self.assertEqual(events[0]['end'] - events[0]['start'], timedelta(minutes=8))
+
     def test_drop_while_the_tracker_was_silent(self):
         before, after = stand([60, 60, 60]), stand([48, 48, 48], odo=1008.0, start=90, ignition=True)
         self.assertEqual(self._kinds(before + after), [('drop', -12)])

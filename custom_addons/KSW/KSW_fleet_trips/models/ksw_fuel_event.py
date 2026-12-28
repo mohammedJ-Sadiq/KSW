@@ -8,6 +8,7 @@ from odoo.fields import Domain
 
 from . import fuel_analysis
 from .ksw_water_trip import LEAD, to_local
+from .trip_builder import STATION_NAMES
 
 ASSISTANT_GROUP = 'KSW_base_security.group_manager_assistant'
 SAME_EVENT = timedelta(hours=3)      # a rebuilt event may move by a reading or two
@@ -47,6 +48,9 @@ class KswFuelEvent(models.Model):
     engine_off = fields.Boolean('Engine Off', readonly=True)
     tracker_silent = fields.Boolean('Tracker Silent', readonly=True)
     location_name = fields.Char('Location', readonly=True)
+    latitude = fields.Float(digits=(10, 7), readonly=True, aggregator=None)
+    longitude = fields.Float(digits=(10, 7), readonly=True, aggregator=None)
+    stop_minutes = fields.Float('Stood There (min)', digits=(16, 0), readonly=True, aggregator=None)
     note = fields.Text('Answer', help='What happened, in a few words. Asked for before closing the event.')
     reviewed_by_id = fields.Many2one('res.users', 'Answered by', readonly=True)
     reviewed_on = fields.Datetime('Answered on', readonly=True)
@@ -173,7 +177,11 @@ class KswFuelEvent(models.Model):
         kind = dict(self._fields['kind']._description_selection(self.env))[self.kind]
         when = fields.Datetime.context_timestamp(self, self.start_time).strftime('%d/%m/%Y %H:%M')
         subject = _t('%(kind)s: %(vehicle)s', kind=kind, vehicle=self.vehicle_id.name)
-        rows = [(_t('When'), when), (_t('Driver'), self.driver_id.name), (_t('Location'), self.location_name)]
+        location = self.location_name
+        if location and self.latitude:
+            location = Markup('<a href="https://www.google.com/maps/search/?api=1&amp;query=%.6f,%.6f">%s</a>') % (
+                self.latitude, self.longitude, location)
+        rows = [(_t('When'), when), (_t('Driver'), self.driver_id.name), (_t('Location'), location)]
         if self.kind == 'sensor':
             rows.append((_t('Level'), _t('%(level)s%% without any change', level='%g' % self.level_before)))
         else:
@@ -202,13 +210,19 @@ class KswFuelEvent(models.Model):
                        ('reading_time', '<=', (self.end_time or self.start_time) + timedelta(hours=2))],
         }
 
+    def action_open_map(self):
+        self.ensure_one()
+        if not self.latitude:
+            raise UserError(_('GPS shows no stop for this event.'))
+        return {'type': 'ir.actions.act_url', 'target': 'new',
+                'url': 'https://www.google.com/maps/search/?api=1&query=%.6f,%.6f' % (self.latitude, self.longitude)}
+
     # ------------------------------------------------------------------
     # Building, with the trips
     # ------------------------------------------------------------------
     @api.model
-    def _build(self, vehicle, trips, start, end):
-        """Events of ``vehicle`` between two UTC times. An answered event is never touched again."""
-        self = self.sudo()
+    def _level_events(self, vehicle, start, end):
+        """Refills, drops and a dead sensor in the readings between two UTC times, as fuel_analysis finds them."""
         rows = self.env['ksw.eagle.engine.reading'].sudo().search([
             ('asset_id', '=', vehicle.x_eagle_asset_id.id), ('fuel_measured', '=', True), ('odometer_km', '>', 0),
             ('reading_time', '>=', start), ('reading_time', '<=', end)], order='reading_time')
@@ -218,25 +232,47 @@ class KswFuelEvent(models.Model):
         dead = fuel_analysis.find_dead_sensor(readings)
         if dead:
             found.append(dead)
+        for event in found:
+            event['location'] = where.get(event['end']) or where.get(event['start']) or False
+        return found
+
+    @api.model
+    def _station_name(self, place):
+        """The address an earlier refill at the same pumps was given, when that one named the station."""
+        near = self.search([('kind', '=', 'refill'), ('latitude', '>', place['lat'] - 0.0015), ('latitude', '<', place['lat'] + 0.0015),
+                            ('longitude', '>', place['lng'] - 0.0015), ('longitude', '<', place['lng'] + 0.0015)], limit=50)
+        return next((e.location_name for e in near if STATION_NAMES.search(e.location_name or '')), False)
+
+    @api.model
+    def _build(self, vehicle, trips, start, end, found=None):
+        """Events of ``vehicle`` between two UTC times. An answered event is never touched again."""
+        self = self.sudo()
+        if found is None:
+            found = self._level_events(vehicle, start, end)
         Trip = self.env['ksw.water.trip']
         keep_from = start + LEAD
         vals_list = []
         for e in found:
             if e['end'] < keep_from:
                 continue
+            place = e.get('place') or {}
+            if e['kind'] == 'refill' and place and not place['named']:
+                place = dict(place, address=self._station_name(place) or place['address'])
             trip = trips.filtered(lambda t: t.start_time <= e['start'] and (not t.end_time or t.end_time >= e['start']))[-1:]
             driver = trip.driver_id or Trip._driver(False, vehicle, to_local(e['start']).date())
             vals_list.append({
                 'kind': e['kind'], 'start_time': e['start'], 'end_time': e['end'], 'level_before': e['before'],
                 'level_after': e['after'], 'change': e['change'], 'engine_off': e['engine_off'],
-                'tracker_silent': bool(e.get('silent')), 'location_name': where.get(e['end']) or where.get(e['start']) or False,
+                'tracker_silent': bool(e.get('silent')), 'location_name': place.get('address') or e['location'],
+                'latitude': place.get('lat') or 0, 'longitude': place.get('lng') or 0,
+                'stop_minutes': (place['end'] - place['start']).total_seconds() / 60 if place else 0,
                 'trip_id': trip.id or False, 'driver_id': driver.id or False,
                 'state': 'info' if e['kind'] == 'refill' else 'to_check'})
         for trip in trips.filtered('fuel_high'):
             vals_list.append({
                 'kind': 'trip', 'start_time': trip.start_time, 'end_time': trip.end_time, 'level_before': trip.fuel_start,
                 'level_after': trip.fuel_end, 'change': trip.fuel_end - trip.fuel_start, 'engine_off': False,
-                'tracker_silent': False, 'location_name': False, 'trip_id': trip.id, 'driver_id': trip.driver_id.id or False,
+                'tracker_silent': False, 'location_name': False, 'latitude': 0, 'longitude': 0, 'stop_minutes': 0, 'trip_id': trip.id, 'driver_id': trip.driver_id.id or False,
                 'state': 'to_check'})
         old = self.search([('vehicle_id', '=', vehicle.id), ('end_time', '>=', keep_from), ('start_time', '<=', end)])
         kept = self.browse()

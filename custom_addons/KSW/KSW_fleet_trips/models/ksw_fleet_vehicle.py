@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from odoo import _, api, fields, models
 
 
@@ -9,6 +11,7 @@ class KswFleetVehicle(models.Model):
     x_trip_ids = fields.One2many('ksw.water.trip', 'vehicle_id', 'Water Trips')
 
     x_fuel_event_count = fields.Integer('Diesel Events to Check', compute='_compute_fuel_event_count')
+    x_diesel_rate_text = fields.Char('Average Diesel', compute='_compute_diesel_rate_text')
     x_diesel_since = fields.Datetime('Diesel Recorded Since', compute='_compute_diesel_since')
 
     def _compute_fuel_event_count(self):
@@ -29,6 +32,19 @@ class KswFleetVehicle(models.Model):
             asset = vehicle.sudo().x_eagle_asset_id
             vehicle.x_diesel_since = asset and Reading.search([
                 ('asset_id', '=', asset.id), ('fuel_measured', '=', True)], order='reading_time', limit=1).reading_time
+
+    def _compute_diesel_rate_text(self):
+        """All the diesel of the last 30 days' trips over all their distance: one trip alone is too rough."""
+        since = fields.Date.context_today(self) - timedelta(days=30)
+        rows = {vehicle: values for vehicle, *values in self.env['ksw.water.trip'].sudo()._read_group(
+            [('vehicle_id', 'in', self.ids), ('state', '=', 'done'), ('fuel_measured', '=', True), ('km', '>', 0), ('date', '>=', since)],
+            ['vehicle_id'], ['fuel_per_100km:avg', 'litres_per_100km:avg', 'km:sum', '__count'])}
+        for vehicle in self:
+            rate, litres, km, count = rows.get(vehicle) or (0, 0, 0, 0)
+            values = {'rate': '%.1f' % rate, 'litres': '%.0f' % litres, 'km': '%.0f' % km, 'count': count}
+            vehicle.x_diesel_rate_text = not count and False or (
+                _('%(rate)s%% of the tank per 100 km (%(litres)s L), over %(count)s trips and %(km)s km.', **values) if litres
+                else _('%(rate)s%% of the tank per 100 km, over %(count)s trips and %(km)s km.', **values))
 
     def action_open_water_trips(self):
         self.ensure_one()
