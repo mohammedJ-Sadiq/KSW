@@ -1,7 +1,7 @@
 {
     'name': 'KSW - attendance leave',
     'category': 'Human Resources',
-    'version': '19.0.1.8.2',
+    'version': '19.0.1.9.0',
     'sequence': 1,
     'author': 'Mohammed Albadr',
     'summary': 'HR Attendance Leave for Odoo 19 Community Edition',

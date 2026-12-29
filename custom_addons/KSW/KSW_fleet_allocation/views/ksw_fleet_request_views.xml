@@ -60,6 +60,7 @@
             <form string="Vehicle Request">
                 <header>
                     <field name="x_ksw_can_act" invisible="1"/>
+                    <field name="x_can_cancel" invisible="1"/>
                     <field name="x_submit_for_review" invisible="1"/>
                     <field name="x_can_review" invisible="1"/>
                     <field name="x_waits_on_supervisor" invisible="1"/>
@@ -78,8 +79,8 @@
                             groups="KSW_fleet_allocation.group_fleet_allocation_gm"
                             invisible="not x_ksw_can_act or (state != 'submitted' or request_type != 'release' or not open_line_count)"/>
                     <button name="action_cancel" type="object" string="Cancel"
-                            invisible="not x_ksw_can_act or (state not in ('draft', 'submitted'))"
-                            confirm="Cancel this request?"/>
+                            invisible="not x_can_cancel"
+                            confirm="Cancel this request? A vehicle that has not reached the workshop yet stays with its department."/>
                     <button name="action_reset_draft" type="object" string="Back to Draft"
                             invisible="not x_ksw_can_act or (state != 'cancelled')"/>
                     <field name="state" invisible="1"/>

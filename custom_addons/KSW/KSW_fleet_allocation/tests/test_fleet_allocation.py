@@ -260,6 +260,74 @@ class TestFleetAllocation(TransactionCase):
         self.assertEqual(release.release_line_ids.status, 'holding')
         self.assertEqual(move.sudo().x_custody_request_ids.state, 'cancelled')
 
+    def _state(self, vehicle):
+        return vehicle.x_department_id, vehicle.x_allocation_state
+
+    def test_gm_cancels_a_decided_release_before_the_workshop_has_it(self):
+        """KSWCO VA/2026/0015: decided by mistake, closed at once, and no
+        button left to take it back."""
+        driver = self.env['hr.employee'].create({'name': 'FA Kept Driver'})
+        self.isuzu_a1._ksw_set_custodian(driver)
+        release = self._release(self.user_a, self.dept_a, self.isuzu_a1)
+        self._decide_release(release.release_line_ids, decision='holding')
+        checkup = self.isuzu_a1.x_checkup_request_id
+        self.assertEqual(release.state, 'done')
+        self.assertFalse(release.with_user(self.user_a).x_can_cancel)
+        with self.assertRaises(UserError):
+            release.with_user(self.user_a).action_cancel()
+        self.assertTrue(release.with_user(self.gm).x_can_cancel)
+        release.with_user(self.gm).action_cancel()
+        self.assertEqual(release.state, 'cancelled')
+        self.assertEqual(self._state(self.isuzu_a1), (self.dept_a, 'assigned'))
+        self.assertEqual(self.isuzu_a1.x_custodian_id, driver)
+        self.assertEqual(checkup.sudo().state, 'rejected')
+        self.assertEqual(release.sudo().release_line_ids.move_ids.state, 'cancelled')
+        self.assertFalse(release.sudo().activity_ids)
+        # A cancelled request may be deleted, and the vehicle released again.
+        release.with_user(self.gm).unlink()
+        self._release(self.user_a, self.dept_a, self.isuzu_a1)
+
+    def test_gm_cancels_the_movement_and_decides_again(self):
+        release = self._release(self.user_a, self.dept_a, self.isuzu_a1)
+        self._decide_release(release.release_line_ids, decision='holding')
+        move = release.sudo().release_line_ids.move_ids
+        self.assertFalse(move.with_user(self.user_a).x_can_cancel)
+        with self.assertRaises(UserError):
+            move.with_user(self.user_a).action_cancel()
+        self.assertTrue(move.with_user(self.gm).x_can_cancel)
+        move.with_user(self.gm).action_cancel()
+        self.assertEqual((release.state, release.release_line_ids.status), ('submitted', 'pending'))
+        self.assertTrue(release.with_user(self.gm).x_is_pending_my_action)
+        self.assertEqual(self._state(self.isuzu_a1), (self.dept_a, 'assigned'))
+        self._decide_release(release.release_line_ids, decision='keep', note='Needed')
+        self.assertEqual(release.state, 'done')
+
+    def test_no_cancel_once_the_workshop_received_it(self):
+        release = self._release(self.user_a, self.dept_a, self.isuzu_a1 | self.isuzu_a2)
+        self._decide_release(release.release_line_ids, decision='holding')
+        self.isuzu_a1.x_checkup_request_id.with_user(self.workshop).action_start()
+        self.assertFalse(release.with_user(self.gm).x_can_cancel)
+        with self.assertRaises(UserError):
+            release.with_user(self.gm).action_cancel()
+        moves = release.sudo().release_line_ids.move_ids
+        with self.assertRaises(UserError):
+            moves.filtered(lambda m: m.vehicle_id == self.isuzu_a1).with_user(self.gm).action_cancel()
+        # The other one has not left: it alone is called back.
+        moves.filtered(lambda m: m.vehicle_id == self.isuzu_a2).with_user(self.gm).action_cancel()
+        self.assertEqual(self._state(self.isuzu_a1)[1], 'holding')
+        self.assertEqual(self._state(self.isuzu_a2), (self.dept_a, 'assigned'))
+
+    def test_cancelled_release_gives_the_asking_department_its_slot_back(self):
+        release = self._release(self.user_a, self.dept_a, self.isuzu_a1)
+        addition = self._addition(self.user_b, self.dept_b, 'isuzu', 1)
+        line = addition.addition_line_ids
+        self._decide_release(release.release_line_ids, decision='transfer', addition_line_id=line.id)
+        self.assertEqual(line.open_quantity, 0)
+        release.with_user(self.gm).action_cancel()
+        self.assertEqual((line.open_quantity, addition.state), (1, 'submitted'))
+        self.assertFalse(self.isuzu_a1.x_reserved_department_id)
+        self.assertEqual(self._state(self.isuzu_a1), (self.dept_a, 'assigned'))
+
     def test_department_scope(self):
         request_b = self._addition(self.user_b, self.dept_b, 'trailer', 1)
         self.assertNotIn(request_b, self.env['ksw.fleet.request'].with_user(self.user_a).search([]))

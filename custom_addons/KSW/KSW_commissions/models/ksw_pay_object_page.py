@@ -41,13 +41,14 @@ class KswPayEntryPipeline(models.AbstractModel):
     def _ksw_pipeline(self, entries, paid=False):
         """{step: (count, amount)} for entering / returned / accounting / gm / approved / paid."""
         out = {k: [0, 0.0] for k in ('entering', 'returned', 'accounting', 'gm', 'approved', 'paid')}
+        paid_out = entries.sudo()._is_paid_out()
         for e in entries.sudo():
             if e.state == 'draft':
                 key = 'returned' if e.x_return_reason else 'entering'
             elif e.state == 'submitted':
                 key = 'gm' if e.x_acc_checked_by else 'accounting'
             elif e.state == 'approved':
-                key = 'paid' if paid or e.x_vacation_payslip_id else 'approved'
+                key = 'paid' if paid or e in paid_out else 'approved'
             else:
                 continue
             out[key][0] += 1

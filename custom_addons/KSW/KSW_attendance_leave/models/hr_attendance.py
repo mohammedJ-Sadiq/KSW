@@ -34,6 +34,7 @@ ATT_DAY_STATUS = [
     ('covered', 'On time off'),
     ('excused', 'Late/early excused'),
     ('rest', 'Rest day (paid)'),
+    ('rest_unpaid', 'Rest day (not paid)'),
     ('holiday', 'Public holiday'),
 ]
 ATT_EXCEPTIONS = ('late', 'early', 'late_early', 'missing', 'absent')
@@ -66,7 +67,7 @@ class HrAttendance(models.Model):
         string='Waiting for Me', compute='_compute_is_pending_my_action', search='_search_is_pending_my_action')
     x_day_status = fields.Selection(
         ATT_DAY_STATUS, string='Status', compute='_compute_day_status', store=True, index=True,
-        help='Present, late, left early, missing punch, absent, on time off, excused, paid rest day or public holiday.')
+        help='Present, late, left early, missing punch, absent, on time off, excused, rest day (paid or not) or public holiday.')
     x_in_label = fields.Char(string='In', compute='_compute_time_labels')
     x_out_label = fields.Char(string='Out', compute='_compute_time_labels')
     x_day_label = fields.Char(string='Day', compute='_compute_time_labels')
@@ -80,7 +81,7 @@ class HrAttendance(models.Model):
         """Punch times in the employee's time zone (HH:MM) and the day as words."""
         for att in self:
             tz = att.employee_id.sudo().resource_calendar_id.tz or att.employee_id.sudo().tz or 'UTC'
-            shown = att.x_day_status not in ('absent', 'covered', 'rest', 'holiday')
+            shown = att.x_day_status not in ('absent', 'covered', 'rest', 'rest_unpaid', 'holiday')
             fmt = lambda d: format_datetime(self.env, d, tz=tz, dt_format='HH:mm') if d and shown else ''
             att.x_in_label = fmt(att.check_in)
             # A single punch has no out time, missing or check-in only.
@@ -93,6 +94,7 @@ class HrAttendance(models.Model):
                  'x_net_is_absent', 'x_net_late_minutes', 'x_net_early_leave_minutes', 'x_late_minutes',
                  'x_early_leave_minutes', 'employee_id.x_check_in_only')
     def _compute_day_status(self):
+        unpaid_rest = self.filtered('x_is_weekend')._ksw_unpaid_rest_days()
         for att in self:
             late, early = att.x_net_late_minutes > 0, att.x_net_early_leave_minutes > 0
             # Every late or early minute of the day is covered by an approved
@@ -102,7 +104,7 @@ class HrAttendance(models.Model):
             if att.x_public_holiday_id:
                 status = 'holiday'
             elif att.x_is_weekend:
-                status = 'rest'
+                status = 'rest_unpaid' if att in unpaid_rest else 'rest'
             elif att.x_is_absent:
                 status = 'covered' if (att.x_is_covered or not att.x_net_is_absent) else 'absent'
             elif (att.check_in and att.check_out and att.check_in == att.check_out
@@ -122,6 +124,11 @@ class HrAttendance(models.Model):
                 status = 'excused' if fully_excused else 'present'
             att.x_day_status = status
             att.x_is_exception = status in ATT_EXCEPTIONS
+
+    def _ksw_unpaid_rest_days(self):
+        """The granted rest days of ``self`` that no payslip pays. The grant only
+        looks at the workdays around; payroll knows the rest (KSW_payroll)."""
+        return self.browse()
 
     x_leave_ids = fields.Many2many(
         'hr.leave',

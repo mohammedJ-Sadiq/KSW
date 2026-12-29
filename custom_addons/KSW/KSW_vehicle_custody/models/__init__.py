@@ -3,6 +3,7 @@ from . import ksw_vehicle_inspection
 from . import vehicle_receipt
 from . import handover_report_wizard
 from . import fleet_integration
+from . import custody_history
 from . import refuse_wizard
 from . import driver_change_wizard
 from . import request_overview

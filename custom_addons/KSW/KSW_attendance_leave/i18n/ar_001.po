@@ -1621,11 +1621,11 @@ msgstr "حاضر"
 #. module: KSW_attendance_leave
 #: model:ir.model.fields,help:KSW_attendance_leave.field_hr_attendance__x_day_status
 msgid ""
-"Present, late, left early, missing punch, absent, on time off, excused, paid"
-" rest day or public holiday."
+"Present, late, left early, missing punch, absent, on time off, excused, rest "
+"day (paid or not) or public holiday."
 msgstr ""
-"حاضر، متأخر، خرج مبكراً، بصمة ناقصة، غائب، في إجازة، معذور، راحة مدفوعة أو "
-"عطلة رسمية."
+"حاضر، متأخر، خرج مبكراً، بصمة ناقصة، غائب، في إجازة، معذور، يوم راحة (مدفوع "
+"أو غير مدفوع) أو عطلة رسمية."
 
 #. module: KSW_attendance_leave
 #: model:ir.model.fields.selection,name:KSW_attendance_leave.selection__hr_attendance__x_day_status__holiday
@@ -1636,6 +1636,21 @@ msgstr "عطلة رسمية"
 #: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_search_daily
 msgid "Rest Days and Holidays"
 msgstr "أيام الراحة والعطل"
+
+#. module: KSW_attendance_leave
+#: model:ir.model.fields.selection,name:KSW_attendance_leave.selection__hr_attendance__x_day_status__rest_unpaid
+msgid "Rest day (not paid)"
+msgstr "راحة غير مدفوعة"
+
+#. module: KSW_attendance_leave
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_leave.hr_attendance_view_form_daily
+msgid ""
+"<i class=\"fa fa-info-circle\" role=\"img\" aria-label=\"Not paid\" title=\"Not paid\"/>\n"
+"                        <span class=\"o_ksw_next_text\"><b class=\"me-1\">This rest day is not paid.</b>It falls between the end\n"
+"                            of the time off and the return to work, so the payslip does not include it.</span>"
+msgstr ""
+"<i class=\"fa fa-info-circle\" role=\"img\" aria-label=\"غير مدفوع\" title=\"غير مدفوع\"/>\n"
+"                        <span class=\"o_ksw_next_text\"><b class=\"me-1\">يوم الراحة هذا غير مدفوع.</b>يقع بين نهاية الإجازة والعودة إلى العمل، لذا لا يشمله كشف الراتب.</span>"
 
 #. module: KSW_attendance_leave
 #: model:ir.model.fields.selection,name:KSW_attendance_leave.selection__hr_attendance__x_day_status__rest

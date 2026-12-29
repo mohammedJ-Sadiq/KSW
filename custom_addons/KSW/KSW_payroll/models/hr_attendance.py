@@ -35,6 +35,41 @@ class HrAttendance(models.Model):
                      day=fields.Date.to_string(day), slip=slip.number or slip.display_name)
         return ''
 
+    def _ksw_unpaid_rest_days(self):
+        """Rest days between the end of a leave and the confirmed return: the
+        leave paid up to its last day and the payslip starts on the return, so
+        nothing pays them (KSWCO Dec 2026: "Rest day (paid)" on 4 and 5 Dec,
+        on neither of the employee's payslips)."""
+        unpaid = super()._ksw_unpaid_rest_days()
+        day_of = {att: att.date or att.check_in.date() for att in self if att.check_in}
+        if not day_of:
+            return unpaid
+        leaves = self.env['hr.leave'].sudo().search([
+            ('employee_id', 'in', self.employee_id.ids), ('state', '=', 'validate'),
+            ('x_return_state', '=', 'hr_confirmed'),
+            ('x_return_date', '>', min(day_of.values())),
+            ('request_date_to', '<', max(day_of.values()))])
+        Payslip = self.env['hr.payslip']
+        for att, day in day_of.items():
+            between = leaves.filtered(
+                lambda l: l.employee_id == att.employee_id and l.request_date_to < day < l.x_return_date)
+            if between:
+                first = day.replace(day=1)
+                last = day.replace(day=monthrange(day.year, day.month)[1])
+                if between & Payslip._ksw_confirmed_returns(att.employee_id, first, last):
+                    unpaid |= att
+        return unpaid
+
+    @api.model
+    def _ksw_refresh_rest_days(self, employees, date_from, date_to):
+        """Read the status of these rest days again: a return confirmed, moved
+        or taken back changes it, and no field links the day to the leave."""
+        rows = self.sudo().search([
+            ('employee_id', 'in', employees.ids), ('x_is_weekend', '=', True),
+            ('date', '>=', date_from), ('date', '<=', date_to)])
+        for name in ('x_day_status', 'x_is_exception'):
+            self.env.add_to_compute(self._fields[name], rows)
+
     x_currency_id = fields.Many2one(
         'res.currency',
         string='Currency',

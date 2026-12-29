@@ -97,7 +97,8 @@ class KswVehicleReplacementWizard(models.TransientModel):
         domain = [('x_is_own_fleet', '=', True), ('x_allocation_state', '=', 'assigned'),
                   ('vehicle_type', '!=', 'tank'), ('x_custodian_id', '!=', False)]
         if not (Form._is_hr() or Form._is_admin()):
-            domain.append(('x_department_id', 'in', self.env.user._ksw_fleet_department_ids()))
+            # Named on him, as in Change a Driver: not the departments under them.
+            domain.append(('x_department_id', 'in', self.env.user.sudo().x_fleet_department_ids.ids))
         vehicles = self._usable(self.env['ksw.fleet.vehicle'].sudo().search(domain))
         vehicles = vehicles.filtered(lambda v: not self._repair_of(v).x_replacement_vehicle_id
                                      and not (self._repair_of(v) and self._repair_of(v)._ksw_waiting_gm_replacement()))

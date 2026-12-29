@@ -23,6 +23,7 @@ DAY_STATUS = {
     'holiday':    ('Public holiday', 'عطلة رسمية', 'kd-muted', 'rest'),
     'unpaid':     ('Unpaid time off', 'إجازة غير مدفوعة', 'neg', 'leave'),
     'rest_lost':  ('Rest day, not paid', 'راحة غير مدفوعة', 'neg', 'absent'),
+    'rest_unpaid': ('Rest day, not paid', 'راحة غير مدفوعة', 'neg', 'rest'),
     'settled':    ('Paid with the vacation', 'صُرف مع الإجازة', 'kd-muted', 'leave'),
     'none':       ('No record', 'لا يوجد سجل', 'neg', 'absent'),
     'outside':    ('Not employed', 'خارج مدة العقد', 'kd-muted', ''),
@@ -244,7 +245,7 @@ class AttendanceReportWizard(models.TransientModel):
             # Days the payslip leaves out for another reason than attendance.
             if key == 'outside':
                 totals['outside_days'] += 1
-            elif key == 'settled' or (leave and leave.holiday_status_id.is_annual_leave):
+            elif key in ('settled', 'rest_unpaid') or (leave and leave.holiday_status_id.is_annual_leave):
                 totals['vacation_days'] += 1
             for column in ('late', 'early', 'worked', 'deduction'):
                 totals[column] += row[column]

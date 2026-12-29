@@ -359,7 +359,8 @@
                             <field name="vehicle_id"/>
                             <field name="date_from"/>
                             <field name="date_to"/>
-                            <field name="source"/>
+                            <field name="x_document_ref" column_invisible="1"/>
+                            <field name="source" widget="ksw_custody_document"/>
                         </list>
                     </field>
                 </page>
@@ -401,6 +402,13 @@
                         invisible="not x_inspection_count">
                     <field name="x_inspection_count" widget="statinfo" string="Inspections"/>
                 </button>
+            </xpath>
+            <!-- The number opens the workshop request or handover form. -->
+            <xpath expr="//field[@name='x_custody_ids']/list/field[@name='source']" position="before">
+                <field name="x_document_ref" column_invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='x_custody_ids']/list/field[@name='source']" position="attributes">
+                <attribute name="widget">ksw_custody_document</attribute>
             </xpath>
             <!-- A visit leaves the custodian in place; the vehicle says where it is. -->
             <xpath expr="//sheet/*[1]" position="before">

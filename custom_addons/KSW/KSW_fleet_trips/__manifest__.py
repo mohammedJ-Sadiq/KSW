@@ -1,6 +1,6 @@
 {
     'name': 'KSW Water Trips',
-    'version': '19.0.1.4.0',
+    'version': '19.0.1.5.0',
     'author': 'Mohammed Albadr',
     'category': 'Operations/Fleet',
     'summary': 'Each water trip (fill, deliver, back) with its distance, times and diesel',
@@ -19,9 +19,11 @@ to a client, dispenses there and comes back. One delivery note is one trip.
 * Diesel events: a drop while parked, a trip far above its usual use, a sensor
   that does not move. The department's manager and his assistants are notified,
   find them on Home, and one of them answers.
+* A stop at known fuel pumps where the gauge shows no refill asks for the
+  receipt. Receipts give the true consumption, from full tank to full tank.
 * Runs without a delivery note, and notes without a run, are listed as such.
 """,
-    'depends': ['KSW_fleet_allocation_eagle', 'KSW_ext_sync', 'KSW_water_delivery', 'KSW_notifications'],
+    'depends': ['KSW_form_guide', 'KSW_fleet_allocation_eagle', 'KSW_ext_sync', 'KSW_water_delivery', 'KSW_notifications'],
     'data': [
         'security/security.xml',
         'security/ir.model.access.csv',

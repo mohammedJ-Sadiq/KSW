@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="KSW_vehicle_custody.CustodyDocumentField">
+        <Many2One t-if="link" t-props="link"/>
+        <span t-else="" t-esc="text"/>
+    </t>
+</templates>

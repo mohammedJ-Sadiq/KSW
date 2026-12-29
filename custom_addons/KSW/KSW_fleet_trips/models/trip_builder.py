@@ -19,6 +19,7 @@ STOP_KM = 0.25           # positions this close together are one stop
 STOP_MIN = 6             # a shorter stop is traffic
 SAME_PLACE_KM = 0.5      # queueing, then dispensing a few metres on, is one stop
 NEAR_CLIENT_KM = 1.0     # stopped at the client (camps and rigs are large)
+PUMP_KM = 0.15           # stopped at the pumps: every refill of T147 was within 50 m of the others there
 YARD_KM = 5.0            # a run that stays nearer than this is a yard errand unless a client is there
 NOTE_EARLY = timedelta(hours=10)     # the note is issued up to this long before the truck leaves ...
 NOTE_LATE = timedelta(hours=4)       # ... or typed up to this long after it left
@@ -138,6 +139,23 @@ def event_place(points, event):
     # The address changes with every few metres; the one that names the station says most.
     named = [a for a in there if STATION_NAMES.search(a)] if event['kind'] == 'refill' else []
     return dict(stop, address=(named or there[len(there) // 2:] or [''])[0], named=bool(named))
+
+
+def pump_stops(points, pumps):
+    """The finished stops at known fuel pumps, ``pumps`` being [(lat, lng)]: like ``event_place``."""
+    if not points or not pumps:
+        return []
+    pts = [(_iso_to_dt(p['t']), p['lat'], p['lng'], p.get('addr') or '') for p in points]
+    found = []
+    for stop in find_stops(pts):
+        if stop['end'] >= pts[-1][0]:
+            continue        # still there
+        if min(haversine_km(stop['lat'], stop['lng'], lat, lng) for lat, lng in pumps) > PUMP_KM:
+            continue
+        there = [p[3] for p in pts if stop['start'] <= p[0] <= stop['end'] and p[3]]
+        named = [a for a in there if STATION_NAMES.search(a)]
+        found.append(dict(stop, address=(named or there or [''])[0], named=bool(named)))
+    return found
 
 
 def pair_cost(note, run, located, learned):

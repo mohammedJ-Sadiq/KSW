@@ -1718,6 +1718,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_leave_commission_entry__batch_state__approved
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_batch__state__approved
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_entry__state__approved
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_entry__x_pay_status__approved
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_run__state__approved
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_sub_batch__state__approved
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_submission__state__approved
@@ -3298,6 +3299,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_leave_commission_entry__batch_state__draft
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_batch__state__draft
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_entry__state__draft
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_entry__x_pay_status__draft
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_sales_commission_sheet__state__draft
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_search
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_sales_commission_sheet_search
@@ -5990,6 +5992,7 @@ msgstr ""
 #. odoo-python
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_line__x_paid
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_run__state__paid
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_entry__x_pay_status__paid
 #: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__paid_count
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_bank_file__follow_state__paid
@@ -7434,6 +7437,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_commissions/models/ksw_pay_batch_export.py:0
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_entry__state
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_entry__x_pay_status
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.employee_review_sections
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_search
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_search
@@ -7579,6 +7583,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_leave_commission_entry__batch_state__submitted
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_batch__state__submitted
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_entry__state__submitted
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_entry__x_pay_status__submitted
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_batch_search
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_submission_search
 msgid "Submitted"

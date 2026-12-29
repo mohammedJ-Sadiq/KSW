@@ -677,6 +677,25 @@ class TestVehicleCustody(TransactionCase):
         self._hand_over(self._receive(self.env['ksw.workshop.request'].browse(wizard.action_confirm()['res_id'])))
         self.assertEqual(self.truck.x_custodian_id, rookie)
 
+    def test_lists_offer_the_named_department_only(self):
+        """KSWCO: the GM is named on Sales, above three branches with their
+        own supervisors: he was offered 115 vehicles instead of Sales' 6."""
+        branch = self.env['hr.department'].create(
+            {'name': 'VC Branch', 'parent_id': self.dept_a.id, 'x_fleet_holder': True})
+        theirs = self.env['ksw.fleet.vehicle'].create(
+            {'name': 'VC-IS8', 'vehicle_type': 'isuzu', 'x_department_id': branch.id})
+        theirs._ksw_set_custodian(self.trailer_driver)
+        for model in ('ksw.vehicle.driver.change.wizard', 'ksw.vehicle.replacement.wizard'):
+            Wizard = self.env[model]
+            mine = Wizard.with_user(self.user_a).new({}).allowed_vehicle_ids._origin.ids
+            self.assertIn(self.truck.id, mine)
+            self.assertNotIn(theirs.id, mine)
+            self.assertIn(theirs.id, Wizard.with_user(self.hr).new({}).allowed_vehicle_ids._origin.ids)
+        with self.assertRaises(UserError):
+            self._wizard(self.khalid, theirs).action_confirm()
+        # What the branch waits for still reaches whoever is named above it.
+        self.assertIn(self.user_a, branch._ksw_fleet_users())
+
     def test_hr_allows_one_driver_two_vehicles(self):
         other = self.env['ksw.fleet.vehicle'].create({'name': 'VC-IS4', 'vehicle_type': 'isuzu',
                                                       'x_department_id': self.dept_a.id})

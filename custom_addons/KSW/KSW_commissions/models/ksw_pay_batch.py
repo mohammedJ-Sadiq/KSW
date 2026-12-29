@@ -1606,6 +1606,14 @@ class KswPayEntry(models.Model):
         string='Paid on Vacation',
     )
 
+    # What the lists show as the row's status. ``state`` stops at Approved
+    # (the approval), so a row already paid inside a month that is still open
+    # read "Approved" (KSWCO PB000219, Dec 2026).
+    x_pay_status = fields.Selection(
+        BATCH_STATES + [('paid', 'Paid')],
+        compute='_compute_pay_status', compute_sudo=True, string='Status',
+    )
+
     # The days an imported figure covers. A month's driver trips can be
     # paid in pieces — a sub-batch for 16–30 Sep, the batch's own import
     # for the days no sub-batch took — and each piece has to say which
@@ -1956,6 +1964,20 @@ class KswPayEntry(models.Model):
                 sum(rows.mapped('amount')),
                 ', '.join(rows.component_id.mapped('name'))))
         return '\n'.join(lines) or False
+
+    @api.depends('state', 'x_vacation_payslip_id', 'batch_id.run_id.state')
+    def _compute_pay_status(self):
+        # _origin: while the list is being typed in, the form recomputes on
+        # unsaved copies of the rows, which are never in a set of saved ones.
+        paid = set(self._origin._is_paid_out().ids)
+        for rec in self:
+            rec.x_pay_status = 'paid' if rec._origin.id in paid else rec.state
+
+    def _is_paid_out(self):
+        """The approved rows whose money already went out: on a vacation
+        payslip, or by the month (all of it, or his own line)."""
+        approved = self.filtered(lambda e: e.state == 'approved')
+        return approved.filtered('x_vacation_payslip_id') | approved._paid_by_run()
 
     @api.depends('x_vacation_payslip_id')
     def _compute_vacation_settlement(self):

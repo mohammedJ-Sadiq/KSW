@@ -284,7 +284,7 @@ class BiometricAttendanceSyncKSW(models.AbstractModel):
         later failure rolls the whole run back instead of leaving it half
         applied.  Odoo also forbids committing from inside a test.
 
-        Two fixes over upstream:
+        Three fixes over upstream:
 
         1. Night-shift crash: upstream extracts only hour/minute from
            ref_schedule['end'] and places it on grant_day, discarding the
@@ -301,6 +301,12 @@ class BiometricAttendanceSyncKSW(models.AbstractModel):
            days in each direction instead of requiring the exact adjacent day.
            The attendance query is widened by the same window so those earlier
            days are actually in memory.
+
+        3. Weekend cut by the period: a block is judged whole even when
+           ``date_from`` / ``date_to`` falls inside it. The nightly re-check
+           starts on any weekday; starting on the Saturday of a 40h week, it
+           took Friday for "the workday before" and deleted the Saturday of
+           anybody absent on Sunday. Only days inside the period are written.
         """
         helper = self.env['biometric.schedule.helper']
         HrAttendance = self.env['hr.attendance']
@@ -313,9 +319,9 @@ class BiometricAttendanceSyncKSW(models.AbstractModel):
             all_attendances = HrAttendance.search([
                 ('employee_id', '=', emp.id),
                 ('check_in', '>=', dt.combine(
-                    date_from - timedelta(days=_ADJACENT_WINDOW), dt.min.time())),
+                    date_from - timedelta(days=2 * _ADJACENT_WINDOW), dt.min.time())),
                 ('check_in', '<', dt.combine(
-                    date_to + timedelta(days=_ADJACENT_WINDOW + 1), dt.min.time())),
+                    date_to + timedelta(days=2 * _ADJACENT_WINDOW + 1), dt.min.time())),
                 '|',
                 ('x_is_absent', '=', False),
                 ('x_is_covered', '=', True),  # covered absences count as attended for weekend grant
@@ -336,11 +342,20 @@ class BiometricAttendanceSyncKSW(models.AbstractModel):
                     current += timedelta(days=1)
                     continue
 
-                weekend_start = current
-                weekend_end = current
-                while (weekend_end + timedelta(days=1)) <= date_to \
-                        and not helper.is_scheduled_workday(emp, weekend_end + timedelta(days=1)):
+                # The whole block, also where it runs past the period (at
+                # most _ADJACENT_WINDOW days: a schedule without workdays has
+                # no end). grant_from / grant_to: the part to write.
+                weekend_start = weekend_end = current
+                first = date_from - timedelta(days=_ADJACENT_WINDOW)
+                last = date_to + timedelta(days=_ADJACENT_WINDOW)
+                while weekend_start > first and not helper.is_scheduled_workday(
+                        emp, weekend_start - timedelta(days=1)):
+                    weekend_start -= timedelta(days=1)
+                while weekend_end < last and not helper.is_scheduled_workday(
+                        emp, weekend_end + timedelta(days=1)):
                     weekend_end += timedelta(days=1)
+                grant_from = max(weekend_start, date_from)
+                grant_to = min(weekend_end, date_to)
 
                 # Grant decision: the workday IMMEDIATELY before or after
                 # the block must be attended.  The 5-day window is used
@@ -355,9 +370,9 @@ class BiometricAttendanceSyncKSW(models.AbstractModel):
                         ('employee_id', '=', emp.id),
                         ('x_is_weekend', '=', True),
                         ('check_in', '>=', dt.combine(
-                            weekend_start, dt.min.time())),
+                            grant_from, dt.min.time())),
                         ('check_in', '<', dt.combine(
-                            weekend_end + timedelta(days=1), dt.min.time())),
+                            grant_to + timedelta(days=1), dt.min.time())),
                     ])
                     if stale:
                         total_revoked += len(stale)
@@ -384,8 +399,8 @@ class BiometricAttendanceSyncKSW(models.AbstractModel):
 
                 if nearest_before is not None or nearest_after is not None:
                     ref_day = nearest_before if nearest_before is not None else nearest_after
-                    grant_day = weekend_start
-                    while grant_day <= weekend_end:
+                    grant_day = grant_from
+                    while grant_day <= grant_to:
                         if grant_day not in existing_dates:
                             ref_schedule = (
                                 helper.get_employee_day_schedule(emp, nearest_before, emp_tz)

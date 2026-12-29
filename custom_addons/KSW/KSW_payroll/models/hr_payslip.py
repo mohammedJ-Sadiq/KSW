@@ -716,36 +716,42 @@ class HrPayslip(models.Model):
         Leaves whose vacation payslip IS the current payslip are excluded
         (so the vacation payslip itself is never affected).
         """
-        Leave = self.env['hr.leave'].sudo()
         if not payslip.employee_id or not payslip.date_from or not payslip.date_to:
-            return Leave
-
-        confirmed_leaves = Leave.search([
-            ('employee_id', '=', payslip.employee_id.id),
-            ('state', '=', 'validate'),
-            ('x_return_state', '=', 'hr_confirmed'),
-            ('x_return_date', '!=', False),
-            ('request_date_from', '<=', payslip.date_to),
-            ('request_date_to', '>=', payslip.date_from),
-        ])
+            return self.env['hr.leave'].sudo()
+        confirmed_leaves = self._ksw_confirmed_returns(
+            payslip.employee_id, payslip.date_from, payslip.date_to)
 
         # Exclude leaves where this payslip is one of the vacation payslips
         if payslip.id:
             confirmed_leaves = confirmed_leaves.filtered(
                 lambda l: payslip.id not in l.x_vacation_payslip_ids.ids
             )
+        return confirmed_leaves.sorted('x_return_date')[-1:]
+
+    @api.model
+    def _ksw_confirmed_returns(self, employee, date_from, date_to):
+        """The employee's leaves overlapping the period whose confirmed return
+        its payslip starts from. The attendance reads the same rule to say
+        which rest days are not paid (hr.attendance._ksw_unpaid_rest_days)."""
+        confirmed_leaves = self.env['hr.leave'].sudo().search([
+            ('employee_id', '=', employee.id),
+            ('state', '=', 'validate'),
+            ('x_return_state', '=', 'hr_confirmed'),
+            ('x_return_date', '!=', False),
+            ('request_date_from', '<=', date_to),
+            ('request_date_to', '>=', date_from),
+        ])
         # An unpaid leave that began inside this period with no settlement
         # of it in the period (unpaid leaves before Sep 2026 had none,
         # KSWCO SLIP/13329): nothing paid the days before departure, so this
         # payslip still reads them from attendance, as it always did.
-        confirmed_leaves = confirmed_leaves.filtered(
+        return confirmed_leaves.filtered(
             lambda l: not self.env['hr.leave']._is_unpaid_settlement(l)
-            or l.request_date_from < payslip.date_from
+            or l.request_date_from < date_from
             or l.x_vacation_payslip_ids.filtered(
                 lambda s: s.state != 'cancel' and not s.x_is_vacation_preview
-                and s.date_from <= payslip.date_to
-                and s.date_to >= payslip.date_from))
-        return confirmed_leaves.sorted('x_return_date')[-1:]
+                and s.date_from <= date_to
+                and s.date_to >= date_from))
 
     def _ksw_return_reason(self, leave):
         """Why the days before the return are not paid on this payslip."""

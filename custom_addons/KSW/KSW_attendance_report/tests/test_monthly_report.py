@@ -144,6 +144,23 @@ class TestMonthlyReport(TransactionCase):
         figure, = self._month()['payslips']
         self.assertEqual((round(figure['due']), figure['difference']), (round(due), 0.0))
 
+    def test_rest_day_no_payslip_pays_says_so(self):
+        """Between the end of a vacation and the return (KSWCO, Dec 2026)."""
+        begin = datetime.combine(self.workday, datetime.min.time()) + timedelta(hours=5)
+        rest = self.env['hr.attendance'].create({
+            'employee_id': self.emp.id, 'check_in': begin, 'check_out': begin + timedelta(hours=8),
+            'x_is_weekend': True, 'x_weekend_granted': True})
+        self.assertEqual(self._day(self._month(), self.workday)['key'], 'rest')
+        with patch.object(type(rest), '_ksw_unpaid_rest_days', lambda rows: rows):
+            rest._compute_day_status()
+            self.env.flush_all()
+        month = self._month()
+        row = self._day(month, self.workday)
+        self.assertEqual(row['key'], 'rest_unpaid')
+        self.assertIn('not paid', row['status'])
+        self.assertFalse(row['deduction'], 'left out of the pay period, not an absence')
+        self.assertEqual(month['totals']['rest'], 1)
+
     def test_payslip_that_differs(self):
         self._punch(self.workday, 8, 16)
         due = self._month()['totals']['deduction']

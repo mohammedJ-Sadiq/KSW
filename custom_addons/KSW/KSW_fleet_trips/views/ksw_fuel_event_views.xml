@@ -12,6 +12,8 @@
                 <field name="level_after"/>
                 <field name="change"/>
                 <field name="litres" optional="show" invisible="not litres"/>
+                <field name="receipt_litres" optional="show" invisible="not receipt_litres"/>
+                <field name="odometer_km" optional="hide" invisible="not odometer_km"/>
                 <field name="driver_id" optional="show"/>
                 <field name="department_id" optional="hide"/>
                 <field name="trip_id" optional="hide"/>
@@ -32,8 +34,13 @@
             <form create="0" delete="0">
                 <header>
                     <field name="x_can_answer" invisible="1"/>
-                    <button name="action_explained" type="object" string="Explained" class="btn-primary" invisible="not x_can_answer"/>
-                    <button name="action_problem" type="object" string="Real Problem" invisible="not x_can_answer"/>
+                    <field name="x_can_enter_receipt" invisible="1"/>
+                    <button name="action_receipt" type="object" string="Save the Receipt" class="btn-primary"
+                            invisible="not x_can_answer or kind != 'station'"/>
+                    <button name="action_no_fill" type="object" string="No Diesel Filled" invisible="not x_can_answer or kind != 'station'"/>
+                    <button name="action_explained" type="object" string="Explained" class="btn-primary"
+                            invisible="not x_can_answer or kind == 'station'"/>
+                    <button name="action_problem" type="object" string="Real Problem" invisible="not x_can_answer or kind == 'station'"/>
                     <button name="action_open_map" type="object" string="Show on the Map" icon="fa-map-marker" invisible="not latitude"/>
                     <button name="action_open_readings" type="object" string="Diesel Around the Event" icon="fa-line-chart"/>
                     <field name="state" widget="statusbar" statusbar_visible="to_check,explained" invisible="state == 'info'"/>
@@ -47,8 +54,9 @@
                             <field name="end_time"/>
                             <field name="level_before"/>
                             <field name="level_after"/>
-                            <field name="change" invisible="kind == 'sensor'"/>
+                            <field name="change" invisible="kind in ('sensor', 'station')"/>
                             <field name="litres" invisible="not litres"/>
+                            <field name="odometer_km" invisible="not odometer_km"/>
                             <field name="engine_off" invisible="kind != 'drop'"/>
                             <field name="tracker_silent" invisible="not tracker_silent"/>
                         </group>
@@ -62,7 +70,22 @@
                             <field name="stop_minutes" invisible="not stop_minutes"/>
                         </group>
                     </group>
-                    <p class="text-muted" invisible="state != 'to_check'">
+                    <group string="Receipt" invisible="kind not in ('refill', 'station')">
+                        <group>
+                            <field name="receipt_litres" readonly="not x_can_enter_receipt"/>
+                            <field name="receipt_odometer" readonly="not x_can_enter_receipt"/>
+                            <field name="receipt_full" readonly="not x_can_enter_receipt"/>
+                        </group>
+                        <group>
+                            <field name="km_since_fill" invisible="not km_since_fill"/>
+                            <field name="receipt_text" nolabel="1" colspan="2" invisible="not receipt_text"/>
+                        </group>
+                    </group>
+                    <p class="text-muted" invisible="state != 'to_check' or kind != 'station'">
+                        The truck stood at the pumps and the gauge shows no refill. A small one, or one into a full tank, never shows:
+                        enter the litres from the receipt, or say that no diesel was filled.
+                    </p>
+                    <p class="text-muted" invisible="state != 'to_check' or kind == 'station'">
                         A reading is a question, not a proof: the sensor, the slope of the parking place or a repair can explain it.
                         Ask the driver and check the gauge before answering.
                     </p>
@@ -91,7 +114,11 @@
                 <separator/>
                 <filter string="Diesel Drops" name="filter_drop" domain="[('kind', '=', 'drop')]"/>
                 <filter string="Refills" name="filter_refill" domain="[('kind', '=', 'refill')]"/>
+                <filter string="Fuel Station Stops" name="filter_station" domain="[('kind', '=', 'station')]"/>
                 <filter string="Without Refills" name="filter_no_refill" domain="[('kind', '!=', 'refill')]"/>
+                <separator/>
+                <filter string="Receipt Missing" name="filter_no_receipt"
+                        domain="[('kind', 'in', ('refill', 'station')), ('receipt_litres', '=', 0), ('state', 'in', ('info', 'to_check'))]"/>
                 <separator/>
                 <filter string="Date" name="filter_date" date="start_time"/>
                 <group>
@@ -109,11 +136,12 @@
         <field name="name">Diesel Events</field>
         <field name="res_model">ksw.fuel.event</field>
         <field name="view_mode">list,form</field>
-        <field name="context">{'search_default_filter_no_refill': 1}</field>
+        <field name="context">{}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No diesel events</p>
-            <p>A sudden drop of the level, a trip far above its usual use or a sensor that stopped moving appears here, and on
-               the Home page of the department's manager and his assistants.</p>
+            <p>A sudden drop of the level, a trip far above its usual use, a sensor that stopped moving or a stop at a fuel
+               station without a visible refill appears here, and on the Home page of the department's manager and his assistants.
+               Refills are listed for information: enter their receipts to get the true consumption.</p>
         </field>
     </record>
 

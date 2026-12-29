@@ -605,7 +605,8 @@
                 <field name="employee_id"/>
                 <field name="date_from"/>
                 <field name="date_to"/>
-                <field name="source"/>
+                <field name="x_document_ref" column_invisible="1"/>
+                <field name="source" widget="ksw_custody_document"/>
             </list>
         </field>
     </record>

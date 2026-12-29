@@ -16,7 +16,7 @@
             <list string="Daily Attendance" create="0" edit="0" delete="0" default_order="check_in desc"
                   decoration-danger="x_day_status in ('absent', 'missing')"
                   decoration-warning="x_day_status in ('late', 'early', 'late_early')"
-                  decoration-muted="x_day_status in ('rest', 'holiday')">
+                  decoration-muted="x_day_status in ('rest', 'rest_unpaid', 'holiday')">
                 <header>
                     <button name="%(action_ksw_attendance_correction)d" type="action" string="Add Attendance"
                             display="always" class="btn-secondary" icon="fa-plus"
@@ -30,7 +30,7 @@
                 <field name="x_day_status" widget="badge"
                        decoration-success="x_day_status in ('present', 'excused')"
                        decoration-info="x_day_status in ('covered', 'rest', 'holiday')"
-                       decoration-warning="x_day_status in ('late', 'early', 'late_early')"
+                       decoration-warning="x_day_status in ('late', 'early', 'late_early', 'rest_unpaid')"
                        decoration-danger="x_day_status in ('absent', 'missing')"/>
                 <field name="x_in_label" string="In"/>
                 <field name="x_out_label" string="Out"/>
@@ -61,7 +61,7 @@
                 <filter name="absent" string="Absent" domain="[('x_day_status', '=', 'absent')]"/>
                 <filter name="late_early" string="Late or Left Early" domain="[('x_day_status', 'in', ('late', 'early', 'late_early'))]"/>
                 <filter name="time_off" string="On Time Off or Excused" domain="[('x_day_status', 'in', ('covered', 'excused'))]"/>
-                <filter name="rest" string="Rest Days and Holidays" domain="[('x_day_status', 'in', ('rest', 'holiday'))]"/>
+                <filter name="rest" string="Rest Days and Holidays" domain="[('x_day_status', 'in', ('rest', 'rest_unpaid', 'holiday'))]"/>
                 <separator/>
                 <filter name="today" string="Today" domain="[('date', '=', context_today().strftime('%Y-%m-%d'))]"/>
                 <filter name="this_month" string="This Month"
@@ -119,7 +119,7 @@
                         <field name="x_day_status" widget="badge"
                                decoration-success="x_day_status in ('present', 'excused')"
                                decoration-info="x_day_status in ('covered', 'rest', 'holiday')"
-                               decoration-warning="x_day_status in ('late', 'early', 'late_early')"
+                               decoration-warning="x_day_status in ('late', 'early', 'late_early', 'rest_unpaid')"
                                decoration-danger="x_day_status in ('absent', 'missing')"/>
                     </div>
                     <field name="x_missing_decision" invisible="1"/>
@@ -163,6 +163,11 @@
                         <i class="fa fa-check-circle" role="img" aria-label="Excused" title="Excused"/>
                         <span class="o_ksw_next_text"><b class="me-1">Came to work, late or early excused.</b>An approved
                             late or early excuse covers the minutes: nothing is deducted.</span>
+                    </div>
+                    <div class="o_ksw_next o_ksw_next_warn" invisible="x_day_status != 'rest_unpaid'">
+                        <i class="fa fa-info-circle" role="img" aria-label="Not paid" title="Not paid"/>
+                        <span class="o_ksw_next_text"><b class="me-1">This rest day is not paid.</b>It falls between the end
+                            of the time off and the return to work, so the payslip does not include it.</span>
                     </div>
                     <div class="o_ksw_next" invisible="x_day_status not in ('rest', 'holiday')">
                         <i class="fa fa-check-circle" role="img" aria-label="Paid day off" title="Paid day off"/>

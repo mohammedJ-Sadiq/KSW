@@ -2546,3 +2546,47 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_fleet_allocation.field_ksw_fleet_allocate_wizard__after_checkup_vehicle_ids
 msgid "After Checkup Vehicle"
 msgstr ""
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/ksw_fleet_move.py:0
+msgid "%s can no longer be called back: the workshop has received it, or it has moved on since. Give it to a department from the Holding pool."
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/ksw_fleet_move.py:0
+msgid "The GM cancelled it before the vehicle came in."
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/ksw_fleet_move.py:0
+msgid "The GM cancelled sending <b>%(v)s</b> to the workshop: it stays with <b>%(d)s</b>."
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/ksw_fleet_request.py:0
+msgid "%(r)s cannot be cancelled: %(v)s already reached the workshop or moved on. Give it to a department from the Holding pool."
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_request_form
+msgid "Cancel this request? A vehicle that has not reached the workshop yet stays with its department."
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_move_list
+msgid "Cancel this movement? The vehicle stays where it was."
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_move_form
+msgid "Cancel Sending to Workshop"
+msgstr ""
+
+#. module: KSW_fleet_allocation
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_move_form
+msgid "Cancel sending it to the workshop? The vehicle stays with its department, and its release waits for the GM's decision again."
+msgstr ""

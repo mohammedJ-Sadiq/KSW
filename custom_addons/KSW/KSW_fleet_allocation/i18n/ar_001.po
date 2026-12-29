@@ -2603,3 +2603,47 @@ msgstr "أُعطيت <b>%(v)s</b> إلى <b>%(d)s</b>: ما زالت في فحص
 #: model:ir.model.fields,field_description:KSW_fleet_allocation.field_ksw_fleet_allocate_wizard__after_checkup_vehicle_ids
 msgid "After Checkup Vehicle"
 msgstr "مركبات تُعطى بعد الفحص"
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/ksw_fleet_move.py:0
+msgid "%s can no longer be called back: the workshop has received it, or it has moved on since. Give it to a department from the Holding pool."
+msgstr "لم يعد بالإمكان التراجع عن %s: استلمتها الورشة أو نُقلت بعد ذلك. أعطها لقسم من الاحتياط."
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/ksw_fleet_move.py:0
+msgid "The GM cancelled it before the vehicle came in."
+msgstr "ألغاه المدير العام قبل وصول المركبة."
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/ksw_fleet_move.py:0
+msgid "The GM cancelled sending <b>%(v)s</b> to the workshop: it stays with <b>%(d)s</b>."
+msgstr "ألغى المدير العام إرسال <b>%(v)s</b> إلى الورشة: تبقى لدى <b>%(d)s</b>."
+
+#. module: KSW_fleet_allocation
+#. odoo-python
+#: code:addons/KSW_fleet_allocation/models/ksw_fleet_request.py:0
+msgid "%(r)s cannot be cancelled: %(v)s already reached the workshop or moved on. Give it to a department from the Holding pool."
+msgstr "لا يمكن إلغاء %(r)s: وصلت %(v)s إلى الورشة أو نُقلت بعد ذلك. أعطها لقسم من الاحتياط."
+
+#. module: KSW_fleet_allocation
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_request_form
+msgid "Cancel this request? A vehicle that has not reached the workshop yet stays with its department."
+msgstr "هل تريد إلغاء هذا الطلب؟ المركبة التي لم تصل إلى الورشة بعد تبقى لدى قسمها."
+
+#. module: KSW_fleet_allocation
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_move_list
+msgid "Cancel this movement? The vehicle stays where it was."
+msgstr "هل تريد إلغاء هذه الحركة؟ ستبقى المركبة حيث كانت."
+
+#. module: KSW_fleet_allocation
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_move_form
+msgid "Cancel Sending to Workshop"
+msgstr "إلغاء الإرسال إلى الورشة"
+
+#. module: KSW_fleet_allocation
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_allocation.view_ksw_fleet_move_form
+msgid "Cancel sending it to the workshop? The vehicle stays with its department, and its release waits for the GM's decision again."
+msgstr "هل تريد إلغاء إرسالها إلى الورشة؟ تبقى المركبة لدى قسمها، ويعود طلب الاستغناء عنها بانتظار قرار المدير العام."

@@ -224,9 +224,9 @@
                                     <field name="quantity" sum="Total"/>
                                     <field name="reason" optional="show"/>
                                     <field name="amount" sum="Total Amount"/>
-                                    <field name="state" widget="badge"
-                                           decoration-info="state == 'submitted'"
-                                           decoration-success="state == 'approved'"/>
+                                    <field name="x_pay_status" widget="badge"
+                                           decoration-info="x_pay_status in ['submitted', 'approved']"
+                                           decoration-success="x_pay_status == 'paid'"/>
                                     <field name="x_acc_checked_by"
                                            optional="show"/>
                                     <field name="x_return_reason"

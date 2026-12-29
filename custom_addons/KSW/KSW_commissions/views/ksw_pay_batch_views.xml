@@ -332,10 +332,11 @@
                                          sub-batches and partial returns a
                                          row can be with the GM, or approved,
                                          while this batch is still open. -->
-                                    <field name="state" widget="badge"
+                                    <field name="state" column_invisible="1"/>
+                                    <field name="x_pay_status" widget="badge"
                                            optional="show"
-                                           decoration-info="state == 'submitted'"
-                                           decoration-success="state == 'approved'"/>
+                                           decoration-info="x_pay_status in ['submitted', 'approved']"
+                                           decoration-success="x_pay_status == 'paid'"/>
                                     <field name="x_sub_batch_id"
                                            optional="show"
                                            options="{'no_open': True}"/>
@@ -607,7 +608,9 @@
                 <field name="quantity" sum="Total"/>
                 <field name="reason" optional="hide"/>
                 <field name="amount" sum="Total Amount"/>
-                <field name="state" widget="badge" optional="show"/>
+                <field name="x_pay_status" widget="badge" optional="show"
+                       decoration-info="x_pay_status in ['submitted', 'approved']"
+                       decoration-success="x_pay_status == 'paid'"/>
                 <field name="currency_id" column_invisible="1"/>
             </list>
         </field>

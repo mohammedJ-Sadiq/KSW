@@ -3480,6 +3480,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.report_vehicle_custody_document
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_vehicle_custody_form
 #: model_terms:ir.ui.view,arch_db:KSW_vehicle_custody.view_ksw_workshop_request_form_custody
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_fleet_vehicle_custody__x_document_ref__ksw_vehicle_custody_request
 msgid "Vehicle Handover Form"
 msgstr ""
 
@@ -3870,6 +3871,7 @@ msgstr ""
 
 #. module: KSW_vehicle_custody
 #: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_vehicle_custody_request__workshop_request_id
+#: model:ir.model.fields.selection,name:KSW_vehicle_custody.selection__ksw_fleet_vehicle_custody__x_document_ref__ksw_workshop_request
 msgid "Workshop Request"
 msgstr ""
 
@@ -5499,4 +5501,21 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_vehicle_custody/models/vehicle_receipt.py:0
 msgid "%(v)s is on its way to its driver %(e)s. If this repair is completed before he takes it, it is withdrawn and he keeps this vehicle."
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#: model:ir.model.fields,field_description:KSW_vehicle_custody.field_ksw_fleet_vehicle_custody__x_document_ref
+msgid "Linked Document"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/fleet_integration.py:0
+msgid "Vehicle no longer coming: %s"
+msgstr ""
+
+#. module: KSW_vehicle_custody
+#. odoo-python
+#: code:addons/KSW_vehicle_custody/models/fleet_integration.py:0
+msgid "The GM cancelled it before the vehicle came in: nothing to receive."
 msgstr ""

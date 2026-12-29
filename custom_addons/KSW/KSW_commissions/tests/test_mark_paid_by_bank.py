@@ -108,3 +108,23 @@ class TestMarkPaidByBank(_SettlementCommon):
         self._tick_only(wizard, self.bank_a)
         wizard.action_confirm()
         self.assertIn(self.jul, self.jul._paid_entries())
+
+    def test_a_paid_man_in_an_open_month_reads_paid(self):
+        """KSWCO PB000219, Dec 2026: one man's line was paid, the month still
+        open for the others, and every screen called his row Approved."""
+        run = self._two_account_run()
+        other = self._entry(JUL, 400.0, employee=self.colleague)
+        self.assertEqual(self.jul.x_pay_status, 'approved')
+        self._line(run, self.employee).sudo().x_paid = True
+        run.sudo().write({'state': 'open'})
+        self.env.invalidate_all()
+        self.assertEqual(self.jul.x_pay_status, 'paid')
+        self.assertEqual(self.jul.state, 'approved')
+        # The same row as the form holds it while the list is edited.
+        Entry = self.env['ksw.pay.entry']
+        self.assertEqual(Entry.new(origin=self.jul).x_pay_status, 'paid')
+        self.assertEqual(Entry.new({'state': 'draft'}).x_pay_status, 'draft')
+        self.assertEqual(other.x_pay_status, 'approved')
+        pipe = self.env['ksw.pay.pipeline']._ksw_pipeline(self.jul | other)
+        self.assertEqual(pipe['paid'], [1, 700.0])
+        self.assertEqual(pipe['approved'], [1, 400.0])

@@ -1110,6 +1110,25 @@ class HrLeave(models.Model):
             return
         self.env['ksw.attendance.sheet']._refresh_blocked_for_leaves(self)
 
+    # What decides which rest days before a return are paid.
+    _KSW_RETURN_FIELDS = frozenset((
+        'state', 'x_return_state', 'x_return_date', 'request_date_from', 'request_date_to'))
+
+    def _ksw_days_before_return(self):
+        """[(employee, last day of the leave, return date)]"""
+        return [(leave.employee_id, leave.request_date_to, leave.x_return_date)
+                for leave in self.sudo() if leave.x_return_date and leave.request_date_to]
+
+    def write(self, vals):
+        if self._KSW_RETURN_FIELDS.isdisjoint(vals):
+            return super().write(vals)
+        spans = self._ksw_days_before_return()
+        result = super().write(vals)
+        for employee, end, back in {*spans, *self._ksw_days_before_return()}:
+            if end < back:
+                self.env['hr.attendance']._ksw_refresh_rest_days(employee, end, back)
+        return result
+
     def action_confirm_return_manager(self):
         result = super().action_confirm_return_manager()
         self._refresh_sheet_blocked_flags()

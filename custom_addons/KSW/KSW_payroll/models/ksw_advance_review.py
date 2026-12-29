@@ -688,7 +688,7 @@ class KswAdvanceReviewDay(models.Model):
         """One day's rows on the payslip's rules (hr.attendance deduction)."""
         if all(p.x_net_is_absent for p in punches):
             return ('absent', 0, round(rate))
-        if all(p.x_day_status in ('rest', 'holiday') for p in punches):
+        if all(p.x_day_status in ('rest', 'rest_unpaid', 'holiday') for p in punches):
             return ('rest', 0, 0.0)
         if any(p.x_day_status == 'covered' for p in punches):
             return ('leave', 0, 0.0)

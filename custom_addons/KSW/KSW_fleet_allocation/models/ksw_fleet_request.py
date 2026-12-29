@@ -83,6 +83,7 @@ class KswFleetRequest(models.Model):
     open_line_count = fields.Integer(compute='_compute_line_counts', string='Undecided')
     line_summary = fields.Char(compute='_compute_line_counts', string='Summary')
     x_is_gm = fields.Boolean(compute='_compute_is_gm')
+    x_can_cancel = fields.Boolean(compute='_compute_can_cancel')
     # Home ▸ Waiting for you, and the "Waiting for Me" filter: what this user
     # has to act on now. Other modules add their own steps (_ksw_pending_domain).
     x_is_pending_my_action = fields.Boolean(compute='_compute_is_pending_my_action',
@@ -262,6 +263,11 @@ class KswFleetRequest(models.Model):
     def unlink(self):
         if not self.env.su and self.filtered(lambda r: r.state not in ('draft', 'cancelled')):
             raise UserError(_('Only a draft or cancelled request can be deleted.'))
+        self.check_access('unlink')
+        # The lines first: left to the database's cascade, a movement just
+        # cancelled still points at its deleted line and the delete is refused.
+        self.sudo().release_line_ids.unlink()
+        self.sudo().addition_line_ids.unlink()
         return super().unlink()
 
     # ------------------------------------------------------------------
@@ -300,9 +306,29 @@ class KswFleetRequest(models.Model):
         self._ksw_fleet_sync_activities()
         return True
 
-    def action_cancel(self):
+    def _ksw_release_moves(self):
+        """(what the GM's decisions on this release started, the part of it
+        that can no longer be taken back)."""
+        moves = self.sudo().release_line_ids.move_ids.filtered(lambda m: m.state != 'cancelled')
+        return moves, moves.filtered(lambda m: m.state != 'in_transfer') - moves._ksw_fleet_undoable_holding()
+
+    @api.depends_context('uid')
+    @api.depends('state', 'department_id', 'request_type', 'release_line_ids.move_ids.state',
+                 'release_line_ids.move_ids.workshop_request_id.state')
+    def _compute_can_cancel(self):
         for request in self:
-            if request.state not in ('draft', 'submitted'):
+            allowed = request.x_ksw_can_act and request.state in ('draft', 'submitted')
+            # Decided and closed, but nothing has happened yet: its GM still can.
+            if request.state == 'done' and request.request_type == 'release' \
+                    and self._ksw_fleet_is_gm(request.department_id):
+                moves, stuck = request._ksw_release_moves()
+                allowed = bool(moves) and not stuck
+            request.x_can_cancel = allowed
+
+    def action_cancel(self):
+        undo = self.env['ksw.fleet.move']
+        for request in self:
+            if request.state not in ('draft', 'submitted') and not request.x_can_cancel:
                 raise UserError(_('%s is already closed.', request.name))
             if not self._ksw_fleet_is_gm(request.department_id):
                 request._check_department_scope()
@@ -310,11 +336,21 @@ class KswFleetRequest(models.Model):
                 or request.addition_line_ids.filtered(
                     lambda l: l.move_ids.filtered(lambda m: m.state != 'cancelled')
                     or l.external_quantity or l.refused_quantity)
-            if decided:
+            if decided and request.request_type == 'release' and self._ksw_fleet_is_gm(request.department_id):
+                moves, stuck = request._ksw_release_moves()
+                if stuck:
+                    raise UserError(_('%(r)s cannot be cancelled: %(v)s already reached the workshop or moved on. '
+                                      'Give it to a department from the Holding pool.', r=request.name,
+                                      v=', '.join(stuck.vehicle_id.mapped('name'))))
+                undo |= moves
+            elif decided:
                 raise UserError(_(
                     'The GM has already decided part of %s. Ask the GM to close what is left '
                     'instead of cancelling it.', request.name))
+        # Cancelled first, so taking the decisions back does not send the
+        # request to the GM's list for a moment.
         self.sudo().write({'state': 'cancelled'})
+        undo.with_env(self.env).action_cancel()
         for request in self:
             request._ksw_fleet_post(Markup(_('Cancelled by %s.')) % self.env.user.name)
         self._ksw_fleet_sync_activities()

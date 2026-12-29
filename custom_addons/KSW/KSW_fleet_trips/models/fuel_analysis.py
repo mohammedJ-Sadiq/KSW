@@ -22,6 +22,8 @@ CONFIRM_KM = 3.0             # readings this soon after leaving still move too m
 SENSOR_KM = 150              # driven this far without any change: the level is not being measured
 MIN_SAME_CLIENT, MIN_SAME_TRUCK = 4, 6       # trips needed before anything is called unusual
 TOLERANCE_POINTS, TOLERANCE_SHARE = 3.0, 0.3
+NEAR_FULL = 95               # a brimmed tank holds more than the gauge shows: from here up it hardly moves (T147: 4 points in 187 km)
+NEAR_FULL_KM = 5.0           # driven that long at such a level, a trip's use is not known
 
 
 def smooth(levels):
@@ -172,6 +174,12 @@ def _drop(readings, levels, first, a, b, confirm):
         if not later and b == bottom:
             return None         # a single low reading, nothing after it yet: wait for the next one
     return _event('drop', readings, first + top, first + bottom, before, after)
+
+
+def near_full_km(readings):
+    """Kilometres driven while the gauge stood at NEAR_FULL or above."""
+    return sum(b['odo'] - a['odo'] for a, b in zip(readings, readings[1:])
+               if min(a['level'], b['level']) >= NEAR_FULL and 0 < b['odo'] - a['odo'] < 2000)
 
 
 def find_dead_sensor(readings):

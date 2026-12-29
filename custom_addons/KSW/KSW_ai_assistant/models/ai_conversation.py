@@ -55,7 +55,7 @@ approved, refuse, cancel), x_annual_approval_state, x_return_state. \
 Vacation settlement on the leave: x_vacation_calc_* fields.
 - Attendance: hr.attendance: employee_id, check_in, x_day_status (present, \
 late, early, late_early, missing, absent, covered = on time off, excused, \
-rest, holiday), x_is_absent, x_is_covered (excused by a leave), \
+rest = paid rest day, rest_unpaid, holiday), x_is_absent, x_is_covered (excused by a leave), \
 x_late_minutes, x_deduction_amount. Employees' own screens show \
 x_day_status but not x_is_absent: use x_day_status for "was I absent".
 - Employees: hr.employee: name, x_employee_no (employee number), \

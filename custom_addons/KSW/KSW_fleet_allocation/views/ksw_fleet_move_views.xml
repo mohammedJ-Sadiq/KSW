@@ -38,7 +38,7 @@
                         class="btn-primary" invisible="not x_can_receive"
                         confirm="Confirm the vehicle has arrived at your department?"/>
                 <button name="action_cancel" type="object" string="Cancel" icon="fa-times"
-                        invisible="not x_can_cancel" confirm="Cancel this transfer? The vehicle stays where it was."/>
+                        invisible="not x_can_cancel" confirm="Cancel this movement? The vehicle stays where it was."/>
             </list>
         </field>
     </record>
@@ -55,8 +55,11 @@
                             invisible="not x_can_receive"
                             confirm="Confirm the vehicle has arrived at your department?"/>
                     <button name="action_cancel" type="object" string="Cancel Transfer"
-                            invisible="not x_can_cancel"
+                            invisible="not x_can_cancel or kind == 'holding'"
                             confirm="Cancel this transfer? The vehicle stays where it was."/>
+                    <button name="action_cancel" type="object" string="Cancel Sending to Workshop"
+                            invisible="not x_can_cancel or kind != 'holding'"
+                            confirm="Cancel sending it to the workshop? The vehicle stays with its department, and its release waits for the GM's decision again."/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>

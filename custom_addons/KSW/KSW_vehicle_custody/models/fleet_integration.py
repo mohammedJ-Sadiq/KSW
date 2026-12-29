@@ -204,6 +204,11 @@ class KswFleetMove(models.Model):
     def _ksw_fleet_on_cancel(self):
         res = super()._ksw_fleet_on_cancel()
         self.sudo().x_custody_request_ids._ksw_cancel(_('The transfer was cancelled by the GM.'))
+        # The workshop was told to expect the vehicle (_ksw_tell_receipt).
+        for move in self.sudo().filtered(lambda m: m.kind == 'holding' and m.workshop_request_id):
+            move.workshop_request_id._ksw_tell_workshop(
+                _('Vehicle no longer coming: %s', move.vehicle_id.name),
+                _('The GM cancelled it before the vehicle came in: nothing to receive.'))
         return res
 
     def action_open_custody_form(self):

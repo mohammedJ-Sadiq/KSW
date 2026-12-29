@@ -111,6 +111,9 @@ class KswWaterTrip(models.Model):
                                     'Fair between drivers: a far client is compared with trips to the same client.')
     fuel_high = fields.Boolean('High Use', readonly=True)
     fuel_event_ids = fields.One2many('ksw.fuel.event', 'trip_id', 'Diesel Events', readonly=True)
+    fuel_unclear = fields.Boolean('Diesel Used Not Known', readonly=True,
+                                  help='The gauge stood near full, where it hardly moves, or the truck stopped at a fuel station '
+                                       'and the gauge showed no refill. Left out of the averages and the comparisons.')
     fuel_text = fields.Char('How It Compares', compute='_compute_fuel_text')
     fuel_litres = fields.Float('Diesel Used (L)', digits=(16, 0), compute='_compute_litres', store=True, aggregator='avg')
     litres_per_100km = fields.Float('L per 100 km', digits=(16, 0), compute='_compute_litres', store=True,
@@ -118,13 +121,14 @@ class KswWaterTrip(models.Model):
 
     _note_uniq = models.Constraint('unique(note_key)', 'This delivery note already has its trip.')
 
-    @api.depends('fuel_used', 'fuel_measured', 'km', 'vehicle_id.x_fuel_tank_l')
+    @api.depends('fuel_used', 'fuel_measured', 'fuel_unclear', 'km', 'vehicle_id.x_fuel_tank_l')
     def _compute_litres(self):
         for trip in self:
             tank = trip.vehicle_id.x_fuel_tank_l
-            litres = tank * trip.fuel_used / 100 if trip.fuel_measured else 0.0
+            known = trip.fuel_measured and not trip.fuel_unclear
+            litres = tank * trip.fuel_used / 100 if known else 0.0
             trip.fuel_litres = litres
-            trip.fuel_per_100km = trip.fuel_used / trip.km * 100 if trip.km and trip.fuel_measured else 0.0
+            trip.fuel_per_100km = trip.fuel_used / trip.km * 100 if trip.km and known else 0.0
             trip.litres_per_100km = litres / trip.km * 100 if trip.km else 0.0
 
     def _read_group_select(self, aggregate_spec, query):
@@ -135,19 +139,24 @@ class KswWaterTrip(models.Model):
         fname, _sep, func = aggregate_spec.partition(':')
         if func == 'avg' and fname in DIESEL_AVERAGES:
             column = {f: self._field_to_sql(self._table, f, query) for f in {
-                fname, 'fuel_measured', 'fuel_split', 'fuel_basis', 'fuel_used', 'fuel_litres', 'km'}}
+                fname, 'fuel_measured', 'fuel_unclear', 'fuel_split', 'fuel_basis', 'fuel_used', 'fuel_litres', 'km'}}
+            measured = SQL('(%s AND %s IS NOT TRUE)', column['fuel_measured'], column['fuel_unclear'])
             if fname in ('fuel_per_100km', 'litres_per_100km'):
                 amount = column['fuel_used' if fname == 'fuel_per_100km' else 'fuel_litres']
                 return SQL('SUM(%(amount)s) FILTER (WHERE %(on)s AND %(km)s > 0) * 100 / SUM(%(km)s) FILTER (WHERE %(on)s AND %(km)s > 0)',
-                           amount=amount, km=column['km'], on=column['fuel_measured'])
+                           amount=amount, km=column['km'], on=measured)
             known = {'split': SQL('%s', column['fuel_split']), 'basis': SQL('%s IS NOT NULL', column['fuel_basis']),
-                     'measured': SQL('%s', column['fuel_measured'])}[DIESEL_AVERAGES[fname]]
+                     'measured': measured}[DIESEL_AVERAGES[fname]]
             return SQL('AVG(%s) FILTER (WHERE %s)', column[fname], known)
         return super()._read_group_select(aggregate_spec, query)
 
-    @api.depends('fuel_basis', 'fuel_basis_count', 'fuel_expected', 'fuel_limit', 'fuel_used', 'refuelled', 'fuel_lost')
+    @api.depends('fuel_basis', 'fuel_basis_count', 'fuel_expected', 'fuel_limit', 'fuel_used', 'refuelled', 'fuel_lost', 'fuel_unclear')
     def _compute_fuel_text(self):
         for trip in self:
+            if trip.fuel_unclear:
+                trip.fuel_text = _('The diesel used is not known: the gauge stood near full, where it hardly moves, or the truck '
+                                   'stopped at a fuel station and the gauge showed no refill. The trip is left out of the averages.')
+                continue
             if trip.refuelled or trip.fuel_lost:
                 trip.fuel_text = _('The level jumped during this trip, so its use is worked out around the jump. That is less '
                                    'exact, so the trip is not compared with others.')
@@ -313,6 +322,11 @@ class KswWaterTrip(models.Model):
                     for stop in run['stops']:
                         stop['refill'] = stop.get('refill') or (
                             stop['start'] <= event['place']['end'] and stop['end'] >= event['place']['start'])
+        gauge = Event._gauge(vehicle, start, end)
+        stations = Event._station_stops(vehicle, points, gauge, events)
+        for stop in (s for run in runs for s in run['stops']):
+            stop['refill'] = stop.get('refill') or any(s['start'] <= stop['end'] and s['end'] >= stop['start'] for s in stations)
+        unseen = Event._without_dry(vehicle, stations)
         partners, located = self._clients({n['client'] for n in notes})
         pairs = trip_builder.match(notes, runs, located, self._learned_places(partners, located))
         readings = [(r.reading_time, r.fuel_level) for r in self.env['ksw.eagle.engine.reading'].sudo().search([
@@ -332,22 +346,24 @@ class KswWaterTrip(models.Model):
             if not run and end - note['time'] < timedelta(hours=2):
                 continue        # just issued: still filling
             next_out = next((o for o in outs if run and o > run['out']), None)
-            rows.append(self._trip_vals(vehicle, sites, note, run, partners, located, readings, next_out, events))
+            rows.append(self._trip_vals(vehicle, sites, note, run, partners, located, readings, next_out, events,
+                                        gauge, unseen))
         written = self._store(vehicle, rows, keep_from, end)
         trips = self.search([('vehicle_id', '=', vehicle.id), ('start_time', '>=', keep_from), ('start_time', '<=', end)],
                             order='start_time')
         trips._compare_fuel()
-        Event._build(vehicle, trips, start, end, events)
+        Event._build(vehicle, trips, start, end, events + stations)
+        Event._set_km(vehicle, points)
         return written
 
     def _compare_fuel(self):
         """Each trip against the earlier ones of the same truck. ``self`` is in time order."""
         measured = [('state', '=', 'done'), ('fuel_measured', '=', True), ('refuelled', '=', False), ('fuel_lost', '=', 0),
-                    ('fuel_high', '=', False)]
+                    ('fuel_high', '=', False), ('fuel_unclear', '=', False)]
         for trip in self:
             vals = {'fuel_basis': False, 'fuel_basis_count': 0, 'fuel_expected': 0, 'fuel_limit': 0, 'fuel_excess': 0,
                     'fuel_high': False}
-            if trip.state == 'done' and trip.fuel_measured and not trip.refuelled and not trip.fuel_lost:
+            if trip.state == 'done' and trip.fuel_measured and not (trip.refuelled or trip.fuel_lost or trip.fuel_unclear):
                 # Trips already found high teach nothing about what is usual.
                 before = self.search(measured + [
                     ('vehicle_id', '=', trip.vehicle_id.id), ('start_time', '<', trip.start_time),
@@ -365,7 +381,7 @@ class KswWaterTrip(models.Model):
         return self.client_id.id or self.client_name
 
     @api.model
-    def _trip_vals(self, vehicle, sites, note, run, partners, located, readings, next_out, events=()):
+    def _trip_vals(self, vehicle, sites, note, run, partners, located, readings, next_out, events=(), gauge=(), unseen=()):
         began = run['out'] if run else note['time']
         day = to_local(began).date()
         partner = partners.get(note['client']) if note else None
@@ -381,7 +397,7 @@ class KswWaterTrip(models.Model):
             # Everything GPS and diesel say, reset: a rebuilt trip never keeps figures of an earlier match.
             'site_id': False, 'fill_minutes': 0, 'arrive_time': False, 'client_minutes': 0, 'end_time': False, 'hours': 0,
             'km_out': 0, 'km': 0, 'latitude': 0, 'longitude': 0, 'client_metres': 0, 'location_check': False,
-            'fuel_measured': False, 'refuelled': False, 'fuel_refilled': 0, 'fuel_lost': 0, 'fuel_start': 0, 'fuel_end': 0, 'fuel_used': 0,
+            'fuel_measured': False, 'fuel_unclear': False, 'refuelled': False, 'fuel_refilled': 0, 'fuel_lost': 0, 'fuel_start': 0, 'fuel_end': 0, 'fuel_used': 0,
             'idle_minutes': 0, 'fuel_split': False, 'fuel_out': 0, 'fuel_at_client': 0, 'fuel_back': 0,
         }
         if not run:
@@ -405,8 +421,11 @@ class KswWaterTrip(models.Model):
         if fuel:
             vals.update(fuel_measured=True, refuelled=bool(fuel['refilled']), fuel_refilled=fuel['refilled'], fuel_lost=fuel['lost'],
                         fuel_start=fuel['start'], fuel_end=fuel['end'], fuel_used=fuel['used'])
+            until = run['back'] or datetime.max
+            vals['fuel_unclear'] = any(run['out'] <= s['start'] <= until for s in unseen) or fuel_analysis.near_full_km(
+                [r for r in gauge if run['out'] <= r['time'] <= until]) > fuel_analysis.NEAR_FULL_KM
             before = fuel_analysis.change_until(events, run['out'])
-            parts = run['back'] and fuel_analysis.split_trip(
+            parts = run['back'] and not vals['fuel_unclear'] and fuel_analysis.split_trip(
                 trip_builder.burned_levels(readings, events), fuel['start'] - before, fuel['start'] - before - fuel['used'],
                 stop['start'], stop['end'])
             if parts:

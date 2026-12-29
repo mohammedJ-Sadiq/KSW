@@ -43,7 +43,10 @@ class KswVehicleDriverChangeWizard(models.TransientModel):
         domain = [('x_is_own_fleet', '=', True), ('x_allocation_state', '=', 'assigned'),
                   ('vehicle_type', '!=', 'tank')]
         if not (Form._is_hr() or Form._is_admin()):
-            domain.append(('x_department_id', 'in', self.env.user._ksw_fleet_department_ids()))
+            # The departments named on him, not the vehicle departments under
+            # them (user, 2026-12-29): Sales' own 6, not the 109 of Tariq,
+            # Disouky and VO (their own supervisors change those, or HR).
+            domain.append(('x_department_id', 'in', self.env.user.sudo().x_fleet_department_ids.ids))
         vehicles = self.env['ksw.fleet.vehicle'].sudo().search(domain)
         if 'x_is_stopped' in vehicles._fields:
             vehicles = vehicles.filtered(lambda v: not v.x_is_stopped)

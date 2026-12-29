@@ -136,10 +136,26 @@ class KswFleetMove(models.Model):
             return [('to_department_id', 'in', ids)]
         return ['|', ('to_department_id', '=', False), ('to_department_id', 'not in', ids)]
 
+    def _ksw_fleet_undoable_holding(self):
+        """Sent to the workshop by the GM and not received there yet: only a
+        decision so far, the vehicle and its driver are where they were. Once
+        the workshop has it, it is given out from the pool instead. (A vehicle
+        the workshop does not service is in the pool at once, its driver
+        released: nothing left to call back.)"""
+        def undoable(move):
+            vehicle = move.vehicle_id
+            return move.kind == 'holding' and move.state == 'done' and move.from_state == 'assigned' \
+                and move.from_department_id and move.workshop_request_id.state == 'new' \
+                and vehicle.x_allocation_state == 'holding' and max(vehicle.x_move_ids.ids) == move.id
+        return self.browse(self.sudo().filtered(undoable).ids)
+
     @api.depends_context('uid')
-    @api.depends('state', 'to_department_id')
+    @api.depends('state', 'to_department_id', 'kind', 'from_department_id', 'workshop_request_id.state',
+                 'vehicle_id.x_allocation_state')
     def _compute_can_receive(self):
-        is_gm = self.env['ksw.fleet.request']._ksw_fleet_is_gm()
+        Request = self.env['ksw.fleet.request']
+        is_gm = Request._ksw_fleet_is_gm()
+        undoable = self._ksw_fleet_undoable_holding() if is_gm else self.browse()
         scope = set(self.env.user._ksw_fleet_department_ids())
         for move in self:
             pending = move.state == 'in_transfer'
@@ -148,7 +164,8 @@ class KswFleetMove(models.Model):
             # also named on that department receives as its user.
             move.x_can_receive = pending and move.to_department_id.id in scope \
                 and self._ksw_receipt_by_department()
-            move.x_can_cancel = pending and is_gm
+            move.x_can_cancel = pending and is_gm \
+                or move in undoable and Request._ksw_fleet_is_gm(move.from_department_id)
 
     @api.model
     def _ksw_arrival_note(self):
@@ -263,10 +280,15 @@ class KswFleetMove(models.Model):
         if not all(Request._ksw_fleet_is_gm(m.from_department_id) or Request._ksw_fleet_is_gm(m.to_department_id)
                    for m in self):
             raise UserError(_('Only the GM of the giving or receiving unit cancels a transfer.'))
-        for move in self:
+        undoable = self._ksw_fleet_undoable_holding()
+        for move in self - undoable:
+            if move.kind == 'holding' and move.state == 'done':
+                raise UserError(_('%s can no longer be called back: the workshop has received it, or it has moved on '
+                                  'since. Give it to a department from the Holding pool.', move.vehicle_id.name))
             if move.state != 'in_transfer':
                 raise UserError(_('Only a transfer still on its way can be cancelled.'))
-        for move in self.sudo():
+        undoable._ksw_fleet_undo_holding()
+        for move in (self - undoable).sudo():
             move.state = 'cancelled'
             move._ksw_fleet_on_cancel()
             back = move.from_state if move.from_state in ('assigned', 'holding', 'unassigned') \
@@ -290,6 +312,33 @@ class KswFleetMove(models.Model):
             for request in requests:
                 request._ksw_fleet_post(Markup(_('Transfer of <b>%(v)s</b> to %(d)s cancelled by the GM.'))
                                         % {'v': move.vehicle_id.name, 'd': move.to_department_id.name})
+                if request.state == 'done':
+                    request.state = 'submitted'
+            requests._ksw_fleet_sync_state()
+        return True
+
+    def _ksw_fleet_undo_holding(self):
+        """The GM takes back "send to the workshop" before the vehicle got
+        there: it is its department's again, the workshop no longer expects
+        it, and its release waits for the GM's decision again."""
+        for move in self.sudo():
+            vehicle, department = move.vehicle_id, move.from_department_id
+            requests = move.addition_line_id.request_id | move.release_line_id.request_id
+            move.state = 'cancelled'
+            move.workshop_request_id._ksw_close(
+                'withdrawn', _('The GM cancelled it before the vehicle came in.'), notify=False)
+            move._ksw_fleet_on_cancel()
+            vehicle.with_context(ksw_fleet_allocation=True).write({
+                'x_department_id': department.id, 'x_allocation_state': 'assigned',
+                'x_reserved_department_id': False, 'x_reserved_addition_line_id': False,
+                'x_reserved_release_line_id': False, 'x_reserved_source': False, 'x_reserved_note': False})
+            move.release_line_id.write({
+                'decision': 'pending', 'target_department_id': False, 'decision_note': False,
+                'decided_by_id': False, 'decided_date': False})
+            for request in requests:
+                request._ksw_fleet_post(Markup(_(
+                    'The GM cancelled sending <b>%(v)s</b> to the workshop: it stays with <b>%(d)s</b>.'))
+                    % {'v': vehicle.name, 'd': department.name})
                 if request.state == 'done':
                     request.state = 'submitted'
             requests._ksw_fleet_sync_state()
