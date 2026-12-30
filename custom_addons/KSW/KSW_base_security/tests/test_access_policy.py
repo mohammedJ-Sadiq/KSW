@@ -1,5 +1,5 @@
-from odoo.exceptions import AccessError, UserError
-from odoo.tests import TransactionCase, tagged
+from odoo.exceptions import AccessDenied, AccessError, UserError
+from odoo.tests import HttpCase, TransactionCase, tagged
 
 
 @tagged('post_install', '-at_install')
@@ -94,6 +94,22 @@ class TestAccessPolicy(TransactionCase):
         self.assertTrue(user.active)
         self.assertFalse(user.x_closed_with_employee)
 
+    def test_a_closed_login_is_refused_at_the_door(self):
+        """The flags are only the record of it: what matters is that the
+        leaver's own password no longer opens a session, and does again once
+        HR restores the employee."""
+        user = self.mk('pol_leaver_door')
+        user.password = 'pol-leaver-door-pw'
+        emp = self.env['hr.employee'].create({'name': 'Leaver At The Door', 'user_id': user.id})
+        credential = {'login': 'pol_leaver_door', 'password': 'pol-leaver-door-pw', 'type': 'password'}
+        Users = self.env['res.users']
+        self.assertEqual(Users.authenticate(dict(credential), {'interactive': True})['uid'], user.id)
+        emp.action_archive()
+        with self.assertRaises(AccessDenied):
+            Users.authenticate(dict(credential), {'interactive': True})
+        emp.action_unarchive()
+        self.assertEqual(Users.authenticate(dict(credential), {'interactive': True})['uid'], user.id)
+
     def test_administrator_login_stays_open(self):
         emp = self.env['hr.employee'].create({'name': 'Admin Emp', 'user_id': self.admin3.id})
         emp.action_archive()
@@ -122,3 +138,25 @@ class TestAccessPolicy(TransactionCase):
         with self.assertRaises(UserError):
             self.plain.write({'password': 'short'})
         self.plain.write({'password': 'long-enough-1'})
+
+
+@tagged('post_install', '-at_install')
+class TestClosedLoginSession(HttpCase):
+    """A leaver is usually still signed in somewhere (his phone, a shared
+    desk): closing the login has to end that session too, not only refuse the
+    next password."""
+
+    def test_an_open_session_ends_with_the_login(self):
+        user = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Leaver Signed In', 'login': 'pol_leaver_session', 'password': 'pol-leaver-session-pw',
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id])]})
+        emp = self.env['hr.employee'].create({'name': 'Leaver Signed In', 'user_id': user.id})
+        self.authenticate('pol_leaver_session', 'pol-leaver-session-pw')
+        self.assertEqual(self.url_open('/odoo', allow_redirects=False).status_code, 200)
+
+        emp.action_archive()
+        self.env.flush_all()
+
+        answer = self.url_open('/odoo', allow_redirects=False)
+        self.assertIn(answer.status_code, (302, 303), 'sent back to the sign-in page')
+        self.assertIn('/web/login', answer.headers.get('Location', ''))

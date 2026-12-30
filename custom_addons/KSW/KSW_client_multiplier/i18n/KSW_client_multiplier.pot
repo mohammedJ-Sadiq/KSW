@@ -1151,3 +1151,9 @@ msgid ""
 "«الرد المضاعف» back to <b>%(old)s</b> from %(day)s: the approval of %(ref)s "
 "(%(new)s) was withdrawn by %(user)s."
 msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid "A request is sent, decided and cancelled only with its buttons."
+msgstr ""

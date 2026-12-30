@@ -56,8 +56,9 @@ class KswFleetVehicle(models.Model):
                 ('vehicle_id', '=', vehicle.id), ('receipt_full', '=', True), ('receipt_litres', '>', 0), ('start_time', '>=', since)])]
             spans = [s for s in spans if s and s['km'] and not s['missing']]
             km, litres = sum(s['km'] for s in spans), sum(s['litres'] for s in spans)
-            vehicle.x_receipt_rate_text = km and _(
-                '%(rate)s L per 100 km, full tank to full tank, over %(km)s km.', rate='%.0f' % (litres / km * 100), km='%.0f' % km)
+            vehicle.x_receipt_rate_text = _(
+                '%(rate)s L per 100 km, full tank to full tank, over %(km)s km.',
+                rate='%.0f' % (litres / km * 100), km='%.0f' % km) if km else False
 
     def action_open_water_trips(self):
         self.ensure_one()

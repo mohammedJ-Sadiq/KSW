@@ -53,15 +53,6 @@ msgstr ""
 "اسأل السائق وتحقق من مؤشر الديزل قبل الإجابة."
 
 #. module: KSW_fleet_trips
-#: model_terms:ir.actions.act_window,help:KSW_fleet_trips.ksw_fuel_event_action
-msgid ""
-"A sudden drop of the level, a trip far above its usual use or a sensor that stopped moving appears here, and on\n"
-"               the Home page of the department's manager and his assistants."
-msgstr ""
-"يظهر هنا، وفي الصفحة الرئيسية لمدير القسم ومساعديه، كل انخفاض مفاجئ في "
-"المستوى، أو ردّة أعلى بكثير من استهلاكها المعتاد، أو حساس توقف عن الحركة."
-
-#. module: KSW_fleet_trips
 #: model_terms:ir.actions.act_window,help:KSW_fleet_trips.ksw_water_trip_action
 msgid ""
 "A trip is one load: filled at our filling site, dispensed at a client, and back. Each delivery note is\n"
@@ -254,11 +245,13 @@ msgstr "أنشئ في"
 #: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__date
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_search
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_search
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_engine_reading_view_search_event
 msgid "Date"
 msgstr "التاريخ"
 
 #. module: KSW_fleet_trips
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_search
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_engine_reading_view_search_event
 msgid "Day"
 msgstr "اليوم"
 
@@ -278,6 +271,7 @@ msgid "Departed"
 msgstr "المغادرة"
 
 #. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_eagle_engine_reading__x_department_id
 #: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__department_id
 #: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__department_id
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_search
@@ -304,20 +298,6 @@ msgid "Diesel Drop"
 msgstr "انخفاض الديزل"
 
 #. module: KSW_fleet_trips
-#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_fuel_event__kind
-msgid ""
-"Diesel Drop: the level fell by 5 points of the tank or more while the truck "
-"stood, or while its tracker was silent, beyond what engine and distance "
-"explain, and did not come back. High Use on a Trip: far above what the same "
-"truck usually uses for the same client. Sensor Not Moving: 150 km without "
-"any change of level."
-msgstr ""
-"انخفاض الديزل: نقص المستوى 5 نقاط من الخزان أو أكثر والمركبة واقفة أو وجهاز "
-"التتبع صامت، بما لا يفسره المحرك ولا المسافة، ولم يعد المستوى. استهلاك مرتفع"
-" في ردّة: أعلى بكثير من استهلاك المركبة نفسها المعتاد للعميل نفسه. الحساس لا"
-" يتحرك: 150 كم دون أي تغير في المستوى."
-
-#. module: KSW_fleet_trips
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_search
 msgid "Diesel Drops"
 msgstr "انخفاضات الديزل"
@@ -339,6 +319,7 @@ msgstr "حدث ديزل"
 #: model:ir.ui.menu,name:KSW_fleet_trips.menu_ksw_fuel_events
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.view_ksw_fleet_vehicle_form_trips
 #: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__fuel_event_ids
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_form
 msgid "Diesel Events"
 msgstr "أحداث الديزل"
 
@@ -350,6 +331,7 @@ msgstr "أحداث ديزل للتحقق"
 #. module: KSW_fleet_trips
 #: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__fuel_measured
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_search
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_engine_reading_view_search_event
 msgid "Diesel Measured"
 msgstr "الديزل مقاس"
 
@@ -1061,13 +1043,6 @@ msgstr "أحداث الديزل: %s"
 #. module: KSW_fleet_trips
 #. odoo-python
 #: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
-msgid ""
-"Diesel events are recorded from the tracker. Only the answer can be written."
-msgstr "تُسجَّل أحداث الديزل من جهاز التتبع، ولا يُكتب فيها إلا الإجابة."
-
-#. module: KSW_fleet_trips
-#. odoo-python
-#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
 msgid "This event is already answered, or belongs to another department."
 msgstr "أُجيب عن هذا الحدث من قبل، أو أنه يخص قسماً آخر."
 
@@ -1168,13 +1143,6 @@ msgstr "أحداث الديزل: %s"
 #. module: KSW_fleet_trips
 #. odoo-python
 #: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
-msgid ""
-"Diesel events are recorded from the tracker. Only the answer can be written."
-msgstr "تُسجَّل أحداث الديزل من جهاز التتبع، ولا يُكتب فيها إلا الإجابة."
-
-#. module: KSW_fleet_trips
-#. odoo-python
-#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
 msgid "This event is already answered, or belongs to another department."
 msgstr "أُجيب عن هذا الحدث من قبل، أو أنه يخص قسماً آخر."
 
@@ -1240,11 +1208,6 @@ msgid "Refilled (%)"
 msgstr "الديزل المعبأ (%)"
 
 #. module: KSW_fleet_trips
-#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_form
-msgid "Refills and Losses"
-msgstr "تعبئات الديزل والفقد"
-
-#. module: KSW_fleet_trips
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_form
 #: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_form
 msgid "Show on the Map"
@@ -1290,3 +1253,325 @@ msgstr "%(rate)s%% من الخزان لكل 100 كم (%(litres)s لتر)، خل�
 #: code:addons/KSW_fleet_trips/models/ksw_fleet_vehicle.py:0
 msgid "%(rate)s%% of the tank per 100 km, over %(count)s trips and %(km)s km."
 msgstr "%(rate)s%% من الخزان لكل 100 كم، خلال %(count)s ردّة و%(km)s كم."
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "%(litres)s litres do not fit in a tank of %(tank)s litres."
+msgstr "%(litres)s لتر لا تتسع لها سعة خزان قدرها %(tank)s لتر."
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fleet_vehicle.py:0
+msgid "%(rate)s L per 100 km, full tank to full tank, over %(km)s km."
+msgstr ""
+"%(rate)s لتر لكل 100 كم، من خزان ممتلئ إلى خزان ممتلئ، على مدى %(km)s كم."
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid ""
+"A receipt is entered on a refill or a fuel station stop of your own "
+"departments."
+msgstr "يُدخل الإيصال على تعبئة ديزل أو توقف في محطة وقود يخص أقسامك."
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.actions.act_window,help:KSW_fleet_trips.ksw_fuel_event_action
+msgid ""
+"A sudden drop of the level, a trip far above its usual use, a sensor that stopped moving or a stop at a fuel\n"
+"               station without a visible refill appears here, and on the Home page of the department's manager and his assistants.\n"
+"               Refills are listed for information: enter their receipts to get the true consumption."
+msgstr ""
+"يظهر هنا الانخفاض المفاجئ في المستوى، والردّة الأعلى بكثير من المعتاد، "
+"والحساس الذي توقف عن الحركة، والتوقف في محطة وقود دون تعبئة ظاهرة، وتظهر "
+"كذلك في الصفحة الرئيسية لمدير القسم ومساعديه. أما التعبئات فتُعرض للعلم: "
+"أدخل إيصالاتها لمعرفة الاستهلاك الفعلي."
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_fuel_event__km_since_fill
+msgid "By GPS."
+msgstr "حسب GPS."
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fleet_vehicle__x_receipt_rate_text
+msgid "Consumption by Receipts"
+msgstr "الاستهلاك حسب الإيصالات"
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid ""
+"Consumption since the full tank of %(since)s is not worked out: no receipt "
+"for %(missing)s."
+msgstr ""
+"لم يُحسب الاستهلاك منذ امتلاء الخزان في %(since)s: لا يوجد إيصال لتعبئة "
+"%(missing)s."
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_fuel_event__kind
+msgid ""
+"Diesel Drop: the level fell by 5 points of the tank or more while the truck "
+"stood, or while its tracker was silent, beyond what engine and distance "
+"explain, and did not come back. High Use on a Trip: far above what the same "
+"truck usually uses for the same client. Sensor Not Moving: 150 km without "
+"any change of level. Fuel Station Stop: it stood at the pumps and the gauge "
+"showed no refill; a small one, or one into a full tank, never shows."
+msgstr ""
+"انخفاض الديزل: نقص المستوى 5 نقاط من الخزان أو أكثر والمركبة واقفة أو وجهاز "
+"التتبع صامت، بما لا يفسره المحرك ولا المسافة، ولم يعد المستوى. استهلاك مرتفع"
+" في ردّة: أعلى بكثير من استهلاك المركبة نفسها المعتاد للعميل نفسه. الحساس لا"
+" يتحرك: 150 كم دون أي تغير في المستوى. توقف في محطة وقود: وقفت عند المضخات "
+"ولم يُظهر المؤشر تعبئة، فالتعبئة القليلة أو التعبئة في خزان ممتلئ لا تظهر "
+"أبداً."
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_water_trip__fuel_unclear
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_water_trip_view_search
+msgid "Diesel Used Not Known"
+msgstr "استهلاك الديزل غير معروف"
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid ""
+"Diesel events are recorded from the tracker. Only the answer and the receipt"
+" can be written."
+msgstr ""
+"تُسجَّل أحداث الديزل من جهاز التتبع، ولا يمكن كتابة سوى الإجابة والإيصال."
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "Diesel filled: %s litres"
+msgstr "تمت تعبئة الديزل: %s لتر"
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "Enter the litres from the receipt."
+msgstr "أدخل عدد اللترات من الإيصال."
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__receipt_full
+msgid "Filled to the Top"
+msgstr "خزان ممتلئ بالكامل"
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid ""
+"For a fuel station stop, save the receipt or say that no diesel was filled."
+msgstr "عند التوقف في محطة وقود، احفظ الإيصال أو أفد بأنه لم تتم تعبئة ديزل."
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields.selection,name:KSW_fleet_trips.selection__ksw_fuel_event__kind__station
+msgid "Fuel Station Stop"
+msgstr "توقف في محطة وقود"
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_search
+msgid "Fuel Station Stops"
+msgstr "التوقفات في محطات الوقود"
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__km_since_fill
+msgid "Km Since the Previous Fill"
+msgstr "المسافة منذ التعبئة السابقة (كم)"
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "Litres are entered: clear them, or save the receipt."
+msgstr "تم إدخال عدد لترات: امسحها، أو احفظ الإيصال."
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__receipt_litres
+msgid "Litres on the Receipt"
+msgstr "اللترات حسب الإيصال"
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_form
+msgid "No Diesel Filled"
+msgstr "لم تتم تعبئة ديزل"
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "No diesel filled"
+msgstr "لم تتم تعبئة ديزل"
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__odometer_km
+msgid "Odometer (km)"
+msgstr "عداد المسافة (كم)"
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__receipt_odometer
+msgid "Odometer on the Receipt"
+msgstr "عداد المسافة حسب الإيصال"
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "Only a fuel station stop waits for a receipt."
+msgstr "الإيصال مطلوب فقط عند التوقف في محطة وقود."
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_fuel_event__receipt_odometer
+msgid ""
+"Optional. Compared with the tracker, to be sure the receipt belongs to this "
+"fill."
+msgstr ""
+"اختياري. يُقارن بقراءة جهاز التتبع للتأكد من أن الإيصال يخص هذه التعبئة."
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_fuel_event__odometer_km
+msgid "Read by the tracker."
+msgstr "من قراءة جهاز التتبع."
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_form
+msgid "Receipt"
+msgstr "الإيصال"
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_search
+msgid "Receipt Missing"
+msgstr "بدون إيصال"
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_form
+msgid "Save the Receipt"
+msgstr "حفظ الإيصال"
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid ""
+"Since the full tank of %(since)s: %(litres)s litres for %(km)s km, %(rate)s "
+"litres per 100 km."
+msgstr ""
+"منذ امتلاء الخزان في %(since)s: %(litres)s لتر لمسافة %(km)s كم، أي %(rate)s"
+" لتر لكل 100 كم."
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "That includes a diesel drop of about %s litres."
+msgstr "ويشمل ذلك انخفاضاً في الديزل بنحو %s لتر."
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_water_trip.py:0
+msgid ""
+"The diesel used is not known: the gauge stood near full, where it hardly "
+"moves, or the truck stopped at a fuel station and the gauge showed no "
+"refill. The trip is left out of the averages."
+msgstr ""
+"استهلاك الديزل غير معروف: كان المؤشر قريباً من الامتلاء حيث لا يكاد يتحرك، "
+"أو توقفت المركبة في محطة وقود دون أن يُظهر المؤشر تعبئة. لا تدخل هذه الردّة "
+"في المتوسطات."
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "The gauge shows about %(gauge)s litres, the receipt %(receipt)s."
+msgstr "المؤشر يُظهر نحو %(gauge)s لتر، والإيصال %(receipt)s لتر."
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_water_trip__fuel_unclear
+msgid ""
+"The gauge stood near full, where it hardly moves, or the truck stopped at a "
+"fuel station and the gauge showed no refill. Left out of the averages and "
+"the comparisons."
+msgstr ""
+"كان المؤشر قريباً من الامتلاء حيث لا يكاد يتحرك، أو توقفت المركبة في محطة "
+"وقود دون أن يُظهر المؤشر تعبئة. لا تدخل في المتوسطات ولا في المقارنات."
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "The litres cannot be below zero."
+msgstr "لا يمكن أن يكون عدد اللترات أقل من صفر."
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "The odometer cannot be below zero."
+msgstr "لا يمكن أن تكون قراءة العداد أقل من صفر."
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid ""
+"The receipt says %(receipt)s km and the tracker read %(tracker)s km: check "
+"that the receipt belongs to this fill."
+msgstr ""
+"العداد في الإيصال %(receipt)s كم وقراءة جهاز التتبع %(tracker)s كم: تأكد من "
+"أن الإيصال يخص هذه التعبئة."
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_fuel_event_view_form
+msgid ""
+"The truck stood at the pumps and the gauge shows no refill. A small one, or one into a full tank, never shows:\n"
+"                        enter the litres from the receipt, or say that no diesel was filled."
+msgstr ""
+"وقفت المركبة عند مضخات الوقود ولم يُظهر المؤشر تعبئة. التعبئة القليلة، أو "
+"التعبئة في خزان ممتلئ، لا تظهر أبداً: أدخل عدد اللترات من الإيصال، أو أفد "
+"بأنه لم تتم تعبئة ديزل."
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,help:KSW_fleet_trips.field_ksw_fuel_event__receipt_full
+msgid ""
+"Tick it when the tank was filled until the pump stopped. Between two full "
+"tanks, the receipts and the distance give the true consumption."
+msgstr ""
+"حدده عندما يُعبأ الخزان حتى تتوقف المضخة. ومن الإيصالات والمسافة بين خزانين "
+"ممتلئين يُعرف الاستهلاك الفعلي."
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__receipt_text
+msgid "What the Receipt Says"
+msgstr "نتيجة الإيصال"
+
+#. module: KSW_fleet_trips
+#: model:ir.model.fields,field_description:KSW_fleet_trips.field_ksw_fuel_event__x_can_enter_receipt
+msgid "X Can Enter Receipt"
+msgstr ""
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "Stood There"
+msgstr "مدة الوقوف"
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "%s minutes"
+msgstr "%s دقيقة"
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "Odometer"
+msgstr "عداد المسافة"
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid "%s%%, no refill seen"
+msgstr "%s%%، دون تعبئة ظاهرة"
+
+#. module: KSW_fleet_trips
+#. odoo-python
+#: code:addons/KSW_fleet_trips/models/ksw_fuel_event.py:0
+msgid ""
+"Was diesel filled? Enter the litres from the receipt, or say that none was."
+msgstr ""
+"هل تمت تعبئة ديزل؟ أدخل عدد اللترات من الإيصال، أو أفد بأنه لم تتم تعبئة."
+
+#. module: KSW_fleet_trips
+#: model_terms:ir.ui.view,arch_db:KSW_fleet_trips.ksw_engine_reading_view_search_event
+msgid "Ignition On"
+msgstr "المحرك يعمل"

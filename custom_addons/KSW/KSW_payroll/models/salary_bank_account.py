@@ -291,6 +291,15 @@ class KswSalaryBankRequest(models.Model):
 
     def action_confirm(self):
         self._check_confirmer()
+        # The requester may still correct a waiting request. The form sends the
+        # number its Confirm button was pressed on: a page opened before his
+        # correction would otherwise confirm a number nobody checked.
+        seen = self.env.context.get('ksw_seen_acc_number')
+        if seen is not None and any(
+                (rec.acc_number or '').strip() != (seen or '').strip() for rec in self.sudo()):
+            raise UserError(_(
+                'The account number was changed after you opened this request. '
+                'Reload the page and check it against the bank letter again.'))
         Bank = self.env['res.partner.bank'].sudo().with_context(active_test=False)
         for rec in self.sudo():
             emp = rec.employee_id

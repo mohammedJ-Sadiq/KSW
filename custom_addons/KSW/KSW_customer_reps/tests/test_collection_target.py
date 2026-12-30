@@ -1,5 +1,6 @@
+from odoo import http
 from odoo.exceptions import AccessError
-from odoo.tests import HttpCase, TransactionCase, tagged
+from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
 NOV = '2026-11-01'
 
@@ -126,3 +127,20 @@ class TestCollectionTargetUi(HttpCase):
 
     def test_page_filters_and_drills_to_receipts(self):
         self.browser_js('/odoo/collection-target', UI_JS, login='admin', timeout=120)
+
+    def test_the_excel_downloads_follow_the_same_access(self):
+        """Both pages' Excel routes build the report first, and the report
+        refuses whoever may not read it: an ordinary employee gets no workbook."""
+        def download(route, login, groups):
+            new_test_user(self.env, login=login, groups=groups)
+            self.authenticate(login, login)
+            return self.url_open(route, data={
+                'options': '{"month": "%s"}' % NOV, 'csrf_token': http.Request.csrf_token(self)})
+
+        for index, route in enumerate(('/ksw/collection_target/xlsx', '/ksw/sales_target/xlsx')):
+            refused = download(route, 'zz_ct_download_no%d' % index, 'base.group_user')
+            self.assertNotEqual(refused.status_code, 200, route)
+            self.assertFalse(refused.content.startswith(b'PK'), route)
+            served = download(route, 'zz_ct_download_yes%d' % index, 'account.group_account_readonly')
+            self.assertEqual(served.status_code, 200, route)
+            self.assertTrue(served.content.startswith(b'PK'), route)

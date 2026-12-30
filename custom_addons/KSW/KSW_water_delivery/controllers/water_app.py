@@ -388,10 +388,16 @@ class KswWaterApp(http.Controller):
     def water_recent(self, limit=20, **kwargs):
         """The driver's last few notes, so the app can show him what it sent."""
         employee = self._check_driver()
+        # Between 1 and 50: a limit of 0 means "no limit" to search(), and it
+        # would hand back every note the driver ever issued.
+        try:
+            limit = max(1, min(int(limit), 50))
+        except (TypeError, ValueError):
+            limit = 20
         pickings = request.env['stock.picking'].sudo().search([
             ('x_is_water_delivery', '=', True),
             ('x_driver_id', '=', employee.id),
-        ], limit=min(int(limit), 50), order='id desc')
+        ], limit=limit, order='id desc')
         return [{
             'id': picking.id,
             'name': picking.name,

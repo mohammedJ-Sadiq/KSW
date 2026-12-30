@@ -1,4 +1,6 @@
-from odoo.tests import HttpCase, TransactionCase, tagged
+from odoo import http
+from odoo.exceptions import UserError
+from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
 A = '2026-11-24'   # before the payment: everything still open
 B = '2026-12-05'   # after it: one invoice half paid, one payment unapplied
@@ -137,6 +139,18 @@ class TestAgedBalance(TransactionCase):
         self.assertEqual(both['totals']['credits'], 0.0, 'Both nets everything into the age columns')
         self.assertAlmostEqual(both['totals']['total'], 970.0 - 500.0)
 
+    def test_only_who_reads_journal_items_gets_the_report(self):
+        """The lines are selected by SQL, which knows no access rights: the
+        first line of ``get_report`` is what keeps the report to Accounting,
+        on the page and on ``/ksw/aged_balance/xlsx`` alike."""
+        Report = self.env['ksw.aged.balance']
+        clerk = new_test_user(self.env, login='zz_aged_clerk', groups='base.group_user')
+        with self.assertRaises(UserError):
+            Report.with_user(clerk).get_report({'partner_ids': [self.partner.id], 'date_at': B})
+        reader = new_test_user(self.env, login='zz_aged_reader', groups='account.group_account_readonly')
+        report = Report.with_user(reader).get_report({'partner_ids': [self.partner.id], 'date_at': B})
+        self.assertEqual(report['totals']['total'], 970.0)
+
     def test_drilldowns(self):
         Report = self.env['ksw.aged.balance']
         partner = self._partner(self._report(date_at=B))
@@ -233,6 +247,20 @@ class TestAgedBalanceUi(HttpCase):
 
     def test_search_unfold_and_drill_down(self):
         self.browser_js('/odoo/aged-receivables', UI_JS, login='admin', timeout=120)
+
+    def test_the_excel_download_follows_the_same_access(self):
+        def download(login, groups):
+            new_test_user(self.env, login=login, groups=groups)
+            self.authenticate(login, login)
+            return self.url_open('/ksw/aged_balance/xlsx', data={
+                'options': '{}', 'csrf_token': http.Request.csrf_token(self)})
+
+        refused = download('zz_aged_download_no', 'base.group_user')
+        self.assertNotEqual(refused.status_code, 200)
+        self.assertFalse(refused.content.startswith(b'PK'), 'no workbook for an ordinary employee')
+        served = download('zz_aged_download_yes', 'account.group_account_readonly')
+        self.assertEqual(served.status_code, 200)
+        self.assertTrue(served.content.startswith(b'PK'))
 
     def test_arabic_reads_right_to_left(self):
         self.env['res.users'].create({

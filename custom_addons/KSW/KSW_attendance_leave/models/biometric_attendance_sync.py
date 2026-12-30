@@ -556,7 +556,7 @@ class BiometricAttendanceSyncKSW(models.AbstractModel):
     _DEVICE_PARAM = 'ksw_attendance_leave.generate_absences_device_id'
 
     @api.model
-    def _run_generate_all_absences(self):
+    def _run_generate_all_absences(self, commit=True):
         """Override: scope the job to the device that triggered the button.
 
         The upstream implementation ignores which device the user clicked and
@@ -575,6 +575,9 @@ class BiometricAttendanceSyncKSW(models.AbstractModel):
         If the parameter is absent (scheduled cron, shell call, etc.) we fall
         through to the upstream implementation so nothing changes for
         non-device-specific invocations.
+
+        ``commit=False`` keeps the whole run in the caller's transaction: a
+        test, or a rehearsal from the shell, that must leave nothing behind.
         """
         ICP = self.env['ir.config_parameter'].sudo()
         device_id_str = ICP.get_param(self._DEVICE_PARAM, default='')
@@ -584,7 +587,8 @@ class BiometricAttendanceSyncKSW(models.AbstractModel):
 
         # Clear immediately so a second button press isn't blocked.
         ICP.set_param(self._DEVICE_PARAM, '')
-        self.env.cr.commit()
+        if commit:
+            self.env.cr.commit()
 
         device_id = int(device_id_str)
         employees = self.env['hr.employee'].search([
@@ -609,14 +613,15 @@ class BiometricAttendanceSyncKSW(models.AbstractModel):
             date_from = self._get_employee_start_date(employee)
             if date_from > yesterday:
                 continue
-            created = self._generate_absences_date_range(employee, date_from, yesterday)
+            created = self._generate_absences_date_range(
+                employee, date_from, yesterday, commit=commit)
             total_created += created
 
         earliest = min(
             (self._get_employee_start_date(e) for e in employees),
             default=yesterday,
         )
-        self._generate_weekend_records(employees, earliest, yesterday)
+        self._generate_weekend_records(employees, earliest, yesterday, commit=commit)
 
         _logger.info(
             "Generate All Absences: device %d complete — %d absences created",
@@ -626,7 +631,7 @@ class BiometricAttendanceSyncKSW(models.AbstractModel):
     _WEEKEND_PARAM = 'ksw_attendance_leave.weekend_grant_job'
 
     @api.model
-    def _run_generate_weekend_grants(self):
+    def _run_generate_weekend_grants(self, commit=True):
         """Cron entry point for the "Generate Weekend Grants" wizard.
 
         Weekend re-generation on its own (no absence scan) is what's needed
@@ -654,7 +659,8 @@ class BiometricAttendanceSyncKSW(models.AbstractModel):
             return True
 
         ICP.set_param(self._WEEKEND_PARAM, '')
-        self.env.cr.commit()
+        if commit:
+            self.env.cr.commit()
 
         job = json.loads(raw)
         employees = self.env['hr.employee'].browse(job['employee_ids']).exists()
@@ -667,7 +673,8 @@ class BiometricAttendanceSyncKSW(models.AbstractModel):
         _logger.info(
             "Generate Weekend Grants: %d employees, %s to %s",
             len(employees), date_from, date_to)
-        result = self._generate_weekend_records(employees, date_from, date_to)
+        result = self._generate_weekend_records(
+            employees, date_from, date_to, commit=commit)
         _logger.info(
             "Generate Weekend Grants complete: %d granted, %d revoked",
             result['created'], result['revoked'])

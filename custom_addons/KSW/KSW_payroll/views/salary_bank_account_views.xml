@@ -43,8 +43,10 @@
         <field name="arch" type="xml">
             <form string="Salary Bank Account Change">
                 <header>
+                    <!-- The context carries the number this page shows: Confirm refuses if it changed meanwhile. -->
                     <button name="action_confirm" type="object" string="Confirm" class="oe_highlight" icon="fa-check"
                             invisible="not x_is_pending_my_action"
+                            context="{'ksw_seen_acc_number': acc_number}"
                             confirm="Salaries will go to the new account from now on. Did you check it with the bank letter?"/>
                     <button name="action_refuse" type="object" string="Refuse" icon="fa-times"
                             invisible="not x_is_pending_my_action"/>

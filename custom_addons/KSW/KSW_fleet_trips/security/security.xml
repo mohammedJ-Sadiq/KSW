@@ -36,4 +36,24 @@
         <field name="domain_force">[(1, '=', 1)]</field>
         <field name="groups" eval="[(4, ref('KSW_fleet_allocation.group_fleet_allocation_gm')), (4, ref('base.group_system'))]"/>
     </record>
+
+    <!-- Tracker readings: whoever answers a department's diesel events reads the readings of its trucks,
+         read only ("Diesel Around the Event" gave a manager with no vehicle role an access error).
+         This model had no rule, and the rules of a user's groups are OR'ed: the roles that read every
+         reading until now keep that with a rule of their own. -->
+    <record id="rule_ksw_engine_reading_answerer" model="ir.rule">
+        <field name="name">Engine reading: trucks of the departments he answers for</field>
+        <field name="model_id" ref="KSW_eagle_iot.model_ksw_eagle_engine_reading"/>
+        <field name="domain_force">[('x_department_id', 'in', user._ksw_fuel_department_ids())]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_ksw_engine_reading_all" model="ir.rule">
+        <field name="name">Engine reading: Eagle and Vehicle Allocation roles read all</field>
+        <field name="model_id" ref="KSW_eagle_iot.model_ksw_eagle_engine_reading"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('KSW_eagle_iot.group_eagle_user')), (4, ref('KSW_fleet_allocation.group_fleet_allocation_user')), (4, ref('KSW_fleet_allocation.group_fleet_allocation_reviewer'))]"/>
+    </record>
 </odoo>

@@ -147,4 +147,25 @@
 
     <menuitem id="menu_ksw_fuel_events" name="Diesel Events"
               parent="KSW_fleet_allocation.menu_ksw_fleet_allocation_reporting" action="ksw_fuel_event_action" sequence="3"/>
+
+    <!-- "Diesel Around the Event" is one truck already. Its search has no Tracker field: whoever answers an
+         event reads the readings, not the tracker register, so a search on the tracker is an access error for
+         him. Priority 99 keeps the Eagle screen on its own search view. -->
+    <record id="ksw_engine_reading_view_search_event" model="ir.ui.view">
+        <field name="name">ksw.eagle.engine.reading.search.event</field>
+        <field name="model">ksw.eagle.engine.reading</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="location_name"/>
+                <filter string="Diesel Measured" name="filter_fuel" domain="[('fuel_measured', '=', True)]"/>
+                <filter string="Ignition On" name="filter_ignition" domain="[('ignition', '=', True)]"/>
+                <separator/>
+                <filter string="Date" name="filter_date" date="reading_time"/>
+                <group>
+                    <filter string="Day" name="group_day" context="{'group_by': 'reading_time:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
 </odoo>

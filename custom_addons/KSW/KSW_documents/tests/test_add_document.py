@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from odoo import fields
 from odoo.exceptions import UserError
+from odoo.service.model import call_kw
 from odoo.tests import TransactionCase, tagged
 
 HEAVY = 'نقل ثقيل'
@@ -36,6 +37,18 @@ class TestAddDocument(TransactionCase):
         field = 'vehicle_id' if owner._name == 'ksw.fleet.vehicle' else 'employee_id'
         return self.env['ksw.document'].search([(field, '=', owner.id), ('type_id', '=', doc_type.id),
                                                 ('state', '=', 'confirmed')])
+
+    def test_list_buttons_open_when_clicked(self):
+        """Called the way the browser does it, with the ticked rows' ids: from
+        Python the methods worked while every click failed (KSWCO, 28 Dec 2026)."""
+        for model, method, opens in (
+                ('ksw.document', 'action_add_document', 'ksw.document.renew.wizard'),
+                ('ksw.document.requirement', 'action_add_document', 'ksw.document.renew.wizard'),
+                ('ksw.document', 'action_open_government_import', 'ksw.document.import')):
+            Model = self.env[model].with_user(self.officer)
+            for ids in ([], Model.search([], limit=2).ids):
+                with self.subTest(model=model, method=method, ticked=len(ids)):
+                    self.assertEqual(call_kw(Model, method, [ids], {})['res_model'], opens)
 
     def test_licence_from_the_documents_app(self):
         action = self.env['ksw.document'].with_user(self.officer).action_add_document()

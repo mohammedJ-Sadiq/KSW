@@ -4,6 +4,7 @@ Since Dec 2026 every KSW module is on the standard, so any violation in any
 KSW module fails. Until then only the modules already brought over failed and
 the rest were logged; Time Off drifted off the standard in that gap.
 """
+import inspect
 import re
 from collections import defaultdict
 
@@ -70,6 +71,38 @@ class TestViewConventions(TransactionCase):
         found = self._violations()
         self.assertFalse(found, 'Off the KSW screen standard:\n%s' % '\n'.join(
             '%s: %s' % (m, v) for m, items in sorted(found.items()) for v in items))
+
+    def test_no_button_calls_an_api_model_method(self):
+        """The web client always sends a button its record ids. On an @api.model
+        method they arrive as an extra argument, so every click raises TypeError
+        (brain pitfalls 57 and 287: it shipped three times, because calling the
+        method from Python works)."""
+        broken = []
+        for module, view in self.views:
+            try:
+                arch = etree.fromstring(view.arch_db.encode())
+            except etree.XMLSyntaxError:
+                continue
+            for button in arch.iter('button'):
+                if button.get('type') != 'object':
+                    continue
+                model = self._button_model(view, button)
+                method = getattr(type(self.env[model]), button.get('name') or '', None) if model else None
+                if getattr(method, '_api_model', False) and not any(
+                        p.kind == p.VAR_POSITIONAL for p in inspect.signature(method).parameters.values()):
+                    broken.append('%s: %s.%s' % (view.xml_id or view.name, model, button.get('name')))
+        self.assertFalse(broken, 'Buttons on an @api.model method (drop the decorator):\n%s'
+                         % '\n'.join(sorted(broken)))
+
+    def _button_model(self, view, button):
+        """The model a button acts on: the view's, or that of the embedded list it is in."""
+        model = view.model
+        for el in reversed(list(button.iterancestors('field'))):
+            field = self.env[model]._fields.get(el.get('name')) if model in self.env else None
+            if not field or not field.comodel_name:
+                return None
+            model = field.comodel_name
+        return model if model in self.env else None
 
     def test_every_record_has_a_title(self):
         """A record without a title shows "ksw.payroll.finding,35812" as its page heading,

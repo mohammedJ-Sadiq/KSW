@@ -15,7 +15,7 @@ def migrate(cr, version):
     trips = Trip.search([('fuel_measured', '=', True)], order='start_time')
     for trip in trips:
         gauge = Event._gauge(trip.vehicle_id, trip.start_time, trip.end_time or datetime.max)
-        if fuel_analysis.near_full_km(gauge) > fuel_analysis.NEAR_FULL_KM:
+        if fuel_analysis.near_full(gauge):
             trip.write({'fuel_unclear': True, 'fuel_split': False})
     for vehicle in trips.vehicle_id:
         trips.filtered(lambda t: t.vehicle_id == vehicle)._compare_fuel()

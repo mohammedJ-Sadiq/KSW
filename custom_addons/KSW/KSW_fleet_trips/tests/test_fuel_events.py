@@ -1,7 +1,7 @@
 from datetime import timedelta
 from unittest.mock import patch
 
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
 from odoo.addons.KSW_fleet_trips import _ensure_home_line
@@ -209,6 +209,49 @@ class TestFuelEvents(TransactionCase):
         self.assertEqual(self.Event.with_user(manager).search([('x_is_pending_my_action', '=', True)]), event)
         self.assertFalse(self.Event.with_user(self.gm).search([('x_is_pending_my_action', '=', True), ('id', '=', event.id)]),
                          'the department has a manager: not the GM\'s')
+
+    def test_whoever_answers_reads_the_diesel_around_the_event(self):
+        """"Diesel Around the Event" gave a manager with no vehicle role an access
+        error: the readings were the vehicle roles' alone. He reads those of the
+        trucks he answers for, as the list and the graph ask for them, and no others."""
+        Reading = self.env['ksw.eagle.engine.reading']
+        manager = self._manager('fev_reads_own', self.dept)
+        elsewhere = self._manager('fev_reads_other', self.empty)
+        self._read(stand([80, 80, 80, 68, 68, 68]))
+        event = self._build()
+        other = self.env['ksw.eagle.asset'].create({'eagle_id': 980009, 'name': 'FEV Other', 'engine_data': True})
+        far = Reading.create({'asset_id': other.id, 'reading_time': T0, 'fuel_measured': True, 'fuel_level': 50})
+
+        action = event.with_user(manager).action_open_readings()
+        mine = Reading.with_user(manager)
+        views = mine.get_views([(False, 'list'), (False, 'graph'), (action['search_view_id'][0], 'search')])
+        self.assertIn('fuel_level', views['views']['list']['arch'])
+        # He reads readings, not the tracker register: the search he gets does not offer it.
+        self.assertNotIn('asset_id', views['views']['search']['arch'])
+        with self.assertRaises(AccessError):
+            mine.search([('asset_id', 'ilike', 'FEV')])
+        self.assertEqual(len(mine.search(action['domain'] + [('fuel_measured', '=', True)])), 6)
+        self.assertNotEqual(
+            self.env['ksw.eagle.engine.reading'].get_view(view_type='search')['id'], action['search_view_id'][0],
+            'the Eagle screen keeps its own search')
+        rows = mine.web_search_read(action['domain'], specification={
+            'reading_time': {}, 'asset_id': {'fields': {'display_name': {}}}, 'fuel_level': {}, 'location_name': {}})
+        self.assertEqual(len(rows['records']), 6)
+        self.assertEqual(rows['records'][0]['asset_id']['display_name'], 'FEV Truck')
+        groups = mine.formatted_read_group(action['domain'], ['reading_time:hour', 'asset_id'], ['fuel_level:avg'])
+        self.assertTrue(groups, 'the graph')
+        self.assertEqual(mine.search([]).asset_id, self.asset, 'his trucks only')
+        self.assertFalse(Reading.with_user(elsewhere).search(action['domain']), 'another department\'s manager')
+        with self.assertRaises(AccessError):
+            mine.search(action['domain'], limit=1).fuel_level = 1
+        # The truck moves to the other department: its readings follow it at once.
+        self.truck.sudo().x_department_id = self.empty
+        self.assertFalse(mine.search(action['domain']))
+        self.assertTrue(Reading.with_user(elsewhere).search(action['domain']))
+        # Whoever read every reading before still does.
+        eagle = new_test_user(self.env, login='fev_eagle_user', groups='KSW_eagle_iot.group_eagle_user')
+        for user in (self.supervisor, self.reviewer, self.gm, eagle):
+            self.assertIn(far, Reading.with_user(user).search([('id', '=', far.id)]), user.login)
 
     def test_refill_tells_nobody(self):
         self._read(stand([40, 40, 40, 95, 95, 95]))

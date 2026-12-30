@@ -9,7 +9,10 @@ sync goes wrong — restores every punch but silently drops every weekend grant.
 `ksw.weekend.grant.wizard` re-creates them for a chosen range without paying
 for the full historical absence scan that "Generate All Absences" runs.
 """
+import json
 from datetime import datetime as dt, date, timedelta
+
+from freezegun import freeze_time
 
 from odoo.tests.common import TransactionCase
 
@@ -160,6 +163,46 @@ class TestWeekendGrantWizard(TransactionCase):
         granted_dates = sorted(a.check_in.date() for a in self._granted())
         self.assertNotIn(date(2026, 7, 10), granted_dates)
         self.assertEqual(granted_dates, [date(2026, 7, 17), date(2026, 7, 24)])
+
+    # ------------------------------------------------------------------
+    # The two background jobs. Each commits once, to free its button before
+    # the long part starts. Odoo refuses a commit inside a test, so these two
+    # tests are the proof that ``commit=False`` keeps the whole run, the
+    # per-employee checkpoints included, in the caller's transaction.
+    # ------------------------------------------------------------------
+    def test_weekend_job_stays_in_the_callers_transaction(self):
+        self._punch_all_workdays()
+        Sync = self.env['biometric.attendance.sync']
+        Param = self.env['ir.config_parameter'].sudo()
+        Param.set_param(Sync._WEEKEND_PARAM, json.dumps({
+            'employee_ids': self.employee.ids,
+            'date_from': '2026-07-04', 'date_to': '2026-07-30'}))
+
+        Sync._run_generate_weekend_grants(commit=False)
+
+        self.assertFalse(Param.get_param(Sync._WEEKEND_PARAM), 'the wizard is free for the next run')
+        self.assertEqual(
+            sorted(a.check_in.date() for a in self._granted()),
+            [date(2026, 7, 10), date(2026, 7, 17), date(2026, 7, 24)])
+
+    @freeze_time('2026-08-03 09:00:00')
+    def test_device_absence_job_stays_in_the_callers_transaction(self):
+        self._punch_all_workdays()          # Sat 4 Jul to Thu 30 Jul, then nothing
+        Sync = self.env['biometric.attendance.sync']
+        Param = self.env['ir.config_parameter'].sudo()
+        Param.set_param(Sync._DEVICE_PARAM, str(self.device.id))
+
+        Sync._run_generate_all_absences(commit=False)
+
+        self.assertFalse(Param.get_param(Sync._DEVICE_PARAM), 'the button is free again')
+        absent = self.env['hr.attendance'].search([
+            ('employee_id', '=', self.employee.id), ('x_is_absent', '=', True)])
+        self.assertEqual(
+            sorted(a.check_in.date() for a in absent), [date(2026, 8, 1), date(2026, 8, 2)],
+            'the two working days up to yesterday with no punch')
+        self.assertEqual(
+            sorted(a.check_in.date() for a in self._granted()),
+            [date(2026, 7, 10), date(2026, 7, 17), date(2026, 7, 24), date(2026, 7, 31)])
 
     def test_scope_excludes_other_devices(self):
         """Only the selected device's employees are touched."""

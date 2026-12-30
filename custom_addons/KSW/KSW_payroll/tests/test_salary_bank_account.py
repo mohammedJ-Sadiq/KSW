@@ -91,6 +91,23 @@ class TestSalaryBankAccount(TransactionCase):
         with self.assertRaises(UserError):
             req.with_user(self.payroll).write({'acc_number': 'SA0003'})
 
+    def test_confirm_refuses_a_number_changed_under_the_confirmer(self):
+        """The requester corrects a waiting request; a confirmer whose page
+        still shows the first number must not confirm the second unseen."""
+        self.env.company.x_salary_bank_confirmer_ids = self.checker
+        req = self.env['ksw.salary.bank.request'].with_user(self.payroll).create({
+            'employee_id': self.emp.id, 'acc_number': 'SA0002'})
+        arch = self.env['ksw.salary.bank.request'].get_view(view_type='form')['arch']
+        self.assertIn('ksw_seen_acc_number', arch, 'the Confirm button sends what the page shows')
+        opened_on = req.with_user(self.checker).with_context(ksw_seen_acc_number=req.acc_number)
+        req.with_user(self.payroll).write({'acc_number': 'SA0777'})
+        with self.assertRaises(UserError):
+            opened_on.action_confirm()
+        self.assertEqual(req.state, 'waiting')
+        self.assertEqual(self.emp.bank_account_ids, self.bank, 'nothing moved')
+        req.with_user(self.checker).with_context(ksw_seen_acc_number='SA0777 ').action_confirm()
+        self.assertEqual(self.emp.bank_account_ids.sanitized_acc_number, 'SA0777')
+
     def test_refusal_keeps_the_account_and_says_why(self):
         self.env.company.x_salary_bank_confirmer_ids = self.checker
         req = self.env['ksw.salary.bank.request'].with_user(self.payroll).create({

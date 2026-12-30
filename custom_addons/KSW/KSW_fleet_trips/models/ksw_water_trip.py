@@ -422,8 +422,8 @@ class KswWaterTrip(models.Model):
             vals.update(fuel_measured=True, refuelled=bool(fuel['refilled']), fuel_refilled=fuel['refilled'], fuel_lost=fuel['lost'],
                         fuel_start=fuel['start'], fuel_end=fuel['end'], fuel_used=fuel['used'])
             until = run['back'] or datetime.max
-            vals['fuel_unclear'] = any(run['out'] <= s['start'] <= until for s in unseen) or fuel_analysis.near_full_km(
-                [r for r in gauge if run['out'] <= r['time'] <= until]) > fuel_analysis.NEAR_FULL_KM
+            vals['fuel_unclear'] = any(run['out'] <= s['start'] <= until for s in unseen) or fuel_analysis.near_full(
+                [r for r in gauge if run['out'] <= r['time'] <= until])
             before = fuel_analysis.change_until(events, run['out'])
             parts = run['back'] and not vals['fuel_unclear'] and fuel_analysis.split_trip(
                 trip_builder.burned_levels(readings, events), fuel['start'] - before, fuel['start'] - before - fuel['used'],

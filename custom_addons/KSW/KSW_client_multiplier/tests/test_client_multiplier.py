@@ -162,6 +162,25 @@ class TestClientMultiplier(TransactionCase):
         with self.assertRaises(UserError):
             req.with_user(self.supervisor).write({'new_multiplier': 6.0})
 
+    def test_status_and_requester_move_with_the_buttons_only(self):
+        """A draft is the supervisor's to edit, so its `write()` let him set
+        the status and the requester too: a request that reads Approved with
+        no decision behind it, or one handed to somebody else."""
+        Request = self.env['ksw.client.multiplier.request'].with_user(self.supervisor)
+        req = self._request()
+        for vals in ({'state': 'approved'}, {'state': 'pending'}, {'requested_by_id': self.gm.id},
+                     {'approved_by_id': self.gm.id}, {'old_multiplier': 9.0}, {'name': 'CMR/FORGED'}):
+            with self.assertRaises(UserError, msg=str(vals)):
+                req.with_user(self.supervisor).write(vals)
+        req.with_user(self.supervisor).write({'new_multiplier': 2.75, 'reason': 'Site moved again'})
+        self.assertEqual((req.state, req.requested_by_id), ('draft', self.supervisor))
+        born = Request.create({
+            'client_id': self.client.id, 'new_multiplier': 3.0, 'reason': 'Born approved',
+            'effective_date': self.today + timedelta(days=9),
+            'state': 'approved', 'requested_by_id': self.gm.id, 'approved_by_id': self.gm.id})
+        self.assertEqual((born.state, born.requested_by_id), ('draft', self.supervisor))
+        self.assertFalse(born.approved_by_id)
+
     def test_gm_sees_only_his_requests(self):
         req = self._request()
         req.with_user(self.supervisor).action_submit()

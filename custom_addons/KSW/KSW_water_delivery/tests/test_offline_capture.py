@@ -446,6 +446,35 @@ class TestDriverApp(HttpCase):
         payload = self._rpc('/water/reference')
         self.assertIn('error', payload)
 
+    def test_every_route_of_the_app_needs_the_driver_group(self):
+        """The routes read and write as superuser once the caller is known to
+        be a driver, so the check at the top of each is the whole of its
+        access control: an ordinary employee is refused by all four."""
+        outsider = self.env['res.users'].create({
+            'name': 'Not A Driver', 'login': 'outsider2@ksw.test',
+            'password': 'outsider2@ksw.test',
+        })
+        self.env['hr.employee'].create({
+            'name': 'Not A Driver', 'user_id': outsider.id})
+        self.authenticate('outsider2@ksw.test', 'outsider2@ksw.test')
+
+        calls = (('/water/reference', {}), ('/water/sync', {'captures': []}),
+                 ('/water/pin', {'pins': []}), ('/water/recent', {}))
+        for route, params in calls:
+            response = self._rpc(route, params)
+            self.assertIn('error', response, route)
+            self.assertNotIn('result', response, route)
+
+    def test_recent_notes_are_a_bounded_list_whatever_is_asked(self):
+        """search() reads a limit of 0 as "no limit": the route answered with
+        every note the driver ever issued. A negative or unreadable limit was a
+        server error."""
+        self.authenticate('app.driver@ksw.test', 'app.driver@ksw.test')
+        for limit in (0, -5, 'all', None, 5000):
+            response = self._rpc('/water/recent', {'limit': limit})
+            self.assertNotIn('error', response, limit)
+            self.assertLessEqual(len(response['result']), 50, limit)
+
     def test_the_reference_carries_what_the_phone_needs_offline(self):
         self.authenticate('app.driver@ksw.test', 'app.driver@ksw.test')
         result = self._rpc('/water/reference').get('result')

@@ -13,6 +13,7 @@ exists it still wins.
 from unittest.mock import patch
 
 from odoo.exceptions import UserError
+from odoo.service.model import call_kw
 from odoo.tests import TransactionCase, tagged
 
 
@@ -56,3 +57,13 @@ class TestRateImportMatching(TransactionCase):
             with self.assertRaises(UserError) as caught:
                 self.Rate.sudo().action_import_from_bas()
         self.assertIn('Match / Create Contacts', str(caught.exception))
+
+    def test_the_button_reaches_the_import(self):
+        """Called as the browser does, with the ticked rows' ids."""
+        with patch.object(type(self.Rate), '_bas_partner_map', return_value={}), \
+                patch.object(type(self.env['ksw.bas.connector']), '_bas_connect',
+                             side_effect=AssertionError('must not connect')):
+            for ids in ([], self.Rate.search([], limit=1).ids):
+                with self.assertRaises(UserError) as caught:
+                    call_kw(self.Rate.sudo(), 'action_import_from_bas', [ids], {})
+                self.assertIn('Match / Create Contacts', str(caught.exception))

@@ -1199,3 +1199,9 @@ msgid ""
 msgstr ""
 "عاد «الرد المضاعف» إلى <b>%(old)s</b> اعتباراً من %(day)s: سحب %(user)s "
 "اعتماد %(ref)s (%(new)s)."
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
+msgid "A request is sent, decided and cancelled only with its buttons."
+msgstr "لا يُرسل الطلب ولا يُعتمد ولا يُلغى إلا من أزراره."

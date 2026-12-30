@@ -192,10 +192,21 @@ class KswClientMultiplierRequest(models.Model):
     # ------------------------------------------------------------------
     # Nothing changes after submission except through the actions below.
     # ------------------------------------------------------------------
+    #: Set by the buttons only, never by a form or an RPC call: the status,
+    #: who asked, who decided and what the request was measured against.
+    ROUTE_FIELDS = frozenset({
+        'state', 'name', 'requested_by_id', 'request_date', 'department_id', 'company_id',
+        'old_multiplier', 'gm_employee_id', 'gm_user_id', 'approved_by_id', 'approved_on',
+        'refuse_reason', 'return_reason'})
+
     @api.model_create_multi
     def create(self, vals_list):
-        if not self.env.su and not self.env.user.has_group(SUPERVISOR):
-            raise UserError(_('Only a Water Delivery Supervisor can request a multiplier change.'))
+        if not self.env.su:
+            if not self.env.user.has_group(SUPERVISOR):
+                raise UserError(_('Only a Water Delivery Supervisor can request a multiplier change.'))
+            # Born a draft of the person who raises it, whatever was sent.
+            vals_list = [{key: value for key, value in vals.items() if key not in self.ROUTE_FIELDS}
+                         for vals in vals_list]
         return super().create(vals_list)
 
     #: What the GM may change while the request waits on him: the decision,
@@ -227,6 +238,8 @@ class KswClientMultiplierRequest(models.Model):
                               'raise a new one for another client.'))
         if not self.env.user.has_group(SUPERVISOR):
             raise UserError(_('Only a Water Delivery Supervisor can edit a request.'))
+        if self.ROUTE_FIELDS & set(vals):
+            raise UserError(_('A request is sent, decided and cancelled only with its buttons.'))
         return super().write(vals)
 
     def unlink(self):

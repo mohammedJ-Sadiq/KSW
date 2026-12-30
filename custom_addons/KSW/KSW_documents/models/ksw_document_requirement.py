@@ -251,7 +251,7 @@ class KswDocumentRequirement(models.Model):
         self.ensure_one()
         return self.env['ksw.document.renew.wizard']._open_for_requirement(self)
 
-    @api.model
+    # Not @api.model: a button always sends its record ids (brain pitfall 57).
     def action_add_document(self):
         """A document no Renewals row asks for yet (a new driver's licence)."""
         return self.env['ksw.document.renew.wizard']._open_new()

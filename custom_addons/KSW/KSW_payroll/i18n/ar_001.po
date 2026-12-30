@@ -7867,3 +7867,9 @@ msgstr "كشف الراتب %(slip)s أُرسل إلى البنك من قبل، 
 #: code:addons/KSW_payroll/models/attendance_sheet.py:0
 msgid "Payslip %(slip)s could not be updated. Payroll sees the reason on the payslip."
 msgstr "تعذر تحديث كشف الراتب %(slip)s. يظهر السبب للرواتب على كشف الراتب."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/salary_bank_account.py:0
+msgid "The account number was changed after you opened this request. Reload the page and check it against the bank letter again."
+msgstr "تم تعديل رقم الحساب بعد فتحك لهذا الطلب. حدّث الصفحة وطابق الرقم مع خطاب البنك مرة أخرى."

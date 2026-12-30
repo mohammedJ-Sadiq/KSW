@@ -318,13 +318,19 @@ class KswFuelEvent(models.Model):
 
     def action_open_readings(self):
         self.ensure_one()
-        return {
+        action = {
             'type': 'ir.actions.act_window', 'name': _('Diesel Around the Event'),
             'res_model': 'ksw.eagle.engine.reading', 'view_mode': 'list,graph',
             'domain': [('asset_id', '=', self.vehicle_id.sudo().x_eagle_asset_id.id),
                        ('reading_time', '>=', self.start_time - timedelta(hours=2)),
                        ('reading_time', '<=', (self.end_time or self.start_time) + timedelta(hours=2))],
         }
+        # One truck already: a search with no Tracker field (see the view). It is
+        # missing only between a restart and the upgrade that loads it.
+        search = self.env.ref('KSW_fleet_trips.ksw_engine_reading_view_search_event', raise_if_not_found=False)
+        if search:
+            action['search_view_id'] = [search.id, 'search']
+        return action
 
     def action_open_map(self):
         self.ensure_one()

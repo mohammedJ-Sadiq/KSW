@@ -37,6 +37,11 @@ class KswNotificationPreference(models.Model):
         return choices
 
     def write(self, vals):
+        # A record rule is checked before a write, not after it: without this a
+        # person could set "never" on his own line and hand it to an approver.
+        if 'user_id' in vals and not self.env.su and any(
+                choice.user_id.id != vals['user_id'] for choice in self.sudo()):
+            raise UserError(_('A notification choice stays with the person it was made for.'))
         res = super().write(vals)
         if vals.keys() & {'email', 'type_id'}:
             self._check_unlocked()

@@ -101,6 +101,22 @@ class TestNotificationRouting(NotificationsCommon):
         Users.with_user(self.admin_user).ksw_notification_set(self.kind.id, 'off', self.mailer.id)
         self.assertEqual(self.kind._resolve(self.mailer)[self.mailer.id], ('off', 'mine'))
 
+    def test_nobody_hands_his_choice_to_someone_else(self):
+        """Odoo checks the "own lines" rule before a write, not after: a person
+        set "never" for himself and moved the line onto an approver, whose emails
+        of that kind then stopped."""
+        self._choose(self.mailer, 'off')
+        Preference = self.env['ksw.notification.preference']
+        mine = Preference.with_user(self.mailer).search([('user_id', '=', self.mailer.id)])
+        self.assertEqual(len(mine), 1)
+        with self.assertRaises(UserError):
+            mine.write({'user_id': self.inboxer.id})
+        self.assertEqual(self.kind._resolve(self.inboxer)[self.inboxer.id][1], 'general', 'nothing was chosen for him')
+        with self.assertRaises(UserError):
+            mine.with_user(self.admin_user).write({'user_id': self.inboxer.id})
+        mine.write({'user_id': self.mailer.id, 'phone': 'off'})     # saving his own line as it is
+        self.assertEqual(mine.user_id, self.mailer)
+
     def test_the_phone_follows_the_choice(self):
         """Core alerts a phone of what lands in Odoo, never of what is emailed."""
         def alerted(user):

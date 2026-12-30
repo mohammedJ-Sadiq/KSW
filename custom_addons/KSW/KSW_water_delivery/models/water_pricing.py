@@ -318,7 +318,7 @@ class ProductPricelistItem(models.Model):
                 result[product.x_bas_code.strip()] = product
         return result
 
-    @api.model
+    # Not @api.model: a button always sends its record ids (brain pitfall 57).
     def action_import_from_bas(self):
         """Seed the client pricelists from what BAS actually charged.
 

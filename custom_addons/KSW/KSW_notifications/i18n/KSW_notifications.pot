@@ -784,3 +784,9 @@ msgstr ""
 #: model:ir.model,name:KSW_notifications.model_ksw_system_update
 msgid "System Update Notice"
 msgstr ""
+
+#. module: KSW_notifications
+#. odoo-python
+#: code:addons/KSW_notifications/models/ksw_notification_preference.py:0
+msgid "A notification choice stays with the person it was made for."
+msgstr ""
