@@ -1777,10 +1777,11 @@ msgstr "منتهي "
 #: model:ir.model.fields,help:KSW_payroll.field_ksw_payslip_run_bank_total__confirm_state
 msgid ""
 "Done once every payslip paid from this account is confirmed (Mark As Done "
-"can confirm one account at a time)."
+"can confirm one account at a time). Postponed Left: the rest is confirmed, "
+"only postponed payslips remain."
 msgstr ""
 "يتم عند اعتماد كل كشف راتب مدفوع من هذا الحساب (يمكن ل \"تحديد كمنته\" "
-"اعتماد حساب واحد في كل مرة)."
+"اعتماد حساب واحد في كل مرة). باقي المؤجل: تم اعتماد الباقي ولم يبقَ إلا الكشوف المؤجل صرفها."
 
 #. module: KSW_payroll
 #: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_payslip_revision_request__state__draft
@@ -2592,6 +2593,7 @@ msgstr "صافي المستحق"
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip__x_net_wage
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_hr_payslip_list_inherit_ksw_net
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_bank_file_export_wizard_form
 msgid "Net Salary"
 msgstr "صافي الراتب"
 
@@ -4035,6 +4037,7 @@ msgstr "تم الإرسال"
 #. module: KSW_payroll
 #: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__x_sent_count
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_hr_payslip_list_bank_freeze
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_bank_file_export_wizard_form
 msgid "Sent to Bank"
 msgstr "أرسل إلى البنك"
 
@@ -4914,6 +4917,7 @@ msgstr "الإجازات"
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.ksw_payslip_run_done_wizard_form
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.report_payslip_override
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_revision_bank_file_form
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_bank_file_export_wizard_form
 msgid "Total"
 msgstr "الإجمالي"
 
@@ -5107,6 +5111,7 @@ msgstr "بانتظاري"
 #: model:ir.model.fields,field_description:KSW_payroll.field_ksw_advance_review_line__x_is_pending_my_action
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_line_search
 #: model_terms:ir.ui.view,arch_db:KSW_payroll.view_ksw_advance_review_search
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_filter_postponed
 msgid "Waiting for Me"
 msgstr "بانتظاري"
 
@@ -7873,3 +7878,421 @@ msgstr "تعذر تحديث كشف الراتب %(slip)s. يظهر السبب ل
 #: code:addons/KSW_payroll/models/salary_bank_account.py:0
 msgid "The account number was changed after you opened this request. Reload the page and check it against the bank letter again."
 msgstr "تم تعديل رقم الحساب بعد فتحك لهذا الطلب. حدّث الصفحة وطابق الرقم مع خطاب البنك مرة أخرى."
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_hr_payslip_form_postponed
+msgid ""
+"<i class=\"fa fa-pause me-1\" title=\"Postponed\"/>\n"
+"                        <strong>Payment postponed</strong>"
+msgstr ""
+"<i class=\"fa fa-pause me-1\" title=\"مؤجل\"/>\n"
+"                        <strong>الصرف مؤجل</strong>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_postponed
+msgid ""
+"<i class=\"fa fa-pause me-1\" title=\"Postponed\"/>\n"
+"                        <strong>Postponed payments:</strong>"
+msgstr ""
+"<i class=\"fa fa-pause me-1\" title=\"مؤجل\"/>\n"
+"                        <strong>المؤجل صرفهم:</strong>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_bank_file_export_wizard_form
+msgid "<strong>Already in a bank text file:</strong>"
+msgstr "<strong>مدرجون بالفعل في ملف نصي للبنك:</strong>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.ksw_payslip_run_done_wizard_form
+msgid "<strong>Postponed, not in the accounts below:</strong>"
+msgstr "<strong>مؤجل صرفهم، غير مدرجين في الحسابات أدناه:</strong>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_hr_payslip_form_postponed
+msgid "<strong>Reason:</strong>"
+msgstr "<strong>السبب:</strong>"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_postponed
+msgid "<strong>Still owed:</strong>"
+msgstr "<strong>الباقي مستحقاً:</strong>"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_bank_file_export_wizard__can_postpone
+msgid "Can Postpone"
+msgstr "يمكنه التأجيل"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_bank_file_export_wizard__has_new_postponement
+msgid "Has New Postponement"
+msgstr "يوجد تأجيل جديد"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_postponed
+msgid "No bank file carries them and Mark As Done leaves them until they are taken off the list."
+msgstr "لا يُدرجون في أي ملف بنكي ولا يشملهم «تحديد كمنته» حتى يُحذفوا من القائمة."
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_bank_file_export_wizard_form
+msgid "Only a Payroll Manager changes this list."
+msgstr "مدير الرواتب وحده يغيّر هذه القائمة."
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_postponed
+msgid "Open Postponed Payments"
+msgstr "فتح المؤجل صرفهم"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_hr_payslip_form_postponed
+msgid "Open the Batch"
+msgstr "فتح كشف الرواتب"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip__x_payment_postponed
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_hr_payslip_filter_postponed
+msgid "Payment Postponed"
+msgstr "الصرف مؤجل"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,help:KSW_payroll.field_ksw_bank_file_export_wizard__postponed_slip_ids
+msgid "Payslips left out of this bank file and of Mark As Done. The salary stays owed; remove a payslip from the list to pay it with the next file."
+msgstr "كشوف راتب مستبعدة من هذا الملف البنكي ومن «تحديد كمنته». الراتب باقٍ مستحقاً؛ احذف الكشف من القائمة ليُصرف مع الملف التالي."
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_bank_file_export_wizard_form
+msgid ""
+"Payslips listed here are left out of this bank file and of\n"
+"                        Mark As Done. The salary stays owed and the batch stays open\n"
+"                        until they are paid. To pay one later, remove it from the list\n"
+"                        and export again: the file then carries only the payslips not\n"
+"                        paid yet."
+msgstr "الكشوف المدرجة هنا تُستبعد من هذا الملف البنكي ومن «تحديد كمنته». يبقى الراتب مستحقاً ويبقى كشف الرواتب مفتوحاً حتى تُصرف. لصرف أحدها لاحقاً احذفه من القائمة وصدّر من جديد: يتضمن الملف عندئذ الكشوف التي لم تُصرف بعد فقط."
+
+#. module: KSW_payroll
+#: model:ir.model.fields,help:KSW_payroll.field_ksw_payslip_run_bank_total__postponed_count
+msgid "Payslips whose payment is postponed: not in the bank file, the salary still owed."
+msgstr "كشوف راتب مؤجل صرفها: غير مدرجة في الملف البنكي والراتب باقٍ مستحقاً."
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_run_bank_total__postponed_count
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_inherit_ksw
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_list_postponed
+msgid "Postponed"
+msgstr "مؤجل"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip__x_postponed_by
+msgid "Postponed By"
+msgstr "أجّله"
+
+#. module: KSW_payroll
+#: model:ir.model.fields.selection,name:KSW_payroll.selection__ksw_payslip_run_bank_total__confirm_state__postponed
+msgid "Postponed Left"
+msgstr "باقي المؤجل"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__x_postponed_net
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_run_bank_total__postponed_net
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_form_inherit_ksw
+msgid "Postponed NET"
+msgstr "صافي المؤجل"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip__x_postponed_date
+msgid "Postponed On"
+msgstr "تاريخ التأجيل"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__x_postponed_count
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_bank_file_export_wizard__postponed_slip_ids
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_run_done_wizard__postponed_count
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_bank_file_export_wizard_form
+msgid "Postponed Payments"
+msgstr "المؤجل صرفهم"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_hr_payslip_list_postponed
+msgid "Postponed: Why"
+msgstr "سبب التأجيل"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_bank_file_export_wizard_form
+msgid "Postponing them says the bank did not pay them. Make sure the file you upload does not carry them, then tick the box."
+msgstr "تأجيلها يعني أن البنك لم يصرفها. تأكد أن الملف الذي ترفعه لا يتضمنها، ثم ضع علامة في المربع."
+
+#. module: KSW_payroll
+#: model:ir.model.fields,help:KSW_payroll.field_ksw_bank_file_export_wizard__postpone_reason
+msgid "Recorded on each payslip added to the list now."
+msgstr "يُسجَّل على كل كشف راتب يُضاف إلى القائمة الآن."
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_hr_payslip_filter_postponed
+msgid "Salaries left out of the bank file, still owed"
+msgstr "رواتب مستبعدة من الملف البنكي وباقية مستحقة"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_bank_file_export_wizard__sent_new_names
+msgid "Sent New Names"
+msgstr "المرسلون سابقاً إلى البنك"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.ksw_payslip_run_done_wizard_form
+msgid "They stay unpaid, and the batch stays open, until they are taken off Postponed Payments and paid with a later file."
+msgstr "يبقون بلا صرف ويبقى كشف الرواتب مفتوحاً حتى يُحذفوا من «المؤجل صرفهم» ويُصرف لهم مع ملف لاحق."
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_hr_payslip_form_postponed
+msgid "This salary is not in the batch's bank file. It is still owed, and it is paid with a later file."
+msgstr "هذا الراتب غير مدرج في الملف البنكي لكشف الرواتب. هو باقٍ مستحقاً ويُصرف مع ملف لاحق."
+
+#. module: KSW_payroll
+#: model:ir.model.fields,help:KSW_payroll.field_hr_payslip__x_payment_postponed
+msgid "This salary is not paid with the batch's bank file. The payslip stays, the salary is still owed, and it is paid with a later file once it is taken off Postponed Payments."
+msgstr "هذا الراتب لا يُصرف مع الملف البنكي لكشف الرواتب. يبقى كشف الراتب والراتب باقٍ مستحقاً، ويُصرف مع ملف لاحق بعد حذفه من «المؤجل صرفهم»."
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_bank_file_export_wizard__unpaid_slip_ids
+msgid "Unpaid Slip"
+msgstr "الكشوف غير المصروفة"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,help:KSW_payroll.field_ksw_payslip_run_bank_total__postponed_net
+msgid "What is still owed to the postponed payslips of this account. Not part of Total NET, which is what the bank debits now."
+msgstr "الباقي مستحقاً للكشوف المؤجل صرفها في هذا الحساب. لا يدخل في إجمالي الصافي، وهو ما يخصمه البنك الآن."
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip__x_postpone_reason
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_bank_file_export_wizard__postpone_reason
+msgid "Why Postponed"
+msgstr "سبب التأجيل"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.view_bank_file_export_wizard_form
+msgid "Why the payslips added now are not paid with this file"
+msgstr "سبب عدم صرف الكشوف المضافة الآن مع هذا الملف"
+
+#. module: KSW_payroll
+#: model_terms:ir.ui.view,arch_db:KSW_payroll.hr_payslip_run_filter_postponed
+msgid "With Postponed Payments"
+msgstr "به مؤجل صرفهم"
+
+#. module: KSW_payroll
+#: model:ir.model.fields,field_description:KSW_payroll.field_hr_payslip_run__x_postponed_names
+#: model:ir.model.fields,field_description:KSW_payroll.field_ksw_payslip_run_done_wizard__postponed_names
+msgid "X Postponed Names"
+msgstr "أسماء المؤجل صرفهم"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_postponed.py:0
+msgid " and %(n)s more"
+msgstr " و%(n)s آخرون"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_postponed.py:0
+msgid "postpone a salary payment"
+msgstr "تأجيل صرف راتب"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_postponed.py:0
+msgid "resume a postponed salary payment"
+msgstr "إلغاء تأجيل صرف راتب"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_postponed.py:0
+msgid ""
+"The payment of these payslips is postponed, so they cannot be confirmed as paid: %(names)s.\n"
+"To pay them, open Export Bank File on the batch, take them off Postponed Payments, send the new file, then Mark As Done."
+msgstr ""
+"صرف هذه الكشوف مؤجل، فلا يمكن اعتمادها كمدفوعة: %(names)s.\n"
+"لصرفها افتح «تصدير ملف التحويل البنكي» في كشف الرواتب، واحذفها من «المؤجل صرفهم»، وأرسل الملف الجديد، ثم «تحديد كمنته»."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_postponed.py:0
+msgid "This payslip is in no batch."
+msgstr "كشف الراتب هذا ليس ضمن أي كشف رواتب."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_postponed.py:0
+msgid "This batch is confirmed: every payslip in it is paid, so none can be postponed."
+msgstr "كشف الرواتب هذا معتمد: كل كشوف الراتب فيه مدفوعة، فلا يمكن تأجيل أي منها."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_postponed.py:0
+msgid "Only a payslip not paid yet can be postponed: %(names)s."
+msgstr "لا يؤجَّل إلا كشف راتب لم يُصرف بعد: %(names)s."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_postponed.py:0
+#: code:addons/KSW_payroll/wizard/bank_file_export_wizard.py:0
+msgid "Say why these payments are postponed."
+msgstr "اذكر سبب تأجيل الصرف لهؤلاء."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_postponed.py:0
+msgid "Payment postponed: %(reason)s"
+msgstr "تأجيل الصرف: %(reason)s"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_postponed.py:0
+msgid "%(n)s payment(s) postponed"
+msgstr "تأجيل صرف %(n)s راتب"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_postponed.py:0
+msgid "Their payslips stay in this batch and the salary is still owed. No bank file carries them and Mark As Done leaves them until they are taken off the list."
+msgstr "تبقى كشوف رواتبهم ضمن كشف الرواتب هذا والراتب باقٍ مستحقاً. لا يُدرجون في أي ملف بنكي ولا يشملهم «تحديد كمنته» حتى يُحذفوا من القائمة."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_postponed.py:0
+msgid ""
+"The payment of these payslips is postponed: the salary is still owed, so they cannot be deleted: %(names)s.\n"
+"Take them off Postponed Payments first (Export Bank File on the batch)."
+msgstr ""
+"صرف هذه الكشوف مؤجل والراتب باقٍ مستحقاً، فلا يمكن حذفها: %(names)s.\n"
+"احذفها أولاً من «المؤجل صرفهم» («تصدير ملف التحويل البنكي» في كشف الرواتب)."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_postponed.py:0
+#: code:addons/KSW_payroll/wizard/bank_file_export_wizard.py:0
+msgid ""
+"These payslips already left in a bank text file: %(names)s.\n"
+"Postponing them says the bank did not pay them. Confirm it, and make sure the file you upload does not carry them."
+msgstr ""
+"هذه الكشوف أُرسلت بالفعل في ملف نصي للبنك: %(names)s.\n"
+"تأجيلها يعني أن البنك لم يصرفها. أكّد ذلك، وتأكد أن الملف الذي ترفعه لا يتضمنها."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_postponed.py:0
+msgid "Already in a bank text file exported before this, which is now out of date:"
+msgstr "مدرجون بالفعل في ملف نصي للبنك صدر قبل ذلك وأصبح قديماً:"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_postponed.py:0
+msgid ""
+"%(emp)s cannot be paid yet, his payslip does not compute:\n"
+"%(error)s"
+msgstr ""
+"لا يمكن الصرف لـ %(emp)s بعد، تعذّر احتساب كشف راتبه:\n"
+"%(error)s"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_postponed.py:0
+msgid "%(n)s postponed payment(s) resumed"
+msgstr "إلغاء تأجيل صرف %(n)s راتب"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_postponed.py:0
+msgid "Computed again on today's figures. The next bank file carries them."
+msgstr "أُعيد احتسابها بأرقام اليوم. سيُدرجون في الملف البنكي التالي."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_postponed.py:0
+msgid "Payment postponed"
+msgstr "تأجيل الصرف"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_postponed.py:0
+msgid "Postponed payment resumed"
+msgstr "إلغاء تأجيل الصرف"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_postponed.py:0
+msgid "Net %(net)s"
+msgstr "الصافي %(net)s"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_payslip_run.py:0
+msgid ""
+"Nothing can be marked done: the %(count)s payslip(s) left are postponed (%(names)s).\n"
+"To pay them, open Export Bank File, take them off Postponed Payments, send the new file, then Mark As Done."
+msgstr ""
+"لا يوجد ما يُحدَّد كمنته: الكشوف المتبقية (%(count)s) مؤجل صرفها (%(names)s).\n"
+"لصرفها افتح «تصدير ملف التحويل البنكي»، واحذفها من «المؤجل صرفهم»، وأرسل الملف الجديد، ثم «تحديد كمنته»."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_payslip_run.py:0
+msgid "Payment postponed, salary still owed: %(reason)s"
+msgstr "الصرف مؤجل والراتب باقٍ مستحقاً: %(reason)s"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_payslip_run.py:0
+msgid "Marked done, except the postponed payments"
+msgstr "حُدّد كمنته، عدا المؤجل صرفهم"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/hr_payslip_run.py:0
+#: code:addons/KSW_payroll/wizard/payslip_run_done_wizard.py:0
+msgid "Postponed, not paid:"
+msgstr "مؤجل، غير مصروف:"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_run_steps.py:0
+msgid "%(n)s payment(s) postponed: %(names)s. When they are to be paid, open Bank Files, take them off Postponed Payments, send the new file, then Mark As Done."
+msgstr "مؤجل صرف %(n)s راتب: %(names)s. عند صرفها افتح «ملفات البنك»، واحذفها من «المؤجل صرفهم»، وأرسل الملف الجديد، ثم «تحديد كمنته»."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/models/payslip_run_steps.py:0
+msgid "%(n)s more are postponed and stay unpaid."
+msgstr "و%(n)s مؤجل صرفها وتبقى بلا صرف."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/wizard/bank_file_export_wizard.py:0
+msgid "These payslips are not in this batch: %s"
+msgstr "هذه الكشوف ليست ضمن كشف الرواتب هذا: %s"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/wizard/bank_file_export_wizard.py:0
+msgid "Nothing is left to pay from this account: its payslips are confirmed as paid or postponed."
+msgstr "لم يبقَ ما يُصرف من هذا الحساب: كشوفه معتمدة كمدفوعة أو مؤجل صرفها."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/wizard/bank_file_export_wizard.py:0
+msgid "Nothing is left to transfer: the %(count)s payslip(s) not paid yet are postponed (%(names)s). Take off Postponed Payments the ones to pay now."
+msgstr "لم يبقَ ما يُحوَّل: الكشوف التي لم تُصرف بعد (%(count)s) مؤجل صرفها (%(names)s). احذف من «المؤجل صرفهم» ما تريد صرفه الآن."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/wizard/bank_file_export_wizard.py:0
+msgid "Set the account, or add them to Postponed Payments to pay the others now."
+msgstr "حدّد الحساب، أو أضفهم إلى «المؤجل صرفهم» لصرف رواتب الباقين الآن."
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/wizard/bank_file_export_wizard.py:0
+msgid "Payments postponed"
+msgstr "تأجيل الصرف"
+
+#. module: KSW_payroll
+#. odoo-python
+#: code:addons/KSW_payroll/wizard/bank_file_export_wizard.py:0
+msgid "No bank file was made: every payslip not paid yet is postponed."
+msgstr "لم يُنشأ ملف بنكي: كل كشف لم يُصرف بعد مؤجل صرفه."

@@ -101,6 +101,16 @@ class KswPayslipRunBankTotal(models.Model):
         help='Sum of NET on the cancelled payslips. This money was in the '
              'exported bank file but is not payable any more.',
     )
+    postponed_count = fields.Integer(
+        string='Postponed',
+        help='Payslips whose payment is postponed: not in the bank file, '
+             'the salary still owed.',
+    )
+    postponed_net = fields.Float(
+        string='Postponed NET', digits=(16, 2),
+        help='What is still owed to the postponed payslips of this account. '
+             'Not part of Total NET, which is what the bank debits now.',
+    )
     total_net_before_cancel = fields.Float(
         string='Originally Exported', digits=(16, 2),
         help='What this bank file totalled before any payslip was cancelled — '
@@ -108,23 +118,29 @@ class KswPayslipRunBankTotal(models.Model):
              'Equals Total NET + Cancelled NET.',
     )
     confirm_state = fields.Selection(
-        [('done', 'Done'), ('pending', 'Pending')],
+        [('done', 'Done'), ('pending', 'Pending'),
+         ('postponed', 'Postponed Left')],
         string='Status', compute='_compute_confirm_state',
         help='Done once every payslip paid from this account is confirmed '
-             '(Mark As Done can confirm one account at a time).',
+             '(Mark As Done can confirm one account at a time). Postponed '
+             'Left: the rest is confirmed, only postponed payslips remain.',
     )
 
     # Not stored: a row is rebuilt only on refresh, while a slip can be
     # confirmed, reset or added at any time. Resolved with the same helper
     # Mark As Done uses, so the two can never disagree.
-    @api.depends('run_id.state', 'run_id.slip_ids.state')
+    @api.depends('run_id.state', 'run_id.slip_ids.state',
+                 'run_id.slip_ids.x_payment_postponed')
     def _compute_confirm_state(self):
         for run in self.run_id:
             pending = {b.id or False for b in run._ksw_pending_bank_groups()}
+            held = {run._resolve_slip_bank_account(s).id or False
+                    for s in run._ksw_postponed_slips()}
             for line in self.filtered(lambda l: l.run_id == run):
+                bank = line.bank_account_id.id or False
                 line.confirm_state = (
-                    'pending' if (line.bank_account_id.id or False) in pending
-                    else 'done')
+                    'pending' if bank in pending
+                    else 'postponed' if bank in held else 'done')
         (self - self.filtered('run_id')).confirm_state = 'pending'
 
 
@@ -246,6 +262,7 @@ class HrPayslipRun(models.Model):
                 payable_count = payable_net = 0
                 excluded_count = excluded_net = 0
                 cancelled_count = cancelled_net = 0
+                postponed_count = postponed_net = 0
                 classified = run._classify_export_slips(
                     slips, bank.x_file_type or 'wps',
                 )
@@ -254,6 +271,11 @@ class HrPayslipRun(models.Model):
                     if status in CANCELLED_STATUSES:
                         cancelled_count += 1
                         cancelled_net += net
+                    elif slip._ksw_is_postponed():
+                        # Still owed, not paid now: neither "what the bank
+                        # debits" nor a row the batch never pays.
+                        postponed_count += 1
+                        postponed_net += net
                     elif status in EXCLUDED_STATUSES:
                         excluded_count += 1
                         excluded_net += net
@@ -270,6 +292,8 @@ class HrPayslipRun(models.Model):
                     'excluded_net': excluded_net,
                     'cancelled_count': cancelled_count,
                     'cancelled_net': cancelled_net,
+                    'postponed_count': postponed_count,
+                    'postponed_net': postponed_net,
                     # What the file said when it was sent. Cancelling a slip
                     # moves money out of `total_net` and into here, so the two
                     # columns side by side are the before/after.
@@ -321,7 +345,9 @@ class HrPayslipRun(models.Model):
         leaves it in Draft with the rest still to do.
         """
         self._ksw_drop_superseded_slips()
-        pending = self._ksw_pending_slips()
+        # Not `_ksw_pending_slips`: a postponed payslip is pending (the
+        # batch stays open for it) but it is not paid by this transfer.
+        pending = self._ksw_payable_now()
         if slips is not None:
             pending &= slips
         # Confirming recomputes every slip, so the figures can still move
@@ -341,10 +367,11 @@ class HrPayslipRun(models.Model):
 
     def _ksw_pending_bank_groups(self):
         """``{bank: pending slips}`` — what Mark As Done can still confirm,
-        resolved exactly as the bank files resolve it."""
+        resolved exactly as the bank files resolve it. A postponed payslip
+        is not among them (models/payslip_postponed.py)."""
         self.ensure_one()
         groups = {}
-        for slip in self._ksw_pending_slips():
+        for slip in self._ksw_payable_now():
             bank = self._resolve_slip_bank_account(slip)
             groups.setdefault(bank, self.env['hr.payslip'])
             groups[bank] |= slip
@@ -355,8 +382,28 @@ class HrPayslipRun(models.Model):
         batch pays from more than one; otherwise confirm as before."""
         self.ensure_one()
         groups = self._ksw_pending_bank_groups()
+        held = self._ksw_postponed_slips()
+        if not groups and held:
+            raise UserError(_(
+                'Nothing can be marked done: the %(count)s payslip(s) left '
+                'are postponed (%(names)s).\nTo pay them, open Export Bank '
+                'File, take them off Postponed Payments, send the new file, '
+                'then Mark As Done.',
+                count=len(held), names=self.x_postponed_names))
         if len(groups) <= 1:
-            return self.done_payslip_run()
+            res = self.done_payslip_run()
+            held = self._ksw_postponed_slips()
+            if held:
+                # One account, so no dialog said it: the batch stays open.
+                self.message_post(body=Markup(
+                    '<strong>%(title)s</strong><br/>&#9208; %(label)s %(n)s '
+                    '(%(names)s)'
+                ) % {
+                    'title': _('Marked done, except the postponed payments'),
+                    'label': _('Postponed, not paid:'), 'n': len(held),
+                    'names': self.x_postponed_names,
+                }, subtype_xmlid='mail.mt_note')
+            return res
         wizard = self.env['ksw.payslip.run.done.wizard'].create({
             'run_id': self.id,
             'line_ids': [(0, 0, {
@@ -721,7 +768,11 @@ class HrPayslipRun(models.Model):
         `_classify_export_slips`, `_build_kawthar_text` and `_build_wps_text`
         each filtered on NET and bank account only, and none of them on state.
         """
-        return slips.filtered(lambda s: s.state != 'cancel')
+        # Nor a postponed one (models/payslip_postponed.py): its salary is
+        # owed, but not by this transfer. Here, so that no text builder and
+        # no caller of them can carry it.
+        return slips.filtered(
+            lambda s: s.state != 'cancel' and not s._ksw_is_postponed())
 
     def _sorted_export_slips(self, slips):
         """Sort slips by configured employee export order, then name.
@@ -773,6 +824,12 @@ class HrPayslipRun(models.Model):
                 # the exported file carried before the cancellation.
                 status = 'cancelled'
                 reason = _('Payslip cancelled — was exported, not paid')
+            elif slip._ksw_is_postponed():
+                # Listed, in amber, so the reviewer sees who was left out
+                # of this transfer and why; never written to the text file.
+                status = 'excluded_other'
+                reason = _('Payment postponed, salary still owed: %(reason)s',
+                           reason=slip.sudo().x_postpone_reason or '')
             elif not net:
                 status = 'excluded_zero'
                 reason = _('Zero net salary — fully absorbed by deductions')

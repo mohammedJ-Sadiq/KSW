@@ -49,10 +49,12 @@ class HrPayslipRunSteps(models.Model):
 
         A payslip with no paying account is in no text file
         (``bank_file_export_wizard._exported_slips``), so it never waits here.
+        Nor does a postponed one: it is in no file until it is resumed.
         """
         self.ensure_one()
         return self.slip_ids.filtered(
             lambda s: s.state == 'draft' and not s.x_bank_exported_date
+            and not s.x_payment_postponed
             and self._resolve_slip_bank_account(s))
 
     def _ksw_run_check_text(self):
@@ -76,12 +78,22 @@ class HrPayslipRunSteps(models.Model):
                 'Export the bank file: %(n)s payslips (%(net)s) are not with the bank yet.',
                 n=len(unsent), net=format_amount(self.env, sum(unsent.mapped('x_net_wage')),
                                                  self.env.company.currency_id))
-        pending = self._ksw_pending_slips()
-        return 'paid', _(
+        payable = self._ksw_payable_now()
+        held = self._ksw_postponed_slips()
+        if held and not payable:
+            return 'paid', _(
+                '%(n)s payment(s) postponed: %(names)s. When they are to be paid, open '
+                'Bank Files, take them off Postponed Payments, send the new file, then '
+                'Mark As Done.', n=len(held), names=self.x_postponed_names)
+        text = _(
             'The bank file is out. Once the bank has paid, press Mark As Done: '
-            '%(n)s payslips to confirm.', n=len(pending))
+            '%(n)s payslips to confirm.', n=len(payable))
+        if held:
+            text += ' ' + _('%(n)s more are postponed and stay unpaid.', n=len(held))
+        return 'paid', text
 
-    @api.depends('state', 'slip_ids.state', 'slip_ids.x_bank_exported_date')
+    @api.depends('state', 'slip_ids.state', 'slip_ids.x_bank_exported_date',
+                 'slip_ids.x_payment_postponed')
     def _compute_run_step(self):
         for run in self:
             if not run.id:

@@ -85,6 +85,28 @@ class KswCommissionBankExportWizard(models.TransientModel):
         help='Merged: one workbook with the summary over every employee and '
              'one sheet per paying bank.',
     )
+    # Who is NOT paid with this transfer (Dec 2026). The list is the state:
+    # it opens holding whoever is postponed already, and Export brings the
+    # register in step with it — a name added is postponed, a name removed
+    # is resumed and is in the file. Computed from the month (stored,
+    # editable), not a default, so a wizard created without it keeps every
+    # postponement instead of quietly lifting them all.
+    unpaid_line_ids = fields.Many2many(
+        'ksw.pay.run.line', 'ksw_comm_bank_export_unpaid_rel',
+        compute='_compute_unpaid_line_ids')
+    postponed_line_ids = fields.Many2many(
+        'ksw.pay.run.line', 'ksw_comm_bank_export_postponed_rel',
+        string='Postponed Payments',
+        compute='_compute_postponed_line_ids', store=True, readonly=False,
+        domain="[('id', 'in', unpaid_line_ids)]",
+        help='Employees left out of this bank file and of Mark Paid. They '
+             'stay owed; remove one from the list to pay him with the next '
+             'file.')
+    has_new_postponement = fields.Boolean(
+        compute='_compute_has_new_postponement')
+    postpone_reason = fields.Char(
+        string='Why Postponed',
+        help='Recorded on each employee added to the list now.')
 
     @api.model
     def _get_operation_codes(self):
@@ -114,6 +136,26 @@ class KswCommissionBankExportWizard(models.TransientModel):
                 for v in vouchers) if vouchers else False
 
     @api.depends('run_id')
+    def _compute_unpaid_line_ids(self):
+        for rec in self:
+            rec.unpaid_line_ids = rec.run_id.sudo().line_ids.filtered(
+                lambda l: not l.x_paid)
+
+    @api.depends('run_id')
+    def _compute_postponed_line_ids(self):
+        for rec in self:
+            rec.postponed_line_ids = (rec.run_id._postponed_lines()
+                                      if rec.run_id else False)
+
+    @api.depends('postponed_line_ids')
+    def _compute_has_new_postponement(self):
+        for rec in self:
+            # _origin: in the dialog the list holds NewIds (Pitfalls #406).
+            lines = rec.postponed_line_ids._origin.sudo()
+            rec.has_new_postponement = bool(
+                lines.filtered(lambda l: not l.x_payment_postponed))
+
+    @api.depends('run_id')
     def _compute_company_partner(self):
         for rec in self:
             rec.company_partner_id = rec.env.company.partner_id
@@ -128,13 +170,22 @@ class KswCommissionBankExportWizard(models.TransientModel):
             raise UserError(_('The payment register is empty — there is nothing to export.'))
         # A bank file never carries a paid transfer: once part of the month
         # is marked paid, the next file is the rest — after a return, just
-        # the employees the bank sent back (Dec 2026).
+        # the employees the bank sent back (Dec 2026). Nor a postponed one:
+        # the same filter Mark Paid uses (`_payable_now`).
         groups = {
-            bank: lines.filtered(lambda l: not l.x_paid)
+            bank: run._payable_now(lines)
             for bank, lines in run._group_lines_by_bank_account().items()
         }
         groups = {bank: lines for bank, lines in groups.items() if lines}
         if not groups:
+            postponed = run._postponed_lines()
+            if postponed:
+                raise UserError(_(
+                    'Nothing is left to transfer: the %(count)s payment(s) '
+                    'still unpaid are postponed (%(names)s). Remove from '
+                    'Postponed Payments the ones to pay now.',
+                    count=len(postponed),
+                    names=', '.join(postponed.employee_id.mapped('name'))))
             raise UserError(_(
                 'Every employee of this month is already marked paid, so '
                 'there is nothing left to transfer. The files already sent '
@@ -144,7 +195,8 @@ class KswCommissionBankExportWizard(models.TransientModel):
             names = ', '.join(no_bank.mapped('employee_id.name'))
             raise UserError(_(
                 'The following employees have no bank account and no '
-                'run-level fallback:\n%s', names))
+                'run-level fallback:\n%s\n\nSet the account, or add them to '
+                'Postponed Payments to pay the others now.', names))
         no_type = [b for b in groups if not b.x_file_type]
         if no_type:
             accs = ', '.join(b.acc_number or str(b.id) for b in no_type)
@@ -242,6 +294,10 @@ class KswCommissionBankExportWizard(models.TransientModel):
             'type': 'ir.actions.act_url',
             'url': '/web/content/%s?download=true' % att.id,
             'target': 'new',
+            # The export changed the month (bank file kept, payments
+            # postponed or resumed): close the dialog so the month behind
+            # it reloads and shows it (Odoo 19 Pitfalls #501).
+            'close': True,
         }
 
     # --- Employee identifiers ----------------------------------------------
@@ -276,8 +332,14 @@ class KswCommissionBankExportWizard(models.TransientModel):
 
     # --- Excel generation --------------------------------------------------
 
-    def _make_comm_summary_excel(self, wb, lines, settled=None):
+    def _make_comm_summary_excel(self, wb, lines, settled=None,
+                                 postponed=None):
         """Fill a summary worksheet (mirrors payroll summary but for commissions).
+
+        ``postponed`` are register lines the accountant left out of this
+        payment: listed after the transfers, marked, with a zero transfer —
+        still owed, so the month's record must not read as if they were
+        not there.
 
         ``settled`` is ``{employee: (entries, {component: amount})}`` — pay
         of this month already paid on a vacation payslip. It is not in the
@@ -294,14 +356,18 @@ class KswCommissionBankExportWizard(models.TransientModel):
         bold = Font(bold=True, size=11)
         hdr_fill = PatternFill('solid', fgColor='D9E1F2')
         settled_fill = PatternFill('solid', fgColor='EDEDED')
+        postponed_fill = PatternFill('solid', fgColor='FFF2CC')
         settled = settled or {}
+        postponed = (postponed if postponed is not None
+                     else lines.browse()) - lines
+        listed = lines._export_sorted() + postponed._export_sorted()
         details, labels = self._summary_details(
-            lines, [by for _entries, by in settled.values()])
+            listed, [by for _entries, by in settled.values()])
         # A register line its entries do not explain (carried over by hand)
         # still shows its whole figure, under a column that says so.
         unitemised = {
             line.id: line.earnings - sum(details.get(line.id, {}).values())
-            for line in lines
+            for line in listed
         }
         extra = ['Unitemised'] if any(
             abs(v) >= 0.005 for v in unitemised.values()) else []
@@ -318,10 +384,10 @@ class KswCommissionBankExportWizard(models.TransientModel):
             c.fill = hdr_fill
             c.border = thin
             c.alignment = Alignment(horizontal='center', wrap_text=True)
-        owner = lines._export_submissions()
+        owner = listed._export_submissions()
         ri = 1
-        for ri, line in enumerate(
-                lines._export_sorted(), 2):
+        for ri, line in enumerate(listed, 2):
+            held = line in postponed
             emp = line.employee_id.sudo()
             bank = self._emp_account(emp)
             mine = details.get(line.id, {})
@@ -338,16 +404,20 @@ class KswCommissionBankExportWizard(models.TransientModel):
                 [unitemised[line.id]] if extra else []) + [
                 line.earnings,
                 line.loan_offset,
-                line.net_payable,
+                # Nothing transferred by this file: still owed.
+                0 if held else line.net_payable,
                 bank.acc_number if bank else '',
                 bank.bank_id.name if bank and bank.bank_id else '',
                 line.bank_account_id.acc_number or '',
-                'Bank transfer',
+                ('Postponed: not in this file, %.2f still owed'
+                 % line.net_payable) if held else 'Bank transfer',
                 '',
             ]
             for ci, v in enumerate(row, 1):
                 c = ws.cell(row=ri, column=ci, value=v)
                 c.border = thin
+                if held:
+                    c.fill = postponed_fill
 
         for employee in sorted(settled, key=lambda e: e.sudo().name or ''):
             entries, by_component = settled[employee]
@@ -510,12 +580,17 @@ class KswCommissionBankExportWizard(models.TransientModel):
         all_lines = self.env['ksw.pay.run.line']
         for lines in groups.values():
             all_lines |= lines
-        settled = self.run_id._vacation_settled_totals()
+        run = self.run_id
+        settled = run._vacation_settled_totals()
+        postponed = run._postponed_lines()
         if not all_settled:
             settled = {
                 emp: v for emp, v in settled.items()
                 if self._emp_account(emp.sudo()) in groups}
-        self._make_comm_summary_excel(wb, all_lines, settled)
+            postponed = postponed.filtered(
+                lambda l: (l.bank_account_id
+                           or run.sudo().x_salary_bank_account_id) in groups)
+        self._make_comm_summary_excel(wb, all_lines, settled, postponed)
         many = len(groups) > 1
         for bank, lines in groups.items():
             self._fill_wps_sheet(
@@ -671,8 +746,52 @@ class KswCommissionBankExportWizard(models.TransientModel):
     # Main action
     # ------------------------------------------------------------------
 
+    def _sync_postponements(self):
+        """Bring the register in step with the list in the dialog.
+        Returns whether anything changed."""
+        self.ensure_one()
+        run = self.run_id
+        Line = self.env['ksw.pay.run.line']
+        current = run._postponed_lines()
+        wanted = self.postponed_line_ids._origin
+        outside = wanted.sudo().filtered(lambda l: l.run_id != run.sudo())
+        if outside:
+            raise UserError(_(
+                'These payments are not on this month: %s',
+                ', '.join(outside.employee_id.mapped('name'))))
+        to_postpone = Line.browse(wanted.ids) - Line.browse(current.ids)
+        to_resume = Line.browse(current.ids) - Line.browse(wanted.ids)
+        if to_postpone and not (self.postpone_reason or '').strip():
+            raise at_field(UserError(_(
+                'Say why these payments are postponed.')), self,
+                'postpone_reason')
+        if to_postpone:
+            run._postpone_lines(to_postpone, self.postpone_reason)
+        if to_resume:
+            run._resume_lines(to_resume)
+        return bool(to_postpone or to_resume)
+
     def action_export(self):
         self.ensure_one()
+        # The BAS journal carries the month's right, whoever is paid when:
+        # a postponement is about the bank file only.
+        if self.export_mode != 'journal_entry' and self._sync_postponements():
+            if not self.run_id._unpaid_bank_groups():
+                # Everyone still unpaid is now postponed: the list is
+                # saved, and there is no file to make. (Raising here would
+                # roll the list back, and it could never be saved.)
+                return {
+                    'type': 'ir.actions.client',
+                    'tag': 'display_notification',
+                    'params': {
+                        'type': 'warning',
+                        'title': _('Payments postponed'),
+                        'message': _(
+                            'No bank file was made: every payment still '
+                            'unpaid is postponed.'),
+                        'next': {'type': 'ir.actions.act_window_close'},
+                    },
+                }
         # A non-loan installment that fell due since the month was approved
         # is taken from it first, so the file pays what is right today.
         self.env['ksw.deduction'].with_context(

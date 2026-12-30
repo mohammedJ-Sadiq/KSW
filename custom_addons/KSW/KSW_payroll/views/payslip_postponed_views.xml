@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- A salary left out of this transfer (models/payslip_postponed.py).
+         The list is changed in one place, the batch's Export Bank File dialog:
+         everywhere else the payslip says where it waits. -->
+
+    <record id="view_hr_payslip_form_postponed" model="ir.ui.view">
+        <field name="name">hr.payslip.form.postponed</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="om_hr_payroll.view_hr_payslip_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <field name="x_payment_postponed" invisible="1"/>
+                <div class="alert alert-warning mb-0" role="alert"
+                     invisible="not x_payment_postponed or state != 'draft'">
+                    <div>
+                        <i class="fa fa-pause me-1" title="Postponed"/>
+                        <strong>Payment postponed</strong>
+                    </div>
+                    <div>This salary is not in the batch's bank file. It is still owed, and it is paid with a later file.</div>
+                    <div groups="om_hr_payroll.group_hr_payroll_user,KSW_payroll.group_hr_payroll_reviewer">
+                        <strong>Reason:</strong>
+                        <field name="x_postpone_reason" readonly="1" class="oe_inline"/>
+                        (<field name="x_postponed_by" readonly="1" class="oe_inline"
+                                options="{'no_open': True}"/>,
+                        <field name="x_postponed_date" readonly="1" class="oe_inline"/>)
+                    </div>
+                    <!-- Changed in one place, the batch: this is the way there. -->
+                    <button name="action_open_postponed_batch" type="object"
+                            string="Open the Batch" class="btn-link ps-0"
+                            groups="om_hr_payroll.group_hr_payroll_user"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_hr_payslip_list_postponed" model="ir.ui.view">
+        <field name="name">hr.payslip.list.postponed</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="om_hr_payroll.view_hr_payslip_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="decoration-warning">x_payment_postponed and state == 'draft'</attribute>
+            </xpath>
+            <xpath expr="//list/field[@name='state']" position="after">
+                <field name="x_payment_postponed" column_invisible="1"/>
+                <field name="x_postpone_reason" string="Postponed: Why" optional="show"
+                       groups="om_hr_payroll.group_hr_payroll_user,KSW_payroll.group_hr_payroll_reviewer"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_hr_payslip_filter_postponed" model="ir.ui.view">
+        <field name="name">hr.payslip.select.postponed</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="om_hr_payroll.view_hr_payslip_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='done']" position="after">
+                <filter string="Payment Postponed" name="payment_postponed"
+                        domain="[('x_payment_postponed', '=', True), ('state', '=', 'draft')]"
+                        help="Salaries left out of the bank file, still owed"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_payslip_run_form_postponed" model="ir.ui.view">
+        <field name="name">hr.payslip.run.form.postponed</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="inherit_id" ref="om_hr_payroll.hr_payslip_run_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <field name="x_postponed_count" invisible="1"/>
+                <div class="alert alert-warning mb-0" role="alert"
+                     invisible="not x_postponed_count">
+                    <div>
+                        <i class="fa fa-pause me-1" title="Postponed"/>
+                        <strong>Postponed payments:</strong>
+                        <field name="x_postponed_count" readonly="1" class="oe_inline"/>
+                        (<field name="x_postponed_names" readonly="1" class="oe_inline"/>)
+                    </div>
+                    <div>
+                        <strong>Still owed:</strong>
+                        <field name="x_postponed_net" readonly="1" class="oe_inline"/>
+                    </div>
+                    <div>No bank file carries them and Mark As Done leaves them until they are taken off the list.</div>
+                    <!-- The list lives in the bank file dialog, whatever the step calls its button. -->
+                    <button name="action_open_export_wizard" type="object"
+                            string="Open Postponed Payments" class="btn-link ps-0"
+                            groups="om_hr_payroll.group_hr_payroll_user"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_payslip_run_list_postponed" model="ir.ui.view">
+        <field name="name">hr.payslip.run.list.postponed</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="inherit_id" ref="om_hr_payroll.hr_payslip_run_tree"/>
+        <field name="arch" type="xml">
+            <field name="state" position="before">
+                <field name="x_postponed_count" string="Postponed" optional="show"
+                       decoration-warning="x_postponed_count &gt; 0"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="hr_payslip_run_filter_postponed" model="ir.ui.view">
+        <field name="name">hr.payslip.run.search.postponed</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="inherit_id" ref="om_hr_payroll.hr_payslip_run_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='draft']" position="before">
+                <filter string="Waiting for Me" name="waiting_for_me"
+                        domain="[('x_is_pending_my_action', '=', True)]"/>
+                <filter string="With Postponed Payments" name="has_postponed"
+                        domain="[('state', '=', 'draft'), ('slip_ids.x_payment_postponed', '=', True)]"/>
+                <separator/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

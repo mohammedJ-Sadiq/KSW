@@ -18,6 +18,9 @@ class KswPayslipRunDoneWizard(models.TransientModel):
                              ondelete='cascade')
     line_ids = fields.One2many('ksw.payslip.run.done.wizard.line',
                                'wizard_id')
+    # Left out of every account below: models/payslip_postponed.py.
+    postponed_count = fields.Integer(related='run_id.x_postponed_count')
+    postponed_names = fields.Char(related='run_id.x_postponed_names')
 
     def action_confirm(self):
         self.ensure_one()
@@ -49,6 +52,12 @@ class KswPayslipRunDoneWizard(models.TransientModel):
                 body += Markup('⏳ %(bank)s: %(n)s<br/>') % {
                     'bank': bank.display_name or _('No bank account'),
                     'n': len(bank_slips),
+                }
+            held = run._ksw_postponed_slips()
+            if held:
+                body += Markup('&#9208; %(label)s %(n)s (%(names)s)<br/>') % {
+                    'label': _('Postponed, not paid:'), 'n': len(held),
+                    'names': run.x_postponed_names,
                 }
             run.message_post(body=body, subtype_xmlid='mail.mt_note')
         return {'type': 'ir.actions.act_window_close'}

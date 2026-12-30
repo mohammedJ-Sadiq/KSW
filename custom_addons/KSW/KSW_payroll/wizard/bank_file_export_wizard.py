@@ -54,6 +54,61 @@ class BankFileExportWizard(models.TransientModel):
     confirm_pending = fields.Boolean(
         string='Export without the pending changes')
 
+    # Who is not paid with this transfer (models/payslip_postponed.py). The
+    # list IS the state: it opens with the payslips postponed now, and
+    # Export postpones what was added and resumes what was removed. An
+    # editable stored compute, not a default: a dialog created without the
+    # list (the off-cycle file, a test) must keep what is postponed.
+    unpaid_slip_ids = fields.Many2many(
+        'hr.payslip', 'ksw_bank_export_unpaid_slip_rel',
+        compute='_compute_unpaid_slip_ids')
+    postponed_slip_ids = fields.Many2many(
+        'hr.payslip', 'ksw_bank_export_postponed_slip_rel',
+        string='Postponed Payments',
+        compute='_compute_postponed_slip_ids', store=True, readonly=False,
+        domain="[('id', 'in', unpaid_slip_ids)]",
+        help='Payslips left out of this bank file and of Mark As Done. The '
+             'salary stays owed; remove a payslip from the list to pay it '
+             'with the next file.')
+    has_new_postponement = fields.Boolean(
+        compute='_compute_new_postponement')
+    sent_new_names = fields.Char(compute='_compute_new_postponement')
+    postpone_reason = fields.Char(
+        string='Why Postponed',
+        help='Recorded on each payslip added to the list now.')
+    confirm_not_paid = fields.Boolean(
+        string='The bank did not pay these payslips')
+    can_postpone = fields.Boolean(compute='_compute_can_postpone')
+
+    @api.depends('payslip_run_id')
+    def _compute_unpaid_slip_ids(self):
+        for wiz in self:
+            wiz.unpaid_slip_ids = wiz.payslip_run_id.slip_ids.filtered(
+                lambda s: s.state not in ('done', 'cancel'))
+
+    @api.depends('payslip_run_id')
+    def _compute_postponed_slip_ids(self):
+        for wiz in self:
+            wiz.postponed_slip_ids = (
+                wiz.payslip_run_id._ksw_postponed_slips()
+                if wiz.payslip_run_id else False)
+
+    @api.depends('postponed_slip_ids')
+    def _compute_new_postponement(self):
+        for wiz in self:
+            # _origin: in the dialog the list holds NewIds (pitfall 406).
+            new = wiz.postponed_slip_ids._origin.sudo().filtered(
+                lambda s: not s.x_payment_postponed)
+            sent = new.filtered(lambda s: s._ksw_is_bank_frozen())
+            wiz.has_new_postponement = bool(new)
+            wiz.sent_new_names = ', '.join(
+                sent.mapped('employee_id.name')) or False
+
+    @api.depends_context('uid')
+    def _compute_can_postpone(self):
+        self.can_postpone = self.env.user.has_group(
+            'om_hr_payroll.group_hr_payroll_manager')
+
     @api.depends('payslip_run_id')
     def _compute_pending_changes(self):
         for wiz in self:
@@ -104,14 +159,36 @@ class BankFileExportWizard(models.TransientModel):
 
         groups = batch._group_slips_by_bank_account()
 
+        # A file is a payment instruction: once part of the batch is
+        # confirmed or postponed it carries the rest only, never again a
+        # payslip already paid. The postponed stay in the Excel, in amber
+        # with the reason, and in no text file. A batch with nothing left
+        # to pay exports as it always did: a copy of what was paid.
+        payable = batch._ksw_payable_now()
+        held = batch._ksw_postponed_slips()
+        confirmed = batch.slip_ids.filtered(lambda s: s.state == 'done')
+        if payable and (held or confirmed):
+            groups = {bank: slips - confirmed
+                      for bank, slips in groups.items() if slips & payable}
+        elif held and not payable:
+            raise UserError(_(
+                'Nothing is left to transfer: the %(count)s payslip(s) not '
+                'paid yet are postponed (%(names)s). Take off Postponed '
+                'Payments the ones to pay now.',
+                count=len(held), names=batch.x_postponed_names))
+
         # Check for employees without any bank
         no_bank = groups.pop(self.env['res.partner.bank'], None)
+        if no_bank and payable and (held or confirmed):
+            no_bank &= payable
         if no_bank:
             names = ', '.join(no_bank.mapped('employee_id.name'))
             raise UserError(_(
                 'The following employees have no Salary Paying Bank Account '
                 'set (and no fallback on the batch):\n%s', names,
-            ))
+            ) + '\n' + _(
+                'Set the account, or add them to Postponed Payments to pay '
+                'the others now.'))
 
         # Validate every bank account has x_file_type configured
         no_type = [
@@ -246,6 +323,25 @@ class BankFileExportWizard(models.TransientModel):
     def action_export(self):
         """Generate and download bank files based on the selected mode."""
         self.ensure_one()
+        # The BAS journal books every payslip's right, whoever is paid
+        # when: a postponement is about the bank file only.
+        if self.export_mode != 'journal_entry' and self._sync_postponements():
+            if not self.payslip_run_id._ksw_payable_now():
+                # Everyone still unpaid is now postponed: the list is saved
+                # and there is no file to make. (Raising here would roll
+                # the list back, and it could never be saved.)
+                return {
+                    'type': 'ir.actions.client',
+                    'tag': 'display_notification',
+                    'params': {
+                        'type': 'warning',
+                        'title': _('Payments postponed'),
+                        'message': _(
+                            'No bank file was made: every payslip not paid '
+                            'yet is postponed.'),
+                        'next': {'type': 'ir.actions.act_window_close'},
+                    },
+                }
         if self.export_mode in ('all_txt', 'specific_txt'):
             # Days paid in advance last month are settled on these payslips.
             self.payslip_run_id._ksw_check_advance_settled()
@@ -286,8 +382,58 @@ class BankFileExportWizard(models.TransientModel):
         groups = self.payslip_run_id._group_slips_by_bank_account()
         groups.pop(self.env['res.partner.bank'], None)
         if self.export_mode == 'specific_txt':
-            return groups.get(self.bank_account_id, Payslip)
-        return Payslip.concat(*groups.values()) if groups else Payslip
+            slips = groups.get(self.bank_account_id, Payslip)
+        else:
+            slips = Payslip.concat(*groups.values()) if groups else Payslip
+        # A postponed payslip is in no text file, so it is not frozen.
+        return slips.filtered(lambda s: not s._ksw_is_postponed())
+
+    def _sync_postponements(self):
+        """Bring the payslips in step with the list in the dialog.
+        Returns whether anything changed."""
+        self.ensure_one()
+        run = self.payslip_run_id
+        Payslip = self.env['hr.payslip']
+        current = Payslip.browse(run._ksw_postponed_slips().ids)
+        wanted = Payslip.browse(self.postponed_slip_ids._origin.ids)
+        outside = wanted.sudo().filtered(
+            lambda s: s.payslip_run_id != run.sudo())
+        if outside:
+            raise UserError(_(
+                'These payslips are not in this batch: %s',
+                ', '.join(outside.mapped('employee_id.name'))))
+        to_postpone, to_resume = wanted - current, current - wanted
+        if to_postpone:
+            if not (self.postpone_reason or '').strip():
+                raise at_field(UserError(_(
+                    'Say why these payments are postponed.')), self,
+                    'postpone_reason')
+            sent = to_postpone.sudo().filtered(
+                lambda s: s._ksw_is_bank_frozen())
+            if sent and not self.confirm_not_paid:
+                raise at_field(UserError(_(
+                    'These payslips already left in a bank text file: '
+                    '%(names)s.\nPostponing them says the bank did not pay '
+                    'them. Confirm it, and make sure the file you upload '
+                    'does not carry them.',
+                    names=', '.join(sent.mapped('employee_id.name')))),
+                    self, 'confirm_not_paid')
+            run._ksw_postpone_slips(
+                to_postpone, self.postpone_reason,
+                confirm_not_paid=self.confirm_not_paid)
+        if to_resume:
+            run._ksw_resume_slips(to_resume)
+        return bool(to_postpone or to_resume)
+
+    def _no_slips_error(self, bank):
+        batch = self.payslip_run_id
+        mine = batch._group_slips_by_bank_account().get(bank)
+        if mine and batch._ksw_payable_now():
+            return UserError(_(
+                'Nothing is left to pay from this account: its payslips are '
+                'confirmed as paid or postponed.'))
+        return UserError(_(
+            'No payslips are assigned to the selected bank account.'))
 
     def _export_journal_entry(self):
         """The batch as one BAS journal entry, ready to import.
@@ -348,8 +494,7 @@ class BankFileExportWizard(models.TransientModel):
         groups = self._group_and_validate()
         slips = groups.get(bank)
         if not slips:
-            raise UserError(_(
-                'No payslips are assigned to the selected bank account.'))
+            raise self._no_slips_error(bank)
         bl = self._batch_label()
         label = self._bank_label(bank)
         if bank.x_file_type == 'wps':
@@ -374,8 +519,7 @@ class BankFileExportWizard(models.TransientModel):
         groups = self._group_and_validate()
         slips = groups.get(bank)
         if not slips:
-            raise UserError(_(
-                'No payslips are assigned to the selected bank account.'))
+            raise self._no_slips_error(bank)
         bl = self._batch_label()
         label = self._bank_label(bank)
         vd = self.value_date.strftime('%Y%m%d')

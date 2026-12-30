@@ -1271,7 +1271,7 @@ class KswPayRun(models.Model):
         Returns the posted voucher (empty when nothing had a payable
         amount).
         """
-        to_pay = (lines & self.line_ids).filtered(lambda l: not l.x_paid)
+        to_pay = self._payable_now(lines)
         super()._mark_lines_paid(lines)
         if not to_pay:
             return self.env['ksw.pay.settlement']

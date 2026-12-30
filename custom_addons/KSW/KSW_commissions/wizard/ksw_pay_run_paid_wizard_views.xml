@@ -17,6 +17,14 @@
                     not yet posted. If an account is missing, nothing is
                     marked paid.
                 </div>
+                <field name="postponed_count" invisible="1"/>
+                <div class="alert alert-warning" role="status"
+                     invisible="not postponed_count">
+                    <field name="postponed_count" nolabel="1" readonly="1"
+                           class="oe_inline"/>
+                    postponed payment(s) are not listed below and stay
+                    unpaid. The month is marked paid once they are paid too.
+                </div>
                 <group>
                     <field name="journal_number" required="1" placeholder="26007264"/>
                     <field name="voucher_date"/>

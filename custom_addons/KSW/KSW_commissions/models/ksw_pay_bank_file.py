@@ -8,7 +8,15 @@ amount it carried. Each line then follows the transfer:
 * ``paid``     — the accountant marked it paid (Mark Paid);
 * ``returned`` — paid, then sent back by the bank (Returned Transfers);
 * ``replaced`` — a later file carried the same employee before this one
-  was marked paid (a re-export), so this one is history.
+  was marked paid (a re-export), so this one is history;
+* ``postponed`` — the accountant postponed his payment after this file
+  was made, so this file is not the one that pays him.
+
+A postponed payment (Dec 2026) is the accountant's "not with this
+transfer": the employee is left out of every bank file and of Mark Paid
+until he is taken off the list in Export Bank File. Nothing about his
+right changes — the register line stays, unpaid, and the month stays
+Approved until he is paid too.
 
 A returned transfer is a real reversal, not a note: the register line is
 no longer paid, so ``_months_paid_to`` stops counting the month for him,
@@ -29,6 +37,7 @@ FILE_LINE_STATES = [
     ('paid', 'Paid'),
     ('returned', 'Returned by Bank'),
     ('replaced', 'Replaced by a Later File'),
+    ('postponed', 'Postponed Before Payment'),
 ]
 
 PAYMENT_STATUSES = [
@@ -36,6 +45,13 @@ PAYMENT_STATUSES = [
     ('in_bank_file', 'In Bank File'),
     ('paid', 'Paid'),
     ('returned', 'Returned: Awaiting a New File'),
+    ('postponed', 'Postponed'),
+]
+
+PAYMENT_PROGRESS = [
+    ('unpaid', 'Not Paid Yet'),
+    ('partly', 'Partly Paid'),
+    ('paid', 'Paid'),
 ]
 
 
@@ -110,7 +126,9 @@ class KswPayBankFile(models.Model):
             rec.sent_count = len(sent)
             rec.returned_count = len(returned)
             rec.returned_amount = sum(returned.mapped('amount'))
-            if not lines or len(of('replaced')) == len(lines):
+            # Neither is a transfer this file still makes.
+            inert = of('replaced') | of('postponed')
+            if not lines or len(inert) == len(lines):
                 rec.follow_state = 'replaced' if lines else 'sent'
             elif sent and not paid:
                 rec.follow_state = 'sent'
@@ -193,12 +211,15 @@ class KswPayRunLine(models.Model):
         PAYMENT_STATUSES, string='Payment',
         compute='_compute_payment_status', compute_sudo=True)
 
-    @api.depends('x_paid', 'x_awaiting_reissue', 'x_bank_file_line_ids.state')
+    @api.depends('x_paid', 'x_awaiting_reissue', 'x_payment_postponed',
+                 'x_bank_file_line_ids.state')
     def _compute_payment_status(self):
         for line in self:
             last = line.x_bank_file_line_ids.sorted('id')[-1:]
             if line.x_paid:
                 line.x_payment_status = 'paid'
+            elif line.x_payment_postponed:
+                line.x_payment_status = 'postponed'
             elif line.x_awaiting_reissue:
                 line.x_payment_status = 'returned'
             elif last.state == 'sent':
@@ -216,6 +237,13 @@ class KswPayRun(models.Model):
     x_paid_line_count = fields.Integer(compute='_compute_bank_follow_up')
     x_returned_count = fields.Integer(
         string='Returned Transfers', compute='_compute_bank_follow_up')
+    x_postponed_count = fields.Integer(
+        string='Postponed Payments', compute='_compute_bank_follow_up')
+    # The month is one state (Approved) from the GM's signature to the last
+    # transfer; this says how far the paying has got.
+    x_payment_progress = fields.Selection(
+        PAYMENT_PROGRESS, string='Payment Progress',
+        compute='_compute_bank_follow_up')
     # Same audience as the month's totals (TOTALS_GROUPS): GM, accountant,
     # commission Administrator, Settings administrator. Only read inside
     # a view element carrying exactly those groups (Odoo 19 Pitfalls #31).
@@ -236,8 +264,17 @@ class KswPayRun(models.Model):
         for rec in self:
             lines = rec.sudo().line_ids
             rec.x_bank_file_count = len(rec.sudo().x_bank_file_ids)
-            rec.x_paid_line_count = len(lines.filtered('x_paid'))
+            paid = lines.filtered('x_paid')
+            rec.x_paid_line_count = len(paid)
             rec.x_returned_count = len(lines.filtered('x_awaiting_reissue'))
+            rec.x_postponed_count = len(
+                (lines - paid).filtered('x_payment_postponed'))
+            if rec.state == 'paid':
+                rec.x_payment_progress = 'paid'
+            elif rec.state == 'approved':
+                rec.x_payment_progress = 'partly' if paid else 'unpaid'
+            else:
+                rec.x_payment_progress = False
 
     def _compute_bank_totals_html(self):
         for rec in self:
@@ -262,33 +299,40 @@ class KswPayRun(models.Model):
             '<th>%s</th><th class="text-end">%s</th>'
             '<th class="text-end">%s</th><th class="text-end">%s</th>'
             '<th class="text-end">%s</th><th class="text-end">%s</th>'
+            '<th class="text-end">%s</th>'
             '<th>%s</th></tr></thead><tbody>'
         ) % (_('Account'), _('Employees'), _('Total to Pay'), _('Paid'),
-             _('Still to Pay'), _('Returned'), _('Last Bank File'))
+             _('Still to Pay'), _('Of Which Postponed'), _('Returned'),
+             _('Last Bank File'))
         body = Markup('')
-        totals = [0, 0.0, 0.0, 0.0, 0]
+        totals = [0, 0.0, 0.0, 0.0, 0, 0.0]
         rows = sorted(groups.items(),
                       key=lambda kv: -sum(kv[1].mapped('net_payable')))
         for bank, lines in rows:
             payable = lines.filtered(lambda l: l.net_payable > 0)
             total = sum(payable.mapped('net_payable'))
             paid = sum(payable.filtered('x_paid').mapped('net_payable'))
+            postponed = sum(payable.filtered(
+                lambda l: l.x_payment_postponed and not l.x_paid
+            ).mapped('net_payable'))
             returned = len(lines.filtered('x_awaiting_reissue'))
             last = self.env['ksw.pay.bank.file.line'].search(
                 [('run_line_id', 'in', lines.ids)], order='id desc', limit=1)
             totals = [totals[0] + len(payable), totals[1] + total,
                       totals[2] + paid, totals[3] + total - paid,
-                      totals[4] + returned]
+                      totals[4] + returned, totals[5] + postponed]
             left = total - paid
             body += Markup(
                 '<tr><td>%s</td><td class="text-end">%s</td>'
                 '<td class="text-end fw-bold">%s</td>'
                 '<td class="text-end text-success">%s</td>'
                 '<td class="text-end %s">%s</td>'
+                '<td class="text-end text-muted">%s</td>'
                 '<td class="text-end %s">%s</td><td>%s</td></tr>'
             ) % (bank.display_name or _('No bank account'), len(payable),
                  money(total), money(paid),
                  'text-warning fw-bold' if left > 0.005 else '', money(left),
+                 money(postponed) if postponed else '',
                  'text-danger fw-bold' if returned else '', returned or '',
                  ('%s · %s' % (last.file_id.name, fields.Date.to_string(
                      fields.Datetime.context_timestamp(
@@ -298,9 +342,11 @@ class KswPayRun(models.Model):
             '</tbody><tfoot><tr class="fw-bold"><td>%s</td>'
             '<td class="text-end">%s</td><td class="text-end">%s</td>'
             '<td class="text-end">%s</td><td class="text-end">%s</td>'
+            '<td class="text-end">%s</td>'
             '<td class="text-end">%s</td><td>%s</td></tr></tfoot></table>'
         ) % (_('Total'), totals[0], money(totals[1]), money(totals[2]),
-             money(totals[3]), totals[4] or '', cur.name or '')
+             money(totals[3]), money(totals[5]) if totals[5] else '',
+             totals[4] or '', cur.name or '')
         return head + body + foot
 
     # -- Home ▸ Waiting for you ------------------------------------------
@@ -336,7 +382,7 @@ class KswPayRun(models.Model):
 
     # -- Payment follow-up -----------------------------------------------
     def _mark_lines_paid(self, lines, *args, **kwargs):
-        to_pay = (lines & self.line_ids).filtered(lambda l: not l.x_paid)
+        to_pay = self._payable_now(lines)
         res = super()._mark_lines_paid(lines, *args, **kwargs)
         paid = to_pay.filtered('x_paid')
         if paid:
@@ -424,6 +470,106 @@ class KswPayRun(models.Model):
             'unpaid employees), then Mark Paid.')
         self.sudo().message_post(body=body, subtype_xmlid='mail.mt_note')
         return voucher
+
+    # -- Postponed payments ----------------------------------------------
+    def _postponed_lines(self):
+        """The payments of this month the accountant is holding back."""
+        self.ensure_one()
+        return self.sudo().line_ids.filtered(
+            lambda l: l.x_payment_postponed and not l.x_paid)
+
+    def _postpone_lines(self, lines, reason):
+        """Leave these employees out of the payment for now.
+
+        Not a refusal and not a return: nothing about the right changes.
+        The line stays on the register, unpaid, with the deductions it
+        already carries; ``_months_paid_to`` does not count the month for
+        him; the month stays Approved until he is paid too. Bank files and
+        Mark Paid both read ``_payable_now``, which skips him until
+        ``_resume_lines``.
+
+        A bank file already made that carries him is no longer the one to
+        send: his transfer in it is marked postponed and the note says so.
+        """
+        self.ensure_one()
+        self._check_group(ACCOUNTANT, _(
+            'Only the Commission Accountant can postpone a payment.'))
+        lines = (lines & self.line_ids).filtered(
+            lambda l: not l.x_payment_postponed)
+        if not lines:
+            return lines
+        if self.state != 'approved':
+            raise UserError(_(
+                'A payment can only be postponed on an approved month that '
+                'is not fully paid yet.'))
+        paid = lines.filtered('x_paid')
+        if paid:
+            raise UserError(_(
+                'Already paid, so it cannot be postponed: %s. If the bank '
+                'sent the transfer back, use Returned Transfers.',
+                ', '.join(paid.employee_id.sudo().mapped('name'))))
+        reason = (reason or '').strip()
+        if not reason:
+            raise UserError(_('Say why the payment is postponed.'))
+        lines.sudo().write({
+            'x_payment_postponed': True,
+            'x_postpone_reason': reason,
+            'x_postponed_by': self.env.uid,
+            'x_postponed_date': fields.Datetime.now(),
+        })
+        in_file = self.env['ksw.pay.bank.file.line'].sudo().search([
+            ('run_line_id', 'in', lines.ids), ('state', '=', 'sent')])
+        files = in_file.file_id
+        in_file.write({'state': 'postponed'})
+        body = Markup('<strong>%(t)s</strong><br/><b>%(l_by)s</b> %(by)s<br/>'
+                      '<b>%(l_why)s</b> %(why)s<br/>') % {
+            't': _('⏸ Payments postponed'),
+            'l_by': _('By:'), 'by': self.env.user.name,
+            'l_why': _('Reason:'), 'why': reason,
+        }
+        for line in lines.sudo():
+            body += Markup('• %(name)s: %(amount).2f<br/>') % {
+                'name': line.employee_id.name, 'amount': line.net_payable,
+            }
+        if files:
+            body += Markup('<strong>⚠ %(msg)s</strong><br/>') % {
+                'msg': _('Already in bank file %(files)s: do not send that '
+                         'file as it stands, export a new one.',
+                         files=', '.join(files.mapped('name'))),
+            }
+        body += Markup('<i>%s</i>') % _(
+            'They stay owed and the month stays open until they are paid. '
+            'Bank files and Mark Paid leave them out. To pay them, take '
+            'them off Postponed Payments in Export Bank File.')
+        self.sudo().message_post(body=body, subtype_xmlid='mail.mt_note')
+        return lines
+
+    def _resume_lines(self, lines):
+        """Take the postponement off: the next bank file carries them."""
+        self.ensure_one()
+        self._check_group(ACCOUNTANT, _(
+            'Only the Commission Accountant can resume a postponed payment.'))
+        lines = (lines & self.line_ids).filtered('x_payment_postponed')
+        if not lines:
+            return lines
+        lines.sudo().write({
+            'x_payment_postponed': False,
+            'x_postpone_reason': False,
+            'x_postponed_by': False,
+            'x_postponed_date': False,
+        })
+        body = Markup('<strong>%(t)s</strong><br/><b>%(l_by)s</b> %(by)s<br/>') % {
+            't': _('▶ Postponed payments resumed'),
+            'l_by': _('By:'), 'by': self.env.user.name,
+        }
+        for line in lines.sudo():
+            body += Markup('• %(name)s: %(amount).2f<br/>') % {
+                'name': line.employee_id.name, 'amount': line.net_payable,
+            }
+        body += Markup('<i>%s</i>') % _(
+            'They are in the next bank file; Mark Paid once it has gone out.')
+        self.sudo().message_post(body=body, subtype_xmlid='mail.mt_note')
+        return lines
 
     def action_open_return_wizard(self):
         self.ensure_one()

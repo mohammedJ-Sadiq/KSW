@@ -292,7 +292,24 @@ class KswPayBatchBasImport(models.Model):
             # blocking kind meant the next one added ('settled_later')
             # fell straight through to windows[None] — KeyError in the
             # supervisor's face, on the live Import button.
-            if hold and hold.kind != 'partial':
+            if hold and hold.windows:
+                # Unpaid leave: the loads of the days away are not his, the
+                # rest of the month is. No settlement is assumed.
+                worked = self._uncovered_days(month_start, month_end, [
+                    (start, until or month_end)
+                    for start, until in hold.windows])
+                segments = [
+                    (max(a, c), min(b, d)) for a, b in segments
+                    for c, d in worked if max(a, c) <= min(b, d)]
+                note = _('On unpaid leave this month: only loads of the days '
+                         'he was not away were counted.')
+                if not worked:
+                    on_vacation |= employee
+                    log.append(Skip._log(self, employee, 'on_vacation', note))
+                    continue
+                part_month |= employee
+                log.append(Skip._log(self, employee, 'part_month', note))
+            if hold and hold.kind not in ('partial', 'away'):
                 # Not "no data" — he has loads in BAS, they are just not
                 # his to be paid for. Logged on the batch so nobody has to
                 # wonder why the department came up one driver short.
@@ -318,7 +335,7 @@ class KswPayBatchBasImport(models.Model):
                 ([employee.x_bas_driver_cost_center or '']
                  + (employee.x_bas_driver_cost_center_alt or '').split(','))
                 if v.strip())
-            if hold:
+            if hold and hold.kind == 'partial':
                 # He came back mid-month: only the days from his return
                 # date on are his.
                 segments = [
@@ -552,7 +569,7 @@ class KswPayBatchBasImport(models.Model):
                         new=data.get('new_basis') or 0,
                         missing=data['missing'],
                         cut=fields.Date.to_string(cutover))
-                if hold:
+                if hold and hold.kind == 'partial':
                     vals['details'] += _(
                         ' Back from vacation on %(date)s — only loads from '
                         'that date onwards are counted; the earlier part of '

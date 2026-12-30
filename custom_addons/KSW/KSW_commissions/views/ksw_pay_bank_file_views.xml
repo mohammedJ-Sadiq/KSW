@@ -91,7 +91,7 @@
                     <field name="line_ids" readonly="1">
                         <list decoration-success="state == 'paid'"
                               decoration-danger="state == 'returned'"
-                              decoration-muted="state == 'replaced'">
+                              decoration-muted="state in ['replaced', 'postponed']">
                             <field name="employee_id"/>
                             <field name="bank_account_id"/>
                             <field name="amount" sum="Total"/>
@@ -229,6 +229,22 @@
                     <b>Export Bank File</b> now carries only the unpaid
                     employees; Mark Paid once it has gone out.
                 </div>
+                <field name="x_postponed_count" invisible="1"/>
+                <field name="x_payment_progress" invisible="1"/>
+                <widget name="web_ribbon" title="Partly Paid"
+                        bg_color="text-bg-warning"
+                        invisible="x_payment_progress != 'partly'"/>
+                <div class="alert alert-warning" role="alert"
+                     invisible="not x_postponed_count"
+                     groups="KSW_commissions.group_commission_gm,KSW_commissions.group_commission_accountant,KSW_commissions.group_commission_officer,base.group_system">
+                    <strong><field name="x_postponed_count" nolabel="1"
+                           readonly="1" class="oe_inline"/>
+                    payment(s) postponed.</strong>
+                    They are left out of the bank file and of Mark Paid, and
+                    stay owed: the month is not paid until they are. To pay
+                    them, the accountant removes them from
+                    <b>Postponed Payments</b> in Export Bank File.
+                </div>
                 <!-- Same groups as the field's model groups= (gotcha #31). -->
                 <div groups="KSW_commissions.group_commission_gm,KSW_commissions.group_commission_accountant,KSW_commissions.group_commission_officer,base.group_system"
                      invisible="state not in ['approved', 'paid']"
@@ -241,8 +257,25 @@
                 <field name="x_payment_status" widget="badge" optional="show"
                        decoration-success="x_payment_status == 'paid'"
                        decoration-info="x_payment_status == 'in_bank_file'"
+                       decoration-warning="x_payment_status == 'postponed'"
                        decoration-danger="x_payment_status == 'returned'"/>
+                <field name="x_postpone_reason" optional="show"
+                       groups="KSW_commissions.group_commission_gm,KSW_commissions.group_commission_accountant,KSW_commissions.group_commission_officer,base.group_system"/>
                 <field name="x_returned_date" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_ksw_pay_run_list_payment_progress" model="ir.ui.view">
+        <field name="name">ksw.pay.run.list.payment.progress</field>
+        <field name="model">ksw.pay.run</field>
+        <field name="inherit_id" ref="KSW_commissions.view_ksw_pay_run_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="after">
+                <field name="x_payment_progress" string="Payment"
+                       widget="badge" optional="show"
+                       invisible="x_payment_progress != 'partly'"
+                       decoration-warning="x_payment_progress == 'partly'"/>
             </xpath>
         </field>
     </record>
@@ -257,6 +290,12 @@
                         domain="[('x_is_pending_my_action', '=', True)]"/>
                 <separator/>
             </xpath>
+            <xpath expr="//filter[@name='approved']" position="after">
+                <filter name="partly_paid" string="Partly Paid"
+                        domain="[('state', '=', 'approved'), ('line_ids.x_paid', '=', True)]"/>
+                <filter name="has_postponed" string="With Postponed Payments"
+                        domain="[('state', '=', 'approved'), ('line_ids.x_payment_postponed', '=', True)]"/>
+            </xpath>
         </field>
     </record>
 
@@ -269,7 +308,10 @@
                 <field name="x_payment_status" widget="badge" optional="show"
                        decoration-success="x_payment_status == 'paid'"
                        decoration-info="x_payment_status == 'in_bank_file'"
+                       decoration-warning="x_payment_status == 'postponed'"
                        decoration-danger="x_payment_status == 'returned'"/>
+                <field name="x_postpone_reason" optional="hide"
+                       groups="KSW_commissions.group_commission_gm,KSW_commissions.group_commission_accountant,KSW_commissions.group_commission_officer,base.group_system"/>
             </xpath>
         </field>
     </record>
@@ -282,6 +324,8 @@
             <xpath expr="//search" position="inside">
                 <filter name="returned" string="Returned by Bank"
                         domain="[('x_awaiting_reissue', '=', True)]"/>
+                <filter name="postponed" string="Postponed"
+                        domain="[('x_payment_postponed', '=', True), ('x_paid', '=', False)]"/>
                 <filter name="unpaid" string="Not Paid"
                         domain="[('x_paid', '=', False)]"/>
             </xpath>

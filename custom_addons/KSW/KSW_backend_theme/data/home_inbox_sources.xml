@@ -321,6 +321,16 @@
         <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
         <field name="icon">fa-balance-scale</field>
     </record>
+    <!-- Dec 2026: a salary left out of the bank file (postponed) is owed until
+         the Payroll Manager pays it, so its batch waits for him. Existing
+         databases get it from KSW_payroll 19.0.1.41.0's end-migrate (same xml id). -->
+    <record id="inbox_payroll_postponed" model="ksw.home.inbox.source">
+        <field name="name">Payslip batches with postponed salaries to pay</field>
+        <field name="sequence">39</field>
+        <field name="model_name">hr.payslip.run</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-pause-circle-o</field>
+    </record>
     <!-- Dec 2026: lessons of the Learning Centre whose app was updated after
          they were made; the content editor checks each against today's screens. -->
     <record id="inbox_learning_to_check" model="ksw.home.inbox.source">

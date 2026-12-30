@@ -37,6 +37,51 @@
                     <field name="operation_code"
                            invisible="export_mode == 'journal_entry'"/>
                 </group>
+                <!-- The list is the state. Its computed helpers depend on the
+                     batch and on the list, so both must be in the arch for the
+                     client to send them (pitfall 40). -->
+                <field name="unpaid_slip_ids" invisible="1"/>
+                <field name="has_new_postponement" invisible="1"/>
+                <field name="sent_new_names" invisible="1"/>
+                <field name="can_postpone" invisible="1"/>
+                <div invisible="export_mode == 'journal_entry'">
+                    <separator string="Postponed Payments"/>
+                    <p class="text-muted">
+                        Payslips listed here are left out of this bank file and of
+                        Mark As Done. The salary stays owed and the batch stays open
+                        until they are paid. To pay one later, remove it from the list
+                        and export again: the file then carries only the payslips not
+                        paid yet.
+                    </p>
+                    <p class="text-muted" invisible="can_postpone">Only a Payroll Manager changes this list.</p>
+                    <field name="postponed_slip_ids" widget="many2many" nolabel="1"
+                           readonly="not can_postpone" options="{'no_create': True}">
+                        <list>
+                            <field name="employee_id"/>
+                            <field name="number" optional="hide"/>
+                            <field name="x_net_wage" string="Net Salary" sum="Total"/>
+                            <field name="x_bank_exported_date" string="Sent to Bank" optional="show"/>
+                            <field name="x_postpone_reason"/>
+                            <field name="x_postponed_date" optional="hide"/>
+                        </list>
+                    </field>
+                    <group invisible="not has_new_postponement">
+                        <field name="postpone_reason"
+                               required="has_new_postponement"
+                               placeholder="Why the payslips added now are not paid with this file"/>
+                    </group>
+                    <div class="alert alert-warning" role="alert" invisible="not sent_new_names">
+                        <div>
+                            <strong>Already in a bank text file:</strong>
+                            <field name="sent_new_names" readonly="1" class="oe_inline"/>
+                        </div>
+                        <div>Postponing them says the bank did not pay them. Make sure the file you upload does not carry them, then tick the box.</div>
+                        <div>
+                            <field name="confirm_not_paid" class="oe_inline"/>
+                            <label for="confirm_not_paid"/>
+                        </div>
+                    </div>
+                </div>
                 <footer>
                     <button string="Export" name="action_export"
                             type="object" class="btn-primary"

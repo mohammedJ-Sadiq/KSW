@@ -501,20 +501,20 @@ class KswPayBatch(models.Model):
             held = flagged.filtered('x_vacation_blocked')
             if held:
                 rec.x_vacation_hold_warning = _(
-                    "These people were on vacation in %(period)s. What they "
-                    "had earned was settled on the leave request itself, so "
-                    "paying it here pays it twice \u2014 remove the entries, "
-                    "or ask the General Manager to release the month."
+                    "These entries will not be paid in %(period)s: they were "
+                    "settled on a vacation request, or they fall on days of "
+                    "unpaid leave. Remove them, or ask the General Manager "
+                    "to release the month."
                     "\n\n%(list)s",
                     period=period, list=listing(held),
                 )
             returning = flagged - held
             if returning:
                 rec.x_vacation_return_note = _(
-                    "These people came back from vacation during "
-                    "%(period)s. Their rows have no date, so they will be "
-                    "paid in full \u2014 keep them, but make sure each one "
-                    "only counts what was earned from the return date on."
+                    "These people were away for part of %(period)s. Their "
+                    "rows have no date, so they will be paid in full: keep "
+                    "them, but make sure each one only counts the payable "
+                    "days named below."
                     "\n\n%(list)s",
                     period=period, list=listing(returning),
                 )

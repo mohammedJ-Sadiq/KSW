@@ -189,12 +189,13 @@ class TestImportSkipsHeldDrivers(BasTripsImportCommon):
     kind, so the next one added fails here instead of in production.
     """
 
-    def _leave(self, date_from, date_to, return_date=None):
+    def _leave(self, date_from, date_to, return_date=None, unpaid=False):
         leave_type = self.env['hr.leave.type'].sudo().create({
             'name': 'Trips Import Hold Test',
             'requires_allocation': False,
             'leave_validation_type': 'no_validation',
             'request_unit': 'day',
+            'is_unpaid_leave': unpaid,
         })
         leave = self.env['hr.leave'].sudo().with_context(
             tracking_disable=True, mail_create_nosubscribe=True,
@@ -282,6 +283,41 @@ class TestImportSkipsHeldDrivers(BasTripsImportCommon):
                       'BAS must be re-queried from the return date.')
         self.assertIn(self.driver_ok, batch.entry_ids.employee_id)
         self.assertIn('came back from vacation during the month', message)
+
+    def _spied_import(self, batch):
+        spans = []
+
+        def spy(self_, date_from, date_to):
+            spans.append((date_from, date_to))
+            return self.bas_rows
+
+        with patch.object(type(batch), '_bas_fetch_orood', spy):
+            batch._import_bas_trips()
+        return spans
+
+    def test_unpaid_leave_after_the_month_imports_it_whole(self):
+        """Nothing says the leave paid him (KSWCO leave 5396)."""
+        self._leave(date(2028, 8, 2), date(2028, 8, 10), unpaid=True)
+        batch = self._batch()
+        self.assertEqual(self._spied_import(batch),
+                         [(date(2028, 7, 1), date(2028, 8, 1))])
+        self.assertIn(self.driver_ok, batch.entry_ids.employee_id)
+
+    def test_unpaid_leave_inside_the_month_imports_the_days_around_it(self):
+        self._leave(date(2028, 7, 10), date(2028, 7, 16),
+                    return_date=date(2028, 7, 17), unpaid=True)
+        batch = self._batch()
+        spans = self._spied_import(batch)
+        self.assertIn((date(2028, 7, 1), date(2028, 7, 10)), spans)
+        self.assertIn((date(2028, 7, 17), date(2028, 8, 1)), spans)
+        self.assertEqual(len(batch.entry_ids.filtered(
+            lambda e: e.employee_id == self.driver_ok)), 2)
+
+    def test_a_month_wholly_on_unpaid_leave_is_skipped(self):
+        self._leave(date(2028, 6, 20), date(2028, 8, 20), unpaid=True)
+        batch = self._batch()
+        self._import(batch)
+        self.assertNotIn(self.driver_ok, batch.entry_ids.employee_id)
 
 
 class TestRequiredTripsFollowTheAttendanceSheet(BasTripsImportCommon):

@@ -10,6 +10,15 @@
                     Tick the bank accounts whose payslips are paid. The rest stay in draft,
                     and the batch is marked done once every account is.
                 </p>
+                <field name="postponed_count" invisible="1"/>
+                <div class="alert alert-warning" role="alert" invisible="not postponed_count">
+                    <div>
+                        <strong>Postponed, not in the accounts below:</strong>
+                        <field name="postponed_count" readonly="1" class="oe_inline"/>
+                        (<field name="postponed_names" readonly="1" class="oe_inline"/>)
+                    </div>
+                    <div>They stay unpaid, and the batch stays open, until they are taken off Postponed Payments and paid with a later file.</div>
+                </div>
                 <field name="line_ids" nolabel="1">
                     <list editable="bottom" create="0" delete="0">
                         <field name="selected" widget="boolean_toggle"/>

@@ -44,9 +44,28 @@ The hold is a **policy, not a fact**: if Accounting never listed that month
 on the leave then nobody has paid it, and holding it would simply lose the
 employee his money.  So it can be released, per employee per month, with a
 reason, on the record — ``ksw.pay.vacation.release``.
+
+**Unpaid leave goes by the record, not by the policy** (Dec 2026).  The
+policy above assumes the request paid him.  An unpaid leave often pays
+nothing: it has no settlement payslip, or that payslip was cancelled, or it
+was confirmed before the month's entries were typed.  The hold still said
+"settled on that request" and the money was paid nowhere (KSWCO leave 5396:
+November, 3,514).  So an unpaid leave holds only
+
+  * what its own live settlement payslip carries (``VacationHold.carried``;
+    once that payslip is confirmed the entry is stamped and the register
+    leaves it out by itself), and
+  * the days he was away (``VacationHold.windows``): not earned.
+
+Everything else he is owed goes in the monthly run, with no release.  If a
+settlement is issued later it takes only what no run has paid
+(``ksw.pay.entry._paid_by_run``) and takes it out of an approved register,
+so nothing is paid twice.  A type flagged both annual and unpaid keeps the
+annual policy, and so does a request with commission lines typed by hand
+that its payslip paid: those name no entry, so there is no record to read.
 """
 import calendar
-from collections import namedtuple
+from collections import defaultdict, namedtuple
 from datetime import timedelta
 
 from odoo import _
@@ -61,13 +80,21 @@ from .ksw_commission_lock import (
 #:   'settled_later' — he left after the month ended, while it was still
 #:                     owed to him, so the settlement paid it
 #:   'partial'       — payable from ``payable_from`` onwards
+#:   'away'          — unpaid leave: only ``windows`` and ``carried`` are held
 #: ``leave`` is the request that caused it, so every message can name dates
 #: the user recognises.
 #: ``left_out`` is the ids of entries that request's CONFIRMED settlement
 #: listed and did not pay (awaiting approval when it was latched) — see
 #: :func:`_left_out_by_settlement`.
-VacationHold = namedtuple('VacationHold', 'kind payable_from leave left_out',
-                          defaults=(frozenset(),))
+#: ``windows`` is the ``(first, last)`` days of unpaid leave touching the
+#: month (``last`` is None while he is still away) and ``carried`` the ids of
+#: entries an unconfirmed unpaid-leave settlement is about to pay. Both may
+#: come with any kind; for 'away' they are all there is.
+#: ``month`` is the first day of the month the hold speaks for.
+VacationHold = namedtuple(
+    'VacationHold',
+    'kind payable_from leave left_out windows carried month',
+    defaults=(frozenset(), (), frozenset(), None))
 
 #: Which answer wins when two requests both speak for one month.  A
 #: month he was actually away for explains itself better than one that
@@ -114,8 +141,45 @@ def _away_until(leave):
     return leave.request_date_to
 
 
-def vacation_holds(env, employees, period):
+def _goes_by_record(leave):
+    """Is this an unpaid leave whose settlement can be read entry by entry?"""
+    leave_type = leave.holiday_status_id
+    if not leave_type.is_unpaid_leave or leave_type.is_annual_leave:
+        return False
+    return not (leave.x_commission_line_ids
+                and _live_settlements(leave.env, leave.ids))
+
+
+def _live_settlements(env, leave_ids):
+    """The settlement payslips that paid, or are about to pay: not
+    cancelled, and not a provisional preview."""
+    return env['hr.payslip'].sudo().search([
+        ('x_leave_id', 'in', leave_ids), ('state', '!=', 'cancel'),
+        ('x_is_vacation_preview', '=', False)])
+
+
+def _carried_entries(env, leave_ids, month_start):
+    """``{leave_id: frozenset(entry ids)}`` of ``month_start`` that a live
+    settlement carries and has not stamped yet."""
+    carried = {}
+    for slip in _live_settlements(env, leave_ids):
+        entries = env['ksw.pay.entry'].sudo().browse(
+            slip._ksw_commission_entry_ids()).exists().filtered(
+                lambda e: e.period == month_start
+                and not e.x_vacation_payslip_id)
+        if entries:
+            carried[slip.x_leave_id.id] = (
+                carried.get(slip.x_leave_id.id, frozenset())
+                | frozenset(entries.ids))
+    return carried
+
+
+def vacation_holds(env, employees, period, settling=None):
     """``{employee_id: VacationHold}`` for whoever this month holds.
+
+    :param settling: the request whose own settlement is asking. It is
+        ranked like any other vacation, so the caller recognises it by
+        ``hold.leave``, and it never holds its own entries.
 
     One ``hr.leave`` search for the whole set, because every caller has a
     batch of employees in hand and a per-row search would be one query per
@@ -167,9 +231,13 @@ def vacation_holds(env, employees, period):
 
     released = released_employee_ids(env, employee_ids, month_start)
     holds = {}
+    by_record = defaultdict(lambda: env['hr.leave'].sudo())
     for leave in leaves:
         employee_id = leave.employee_id.id
         if employee_id in released:
+            continue
+        if leave != settling and _goes_by_record(leave):
+            by_record[employee_id] |= leave
             continue
         candidate = _hold_for(leave, month_start, month_end,
                               already_paid_for(leave.employee_id))
@@ -183,9 +251,34 @@ def vacation_holds(env, employees, period):
             env, [h.leave.id for h in holds.values()])
         holds = {
             employee_id: hold._replace(
-                left_out=left_out.get(hold.leave.id, frozenset()))
+                left_out=left_out.get(hold.leave.id, frozenset()),
+                month=month_start)
             for employee_id, hold in holds.items()}
+    if by_record:
+        _add_unpaid_leaves(env, holds, by_record, month_start, month_end)
     return holds
+
+
+def _add_unpaid_leaves(env, holds, by_record, month_start, month_end):
+    """Add to ``holds`` what each employee's unpaid leaves really hold."""
+    carried = _carried_entries(
+        env, [leave.id for leaves in by_record.values() for leave in leaves],
+        month_start)
+    for employee_id, leaves in by_record.items():
+        away = [(leave, leave.request_date_from, _away_until(leave))
+                for leave in leaves]
+        away = [(leave, start, until) for leave, start, until in away
+                if start <= month_end
+                and (until is None or until >= month_start)]
+        paying = leaves.filtered(lambda l: l.id in carried)
+        if not away and not paying:
+            continue
+        hold = holds.get(employee_id) or VacationHold(
+            'away', None, away[0][0] if away else paying[0],
+            month=month_start)
+        holds[employee_id] = hold._replace(
+            windows=tuple((start, until) for _leave, start, until in away),
+            carried=frozenset().union(*(carried[l.id] for l in paying)))
 
 
 def _left_out_by_settlement(env, leave_ids):
@@ -314,6 +407,15 @@ def released_employee_ids(env, employee_ids, period):
     return {r['employee_id'][0] for r in releases}
 
 
+def _is_away(hold, entry_date=None):
+    """Is ``entry_date`` a day of unpaid leave? Undated: the whole month?"""
+    first, last = entry_date, entry_date
+    if not entry_date and hold.windows:
+        first, last = month_bounds(hold.month)
+    return any(start <= first and (until is None or last <= until)
+               for start, until in hold.windows)
+
+
 def hold_blocks(hold, entry_date=None):
     """Does ``hold`` stand in the way of something dated ``entry_date``?
 
@@ -324,6 +426,10 @@ def hold_blocks(hold, entry_date=None):
     warns on those rows instead — see ``ksw.pay.entry.x_vacation_hold``.
     """
     if not hold:
+        return False
+    if _is_away(hold, entry_date):
+        return True
+    if hold.kind == 'away':
         return False
     # Only a part month has a date to argue with. 'full' and
     # 'settled_later' both mean the whole month was paid elsewhere.
@@ -344,6 +450,23 @@ def fridays_from(day):
     return (last - first_friday.day) // 7 + 1
 
 
+def _fridays_not_away(hold, entry):
+    """How many Fridays of the month an undated count may still claim: the
+    ones he was not on unpaid leave for, minus any a vacation payslip has
+    already paid him."""
+    start, end = month_bounds(hold.month)
+    days = (start + timedelta(days=n) for n in range((end - start).days + 1))
+    fridays = sum(
+        1 for day in days if day.weekday() == 4 and not _is_away(hold, day))
+    settled = entry.env['ksw.pay.entry'].sudo().search([
+        ('employee_id', '=', entry.employee_id.id),
+        ('period', '=', hold.month),
+        ('component_id.x_paid_day', '=', 'friday'),
+        ('x_vacation_payslip_id', '!=', False),
+    ])
+    return max(fridays - int(sum(settled.mapped('quantity'))), 0)
+
+
 def entry_blocked(hold, entry):
     """:func:`hold_blocks` for an entry in hand.
 
@@ -357,6 +480,16 @@ def entry_blocked(hold, entry):
     Holidays calendar (``ksw.pay.entry._apply_paid_day``), so they arrive
     dated.
     """
+    if hold and entry.id in hold.carried:
+        return True
+    if hold and hold.windows:
+        if _is_away(hold, entry.date):
+            return True
+        if (not entry.date and entry.component_id.x_paid_day == 'friday'
+                and entry.quantity > _fridays_not_away(hold, entry)):
+            return True
+    if hold and hold.kind == 'away':
+        return False
     if hold and entry.id in hold.left_out:
         # The settlement listed it and paid it nothing: it is owed here.
         return False
@@ -366,9 +499,26 @@ def entry_blocked(hold, entry):
     return hold_blocks(hold, entry.date)
 
 
+def _days_away(env, hold):
+    """'2 Dec to 10 Dec', or 'since 2 Dec' while he is still away."""
+    return ', '.join(
+        _("%(first)s to %(last)s", first=format_date(env, start),
+          last=format_date(env, until)) if until
+        else _("since %(first)s", first=format_date(env, start))
+        for start, until in hold.windows)
+
+
 def hold_reason(env, hold):
     """One line naming the vacation, for a warning banner or a summary."""
     leave = hold.leave
+    if hold.kind == 'away':
+        leave_type = leave.holiday_status_id.sudo().display_name
+        if not hold.windows:
+            return _("on the settlement payslip of %(type)s, not confirmed "
+                     "yet", type=leave_type)
+        return _("on %(type)s (%(days)s): the days away are not payable, the "
+                 "rest of the month is",
+                 type=leave_type, days=_days_away(env, hold))
     if hold.kind == 'partial':
         return _(
             "on %(type)s until %(last_day)s — payable from %(return_date)s",
@@ -397,6 +547,20 @@ def hold_message(env, employee, period, hold, what, entry_date=None):
     name = employee.sudo().display_name
     month = normalise_period(period).strftime('%B %Y')
     leave_type = leave.holiday_status_id.sudo().display_name
+    if hold.kind == 'away' or _is_away(hold, entry_date):
+        if not _is_away(hold, entry_date):
+            return _(
+                "The settlement payslip of %(employee)s's %(type)s already "
+                "carries this commission and is waiting to be confirmed.\n\n"
+                "%(what)s is therefore not possible.",
+                employee=name, type=leave_type, what=what)
+        return _(
+            "%(employee)s was on unpaid leave (%(days)s). The days away are "
+            "not payable; the days worked in %(month)s are.\n\n"
+            "%(what)s is therefore not possible. Use the day the work was "
+            "done.",
+            employee=name, days=_days_away(env, hold), month=month,
+            what=what)
     if hold.kind == 'partial':
         return _(
             "%(employee)s was on %(type)s until %(last_day)s and came back "
@@ -463,7 +627,21 @@ def check_not_held(env, employee, period, what,
     if entry is not None:
         if not entry_blocked(hold, entry):
             return
-        if not entry.date and entry.component_id.x_paid_day == 'friday':
+        if (hold.windows and not entry.date
+                and entry.component_id.x_paid_day == 'friday'
+                and entry.id not in hold.carried
+                and not _is_away(hold)):
+            raise UserError(_(
+                "%(employee)s was on unpaid leave (%(days)s). Only %(count)s "
+                "Friday(s) of %(month)s are still payable, and this entry "
+                "claims %(qty)s.\n\n%(what)s is therefore not possible.",
+                employee=employee.sudo().display_name,
+                days=_days_away(env, hold),
+                count=_fridays_not_away(hold, entry),
+                month=normalise_period(period).strftime('%B %Y'),
+                qty='%g' % entry.quantity, what=what))
+        if (hold.kind == 'partial' and not entry.date
+                and entry.component_id.x_paid_day == 'friday'):
             raise UserError(_(
                 "%(employee)s came back on %(return_date)s. Only "
                 "%(count)s Friday(s) of %(month)s fall on or after that "

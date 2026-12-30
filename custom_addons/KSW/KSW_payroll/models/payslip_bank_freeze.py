@@ -162,6 +162,50 @@ class HrPayslip(models.Model):
             rec._notify_managers()
         return rec
 
+    def _ksw_release_bank_freeze(self, reason):
+        """Unfreeze these payslips: the bank did not pay them.
+
+        The one way out of the freeze without confirming. The caller has
+        checked who is asking (the Release dialog, or postponing a payment
+        already sent, models/payslip_postponed.py) and that it was said.
+        """
+        slips = self.sudo().filtered(lambda s: s._ksw_is_bank_frozen())
+        if not slips:
+            return slips
+        pending = slips.x_pending_change_ids.filtered(
+            lambda p: p.state == 'pending')
+        if pending:
+            pending._close('dismissed', _(
+                'Payslip released from the bank freeze; recompute it to '
+                'apply the change.'))
+        slips.with_context(_ksw_skip_bank_refresh=True).write({
+            'x_bank_exported_date': False, 'x_bank_exported_by': False})
+        body_tpl = Markup(
+            '<strong>&#128275; %(title)s</strong><br/>'
+            '<b>By:</b> %(user)s<br/><b>Reason:</b> %(reason)s')
+        for slip in slips:
+            slip.message_post(body=body_tpl % {
+                'title': _('Released from the bank freeze'),
+                'user': self.env.user.name, 'reason': reason,
+            }, subtype_xmlid='mail.mt_note')
+        for run in slips.payslip_run_id:
+            mine = slips.filtered(lambda s: s.payslip_run_id == run)
+            run.message_post(body=Markup(
+                '<strong>&#128275; %(title)s</strong><br/>'
+                '<b>By:</b> %(user)s<br/><b>Reason:</b> %(reason)s'
+                '<ul>%(rows)s</ul>%(note)s'
+            ) % {
+                'title': _('%(n)s payslip(s) released from the bank freeze',
+                           n=len(mine)),
+                'user': self.env.user.name, 'reason': reason,
+                'rows': Markup('').join(
+                    Markup('<li>%(emp)s</li>') % {'emp': s.employee_id.name}
+                    for s in mine),
+                'note': _('They can now be recomputed or deleted. Any bank '
+                          'file already exported for them is out of date.'),
+            }, subtype_xmlid='mail.mt_note')
+        return slips
+
     def unlink(self):
         frozen = self.sudo().filtered(lambda s: s._ksw_is_bank_frozen())
         if frozen:

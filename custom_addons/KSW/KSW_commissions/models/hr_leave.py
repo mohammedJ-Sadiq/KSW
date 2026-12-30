@@ -162,9 +162,14 @@ class HrLeave(models.Model):
             by_period[entry.period] |= entry
         for period, rows in by_period.items():
             hold = vacation_holds(
-                self.env, leave.employee_id, period).get(leave.employee_id.id)
-            if not hold or hold.leave == leave:
+                self.env, leave.employee_id, period, settling=leave,
+            ).get(leave.employee_id.id)
+            if not hold:
                 continue
+            if hold.leave == leave:
+                # His own request: what is left to respect is another unpaid
+                # leave's days and what its payslip is about to pay.
+                hold = hold._replace(kind='away')
             blocked |= rows.filtered(lambda e, h=hold: entry_blocked(h, e))
         return entries - blocked
 

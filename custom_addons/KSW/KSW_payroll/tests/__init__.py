@@ -51,6 +51,8 @@ from . import test_attendance_paid_month_lock
 from . import test_missing_punch_hold
 from . import test_gosi_subscription
 from . import test_pay_run_steps
+from . import test_postponed_payments
+from . import test_postponed_payments_ui
 from . import test_prorated_pay_period
 from . import test_payroll_officer_tier
 from . import test_paid_in_advance

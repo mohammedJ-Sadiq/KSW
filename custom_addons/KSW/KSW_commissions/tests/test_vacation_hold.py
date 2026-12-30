@@ -784,3 +784,194 @@ class TestRecurringPendingVacationPrompt(VacationHoldCommon):
         self.assertEqual(action.get('tag'), 'display_notification')
         self.batch.invalidate_recordset()
         self.assertEqual(self.batch.entry_ids.employee_id, self.colleague)
+
+
+class TestUnpaidLeaveGoesByRecord(VacationHoldCommon):
+    """An unpaid leave holds what its payslip really paid, not the month.
+
+    KSWCO leave 5396 (Dec 2026): unpaid leave 2 to 10 December, settlement
+    payslip cancelled. November (3,514) was on no payslip, and the November
+    register still left him out as "settled on that request".
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.annual_type = cls.leave_type
+        cls.leave_type = cls.env['hr.leave.type'].sudo().create({
+            'name': 'Hold Test Unpaid Leave',
+            'requires_allocation': False,
+            'leave_validation_type': 'no_validation',
+            'request_unit': 'day',
+            'is_unpaid_leave': True,
+        })
+
+    def _slip(self, leave, entries=(), state='draft'):
+        slip = self.env['hr.payslip'].sudo().create({
+            'employee_id': self.emp.id, 'date_from': leave.request_date_from,
+            'date_to': leave.request_date_from, 'x_leave_id': leave.id,
+            'version_id': self.emp.current_version_id.id,
+        })
+        for entry in entries:
+            self.env['hr.payslip.input'].sudo().create({
+                'payslip_id': slip.id, 'version_id': slip.version_id.id,
+                'name': 'Commission', 'code': 'KSW_COM_%d' % entry.id,
+                'amount': entry.amount})
+        if state != 'draft':
+            # Raw: only the state matters here, not the confirmation flow.
+            self.env.flush_all()
+            self.env.cr.execute(
+                "UPDATE hr_payslip SET state = %s WHERE id = %s",
+                [state, slip.id])
+            slip.invalidate_recordset(['state'])
+        return slip
+
+    def _register(self, batch):
+        """The month as its GM approves it: only approved rows are paid."""
+        submission = batch.submission_id
+        submission.sudo().action_submit()
+        submission.sudo().action_acc_check()
+        submission.with_user(self.gm_user).sudo().action_approve()
+        run = submission.run_id
+        run.sudo()._build_register(preview=False)
+        return run
+
+    def _paid(self, run):
+        return sum(run.sudo().line_ids.filtered(
+            lambda l: l.employee_id == self.emp).mapped('earnings'))
+
+    def _august(self):
+        """August worked in full; unpaid leave 2 to 10 September."""
+        batch = self._batch(AUG)
+        entry = self._entry(batch, day=date(2026, 8, 20))
+        leave = self._leave(date(2026, 9, 2), date(2026, 9, 10),
+                            return_date=date(2026, 9, 12))
+        return batch, entry, leave
+
+    def test_no_settlement_the_month_is_in_the_register(self):
+        batch, entry, _leave = self._august()
+        self.assertFalse(vacation_hold(self.env, self.emp, AUG))
+        self.assertFalse(entry.x_vacation_hold)
+        run = self._register(batch)
+        self.assertNotIn(entry, run._held_entries())
+        self.assertTrue(entry.amount)
+        self.assertEqual(self._paid(run), round(entry.amount))
+
+    def test_a_cancelled_settlement_paid_nothing(self):
+        batch, entry, leave = self._august()
+        self._slip(leave, entry, state='cancel')
+        self.assertEqual(self._paid(self._register(batch)),
+                         round(entry.amount))
+
+    def test_an_unconfirmed_settlement_holds_only_what_it_carries(self):
+        batch, entry, leave = self._august()
+        other = self._entry(batch, day=date(2026, 8, 21))
+        self._slip(leave, entry)
+        run = self._register(batch)
+        self.assertEqual(run._held_entries(), entry)
+        self.assertNotIn(other, run._held_entries())
+
+    def test_what_a_confirmed_settlement_missed_is_payable(self):
+        """Typed after he left: the payslip never saw it."""
+        batch, entry, leave = self._august()
+        self._slip(leave, state='done')
+        late = self._entry(batch, day=date(2026, 8, 22))
+        self.assertEqual(self._paid(self._register(batch)),
+                         round(entry.amount + late.amount))
+
+    def test_what_the_settlement_paid_is_not_paid_again(self):
+        batch, entry, leave = self._august()
+        late = self._entry(batch, day=date(2026, 8, 22), quantity=2.0)
+        self.assertTrue(late.amount and late.amount != entry.amount)
+        run = self._register(batch)
+        slip = self._slip(leave, entry, state='done')
+        entry.sudo().with_context(ksw_vacation_settling=True).write(
+            {'x_vacation_payslip_id': slip.id})
+        run.sudo()._build_register(preview=False)
+        self.assertEqual(self._paid(run), round(late.amount),
+                         'Only the row the payslip did not pay.')
+
+    def test_the_days_away_are_still_refused(self):
+        self._leave(date(2026, 9, 2), date(2026, 9, 10),
+                    return_date=date(2026, 9, 12))
+        batch = self._batch(SEP)
+        with self.assertRaises(UserError):
+            self._entry(batch, day=date(2026, 9, 5))
+        self.assertTrue(self._entry(batch, day=date(2026, 9, 1)).exists())
+        self.assertTrue(self._entry(batch, day=date(2026, 9, 12)).exists())
+
+    def test_the_message_does_not_claim_it_was_settled(self):
+        self._leave(date(2026, 9, 2), date(2026, 9, 10),
+                    return_date=date(2026, 9, 12))
+        batch = self._batch(SEP)
+        with self.assertRaises(UserError) as refused:
+            self._entry(batch, day=date(2026, 9, 5))
+        self.assertIn('unpaid leave', str(refused.exception))
+        self.assertNotIn('settled', str(refused.exception))
+
+    def test_an_undated_row_in_a_part_month_is_paid_and_warned(self):
+        self._leave(date(2026, 9, 2), date(2026, 9, 10),
+                    return_date=date(2026, 9, 12))
+        meals = self.env.ref('KSW_commissions.pay_component_meals')
+        entry = self._entry(self._batch(SEP, meals),
+                            option_id=meals.option_ids[0].id, quantity=20.0)
+        self.assertFalse(entry.x_vacation_blocked)
+        self.assertIn('rest of the month', entry.x_vacation_hold)
+
+    def test_a_month_wholly_away_pays_nothing(self):
+        """Not back yet: no later month is payable, dated or not."""
+        self._leave(date(2026, 8, 11), date(2026, 8, 20))
+        self.assertTrue(hold_blocks(vacation_hold(self.env, self.emp, SEP)))
+        august = vacation_hold(self.env, self.emp, AUG)
+        self.assertFalse(hold_blocks(august), 'He worked 1 to 10 August.')
+        self.assertTrue(hold_blocks(august, date(2026, 8, 25)))
+
+    def test_friday_count_stops_at_the_fridays_he_worked(self):
+        """September 2026: Fridays 4, 11, 18, 25; back on the 12th."""
+        self._leave(date(2026, 9, 2), date(2026, 9, 10),
+                    return_date=date(2026, 9, 12))
+        friday = self.env['ksw.pay.component'].sudo().search(
+            [('x_paid_day', '=', 'friday')], limit=1)
+        if not friday or friday.needs_date:
+            self.skipTest('No undated Friday component here.')
+        batch = self._batch(SEP, friday)
+        # Away 2 to 11 September: the 4th and the 11th.
+        with self.assertRaises(UserError):
+            self._entry(batch, quantity=3.0)
+        self.assertTrue(self._entry(batch, quantity=2.0).exists())
+
+    def test_annual_leave_still_holds_the_month(self):
+        """An annual hold on the same month is not loosened by an unpaid
+        leave beside it."""
+        self._leave(date(2026, 9, 20), date(2026, 9, 25),
+                    return_date=date(2026, 9, 26))
+        unpaid_type = self.leave_type
+        type(self).leave_type = self.annual_type
+        try:
+            self._leave(date(2026, 9, 1), date(2026, 9, 9),
+                        return_date=date(2026, 9, 10))
+        finally:
+            type(self).leave_type = unpaid_type
+        hold = vacation_hold(self.env, self.emp, SEP)
+        self.assertEqual(hold.kind, 'partial')
+        self.assertTrue(hold_blocks(hold, date(2026, 9, 5)))
+        self.assertTrue(hold_blocks(hold, date(2026, 9, 22)))
+        self.assertFalse(hold_blocks(hold, date(2026, 9, 15)))
+
+    def test_lines_typed_by_hand_and_paid_keep_the_old_rule(self):
+        """They name no entry, so nothing says which month they paid."""
+        _batch, entry, leave = self._august()
+        self.env['hr.leave.commission.line'].sudo().create({
+            'leave_id': leave.id, 'name': 'August 2026', 'amount': 100.0})
+        self.assertFalse(vacation_hold(self.env, self.emp, AUG),
+                         'No payslip, so nobody paid them.')
+        self._slip(leave, state='done')
+        entry.invalidate_recordset()
+        self.assertTrue(entry.x_vacation_hold)
+
+    def test_its_own_settlement_still_takes_the_month(self):
+        """A settlement issued late pays what no run has paid."""
+        _batch, entry, leave = self._august()
+        entry.sudo().write({'state': 'approved'})
+        self._slip(leave, entry)
+        self.assertIn(entry, leave.sudo()._commission_entries_outstanding())

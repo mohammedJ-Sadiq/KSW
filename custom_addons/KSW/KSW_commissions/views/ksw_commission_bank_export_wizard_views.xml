@@ -36,6 +36,42 @@
                            invisible="export_mode not in ('all_txt','specific_txt')"/>
                     <field name="company_partner_id" invisible="1"/>
                 </group>
+                <!-- In the arch so the client sends them: the list's domain
+                     and the reason's required= are computed from them at
+                     render time (Odoo 19 Pitfalls #40). -->
+                <field name="unpaid_line_ids" invisible="1"/>
+                <field name="has_new_postponement" invisible="1"/>
+                <div invisible="export_mode == 'journal_entry'">
+                    <separator string="Postponed Payments"/>
+                    <p class="text-muted">
+                        Employees listed here are left out of this bank file
+                        and of Mark Paid. They stay owed, and the month stays
+                        open until they are paid. To pay one later, remove him
+                        from the list and export again: the file then carries
+                        only those not paid yet.
+                    </p>
+                    <field name="postponed_line_ids" widget="many2many"
+                           nolabel="1" options="{'no_create': True}">
+                        <list>
+                            <field name="employee_id"/>
+                            <field name="department_id" optional="show"/>
+                            <field name="bank_account_id" optional="show"/>
+                            <field name="net_payable" sum="Total"/>
+                            <field name="x_payment_status" widget="badge"
+                                   decoration-warning="x_payment_status == 'postponed'"
+                                   decoration-info="x_payment_status == 'in_bank_file'"
+                                   decoration-danger="x_payment_status == 'returned'"/>
+                            <field name="x_postpone_reason"/>
+                            <field name="x_postponed_date" optional="hide"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                    <group invisible="not has_new_postponement">
+                        <field name="postpone_reason"
+                               required="has_new_postponement"
+                               placeholder="Why the employees added now are not paid with this file"/>
+                    </group>
+                </div>
                 <footer>
                     <button name="action_export" string="Export" type="object"
                             class="btn-primary"/>

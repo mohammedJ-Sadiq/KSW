@@ -28,6 +28,12 @@ class KswPayRunPaidWizard(models.TransientModel):
         default=fields.Date.context_today,
         help='The date of the BAS payment voucher: the day the transfer '
              'went out.')
+    postponed_count = fields.Integer(compute='_compute_postponed_count')
+
+    def _compute_postponed_count(self):
+        for wiz in self:
+            wiz.postponed_count = (len(wiz.run_id._postponed_lines())
+                                   if wiz.run_id else 0)
 
     def action_confirm(self):
         self.ensure_one()
@@ -64,6 +70,11 @@ class KswPayRunPaidWizard(models.TransientModel):
             body += Markup('⏳ %(bank)s: %(n)s<br/>') % {
                 'bank': bank.display_name or _('No bank account'),
                 'n': len(bank_lines),
+            }
+        postponed = run._postponed_lines()
+        if postponed:
+            body += Markup('⏸ %(label)s %(n)s<br/>') % {
+                'label': _('Postponed, not paid:'), 'n': len(postponed),
             }
         run.sudo().message_post(body=body, subtype_xmlid='mail.mt_note')
         if voucher:

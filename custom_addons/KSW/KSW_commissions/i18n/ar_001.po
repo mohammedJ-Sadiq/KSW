@@ -6481,6 +6481,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_bank_file_line__state__paid
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_run_line__x_payment_status__paid
 #: code:addons/KSW_commissions/models/ksw_pay_object_page.py:0
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_run__x_payment_progress__paid
 msgid "Paid"
 msgstr "مسدد"
 
@@ -9085,6 +9086,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_bank_file_form
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_bank_file_list
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_return_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_commission_bank_export_wizard_form
 msgid "Total"
 msgstr "الإجمالي"
 
@@ -14147,6 +14149,9 @@ msgstr "السطور المسددة"
 
 #. module: KSW_commissions
 #: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_bank_file__follow_state__partial
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_run__x_payment_progress__partly
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_form_bank_files
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_search_bank_files
 msgid "Partly Paid"
 msgstr "مسدد جزئياً"
 
@@ -14159,6 +14164,7 @@ msgstr "حسابات الصرف"
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_bank_file__follow_state
 #: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_line__x_payment_status
 #: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_bank_file_search
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_list_payment_progress
 msgid "Payment"
 msgstr "السداد"
 
@@ -16747,3 +16753,342 @@ msgstr "يُنشأ سجل الصرف من القيود المعتمدة: صحّ�
 #: code:addons/KSW_commissions/models/ksw_deduction_commission_only.py:0
 msgid "You asked for this: %(gm)s decides it, not whoever signs for the GM."
 msgstr "أنت من طلب هذا: يقرره %(gm)s، لا من يوقّع نيابة عن المدير العام."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_vacation_hold.py:0
+msgid "on %(type)s (%(days)s): the days away are not payable, the rest of the month is"
+msgstr "في %(type)s (%(days)s): أيام الغياب لا تُصرف، وبقية الشهر تُصرف"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_vacation_hold.py:0
+msgid ""
+"%(employee)s was on unpaid leave (%(days)s). The days away are not payable; the days worked in %(month)s are.\n"
+"\n"
+"%(what)s is therefore not possible. Use the day the work was done."
+msgstr ""
+"كان %(employee)s في إجازة غير مدفوعة (%(days)s). أيام الغياب لا تُصرف، أما أيام العمل في %(month)s فتُصرف.\n"
+"\n"
+"لذلك لا يمكن تنفيذ: %(what)s. استخدم اليوم الذي أُنجز فيه العمل."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_vacation_hold.py:0
+msgid "on the settlement payslip of %(type)s, not confirmed yet"
+msgstr "مدرج في قسيمة تسوية %(type)s ولم تُعتمد القسيمة بعد"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_vacation_hold.py:0
+msgid ""
+"The settlement payslip of %(employee)s's %(type)s already carries this commission and is waiting to be confirmed.\n"
+"\n"
+"%(what)s is therefore not possible."
+msgstr ""
+"قسيمة تسوية %(type)s للموظف %(employee)s تتضمن هذه العمولة بالفعل، وهي بانتظار الاعتماد.\n"
+"\n"
+"لذلك لا يمكن تنفيذ: %(what)s."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_vacation_hold.py:0
+msgid "%(first)s to %(last)s"
+msgstr "من %(first)s إلى %(last)s"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_vacation_hold.py:0
+msgid "since %(first)s"
+msgstr "منذ %(first)s"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_vacation_hold.py:0
+msgid ""
+"%(employee)s was on unpaid leave (%(days)s). Only %(count)s Friday(s) of %(month)s are still payable, and this entry claims %(qty)s.\n"
+"\n"
+"%(what)s is therefore not possible."
+msgstr ""
+"كان %(employee)s في إجازة غير مدفوعة (%(days)s). عدد أيام الجمعة المتبقية المستحقة في %(month)s هو %(count)s فقط، وهذا الإدخال يطالب بـ %(qty)s.\n"
+"\n"
+"لذلك لا يمكن تنفيذ: %(what)s."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_import_bas.py:0
+msgid "On unpaid leave this month: only loads of the days he was not away were counted."
+msgstr "كان في إجازة غير مدفوعة خلال هذا الشهر: احتُسبت حمولات أيام حضوره فقط."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid ""
+"These entries will not be paid in %(period)s: they were settled on a vacation request, or they fall on days of unpaid leave. Remove them, or ask the General Manager to release the month.\n"
+"\n"
+"%(list)s"
+msgstr ""
+"لن تُصرف هذه الإدخالات في %(period)s: إما أنها سُوّيت في طلب إجازة، أو أنها تقع في أيام إجازة غير مدفوعة. احذفها، أو اطلب من المدير العام الإفراج عن الشهر.\n"
+"\n"
+"%(list)s"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_batch.py:0
+msgid ""
+"These people were away for part of %(period)s. Their rows have no date, so they will be paid in full: keep them, but make sure each one only counts the payable days named below.\n"
+"\n"
+"%(list)s"
+msgstr ""
+"كان هؤلاء الأشخاص غائبين خلال جزء من %(period)s. أسطرهم بدون تاريخ، لذا ستُصرف كاملة: أبقِها، لكن تأكد أن كل سطر لا يحتسب إلا الأيام المستحقة المذكورة أدناه.\n"
+"\n"
+"%(list)s"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_run.py:0
+msgid "%(count)s entr%(plural)s worth %(amount).2f will NOT be paid: %(who)s. They were settled on a vacation request, or fall on days of unpaid leave. Release the month under Vacation Releases if it should be paid after all."
+msgstr "لن تُصرف إدخالات عددها %(count)s بقيمة %(amount).2f: %(who)s. إما أنها سُوّيت في طلب إجازة، أو أنها تقع في أيام إجازة غير مدفوعة. أفرج عن الشهر من «إفراجات الإجازة» إذا كان يجب صرفها."
+
+#. module: KSW_commissions
+#: model:ir.model.fields,help:KSW_commissions.field_ksw_commission_bank_export_wizard__postponed_line_ids
+msgid "Employees left out of this bank file and of Mark Paid. They stay owed; remove one from the list to pay him with the next file."
+msgstr "موظفون مستبعدون من هذا الملف البنكي ومن تسجيل السداد. مستحقاتهم باقية؛ احذف أحدهم من القائمة ليُصرف له مع الملف التالي."
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_commission_bank_export_wizard_form
+msgid ""
+"Employees listed here are left out of this bank file\n"
+"                        and of Mark Paid. They stay owed, and the month stays\n"
+"                        open until they are paid. To pay one later, remove him\n"
+"                        from the list and export again: the file then carries\n"
+"                        only those not paid yet."
+msgstr "الموظفون المدرجون هنا يُستبعدون من هذا الملف البنكي ومن تسجيل السداد. مستحقاتهم باقية، ويبقى الشهر مفتوحاً حتى تُصرف لهم. لصرف مستحقات أحدهم لاحقاً، احذفه من القائمة وصدّر الملف من جديد: عندها يتضمن الملف من لم يُسدد لهم فقط."
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_commission_bank_export_wizard__has_new_postponement
+msgid "Has New Postponement"
+msgstr "يوجد تأجيل جديد"
+
+#. module: KSW_commissions
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_run__x_payment_progress__unpaid
+msgid "Not Paid Yet"
+msgstr "لم يُسدد بعد"
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_line__x_payment_postponed
+msgid "Payment Postponed"
+msgstr "الصرف مؤجل"
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run__x_payment_progress
+msgid "Payment Progress"
+msgstr "حالة السداد"
+
+#. module: KSW_commissions
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_run_line__x_payment_status__postponed
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_line_search_payment
+msgid "Postponed"
+msgstr "مؤجل"
+
+#. module: KSW_commissions
+#: model:ir.model.fields.selection,name:KSW_commissions.selection__ksw_pay_bank_file_line__state__postponed
+msgid "Postponed Before Payment"
+msgstr "أُجّل قبل السداد"
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_line__x_postponed_by
+msgid "Postponed By"
+msgstr "أجّله"
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_paid_wizard__postponed_count
+msgid "Postponed Count"
+msgstr "عدد المؤجل صرفهم"
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_line__x_postponed_date
+msgid "Postponed On"
+msgstr "تاريخ التأجيل"
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_commission_bank_export_wizard__postponed_line_ids
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run__x_postponed_count
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_commission_bank_export_wizard_form
+msgid "Postponed Payments"
+msgstr "المؤجل صرفهم"
+
+#. module: KSW_commissions
+#: model:ir.model.fields,help:KSW_commissions.field_ksw_commission_bank_export_wizard__postpone_reason
+msgid "Recorded on each employee added to the list now."
+msgstr "يُسجَّل على كل موظف يُضاف إلى القائمة الآن."
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_form_bank_files
+msgid ""
+"They are left out of the bank file and of Mark Paid, and\n"
+"                    stay owed: the month is not paid until they are. To pay\n"
+"                    them, the accountant removes them from\n"
+"                    <b>Postponed Payments</b> in Export Bank File."
+msgstr "مستبعدون من الملف البنكي ومن تسجيل السداد، ومستحقاتهم باقية: لا يُعد الشهر مسدداً حتى تُصرف لهم. لصرفها يحذفهم المحاسب من <b>المؤجل صرفهم</b> في «تصدير ملف بنكي»."
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_commission_bank_export_wizard__unpaid_line_ids
+msgid "Unpaid Line"
+msgstr "الأسطر غير المسددة"
+
+#. module: KSW_commissions
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_commission_bank_export_wizard__postpone_reason
+#: model:ir.model.fields,field_description:KSW_commissions.field_ksw_pay_run_line__x_postpone_reason
+msgid "Why Postponed"
+msgstr "سبب التأجيل"
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_commission_bank_export_wizard_form
+msgid "Why the employees added now are not paid with this file"
+msgstr "سبب عدم الصرف مع هذا الملف للموظفين المضافين الآن"
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_search_bank_files
+msgid "With Postponed Payments"
+msgstr "به مؤجل صرفهم"
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.view_ksw_pay_run_form_bank_files
+msgid "payment(s) postponed."
+msgstr "مؤجل صرفهم."
+
+#. module: KSW_commissions
+#: model_terms:ir.ui.view,arch_db:KSW_commissions.ksw_pay_run_paid_wizard_form
+msgid ""
+"postponed payment(s) are not listed below and stay\n"
+"                    unpaid. The month is marked paid once they are paid too."
+msgstr "من المؤجل صرفهم غير مدرجين أدناه ويبقون غير مسددين. يُسجَّل الشهر مسدداً بعد السداد لهم أيضاً."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_run.py:0
+msgid "Nothing can be marked paid: the %(count)s payment(s) left are postponed (%(names)s). To pay them, open Export Bank File, take them off Postponed Payments, send the new file, then Mark Paid."
+msgstr "لا يوجد ما يُسجَّل سداده: المتبقي (%(count)s) مؤجل صرفهم (%(names)s). لصرف مستحقاتهم افتح «تصدير ملف بنكي»، واحذفهم من «المؤجل صرفهم»، وأرسل الملف الجديد، ثم سجّل السداد."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_run.py:0
+msgid "Nothing was left to transfer: every line on the register is already paid."
+msgstr "لم يبقَ ما يُحوَّل: كل أسطر سجل الصرف مسددة."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid "Of Which Postponed"
+msgstr "منه مؤجل"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid "Only the Commission Accountant can postpone a payment."
+msgstr "تأجيل الصرف من صلاحية محاسب العمولات فقط."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid "A payment can only be postponed on an approved month that is not fully paid yet."
+msgstr "لا يؤجَّل الصرف إلا في شهر معتمد لم يُسدد بالكامل بعد."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid "Already paid, so it cannot be postponed: %s. If the bank sent the transfer back, use Returned Transfers."
+msgstr "مسدد بالفعل فلا يمكن تأجيله: %s. إذا أعاد البنك الحوالة فاستخدم «الحوالات المرتجعة»."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid "Say why the payment is postponed."
+msgstr "اذكر سبب تأجيل الصرف."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid "⏸ Payments postponed"
+msgstr "⏸ تأجيل الصرف"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid "Already in bank file %(files)s: do not send that file as it stands, export a new one."
+msgstr "مدرجون بالفعل في الملف البنكي %(files)s: لا ترسل ذلك الملف كما هو، وصدّر ملفاً جديداً."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid "They stay owed and the month stays open until they are paid. Bank files and Mark Paid leave them out. To pay them, take them off Postponed Payments in Export Bank File."
+msgstr "مستحقاتهم باقية ويبقى الشهر مفتوحاً حتى تُصرف لهم. يُستبعدون من الملفات البنكية ومن تسجيل السداد. لصرفها احذفهم من «المؤجل صرفهم» في «تصدير ملف بنكي»."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid "Only the Commission Accountant can resume a postponed payment."
+msgstr "إلغاء تأجيل الصرف من صلاحية محاسب العمولات فقط."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid "▶ Postponed payments resumed"
+msgstr "▶ إلغاء تأجيل الصرف"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/models/ksw_pay_bank_file.py:0
+msgid "They are in the next bank file; Mark Paid once it has gone out."
+msgstr "سيُدرجون في الملف البنكي التالي؛ سجّل السداد بعد إرساله."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/bank_file_export_wizard.py:0
+msgid "Nothing is left to transfer: the %(count)s payment(s) still unpaid are postponed (%(names)s). Remove from Postponed Payments the ones to pay now."
+msgstr "لم يبقَ ما يُحوَّل: غير المسددين (%(count)s) مؤجل صرفهم (%(names)s). احذف من «المؤجل صرفهم» من تريد الصرف له الآن."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/bank_file_export_wizard.py:0
+msgid ""
+"The following employees have no bank account and no run-level fallback:\n"
+"%s\n"
+"\n"
+"Set the account, or add them to Postponed Payments to pay the others now."
+msgstr ""
+"الموظفون التالون بلا حساب بنكي وبلا حساب بديل على مستوى الدورة:\n"
+"%s\n"
+"\n"
+"حدّد الحساب، أو أضفهم إلى «المؤجل صرفهم» للصرف للبقية الآن."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/bank_file_export_wizard.py:0
+msgid "These payments are not on this month: %s"
+msgstr "هذه المستحقات ليست ضمن هذا الشهر: %s"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/bank_file_export_wizard.py:0
+msgid "Say why these payments are postponed."
+msgstr "اذكر سبب تأجيل الصرف لهؤلاء."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/bank_file_export_wizard.py:0
+msgid "Payments postponed"
+msgstr "تأجيل الصرف"
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/bank_file_export_wizard.py:0
+msgid "No bank file was made: every payment still unpaid is postponed."
+msgstr "لم يُنشأ ملف بنكي: كل من لم يُسدد له مؤجل صرفه."
+
+#. module: KSW_commissions
+#. odoo-python
+#: code:addons/KSW_commissions/wizard/ksw_pay_run_paid_wizard.py:0
+msgid "Postponed, not paid:"
+msgstr "مؤجل، غير مسدد:"

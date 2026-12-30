@@ -323,9 +323,9 @@ class KswPayRun(models.Model):
                 continue
             rec.x_vacation_held_warning = _(
                 "%(count)s entr%(plural)s worth %(amount).2f will NOT be "
-                "paid: %(who)s went on vacation, and what they had earned "
-                "was settled on the leave request itself. Release the month "
-                "under Vacation Releases if it was never listed there.",
+                "paid: %(who)s. They were settled on a vacation request, or "
+                "fall on days of unpaid leave. Release the month under "
+                "Vacation Releases if it should be paid after all.",
                 count=len(held),
                 plural=_('y') if len(held) == 1 else _('ies'),
                 amount=sum(held.mapped('amount')),
@@ -1020,25 +1020,38 @@ class KswPayRun(models.Model):
         if self.state != 'approved':
             raise UserError(_(
                 "Only an approved pay run can be marked paid."))
-        lines = (lines & self.line_ids).filtered(lambda l: not l.x_paid)
+        lines = self._payable_now(lines)
         self._commit_to_employees(lines.employee_id)
         lines.sudo().write({
             'x_paid': True,
             'x_paid_date': fields.Datetime.now(),
             'x_paid_by': self.env.uid,
         })
-        if not self.line_ids.filtered(lambda l: not l.x_paid):
+        # A postponed line is unpaid, so it keeps the month Approved: that
+        # open month is the record that he is still owed.
+        if not self.sudo().line_ids.filtered(lambda l: not l.x_paid):
             self.write({'state': 'paid'})
         return True
 
-    def _unpaid_bank_groups(self):
-        """``{bank: unpaid register lines}``, grouped as the bank file is."""
+    def _payable_now(self, lines):
+        """The part of ``lines`` a bank file may carry and Mark Paid may
+        commit: this month's, not paid yet, and not postponed. THE filter
+        of both, so the file and the payment cannot disagree about who is
+        in."""
         self.ensure_one()
-        return {
-            bank: lines.filtered(lambda l: not l.x_paid)
-            for bank, lines in self._group_lines_by_bank_account().items()
-            if lines.filtered(lambda l: not l.x_paid)
-        }
+        return (lines & self.line_ids).filtered(
+            lambda l: not l.x_paid and not l.x_payment_postponed)
+
+    def _unpaid_bank_groups(self):
+        """``{bank: register lines to pay now}``, grouped as the bank file
+        is. Postponed payments are in neither."""
+        self.ensure_one()
+        groups = {}
+        for bank, lines in self._group_lines_by_bank_account().items():
+            lines = self._payable_now(lines)
+            if lines:
+                groups[bank] = lines
+        return groups
 
     def action_open_mark_paid_wizard(self):
         """Mark Paid: pick which paying accounts went out when the month
@@ -1051,7 +1064,31 @@ class KswPayRun(models.Model):
         # Always the dialog, even for one account: Mark Paid posts the
         # payment to BAS and needs its voucher number and date.
         if not groups:
-            raise UserError(_('Every line of this month is already paid.'))
+            postponed = self.sudo().line_ids.filtered(
+                lambda l: l.x_payment_postponed and not l.x_paid)
+            if postponed:
+                raise UserError(_(
+                    "Nothing can be marked paid: the %(count)s payment(s) "
+                    "left are postponed (%(names)s). To pay them, open "
+                    "Export Bank File, take them off Postponed Payments, "
+                    "send the new file, then Mark Paid.",
+                    count=len(postponed),
+                    names=', '.join(
+                        postponed.employee_id.sudo().mapped('name'))))
+            if self.state != 'approved':
+                raise UserError(_('Every line of this month is already paid.'))
+            # Nothing left to transfer: the last unpaid employee was settled
+            # on a vacation payslip, which took his line off the register.
+            # There was no way out of Approved from here (Dec 2026).
+            self._mark_lines_paid(self.env['ksw.pay.run.line'])
+            self.sudo().message_post(
+                body=Markup('<strong>%(title)s</strong><br/>%(note)s') % {
+                    'title': _('Marked paid'),
+                    'note': _('Nothing was left to transfer: every line on '
+                              'the register is already paid.'),
+                },
+                subtype_xmlid='mail.mt_note')
+            return True
         wizard = self.env['ksw.pay.run.paid.wizard'].create({
             'run_id': self.id,
             'line_ids': [(0, 0, {
@@ -1350,13 +1387,11 @@ class KswPayRun(models.Model):
         self.ensure_one()
         holds = vacation_holds(self.env, held.employee_id, self.period)
         body = Markup(
-            '<strong>\u23f8 Held \u2014 settled on a vacation request'
-            '</strong><br/>'
-            'These entries were left out of the register. What the employee '
-            'had earned was paid on the leave itself, so paying it again '
-            'here would pay it twice. If a month was never listed on the '
-            'leave, release it under Commissions \u2192 Vacation Releases '
-            'and reopen this run.<br/>'
+            '<strong>\u23f8 Held \u2014 vacation</strong><br/>'
+            'These entries were left out of the register: they were settled '
+            'on a vacation request, or they fall on days of unpaid leave. '
+            'If a month was never listed on the leave, release it under '
+            'Commissions \u2192 Vacation Releases and reopen this run.<br/>'
         )
         for employee in held.employee_id:
             rows = held.filtered(
@@ -1488,6 +1523,22 @@ class KswPayRunLine(models.Model):
     x_bank_exported_by = fields.Many2one(
         'res.users', string='Bank File Exported By', readonly=True,
         copy=False)
+    # Postponed by the accountant in Export Bank File: left out of every
+    # bank file and of Mark Paid until he takes it off the list
+    # (``ksw.pay.run._postpone_lines`` / ``_resume_lines``). The right is
+    # untouched: the line stays on the register, unpaid, with the
+    # deductions it already carries, and the month stays Approved.
+    x_payment_postponed = fields.Boolean(
+        string='Payment Postponed', readonly=True, copy=False)
+    # Accounting's own note (a dispute, a missing bank card): the same
+    # audience as the month's totals, not the supervisor.
+    x_postpone_reason = fields.Char(
+        string='Why Postponed', readonly=True, copy=False,
+        groups=TOTALS_GROUPS)
+    x_postponed_by = fields.Many2one(
+        'res.users', string='Postponed By', readonly=True, copy=False)
+    x_postponed_date = fields.Datetime(
+        string='Postponed On', readonly=True, copy=False)
 
     entry_ids = fields.Many2many(
         'ksw.pay.entry', compute='_compute_entry_ids', string='Entries',
