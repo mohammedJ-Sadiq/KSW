@@ -14,6 +14,12 @@
                         groups="stock.group_stock_user,KSW_water_delivery.group_water_billing">
                     <field name="x_water_note_count" widget="statinfo" string="Delivery Notes"/>
                 </button>
+                <button name="action_view_cash_settlement" type="object" class="oe_stat_button"
+                        icon="fa-money" invisible="not x_cash_settlement_ids"
+                        groups="account.group_account_invoice,account.group_account_readonly">
+                    <field name="x_cash_settlement_ids" invisible="1"/>
+                    <span class="o_stat_text">Cash Settlement</span>
+                </button>
             </xpath>
             <xpath expr="//group[@name='sale_info_group']" position="inside">
                 <field name="x_has_water_sections" invisible="1"/>

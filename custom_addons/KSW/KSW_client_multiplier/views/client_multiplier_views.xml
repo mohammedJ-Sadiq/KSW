@@ -1,29 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <!-- One list for both audiences. The Request Change column carries the
+    <!-- One list for both audiences. The Request Change button carries the
          Supervisor group, so accounting reads exactly the same page without
-         any way to change it. -->
+         any way to change it.
+         Jan 2027: a worklist on the report kit. Ten one-field columns, four
+         of them empty on almost every row and the client's name twice, became
+         three: the client, its multiplier, and where it stands with the
+         reason under it. A row opens beside the list with its history. -->
     <record id="view_client_multiplier_list" model="ir.ui.view">
         <field name="name">ksw.client.multiplier.list</field>
         <field name="model">ksw.client.multiplier</field>
         <field name="arch" type="xml">
-            <list string="Client Multipliers" create="0" edit="0" delete="0"
-                  decoration-muted="is_stopped" decoration-info="pending_request_id">
-                <field name="bas_code" placeholder="Not in BAS"/>
-                <field name="name"/>
-                <field name="partner_id" optional="show"/>
-                <field name="current_multiplier"/>
-                <field name="current_since" optional="show"/>
-                <field name="next_multiplier" optional="show" invisible="not next_date"/>
-                <field name="next_date" optional="show"/>
-                <field name="pending_request_id" optional="show"/>
-                <field name="bas_factor" optional="show"/>
-                <field name="differs_from_bas" optional="hide" widget="boolean"/>
+            <list string="Client Multipliers" js_class="ksw_report_list"
+                  create="0" edit="0" delete="0" decoration-muted="is_stopped">
+                <!-- Carried for the cells; never columns of their own. -->
+                <field name="x_cm_client_note" column_invisible="1"/>
+                <field name="x_cm_since" column_invisible="1"/>
+                <field name="x_cm_state_note" column_invisible="1"/>
                 <field name="is_stopped" column_invisible="1"/>
+
+                <field name="name" string="Client" widget="ksw_rk_stack"
+                       options="{'sub': ['x_cm_client_note'], 'bare': True}"/>
+                <field name="current_multiplier" string="Multiplier" widget="ksw_rk_qty"
+                       options="{'unit': 'x_cm_since', 'width': 150}"/>
+                <field name="x_cm_state" string="Status" widget="ksw_rk_status"
+                       options="{'note': 'x_cm_state_note', 'width': 320,
+                                 'tones': {'stopped': 'muted', 'waiting': 'warn', 'none': 'bad',
+                                           'scheduled': 'info', 'differs': 'warn',
+                                           'in_force': 'ok'}}"/>
                 <button name="action_request_change" type="object" string="Request Change"
                         icon="fa-pencil-square-o" class="btn-link"
                         groups="KSW_water_delivery.group_water_dispatcher"/>
+
+                <!-- The wide table, one tick away. -->
+                <field name="bas_code" optional="hide"/>
+                <field name="partner_id" optional="hide"/>
+                <field name="current_since" optional="hide"/>
+                <field name="next_multiplier" optional="hide"/>
+                <field name="next_date" optional="hide"/>
+                <field name="bas_factor" optional="hide"/>
             </list>
         </field>
     </record>
@@ -108,9 +124,14 @@
                 <field name="name" filter_domain="['|', '|', ('name', 'ilike', self), ('bas_code', 'ilike', self), ('partner_id', 'ilike', self)]"/>
                 <field name="current_multiplier"/>
                 <filter name="active_clients" string="Active in BAS" domain="[('is_stopped', '=', False)]"/>
+                <separator/>
+                <filter name="standard" string="At 1.00" domain="[('current_multiplier', '=', 1)]"/>
+                <filter name="weighted" string="Weighted" domain="[('current_multiplier', 'not in', (0, 1))]"/>
+                <filter name="no_value" string="No Multiplier" domain="[('current_multiplier', '=', 0)]"/>
+                <separator/>
+                <filter name="waiting" string="Change Waiting for GM" domain="[('x_cm_change_waiting', '=', True)]"/>
                 <filter name="scheduled" string="Change Scheduled" domain="[('next_date', '!=', False)]"/>
                 <filter name="differs" string="Differs from BAS" domain="[('differs_from_bas', '=', True)]"/>
-                <filter name="no_value" string="No Multiplier" domain="[('current_multiplier', '=', 0)]"/>
                 <filter name="odoo_only" string="Not in BAS" domain="[('customer_id', '=', False)]"/>
                 <group>
                     <filter name="g_multiplier" string="Multiplier" context="{'group_by': 'current_multiplier'}"/>

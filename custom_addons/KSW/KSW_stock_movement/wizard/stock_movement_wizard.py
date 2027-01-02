@@ -15,9 +15,11 @@ from datetime import datetime, time, timedelta
 
 import pytz
 
-from odoo import _, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import SQL
 from odoo.addons.KSW_form_guide import at_field
+from odoo.addons.KSW_report_kit.models.report_mixin import PERIODS
 
 #: Past this the selection is too wide for one screen, and for the HTTP
 #: worker's time limit.
@@ -34,6 +36,7 @@ _GROUPINGS = [
     ('product', 'Item'),
     ('category', 'Item Category'),
     ('kind', 'In / Out'),
+    ('operation', 'Operation'),
     ('partner', 'Partner'),
     ('picking_type', 'Operation Type'),
     ('document', 'Document'),
@@ -49,6 +52,7 @@ _GROUP_SPECS = {
     'product': 'product_id',
     'category': 'categ_id',
     'kind': 'kind',
+    'operation': 'operation',
     'partner': 'partner_id',
     'picking_type': 'picking_type_id',
     'document': 'reference',
@@ -57,15 +61,34 @@ _GROUP_SPECS = {
 }
 
 
+def scope_locations(env, warehouses, locations):
+    """Every internal location a stock report is about, children included:
+    the chosen warehouses and locations, or every stock of the companies the
+    user is working in. One answer for every report of this module, so the
+    closing balance of the movements and the stock on hand are counted over
+    the same places."""
+    roots = locations | warehouses.view_location_id
+    domain = [('usage', '=', 'internal')]
+    if roots:
+        domain.append(('id', 'child_of', roots.ids))
+    else:
+        domain.append(('company_id', 'in', env.companies.ids))
+    return env['stock.location'].search(domain)
+
+
 class KswStockMovementWizard(models.TransientModel):
     _name = 'ksw.stock.movement.wizard'
+    _inherit = ['ksw.report.wizard.mixin']
     _description = 'Stock Movement'
     _transient_max_hours = 12.0
 
+    # The usual periods in one choice; "Other Dates" leaves the two dates to
+    # the user.
+    period = fields.Selection(PERIODS, string='Period', required=True, default='this_month')
     date_from = fields.Date(
         string='From', required=True,
-        default=lambda self: fields.Date.context_today(self).replace(day=1))
-    date_to = fields.Date(string='To', required=True, default=fields.Date.context_today)
+        default=lambda self: self._report_today().replace(day=1))
+    date_to = fields.Date(string='To', required=True, default=lambda self: self._report_today())
 
     warehouse_ids = fields.Many2many(
         'stock.warehouse', string='Warehouses',
@@ -100,17 +123,24 @@ class KswStockMovementWizard(models.TransientModel):
 
     line_ids = fields.One2many('ksw.stock.movement.line', 'wizard_id')
 
+    @api.onchange('period')
+    def _onchange_period(self):
+        dates = self._report_period_dates(self.period)
+        if dates:
+            self.date_from, self.date_to = dates
+
     # ------------------------------------------------------------------
     def action_show(self):
         self.ensure_one()
         self._check_inputs()
         self.line_ids.unlink()
-        self.env['ksw.stock.movement.line'].create(self._line_vals())
+        vals_list = self._line_vals()
+        self.env['ksw.stock.movement.line'].create(vals_list)
         group_by = [] if self.layout == 'flat' else [
             _GROUP_SPECS[key] for key in (self.group_by, self.group_by_2) if key != 'none']
         list_view = self.env.ref('KSW_stock_movement.view_stock_movement_line_list%s' % (
             '_expanded' if self.layout == 'expanded' else ''))
-        return {
+        action = {
             'type': 'ir.actions.act_window',
             'name': self._title(),
             'res_model': 'ksw.stock.movement.line',
@@ -118,8 +148,23 @@ class KswStockMovementWizard(models.TransientModel):
             'search_view_id': [self.env.ref(
                 'KSW_stock_movement.view_stock_movement_line_search').id, 'search'],
             'domain': [('wizard_id', '=', self.id)],
-            'context': {'group_by': group_by, 'create': False, 'edit': False, 'delete': False},
+            'context': dict(self._list_context(vals_list), group_by=group_by),
             'target': 'current',
+        }
+        return self._report_open(action)
+
+    def _list_context(self, vals_list):
+        """Which columns this run has anything to say in. A side nothing moved
+        on has no column: a month of deliveries only is not shown beside an
+        empty In, nor a stock of spare parts issued to the workshop beside an
+        empty Value and Invoice. Bridges add their own columns the same way."""
+        return {
+            'ksw_sm_in': any(vals.get('qty_in') for vals in vals_list),
+            'ksw_sm_out': any(vals.get('qty_out') for vals in vals_list),
+            'ksw_sm_balance': any(vals.get('balance_rows') for vals in vals_list),
+            'ksw_sm_value': any(vals.get('currency_id') for vals in vals_list),
+            'ksw_sm_invoice': any(
+                vals.get('invoice_status') or vals.get('invoice_name') for vals in vals_list),
         }
 
     def _check_inputs(self):
@@ -132,42 +177,67 @@ class KswStockMovementWizard(models.TransientModel):
                 UserError(_('Choose what to group by, or show all lines without grouping.')), self, 'group_by')
 
     def _title(self):
-        return _('Stock Movement %(from)s → %(to)s',
-                 **{'from': self.date_from, 'to': self.date_to})
+        # The period is in the band above the list, with the rest of the
+        # selection.
+        return _('Stock Movement')
+
+    # ------------------------------------------------------------------
+    # What the report says about itself, above the list
+    # ------------------------------------------------------------------
+    def ksw_selection(self):
+        """The selection in words: what was asked for, so the reader does not
+        have to remember it."""
+        self.ensure_one()
+        chips = [
+            self._report_period_chip(self.date_from, self.date_to),
+            {'label': _('Stocks'), 'value': self._report_names(
+                _('All'), self.warehouse_ids, self.location_ids)},
+            {'label': _('Items'), 'value': self._report_names(
+                _('All'), self.product_ids, self.categ_ids)},
+        ]
+        if self.partner_ids:
+            chips.append({'label': _('Partners'), 'value': self._report_names('', self.partner_ids)})
+        if self.picking_type_ids:
+            chips.append({'label': _('Operations'),
+                          'value': self._report_names('', self.picking_type_ids)})
+        if self.include_pending:
+            chips.append({'label': _('Also'), 'value': _('Not yet validated')})
+        if self.show_opening:
+            chips.append({'label': _('Also'), 'value': _('Opening balance')})
+        return chips
 
     # ------------------------------------------------------------------
     # Selection
     # ------------------------------------------------------------------
     def _scope_locations(self):
         """Every internal location the report is about, children included."""
-        Location = self.env['stock.location']
-        roots = self.location_ids | self.warehouse_ids.view_location_id
-        domain = [('usage', '=', 'internal')]
-        if roots:
-            domain.append(('id', 'child_of', roots.ids))
-        else:
-            domain.append(('company_id', 'in', self.env.companies.ids))
-        return Location.search(domain)
+        return scope_locations(self.env, self.warehouse_ids, self.location_ids)
 
     def _bounds(self):
         """The period as UTC datetimes: midnight to midnight in the user's zone."""
-        tz = pytz.timezone(self.env.user.tz or 'Asia/Riyadh')
+        tz = self._report_tz()
 
         def utc(day):
             return tz.localize(datetime.combine(day, time.min)).astimezone(
                 pytz.utc).replace(tzinfo=None)
         return utc(self.date_from), utc(self.date_to + timedelta(days=1)), tz
 
-    def _filter_domain(self, on_line=False):
+    def _filter_domain(self, on_line=False, items_only=False):
         """Item / partner / operation filters, for move lines (``on_line``)
         or moves. A delivery keeps its customer on the transfer, a move made
-        outside a transfer on the move itself, so the partner looks at both."""
+        outside a transfer on the move itself, so the partner looks at both.
+
+        ``items_only``: a balance is of a stock, not of a customer or of a
+        kind of operation, so it is counted over every movement of the item.
+        """
         move = 'move_id.' if on_line else ''
         domain = []
         if self.product_ids:
             domain.append(('product_id', 'in', self.product_ids.ids))
         if self.categ_ids:
             domain.append(('product_id.categ_id', 'child_of', self.categ_ids.ids))
+        if items_only:
+            return domain
         if self.partner_ids:
             domain += ['|', ('picking_id.partner_id', 'child_of', self.partner_ids.ids),
                        (move + 'partner_id', 'child_of', self.partner_ids.ids)]
@@ -205,12 +275,16 @@ class KswStockMovementWizard(models.TransientModel):
         if self.show_opening:
             vals_list += self._opening_vals(scope, start)
 
+        # (move line, row) of every done row: what the balance is stated on.
+        events = []
         for ml in MoveLine.search(done_domain, order='date, id'):
             move = ml.move_id
-            vals_list += self._side_vals(
+            rows = self._side_vals(
                 scope_ids, ml.location_id, ml.location_dest_id, ml.product_id,
                 ml.quantity_product_uom, ml.date, tz, 'done', move, ml.picking_id,
                 ml.picking_partner_id or move.partner_id)
+            events += [(ml.id, row) for row in rows]
+            vals_list += rows
 
         if pending_domain:
             for move in Move.search(pending_domain, order='date, id'):
@@ -218,7 +292,98 @@ class KswStockMovementWizard(models.TransientModel):
                     scope_ids, move.location_id, move.location_dest_id, move.product_id,
                     move.product_qty, move.date, tz, 'pending', move, move.picking_id,
                     move.picking_id.partner_id or move.partner_id)
+        self._set_balances(vals_list, events, scope, start, end)
         return vals_list
+
+    # ------------------------------------------------------------------
+    # Balance
+    # ------------------------------------------------------------------
+    def _set_balances(self, vals_list, events, scope, start, end):
+        """State on each done row what was left of its item in its stock right
+        after it, and on every row what was left at the end of the period (in
+        its stock, in its warehouse, of its item over the stocks listed), for
+        the group headers.
+
+        Only for items whose stock Odoo tracks: water sold by the load has no
+        quantity on hand to state. The balance is the stock's, whatever the
+        report was narrowed to: with one customer chosen, the rows are his
+        and the balance after each is still what was really left.
+        """
+        Product = self.env['product.product'].sudo()
+        storable = set(Product.browse(list({
+            vals['product_id'] for vals in vals_list if vals.get('state') == 'done'
+        })).filtered('is_storable').ids)
+        if not storable:
+            return
+        after, last = self._running_balances(scope, storable, start, end)
+
+        opening = {}
+        for vals in vals_list:
+            if vals.get('kind') == 'opening' and vals['product_id'] in storable:
+                vals.update(balance=vals['qty_net'], balance_rows=1)
+                opening[vals['location_id'], vals['product_id']] = vals['qty_net']
+        moved = set()
+        for line_id, row in events:
+            balance = after.get((line_id, row['location_id']))
+            if balance is not None:
+                row.update(balance=balance, balance_rows=1)
+                moved.add((row['location_id'], row['product_id']))
+        # A stock that did not move in the period ends it as it began.
+        closing = {pair: last.get(pair, opening.get(pair, 0.0)) for pair in moved | set(opening)}
+
+        warehouse_of = {vals['location_id']: vals.get('warehouse_id') for vals in vals_list}
+        per_warehouse, per_item = defaultdict(float), defaultdict(float)
+        for (location_id, product_id), balance in closing.items():
+            per_warehouse[warehouse_of[location_id], product_id] += balance
+            per_item[product_id] += balance
+        for vals in vals_list:
+            product_id = vals['product_id']
+            if product_id not in per_item:
+                continue
+            # On every row of the item, not yet validated ones included: a
+            # group reads the figure off any of its rows.
+            vals['balance_item'] = per_item[product_id]
+            vals['balance_warehouse'] = per_warehouse.get((vals.get('warehouse_id'), product_id), 0.0)
+            vals['balance_location'] = closing.get((vals['location_id'], product_id), 0.0)
+
+    def _running_balances(self, scope, product_ids, start, end):
+        """``({(move line id, location id): on hand after it}, {(location id,
+        product id): on hand at the end of the period})`` for the done
+        movements of the period. Counted by the database over the whole
+        history of each item in each stock, in the order they happened."""
+        self.env['stock.move.line'].flush_model([
+            'state', 'date', 'product_id', 'location_id', 'location_dest_id',
+            'quantity_product_uom'])
+        self.env.cr.execute(SQL(
+            """
+            WITH event AS (
+                SELECT id, date, product_id, location_dest_id AS location_id,
+                       COALESCE(quantity_product_uom, 0) AS qty
+                  FROM stock_move_line
+                 WHERE state = 'done' AND date < %(end)s
+                   AND product_id = ANY(%(products)s) AND location_dest_id = ANY(%(scope)s)
+                UNION ALL
+                SELECT id, date, product_id, location_id,
+                       -COALESCE(quantity_product_uom, 0)
+                  FROM stock_move_line
+                 WHERE state = 'done' AND date < %(end)s
+                   AND product_id = ANY(%(products)s) AND location_id = ANY(%(scope)s)
+            ), running AS (
+                SELECT id, date, product_id, location_id,
+                       SUM(qty) OVER (PARTITION BY location_id, product_id
+                                          ORDER BY date, id) AS balance
+                  FROM event
+            )
+            SELECT id, location_id, product_id, balance
+              FROM running
+             WHERE date >= %(start)s
+             ORDER BY date, id
+            """,
+            start=start, end=end, products=list(product_ids), scope=scope.ids))
+        after, last = {}, {}
+        for line_id, location_id, product_id, balance in self.env.cr.fetchall():
+            after[line_id, location_id] = last[location_id, product_id] = float(balance)
+        return after, last
 
     def _side_vals(self, scope_ids, src, dest, product, qty, when, tz, state,
                    move, picking, partner):
@@ -227,12 +392,15 @@ class KswStockMovementWizard(models.TransientModel):
             'wizard_id': self.id,
             'date': pytz.utc.localize(when).astimezone(tz).date() if when else False,
             'state': state,
+            'operation': self._operation(move, src, dest),
             'reference': move.reference or picking.name or False,
+            'move_id': move.id or False,
             'picking_id': picking.id or False,
             'picking_type_id': move.picking_type_id.id or False,
             'origin': move.origin or False,
             'partner_id': partner.id or False,
             'product_id': product.id,
+            'item_code': product.default_code or False,
             'categ_id': product.categ_id.id,
             'uom_id': product.uom_id.id,
             'invoice_status': self._invoice_status(move),
@@ -243,14 +411,38 @@ class KswStockMovementWizard(models.TransientModel):
         if src.id in scope_ids:
             rows.append(dict(common, kind='out', location_id=src.id,
                              other_location_id=dest.id,
+                             other_is_stock=dest.usage in ('internal', 'transit'),
                              warehouse_id=src.warehouse_id.id or False,
                              qty_in=0.0, qty_out=qty, qty_net=-qty))
         if dest.id in scope_ids:
             rows.append(dict(common, kind='in', location_id=dest.id,
                              other_location_id=src.id,
+                             other_is_stock=src.usage in ('internal', 'transit'),
                              warehouse_id=dest.warehouse_id.id or False,
                              qty_in=qty, qty_out=0.0, qty_net=qty))
         return rows
+
+    def _operation(self, move, src, dest):
+        """What the movement was, in the warehouse's words. The operation
+        type says it for a transfer; a move made outside one (a count, a
+        scrap) is read from where it went."""
+        if 'scrap_id' in move._fields and move.scrap_id:
+            return 'scrap'
+        if move.is_inventory:
+            return 'adjustment'
+        code = move.picking_type_id.code
+        if code in ('incoming', 'outgoing', 'internal'):
+            return {'incoming': 'receipt', 'outgoing': 'delivery', 'internal': 'internal'}[code]
+        usages = {src.usage, dest.usage}
+        if 'inventory' in usages:
+            return 'adjustment'
+        if 'production' in usages:
+            return 'production'
+        if src.usage == 'supplier' or dest.usage == 'supplier':
+            return 'receipt'
+        if src.usage == 'customer' or dest.usage == 'customer':
+            return 'delivery'
+        return 'internal' if usages <= {'internal', 'transit'} else 'other'
 
     def _price_vals(self, move, product, qty):
         """Unit price and amounts of the order line behind `move`, for `qty`
@@ -314,9 +506,11 @@ class KswStockMovementWizard(models.TransientModel):
         return 'invoiced' if line.qty_invoiced >= line.qty_received else 'to invoice'
 
     def _opening_vals(self, scope, start):
-        """Per item and location: done in minus done out before the period."""
+        """Per item and location: done in minus done out before the period.
+        Of the stock, whichever partner or operation the rows are narrowed to."""
         MoveLine = self.env['stock.move.line'].sudo()
-        base = [('state', '=', 'done'), ('date', '<', start), *self._filter_domain(on_line=True)]
+        base = [('state', '=', 'done'), ('date', '<', start),
+                *self._filter_domain(on_line=True, items_only=True)]
         balance = defaultdict(float)
         for location, product, qty in MoveLine._read_group(
                 base + [('location_dest_id', 'in', scope.ids)],
@@ -341,6 +535,7 @@ class KswStockMovementWizard(models.TransientModel):
                 'location_id': location.id,
                 'warehouse_id': location.warehouse_id.id or False,
                 'product_id': product.id,
+                'item_code': product.default_code or False,
                 'categ_id': product.categ_id.id,
                 'uom_id': product.uom_id.id,
                 'qty_in': max(qty, 0.0),

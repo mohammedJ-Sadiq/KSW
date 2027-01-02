@@ -1,3 +1,5 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_attendance_report_wizard,attendance.report.wizard,model_attendance_report_wizard,hr.group_hr_user,1,1,1,1
 access_attendance_report_wizard_supervisor,attendance.report.wizard.supervisor,model_attendance_report_wizard,KSW_attendance_sheet.group_attendance_sheet_supervisor,1,1,1,0
+access_attendance_report_line,attendance.report.line,model_attendance_report_line,hr.group_hr_user,1,0,0,0
+access_attendance_report_line_supervisor,attendance.report.line.supervisor,model_attendance_report_line,KSW_attendance_sheet.group_attendance_sheet_supervisor,1,0,0,0

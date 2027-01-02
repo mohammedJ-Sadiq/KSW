@@ -297,6 +297,15 @@
         <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
         <field name="icon">fa-paper-plane</field>
     </record>
+    <!-- Dec 2026: a month of water cash sales to post to the ledger. Existing
+         databases get it from KSW_water_delivery's 19.0.1.38.0 end-migrate. -->
+    <record id="inbox_water_cash_settlement" model="ksw.home.inbox.source">
+        <field name="name">Cash sales months to settle</field>
+        <field name="sequence">35</field>
+        <field name="model_name">ksw.water.cash.settlement</field>
+        <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <field name="icon">fa-money</field>
+    </record>
     <record id="inbox_vehicles_to_settle" model="ksw.home.inbox.source">
         <field name="name">Vehicles waiting for a decision</field>
         <field name="sequence">36</field>

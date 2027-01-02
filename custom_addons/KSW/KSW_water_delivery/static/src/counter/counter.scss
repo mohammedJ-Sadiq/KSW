@@ -1,0 +1,341 @@
+// The counter (views/ksw_water_counter_views.xml): one screen for a sale.
+// The sale on one side, what to take and the button on the other. Colours
+// are the KSW tokens (the report kit carries their fallbacks). Start / end,
+// never left / right.
+
+.o_ksw_wd_counter_view {
+    // Nothing is saved from this page: its bar offers no cloud button, only
+    // the arrow that clears what was typed.
+    .o_form_status_indicator .o_form_button_save {
+        display: none;
+    }
+}
+
+.o_form_view .o_ksw_wd_counter {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 23rem);
+    gap: 1.25rem 2rem;
+    align-items: start;
+    // On a wide screen the amount and the button stay beside the sale,
+    // not a screen's width away from it.
+    max-width: 78rem;
+
+    @media (max-width: 991px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+// --- the sale: a label and its answer per line ----------------------------
+.o_form_view .o_ksw_wd_row {
+    display: grid;
+    grid-template-columns: 10.5rem minmax(0, 1fr);
+    gap: .15rem 1rem;
+    align-items: center;
+    padding: .4rem 0;
+
+    &.is_top {
+        align-items: start;
+        > .o_form_label {
+            padding-top: .45rem;
+        }
+    }
+    > .o_form_label {
+        margin: 0;
+        font-weight: 600;
+        color: $ksw-muted;
+    }
+    > .o_field_widget {
+        width: 100%;
+        margin: 0;
+    }
+    @media (max-width: 575px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+// --- choices as buttons -----------------------------------------------------
+.o_ksw_wd_choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+}
+
+.o_ksw_wd_choice {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 7.5rem;
+    min-height: 2.4rem;
+    padding: .3rem .85rem;
+    border: 1px solid $ksw-line;
+    border-radius: 8px;
+    background-color: $ksw-card;
+    color: $ksw-text;
+    text-align: start;
+    line-height: 1.25;
+
+    &:hover:not(:disabled) {
+        border-color: $ksw-border-hover;
+    }
+    &:focus-visible {
+        outline: 2px solid $ksw-teal;
+        outline-offset: 1px;
+    }
+    &.is_on {
+        border-color: $ksw-teal;
+        background-color: $ksw-accent-soft;
+        color: $ksw-accent-ink;
+        box-shadow: inset 0 0 0 1px $ksw-teal;
+    }
+    &:disabled {
+        opacity: .7;
+    }
+}
+
+.o_ksw_wd_choice_name {
+    font-weight: 600;
+}
+
+.o_ksw_wd_choice_code {
+    font-size: .76rem;
+    color: $ksw-muted;
+    font-variant-numeric: tabular-nums;
+    unicode-bidi: plaintext;
+}
+
+.o_ksw_wd_choice_none {
+    align-self: center;
+    color: $ksw-muted;
+}
+
+// Asked for and not chosen: the choices say so themselves.
+.o_field_invalid .o_ksw_wd_choice {
+    border-color: $ksw-alert;
+}
+
+.o_field_invalid .o_ksw_wd_choice_none {
+    color: $ksw-alert;
+}
+
+// --- the quantity -------------------------------------------------------------
+.o_ksw_wd_qty_line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem .6rem;
+
+    > .o_input {
+        width: 7.5rem;
+        flex: 0 0 auto;
+        font-size: 1.25rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.o_ksw_wd_unit_name,
+.o_ksw_wd_qty_volume {
+    color: $ksw-muted;
+}
+
+.o_ksw_wd_units {
+    display: inline-flex;
+    border: 1px solid $ksw-line;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.o_ksw_wd_unit {
+    padding: .2rem .7rem;
+    border: 0;
+    background-color: $ksw-card;
+    color: $ksw-text;
+
+    & + & {
+        border-inline-start: 1px solid $ksw-line;
+    }
+    &.is_on {
+        background-color: $ksw-accent-soft;
+        color: $ksw-accent-ink;
+        font-weight: 600;
+    }
+}
+
+.o_ksw_wd_usual {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+    margin-top: .4rem;
+}
+
+.o_ksw_wd_usual_qty {
+    min-width: 3rem;
+    padding: .15rem .6rem;
+    border: 1px solid $ksw-line;
+    border-radius: 999px;
+    background-color: $ksw-control-bg;
+    color: $ksw-text;
+    font-variant-numeric: tabular-nums;
+
+    &:hover {
+        border-color: $ksw-border-hover;
+    }
+    &.is_on {
+        border-color: $ksw-teal;
+        background-color: $ksw-accent-soft;
+        color: $ksw-accent-ink;
+        font-weight: 600;
+    }
+}
+
+// --- the driver and his tanker ------------------------------------------------
+.o_form_view .o_ksw_wd_driver {
+    min-width: 0;
+
+    > .o_field_widget {
+        width: 100%;
+    }
+}
+
+.o_form_view .o_ksw_wd_tanker {
+    display: flex;
+    align-items: baseline;
+    gap: .4rem;
+    margin-top: .2rem;
+    font-size: .85rem;
+    color: $ksw-muted;
+
+    > .o_form_label {
+        margin: 0;
+        font-weight: 400;
+        color: $ksw-muted;
+    }
+    > .o_field_widget {
+        margin: 0;
+        width: auto;
+    }
+}
+
+// --- what few desks fill ------------------------------------------------------
+.o_form_view details.o_ksw_wd_more {
+    margin-top: .35rem;
+    border-top: 1px solid $ksw-line;
+
+    > summary {
+        padding: .55rem 0 .25rem;
+        color: $ksw-muted;
+        font-weight: 600;
+        cursor: pointer;
+        user-select: none;
+    }
+}
+
+// --- what to take, and the button ----------------------------------------------
+.o_form_view .o_ksw_wd_till {
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid $ksw-line;
+    border-radius: 12px;
+    background-color: $ksw-surface;
+}
+
+.o_form_view .o_ksw_wd_due {
+    display: flex;
+    flex-direction: column;
+    min-height: 6.4rem;
+
+    > .o_field_widget {
+        margin: 0;
+    }
+}
+
+.o_ksw_wd_due_label {
+    font-size: .8rem;
+    font-weight: 600;
+    color: $ksw-muted;
+}
+
+.o_form_view .o_ksw_wd_amount {
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: $ksw-ink;
+    font-variant-numeric: tabular-nums;
+}
+
+.o_ksw_wd_account {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.9;
+    color: $ksw-ink;
+}
+
+.o_form_view .o_ksw_wd_due_note {
+    font-size: .85rem;
+    color: $ksw-muted;
+}
+
+.o_form_view .o_ksw_wd_till .o_ksw_wd_sell {
+    width: 100%;
+    margin: 0;
+    padding: .7rem 1rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.o_ksw_wd_hint {
+    margin-top: -.25rem;
+    font-size: .8rem;
+    color: $ksw-muted;
+    text-align: center;
+}
+
+// --- this desk today ------------------------------------------------------------
+.o_form_view .o_ksw_wd_desk {
+    margin-top: .35rem;
+    padding-top: .7rem;
+    border-top: 1px solid $ksw-line;
+    font-size: .9rem;
+
+    .o_form_label {
+        margin: 0;
+        font-weight: 400;
+        color: $ksw-muted;
+    }
+    .o_field_widget {
+        margin: 0;
+        width: auto;
+    }
+}
+
+.o_form_view .o_ksw_wd_desk_fact {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: .1rem 0;
+
+    > .o_field_widget {
+        font-weight: 600;
+        color: $ksw-ink;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.o_form_view .o_ksw_wd_desk_last {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 .5rem;
+    margin-top: .35rem;
+
+    > .o_form_label {
+        flex: 1 0 100%;
+    }
+    > .o_field_widget[name="x_desk_last_note"] {
+        flex: 1 1 100%;
+        color: $ksw-text;
+    }
+}

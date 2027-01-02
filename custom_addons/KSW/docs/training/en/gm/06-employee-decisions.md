@@ -24,7 +24,7 @@ For a released employee you also see what his department planned for the
    |---|---|
    | **Transfer to a Request** | choose **For Request** (a department that asked for his job) and the **Effective Date**. HR completes the transfer |
    | **On Hold** | he stays and is offered to the next request |
-   | **End of Service** | **Effective Date** = his termination date; HR completes it |
+   | **End of Service** | **Effective Date** = his last working day; HR completes it |
    | **Refuse the Release** | he stays; nothing happens to his vehicles |
 
    ![Deciding a release](../../screenshots/gm/emp-02.png)

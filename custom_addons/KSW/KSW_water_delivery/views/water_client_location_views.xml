@@ -10,18 +10,24 @@
         <field name="model">res.partner</field>
         <field name="priority">90</field>
         <field name="arch" type="xml">
-            <list create="0" delete="0" edit="0"
-                  decoration-muted="x_water_location_state == 'missing'"
-                  decoration-warning="x_water_location_state in ('pending', 'reset')">
-                <field name="name" string="Client"/>
-                <field name="x_water_branch_names"/>
-                <field name="x_water_location_state" widget="badge"
-                       decoration-success="x_water_location_state == 'located'"
-                       decoration-warning="x_water_location_state == 'pending'"
-                       decoration-danger="x_water_location_state == 'reset'"/>
-                <field name="date_localization" string="Located On" optional="show"/>
-                <field name="x_water_location_last_change"/>
-                <field name="x_water_map_url" widget="url" text="Open map"/>
+            <!-- Jan 2027: a worklist on the report kit. The status was cut to
+                 "Not Loc..." and every client offered "Open map", located or
+                 not. Now: the client over its branches, where it stands with
+                 the last change under it, and the map only where there is
+                 a place to show. -->
+            <list js_class="ksw_report_list" create="0" delete="0" edit="0">
+                <!-- Carried for the cells; never columns of their own. -->
+                <field name="x_water_branch_names" column_invisible="1"/>
+                <field name="x_water_location_last_change" column_invisible="1"/>
+                <field name="x_wc_state_tone" column_invisible="1"/>
+
+                <field name="name" string="Client" widget="ksw_rk_stack"
+                       options="{'sub': ['x_water_branch_names'], 'bare': True}"/>
+                <field name="x_water_location_state" string="Location" widget="ksw_rk_status"
+                       options="{'note': 'x_water_location_last_change', 'tone': 'x_wc_state_tone', 'width': 330}"/>
+                <field name="date_localization" string="Located On" widget="ksw_rk_date"/>
+                <field name="x_water_map_url" string="Map" widget="url" text="Open map" width="96px"
+                       invisible="not x_water_map_url"/>
                 <button name="action_water_reset_location" type="object" string="Reset Location"
                         icon="fa-undo" invisible="x_water_location_state != 'located'"
                         groups="KSW_water_delivery.group_water_dispatcher"/>

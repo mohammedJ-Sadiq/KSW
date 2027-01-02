@@ -27,8 +27,6 @@
                                         groups="base.group_system"/>
                             </div>
                             <field name="x_cash_journal_id" options="{'no_create': True}"/>
-                            <field name="x_cash_sale_journal_id" options="{'no_create': True}"
-                                   placeholder="Cash Sales (CSAL)"/>
                         </group>
                     </group>
                     <group string="Water Delivery Settings">

@@ -3,32 +3,67 @@
 
     <!-- The dispatcher's desk. Used on a branch switched to "Dispatcher
          dispatches, driver confirms", and on every branch for cash sales,
-         which are always taken at the desk. -->
+         which are always taken at the desk.
+
+         The board, on the report kit's screen (KSW_report_kit): the figures
+         of what is out above the list, six two-line columns that fit the
+         page, and a click on a row opens the dispatch beside the list with
+         its delivery note and invoice (models/water_counter.py).
+
+         Order: `state desc` reads draft, dispatched, delivered, cancelled,
+         so what still asks for something comes first, newest first within.
+
+         Quantity is the computed mirror on purpose: the stored one would be
+         totalled, and cubic metres added to trailer-days are no figure. -->
     <record id="view_water_dispatch_list" model="ir.ui.view">
         <field name="name">ksw.water.dispatch.list</field>
         <field name="model">ksw.water.dispatch</field>
         <field name="arch" type="xml">
-            <list decoration-muted="state == 'cancelled'" decoration-info="state == 'draft'"
-                  decoration-success="state == 'delivered'">
-                <field name="name"/>
-                <field name="dispatched_on"/>
-                <field name="x_is_cash" optional="show" widget="boolean"/>
-                <field name="picking_type_id" optional="hide"/>
-                <field name="partner_id"/>
-                <field name="product_id"/>
-                <field name="entered_qty"/>
-                <field name="entered_uom"/>
-                <field name="driver_user_id"/>
-                <field name="dispatcher_id" optional="show" class="ksw_m_hide"/>
-                <field name="vehicle_id" optional="show"/>
-                <field name="picking_id" optional="show"/>
-                <field name="x_cash_received" optional="show" sum="Total" class="ksw_m_hide"/>
+            <list js_class="ksw_report_list" default_order="state desc, id desc"
+                  decoration-danger="state == 'draft' and x_returned_reason"
+                  decoration-warning="x_board_late"
+                  decoration-muted="state == 'cancelled'">
+                <!-- Carried for the cells; never columns of their own. -->
+                <field name="x_board_when" column_invisible="1"/>
+                <field name="x_board_client_note" column_invisible="1"/>
+                <field name="x_product_code" column_invisible="1"/>
+                <field name="x_unit_name" column_invisible="1"/>
+                <field name="x_board_driver_note" column_invisible="1"/>
+                <field name="x_board_late" column_invisible="1"/>
                 <field name="x_currency_id" column_invisible="1"/>
-                <field name="note_held" optional="hide"/>
-                <field name="x_returned_reason" optional="show" decoration-danger="state == 'draft'"/>
-                <field name="state" widget="badge"
+
+                <field name="name" widget="ksw_rk_document"
+                       options="{'open': 'action_open_dispatch', 'sub': ['x_board_when', 'dispatcher_id'], 'width': 190}"/>
+                <field name="x_board_client" string="Client" widget="ksw_rk_stack"
+                       options="{'sub': ['x_board_client_note'], 'bare': True}"/>
+                <field name="x_product_name" string="Product" widget="ksw_rk_item"
+                       options="{'code': 'x_product_code', 'width': [180]}"/>
+                <field name="x_board_qty" string="Quantity" widget="ksw_rk_qty"
+                       options="{'unit': 'x_unit_name'}"/>
+                <field name="x_board_driver" string="Delivered By" widget="ksw_rk_stack"
+                       options="{'sub': ['x_board_driver_note'], 'bare': True, 'width': [230]}"/>
+                <!-- In the company's currency, named once by the figure above. -->
+                <field name="x_cash_received" string="Cash" widget="ksw_rk_amount"
+                       options="{'currency': False, 'width': 104}" sum="Cash"/>
+                <!-- Wide enough for the longest status in Arabic. -->
+                <field name="state" string="Status" widget="badge" width="128px"
                        decoration-info="state == 'dispatched'"
-                       decoration-success="state == 'delivered'"/>
+                       decoration-success="state == 'delivered'"
+                       decoration-danger="state == 'draft' and x_returned_reason"/>
+
+                <!-- The wide table, one tick away. -->
+                <field name="dispatched_on" optional="hide"/>
+                <field name="delivered_on" optional="hide"/>
+                <field name="x_is_cash" optional="hide" widget="boolean"/>
+                <field name="picking_type_id" optional="hide"/>
+                <field name="partner_id" optional="hide"/>
+                <field name="product_id" optional="hide"/>
+                <field name="driver_user_id" optional="hide"/>
+                <field name="dispatcher_id" optional="hide"/>
+                <field name="vehicle_id" optional="hide"/>
+                <field name="picking_id" optional="hide"/>
+                <field name="note_held" optional="hide"/>
+                <field name="x_returned_reason" optional="hide"/>
             </list>
         </field>
     </record>
@@ -37,7 +72,10 @@
         <field name="name">ksw.water.dispatch.form</field>
         <field name="model">ksw.water.dispatch</field>
         <field name="arch" type="xml">
-            <form>
+            <!-- The page of a dispatch that exists: sent back by a driver,
+                 waiting, or done. A new one is made on the counter
+                 (ksw_water_counter_views.xml), so this page offers no New. -->
+            <form create="0">
                 <header>
                     <button name="action_dispatch" type="object" string="Dispatch"
                             class="btn-primary" invisible="state != 'draft' or x_is_pickup"/>
@@ -48,13 +86,29 @@
                             invisible="state != 'dispatched' or capture_id"
                             groups="KSW_water_delivery.group_water_dispatch"/>
                     <button name="action_cancel" type="object" string="Cancel Dispatch"
-                            invisible="state not in ('draft', 'dispatched') or capture_id"
+                            invisible="not id or state not in ('draft', 'dispatched') or capture_id"
                             groups="KSW_water_delivery.group_water_dispatch"
                             confirm="Cancel this dispatch? The driver will no longer see it."/>
-                    <field name="state" widget="statusbar"
+                    <!-- A sale to the customer's own tanker is never dispatched:
+                         its bar has no such step. -->
+                    <field name="state" widget="statusbar" invisible="x_is_pickup"
                            statusbar_visible="draft,dispatched,delivered"/>
+                    <field name="state" widget="statusbar" invisible="not x_is_pickup"
+                           statusbar_visible="draft,delivered"/>
                 </header>
                 <sheet>
+                    <!-- The way to the delivery note, for whoever may read it
+                         (a dispatcher has no stock rights and reads its number
+                         and status below). -->
+                    <field name="x_can_open_note" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_note" type="object" class="oe_stat_button"
+                                icon="fa-truck" invisible="not x_can_open_note">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Delivery Note</span>
+                            </div>
+                        </button>
+                    </div>
                     <div class="oe_title">
                         <h1><field name="name" readonly="1"/></h1>
                     </div>
@@ -100,16 +154,22 @@
                                  still-empty client and skips the onchange that fills it. -->
                             <field name="x_is_cash" readonly="state != 'draft'" widget="boolean_toggle"
                                    options="{'autosave': False}"/>
-                            <field name="x_buyer_name" invisible="not x_is_cash"
+                            <!-- Optional rows: asked while it is a draft, shown
+                                 afterwards only when they were filled. -->
+                            <field name="x_buyer_name"
+                                   invisible="not x_is_cash or (state != 'draft' and not x_buyer_name)"
                                    readonly="state != 'draft'" placeholder="Optional"/>
-                            <field name="x_buyer_phone" invisible="not x_is_cash"
+                            <field name="x_buyer_phone"
+                                   invisible="not x_is_cash or (state != 'draft' and not x_buyer_phone)"
                                    readonly="state != 'draft'" placeholder="Optional" widget="phone"/>
                             <field name="x_is_pickup" invisible="1"/>
                             <field name="x_collected_by" widget="radio"
                                    readonly="state != 'draft'"/>
-                            <field name="x_pickup_plate" invisible="not x_is_pickup"
+                            <field name="x_pickup_plate"
+                                   invisible="not x_is_pickup or (state != 'draft' and not x_pickup_plate)"
                                    readonly="state != 'draft'" placeholder="Optional"/>
-                            <field name="x_pickup_driver" invisible="not x_is_pickup"
+                            <field name="x_pickup_driver"
+                                   invisible="not x_is_pickup or (state != 'draft' and not x_pickup_driver)"
                                    readonly="state != 'draft'" placeholder="Optional"/>
                             <field name="partner_id" readonly="state != 'draft' or x_is_cash"
                                    options="{'no_create': True}"
@@ -119,14 +179,17 @@
                                    options="{'no_create': True, 'no_open': True}"/>
                             <label for="entered_qty"/>
                             <div class="o_row">
-                                <field name="entered_qty" readonly="state != 'draft'"/>
-                                <field name="entered_uom" readonly="state != 'draft' or x_is_pickup"/>
+                                <field name="entered_qty" readonly="state != 'draft'" class="oe_inline"/>
+                                <!-- Once sent, the unit by its name (m³, trips). -->
+                                <field name="entered_uom" readonly="x_is_pickup" invisible="state != 'draft'"/>
+                                <field name="x_unit_name" invisible="state == 'draft'"/>
                             </div>
                             <field name="quantity_m3" invisible="entered_uom != 'trip'"/>
                             <field name="x_currency_id" invisible="1"/>
                             <field name="x_cash_amount" invisible="not x_is_cash or state != 'draft'"
                                    class="fw-bold"/>
                             <field name="note" readonly="state != 'draft'"
+                                   invisible="x_is_pickup or (state != 'draft' and not note)"
                                    placeholder="Anything the driver should know"/>
                         </group>
                         <group string="Driver" invisible="x_is_pickup">
@@ -137,12 +200,21 @@
                                    options="{'no_open': True}"/>
                             <field name="dispatched_on" invisible="not dispatched_on"/>
                         </group>
+                        <!-- Nobody of ours drove: who sold it, and when. -->
+                        <group string="Sold at the Desk" invisible="not x_is_pickup or not dispatcher_id">
+                            <field name="dispatcher_id" string="Sold By" options="{'no_open': True}"/>
+                            <field name="dispatched_on" string="Sold On"/>
+                        </group>
                     </group>
                     <group string="Cash" invisible="not x_is_cash or state == 'draft'">
                         <field name="x_cash_received"/>
                         <field name="x_cash_invoice_ref" invisible="not x_cash_invoice_ref"/>
-                        <field name="x_cash_payment_id" groups="account.group_account_invoice"/>
-                        <field name="x_cash_invoice_id" groups="account.group_account_invoice"/>
+                        <field name="x_cash_settlement_id" groups="account.group_account_invoice"
+                               invisible="x_cash_invoice_id" placeholder="Booked at month end"/>
+                        <field name="x_cash_payment_id" groups="account.group_account_invoice"
+                               invisible="not x_cash_payment_id"/>
+                        <field name="x_cash_invoice_id" groups="account.group_account_invoice"
+                               invisible="not x_cash_invoice_id"/>
                     </group>
                     <group string="Outcome" invisible="not picking_id">
                         <field name="picking_id" options="{'no_open': True}"/>
@@ -167,27 +239,42 @@
                 <field name="picking_type_id"/>
                 <filter name="filter_waiting_for_me" string="Waiting for Me" domain="[('x_is_pending_my_action', '=', True)]"/>
                 <separator/>
+                <!-- One group: the figures above the list are these filters, and
+                     two of them together show both (with drivers, and what came
+                     back). "Today" starts at the reader's midnight (to_utc), the
+                     same moment the figures count from. -->
                 <filter name="open" string="Open"
                         domain="[('state', 'in', ('draft', 'dispatched'))]"/>
-                <filter name="with_driver" string="With the Driver"
+                <filter name="with_driver" string="With Drivers"
                         domain="[('state', '=', 'dispatched')]"/>
+                <filter name="returned" string="Came Back"
+                        domain="[('x_returned_reason', '!=', False), ('state', '=', 'draft')]"/>
+                <filter name="drafts" string="Not Sent Yet"
+                        domain="[('x_returned_reason', '=', False), ('state', '=', 'draft')]"/>
+                <filter name="delivered_today" string="Delivered Today"
+                        domain="[('state', '=', 'delivered'), ('delivered_on', '&gt;=', datetime.datetime.combine(context_today(), datetime.time(0, 0, 0)).to_utc().strftime('%Y-%m-%d %H:%M:%S'))]"/>
+                <filter name="cash_today" string="Cash Today"
+                        domain="[('x_is_cash', '=', True), ('state', 'in', ('dispatched', 'delivered')), ('dispatched_on', '&gt;=', datetime.datetime.combine(context_today(), datetime.time(0, 0, 0)).to_utc().strftime('%Y-%m-%d %H:%M:%S'))]"/>
                 <filter name="delivered" string="Delivered"
                         domain="[('state', '=', 'delivered')]"/>
                 <separator/>
                 <filter name="cash" string="Cash Sales" domain="[('x_is_cash', '=', True)]"/>
-                <filter name="returned" string="Returned by the Driver"
-                        domain="[('x_returned_reason', '!=', False), ('state', '=', 'draft')]"/>
+                <filter name="credit" string="On Account" domain="[('x_is_cash', '=', False)]"/>
                 <separator/>
                 <filter name="today" string="Today"
-                        domain="[('create_date', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                        domain="[('create_date', '&gt;=', datetime.datetime.combine(context_today(), datetime.time(0, 0, 0)).to_utc().strftime('%Y-%m-%d %H:%M:%S'))]"/>
                 <!-- The board's default: everything still open (a job from yesterday
-                     the driver has not done yet) plus what was done today. -->
+                     the driver has not done yet) plus what was sent or delivered
+                     today. On the two indexed moments: the list is 300,000 long. -->
                 <filter name="board" string="Open or Today"
-                        domain="['|', ('state', 'in', ('draft', 'dispatched')), ('create_date', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                        domain="['|', '|', ('state', 'in', ('draft', 'dispatched')), ('dispatched_on', '&gt;=', datetime.datetime.combine(context_today(), datetime.time(0, 0, 0)).to_utc().strftime('%Y-%m-%d %H:%M:%S')), ('delivered_on', '&gt;=', datetime.datetime.combine(context_today(), datetime.time(0, 0, 0)).to_utc().strftime('%Y-%m-%d %H:%M:%S'))]"/>
                 <group>
                     <filter name="group_driver" string="Driver" context="{'group_by': 'driver_user_id'}"/>
                     <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
                     <filter name="group_branch" string="Branch" context="{'group_by': 'picking_type_id'}"/>
+                    <filter name="group_client" string="Client" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_dispatcher" string="Entered By" context="{'group_by': 'dispatcher_id'}"/>
                 </group>
             </search>
         </field>
@@ -198,56 +285,127 @@
         <field name="res_model">ksw.water.dispatch</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_water_dispatch_search"/>
-        <field name="context">{'search_default_board': 1, 'search_default_group_driver': 1}</field>
+        <!-- ksw_water_counter: New on this board is the counter
+             (ksw_water_counter_views.xml), which starts from the last sale
+             and leaves the Cash switch and Delivered By independent. -->
+        <field name="context">{'search_default_board': 1, 'ksw_water_counter': 2}</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Dispatch a delivery</p>
-            <p>Pick the client, what to deliver and the driver. The driver
-               sees it in his app and confirms it at the client's site.</p>
+            <p class="o_view_nocontent_smiling_face">Nothing is out, and nothing was sold today</p>
+            <p>New opens the counter: the client, what to deliver and the
+               driver. The driver sees it in his app and confirms it at the
+               client's site.</p>
         </field>
     </record>
 
-    <!-- The switch, per branch, where it is easy to find. -->
+    <!-- Branches (Jan 2027). Thirteen columns edited in the row, every one of
+         them cut at 1366 px, became six two-line columns that are read; a
+         branch opens on one settings page where each switch says what it
+         does. The administrator's page. -->
     <record id="view_water_branch_list" model="ir.ui.view">
         <field name="name">stock.picking.type.water.branch.list</field>
         <field name="model">stock.picking.type</field>
         <field name="priority">90</field>
         <field name="arch" type="xml">
-            <list editable="bottom" create="0" delete="0">
-                <field name="name" string="Branch"/>
-                <field name="warehouse_id" string="Warehouse" readonly="1" optional="show"/>
-                <field name="x_branch_code" optional="show"/>
-                <field name="x_sales_account_id" optional="show" options="{'no_create': True}"/>
-                <field name="x_analytic_account_id" optional="show" options="{'no_create': True}"/>
-                <!-- Where this branch's water is issued from: every note is
-                     re-homed onto this operation type, and core's write() then
-                     takes the type's default source location. -->
-                <field name="default_location_src_id" string="Delivers From"
-                       domain="[('usage', '=', 'internal')]"
-                       options="{'no_create': True}"/>
-                <field name="x_issue_mode"/>
-                <field name="x_dispatcher_user_ids" widget="many2many_tags"
-                       options="{'no_create': True}"/>
-                <field name="x_signature_required" optional="show"/>
-                <field name="x_location_rule" optional="show"/>
-                <field name="x_location_radius_m" optional="show"/>
-                <field name="x_cash_partner_id" optional="show" readonly="1"/>
-                <button name="action_create_cash_customer" type="object"
-                        string="Set Up Cash Sales" icon="fa-money" class="btn-link"
-                        invisible="x_cash_partner_id" groups="base.group_system"/>
-                <field name="x_cash_journal_id" optional="show"
-                       options="{'no_create': True}"/>
-                <field name="x_cash_sale_journal_id" optional="hide"
-                       options="{'no_create': True}" placeholder="Cash Sales (CSAL)"/>
+            <list create="0" delete="0">
+                <!-- Carried for the cells; never columns of their own. -->
+                <field name="x_wb_dispatchers" column_invisible="1"/>
+                <field name="x_wb_proof_note" column_invisible="1"/>
+                <field name="x_branch_code" column_invisible="1"/>
+                <field name="x_wb_till" column_invisible="1"/>
+                <field name="x_wb_cost_centre" column_invisible="1"/>
+
+                <field name="name" string="Branch" widget="ksw_rk_stack"
+                       options="{'sub': ['x_branch_code'], 'bare': True, 'width': [170]}"/>
+                <field name="default_location_src_id" string="Delivers From" widget="ksw_rk_stack"
+                       options="{'wrap': True, 'width': [190]}"/>
+                <field name="x_wb_starter" string="Who Starts a Delivery" widget="ksw_rk_stack"
+                       options="{'sub': ['x_wb_dispatchers'], 'bare': True, 'width': [220]}"/>
+                <field name="x_wb_proof" string="Proof at the Client" widget="ksw_rk_stack"
+                       options="{'sub': ['x_wb_proof_note'], 'bare': True, 'width': [210]}"/>
+                <field name="x_wb_cash" string="Cash Sales" widget="ksw_rk_stack"
+                       options="{'sub': ['x_wb_till'], 'bare': True, 'width': [190]}"/>
+                <field name="x_sales_account_id" string="Books To" widget="ksw_rk_stack"
+                       options="{'sub': ['x_wb_cost_centre'], 'bare': True, 'wrap': True, 'width': [258]}"/>
             </list>
+        </field>
+    </record>
+
+    <record id="view_water_branch_form" model="ir.ui.view">
+        <field name="name">stock.picking.type.water.branch.form</field>
+        <field name="model">stock.picking.type</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form string="Branch" create="0" delete="0">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Branch"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="The Branch">
+                            <field name="warehouse_id" string="Warehouse" readonly="1"
+                                   options="{'no_open': True}"/>
+                            <field name="x_branch_code"/>
+                            <field name="default_location_src_id" string="Delivers From"
+                                   domain="[('usage', '=', 'internal')]"
+                                   options="{'no_create': True}"/>
+                        </group>
+                        <group string="Who Starts a Delivery">
+                            <field name="x_issue_mode" widget="radio" nolabel="1" colspan="2"/>
+                            <field name="x_dispatcher_user_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"
+                                   invisible="x_issue_mode != 'dispatch'"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Proof at the Client">
+                            <field name="x_signature_required"/>
+                            <field name="x_location_rule" widget="radio"/>
+                            <field name="x_location_radius_m"
+                                   invisible="x_location_rule != 'enforce'"/>
+                        </group>
+                        <group string="Cash Sales">
+                            <field name="x_cash_partner_id" readonly="1"
+                                   invisible="not x_cash_partner_id"/>
+                            <div colspan="2" class="text-muted" invisible="x_cash_partner_id">
+                                This branch sells no cash yet. Setting it up gives the branch
+                                its cash customer; its cash prices are then entered in Client Rates.
+                            </div>
+                            <button name="action_create_cash_customer" type="object"
+                                    string="Set Up Cash Sales" class="btn-secondary" colspan="2"
+                                    invisible="x_cash_partner_id" groups="base.group_system"/>
+                            <field name="x_cash_journal_id" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Where Its Sales Are Booked">
+                            <field name="x_sales_account_id" options="{'no_create': True}"/>
+                            <field name="x_analytic_account_id" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
         </field>
     </record>
 
     <record id="action_water_branches" model="ir.actions.act_window">
         <field name="name">Branches</field>
         <field name="res_model">stock.picking.type</field>
-        <field name="view_mode">list</field>
+        <field name="view_mode">list,form</field>
         <field name="view_id" ref="view_water_branch_list"/>
         <field name="domain">[('x_is_water_delivery', '=', True)]</field>
+    </record>
+    <record id="action_water_branches_view_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_water_branch_list"/>
+        <field name="act_window_id" ref="action_water_branches"/>
+    </record>
+    <record id="action_water_branches_view_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_water_branch_form"/>
+        <field name="act_window_id" ref="action_water_branches"/>
     </record>
 
 </odoo>

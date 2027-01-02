@@ -519,13 +519,14 @@ class HrPayslip(models.Model):
             return_date = return_leave.x_return_date if return_leave else None
 
             # For vacation / EOS payslips (x_leave_id set), cap the
-            # attendance window to the day BEFORE the leave starts.
-            # Days from the leave start to payslip.date_to are not in
+            # attendance window to the day BEFORE the first day away (an
+            # EOS date is the last day worked, so it is paid).
+            # Days from the first day away to payslip.date_to are not in
             # this pay period (OFF_PERIOD): the monthly-rate rules pay
             # only the days before, and VACATION_BAL / EOS pay the rest.
             effective_to = None
             if payslip.x_leave_id:
-                leave_start = payslip.x_leave_id.request_date_from
+                leave_start = payslip.x_leave_id._ksw_first_day_away()
                 if leave_start and leave_start <= payslip.date_to:
                     effective_to = leave_start - timedelta(days=1)
                 if payslip._ksw_set_month_paid_by():
@@ -1808,7 +1809,8 @@ class HrPayslip(models.Model):
         # (OFF_PERIOD), so they are not deductions and are not listed.
         return_date = self._get_vacation_return_date(self)
         eff_from = return_date if return_date else d_from
-        leave_start = self.sudo().x_leave_id.request_date_from
+        leave = self.sudo().x_leave_id
+        leave_start = leave._ksw_first_day_away() if leave else None
         if leave_start and leave_start <= d_to:
             d_to = leave_start - timedelta(days=1)
         if d_to < eff_from:
@@ -2003,6 +2005,17 @@ class HrPayslip(models.Model):
                 slips=', '.join(
                     s.number or s.name or str(s.id) for s in unresolved),
             ))
+
+    def _ksw_back_before_month_end(self):
+        """A leave settlement whose employee came back in the same month: it
+        paid the days before he left, and the rest of the month is still owed.
+        Read as "the month is settled", an end of service approved after the
+        month end landed on the next month and paid nobody's remaining days
+        (KSWCO leave 5268: unpaid leave on 14 Dec, last working day 31 Dec)."""
+        self.ensure_one()
+        leave = self.sudo().x_leave_id
+        return bool(leave and leave.x_return_state == 'hr_confirmed'
+                    and leave.x_return_date and leave.x_return_date <= self.date_to)
 
     def _is_settled_vacation_payslip(self):
         """True when this payslip is a definitive vacation / EOS payslip

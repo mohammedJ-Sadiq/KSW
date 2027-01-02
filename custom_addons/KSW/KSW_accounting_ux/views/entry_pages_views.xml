@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- The accounting lists as worklists (Jan 2027). Odoo's own lists, with
+         their columns folded into six that fit 1366 px. Every column they had
+         is still one tick away, and the fields other modules anchor on keep
+         their names. Applied last (priority 99), over what the BAS modules
+         add. The figures above each list and the row opened beside it are in
+         models/entry_pages.py. -->
+
+    <!-- Invoices, Credit Notes, Debit Notes, Bills, Refunds -->
+    <record id="view_invoice_tree_ksw_worklist" model="ir.ui.view">
+        <field name="name">account.invoice.list.ksw.worklist</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_invoice_tree"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="/list" position="attributes">
+                <!-- The kit's list, with the Upload button and the Print
+                     entries of Odoo's own invoice list (entry_list.js). -->
+                <attribute name="js_class">ksw_entry_list</attribute>
+            </xpath>
+            <field name="name" position="attributes">
+                <attribute name="string">Number</attribute>
+                <attribute name="widget">ksw_rk_document</attribute>
+                <attribute name="options">{'open': 'action_open_entry', 'sub': ['x_ep_when'], 'width': 164}</attribute>
+            </field>
+            <field name="name" position="after">
+                <!-- Carried for the cells; never columns of their own. -->
+                <field name="x_ep_when" column_invisible="1"/>
+                <field name="x_ep_party_note" column_invisible="1"/>
+                <field name="x_ep_branch_note" column_invisible="1"/>
+                <field name="x_ep_amount_note" column_invisible="1"/>
+                <field name="x_ep_due_note" column_invisible="1"/>
+                <field name="x_ep_stage_tone" column_invisible="1"/>
+                <field name="x_ep_stage_note" column_invisible="1"/>
+            </field>
+            <xpath expr="//field[@name='invoice_partner_display_name'][1]" position="attributes">
+                <attribute name="widget">ksw_rk_stack</attribute>
+                <attribute name="options">{'sub': ['x_ep_party_note'], 'bare': True, 'wrap': True, 'width': [260]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='invoice_partner_display_name'][2]" position="attributes">
+                <attribute name="widget">ksw_rk_stack</attribute>
+                <attribute name="options">{'sub': ['x_ep_party_note'], 'bare': True, 'wrap': True, 'width': [260]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='invoice_partner_display_name'][2]" position="after">
+                <field name="x_ep_branch" string="Branch" widget="ksw_rk_stack"
+                       options="{'sub': ['x_ep_branch_note'], 'bare': True, 'wrap': True, 'width': [170]}"/>
+            </xpath>
+            <field name="x_bas_document" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <xpath expr="//field[@name='invoice_date'][1]" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//field[@name='invoice_date'][2]" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <field name="invoice_date_due" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="x_bas_branch_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="amount_untaxed_in_currency_signed" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="amount_total_in_currency_signed" position="attributes">
+                <attribute name="widget">ksw_rk_amount</attribute>
+                <attribute name="options">{'currency': 'currency_id', 'note': 'x_ep_amount_note', 'width': 136}</attribute>
+            </field>
+            <field name="amount_residual_signed" position="attributes">
+                <attribute name="string">Left to Pay</attribute>
+                <attribute name="optional">show</attribute>
+                <attribute name="widget">ksw_rk_amount</attribute>
+                <attribute name="invisible">not amount_residual_signed</attribute>
+                <attribute name="options">{'currency': 'company_currency_id', 'note': 'x_ep_due_note', 'width': 158}</attribute>
+            </field>
+            <field name="status_in_payment" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="status_in_payment" position="after">
+                <field name="x_ep_stage" string="Status" widget="ksw_rk_status"
+                       options="{'tone': 'x_ep_stage_tone', 'note': 'x_ep_stage_note', 'width': 170}"/>
+            </field>
+            <field name="x_sale_terms" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+        </field>
+    </record>
+
+    <!-- Bills and refunds showed the vendor's reference as a column of its
+         own: it is under the vendor now. -->
+    <record id="view_in_invoice_tree_ksw_worklist" model="ir.ui.view">
+        <field name="name">account.bill.list.ksw.worklist</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_in_invoice_tree"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <field name="ref" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+        </field>
+    </record>
+
+    <!-- Journal Entries, Entries to Review -->
+    <record id="view_move_tree_ksw_worklist" model="ir.ui.view">
+        <field name="name">account.move.list.ksw.worklist</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_tree"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="/list" position="attributes">
+                <attribute name="js_class">ksw_report_list</attribute>
+            </xpath>
+            <field name="date" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="name" position="attributes">
+                <attribute name="string">Number</attribute>
+                <attribute name="widget">ksw_rk_document</attribute>
+                <attribute name="options">{'open': 'action_open_entry', 'sub': ['x_ep_when'], 'width': 176}</attribute>
+            </field>
+            <field name="name" position="after">
+                <field name="x_ep_when" column_invisible="1"/>
+                <field name="x_ep_party_note" column_invisible="1"/>
+                <field name="x_ep_journal_note" column_invisible="1"/>
+                <field name="x_ep_stage_tone" column_invisible="1"/>
+                <field name="x_ep_stage_note" column_invisible="1"/>
+
+                <field name="x_ep_journal" string="Journal" widget="ksw_rk_stack"
+                       options="{'sub': ['x_ep_journal_note'], 'bare': True, 'wrap': True, 'width': [220]}"/>
+                <field name="x_ep_party" string="Partner / Reference" widget="ksw_rk_stack"
+                       options="{'sub': ['x_ep_party_note'], 'bare': True, 'wrap': True, 'width': [260]}"/>
+                <field name="x_ep_branch" string="Branch" widget="ksw_rk_stack"
+                       options="{'bare': True, 'wrap': True, 'width': [150]}"/>
+            </field>
+            <field name="partner_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="ref" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="x_bas_document" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="journal_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="x_bas_branch_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <xpath expr="//field[@name='company_id'][@optional]" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <field name="amount_total_signed" position="attributes">
+                <attribute name="widget">ksw_rk_amount</attribute>
+                <attribute name="options">{'currency': 'company_currency_id', 'width': 140}</attribute>
+            </field>
+            <field name="state" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="state" position="after">
+                <field name="x_ep_stage" string="Status" widget="ksw_rk_status"
+                       options="{'tone': 'x_ep_stage_tone', 'note': 'x_ep_stage_note', 'width': 150}"/>
+            </field>
+            <field name="x_doc_category" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+        </field>
+    </record>
+
+    <!-- Journal Items, and the ledgers grouped from them -->
+    <record id="view_move_line_tree_ksw_worklist" model="ir.ui.view">
+        <field name="name">account.move.line.list.ksw.worklist</field>
+        <field name="model">account.move.line</field>
+        <field name="inherit_id" ref="account.view_move_line_tree"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="/list" position="attributes">
+                <attribute name="js_class">ksw_report_list</attribute>
+            </xpath>
+            <field name="date" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="move_name" position="attributes">
+                <attribute name="string">Entry</attribute>
+                <attribute name="widget">ksw_rk_document</attribute>
+                <attribute name="options">{'open': 'action_open_entry', 'sub': ['x_ep_when'], 'width': 168}</attribute>
+            </field>
+            <field name="move_name" position="after">
+                <field name="x_ep_when" column_invisible="1"/>
+                <field name="x_ep_party_note" column_invisible="1"/>
+                <field name="x_ep_cost_centre_note" column_invisible="1"/>
+                <field name="x_ep_stage_tone" column_invisible="1"/>
+                <field name="x_ep_stage_note" column_invisible="1"/>
+
+                <field name="x_ep_account" string="Account" widget="ksw_rk_stack"
+                       options="{'sub': ['name'], 'bare': True, 'wrap': True, 'width': [264]}"/>
+                <field name="x_ep_party" string="Partner" widget="ksw_rk_stack"
+                       options="{'sub': ['x_ep_party_note'], 'bare': True, 'wrap': True, 'width': [176],
+                                 'hide_grouped': 'partner_id'}"/>
+                <field name="x_ep_cost_centre" string="Cost Centre" widget="ksw_rk_stack"
+                       options="{'sub': ['x_ep_cost_centre_note'], 'bare': True, 'wrap': True, 'width': [136]}"/>
+            </field>
+            <field name="account_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="partner_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="name" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="x_cost_centre_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="x_employee_cost_centre_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="debit" position="attributes">
+                <attribute name="widget">ksw_rk_amount</attribute>
+                <attribute name="invisible">not debit</attribute>
+                <attribute name="options">{'currency': 'company_currency_id', 'width': 124}</attribute>
+            </field>
+            <field name="credit" position="attributes">
+                <attribute name="widget">ksw_rk_amount</attribute>
+                <attribute name="invisible">not credit</attribute>
+                <attribute name="options">{'currency': 'company_currency_id', 'width': 124}</attribute>
+            </field>
+            <field name="matching_number" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="matching_number" position="after">
+                <field name="x_ep_stage" string="Matching" widget="ksw_rk_status"
+                       options="{'tone': 'x_ep_stage_tone', 'note': 'x_ep_stage_note', 'width': 124}"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- Partner Ledger: under a partner's heading, the rows are that
+         partner's receivable and payable items. No cost centre on those, and
+         the due day and the balance take its place. -->
+    <record id="view_move_line_tree_grouped_partner_ksw_worklist" model="ir.ui.view">
+        <field name="name">account.move.line.list.grouped.partner.ksw.worklist</field>
+        <field name="model">account.move.line</field>
+        <field name="inherit_id" ref="account.view_move_line_tree_grouped_partner"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <field name="x_ep_cost_centre" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="balance" position="attributes">
+                <attribute name="widget">ksw_rk_amount</attribute>
+                <attribute name="options">{'currency': 'company_currency_id', 'width': 130}</attribute>
+            </field>
+        </field>
+    </record>
+
+</odoo>

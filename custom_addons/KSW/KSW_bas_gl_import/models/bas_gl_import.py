@@ -938,12 +938,31 @@ class BasGlImport(models.Model):
                        FROM ITM10 WHERE ICODE IS NOT NULL AND RTRIM(ICODE) <> ''""")
         rows = cur.fetchall()
         conn.close()
+        return self._import_product_rows(rows)
+
+    @api.model
+    def _import_product_rows(self, rows):
+        """Make the item of each ITM10 row that has none yet.
+
+        An item is known by its BAS code; one kept under the same Internal
+        Reference without that link (typed in, or made by another screen) is
+        the same item and takes the link. Matching on the link alone made a
+        second "13037" beside the first (Oct 2026).
+        """
         Product = self.env['product.product']
         existing = {p.x_bas_code: p for p in Product.search([('x_bas_code', '!=', False)])}
-        created = 0
+        unlinked = {}
+        for p in Product.search([('x_bas_code', '=', False), ('default_code', '!=', False)], order='id'):
+            unlinked.setdefault(p.default_code.strip(), p)
+        created = adopted = 0
         for r in rows:
             code = (r['code'] or '').strip()
             if code in existing:
+                continue
+            if code in unlinked:
+                unlinked[code].x_bas_code = code
+                existing[code] = unlinked[code]
+                adopted += 1
                 continue
             ar = (r['IDSCR'] or '').strip()
             en = (r['IDSCR2'] or '').strip()
@@ -964,8 +983,9 @@ class BasGlImport(models.Model):
                                                  'ar_001': ar or name})
             existing[code] = p
             created += 1
-        _logger.info('BAS products: %s created of %s', created, len(rows))
-        return {'created': created, 'total': len(rows)}
+        _logger.info('BAS products: %s created, %s linked to an item already kept, of %s',
+                     created, adopted, len(rows))
+        return {'created': created, 'adopted': adopted, 'total': len(rows)}
 
     # ------------------------------------------------------------------
     # Invoice conversion

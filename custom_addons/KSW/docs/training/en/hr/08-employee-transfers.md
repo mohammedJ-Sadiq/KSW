@@ -30,6 +30,6 @@ If the transfer cannot go ahead, click **Return to the GM** with the reason.
 ## End of service and hires
 
 - **End of Service** decided by the GM: open the release and click **End of
-  Service** to start his end-of-service request with the termination date.
+  Service** to start his end-of-service request with the last working day.
 - **Hire from Outside**: when the new employees are created, open the
   request and click **Name New Hires**.

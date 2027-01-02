@@ -1,6 +1,6 @@
 {
     'name': 'KSW BAS Sales Dimensions',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'author': 'Mohammed Albadr',
     'category': 'Accounting',
     'summary': 'Vehicle, driver and salesperson on BAS sales invoices and journal items',

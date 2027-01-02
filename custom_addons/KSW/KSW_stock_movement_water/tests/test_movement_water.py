@@ -57,20 +57,49 @@ class TestMovementWater(WaterDeliveryCommon):
             'name': 'Another', 'plan_id': vehicle_cc.plan_id.id})
         self.assertEqual(self._rows(note).x_cc_vehicle_id, vehicle_cc)
 
-    def test_the_row_opens_the_note_and_its_invoice_in_a_pop_up(self):
+    def test_the_row_opens_the_note_and_its_invoice(self):
         note = self._issue_note().picking_id.sudo()
         invoice = note._water_create_invoice()
         row = self._rows(note)
         action = row.action_open_picking()
-        self.assertEqual(action['tag'], 'ksw_open_record_dialog')
-        self.assertEqual((action['params']['res_model'], action['params']['res_id']),
-                         ('stock.picking', note.id))
-        self.assertEqual(action['params']['form_view_ref'],
-                         'KSW_water_delivery.view_water_delivery_note_form')
+        self.assertEqual((action['res_model'], action['res_id'], action['target']),
+                         ('stock.picking', note.id, 'current'))
+        form = self.env.ref('KSW_water_delivery.view_water_delivery_note_form')
+        self.assertEqual(action['views'], [(form.id, 'form')], 'as a water note, not as a transfer')
         self.assertEqual(row.invoice_move_id, invoice.id)
         action = row.action_open_invoice()
-        self.assertEqual((action['params']['res_model'], action['params']['res_id']),
-                         ('account.move', invoice.id))
+        self.assertEqual((action['res_model'], action['res_id']), ('account.move', invoice.id))
+
+    def test_the_flow_of_a_dispatched_note(self):
+        note = self._issue_note().picking_id.sudo()
+        desk = self.env['res.users'].create({'name': 'Desk Flow', 'login': 'desk.flow@ksw.test'})
+        dispatch = self.env['ksw.water.dispatch'].sudo().create({
+            'picking_type_id': self.picking_type.id, 'partner_id': self.customer.id,
+            'product_id': self.water.id, 'dispatcher_id': desk.id})
+        note.x_dispatch_id = dispatch
+        invoice = note._water_create_invoice()
+        flow = self._rows(note).ksw_peek()['flow']
+        keys = [doc['key'] for doc in flow]
+        self.assertEqual(keys[-3:], ['ksw.water.dispatch,%s' % dispatch.id,
+                                     'stock.picking,%s' % note.id,
+                                     'account.move,%s' % invoice.id],
+                         'the dispatch right before the note, its invoice once, after it')
+        self.assertEqual(keys.count('account.move,%s' % invoice.id), 1)
+        self.assertEqual([doc['current'] for doc in flow[-3:]], [False, True, False])
+
+    def test_the_trip_of_the_opened_row(self):
+        vehicle_cc, branch_cc, _employee_cc = self._cost_centres()
+        note = self._issue_note().picking_id.sudo()
+        row = self._rows(note)
+        self.assertEqual(row.x_tanker, self.vehicle.display_name)
+        sections = {s['title']: {f['label']: f for f in s['facts']} for s in row.ksw_peek()['sections']}
+        self.assertEqual(sections['Trip']['Driver']['value'], self.driver.name)
+        self.assertEqual(sections['Trip']['Driver']['filter'],
+                         {'field': 'x_driver', 'value': self.driver.name, 'label': self.driver.name})
+        self.assertEqual(sections['Trip']['Tanker']['value'], self.vehicle.display_name)
+        self.assertNotIn('Dispatcher', sections['Trip'], 'issued by the driver himself')
+        self.assertEqual(sections['Cost Centres']['Vehicle']['filter']['value'], vehicle_cc.id)
+        self.assertEqual(sections['Cost Centres']['Branch']['value'], branch_cc.display_name)
 
     def test_the_note_shows_its_dispatcher(self):
         note = self._issue_note().picking_id.sudo()

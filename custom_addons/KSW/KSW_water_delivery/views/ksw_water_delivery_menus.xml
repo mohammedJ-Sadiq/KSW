@@ -78,6 +78,9 @@ else:
         <field name="res_model">ksw.water.dispatch</field>
         <field name="view_mode">list,form</field>
         <field name="domain">[('x_is_pending_my_action', '=', True)]</field>
+        <!-- What waits is here; a new sale is made on the counter
+             (Operations, Dispatches, New). -->
+        <field name="context">{'create': False}</field>
         <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No draft dispatch of yours</p></field>
     </record>
     <menuitem id="menu_water_delivery_waiting" name="Waiting for Me"
@@ -166,6 +169,13 @@ else:
               action="action_water_invoice_wizard"
               sequence="5"
               groups="KSW_water_delivery.group_water_billing"/>
+
+    <menuitem id="menu_water_cash_settlement"
+              name="Cash Sales Settlement"
+              parent="account.menu_finance_receivables"
+              action="action_water_cash_settlement"
+              sequence="6"
+              groups="KSW_water_delivery.group_water_billing,account.group_account_user,account.group_account_manager"/>
 
     <!-- base.group_system too: Branches below is the administrator's, and a
          child under a narrower parent is orphaned (KSW gotcha #41). -->

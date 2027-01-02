@@ -6,8 +6,14 @@
         <field name="model">ksw.stock.movement.line</field>
         <field name="inherit_id" ref="KSW_stock_movement.view_stock_movement_line_list"/>
         <field name="arch" type="xml">
-            <field name="uom_id" position="after">
-                <field name="x_multiplier" sum="Total" optional="show"/>
+            <!-- After Out: a narrow column whose group total is the weighted
+                 load count. Shown only when the run has a multiplier at all
+                 (a spare-parts stock has none), and empty on a row without
+                 one. -->
+            <field name="qty_out" position="after">
+                <field name="x_multiplier" string="Multiplier" sum="Total" optional="show"
+                       widget="ksw_rk_number" options="{'width': 93}"
+                       column_invisible="not context.get('ksw_sm_multiplier', True)"/>
             </field>
         </field>
     </record>

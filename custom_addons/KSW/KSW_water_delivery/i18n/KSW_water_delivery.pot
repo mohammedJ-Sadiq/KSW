@@ -391,9 +391,12 @@ msgid "A tanker group with this name already exists."
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_form
 msgid "Accept and Issue"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_revenue_account_search
@@ -415,6 +418,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__message_needaction
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__message_needaction
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__message_needaction
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__message_needaction
 msgid "Action Needed"
 msgstr ""
 
@@ -506,9 +510,11 @@ msgid "Anything the client should see on the note"
 msgstr ""
 
 #. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_counter_form
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_form
 msgid "Anything the driver should know"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.actions.act_window,name:KSW_water_delivery.action_water_captures
@@ -517,9 +523,13 @@ msgid "App Deliveries"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_form
 msgid "App Delivery"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__app_version
@@ -527,9 +537,12 @@ msgid "App Version"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_form
 msgid "Approve Location"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_water_location_request__state__approved
@@ -552,6 +565,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__message_attachment_count
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__message_attachment_count
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__message_attachment_count
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__message_attachment_count
 msgid "Attachment Count"
 msgstr ""
 
@@ -627,23 +641,34 @@ msgid "Billing"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement_line__warehouse_id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_client_branch__warehouse_id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__picking_type_id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_revenue_account__warehouse_id
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_res_partner__x_water_branch_names
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_res_users__x_water_branch_names
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking__x_branch_name
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_warehouse_form_branch
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_branch_form
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_branch_list
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_branch_search
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_search
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_search
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_search
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_revenue_account_search
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_list
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_search
-#: model:ir.model.fields,field_description:KSW_water_delivery.field_res_partner__x_water_branch_names
-#: model:ir.model.fields,field_description:KSW_water_delivery.field_res_users__x_water_branch_names
-#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_search
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_setup_form
 msgid "Branch"
 msgstr ""
+
+
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_client_branch__branch_code
@@ -681,13 +706,20 @@ msgstr ""
 #. module: KSW_water_delivery
 #: model:ir.actions.act_window,name:KSW_water_delivery.action_water_branches
 #: model:ir.ui.menu,name:KSW_water_delivery.menu_water_delivery_branches
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__line_ids
 msgid "Branches"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_buyer_name
 msgid "Buyer"
 msgstr ""
+
+
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_buyer_phone
@@ -723,8 +755,10 @@ msgstr ""
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_water_dispatch__state__cancelled
+#: model:ir.model.fields.selection,name:KSW_water_delivery.selection__stock_picking__x_wn_state__cancelled
 msgid "Cancelled"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__uuid
@@ -739,9 +773,12 @@ msgid "Captured At"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_search
 msgid "Captured Today"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,help:KSW_water_delivery.field_stock_picking__x_issued_offline
@@ -749,9 +786,15 @@ msgid "Captured at the client with no connection and sent later."
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-javascript
+#: code:addons/KSW_water_delivery/static/src/counter/counter.js:0
+#: code:addons/KSW_water_delivery/static/src/counter/desk.js:0
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_form
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_list
 msgid "Cash"
 msgstr ""
+
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking_type__x_cash_partner_id
@@ -776,19 +819,29 @@ msgid "Cash Payment"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_cash_received
 msgid "Cash Received"
 msgstr ""
 
+
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_is_cash
 msgid "Cash Sale"
 msgstr ""
 
+
 #. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement_line__amount_untaxed
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_branch_form
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_branch_list
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_search
 msgid "Cash Sales"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_warehouse_form_branch
@@ -840,6 +893,10 @@ msgid "Choose the driver."
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__partner_id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_client_branch__partner_id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_delivery_wizard__partner_id
@@ -848,15 +905,24 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__partner_id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_product_pricelist__x_client_id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_product_pricelist_item__x_client_id
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_list
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_search
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_branch_search
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_list
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_search
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_list
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_counter_form
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_list
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_search
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_list
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_search
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_rate_list
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_rate_search
-#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_list
-#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_search
 msgid "Client"
 msgstr ""
+
+
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__client_located
@@ -864,9 +930,12 @@ msgid "Client Located"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_form
 msgid "Client Location"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model,name:KSW_water_delivery.model_ksw_water_location_request
@@ -900,11 +969,14 @@ msgid "Client not listed"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_reset_wizard__partner_ids
 #: model:ir.ui.menu,name:KSW_water_delivery.menu_water_delivery_clients
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_list
-#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_reset_wizard__partner_ids
 msgid "Clients"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__clock_skew_s
@@ -922,6 +994,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_client_branch__company_id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__company_id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_revenue_account__company_id
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__company_id
 msgid "Company"
 msgstr ""
 
@@ -942,16 +1015,22 @@ msgid "Contact"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_hr_employee__x_analytic_account_id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_fleet_vehicle__x_analytic_account_id
 msgid "Cost Centre"
 msgstr ""
 
+
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_water_capture__state__failed
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_search
 msgid "Could Not Be Issued"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #. odoo-javascript
@@ -987,6 +1066,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_revenue_account__create_uid
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_tanker_group__create_uid
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_reset_wizard__create_uid
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__create_uid
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement_line__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -1001,6 +1082,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_revenue_account__create_date
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_tanker_group__create_date
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_reset_wizard__create_date
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__create_date
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement_line__create_date
 msgid "Created on"
 msgstr ""
 
@@ -1015,6 +1098,8 @@ msgstr ""
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_currency_id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking__x_currency_id
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__currency_id
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement_line__currency_id
 msgid "Currency"
 msgstr ""
 
@@ -1058,16 +1143,26 @@ msgid "Dated in %(month)s, which is already invoiced or closed in accounting."
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
 #: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_water_dispatch__state__delivered
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_search
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_invoice_wizard_form
 msgid "Delivered"
 msgstr ""
 
+
+
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_collected_by
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_list
 msgid "Delivered By"
 msgstr ""
+
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_invoice_wizard__date_from
@@ -1109,16 +1204,24 @@ msgid "Delivers (m³)"
 msgstr ""
 
 #. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_branch_form
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_branch_list
 msgid "Delivers From"
 msgstr ""
 
+
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_form
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_form
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_form
 msgid "Delivery"
 msgstr ""
+
+
 
 #. module: KSW_water_delivery
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_search
@@ -1128,13 +1231,19 @@ msgstr ""
 #. module: KSW_water_delivery
 #. odoo-python
 #: code:addons/KSW_water_delivery/models/ksw_water_capture.py:0
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: code:addons/KSW_water_delivery/wizard/ksw_water_delivery_wizard.py:0
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__picking_id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_delivery_wizard__picking_id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__picking_id
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_list
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_form
 msgid "Delivery Note"
 msgstr ""
+
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_fleet_vehicle__x_picking_type_id
@@ -1142,18 +1251,23 @@ msgid "Delivery Note Type"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/account_move_water.py:0
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model:ir.actions.act_window,name:KSW_water_delivery.action_water_delivery_all_notes
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_account_bank_statement_line__x_water_note_ids
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_account_move__x_water_note_ids
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_invoice_wizard__picking_ids
 #: model:ir.ui.menu,name:KSW_water_delivery.menu_water_delivery_all_notes
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_move_form_water
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_list
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_search
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_invoice_wizard_form
-#: code:addons/KSW_water_delivery/models/account_move_water.py:0
-#: model:ir.model.fields,field_description:KSW_water_delivery.field_account_bank_statement_line__x_water_note_ids
-#: model:ir.model.fields,field_description:KSW_water_delivery.field_account_move__x_water_note_ids
-#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_move_form_water
 msgid "Delivery Notes"
 msgstr ""
+
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_capture__clock_skew_s
@@ -1170,12 +1284,18 @@ msgid "Differs from BAS9"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__dispatch_id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__name
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking__x_dispatch_id
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_form
 msgid "Dispatch"
 msgstr ""
+
+
 
 #. module: KSW_water_delivery
 #: model_terms:ir.actions.act_window,help:KSW_water_delivery.action_water_dispatches
@@ -1225,18 +1345,28 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_fleet_vehicle__display_name
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__display_name
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__display_name
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement_line__display_name
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_client_branch__display_name
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_delivery_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__display_name
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_invoice_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_invoice_wizard_line__display_name
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__display_name
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_reset_wizard__display_name
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_page_mixin__display_name
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_pending_mixin__display_name
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_pricing__display_name
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_revenue_account__display_name
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_review_mixin__display_name
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_tanker_group__display_name
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_product_pricelist__display_name
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_product_pricelist_item__display_name
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_res_company__display_name
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_res_partner__display_name
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_res_users__display_name
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_sale_order__display_name
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_sale_order_line__display_name
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking__display_name
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking_type__display_name
@@ -1244,6 +1374,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_uom_uom__display_name
 msgid "Display Name"
 msgstr ""
+
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,help:KSW_water_delivery.field_stock_picking__x_gps_distance_m
@@ -1276,19 +1408,32 @@ msgid "Draft invoice"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__driver_id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_delivery_wizard__driver_id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__driver_user_id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking__x_driver_id
 #: model:res.groups,name:KSW_water_delivery.group_water_driver
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_list
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_search
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_list
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_search
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_counter_form
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_form
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_search
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_list
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_search
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_setup_form
 msgid "Driver"
 msgstr ""
+
+
+
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__driver_id
@@ -1437,6 +1582,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__message_follower_ids
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__message_follower_ids
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__message_follower_ids
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__message_follower_ids
 msgid "Followers"
 msgstr ""
 
@@ -1444,6 +1590,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__message_partner_ids
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__message_partner_ids
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__message_partner_ids
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__message_partner_ids
 msgid "Followers (Partners)"
 msgstr ""
 
@@ -1504,6 +1651,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__has_message
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__has_message
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__has_message
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__has_message
 msgid "Has Message"
 msgstr ""
 
@@ -1540,18 +1688,28 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_hr_employee__id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_fleet_vehicle__id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__id
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__id
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement_line__id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_client_branch__id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_delivery_wizard__id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_invoice_wizard__id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_invoice_wizard_line__id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__id
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_reset_wizard__id
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_page_mixin__id
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_pending_mixin__id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_pricing__id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_revenue_account__id
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_review_mixin__id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_tanker_group__id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_product_pricelist__id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_product_pricelist_item__id
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_res_company__id
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_res_config_settings__id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_res_partner__id
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_res_users__id
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_sale_order__id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_sale_order_line__id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking__id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking_type__id
@@ -1560,10 +1718,13 @@ msgstr ""
 msgid "ID"
 msgstr ""
 
+
+
 #. module: KSW_water_delivery
 #: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_capture__message_needaction
 #: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_dispatch__message_needaction
 #: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_location_request__message_needaction
+#: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_cash_settlement__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr ""
 
@@ -1574,6 +1735,8 @@ msgstr ""
 #: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_dispatch__message_has_sms_error
 #: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_location_request__message_has_error
 #: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_location_request__message_has_sms_error
+#: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_cash_settlement__message_has_error
+#: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_cash_settlement__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr ""
 
@@ -1597,17 +1760,25 @@ msgid "Imported from BAS9"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__note
 msgid "Instructions"
 msgstr ""
 
+
 #. module: KSW_water_delivery
 #. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: code:addons/KSW_water_delivery/wizard/ksw_water_invoice_wizard.py:0
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_cash_invoice_ref
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking__x_invoice_id
 msgid "Invoice"
 msgstr ""
+
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_invoice_wizard__invoice_date
@@ -1642,14 +1813,17 @@ msgid "Invoice Water Delivery Notes: By Product"
 msgstr ""
 
 #. module: KSW_water_delivery
+#: model:ir.model.fields.selection,name:KSW_water_delivery.selection__stock_picking__x_wn_state__invoiced
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_search
 msgid "Invoiced"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__message_is_follower
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__message_is_follower
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__message_is_follower
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__message_is_follower
 msgid "Is Follower"
 msgstr ""
 
@@ -1694,6 +1868,7 @@ msgstr ""
 
 #. module: KSW_water_delivery
 #: model:ir.model,name:KSW_water_delivery.model_account_move
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__move_id
 msgid "Journal Entry"
 msgstr ""
 
@@ -1724,6 +1899,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_revenue_account__write_uid
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_tanker_group__write_uid
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_reset_wizard__write_uid
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__write_uid
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement_line__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -1738,6 +1915,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_revenue_account__write_date
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_tanker_group__write_date
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_reset_wizard__write_date
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__write_date
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement_line__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -1778,19 +1957,25 @@ msgid "Loads"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_water_delivery_wizard__partner_location_state__located
 #: model:ir.model.fields.selection,name:KSW_water_delivery.selection__res_partner__x_water_location_state__located
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_search
 msgid "Located"
 msgstr ""
 
+
 #. module: KSW_water_delivery
 #. odoo-python
 #: code:addons/KSW_water_delivery/models/ksw_water_location_request.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_res_partner__x_water_location_state
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_res_users__x_water_location_state
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_list
 msgid "Location"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking__x_location_exception
@@ -1857,18 +2042,22 @@ msgid "Longitude"
 msgstr ""
 
 #. module: KSW_water_delivery
-#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__map_url
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__map_url
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__map_url
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_res_partner__x_water_map_url
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_res_users__x_water_map_url
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking__x_map_url
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_list
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_list
 msgid "Map"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__message_has_error
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__message_has_error
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__message_has_error
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__message_has_error
 msgid "Message Delivery error"
 msgstr ""
 
@@ -1876,6 +2065,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__message_ids
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__message_ids
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__message_ids
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__message_ids
 msgid "Messages"
 msgstr ""
 
@@ -1892,9 +2082,13 @@ msgid "My Deliveries"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__name
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_tanker_group__name
 msgid "Name"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_wizard_form
@@ -1923,14 +2117,20 @@ msgid "New Delivery"
 msgstr ""
 
 #. module: KSW_water_delivery
+#: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_fleet_vehicle__x_water_state__gap_branch
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_search
 msgid "No Branch"
 msgstr ""
 
+
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+#: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_fleet_vehicle__x_water_state__standing
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_search
 msgid "No Driver"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_search
@@ -1941,6 +2141,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_search
 msgid "No Trip Volume"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model_terms:ir.actions.act_window,help:KSW_water_delivery.action_water_client_branches
@@ -2039,9 +2240,13 @@ msgid "None of the selected notes is waiting to be invoiced."
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: model:ir.model.fields.selection,name:KSW_water_delivery.selection__stock_picking__x_wn_state__unsigned
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_search
 msgid "Not Signed"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_search
@@ -2061,8 +2266,10 @@ msgstr ""
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__picking_state
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__note_state
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking__x_wn_state
 msgid "Note Status"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_invoice_wizard_line__note_count
@@ -2090,6 +2297,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__message_needaction_counter
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__message_needaction_counter
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__message_needaction_counter
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__message_needaction_counter
 msgid "Number of Actions"
 msgstr ""
 
@@ -2097,6 +2305,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__message_has_error_counter
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__message_has_error_counter
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__message_has_error_counter
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__message_has_error_counter
 msgid "Number of errors"
 msgstr ""
 
@@ -2104,6 +2313,7 @@ msgstr ""
 #: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_capture__message_needaction_counter
 #: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_dispatch__message_needaction_counter
 #: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_location_request__message_needaction_counter
+#: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_cash_settlement__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr ""
 
@@ -2111,6 +2321,7 @@ msgstr ""
 #: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_capture__message_has_error_counter
 #: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_dispatch__message_has_error_counter
 #: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_location_request__message_has_error_counter
+#: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_cash_settlement__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr ""
 
@@ -2274,9 +2485,12 @@ msgid "Open"
 msgstr ""
 
 #. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_form
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_form
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_form
 msgid "Open in Google Maps"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_list
@@ -2309,9 +2523,11 @@ msgid "Operations"
 msgstr ""
 
 #. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_counter_form
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_form
 msgid "Optional"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_water_dispatch__x_collected_by__ours
@@ -2444,16 +2660,26 @@ msgid "Printed Rate"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__product_id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_delivery_wizard__product_id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__product_id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_invoice_wizard_line__product_id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_revenue_account__product_id
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.report_invoice_document_water_notes
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_counter_form
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_list
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_search
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_rate_list
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_rate_search
-#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.report_invoice_document_water_notes
 msgid "Product"
 msgstr ""
+
+
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_delivery_wizard__product_locked
@@ -2475,14 +2701,25 @@ msgid "Product unit"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__entered_qty
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_delivery_wizard__entered_qty
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__entered_qty
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_invoice_wizard_line__quantity
-#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_invoice_wizard_form
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.report_invoice_document_water_notes
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_list
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_list
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_counter_form
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_list
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_invoice_wizard_form
 msgid "Quantity"
 msgstr ""
+
+
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_delivery_wizard__quantity_preview
@@ -2490,10 +2727,13 @@ msgid "Quantity Preview"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_invoice_wizard_line__price_unit
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_rate_list
 msgid "Rate"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__price_changed
@@ -2522,6 +2762,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__rating_ids
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__rating_ids
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__rating_ids
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__rating_ids
 msgid "Ratings"
 msgstr ""
 
@@ -2533,9 +2774,14 @@ msgid ""
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__x_lr_when
 #: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_water_capture__state__pending
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_list
 msgid "Received"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__received_at
@@ -2597,10 +2843,13 @@ msgid "Rejected"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__note
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_delivery_wizard__note
 msgid "Remark"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking_type__x_signature_required
@@ -2638,9 +2887,12 @@ msgid ""
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_form
 msgid "Review"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_form
@@ -2648,10 +2900,13 @@ msgid "Review it here"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__reviewed_by
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__reviewed_by
 msgid "Reviewed By"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__reviewed_on
@@ -2668,6 +2923,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__message_has_sms_error
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__message_has_sms_error
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__message_has_sms_error
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr ""
 
@@ -2702,9 +2958,14 @@ msgid "Select at least one water delivery note to invoice."
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-javascript
+#: code:addons/KSW_water_delivery/static/src/counter/counter.js:0
+#: code:addons/KSW_water_delivery/static/src/counter/desk.js:0
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_form
 msgid "Sell and Deliver Now"
 msgstr ""
+
+
 
 #. module: KSW_water_delivery
 #. odoo-javascript
@@ -2769,9 +3030,10 @@ msgstr ""
 
 #. module: KSW_water_delivery
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_warehouse_form_branch
-#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_branch_list
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_branch_form
 msgid "Set Up Cash Sales"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_revenue_account__x_bas_share
@@ -2807,10 +3069,13 @@ msgid "Shown on the phone:"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_form
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_form
 msgid "Signature"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__signature_origin
@@ -2826,11 +3091,14 @@ msgid "Signature Required"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__signed_by
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_delivery_wizard__signed_by
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking__x_signed_by
 msgid "Signed By"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking__x_signed_on
@@ -2882,10 +3150,20 @@ msgid "State Sequence"
 msgstr ""
 
 #. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__state
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_list
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_search
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_list
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_list
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_search
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_list
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_list
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_search
 msgid "Status"
 msgstr ""
+
+
+
 
 #. module: KSW_water_delivery
 #: model:res.groups,name:KSW_water_delivery.group_water_dispatcher
@@ -2909,14 +3187,26 @@ msgid "Take the cash and record it as collected by the customer's tanker now?"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__vehicle_id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_delivery_wizard__vehicle_id
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__vehicle_id
-#: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking__x_vehicle_id
-#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_group_search
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_revenue_account__vehicle_id
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking__x_vehicle_id
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_search
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_group_search
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_list
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_search
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_setup_form
 msgid "Tanker"
 msgstr ""
+
+
+
 
 #. module: KSW_water_delivery
 #. odoo-python
@@ -2947,6 +3237,8 @@ msgid "Tanker Group"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
 #: model:ir.actions.act_window,name:KSW_water_delivery.action_water_tanker_groups
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_hr_employee__x_water_tanker_group_ids
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_fleet_vehicle__x_tanker_group_ids
@@ -2954,16 +3246,20 @@ msgstr ""
 msgid "Tanker Groups"
 msgstr ""
 
+
 #. module: KSW_water_delivery
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_employee_form_water_clients
 msgid "Tanker groups this supervisor looks after"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_tanker_group__vehicle_ids
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_group_form
 msgid "Tankers"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model_terms:ir.actions.act_window,help:KSW_water_delivery.action_water_delivery_my_notes
@@ -3243,12 +3539,14 @@ msgid "This branch already has a revenue account for this product."
 msgstr ""
 
 #. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_counter_form
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_form
 msgid ""
 "This branch is set so that drivers start their own\n"
 "                        deliveries. Switch it to <b>Dispatcher dispatches,\n"
 "                        driver confirms</b> before dispatching."
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #. odoo-python
@@ -3271,12 +3569,14 @@ msgid "This client has no approved location yet, so no note can be issued."
 msgstr ""
 
 #. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_counter_form
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_form
 msgid ""
 "This client has no approved location yet. The driver\n"
 "                        will be asked to send it from the site, and can deliver\n"
 "                        once a supervisor approves it."
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.constraint,message:KSW_water_delivery.constraint_ksw_water_client_branch_partner_branch_uniq
@@ -3341,18 +3641,28 @@ msgid "Timed out looking for your location."
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-javascript
+#: code:addons/KSW_water_delivery/static/src/counter/desk.xml:0
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_cash_amount
 msgid "To Collect"
 msgstr ""
 
+
+
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_search
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_search
 msgid "Today"
 msgstr ""
 
+
 #. module: KSW_water_delivery
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_list
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__amount_total
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_cash_settlement_form
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_cash_settlement_list
 msgid "Total"
 msgstr ""
 
@@ -3378,7 +3688,11 @@ msgstr ""
 msgid "Trip Volume (m³)"
 msgstr ""
 
+
 #. module: KSW_water_delivery
+#. odoo-javascript
+#: code:addons/KSW_water_delivery/static/src/counter/counter.js:0
+#: code:addons/KSW_water_delivery/static/src/counter/desk.js:0
 #: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_water_capture__entered_uom__trip
 #: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_water_delivery_wizard__entered_uom__trip
 #: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_water_dispatch__entered_uom__trip
@@ -3386,21 +3700,31 @@ msgstr ""
 msgid "Trips"
 msgstr ""
 
+
+
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_form
 msgid "Try Again"
 msgstr ""
 
+
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_search
 msgid "Type"
 msgstr ""
 
+
 #. module: KSW_water_delivery
 #. odoo-python
 #: code:addons/KSW_water_delivery/models/ksw_water_capture.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 msgid "Unknown client"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_form
@@ -3428,10 +3752,15 @@ msgid "Uuid"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__amount_tax
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement_line__amount_tax
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking__x_amount_tax
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_list
 msgid "VAT"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model,name:KSW_water_delivery.model_ksw_fleet_vehicle
@@ -3444,18 +3773,24 @@ msgid "Vehicle Cost Centre"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_water_location_request__state__pending
-#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_search
 #: model:ir.model.fields.selection,name:KSW_water_delivery.selection__res_partner__x_water_location_state__pending
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_search
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_search
 msgid "Waiting for Approval"
 msgstr ""
 
+
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_water_capture__state__held
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_search
 msgid "Waiting for Review"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__note_held
@@ -3469,9 +3804,10 @@ msgstr ""
 
 #. module: KSW_water_delivery
 #: model:ir.model,name:KSW_water_delivery.model_stock_warehouse
-#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_branch_list
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_branch_form
 msgid "Warehouse"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_hr_employee__x_water_client_ids
@@ -3539,6 +3875,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__website_message_ids
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__website_message_ids
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__website_message_ids
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__website_message_ids
 msgid "Website Messages"
 msgstr ""
 
@@ -3546,6 +3883,7 @@ msgstr ""
 #: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_capture__website_message_ids
 #: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_dispatch__website_message_ids
 #: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_location_request__website_message_ids
+#: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_cash_settlement__website_message_ids
 msgid "Website communication history"
 msgstr ""
 
@@ -3601,8 +3939,11 @@ msgstr ""
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking_type__x_issue_mode
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_branch_form
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_branch_list
 msgid "Who Starts a Delivery"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_wizard_form
@@ -3879,9 +4220,13 @@ msgid "<strong>Delivery Notes</strong>"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.report_invoice_document_water_notes
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_list
 msgid "Amount"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_account_move_line__x_water_grouped
@@ -3894,9 +4239,13 @@ msgid "Every tanker"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.report_invoice_document_water_notes
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_list
 msgid "Note"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_revenue_account__vehicle_id
@@ -3963,9 +4312,11 @@ msgid "Client Locations to Approve"
 msgstr ""
 
 #. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking__x_wn_when
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_form
 msgid "Delivered At"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.actions.act_window,name:KSW_water_delivery.action_water_captures_waiting
@@ -3974,11 +4325,16 @@ msgid "Deliveries to Review"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-javascript
+#: code:addons/KSW_water_delivery/static/src/counter/counter.js:0
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_wizard_form
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_invoice_wizard_form
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_reset_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_setup_form
 msgid "Discard"
 msgstr ""
+
+
 
 #. module: KSW_water_delivery
 #: model:ir.actions.act_window,name:KSW_water_delivery.action_water_dispatches_waiting
@@ -4033,17 +4389,24 @@ msgid "Timing and App"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__x_is_pending_my_action
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__x_is_pending_my_action
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_is_pending_my_action
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__x_is_pending_my_action
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_pending_mixin__x_is_pending_my_action
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_review_mixin__x_is_pending_my_action
 #: model:ir.ui.menu,name:KSW_water_delivery.menu_water_delivery_waiting
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_search
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_cash_settlement_search
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_search
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_search
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_search
 msgid "Waiting for Me"
 msgstr ""
+
+
 
 #. module: KSW_water_delivery
 #: model:ir.model,name:KSW_water_delivery.model_ksw_water_pending_mixin
@@ -4123,8 +4486,12 @@ msgstr ""
 #. module: KSW_water_delivery
 #. odoo-python
 #: code:addons/KSW_water_delivery/models/ksw_water_capture.py:0
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 msgid "trips"
 msgstr ""
+
+
 
 #. module: KSW_water_delivery
 #. odoo-python
@@ -4241,9 +4608,12 @@ msgid "Clients and Their Locations"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_list
 msgid "Located On"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #. odoo-python
@@ -4257,10 +4627,13 @@ msgid "No water clients"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model:ir.model.fields.selection,name:KSW_water_delivery.selection__res_partner__x_water_location_state__missing
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_search
 msgid "Not Located"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #. odoo-python
@@ -4269,11 +4642,15 @@ msgid "Only a supervisor can reset a client location."
 msgstr ""
 
 #. module: KSW_water_delivery
-#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_list
+#. odoo-python
 #: code:addons/KSW_water_delivery/models/water_client_location.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_list
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_reset_wizard_form
 msgid "Reset Location"
 msgstr ""
+
+
 
 #. module: KSW_water_delivery
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_list
@@ -4284,10 +4661,13 @@ msgid ""
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_res_partner__x_is_water_client
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_res_users__x_is_water_client
 msgid "Water Client"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #. odoo-python
@@ -4296,10 +4676,13 @@ msgid "Approved on %(date)s by %(user)s"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_res_partner__x_water_location_last_change
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_res_users__x_water_location_last_change
 msgid "Last Change"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_reset_wizard__reason
@@ -4320,9 +4703,12 @@ msgid "Reset"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__reset_by
 msgid "Reset By"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model,name:KSW_water_delivery.model_ksw_water_location_reset_wizard
@@ -4330,9 +4716,12 @@ msgid "Reset Client Location"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__reset_on
 msgid "Reset On"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__reset_reason
@@ -4346,10 +4735,13 @@ msgid "Reset on %(date)s by %(user)s"
 msgstr ""
 
 #. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
 #: model:ir.model.fields.selection,name:KSW_water_delivery.selection__res_partner__x_water_location_state__reset
 #: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_client_location_search
 msgid "Reset, to Pin Again"
 msgstr ""
+
 
 #. module: KSW_water_delivery
 #: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_water_location_request__source__office
@@ -4405,3 +4797,2252 @@ msgstr ""
 #: code:addons/KSW_water_delivery/models/ksw_water_location_request.py:0
 msgid "Notified: %s."
 msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_cash_settlement.py:0
+msgid "%s has no cash till. Set it on the branch."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_move_form_water
+msgid "<span class=\"o_stat_text\">Cash Settlement</span>"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_cash_settlement_form
+msgid "<span class=\"o_stat_text\">Journal Entry</span>"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_cash_settlement.py:0
+msgid "A posted settlement cannot be deleted. Reopen it first."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_cash_settlement.py:0
+msgid "A settlement is changed with its buttons only. For another month, create that month's settlement."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_cash_settlement__date_from
+msgid "Any day of the month to settle."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__amount_untaxed
+msgid "Before VAT"
+msgstr ""
+
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_form
+msgid "Booked at month end"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_cash_settlement.py:0 model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__dispatch_ids model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__note_count model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement_line__note_count model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_cash_settlement_form
+msgid "Cash Notes"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_res_company__x_cash_sales_account_id model:ir.model.fields,field_description:KSW_water_delivery.field_res_config_settings__x_cash_sales_account_id
+msgid "Cash Sales Account"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.actions.act_window,name:KSW_water_delivery.action_water_cash_settlement model:ir.model,name:KSW_water_delivery.model_ksw_water_cash_settlement model:ir.model.fields,field_description:KSW_water_delivery.field_account_bank_statement_line__x_cash_settlement_ids model:ir.model.fields,field_description:KSW_water_delivery.field_account_move__x_cash_settlement_ids model:ir.ui.menu,name:KSW_water_delivery.menu_water_cash_settlement model_terms:ir.ui.view,arch_db:KSW_water_delivery.res_config_settings_view_form_cash_settlement model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_cash_settlement_form
+msgid "Cash Sales Settlement"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model,name:KSW_water_delivery.model_ksw_water_cash_settlement_line
+msgid "Cash Sales Settlement: Branch"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_cash_settlement_id
+msgid "Cash Settlement"
+msgstr ""
+
+
+#. module: KSW_water_delivery
+#: model_terms:ir.actions.act_window,help:KSW_water_delivery.action_water_cash_settlement
+msgid ""
+"Cash delivery notes post nothing until the month is settled. One entry then books each\n"
+"               branch till, its cash sales and the VAT."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_cash_settlement.py:0
+msgid "Cash sales %(month)s"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_cash_settlement.py:0
+msgid "Cash sales %(month)s, %(branch)s"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,help:KSW_water_delivery.field_res_company__x_cash_sales_vat_account_id model:ir.model.fields,help:KSW_water_delivery.field_res_config_settings__x_cash_sales_vat_account_id
+msgid "Credited with the VAT of the month's cash sales. Empty: the tax's own account."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,help:KSW_water_delivery.field_res_company__x_cash_sales_account_id model:ir.model.fields,help:KSW_water_delivery.field_res_config_settings__x_cash_sales_account_id
+msgid "Credited with the month's cash sales of every branch, before VAT."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_cash_settlement__waiting_count
+msgid "Delivered cash notes up to this month that no settlement holds yet."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__date_from model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_cash_settlement_list
+msgid "Month"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.res_config_settings_view_form_cash_settlement
+msgid "Month-End Accounts"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_cash_settlement.py:0
+msgid "Month-end settlement of %(count)s cash delivery notes: %(name)s."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.actions.act_window,help:KSW_water_delivery.action_water_cash_settlement
+msgid "No cash sales settled yet"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,help:KSW_water_delivery.field_stock_picking_type__x_cash_sale_journal_id model:ir.model.fields,help:KSW_water_delivery.field_stock_warehouse__x_cash_sale_journal_id
+msgid "No longer used: cash sales are booked by the month-end settlement."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_cash_settlement.py:0
+msgid "Only Water Delivery Billing posts the settlement."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_cash_settlement.py:0
+msgid "Only Water Delivery Billing prepares the settlement."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_cash_settlement.py:0
+msgid "Only the Accounting Administrator reopens a posted settlement."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,help:KSW_water_delivery.field_sale_order__x_water_cash
+msgid "Paid at the desk and booked by the month-end cash settlement: never invoiced."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_cash_settlement_form
+msgid "Post Settlement"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_cash_settlement_form
+msgid "Post this month's cash sales to the ledger?"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_water_cash_settlement__state__posted model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_cash_settlement_search
+msgid "Posted"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__posted_by
+msgid "Posted By"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__posted_on
+msgid "Posted On"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__date_to
+msgid "Posting Date"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_cash_settlement_form
+msgid "Refresh"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_cash_settlement_form
+msgid "Reopen"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_cash_settlement.py:0
+msgid "Reopened. Entry cancelled:"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_cash_settlement.py:0
+msgid "Set the Cash Sales Account first: Settings ▸ Accounting ▸ Cash Sales Settlement."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement_line__settlement_id
+msgid "Settlement"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement_line__tax_ids
+msgid "Tax"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,help:KSW_water_delivery.field_stock_picking_type__x_cash_journal_id model:ir.model.fields,help:KSW_water_delivery.field_stock_warehouse__x_cash_journal_id
+msgid "The branch till. The month-end cash settlement is booked to its account."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_cash.py:0
+msgid "The cash of a sale is changed only by dispatching it, or by sending it back to draft."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_cash_settlement.py:0
+msgid "The cash sales of %s carry more than one tax. Only one VAT rate per product can be settled."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_cash_settlement_form
+msgid "The journal entry will be cancelled and the settlement goes back to To Post."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_cash_settlement__date_to
+msgid "The last day of the month."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_cash_settlement.py:0
+msgid "The month is not over yet: post it from %s."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,help:KSW_water_delivery.field_ksw_water_dispatch__x_cash_settlement_id
+msgid "The month-end settlement that books this sale. Empty: not booked yet."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_cash.py:0
+msgid "The till %s has no cash account. Set it in Accounting ▸ Configuration ▸ Journals."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_cash_settlement.py:0
+msgid "There are no cash notes to settle for this month."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_cash_settlement.py:0
+msgid "This entry is the cash sales settlement %s. Use Reopen on the settlement instead."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.constraint,message:KSW_water_delivery.constraint_ksw_water_cash_settlement_month_uniq
+msgid "This month already has its cash sales settlement."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_cash_settlement.py:0
+msgid "This settlement is already posted."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement_line__till_account_id
+msgid "Till"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement_line__amount_total
+msgid "Till (with VAT)"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_water_cash_settlement__state__draft model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_cash_settlement_search
+msgid "To Post"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_res_company__x_cash_sales_vat_account_id model:ir.model.fields,field_description:KSW_water_delivery.field_res_config_settings__x_cash_sales_vat_account_id
+msgid "VAT on Cash Sales Account"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_cash_settlement__waiting_count
+msgid "Waiting Count"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_sale_order__x_water_cash
+msgid "Water Cash Sale"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.actions.server,name:KSW_water_delivery.cron_water_cash_settlement_ir_actions_server
+msgid "Water: Prepare Last Month's Cash Sales Settlement"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.res_config_settings_view_form_cash_settlement
+msgid "Where the month's water cash sales are booked, for every branch."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_cash_settlement_form
+msgid ""
+"more cash notes arrived after this\n"
+"                    settlement was prepared. Press Refresh to add them, or leave them for next month."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "%(hours)s h %(minutes)s min"
+msgstr ""
+
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+msgid "%(quantity)s %(unit)s at %(price)s, VAT included"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "%s days"
+msgstr ""
+
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_fleet_vehicle.py:0
+msgid ""
+"%s has no driver. The driver is handed the vehicle in Vehicle Custody; then "
+"set his clients here."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+#: code:addons/KSW_water_delivery/static/src/counter/desk.js:0
+msgid "%s in hand"
+msgstr ""
+
+
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_fleet_vehicle.py:0
+msgid ""
+"%s is not in your team, so you cannot change his clients. Ask his own "
+"supervisor."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "%s min"
+msgstr ""
+
+
+#. module: KSW_water_delivery
+#. odoo-javascript
+#: code:addons/KSW_water_delivery/static/src/counter/counter.js:0
+msgid "%s: sent to the driver"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-javascript
+#: code:addons/KSW_water_delivery/static/src/counter/counter.js:0
+msgid "%s: sold and delivered"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_form
+msgid "<b>The driver could not deliver:</b>"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_form
+msgid "<span class=\"o_stat_text\">Delivery Note</span>"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_form
+msgid "<span class=\"text-muted\"> · </span>"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "Also With This Driver"
+msgstr ""
+
+
+#. module: KSW_water_delivery
+#. odoo-javascript
+#: code:addons/KSW_water_delivery/static/src/counter/desk.xml:0
+msgid "Billed to the client at month end"
+msgstr ""
+
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_search
+msgid "Came Back"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_can_open_note
+msgid "Can Open the Delivery Note"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_search
+msgid "Cash Today"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+msgid "Cash, at the desk"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_counter_form
+msgid "Choose the client first"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_board_client
+msgid "Client Name"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model,name:KSW_water_delivery.model_res_company
+msgid "Companies"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model,name:KSW_water_delivery.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+msgid "Customer's Tanker"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_search
+msgid "Delivered Today"
+msgstr ""
+
+
+#. module: KSW_water_delivery
+#: model_terms:ir.actions.act_window,help:KSW_water_delivery.action_water_location_requests
+msgid ""
+"Drivers and the Location Setter send a client's location from\n"
+"               the site with the 📍 button in the Water app. A client needs an approved location\n"
+"               before any delivery note can be issued for it."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_search
+msgid "Entered By"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_fleet_vehicle.py:0
+msgid ""
+"From Water Delivery you can only change the clients, the branch and the trip"
+" volume of a tanker. The driver changes in Vehicle Custody; ask fleet/HR to "
+"change anything else."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_desk_last_note
+msgid "Last Sale in Words"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_counter_form
+msgid "More details"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_counter_form
+msgid "Name or number of the client"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.actions.act_window,help:KSW_water_delivery.action_water_dispatches
+msgid ""
+"New opens the counter: the client, what to deliver and the\n"
+"               driver. The driver sees it in his app and confirms it at the\n"
+"               client's site."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+msgid "No driver yet"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_search
+msgid "Not Sent Yet"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.actions.act_window,help:KSW_water_delivery.action_water_dispatches
+msgid "Nothing is out, and nothing was sold today"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-javascript
+#: code:addons/KSW_water_delivery/static/src/counter/desk.xml:0
+msgid "Nothing to collect"
+msgstr ""
+
+
+#. module: KSW_water_delivery
+#. odoo-javascript
+#: code:addons/KSW_water_delivery/static/src/counter/counter.js:0
+#: code:addons/KSW_water_delivery/static/src/counter/desk.js:0
+#: code:addons/KSW_water_delivery/static/src/counter/desk.xml:0
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_search
+msgid "On Account"
+msgstr ""
+
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+msgid "On account"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_board_late
+msgid "Out Since Before Today"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_counter_form
+msgid "Payment"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_sale_note
+msgid "Price Said"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_product_code
+msgid "Product Code"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_product_name
+msgid "Product Name"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_product_unit
+msgid "Product Unit"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_board_qty
+msgid "Quantity Sold"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+msgid "Sale"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model,name:KSW_water_delivery.model_sale_order
+msgid "Sales Order"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-javascript
+#: code:addons/KSW_water_delivery/static/src/counter/counter.js:0
+msgid "Sell"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+msgid "Sent to a driver and not delivered yet"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.actions.act_window,help:KSW_water_delivery.action_water_tankers
+msgid ""
+"Set each tanker's branch, trip volume and its driver's clients\n"
+"               here. The driver is handed a vehicle in Vehicle Custody (Change a\n"
+"               Driver); the Water app then uses that tanker automatically."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_form
+msgid "Sold By"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_form
+msgid "Sold On"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_form
+msgid "Sold at the Desk"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-javascript
+#: code:addons/KSW_water_delivery/static/src/counter/counter.js:0
+msgid ""
+"Take %(amount)s in cash. The customer's tanker collects %(quantity)s of "
+"%(product)s now."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_board_driver_note
+msgid "Tanker and Time"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-javascript
+#: code:addons/KSW_water_delivery/static/src/counter/counter.js:0
+msgid ""
+"The customer's tanker collects %(quantity)s of %(product)s now, on the "
+"client's account."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/ksw_fleet_vehicle.py:0
+msgid ""
+"The driver of a tanker changes in Vehicle Custody (Change a Driver), not "
+"from Water Delivery."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_trip_allowed
+msgid "Trips Can Be Entered"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_unit_name
+msgid "Unit"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model,name:KSW_water_delivery.model_res_users
+msgid "User"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_usual_qtys
+msgid "Usual Quantities"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model,name:KSW_water_delivery.model_ksw_water_review_mixin
+msgid "Water Delivery: Reviewed by the Supervisor"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_board_when
+msgid "When"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_counter_form
+msgid "Who takes it"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_search
+msgid "With Drivers"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+msgid "With the Driver For"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_desk_cash
+msgid "Your Cash Today"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_desk_last_id
+msgid "Your Last Sale"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_desk_count
+msgid "Your Sales Today"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+msgid "came back: %s"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+msgid "for %s"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+msgid "free"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+msgid "in %s sales"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_counter_form
+msgid "or press Enter"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+msgid "still a draft"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+msgid "the driver could not deliver"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_counter.py:0
+msgid "the oldest for %s"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_board_client_note
+msgid "Buyer and Phone"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_board_driver
+msgid "Who Delivers"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-javascript
+#: code:addons/KSW_water_delivery/static/src/counter/desk.xml:0
+msgid "Answered"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-javascript
+#: code:addons/KSW_water_delivery/static/src/counter/desk.xml:0
+msgid "Choose another driver"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-javascript
+#: code:addons/KSW_water_delivery/static/src/counter/desk.js:0
+msgid "Choose the client"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-javascript
+#: code:addons/KSW_water_delivery/static/src/counter/desk.js:0
+msgid "Choose the driver"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-javascript
+#: code:addons/KSW_water_delivery/static/src/counter/desk.js:0
+msgid "Choose the product"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_driver_choices
+msgid "Drivers to Choose From"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-javascript
+#: code:addons/KSW_water_delivery/static/src/counter/desk.xml:0
+msgid "Enter"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-javascript
+#: code:addons/KSW_water_delivery/static/src/counter/desk.js:0
+msgid "Enter the quantity"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-javascript
+#: code:addons/KSW_water_delivery/static/src/counter/desk.xml:0
+msgid "No driver has a tanker of this branch"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-javascript
+#: code:addons/KSW_water_delivery/static/src/counter/desk.xml:0
+msgid "No driver of this branch by that number or name"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_branch_given
+msgid "Only One Branch"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_dispatch__x_quick_qtys
+msgid "Quantities in One Press"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_counter_form
+msgid "Sale Type"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-javascript
+#: code:addons/KSW_water_delivery/static/src/counter/desk.js:0
+msgid "Send to the Driver"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_dispatch_counter_form
+msgid "Tanker number or driver name"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid ""
+"%(driver)s is also on %(tankers)s. The driver app stops a driver who is on "
+"two tankers: leave him the one he drives (Vehicle Custody, Change a Driver)."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "%s clients"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "%s deliveries"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "%s dispatches"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid ""
+"%s has no login, so he cannot open the driver app and no desk can send him a"
+" dispatch. Ask IT for his login."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "%s without a price"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "1 client"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "1 delivery"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "1 dispatch"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "A driver is handed a vehicle in Vehicle Custody (Change a Driver)"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "A driver is on it, and something stops him from delivering"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "A driver who can use the driver app, and a branch"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.actions.act_window,help:KSW_water_delivery.action_water_tankers
+msgid ""
+"A tanker's branch and trip volume are changed in its row; its\n"
+"               driver's clients under Set Up. The driver is handed a vehicle in\n"
+"               Vehicle Custody (Change a Driver); the Water app then uses that\n"
+"               tanker automatically."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "All"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "All deliveries of this tanker"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "Also on %s"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "And %s more"
+msgstr ""
+
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_fleet_vehicle__x_wt_can_set_up
+msgid "Can Set Up"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "Change a Driver"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-javascript
+#: code:addons/KSW_water_delivery/static/src/tankers/tankers.xml:0
+msgid "Change this driver's clients"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "Choose the branch whose delivery notes it writes."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_fleet_vehicle__x_wt_clients_note
+msgid "Clients Remarks"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_fleet_vehicle__x_wt_clients_tone
+msgid "Clients Tone"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_fleet_vehicle__x_wt_last_note
+msgid "Deliveries Today"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "Deliveries of %s"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_fleet_vehicle__x_water_state
+msgid "Delivery Status"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "Driver App"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_fleet_vehicle__x_wt_driver_note
+msgid "Driver Remarks"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_fleet_vehicle__x_wt_driver
+msgid "Driver or None"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_fleet_vehicle__x_wt_clients
+msgid "Driver's Own Clients"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "Employee No."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "Has a login"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "His login has no Driver role"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "Holds the Vehicle Since"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "In Hand Now"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid ""
+"Its delivery notes are numbered under %s until a branch is chosen, and only "
+"that desk can dispatch it."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "Last Deliveries"
+msgstr ""
+
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_fleet_vehicle__x_wt_last
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_list
+msgid "Last Delivery"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_setup_form
+msgid "Leave empty: he delivers to every client of his branch"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "Login without the Driver role"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_fleet_vehicle__x_water_state__gap_login
+msgid "No App Login"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "No app login"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "No branch"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "No driver"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_setup_form
+msgid ""
+"No driver: the clients belong to the driver, who is handed this tanker in "
+"Vehicle Custody."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "No list of his own: he delivers to every client of %s."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "No list of his own: he delivers to every client of his branch."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "No login"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "No login for the driver app"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "No price: the driver app does not offer it"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "No. %s"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid ""
+"Nobody drives it. A driver is handed the vehicle in Vehicle Custody (Change "
+"a Driver)."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "Phone"
+msgstr ""
+
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "Plate"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "Pulled By"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "Pulls"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+#: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_fleet_vehicle__x_water_state__ready
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_search
+msgid "Ready"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,help:KSW_water_delivery.field_ksw_fleet_vehicle__x_water_state
+msgid ""
+"Ready: the tanker has a driver who can use the driver app, and a branch. "
+"Otherwise the one thing that stops it."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_setup_form
+msgid "Save"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "Set Up"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "Set Up %s"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_fleet_vehicle__x_water_state__tedder
+msgid "Tedder"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_setup_form
+msgid "The Driver's Own Clients"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_setup_form
+msgid ""
+"The list is the driver's: it follows him to another tanker. A client with no"
+" price of its own is not offered by the driver app."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid ""
+"The login of %s has no Driver role in Water Delivery, so no desk can send "
+"him a dispatch. Ask IT to give it."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_search
+msgid "To Set Up"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_list
+msgid "Trip (m³)"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "Trip Volume"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_fleet_vehicle__x_water_state__gap_double
+msgid "Two Tankers"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "Two tankers"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "Vehicle Page"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_hr_employee__x_water_vehicle_ids
+msgid "Vehicles Driven"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "What Is Missing"
+msgstr ""
+
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_tanker_search
+msgid "With a Driver"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "and %s tedders"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "can deliver"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "nobody drives them"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "%s other vehicles"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "1 other vehicle"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid ""
+"A vehicle of the type Other that is in no tanker group: nothing is asked of "
+"it here. To deliver water with it, add it to a tanker group (Employees, "
+"Configuration, Tanker Groups)."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "Not a Tanker"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields.selection,name:KSW_water_delivery.selection__ksw_fleet_vehicle__x_water_state__vehicle
+msgid "Other Vehicle"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "Why"
+msgstr ""
+
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_tankers.py:0
+msgid "and 1 tedder"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "%(names)s +%(more)s"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "%(phone)s on the phone, %(note)s on the note"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+msgid "%(trips)s trips (%(quantity)s)"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+msgid "%s before VAT"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "%s from the client"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "%s km"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "%s later"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "%s m"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+msgid "%s m from the client"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "%s off ours"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "%s with other supervisors"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+msgid ""
+"A supervisor accepts or rejects it in Water Delivery ▸ Waiting for Me ▸ "
+"Deliveries to Review."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid ""
+"A supervisor approves the pin in Water Delivery ▸ Clients ▸ Client "
+"Locations."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Accuracy"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__x_lr_sender_note
+msgid "Accuracy in Words"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Approved Today"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "At the approved location"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking__x_wn_amount_note
+msgid "Before VAT in Words"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Before You Approve"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_branch_list
+msgid "Books To"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking__x_wn_client_note
+msgid "Branch and Buyer"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__x_ad_when
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_capture_list
+msgid "Captured"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking_type__x_wb_cash
+msgid "Cash Sales in Words"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking_type__x_wb_till
+msgid "Cash Till in Words"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Check"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "City"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__x_lr_client_note
+msgid "Client's Branches"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+msgid "Connection"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Corrected before approval"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking_type__x_wb_cost_centre
+msgid "Cost Centre in Words"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking__x_wn_unit
+msgid "Delivered Unit"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Delivered, and issued outside the client's range or with no position"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Delivery Notes: %s"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking_type__x_wb_dispatchers
+msgid "Dispatchers in Words"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__x_ad_client_note
+msgid "Distance in Words"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_search
+msgid "Drivers at a Site"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__x_ad_unit
+msgid "Entered Unit"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Fix the reason (almost always a missing rate), then Try Again."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: model:ir.model.fields.selection,name:KSW_water_delivery.selection__stock_picking__x_wn_state__held
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_search
+msgid "Held for Review"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "How"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__x_ad_when_note
+msgid "How It Was Sent"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields.selection,name:KSW_water_delivery.selection__stock_picking__x_wn_state__issued
+msgid "Issued"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+msgid "Issued offline, sent later"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+msgid "Issued, signed where a signature is required, and not invoiced yet"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+msgid "It is not invoiced: the signature is what the client pays against."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Its position was not confirmed."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_search
+msgid "Last Month"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Location History"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking_type__x_wb_proof
+msgid "Location Rule in Words"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_res_partner__x_wc_state_tone
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_res_users__x_wc_state_tone
+msgid "Location Tone"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "No delivery note can be issued for this client."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "No location was ever sent for this client."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields.selection,name:KSW_water_delivery.selection__stock_picking__x_wn_state__open
+msgid "Not Issued"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+msgid "Not asked for at this branch"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Not recorded"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Not set up"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+msgid "Not signed"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__x_ad_note_name
+msgid "Note Number"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Nothing delivered to this client yet."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid ""
+"Nothing: the driver pins it from the Water app at his first delivery there, "
+"and a supervisor approves the pin."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Off the usual route"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "On"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Open the Map"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid ""
+"Open the map: the pin must be at the client's site. The position can be "
+"corrected on the request's page first."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Phone's Clock"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Position"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Position not recorded"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Position recorded"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+msgid "Proof"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_branch_form
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_branch_list
+msgid "Proof at the Client"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking_type__x_wb_proof_note
+msgid "Proof in Words"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Rate Changed"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Reached Us"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Recorded"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Route"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_location_request_list
+msgid "Sent By"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Sent from the Site"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Set up"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+msgid "Signed Where"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__x_ad_state_note
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_location_request__x_lr_state_note
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking__x_wn_state_note
+msgid "Status Remarks"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_ksw_water_capture__x_ad_driver_note
+msgid "Tanker of the Delivery"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking__x_wn_driver_note
+msgid "Tanker of the Note"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_branch_form
+msgid "The Branch"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "The Settings administrator"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+msgid "The client has not signed this note."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "The dispatcher"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "The driver"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "The next driver there pins it again; a supervisor approves the pin."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "The rate changed between the capture and the note"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid ""
+"The water was delivered and the note exists. Accepting issues the note; "
+"rejecting cancels it and needs a written reason, on its own page."
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_search
+msgid "This Month and Not Yet Invoiced"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_branch_form
+msgid ""
+"This branch sells no cash yet. Setting it up gives the branch\n"
+"                                its cash customer; its cash prices are then entered in Client Rates."
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: model:ir.model.fields.selection,name:KSW_water_delivery.selection__stock_picking__x_wn_state__to_invoice
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_delivery_note_search
+msgid "To Invoice"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Until Then"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model,name:KSW_water_delivery.model_ksw_water_page_mixin
+msgid "Water Delivery: Worklist Page"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "What It Means"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+msgid "What Was Delivered"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "What the Phone Said"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "What to Do"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Where It Stands"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Where It Was Captured"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+msgid "Where It Was Issued"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model_terms:ir.ui.view,arch_db:KSW_water_delivery.view_water_branch_form
+msgid "Where Its Sales Are Booked"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Who Decides"
+msgstr ""
+
+#. module: KSW_water_delivery
+#: model:ir.model.fields,field_description:KSW_water_delivery.field_stock_picking_type__x_wb_starter
+msgid "Who Starts, in Words"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Why It Waits"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Why It Was Rejected"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Why Rejected"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "Why Reset"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "a driver can be sent to"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "accepted by %s"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "approved in Client Locations"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "ask the administrator"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "at once"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "by %s"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+msgid "cannot be invoiced yet"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+msgid "decided in App Deliveries"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "fix the reason, then Try Again"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+msgid "for %s clients"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+msgid "issued offline"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "no dispatcher named"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "no note can be issued until approved"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "no position recorded"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "no signature"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "off the usual route"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "pinned at the first delivery"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "rate changed since"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "reached us %s later"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "signature required"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+msgid "signed at the depot"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+msgid "the client has not signed"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "the driver waits at the site"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_notes.py:0
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "waits for a supervisor"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "within %s"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "within %s m"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "yours to accept or reject"
+msgstr ""
+
+#. module: KSW_water_delivery
+#. odoo-python
+#: code:addons/KSW_water_delivery/models/water_pages.py:0
+msgid "yours to check on the map"
+msgstr ""
+

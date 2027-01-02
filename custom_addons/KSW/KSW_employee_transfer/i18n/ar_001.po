@@ -1433,8 +1433,8 @@ msgstr "النقل لدى الموارد البشرية"
 #: model:ir.model.fields,help:KSW_employee_transfer.field_ksw_employee_release_decision_wizard__effective_date
 msgid ""
 "Transfer: the day he starts in the new department. End of service: his "
-"termination date."
-msgstr "النقل: يوم بدئه في القسم الجديد. نهاية الخدمة: تاريخ انتهاء خدمته."
+"last working day."
+msgstr "النقل: يوم بدئه في القسم الجديد. نهاية الخدمة: آخر يوم عمل له."
 
 #. module: KSW_employee_transfer
 #: model:ir.model.fields.selection,name:KSW_employee_transfer.selection__ksw_employee_release_line__status__transferred

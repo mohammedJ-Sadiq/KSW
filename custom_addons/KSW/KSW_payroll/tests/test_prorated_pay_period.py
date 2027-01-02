@@ -274,7 +274,8 @@ class TestProratedPayPeriodUnit(_ProratedCommon):
                 slip = self._slip(emp, date(2026, 7, 1), date(2026, 7, 31),
                                   leave)
                 slip.compute_sheet()
-                self.assertIn('12 days %s' % reason,
+                # An end of service is dated on the last day worked: paid.
+                self.assertIn('%d days %s' % (11 if eos else 12, reason),
                               self._wd(slip, 'OFF_PERIOD').name)
 
     # ------------------------------------------------------------------

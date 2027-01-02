@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- A driver's clients in a row. For whoever may change them the first
+         line is the way to the Set Up dialog, and says so with a pencil that
+         is always there (never only on hover). -->
+    <t t-name="KSW_water_delivery.TankerClients">
+        <div t-if="main" class="o_ksw_cell o_ksw_wt_clients" t-attf-class="is_{{ tone }}">
+            <div class="o_ksw_cell_main">
+                <a t-if="canChange" href="#" class="o_ksw_wt_clients_open"
+                   title="Change this driver's clients" t-on-click="onChange">
+                    <span t-esc="main"/> <i class="fa fa-pencil"/>
+                </a>
+                <span t-else="" t-esc="main"/>
+            </div>
+            <div t-if="note" class="o_ksw_cell_sub o_ksw_cell_text" t-att-title="note" t-esc="note"/>
+        </div>
+    </t>
+
+</templates>

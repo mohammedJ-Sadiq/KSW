@@ -1,36 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <!-- Columns in the order of the BAS report, then the cost centres and the
-         two multipliers. The group header carries the count (عدد الردود for
-         tanker water) and the sums. -->
+    <!-- A handful of columns that fit the page, each cell carrying two lines
+         (the report kit, KSW_report_kit): the note and where it was issued,
+         the customer and his account, the item and its code, the quantity and
+         its unit, the amount and the unit price, who drove and in what, and
+         the two multipliers side by side. A click on a line opens it beside
+         the list, with where the same note is found in Odoo; every other
+         field stays one tick away in the column chooser.
+
+         The group header carries the sums: under a driver, the two
+         multipliers summed are his weighted load counts. -->
     <record id="view_item_movement_line_list" model="ir.ui.view">
         <field name="name">ksw.bas.item.movement.line.list</field>
         <field name="model">ksw.bas.item.movement.line</field>
         <field name="arch" type="xml">
-            <list string="Item Movement" create="0" edit="0" delete="0"
-                  decoration-warning="factors_differ" decoration-danger="invoice_factor_missing">
-                <field name="date"/>
-                <field name="document"/>
-                <field name="branch_id" optional="show"/>
-                <field name="warehouse" optional="hide"/>
-                <field name="customer_name"/>
-                <field name="item_name" optional="show"/>
-                <field name="quantity" sum="Total"/>
-                <field name="unit" optional="hide"/>
-                <field name="price" optional="hide"/>
-                <field name="amount" sum="Total" optional="show"/>
-                <field name="tax_amount" sum="Total" optional="hide"/>
-                <field name="total" sum="Total" optional="hide"/>
-                <field name="vehicle_account_id" optional="show"/>
-                <field name="vehicle_cost_centre" optional="hide"/>
-                <field name="driver_account_id" optional="show"/>
-                <field name="driver_cost_centre" optional="hide"/>
-                <field name="customer_factor" sum="Total"/>
-                <field name="invoice_factor" sum="Total"/>
-                <field name="factor_difference" sum="Total" optional="hide"/>
+            <list string="Item Movement" js_class="ksw_report_list" create="0" edit="0" delete="0">
+                <!-- Carried for the cells; never columns of their own. -->
+                <field name="delivery_id" column_invisible="1"/>
                 <field name="factors_differ" column_invisible="1"/>
                 <field name="invoice_factor_missing" column_invisible="1"/>
+
+                <field name="date" widget="ksw_rk_date"/>
+                <field name="document" widget="ksw_rk_document"
+                       options="{'open': 'action_open_delivery', 'when': 'delivery_id', 'sub': ['branch_id', 'warehouse'], 'width': [124]}"/>
+                <field name="customer_name" widget="ksw_rk_item" options="{'code': 'customer_code'}"/>
+                <field name="item_name" widget="ksw_rk_item"/>
+                <field name="quantity" sum="Total" widget="ksw_rk_qty" options="{'unit': 'unit', 'width': 88}"/>
+                <field name="amount" sum="Total" widget="ksw_rk_amount"
+                       options="{'price': 'price', 'unit': 'unit', 'width': 112}"/>
+                <field name="driver_account_id" string="Driver / Vehicle" widget="ksw_rk_stack"
+                       options="{'fallback': 'driver_cost_centre', 'bare': True, 'sub': [['vehicle_account_id', 'vehicle_cost_centre']]}"
+                       column_invisible="not context.get('ksw_bas_centres', True)"/>
+                <field name="invoice_factor" sum="Total" widget="ksw_bas_factor"
+                       options="{'compare': 'customer_factor', 'missing': 'invoice_factor_missing'}"
+                       column_invisible="not context.get('ksw_bas_factors', True)"/>
+                <field name="customer_factor" sum="Total" widget="ksw_bas_factor"
+                       column_invisible="not context.get('ksw_bas_factors', True)"/>
+
+                <!-- The wide table, one tick away. Also what the cells and
+                     the side panel read from. -->
+                <field name="branch_id" optional="hide"/>
+                <field name="warehouse" optional="hide"/>
+                <field name="customer_code" optional="hide"/>
+                <field name="item_code" optional="hide"/>
+                <field name="unit" optional="hide"/>
+                <field name="price" optional="hide"/>
+                <field name="tax_amount" sum="Total" optional="hide"/>
+                <field name="total" sum="Total" optional="hide"/>
+                <field name="vehicle_account_id" optional="hide"/>
+                <field name="vehicle_cost_centre" optional="hide"/>
+                <field name="driver_cost_centre" optional="hide"/>
+                <field name="factor_difference" sum="Total" optional="hide"/>
+                <field name="bas_key" optional="hide"/>
             </list>
         </field>
     </record>
@@ -47,51 +69,6 @@
         </field>
     </record>
 
-    <record id="view_item_movement_line_form" model="ir.ui.view">
-        <field name="name">ksw.bas.item.movement.line.form</field>
-        <field name="model">ksw.bas.item.movement.line</field>
-        <field name="arch" type="xml">
-            <form string="Item Movement Line" create="0" edit="0" delete="0">
-                <sheet>
-                    <group>
-                        <group string="Document">
-                            <field name="date"/>
-                            <field name="document"/>
-                            <field name="bas_key"/>
-                            <field name="branch_id"/>
-                            <field name="warehouse"/>
-                            <field name="customer_name"/>
-                            <field name="customer_code"/>
-                        </group>
-                        <group string="Item">
-                            <field name="item_code"/>
-                            <field name="item_name"/>
-                            <field name="quantity"/>
-                            <field name="unit"/>
-                            <field name="price"/>
-                            <field name="amount"/>
-                            <field name="tax_amount"/>
-                            <field name="total"/>
-                        </group>
-                        <group string="Cost Centres">
-                            <field name="vehicle_account_id"/>
-                            <field name="vehicle_cost_centre"/>
-                            <field name="driver_account_id"/>
-                            <field name="driver_cost_centre"/>
-                        </group>
-                        <group string="Multipliers">
-                            <field name="customer_factor"/>
-                            <field name="invoice_factor"/>
-                            <field name="factor_difference"/>
-                            <field name="factors_differ"/>
-                            <field name="invoice_factor_missing"/>
-                        </group>
-                    </group>
-                </sheet>
-            </form>
-        </field>
-    </record>
-
     <record id="view_item_movement_line_pivot" model="ir.ui.view">
         <field name="name">ksw.bas.item.movement.line.pivot</field>
         <field name="model">ksw.bas.item.movement.line</field>
@@ -101,6 +78,7 @@
                 <field name="quantity" type="measure"/>
                 <field name="customer_factor" type="measure"/>
                 <field name="invoice_factor" type="measure"/>
+                <field name="delivery_id" invisible="1"/>
             </pivot>
         </field>
     </record>
@@ -112,6 +90,7 @@
             <graph string="Item Movement" type="bar">
                 <field name="date" interval="day"/>
                 <field name="invoice_factor" type="measure"/>
+                <field name="delivery_id" invisible="1"/>
             </graph>
         </field>
     </record>

@@ -21,3 +21,21 @@ class TestOneBasCode(TransactionCase):
     def test_a_duplicated_contact_does_not_take_the_code(self):
         partner = self.env['res.partner'].create({'name': 'Original', 'ref': '120399004'})
         self.assertFalse(partner.copy().ref)
+
+    def test_an_item_kept_under_the_code_is_linked_not_made_again(self):
+        """The import knew an item by its BAS link only: one kept under the
+        same Internal Reference without the link got a twin (13037)."""
+        Product = self.env['product.product']
+        kept = Product.create({'name': 'Kept Already', 'default_code': 'KSWT-90001'})
+        row = {'code': 'KSWT-90001', 'IDSCR': 'من باس', 'IDSCR2': 'From BAS', 'IUNIT': '', 'ISPRICE': 5.0}
+        new = {'code': 'KSWT-90002', 'IDSCR': 'صنف جديد', 'IDSCR2': '', 'IUNIT': '', 'ISPRICE': 0.0}
+        result = self.env['ksw.bas.gl.import']._import_product_rows([row, new])
+        self.assertEqual((result['adopted'], result['created']), (1, 1))
+        self.assertEqual(Product.search([('default_code', '=', 'KSWT-90001')]), kept)
+        self.assertEqual(kept.x_bas_code, 'KSWT-90001')
+        # Its name and price stay as they were kept.
+        self.assertEqual(kept.name, 'Kept Already')
+        self.assertEqual(Product.search([('default_code', '=', 'KSWT-90002')]).x_bas_code, 'KSWT-90002')
+        # A second run changes nothing.
+        again = self.env['ksw.bas.gl.import']._import_product_rows([row, new])
+        self.assertEqual((again['adopted'], again['created']), (0, 0))

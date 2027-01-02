@@ -1,50 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <!-- The group header carries In / Out / Net. Grouped by item, Net is the
-         closing balance: the opening row plus everything that moved. -->
+    <!-- A handful of columns that fit the page, each cell carrying two lines:
+         what you look for on top, what explains it underneath (the report
+         kit, KSW_report_kit). Everything else a row knows is in the side
+         panel that opens when the row is clicked, and stays available as a
+         column from the column chooser (for an export, or for whoever wants
+         the wide table).
+
+         A column the run has nothing to say in is not shown: In for a month
+         of deliveries only, Balance for items whose stock is not tracked,
+         Value and Invoice for parts issued to the workshop.
+
+         The group header carries In / Out / Value, and under one item what
+         was left at the end of the period (stock_movement_list.js). -->
     <record id="view_stock_movement_line_list" model="ir.ui.view">
         <field name="name">ksw.stock.movement.line.list</field>
         <field name="model">ksw.stock.movement.line</field>
         <field name="arch" type="xml">
-            <list string="Stock Movement" create="0" edit="0" delete="0"
-                  decoration-muted="state == 'pending'"
-                  decoration-info="kind == 'opening'"
-                  decoration-bf="kind == 'opening'">
-                <field name="date"/>
+            <list string="Stock Movement" js_class="ksw_stock_movement_list"
+                  create="0" edit="0" delete="0"
+                  decoration-muted="state == 'pending'">
+                <!-- Carried for the cells; never columns of their own. -->
                 <field name="picking_id" column_invisible="1"/>
-                <field name="reference" widget="ksw_record_link"
-                       options="{'method': 'action_open_picking', 'when': 'picking_id'}"/>
-                <field name="kind" optional="show"/>
-                <field name="location_id"/>
-                <field name="other_location_id" optional="show"/>
-                <field name="warehouse_id" optional="hide"/>
-                <field name="partner_id" optional="show"/>
-                <field name="product_id"/>
-                <field name="categ_id" optional="hide"/>
-                <field name="qty_in" sum="Total"/>
-                <field name="qty_out" sum="Total"/>
-                <field name="qty_net" sum="Total"/>
-                <field name="uom_id" optional="show"/>
+                <field name="kind" column_invisible="1"/>
+                <field name="operation" column_invisible="1"/>
+                <field name="other_is_stock" column_invisible="1"/>
+                <field name="item_code" column_invisible="1"/>
                 <field name="currency_id" column_invisible="1"/>
-                <field name="price_unit" optional="show"/>
-                <field name="amount_untaxed" sum="Total" optional="show"/>
+                <field name="invoice_move_id" column_invisible="1"/>
+                <!-- What a group header states as its balance. -->
+                <field name="balance_rows" column_invisible="1"/>
+                <field name="balance_location" column_invisible="1"/>
+                <field name="balance_warehouse" column_invisible="1"/>
+                <field name="balance_item" column_invisible="1"/>
+
+                <field name="date" widget="ksw_rk_date"/>
+                <field name="reference" widget="ksw_sm_document"/>
+                <field name="partner_id" widget="ksw_rk_stack"/>
+                <field name="product_id" widget="ksw_rk_item"/>
+                <field name="qty_in" sum="Total" widget="ksw_rk_qty"
+                       column_invisible="not context.get('ksw_sm_in', True)"/>
+                <field name="qty_out" sum="Total" widget="ksw_rk_qty"
+                       column_invisible="not context.get('ksw_sm_out', True)"/>
+                <field name="balance" widget="ksw_sm_balance"
+                       column_invisible="not context.get('ksw_sm_balance')"/>
+                <field name="amount_untaxed" string="Value (excl. VAT)" sum="Total"
+                       widget="ksw_rk_amount"
+                       column_invisible="not context.get('ksw_sm_value', True)"/>
+                <!-- A link for accounting, who can open invoices; plain text
+                     for everyone else. -->
+                <field name="invoice_name" widget="ksw_sm_invoice" options="{'link': True}"
+                       column_invisible="not context.get('ksw_sm_invoice', True)"
+                       groups="account.group_account_invoice,account.group_account_readonly"/>
+                <field name="invoice_name" widget="ksw_sm_invoice"
+                       column_invisible="not context.get('ksw_sm_invoice', True)"
+                       groups="!account.group_account_invoice,!account.group_account_readonly"/>
+
+                <!-- The wide table, one tick away. Also what the cells and
+                     the side panel read from. -->
+                <field name="location_id" optional="hide"/>
+                <field name="other_location_id" optional="hide"/>
+                <field name="warehouse_id" optional="hide"/>
+                <field name="categ_id" optional="hide"/>
+                <field name="qty_net" sum="Total" optional="hide"/>
+                <field name="uom_id" optional="hide"/>
+                <field name="price_unit" optional="hide"/>
                 <field name="amount_tax" sum="Total" optional="hide"/>
                 <field name="amount_total" sum="Total" optional="hide"/>
                 <field name="picking_type_id" optional="hide"/>
                 <field name="origin" optional="hide"/>
                 <field name="state" optional="hide"/>
-                <field name="invoice_status" optional="show"/>
-                <field name="invoice_move_id" column_invisible="1"/>
-                <!-- A link for accounting, who can open invoices; plain text
-                     for everyone else. -->
-                <field name="invoice_name" optional="show" widget="ksw_record_link"
-                       options="{'method': 'action_open_invoice', 'when': 'invoice_move_id'}"
-                       groups="account.group_account_invoice,account.group_account_readonly"/>
-                <field name="invoice_name" optional="show"
-                       groups="!account.group_account_invoice,!account.group_account_readonly"/>
-                <field name="invoice_date" optional="show"/>
-                <field name="invoice_ref" optional="show"/>
+                <field name="invoice_status" optional="hide"/>
+                <field name="invoice_date" optional="hide"/>
+                <field name="invoice_ref" optional="hide"/>
             </list>
         </field>
     </record>
@@ -70,6 +99,13 @@
                 <field name="kind" type="col"/>
                 <field name="qty_net" type="measure"/>
                 <field name="amount_untaxed" type="measure"/>
+                <!-- A balance is a state, not a flow: nothing to add up or
+                     to chart. -->
+                <field name="balance" invisible="1"/>
+                <field name="balance_rows" invisible="1"/>
+                <field name="balance_location" invisible="1"/>
+                <field name="balance_warehouse" invisible="1"/>
+                <field name="balance_item" invisible="1"/>
             </pivot>
         </field>
     </record>
@@ -81,6 +117,11 @@
             <graph string="Stock Movement" type="bar">
                 <field name="date" interval="day"/>
                 <field name="qty_out" type="measure"/>
+                <field name="balance" invisible="1"/>
+                <field name="balance_rows" invisible="1"/>
+                <field name="balance_location" invisible="1"/>
+                <field name="balance_warehouse" invisible="1"/>
+                <field name="balance_item" invisible="1"/>
             </graph>
         </field>
     </record>
@@ -99,11 +140,22 @@
                 <filter name="f_out" string="Out" domain="[('kind', '=', 'out')]"/>
                 <filter name="f_opening" string="Opening Balance" domain="[('kind', '=', 'opening')]"/>
                 <separator/>
+                <filter name="f_op_receipt" string="Receipts" domain="[('operation', '=', 'receipt')]"/>
+                <filter name="f_op_delivery" string="Deliveries" domain="[('operation', '=', 'delivery')]"/>
+                <filter name="f_op_internal" string="Internal Transfers" domain="[('operation', '=', 'internal')]"/>
+                <filter name="f_op_adjustment" string="Stock Counts" domain="[('operation', '=', 'adjustment')]"/>
+                <filter name="f_op_scrap" string="Scrap" domain="[('operation', '=', 'scrap')]"/>
+                <filter name="f_op_production" string="Production" domain="[('operation', '=', 'production')]"/>
+                <filter name="f_op_other" string="Other Movements" domain="[('operation', '=', 'other')]"/>
+                <separator/>
                 <filter name="f_done" string="Done" domain="[('state', '=', 'done')]"/>
                 <filter name="f_pending" string="Not Yet Validated" domain="[('state', '=', 'pending')]"/>
                 <separator/>
                 <filter name="f_to_invoice" string="Delivered, Not Invoiced"
                         domain="[('invoice_status', '=', 'to invoice')]"/>
+                <separator/>
+                <filter name="f_negative" string="Left the Stock Below Zero"
+                        domain="[('balance_rows', '>', 0), ('balance', '&lt;', 0)]"/>
                 <group>
                     <filter name="g_day" string="Day" context="{'group_by': 'date:day'}"/>
                     <filter name="g_month" string="Month" context="{'group_by': 'date:month'}"/>
@@ -112,6 +164,7 @@
                     <filter name="g_product" string="Item" context="{'group_by': 'product_id'}"/>
                     <filter name="g_categ" string="Item Category" context="{'group_by': 'categ_id'}"/>
                     <filter name="g_kind" string="In / Out" context="{'group_by': 'kind'}"/>
+                    <filter name="g_operation" string="Operation" context="{'group_by': 'operation'}"/>
                     <filter name="g_partner" string="Partner" context="{'group_by': 'partner_id'}"/>
                     <filter name="g_type" string="Operation Type" context="{'group_by': 'picking_type_id'}"/>
                     <filter name="g_document" string="Document" context="{'group_by': 'reference'}"/>

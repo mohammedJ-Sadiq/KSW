@@ -1,34 +1,40 @@
 /** @odoo-module **/
 import { Component, onWillStart, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
-import { deserializeDate, formatDate } from "@web/core/l10n/dates";
+import { deserializeDate } from "@web/core/l10n/dates";
+import { dateColumnWidth, dayOf, figureOf } from "@KSW_report_kit/kit/cells";
 import { download } from "@web/core/network/download";
 import { registry } from "@web/core/registry";
-import { browser } from "@web/core/browser/browser";
+import { Dropdown } from "@web/core/dropdown/dropdown";
+import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { formatFloat } from "@web/core/utils/numbers";
 import { useService } from "@web/core/utils/hooks";
 import { useDebounced } from "@web/core/utils/timing";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
+import { ReportPanel, usePagePanel } from "@KSW_report_kit/kit/peek";
 
 const CREDITS = -1;
-const COLUMNS_KEY = "ksw_aged_balance_columns";
-const OPTIONAL_COLUMNS = ["salesperson", "collector", "terms", "limit", "last_payment"];
+// The documents of one age listed beside the table before "and N more".
+const PANEL_DOCUMENTS = 40;
 
 /**
- * Aged Partner Balance: one row per partner, age columns, unapplied credits
- * apart, partner context, and every figure opens the items behind it.
- * The server (ksw.aged.balance.get_report) does all the arithmetic, so the
- * page, the PDF and the Excel file always show the same numbers; the page
- * only sorts, unfolds and draws.
+ * Aged Partner Balance: one row per partner, age columns that fit the page,
+ * and a click opens the partner beside the table: who he is, what he owes by
+ * age and every open document, each a link to itself (the report kit's
+ * panel). The server (ksw.aged.balance.get_report) does all the arithmetic,
+ * so the page, the PDF and the Excel file always show the same numbers; the
+ * page only sorts and draws.
  */
 export class KswAgedBalance extends Component {
     static template = "KSW_accounting_ux.AgedBalance";
     static props = { ...standardActionServiceProps };
+    static components = { Dropdown, DropdownItem, ReportPanel };
 
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
         this.ui = useService("ui");
+        this.panel = usePagePanel(() => this.rowsOnScreen);
         const ctx = this.props.action?.context || {};
         this.state = useState({
             loading: true,
@@ -45,13 +51,9 @@ export class KswAgedBalance extends Component {
                 overdue_only: false,
                 over_limit_only: false,
             },
-            details: false,
-            expanded: {},
             collapsed: {},
             sortKey: "total",
             sortDesc: true,
-            columns: this.loadColumns(),
-            columnsMenu: false,
         });
         this.labels = {
             receivable: _t("Receivable"),
@@ -73,8 +75,6 @@ export class KswAgedBalance extends Component {
             search: _t("Search partner or reference…"),
             overdueOnly: _t("Overdue only"),
             overLimitOnly: _t("Over credit limit"),
-            details: _t("Show documents"),
-            columns: _t("Columns"),
             terms: _t("Payment terms"),
             limit: _t("Credit limit"),
             lastPayment: _t("Last payment"),
@@ -83,16 +83,17 @@ export class KswAgedBalance extends Component {
             partner: _t("Partner"),
             unapplied: _t("Unapplied"),
             unappliedHelp: _t("Payments and credit notes not yet matched to an invoice"),
+            unappliedNote: _t("not matched yet"),
+            unappliedShort: _t("unapplied"),
             total: _t("Total"),
-            overduePct: _t("Overdue %"),
+            overdueHelp: _t("Overdue as a share of the open items"),
             totalBalance: _t("Total balance"),
             overdue: _t("Overdue"),
             over90: _t("Over 90 days overdue"),
-            dso: _t("DSO"),
-            dpo: _t("DPO"),
+            dso: _t("Days to collect"),
+            dpo: _t("Days to pay"),
             dsoHelp: _t("Days of sales outstanding: balance ÷ sales of the last 90 days × 90"),
             dpoHelp: _t("Days of payables outstanding: balance ÷ purchases of the last 90 days × 90"),
-            last90: _t("last 90 days"),
             top10: _t("Top 10 partners"),
             ofBalance: _t("of the balance"),
             ofOpen: _t("of open items"),
@@ -113,7 +114,17 @@ export class KswAgedBalance extends Component {
             dueIn: _t("due in"),
             due: _t("Due"),
             of: _t("of"),
-            showing: _t("Showing"),
+            balance: _t("Balance"),
+            about: _t("About"),
+            phone: _t("Phone"),
+            email: _t("Email"),
+            customer: _t("Customer"),
+            vendor: _t("Vendor"),
+            openDocuments: _t("Open documents"),
+            asList: _t("Open as a list"),
+            andMore: _t("And more:"),
+            exportPartners: _t("Partners"),
+            exportDocuments: _t("Partners and their documents"),
             noPartner: _t("No partner"),
             overLimitBadge: _t("Over limit"),
             grace: _t("grace"),
@@ -147,7 +158,7 @@ export class KswAgedBalance extends Component {
             // A bucket or an over-limit filter from the other side means nothing here.
             this.state.options.bucket = null;
             this.state.options.over_limit_only = false;
-            this.state.expanded = {};
+            this.panel.close();
         }
         this.load();
     }
@@ -216,59 +227,6 @@ export class KswAgedBalance extends Component {
     // ------------------------------------------------------------------
     // Columns
     // ------------------------------------------------------------------
-
-    loadColumns() {
-        const defaults = { salesperson: false, collector: false, terms: true, limit: true, last_payment: true };
-        try {
-            const saved = JSON.parse(browser.localStorage.getItem(COLUMNS_KEY) || "{}");
-            for (const key of OPTIONAL_COLUMNS) {
-                if (typeof saved[key] === "boolean") {
-                    defaults[key] = saved[key];
-                }
-            }
-        } catch {
-            // Storage unavailable: the defaults are fine.
-        }
-        return defaults;
-    }
-
-    toggleColumn(key) {
-        this.state.columns[key] = !this.state.columns[key];
-        try {
-            browser.localStorage.setItem(COLUMNS_KEY, JSON.stringify(this.state.columns));
-        } catch {
-            // Not remembered, still applied.
-        }
-    }
-
-    show(key) {
-        if (key === "limit" && !this.hasLimits) {
-            return false;
-        }
-        return this.state.columns[key];
-    }
-
-    /** Credit limits only exist on the customer side, and often nowhere at all. */
-    get hasLimits() {
-        if (this.state.options.mode === "payable" || !this.state.data) {
-            return false;
-        }
-        return this.state.data.groups.some((g) => g.partners.some((p) => p.credit_limit));
-    }
-
-    get optionalColumns() {
-        return [
-            { key: "salesperson", label: this.labels.salesperson },
-            { key: "collector", label: this.labels.collector },
-            { key: "terms", label: this.labels.terms },
-            { key: "limit", label: this.labels.limit },
-            { key: "last_payment", label: this.labels.lastPayment },
-        ].filter((c) => c.key !== "limit" || this.hasLimits);
-    }
-
-    get infoColspan() {
-        return 1 + OPTIONAL_COLUMNS.filter((k) => this.show(k)).length;
-    }
 
     get columns() {
         return this.state.data?.columns || [];
@@ -340,19 +298,79 @@ export class KswAgedBalance extends Component {
         return `${group.key}-${partner.id}`;
     }
 
-    isExpanded(group, partner) {
-        const toggled = this.state.expanded[this.partnerKey(group, partner)];
-        return toggled === undefined ? this.state.details : toggled;
+    /** The partner rows on screen, top to bottom: what the panel steps through. */
+    get rowsOnScreen() {
+        const rows = [];
+        for (const group of this.groups) {
+            if (this.grouped && this.state.collapsed[group.key]) {
+                continue;
+            }
+            for (const partner of group.partners) {
+                rows.push({ key: this.partnerKey(group, partner), group, partner });
+            }
+        }
+        return rows;
     }
 
-    toggleExpanded(group, partner) {
-        const key = this.partnerKey(group, partner);
-        this.state.expanded[key] = !this.isExpanded(group, partner);
+    overduePct(acc) {
+        return acc.open_items > 0 ? (acc.overdue / acc.open_items) * 100 : 0;
     }
 
-    toggleDetails() {
-        this.state.details = !this.state.details;
-        this.state.expanded = {};
+    // ------------------------------------------------------------------
+    // The partner opened beside the table
+    // ------------------------------------------------------------------
+
+    get partnerKind() {
+        return {
+            receivable: this.labels.customer,
+            payable: this.labels.vendor,
+            both: this.labels.partner,
+        }[this.state.options.mode];
+    }
+
+    partnerSubtitle(partner) {
+        const terms = partner.payment_term
+            ? partner.payment_term + (partner.grace_days ? ` +${partner.grace_days} ${this.labels.grace}` : "")
+            : "";
+        return [partner.ref, terms].filter(Boolean).join(" · ");
+    }
+
+    partnerFacts(partner) {
+        const lastPayment = partner.last_payment_date
+            ? `${this.date(partner.last_payment_date)} · ${this.amount(partner.last_payment_amount)}`
+            : "";
+        return [
+            { key: "last", label: this.labels.lastPayment, value: lastPayment },
+            { key: "collector", label: this.labels.collector, value: partner.collector },
+            { key: "salesperson", label: this.labels.salesperson, value: partner.salesperson },
+            { key: "phone", label: this.labels.phone, value: partner.phone, href: partner.phone && `tel:${partner.phone}` },
+            { key: "email", label: this.labels.email, value: partner.email, href: partner.email && `mailto:${partner.email}` },
+        ].filter((fact) => fact.value);
+    }
+
+    /** The open documents by age, oldest age first (what to chase first),
+     *  unapplied payments last. A long age lists its first documents and
+     *  says how many more: the list of them all is one click away. */
+    panelDocuments(partner) {
+        const ages = new Map();
+        for (const line of partner.lines) {
+            if (!ages.has(line.bucket)) {
+                ages.set(line.bucket, []);
+            }
+            ages.get(line.bucket).push(line);
+        }
+        const order = (bucket) => (bucket === CREDITS ? -1 : bucket);
+        return [...ages.entries()]
+            .sort((a, b) => order(b[0]) - order(a[0]))
+            .map(([bucket, lines]) => ({
+                bucket,
+                label: bucket === CREDITS ? this.labels.unapplied : this.columns[bucket]?.label,
+                tone: bucket === CREDITS ? "" : this.tone(bucket),
+                count: lines.length,
+                total: lines.reduce((sum, line) => sum + line.residual, 0),
+                lines: lines.slice(0, PANEL_DOCUMENTS),
+                more: Math.max(0, lines.length - PANEL_DOCUMENTS),
+            }));
     }
 
     toggleGroup(group) {
@@ -432,35 +450,39 @@ export class KswAgedBalance extends Component {
     // Export
     // ------------------------------------------------------------------
 
-    get exportOptions() {
+    /** What the page shows, as a file. `details` lists every open document
+     *  under its partner. A sheet has the room for every partner column; a
+     *  printed page keeps the ones the export itself picks. */
+    exportOptions(details, columns) {
         return {
             ...this.requestOptions,
-            details: this.state.details,
+            details,
             sort: this.state.sortKey.startsWith("b") ? "total" : this.state.sortKey,
             sort_desc: this.state.sortDesc,
-            columns: this.state.columns,
+            columns,
         };
     }
 
-    async exportExcel() {
+    async exportExcel(details) {
+        const columns = { salesperson: true, collector: true, terms: true, limit: true, last_payment: true };
         this.ui.block();
         try {
             await download({
                 url: "/ksw/aged_balance/xlsx",
-                data: { options: JSON.stringify(this.exportOptions) },
+                data: { options: JSON.stringify(this.exportOptions(details, columns)) },
             });
         } finally {
             this.ui.unblock();
         }
     }
 
-    exportPdf() {
+    exportPdf(details) {
         return this.action.doAction({
             type: "ir.actions.report",
             report_type: "qweb-pdf",
             report_name: "KSW_accounting_ux.report_aged_balance",
             report_file: "KSW_accounting_ux.report_aged_balance",
-            data: { options: this.exportOptions },
+            data: { options: this.exportOptions(details, {}) },
         });
     }
 
@@ -493,22 +515,28 @@ export class KswAgedBalance extends Component {
         if (!value || Math.abs(value) < 0.005) {
             return "–";
         }
-        return formatFloat(value, { digits: [16, this.state.data.currency.digits] });
+        return figureOf(formatFloat(value, { digits: [16, this.state.data.currency.digits] }));
     }
 
     compact(value) {
         if (!value || Math.abs(value) < 0.005) {
             return "0";
         }
-        return formatFloat(value, { humanReadable: true, decimals: 1 });
+        return figureOf(formatFloat(value, { humanReadable: true, decimals: 1 }));
     }
 
     pct(value) {
-        return `${formatFloat(value || 0, { digits: [16, 1] })}%`;
+        return figureOf(`${formatFloat(value || 0, { digits: [16, 1] })}%`);
     }
 
+    /** The date column is as wide as the widest day of this language. */
+    get dateColumn() {
+        return `width: ${dateColumnWidth()}px`;
+    }
+
+    /** 31 Dec 2026: a month in letters cannot be read as a day. */
     date(value) {
-        return value ? formatDate(deserializeDate(value)) : "";
+        return value ? dayOf(deserializeDate(value)) : "";
     }
 
     share(value) {
@@ -546,14 +574,11 @@ export class KswAgedBalance extends Component {
         return this.labels.due;
     }
 
-    lateClass(line) {
+    lateTone(line) {
         if (line.overdue_days > 90) {
-            return "text-danger fw-semibold";
+            return "is_bad";
         }
-        if (line.overdue_days > 0) {
-            return "text-warning-emphasis";
-        }
-        return "text-muted";
+        return line.overdue_days > 0 ? "is_warn" : "";
     }
 
     get emptyText() {

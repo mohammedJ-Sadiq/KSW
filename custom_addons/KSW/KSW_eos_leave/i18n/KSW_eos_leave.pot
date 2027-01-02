@@ -298,7 +298,24 @@ msgstr ""
 
 #. module: KSW_eos_leave
 #: model_terms:ir.ui.view,arch_db:KSW_eos_leave.hr_leave_view_form_inherit_eos
-msgid "Termination Date"
+msgid "Paid up to and including this day"
+msgstr ""
+
+#. module: KSW_eos_leave
+#: model:ir.model.fields,field_description:KSW_eos_leave.field_hr_leave__x_eos_old_date_meaning
+msgid "EOS Date Not Paid"
+msgstr ""
+
+#. module: KSW_eos_leave
+#: model:ir.model.fields,help:KSW_eos_leave.field_hr_leave__x_eos_old_date_meaning
+msgid ""
+"Approved before the date became the last working day: on this request it is "
+"the first day not paid."
+msgstr ""
+
+#. module: KSW_eos_leave
+#: model_terms:ir.ui.view,arch_db:KSW_eos_leave.hr_leave_view_form_inherit_eos
+msgid "Last Working Day"
 msgstr ""
 
 #. module: KSW_eos_leave
@@ -378,7 +395,7 @@ msgstr ""
 #: model:ir.model.fields,help:KSW_eos_leave.field_hr_leave__x_eos_system_unpaid_days
 msgid ""
 "Unpaid days recorded in the system between the joining date and the "
-"termination date: validated unpaid leaves, plus the excess accepted as "
+"last working day: validated unpaid leaves, plus the excess accepted as "
 "unpaid on annual leaves. Same rule as the annual leave balance. Counted live"
 " up to the HR Approval step and frozen once HR approves."
 msgstr ""

@@ -7,8 +7,10 @@ import io
 from datetime import date, datetime, timedelta
 from unittest.mock import patch
 
+from lxml import etree
 from openpyxl import load_workbook
 
+from odoo.addons.KSW_attendance_report.models.attendance_screen import STATUSES
 from odoo.addons.KSW_attendance_report.wizard import attendance_report_wizard
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import new_test_user, tagged
@@ -251,3 +253,195 @@ class TestMonthlyReport(TransactionCase):
         self.assertEqual(summary.max_row, 2)
         rows = {row[3].value.date(): row for row in days.iter_rows(min_row=2)}
         self.assertEqual(rows[self.workday][7].value, '09:00')
+
+    # ------------------------------------------------------------------
+    # On the screen
+    # ------------------------------------------------------------------
+    def _lines(self, wizard):
+        return self.env['attendance.report.line'].search([('wizard_id', '=', wizard.id)], order='date')
+
+    def _line(self, wizard, day):
+        return self._lines(wizard).filtered(lambda line: line.date == day)
+
+    def test_show_lists_a_row_a_day(self):
+        att = self._punch(self.workday, 9, 16)
+        att.write({'x_late_minutes': 60})
+        wizard = self._wizard()
+        action = wizard.action_show()
+        self.assertEqual(action['res_model'], 'attendance.report.line')
+        context = action['context']
+        self.assertEqual(context['group_by'], [], 'one employee is the plain month')
+        self.assertTrue(context['ksw_ar_single'] and context['ksw_ar_money'] and context['ksw_ar_punches'])
+        self.assertFalse(context['create'] or context['edit'] or context['delete'])
+        self.assertEqual(len(self._lines(wizard)), self.last.day)
+        day = self._line(wizard, self.workday)
+        self.assertEqual((day.check_in, day.check_out, day.late), ('09:00', '16:00', 60))
+        self.assertEqual(day.attendance_id, att)
+        self.assertEqual(day.deduction, att.x_deduction_amount)
+        self.assertEqual(day.deduction_basis, '60 min')
+        self.assertTrue(day.to_check)
+        empty = self._line(wizard, self.workday + timedelta(days=1))
+        self.assertEqual((empty.status, empty.day_absent, empty.deduction_basis), ('none', 1, '1 day'))
+        self.assertAlmostEqual(empty.deduction, 3000.0 / self.last.day, places=2)
+        # Shown again, the run holds the new rows only.
+        wizard.action_show()
+        self.assertEqual(len(self._lines(wizard)), self.last.day)
+
+    def test_show_groups_the_way_asked(self):
+        self._punch(self.workday, 8, 16)
+        self._punch(self.workday, 8, 16, employee=self.other)
+        both = {'employee_ids': [(6, 0, (self.emp | self.other).ids)]}
+        context = self._wizard(**both).action_show()['context']
+        self.assertEqual(context['group_by'], ['employee_id'])
+        self.assertFalse(context['ksw_ar_single'])
+        action = self._wizard(group_by='department', group_by_2='status', list_layout='expanded', **both).action_show()
+        self.assertEqual(action['context']['group_by'], ['department_id', 'status'])
+        self.assertEqual(action['views'][0][0], self.env.ref(
+            'KSW_attendance_report.view_attendance_report_line_list_expanded').id)
+        self.assertEqual(self._wizard(list_layout='flat', **both).action_show()['context']['group_by'], [])
+        with self.assertRaises(UserError):
+            self._wizard(group_by='none', **both).action_show()
+
+    def test_days_to_come_are_not_listed(self):
+        today = date.today()
+        self.emp.current_version_id.contract_date_start = date(2020, 1, 1)
+        wizard = self._wizard(month=str(today.month), year=today.year)
+        self._punch(today, 8, 16)
+        wizard.action_show()
+        self.assertTrue(self._lines(wizard))
+        self.assertFalse(self._lines(wizard).filtered(lambda line: line.date > today))
+
+    def test_figures_follow_the_days_shown(self):
+        self._punch(self.workday, 9)
+        wizard = self._wizard()
+        wizard.action_show()
+        Line = self.env['attendance.report.line']
+        domain = [('wizard_id', '=', wizard.id)]
+        summary = Line.ksw_summary(domain)
+        figures = {figure['key']: figure for figure in summary['figures']}
+        self.assertNotIn('employees', figures, 'one employee: his month in numbers instead')
+        self.assertEqual(figures['present']['values'][0]['text'], '1')
+        self.assertEqual(figures['payslip']['values'][0]['text'], 'Not confirmed yet')
+        self.assertEqual(figures['f_missing']['values'][0]['text'], '1')
+        self.assertEqual(figures['f_missing']['note'], '1 to decide')
+        self.assertEqual(figures['f_absent']['values'][0]['text'], str(self.last.day - 1))
+        self.assertTrue(figures['f_deduction']['values'])
+        self.assertEqual({'missing', 'none'}, {shortcut['key'] for shortcut in summary['shortcuts']})
+        # Narrowed to the missing punch, there is no absence left to count,
+        # and the amounts are still this run's to show.
+        narrowed = {figure['key']: figure for figure in Line.ksw_summary(
+            domain + [('day_missing', '>', 0)])['figures']}
+        self.assertFalse(narrowed['f_absent']['values'])
+        self.assertIn('f_deduction', {figure['key'] for figure in Line.ksw_summary(
+            domain + [('status', '=', 'holiday')])['figures']})
+
+    def test_every_figure_has_its_filter(self):
+        """A figure or a status of the band is a button that turns a search
+        filter on: one that is not in the search view does nothing."""
+        arch = etree.fromstring(self.env.ref(
+            'KSW_attendance_report.view_attendance_report_line_search').arch)
+        names = set(arch.xpath('//filter/@name'))
+        self._punch(self.workday, 9)
+        self._punch(self.workday, 8, 16, employee=self.other)
+        self._confirmed_payslip(5000)
+        wizard = self._wizard(employee_ids=[(6, 0, (self.emp | self.other).ids)])
+        wizard.action_show()
+        summary = self.env['attendance.report.line'].ksw_summary([('wizard_id', '=', wizard.id)])
+        figures = {figure['key']: figure for figure in summary['figures']}
+        self.assertEqual((figures['employees']['values'][0]['text'], figures['f_differs']['note']), ('2', 'employee'))
+        self.assertEqual(figures['f_deduction']['note'], '2 employees')
+        asked = {figure['filter'] for figure in summary['figures'] if figure['filter']}
+        self.assertEqual(asked, {'f_absent', 'f_missing', 'f_late', 'f_early', 'f_deduction', 'f_differs'})
+        self.assertFalse(asked - names)
+        self.assertFalse({'f_st_%s' % key for key, _label in STATUSES} - names)
+
+    def test_opened_day_names_its_records_and_the_month(self):
+        att = self._punch(self.workday, 8, 16)
+        due = self._month()['totals']['deduction']
+        slip = self._confirmed_payslip(round(due) + 500)
+        wizard = self._wizard()
+        wizard.action_show()
+        day = self._line(wizard, self.workday)
+        self.assertEqual(day.payslip_differs, 1)
+        peek = day.ksw_peek()
+        self.assertEqual(peek['title'], self.emp.name)
+        self.assertEqual((peek['open']['res_model'], peek['open']['res_id']), ('hr.attendance', att.id))
+        self.assertEqual([doc['kind'] for doc in peek['flow']], ['Attendance Record', 'Payslip'])
+        self.assertEqual(peek['flow'][1]['action']['res_id'], slip.id)
+        sections = {section['title']: {fact['label']: fact['value'] for fact in section['facts']}
+                    for section in peek['sections']}
+        self.assertEqual((sections['The Day']['In'], sections['The Day']['Out']), ('08:00', '16:00'))
+        self.assertEqual(sections['The Month']['Present'], '1')
+        self.assertEqual(sections['The Month']['Absent'], str(self.last.day - 1))
+        self.assertIn('differ by', sections['Deduction and Payslip']['Difference'])
+        self.assertEqual(sections['Employee']['Employee'], self.emp.name)
+        self.assertEqual(len(peek['siblings']), self.last.day - 1, 'the other days to check, one click away')
+        summary = self.env['attendance.report.line'].ksw_summary([('wizard_id', '=', wizard.id)])
+        payslip = next(figure for figure in summary['figures'] if figure['key'] == 'payslip')
+        self.assertEqual((payslip['values'][0]['unit'], payslip['note'], payslip['tone']),
+                         (slip.number or slip.name, 'differs', 'warn'))
+        self.assertIn('differ by', payslip['title'])
+
+    def test_supervisor_sees_the_team_without_amounts(self):
+        self._punch(self.workday, 9, 16).write({'x_late_minutes': 60})
+        wizard = self._wizard(self.sup_user)
+        action = wizard.action_show()
+        self.assertFalse(action['context']['ksw_ar_money'])
+        Line = self.env['attendance.report.line'].with_user(self.sup_user)
+        domain = [('wizard_id', '=', wizard.id)]
+        # The list's own calls, as the supervisor: the rows, and the groups.
+        rows = Line.web_search_read(domain, {
+            'employee_id': {'fields': {'display_name': {}}}, 'department_id': {'fields': {'display_name': {}}},
+            'status': {}, 'late': {}, 'deduction': {}})
+        self.assertEqual(rows['length'], self.last.day)
+        self.assertFalse(any(row['deduction'] for row in rows['records']))
+        self.assertEqual({row['employee_id']['display_name'] for row in rows['records']}, {self.emp.name})
+        groups = Line.formatted_read_group(domain, ['employee_id'], ['late:sum', 'day_absent:sum'])
+        self.assertEqual((groups[0]['employee_id'][1], groups[0]['late:sum']), (self.emp.name, 60))
+        self.assertNotIn('f_deduction', {figure['key'] for figure in Line.ksw_summary(domain)['figures']})
+        peek = Line.search(domain + [('date', '=', self.workday)]).ksw_peek()
+        self.assertNotIn('Deduction and Payslip', [section['title'] for section in peek['sections']])
+        self.assertEqual(wizard.ksw_selection()[1]['value'], self.emp.name)
+        with self.assertRaises(AccessError):
+            self._wizard(self.sup_user, employee_ids=[(6, 0, self.other.ids)]).action_show()
+
+    def test_the_payslip_figure_says_what_else_it_holds(self):
+        """Saturdays paid back and vacation days are in the payslip's figure
+        and are no difference: the screen names each with its amount, in the
+        reader's language (the paper's Arabic line carried no amount)."""
+        Line = self.env['attendance.report.line']
+        notes = Line._payslip_notes({
+            'off_days': 2, 'saturday_credit': 1133.0, 'elsewhere': 3, 'elsewhere_kind': 'vacation',
+            'elsewhere_amount': 600.0})
+        self.assertEqual(len(notes), 3)
+        self.assertIn('2 more days outside the pay period', notes[0])
+        self.assertIn('1,133.00', notes[1])
+        self.assertIn('3 vacation days', notes[2])
+        self.assertIn('600.00', notes[2])
+        self.assertEqual(Line._payslip_notes({'off_days': 0, 'saturday_credit': 0.0, 'elsewhere': 0}), [])
+        figure = Line._payslip_figure({'payslips': [{
+            'id': 1, 'number': 'SLIP/1', 'taken': 5222.0, 'difference': 246.02, 'unreleased': False,
+            'off_days': 0, 'saturday_credit': 1133.0, 'elsewhere': 0}]})
+        self.assertTrue(figure['title'].startswith('Saturdays paid back'), figure['title'])
+        self.assertIn('differ by', figure['title'])
+
+    def test_a_run_is_its_readers_own(self):
+        """The rows hold the amounts HR asked for: nobody else reads them, a
+        supervisor who may open the same dialog least of all."""
+        officer = new_test_user(
+            self.env, 'mr_hr_officer', password='mr_hr_officer_password', groups='base.group_user,hr.group_hr_user')
+        self._punch(self.workday, 8, 16)
+        wizard = self._wizard(officer)
+        wizard.action_show()
+        wizard.action_excel()
+        Line = self.env['attendance.report.line']
+        lines = Line.with_user(officer).search([('wizard_id', '=', wizard.id)])
+        self.assertTrue(any(lines.mapped('deduction')))
+        as_supervisor = Line.with_user(self.sup_user)
+        self.assertFalse(as_supervisor.search([('wizard_id', '=', wizard.id)]))
+        with self.assertRaises(AccessError):
+            as_supervisor.browse(lines[0].id).read(['deduction'])
+        with self.assertRaises(AccessError):
+            wizard.with_user(self.sup_user).read(['xlsx_file'])
+        with self.assertRaises(AccessError):
+            as_supervisor.create({'wizard_id': wizard.id})

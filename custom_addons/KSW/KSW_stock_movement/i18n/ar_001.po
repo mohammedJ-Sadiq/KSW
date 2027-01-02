@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-27 18:44+0000\n"
-"PO-Revision-Date: 2026-10-27 18:44+0000\n"
+"POT-Creation-Date: 2026-12-30 18:02+0000\n"
+"PO-Revision-Date: 2026-12-30 18:02+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar_001\n"
@@ -27,19 +27,35 @@ msgstr ""
 "واحدة. اختر فترة أقصر أو مخازن أقل أو أصنافاً محددة."
 
 #. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
+msgid "%s movements"
+msgstr "%s حركة"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/wizard/stock_movement_wizard.py:0
+#: code:addons/KSW_stock_movement/wizard/stock_onhand_wizard.py:0
+msgid "All"
+msgstr "الكل"
+
+#. module: KSW_stock_movement
 #: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_wizard_form
 msgid "All categories"
 msgstr "كل الفئات"
 
 #. module: KSW_stock_movement
 #: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_wizard_form
 msgid "All items"
 msgstr "كل الأصناف"
 
 #. module: KSW_stock_movement
 #: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_wizard__layout__flat
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_wizard__layout__flat
 msgid "All lines, no grouping"
-msgstr "كل الحركات بدون تجميع"
+msgstr "كل البنود بدون تجميع"
 
 #. module: KSW_stock_movement
 #: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_wizard_form
@@ -53,13 +69,22 @@ msgstr "كل الشركاء"
 
 #. module: KSW_stock_movement
 #: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_wizard_form
 msgid "All stock locations"
 msgstr "كل مواقع المخزون"
 
 #. module: KSW_stock_movement
 #: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_wizard_form
 msgid "All warehouses"
 msgstr "كل المستودعات"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/wizard/stock_movement_wizard.py:0
+#: code:addons/KSW_stock_movement/wizard/stock_onhand_wizard.py:0
+msgid "Also"
+msgstr "يشمل أيضاً"
 
 #. module: KSW_stock_movement
 #: model:ir.model.fields,help:KSW_stock_movement.field_ksw_stock_movement_wizard__include_pending
@@ -71,30 +96,84 @@ msgstr ""
 "ولا تدخل في الرصيد الافتتاحي."
 
 #. module: KSW_stock_movement
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__balance
+msgid "Balance"
+msgstr "الرصيد"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
+msgid "Balance After"
+msgstr "الرصيد بعد الحركة"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_line__state__negative
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_line_search
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "Below Zero"
+msgstr "رصيد سالب"
+
+#. module: KSW_stock_movement
+#. odoo-javascript
+#: code:addons/KSW_stock_movement/static/src/report/cells.js:0
+msgid "Billed"
+msgstr "مفوتر"
+
+#. module: KSW_stock_movement
 #. odoo-python
 #: code:addons/KSW_stock_movement/wizard/stock_movement_wizard.py:0
+#: code:addons/KSW_stock_movement/wizard/stock_onhand_wizard.py:0
 msgid "Choose what to group by, or show all lines without grouping."
 msgstr "اختر طريقة التجميع، أو اعرض كل الحركات بدون تجميع."
 
 #. module: KSW_stock_movement
 #: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_wizard_form
 msgid "Close"
 msgstr "إغلاق"
 
 #. module: KSW_stock_movement
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__balance_item
+msgid "Closing Balance (Item)"
+msgstr "رصيد آخر المدة (الصنف)"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__balance_location
+msgid "Closing Balance (Location)"
+msgstr "رصيد آخر المدة (الموقع)"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__balance_warehouse
+msgid "Closing Balance (Warehouse)"
+msgstr "رصيد آخر المدة (المستودع)"
+
+#. module: KSW_stock_movement
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__create_uid
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_wizard__create_uid
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__create_uid
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_wizard__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
 #. module: KSW_stock_movement
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__create_date
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_wizard__create_date
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__create_date
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_wizard__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
 #. module: KSW_stock_movement
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__currency_id
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__currency_id
+msgid "Currency"
+msgstr "العملة"
+
+#. module: KSW_stock_movement
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__date
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_wizard__date
 msgid "Date"
 msgstr "التاريخ"
 
@@ -111,8 +190,21 @@ msgid "Delivered, Not Invoiced"
 msgstr "مسلَّم ولم يُفوتر"
 
 #. module: KSW_stock_movement
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_line_search
+msgid "Deliveries"
+msgstr "التسليمات"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_line__operation__delivery
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_line__last_operation__delivery
+msgid "Delivery"
+msgstr "تسليم"
+
+#. module: KSW_stock_movement
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__display_name
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_wizard__display_name
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__display_name
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_wizard__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -132,17 +224,22 @@ msgstr "منجز"
 
 #. module: KSW_stock_movement
 #: model:ir.model.fields,help:KSW_stock_movement.field_ksw_stock_movement_wizard__warehouse_ids
+#: model:ir.model.fields,help:KSW_stock_movement.field_ksw_stock_onhand_wizard__warehouse_ids
 msgid "Every stock location inside these warehouses."
 msgstr "كل مواقع المخزون داخل هذه المستودعات."
 
 #. module: KSW_stock_movement
 #: model:ir.model.fields,help:KSW_stock_movement.field_ksw_stock_movement_line__invoice_status
 msgid ""
-"For a delivery made from a sales order: whether that order line has been "
-"invoiced yet."
-msgstr "للتسليم الناتج عن أمر بيع: هل تمت فوترة سطر الأمر بعد."
+"For a delivery made from a sales order, or a receipt from a purchase order: "
+"whether that order line has been invoiced (billed) yet."
+msgstr ""
+"لتسليم صادر عن أمر بيع أو استلام وارد عن أمر شراء: هل تمت فوترة بند الأمر أم"
+" لا."
 
 #. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_wizard__date_from
 msgid "From"
 msgstr "من"
@@ -154,34 +251,43 @@ msgstr "من / إلى"
 
 #. module: KSW_stock_movement
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_wizard__group_by
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_wizard__group_by
 msgid "Group By"
 msgstr "تجميع حسب"
 
 #. module: KSW_stock_movement
 #: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_wizard__layout__collapsed
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_wizard__layout__collapsed
 msgid "Grouped, collapsed (totals per group)"
 msgstr "مجمّع ومطوي (إجماليات لكل مجموعة)"
 
 #. module: KSW_stock_movement
 #: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_wizard__layout__expanded
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_wizard__layout__expanded
 msgid "Grouped, expanded (every line under its group)"
-msgstr "مجمّع وموسّع (كل حركة تحت مجموعتها)"
+msgstr "مجمّع وموسّع (كل بند تحت مجموعته)"
 
 #. module: KSW_stock_movement
 #: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_wizard_form
 msgid "How to Show Them"
 msgstr "طريقة العرض"
 
 #. module: KSW_stock_movement
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__id
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_wizard__id
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__id
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_wizard__id
 msgid "ID"
 msgstr "المعرف"
 
 #. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__qty_in
 #: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_line__kind__in
 #: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_line_search
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_line__last_kind__in
 msgid "In"
 msgstr "وارد"
 
@@ -203,6 +309,7 @@ msgstr ""
 
 #. module: KSW_stock_movement
 #: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_wizard_form
 msgid "Include"
 msgstr "تضمين"
 
@@ -210,6 +317,39 @@ msgstr "تضمين"
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_wizard__include_pending
 msgid "Include Not Yet Validated"
 msgstr "تضمين غير المعتمد بعد"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_line__operation__internal
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_line__last_operation__internal
+msgid "Internal Transfer"
+msgstr "تحويل داخلي"
+
+#. module: KSW_stock_movement
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_line_search
+msgid "Internal Transfers"
+msgstr "التحويلات الداخلية"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__invoice_name
+msgid "Invoice"
+msgstr "الفاتورة"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__invoice_date
+msgid "Invoice Date"
+msgstr "تاريخ الفاتورة"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__invoice_move_id
+msgid "Invoice ID"
+msgstr "رقم الفاتورة الداخلي"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__invoice_ref
+msgid "Invoice Reference"
+msgstr "مرجع الفاتورة"
 
 #. module: KSW_stock_movement
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__invoice_status
@@ -220,58 +360,106 @@ msgid "Invoice Status"
 msgstr "حالة الفوترة"
 
 #. module: KSW_stock_movement
+#. odoo-javascript
+#: code:addons/KSW_stock_movement/static/src/report/cells.js:0
 #: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_line__invoice_status__invoiced
 msgid "Invoiced"
 msgstr "مفوتر"
 
 #. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__product_id
 #: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_wizard__group_by_2__product
 #: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_wizard__group_by__product
 #: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_line_search
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__product_id
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_wizard__group_by_2__product
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_wizard__group_by__product
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_line_search
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
 msgid "Item"
 msgstr "الصنف"
 
 #. module: KSW_stock_movement
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_wizard__categ_ids
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_wizard__categ_ids
 msgid "Item Categories"
 msgstr "فئات الأصناف"
 
 #. module: KSW_stock_movement
+#. odoo-python
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__categ_id
 #: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_wizard__group_by_2__category
 #: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_wizard__group_by__category
 #: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_line_search
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__categ_id
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_wizard__group_by_2__category
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_wizard__group_by__category
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_line_search
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
 msgid "Item Category"
 msgstr "فئة الصنف"
 
 #. module: KSW_stock_movement
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__item_code
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__item_code
+msgid "Item Code"
+msgstr "كود الصنف"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/wizard/stock_movement_wizard.py:0
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_wizard__product_ids
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_wizard__product_ids
+#: code:addons/KSW_stock_movement/wizard/stock_onhand_wizard.py:0
 msgid "Items"
 msgstr "الأصناف"
 
 #. module: KSW_stock_movement
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_wizard__period__last_month
+msgid "Last Month"
+msgstr "الشهر الماضي"
+
+#. module: KSW_stock_movement
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__write_uid
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_wizard__write_uid
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__write_uid
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_wizard__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
 #. module: KSW_stock_movement
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__write_date
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_wizard__write_date
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__write_date
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_wizard__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
 #. module: KSW_stock_movement
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_line_search
+msgid "Left the Stock Below Zero"
+msgstr "حركات جعلت الرصيد سالباً"
+
+#. module: KSW_stock_movement
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_wizard__line_ids
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_wizard__line_ids
 msgid "Line"
 msgstr "البند"
 
 #. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__location_id
 #: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_wizard__group_by_2__location
 #: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_wizard__group_by__location
 #: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_line_search
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__location_id
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_wizard__group_by_2__location
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_wizard__group_by__location
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_line_search
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
 msgid "Location"
 msgstr "الموقع"
 
@@ -283,9 +471,18 @@ msgid "Month"
 msgstr "الشهر"
 
 #. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__kind
 msgid "Movement"
 msgstr "الحركة"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "Movements"
+msgstr "الحركات"
 
 #. module: KSW_stock_movement
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__qty_net
@@ -295,8 +492,15 @@ msgstr "الصافي"
 #. module: KSW_stock_movement
 #. odoo-python
 #: code:addons/KSW_stock_movement/wizard/stock_movement_wizard.py:0
+#: code:addons/KSW_stock_movement/wizard/stock_onhand_wizard.py:0
 msgid "No stock location matches this selection."
 msgstr "لا يوجد موقع مخزون يطابق هذا الاختيار."
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
+msgid "Not Invoiced Yet"
+msgstr "غير مفوتر بعد"
 
 #. module: KSW_stock_movement
 #: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_line__state__pending
@@ -305,14 +509,36 @@ msgid "Not Yet Validated"
 msgstr "غير معتمد بعد"
 
 #. module: KSW_stock_movement
+#. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
+#: code:addons/KSW_stock_movement/static/src/report/cells.xml:0
+msgid "Not validated"
+msgstr "غير معتمد"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/wizard/stock_movement_wizard.py:0
+msgid "Not yet validated"
+msgstr "غير المعتمد بعد"
+
+#. module: KSW_stock_movement
 #: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_wizard__group_by_2__none
 #: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_wizard__group_by__none
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_wizard__group_by_2__none
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_wizard__group_by__none
 msgid "Nothing"
 msgstr "بدون"
 
 #. module: KSW_stock_movement
 #: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_line__invoice_status__no
 msgid "Nothing to Invoice"
+msgstr "لا شيء للفوترة"
+
+#. module: KSW_stock_movement
+#. odoo-javascript
+#: code:addons/KSW_stock_movement/static/src/report/cells.js:0
+msgid "Nothing to invoice"
 msgstr "لا شيء للفوترة"
 
 #. module: KSW_stock_movement
@@ -338,6 +564,20 @@ msgid "Opening Balance Row"
 msgstr "سطر الرصيد الافتتاحي"
 
 #. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/wizard/stock_movement_wizard.py:0
+msgid "Opening balance"
+msgstr "الرصيد الافتتاحي"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__operation
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_wizard__group_by_2__operation
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_wizard__group_by__operation
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_line_search
+msgid "Operation"
+msgstr "العملية"
+
+#. module: KSW_stock_movement
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__picking_type_id
 #: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_wizard__group_by_2__picking_type
 #: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_wizard__group_by__picking_type
@@ -351,14 +591,45 @@ msgid "Operation Types"
 msgstr "أنواع العمليات"
 
 #. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/wizard/stock_movement_wizard.py:0
+msgid "Operations"
+msgstr "العمليات"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_wizard__period__custom
+msgid "Other Dates"
+msgstr "تواريخ أخرى"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__other_is_stock
+msgid "Other Is Stock"
+msgstr "الطرف الآخر من مخازننا"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_line__operation__other
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_line__last_operation__other
+msgid "Other Movement"
+msgstr "حركة أخرى"
+
+#. module: KSW_stock_movement
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_line_search
+msgid "Other Movements"
+msgstr "حركات أخرى"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__qty_out
 #: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_line__kind__out
 #: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_line_search
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_line__last_kind__out
 msgid "Out"
 msgstr "صادر"
 
 #. module: KSW_stock_movement
 #: model:ir.model.fields,help:KSW_stock_movement.field_ksw_stock_movement_wizard__location_ids
+#: model:ir.model.fields,help:KSW_stock_movement.field_ksw_stock_onhand_wizard__location_ids
 msgid ""
 "Particular stock locations (and the locations inside them). Leave both this "
 "and Warehouses empty for every stock location."
@@ -367,6 +638,8 @@ msgstr ""
 "لكل مواقع المخزون."
 
 #. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__partner_id
 #: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_wizard__group_by_2__partner
 #: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_wizard__group_by__partner
@@ -375,9 +648,67 @@ msgid "Partner"
 msgstr "الشريك"
 
 #. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/wizard/stock_movement_wizard.py:0
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_wizard__partner_ids
 msgid "Partners"
 msgstr "الشركاء"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,help:KSW_stock_movement.field_ksw_stock_movement_line__price_unit
+msgid ""
+"Per unit of the item, after discount, before VAT, from the sales or purchase"
+" order line the movement belongs to."
+msgstr ""
+"لكل وحدة من الصنف، بعد الخصم وقبل الضريبة، من سطر أمر البيع أو الشراء الذي "
+"تنتمي إليه الحركة."
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_wizard__period
+msgid "Period"
+msgstr "الفترة"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_line__operation__production
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_line_search
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_line__last_operation__production
+msgid "Production"
+msgstr "إنتاج"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
+msgid "Purchase Order"
+msgstr "أمر شراء"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_line__operation__receipt
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_line__last_operation__receipt
+msgid "Receipt"
+msgstr "استلام"
+
+#. module: KSW_stock_movement
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_line_search
+msgid "Receipts"
+msgstr "الاستلامات"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__balance_rows
+msgid "Rows with a Balance"
+msgstr "سطور لها رصيد"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
+msgid "Sales Order"
+msgstr "أمر بيع"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_line__operation__scrap
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_line_search
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_line__last_operation__scrap
+msgid "Scrap"
+msgstr "إتلاف"
 
 #. module: KSW_stock_movement
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__sequence
@@ -387,10 +718,14 @@ msgstr "تسلسل"
 #. module: KSW_stock_movement
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_wizard__layout
 #: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_wizard_form
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_wizard__layout
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_wizard_form
 msgid "Show"
 msgstr "عرض"
 
 #. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__origin
 msgid "Source Document"
 msgstr "المستند المصدر"
@@ -403,11 +738,30 @@ msgid "Status"
 msgstr "الحالة"
 
 #. module: KSW_stock_movement
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_line__operation__adjustment
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_line__last_operation__adjustment
+msgid "Stock Count"
+msgstr "جرد"
+
+#. module: KSW_stock_movement
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_line_search
+msgid "Stock Counts"
+msgstr "الجرد"
+
+#. module: KSW_stock_movement
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_wizard__location_ids
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_wizard__location_ids
 msgid "Stock Locations"
 msgstr "مواقع المخزون"
 
 #. module: KSW_stock_movement
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__move_id
+msgid "Stock Move"
+msgstr "حركة المخزون"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/wizard/stock_movement_wizard.py:0
 #: model:ir.actions.act_window,name:KSW_stock_movement.action_stock_movement_wizard
 #: model:ir.model,name:KSW_stock_movement.model_ksw_stock_movement_wizard
 #: model:ir.ui.menu,name:KSW_stock_movement.menu_stock_movement
@@ -420,15 +774,16 @@ msgid "Stock Movement"
 msgstr "حركة المخزون"
 
 #. module: KSW_stock_movement
-#. odoo-python
-#: code:addons/KSW_stock_movement/wizard/stock_movement_wizard.py:0
-msgid "Stock Movement %(from)s → %(to)s"
-msgstr "حركة المخزون %(from)s ← %(to)s"
-
-#. module: KSW_stock_movement
 #: model:ir.model,name:KSW_stock_movement.model_ksw_stock_movement_line
 msgid "Stock Movement Line"
 msgstr "سطر حركة المخزون"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/wizard/stock_movement_wizard.py:0
+#: code:addons/KSW_stock_movement/wizard/stock_onhand_wizard.py:0
+msgid "Stocks"
+msgstr "المخازن"
 
 #. module: KSW_stock_movement
 #: model:ir.model.fields,help:KSW_stock_movement.field_ksw_stock_movement_line__location_id
@@ -443,10 +798,23 @@ msgstr "تاريخ البداية بعد تاريخ النهاية."
 
 #. module: KSW_stock_movement
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_wizard__group_by_2
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_wizard__group_by_2
 msgid "Then By"
 msgstr "ثم حسب"
 
 #. module: KSW_stock_movement
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_wizard__period__this_month
+msgid "This Month"
+msgstr "هذا الشهر"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_wizard__period__this_year
+msgid "This Year"
+msgstr "هذه السنة"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_wizard__date_to
 msgid "To"
 msgstr "إلى"
@@ -457,19 +825,61 @@ msgid "To Invoice"
 msgstr "للفوترة"
 
 #. module: KSW_stock_movement
+#. odoo-javascript
+#: code:addons/KSW_stock_movement/static/src/report/cells.js:0
+msgid "To bill"
+msgstr "بانتظار فاتورة المورد"
+
+#. module: KSW_stock_movement
+#. odoo-javascript
+#: code:addons/KSW_stock_movement/static/src/report/cells.js:0
+msgid "To invoice"
+msgstr "للفوترة"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_wizard__period__today
+msgid "Today"
+msgstr "اليوم"
+
+#. module: KSW_stock_movement
 #: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_line_list
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_line_list
 msgid "Total"
 msgstr "الإجمالي"
 
 #. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__amount_untaxed
+msgid "Total (excl. VAT)"
+msgstr "الإجمالي قبل الضريبة"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__amount_total
+msgid "Total incl. VAT"
+msgstr "الإجمالي شامل الضريبة"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__picking_id
 msgid "Transfer"
 msgstr "التحويل"
 
 #. module: KSW_stock_movement
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__uom_id
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__uom_id
 msgid "Unit"
 msgstr "الوحدة"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__price_unit
+msgid "Unit Price (excl. VAT)"
+msgstr "سعر الوحدة قبل الضريبة"
 
 #. module: KSW_stock_movement
 #: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_line__invoice_status__upselling
@@ -477,15 +887,50 @@ msgid "Upselling Opportunity"
 msgstr "فرصة بيع إضافي"
 
 #. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__amount_tax
+msgid "VAT"
+msgstr "ضريبة القيمة المضافة"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__value
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "Value"
+msgstr "القيمة"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_line_list
+msgid "Value (excl. VAT)"
+msgstr "القيمة قبل الضريبة"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
+msgid "Vendor Bill"
+msgstr "فاتورة المورد"
+
+#. module: KSW_stock_movement
+#. odoo-python
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__warehouse_id
 #: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_wizard__group_by_2__warehouse
 #: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_wizard__group_by__warehouse
 #: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_line_search
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__warehouse_id
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_wizard__group_by_2__warehouse
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_wizard__group_by__warehouse
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_line_search
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
 msgid "Warehouse"
 msgstr "المستودع"
 
 #. module: KSW_stock_movement
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_wizard__warehouse_ids
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_wizard__warehouse_ids
 msgid "Warehouses"
 msgstr "المستودعات"
 
@@ -494,6 +939,22 @@ msgstr "المستودعات"
 #: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_movement_wizard__group_by__week
 msgid "Week"
 msgstr "الأسبوع"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,help:KSW_stock_movement.field_ksw_stock_movement_line__operation
+msgid ""
+"What the movement was: a receipt from a supplier, a delivery to a customer, "
+"a transfer between our own stocks, a stock count..."
+msgstr "نوع الحركة: استلام من مورد، تسليم لعميل، تحويل بين مخازننا، جرد..."
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,help:KSW_stock_movement.field_ksw_stock_movement_line__balance
+msgid ""
+"What was left of the item in this stock right after the movement. On a group"
+" of one item, what was left at the end of the period."
+msgstr ""
+"المتبقي من الصنف في هذا المخزن بعد الحركة مباشرة. وعلى مجموعة صنف واحد: "
+"المتبقي في نهاية الفترة."
 
 #. module: KSW_stock_movement
 #: model:ir.model.fields,help:KSW_stock_movement.field_ksw_stock_movement_line__other_location_id
@@ -512,74 +973,478 @@ msgstr "أي فترة"
 
 #. module: KSW_stock_movement
 #: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_wizard_form
 msgid "Which Stocks"
 msgstr "أي المخازن"
 
 #. module: KSW_stock_movement
 #: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__wizard_id
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__wizard_id
 msgid "Wizard"
 msgstr "المعالج"
 
 #. module: KSW_stock_movement
-#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__currency_id
-msgid "Currency"
-msgstr "العملة"
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
+msgid "in %s documents"
+msgstr "في %s مستند"
 
 #. module: KSW_stock_movement
-#: model:ir.model.fields,help:KSW_stock_movement.field_ksw_stock_movement_line__price_unit
-msgid ""
-"Per unit of the item, after discount, before VAT, from the sales or purchase"
-" order line the movement belongs to."
-msgstr ""
-"لكل وحدة من الصنف، بعد الخصم وقبل الضريبة، من سطر أمر البيع أو الشراء الذي "
-"تنتمي إليه الحركة."
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_movement_line.py:0
+msgid "movements left the stock negative"
+msgstr "حركة جعلت الرصيد سالباً"
 
 #. module: KSW_stock_movement
-#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__amount_untaxed
-msgid "Total (excl. VAT)"
-msgstr "الإجمالي (بدون الضريبة)"
+#: model:ir.model.fields,help:KSW_stock_movement.field_ksw_stock_onhand_wizard__include_zero
+msgid "Also list an item in a stock that held it before and has none left. Items that never were in these stocks are not listed."
+msgstr "يُدرج أيضًا الصنف في المخزن الذي كان له فيه رصيد ثم نفد. الأصناف التي لم تدخل هذه المخازن قط لا تُدرج."
 
 #. module: KSW_stock_movement
-#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__amount_total
-msgid "Total incl. VAT"
-msgstr "الإجمالي شامل الضريبة"
+#: model:ir.model.fields,help:KSW_stock_movement.field_ksw_stock_onhand_wizard__idle_days
+msgid "An item that neither came into its stock nor left it for this many days is marked as not moving."
+msgstr "الصنف الذي لم يدخل مخزنه ولم يخرج منه طوال هذه المدة يُعلَّم راكدًا."
 
 #. module: KSW_stock_movement
-#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__price_unit
-msgid "Unit Price (excl. VAT)"
-msgstr "سعر الوحدة (بدون الضريبة)"
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_wizard__as_of
+msgid "As Of"
+msgstr "الرصيد في"
 
 #. module: KSW_stock_movement
-#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__amount_tax
-msgid "VAT"
-msgstr "ضريبة القيمة المضافة"
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_wizard_form
+msgid "As of When"
+msgstr "تاريخ الرصيد"
 
 #. module: KSW_stock_movement
-#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__invoice_name
-msgid "Invoice"
-msgstr "الفاتورة"
+#. odoo-python
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__incoming
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "Coming In"
+msgstr "وارد متوقع"
 
 #. module: KSW_stock_movement
-#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__invoice_move_id
-msgid "Invoice ID"
-msgstr "رقم الفاتورة الداخلي"
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_line_search
+msgid "Coming In or Going Out"
+msgstr "وارد أو صادر متوقع"
 
 #. module: KSW_stock_movement
-#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_line_list
-msgid "Open the delivery"
-msgstr "فتح سند التسليم"
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__idle_days
+msgid "Days Since"
+msgstr "أيام منذ آخر حركة"
 
 #. module: KSW_stock_movement
-#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_movement_line_list
-msgid "Open the invoice"
-msgstr "فتح الفاتورة"
+#: model:ir.model.fields,help:KSW_stock_movement.field_ksw_stock_onhand_line__idle_days
+msgid "Days from the last movement to the day of the report."
+msgstr "عدد الأيام من آخر حركة حتى يوم التقرير."
 
 #. module: KSW_stock_movement
-#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__invoice_date
-msgid "Invoice Date"
-msgstr "تاريخ الفاتورة"
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_wizard__as_of__last_month
+msgid "End of Last Month"
+msgstr "نهاية الشهر الماضي"
 
 #. module: KSW_stock_movement
-#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_movement_line__invoice_ref
-msgid "Invoice Reference"
-msgstr "مرجع الفاتورة"
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_wizard__as_of__last_year
+msgid "End of Last Year"
+msgstr "نهاية السنة الماضية"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__free
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "Free to Use"
+msgstr "المتاح"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__outgoing
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "Going Out"
+msgstr "صادر متوقع"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_line__state__stock
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_line_search
+msgid "In Stock"
+msgstr "له رصيد"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_wizard__include_zero
+msgid "Include Stocks That Ran Out"
+msgstr "إظهار ما نفد رصيده"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,help:KSW_stock_movement.field_ksw_stock_onhand_line__reserved
+msgid "Kept for transfers that are ready but not validated yet."
+msgstr "محجوز لتحويلات جاهزة لم تُعتمد بعد."
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__last_reference
+msgid "Last Document"
+msgstr "آخر مستند"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__last_date
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "Last Movement"
+msgstr "آخر حركة"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__last_kind
+msgid "Last Movement Was"
+msgstr "نوع آخر حركة"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__last_operation
+msgid "Last Operation"
+msgstr "آخر عملية"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__last_picking_id
+msgid "Last Transfer"
+msgstr "آخر تحويل"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__idle
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_line_search
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "Not Moving"
+msgstr "راكد"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_wizard__idle_days
+msgid "Not Moving After (Days)"
+msgstr "يُعد راكدًا بعد (أيام)"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_wizard__as_of__now
+msgid "Now"
+msgstr "الآن"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__qty
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "On Hand"
+msgstr "الرصيد"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,help:KSW_stock_movement.field_ksw_stock_onhand_line__value
+msgid "On hand at the unit cost."
+msgstr "الرصيد مضروبًا في تكلفة الوحدة."
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,help:KSW_stock_movement.field_ksw_stock_onhand_line__free
+msgid "On hand less what is reserved."
+msgstr "الرصيد مطروحًا منه المحجوز."
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_wizard__as_of__custom
+msgid "Other Date"
+msgstr "تاريخ آخر"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_line__state__zero
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_line_search
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "Ran Out"
+msgstr "نفد"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__reserved
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_line_search
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "Reserved"
+msgstr "محجوز"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__negative_rows
+msgid "Rows Below Zero"
+msgstr "بنود برصيد سالب"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__idle_rows
+msgid "Rows Not Moving"
+msgstr "بنود راكدة"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__sublocation
+msgid "Shelf"
+msgstr "الرف"
+
+#. module: KSW_stock_movement
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_line_list
+msgid "Stock"
+msgstr "المخزن"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__state
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_wizard__group_by_2__state
+#: model:ir.model.fields.selection,name:KSW_stock_movement.selection__ksw_stock_onhand_wizard__group_by__state
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_line_search
+msgid "Stock Status"
+msgstr "حالة الرصيد"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: model:ir.actions.act_window,name:KSW_stock_movement.action_stock_onhand_wizard
+#: model:ir.model,name:KSW_stock_movement.model_ksw_stock_onhand_wizard
+#: model:ir.ui.menu,name:KSW_stock_movement.menu_stock_onhand
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_line_graph
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_line_list
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_line_pivot
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_line_search
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_wizard_form
+#: code:addons/KSW_stock_movement/wizard/stock_onhand_wizard.py:0
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "Stock on Hand"
+msgstr "أرصدة المخزون"
+
+#. module: KSW_stock_movement
+#: model:ir.model,name:KSW_stock_movement.model_ksw_stock_onhand_line
+msgid "Stock on Hand Line"
+msgstr "بند أرصدة المخزون"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,help:KSW_stock_movement.field_ksw_stock_onhand_line__incoming
+msgid "Transfers into this stock that are planned or ready, not validated yet."
+msgstr "تحويلات إلى هذا المخزن مخططة أو جاهزة ولم تُعتمد بعد."
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,help:KSW_stock_movement.field_ksw_stock_onhand_line__outgoing
+msgid "Transfers out of this stock that are planned or ready, not validated yet."
+msgstr "تحويلات من هذا المخزن مخططة أو جاهزة ولم تُعتمد بعد."
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: model:ir.model.fields,field_description:KSW_stock_movement.field_ksw_stock_onhand_line__unit_cost
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "Unit Cost"
+msgstr "تكلفة الوحدة"
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,help:KSW_stock_movement.field_ksw_stock_onhand_wizard__date
+msgid "What each stock held at the end of this day."
+msgstr "رصيد كل مخزن في نهاية هذا اليوم."
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,help:KSW_stock_movement.field_ksw_stock_onhand_line__unit_cost
+msgid "What one unit of the item costs, as Odoo values the stock."
+msgstr "تكلفة الوحدة الواحدة من الصنف حسب تقييم المخزون في النظام."
+
+#. module: KSW_stock_movement
+#: model:ir.model.fields,help:KSW_stock_movement.field_ksw_stock_onhand_line__qty
+msgid "What the stock holds of the item."
+msgstr "ما يحتويه المخزن من الصنف."
+
+#. module: KSW_stock_movement
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement.view_stock_onhand_wizard_form
+msgid "Which Items"
+msgstr "أي الأصناف"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/wizard/stock_onhand_wizard.py:0
+msgid "That day has not come yet. Choose today or an earlier date."
+msgstr "هذا التاريخ لم يحن بعد. اختر اليوم أو تاريخًا سابقًا."
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/wizard/stock_onhand_wizard.py:0
+msgid "As of"
+msgstr "الرصيد في"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/wizard/stock_onhand_wizard.py:0
+msgid "Now (%s)"
+msgstr "الآن (%s)"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/wizard/stock_onhand_wizard.py:0
+msgid "End of %s"
+msgstr "نهاية يوم %s"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/wizard/stock_onhand_wizard.py:0
+msgid "Stocks that ran out"
+msgstr "ما نفد رصيده"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/wizard/stock_onhand_wizard.py:0
+msgid "No item whose stock is kept matches this selection."
+msgstr "لا يوجد صنف مخزني يطابق هذا الاختيار."
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/wizard/stock_onhand_wizard.py:0
+msgid "%(count)s stocks match this selection, more than %(max)s can be shown at once. Choose fewer warehouses or particular items."
+msgstr "يطابق هذا الاختيار %(count)s رصيدًا، وهو أكثر من %(max)s التي يمكن عرضها دفعة واحدة. اختر مستودعات أقل أو أصنافًا محددة."
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "Count: %s"
+msgstr "جرد: %s"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "Below zero"
+msgstr "رصيد سالب"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "Ran out"
+msgstr "نفد"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "Not moving"
+msgstr "راكد"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "Count This Stock"
+msgstr "جرد هذا المخزن"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "Forecast"
+msgstr "التوقعات"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "Open Item"
+msgstr "فتح الصنف"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "In All Stocks Listed"
+msgstr "في كل المخازن المعروضة"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "In This Stock"
+msgstr "في هذا المخزن"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "About"
+msgstr "معلومات"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "%(day)s, %(operation)s, %(days)s days earlier"
+msgstr "%(day)s، %(operation)s، قبل %(days)s يومًا"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "%(day)s, %(operation)s, left %(balance)s"
+msgstr "%(day)s، %(operation)s، الرصيد بعدها %(balance)s"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "end of %s"
+msgstr "نهاية يوم %s"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "Last Movements"
+msgstr "آخر الحركات"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "And %s earlier: see Movements"
+msgstr "و%s حركة أقدم: انظر الحركات"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "Nothing moved in this stock up to that day."
+msgstr "لا توجد حركات في هذا المخزن حتى ذلك اليوم."
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "The Same Item in Other Stocks"
+msgstr "الصنف نفسه في مخازن أخرى"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "Items in Stock"
+msgstr "أصناف لها رصيد"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "in %s stocks"
+msgstr "في %s مخازن"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "Stock Value"
+msgstr "قيمة المخزون"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "%(count)s items, %(days)s days or more"
+msgstr "%(count)s صنفًا، منذ %(days)s يومًا أو أكثر"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "Items that neither came in nor went out for %s days or more"
+msgstr "أصناف لم يدخل منها ولم يخرج شيء منذ %s يومًا أو أكثر"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "stocks with none left"
+msgstr "أرصدة نفدت"
+
+#. module: KSW_stock_movement
+#. odoo-python
+#: code:addons/KSW_stock_movement/models/stock_onhand_line.py:0
+msgid "more went out than came in"
+msgstr "الصادر أكثر من الوارد"
+
+#. module: KSW_stock_movement
+#. odoo-javascript
+#: code:addons/KSW_stock_movement/static/src/report/onhand.js:0
+msgid "%s days"
+msgstr "%s يوم"
+
+#. module: KSW_stock_movement
+#. odoo-javascript
+#: code:addons/KSW_stock_movement/static/src/report/onhand.js:0
+msgid "Below zero %s"
+msgstr "رصيد سالب %s"
+
+#. module: KSW_stock_movement
+#. odoo-javascript
+#: code:addons/KSW_stock_movement/static/src/report/onhand.js:0
+msgid "Not moving %s"
+msgstr "راكد %s"

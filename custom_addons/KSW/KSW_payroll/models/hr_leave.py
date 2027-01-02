@@ -425,7 +425,7 @@ class HrLeave(models.Model):
         elif getattr(leave, 'x_is_eos_leave', False):
             # EOS leaves are always 1 calendar day; vacation days to pay out
             # is the full remaining annual leave balance, not the leave duration.
-            vacation_days = self._get_remaining_balance(leave, leave.request_date_from)
+            vacation_days = self._get_remaining_balance(leave, leave._ksw_first_day_away())
             label_prefix = 'Vacation Balance Settlement — EOS Payout'
         else:
             vacation_days, _hours = self._annual_cal_days(leave)
@@ -643,7 +643,7 @@ class HrLeave(models.Model):
         the assumption he works them (user decision, 2026-12-06). Days the
         settlement of this very leave marked absent count as worked.
         """
-        departure = leave.request_date_from
+        departure = leave._ksw_first_day_away()
         start = payslip.date_to + timedelta(days=1)
         end = departure - timedelta(days=1) if departure else None
         if not end or end < start:

@@ -1,6 +1,6 @@
 {
     'name': 'KSW End of Service Leave',
-    'version': '19.0.1.4.2',
+    'version': '19.0.1.5.0',
     'author': 'Mohammed Albadr',
     'category': 'Human Resources',
     'summary': 'End-of-Service request leave type with 6-step approval and EOS payslip',

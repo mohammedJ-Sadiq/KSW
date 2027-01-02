@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_stock_onhand_wizard_form" model="ir.ui.view">
+        <field name="name">ksw.stock.onhand.wizard.form</field>
+        <field name="model">ksw.stock.onhand.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Stock on Hand">
+                <sheet>
+                    <group>
+                        <group string="Which Stocks">
+                            <field name="warehouse_ids" widget="many2many_tags"
+                                   options="{'no_create': True}" placeholder="All warehouses"/>
+                            <field name="location_ids" widget="many2many_tags"
+                                   options="{'no_create': True}" placeholder="All stock locations"/>
+                        </group>
+                        <group string="As of When">
+                            <field name="as_of" widget="selection_badge"/>
+                            <field name="date" readonly="as_of != 'custom'" force_save="1"/>
+                        </group>
+                        <group string="Which Items">
+                            <field name="product_ids" widget="many2many_tags"
+                                   options="{'no_create': True}" placeholder="All items"/>
+                            <field name="categ_ids" widget="many2many_tags"
+                                   options="{'no_create': True}" placeholder="All categories"/>
+                        </group>
+                        <group string="Include">
+                            <field name="include_zero"/>
+                            <field name="idle_days"/>
+                        </group>
+                    </group>
+                    <group string="How to Show Them">
+                        <group>
+                            <field name="layout" widget="radio"/>
+                        </group>
+                        <group invisible="layout == 'flat'">
+                            <field name="group_by" required="layout != 'flat'"/>
+                            <field name="group_by_2" invisible="group_by == 'none'"/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_show" type="object" string="Show"
+                            class="btn-primary" icon="fa-list"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_stock_onhand_wizard" model="ir.actions.act_window">
+        <field name="name">Stock on Hand</field>
+        <field name="res_model">ksw.stock.onhand.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- In the place of Odoo's own "Stock" entry: a product list wider than
+         the page, whose totals add up the rows on screen only. That entry is
+         put away, not rewritten: an entry of our own keeps its own name in
+         every language, and Odoo's comes back as it was if this module goes. -->
+    <menuitem id="menu_stock_onhand"
+              name="Stock on Hand"
+              parent="stock.menu_warehouse_report"
+              action="action_stock_onhand_wizard"
+              groups="stock.group_stock_user"
+              sequence="4"/>
+
+    <record id="stock.menu_product_stock" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+
+</odoo>

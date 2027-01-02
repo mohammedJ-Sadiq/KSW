@@ -9,6 +9,8 @@ from odoo.exceptions import AccessError
 
 READ_GROUPS = ('account.group_account_readonly', 'KSW_commissions.group_entry_sales')
 STATUSES = ('not_started', 'partial', 'done', 'extra')
+# The documents listed beside the table for one customer before "and N more".
+PANEL_LINES = 40
 
 
 class KswSalesCommissionBas(models.AbstractModel):
@@ -227,7 +229,48 @@ class KswCollectionTarget(models.AbstractModel):
             },
             'data_to': fields.Date.to_string(data_to) if data_to else False,
             'vat_rate': cfg['vat_rate'],
+            'can_open_bas': self._can_open_bas(),
         }
+
+    @api.model
+    def _can_open_bas(self):
+        """BAS lines are finance's (KSW_ext_sync): only who reads them is
+        offered the BAS list itself. Everyone else on this page gets the
+        documents of a customer listed beside the table (``panel_*``)."""
+        return self.env['ksw.bas.ledger.line'].has_access('read')
+
+    @api.model
+    def _panel_lines(self, domain, divisor=1.0, limit=PANEL_LINES):
+        """The BAS documents behind a figure of this page, newest first, for
+        the customer opened beside the table. A document BAS keeps as several
+        lines (an invoice of three items) is one document here, with their
+        sum. Read as superuser on purpose: the caller already checked that
+        this user reads the page, and the page already shows him the sum of
+        these lines."""
+        documents = {}
+        lines = self.env['ksw.bas.ledger.line'].sudo().search(domain, order='date desc, id desc')
+        for line in lines:
+            document = documents.setdefault((line.ftype, line.branch_code, line.number, line.date), {
+                'id': line.id,
+                'number': line.number or '',
+                'date': fields.Date.to_string(line.date) if line.date else False,
+                'amount': 0.0,
+                'description': '',
+            })
+            document['amount'] += line.amount / divisor
+            # Whichever of its lines says what the document is.
+            document['description'] = document['description'] or line.description or ''
+        documents = list(documents.values())
+        return {'lines': documents[:limit], 'more': max(0, len(documents) - limit)}
+
+    @api.model
+    def panel_receipts(self, account, options=None):
+        """The receipts of the month behind a customer's Collected."""
+        self._check_access()
+        o = self._normalise(options)
+        cfg = self.env['ksw.sales.commission.bas'].sudo()._config()
+        divisor = cfg['vat_divisor'] if o['amounts'] == 'net' else 1.0
+        return self._panel_lines(self.action_receipts(account, options)['domain'], divisor)
 
     # ------------------------------------------------------------------
     # Drill-downs

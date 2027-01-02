@@ -19,6 +19,8 @@ from datetime import timedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import SQL
+from odoo.addons.KSW_report_kit.models.report_mixin import PERIODS
 
 #: Delivery notes / POS sales: the only document type with item lines (STR10).
 FTYPES = ('600',)
@@ -61,13 +63,17 @@ def _norm(name):
 
 class KswBasItemMovementWizard(models.TransientModel):
     _name = 'ksw.bas.item.movement.wizard'
+    _inherit = ['ksw.report.wizard.mixin']
     _description = 'BAS Item Movement'
     _transient_max_hours = 12.0
 
+    # The usual periods in one choice; "Other Dates" leaves the two dates to
+    # the user.
+    period = fields.Selection(PERIODS, string='Period', required=True, default='this_month')
     date_from = fields.Date(
         string='From', required=True,
-        default=lambda self: fields.Date.context_today(self).replace(day=1))
-    date_to = fields.Date(string='To', required=True, default=fields.Date.context_today)
+        default=lambda self: self._report_today().replace(day=1))
+    date_to = fields.Date(string='To', required=True, default=lambda self: self._report_today())
     branch_ids = fields.Many2many('ksw.bas.branch', string='Branches')
     item_codes = fields.Char(
         string='Item Codes', default='11032',
@@ -87,13 +93,20 @@ class KswBasItemMovementWizard(models.TransientModel):
 
     line_ids = fields.One2many('ksw.bas.item.movement.line', 'wizard_id')
 
+    @api.onchange('period')
+    def _onchange_period(self):
+        dates = self._report_period_dates(self.period)
+        if dates:
+            self.date_from, self.date_to = dates
+
     # ------------------------------------------------------------------
     def action_show(self):
         self.ensure_one()
         self._check_inputs()
         self.line_ids.unlink()
         rows, wref = self._fetch_bas()
-        self.env['ksw.bas.item.movement.line'].create(self._line_vals(rows, wref))
+        vals_list = self._line_vals(rows, wref)
+        self.env['ksw.bas.item.movement.line'].create(vals_list)
         group_by = [] if self.layout == 'flat' else [
             _GROUP_SPECS[key] for key in (self.group_by, self.group_by_2) if key != 'none']
         list_view = self.env.ref('KSW_bas_item_movement.view_item_movement_line_list%s' % (
@@ -101,16 +114,26 @@ class KswBasItemMovementWizard(models.TransientModel):
         domain = [('wizard_id', '=', self.id)]
         if self.only_differences:
             domain.append(('factors_differ', '=', True))
-        return {
+        return self._report_open({
             'type': 'ir.actions.act_window',
             'name': self._title(),
             'res_model': 'ksw.bas.item.movement.line',
-            'views': [(list_view.id, 'list'), (False, 'pivot'), (False, 'graph'), (False, 'form')],
+            'views': [(list_view.id, 'list'), (False, 'pivot'), (False, 'graph')],
             'search_view_id': [self.env.ref(
                 'KSW_bas_item_movement.view_item_movement_line_search').id, 'search'],
             'domain': domain,
-            'context': {'group_by': group_by, 'create': False, 'edit': False, 'delete': False},
+            'context': dict(self._list_context(vals_list), group_by=group_by),
             'target': 'current',
+        })
+
+    def _list_context(self, vals_list):
+        """Which columns this run has anything to say in: an item sold by the
+        piece has no distance multiplier, and no two columns of zeros."""
+        return {
+            'ksw_bas_factors': any(
+                vals['customer_factor'] or vals['invoice_factor'] for vals in vals_list),
+            'ksw_bas_centres': any(
+                vals['driver_cost_centre'] or vals['vehicle_cost_centre'] for vals in vals_list),
         }
 
     def _check_inputs(self):
@@ -122,8 +145,22 @@ class KswBasItemMovementWizard(models.TransientModel):
             raise UserError(_('Choose what to group by, or show all lines without grouping.'))
 
     def _title(self):
-        period = '%s → %s' % (self.date_from, self.date_to)
-        return _('Item Movement %(period)s', period=period)
+        # The period is in the band above the list, with the rest of the
+        # selection.
+        return _('Item Movement (BAS)')
+
+    def ksw_selection(self):
+        """The selection in words: what was asked for, so the reader does not
+        have to remember it."""
+        self.ensure_one()
+        chips = [
+            self._report_period_chip(self.date_from, self.date_to),
+            {'label': _('Branches'), 'value': self._report_names(_('All'), self.branch_ids)},
+            {'label': _('Items'), 'value': ', '.join(self._item_list()) or _('All')},
+        ]
+        if self.only_differences:
+            chips.append({'label': _('Only'), 'value': _('Where the multipliers differ')})
+        return chips
 
     def _item_list(self):
         return [c.strip() for c in (self.item_codes or '').split(',') if c.strip()]
@@ -232,6 +269,7 @@ class KswBasItemMovementWizard(models.TransientModel):
 
         cache = defaultdict(dict)
         vals_list = []
+        deliveries = self._odoo_deliveries(rows)
         for r in rows:
             cc1, cc2 = (r['cc1'] or '').strip(), (r['cc2'] or '').strip()
             if cc1 not in cache['v']:
@@ -244,11 +282,13 @@ class KswBasItemMovementWizard(models.TransientModel):
             tax = float(r['TAX_AMOUNT'] or 0.0)
             branch = branches.get(r['CODE2'])
             number = '%d' % r['NUMBER1'] if r['NUMBER1'] is not None else ''
+            key = '%s/%s/%s/%s' % (r['FTYPE'], r['FTYPE2'], r['CODE2'], number)
             vals_list.append({
                 'wizard_id': self.id,
                 'date': r['FDATE'].date() if r['FDATE'] else False,
                 'document': '%s/%s' % (r['CODE2'], number),
-                'bas_key': '%s/%s/%s/%s' % (r['FTYPE'], r['FTYPE2'], r['CODE2'], number),
+                'bas_key': key,
+                'delivery_id': deliveries.get(key, 0),
                 'branch_id': branch.id if branch else False,
                 'warehouse': (r['cc3'] or '').strip() or False,
                 'customer_code': r['FCODE'] or False,
@@ -272,3 +312,31 @@ class KswBasItemMovementWizard(models.TransientModel):
                 'invoice_factor_missing': not inv,
             })
         return vals_list
+
+    @staticmethod
+    def _bas_key(row):
+        number = '%d' % row['NUMBER1'] if row['NUMBER1'] is not None else ''
+        return '%s/%s/%s/%s' % (row['FTYPE'], row['FTYPE2'], row['CODE2'], number)
+
+    def _odoo_deliveries(self, rows):
+        """{BAS key: id of the delivery Odoo imported from that note}, for a
+        user who may open deliveries; nothing for one who may not (the number
+        is then plain text). A note imported in parts ("key#2") opens its
+        first part."""
+        Picking = self.env['stock.picking']
+        keys = list({self._bas_key(r) for r in rows})
+        if not keys or not Picking.has_access('read'):
+            return {}
+        Picking.flush_model(['x_bas_key'])
+        self.env.cr.execute(SQL(
+            """
+            SELECT split_part(x_bas_key, '#', 1) AS key, MIN(id)
+              FROM stock_picking
+             WHERE x_bas_key IS NOT NULL
+               AND split_part(x_bas_key, '#', 1) = ANY(%(keys)s)
+             GROUP BY 1
+            """, keys=keys))
+        found = dict(self.env.cr.fetchall())
+        # Only those this user is allowed to see (his companies).
+        allowed = set(Picking.browse(list(found.values()))._filtered_access('read').ids)
+        return {key: picking_id for key, picking_id in found.items() if picking_id in allowed}

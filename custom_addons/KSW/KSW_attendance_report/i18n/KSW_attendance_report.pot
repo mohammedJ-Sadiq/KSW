@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0-20260609\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 08:34+0000\n"
-"PO-Revision-Date: 2026-12-24 08:34+0000\n"
+"POT-Creation-Date: 2026-12-30 21:08+0000\n"
+"PO-Revision-Date: 2026-12-30 21:08+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -19,6 +19,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
 msgid "%(count)s employees"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "%(count)s, %(open)s to decide"
 msgstr ""
 
 #. module: KSW_attendance_report
@@ -38,14 +44,105 @@ msgstr ""
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "%s days"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "%s employees"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "%s min"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "%s more days outside the pay period"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "%s to decide"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,help:KSW_attendance_report.field_attendance_report_line__check_out
+msgid "+1: the shift ended on the next day."
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "1 day"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "1 employee"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "A Day's Pay"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,help:KSW_attendance_report.field_attendance_report_line__to_check
+msgid ""
+"A day with a deduction, an absence, a missing punch or minutes late or "
+"early."
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
 msgid "A day's pay"
 msgstr ""
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__absent
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
 msgid "Absent"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-javascript
+#: code:addons/KSW_attendance_report/static/src/report/attendance_list.js:0
+msgid "Absent %s"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__day_absent
+msgid "Absent Days"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,help:KSW_attendance_report.field_attendance_report_line__day_absent
+msgid ""
+"Absent, no record at all, or a rest day lost with the absence around it."
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__list_layout__flat
+msgid "All days, no grouping"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Amounts"
 msgstr ""
 
 #. module: KSW_attendance_report
@@ -61,7 +158,28 @@ msgstr ""
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Attendance Day"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__attendance_id
+msgid "Attendance Record"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__sheet_id
+msgid "Attendance Sheet"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__source__sheet
 msgid "Attendance sheet"
 msgstr ""
 
@@ -84,16 +202,29 @@ msgstr ""
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Choose what to group by, or show all days without grouping."
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Counted as Absent"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
 #: code:addons/KSW_attendance_report/models/attendance_month.py:0
 msgid "Counted as absent"
 msgstr ""
 
 #. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__create_uid
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__create_uid
 msgid "Created by"
 msgstr ""
 
 #. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__create_date
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__create_date
 msgid "Created on"
 msgstr ""
@@ -107,6 +238,10 @@ msgstr ""
 #. module: KSW_attendance_report
 #. odoo-python
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__date
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by_2__day
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by__day
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
 msgid "Day"
 msgstr ""
 
@@ -127,21 +262,47 @@ msgid "December"
 msgstr ""
 
 #. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__deduction_basis
+msgid "Deducted For"
+msgstr ""
+
+#. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__deduction
 msgid "Deduction"
 msgstr ""
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Deduction and Payslip"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__department_id
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__department_id
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by_2__department
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by__department
 #: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__scope__department
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
 msgid "Department"
 msgstr ""
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Differ from the Payslip"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
 msgid "Difference"
 msgstr ""
@@ -152,6 +313,7 @@ msgid "Discard"
 msgstr ""
 
 #. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__display_name
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_ksw_attendance_sheet__display_name
 msgid "Display Name"
@@ -162,28 +324,43 @@ msgstr ""
 msgid ""
 "Each day shows the planned hours, in and out, the minutes late or early,\n"
 "                        the deduction and what covers the day. The deduction follows the payslip's rules and is compared\n"
-"                        with the confirmed payslip."
+"                        with the confirmed payslip. One employee is shown as the plain month, day by day."
 msgstr ""
 
 #. module: KSW_attendance_report
 #. odoo-python
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__early
 msgid "Early (min)"
 msgstr ""
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__employee_id
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by_2__employee
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by__employee
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
 msgid "Employee"
 msgstr ""
 
 #. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__employee_name
+msgid "Employee Name"
+msgstr ""
+
+#. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__employee_no
 msgid "Employee No."
 msgstr ""
 
 #. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__employee_ids
 #: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__scope__employee
 msgid "Employees"
@@ -191,6 +368,7 @@ msgstr ""
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
 #: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__scope__all
 msgid "Everyone"
@@ -209,15 +387,40 @@ msgstr ""
 #. module: KSW_attendance_report
 #. odoo-python
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__source__device
 msgid "Fingerprint"
 msgstr ""
 
 #. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__scope
 msgid "For"
 msgstr ""
 
 #. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Full Days"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__group_by
+msgid "Group By"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__list_layout__collapsed
+msgid "Grouped, collapsed (totals per group)"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__list_layout__expanded
+msgid "Grouped, expanded (every day under its group)"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__id
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__id
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_ksw_attendance_sheet__id
 msgid "ID"
@@ -225,8 +428,15 @@ msgstr ""
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__check_in
 msgid "In"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_list
+msgid "In / Out"
 msgstr ""
 
 #. module: KSW_attendance_report
@@ -250,19 +460,48 @@ msgid "June"
 msgstr ""
 
 #. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__write_uid
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__write_uid
 msgid "Last Updated by"
 msgstr ""
 
 #. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__write_date
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__write_date
 msgid "Last Updated on"
 msgstr ""
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__late
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Late"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__late
 msgid "Late (min)"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Late and Early"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__late_early
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Late, left early"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__excused
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Late/early excused"
 msgstr ""
 
 #. module: KSW_attendance_report
@@ -279,6 +518,23 @@ msgid ""
 msgstr ""
 
 #. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Left Early"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__early
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Left early"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__line_ids
+msgid "Line"
+msgstr ""
+
+#. module: KSW_attendance_report
 #: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__month__3
 msgid "March"
 msgstr ""
@@ -289,14 +545,61 @@ msgid "May"
 msgstr ""
 
 #. module: KSW_attendance_report
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Minutes Early"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Minutes Late"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Missing Punch"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__day_missing
+msgid "Missing Punches"
+msgstr ""
+
+#. module: KSW_attendance_report
 #. odoo-python
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__missing
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
 msgid "Missing punch"
 msgstr ""
 
 #. module: KSW_attendance_report
+#. odoo-javascript
+#: code:addons/KSW_attendance_report/static/src/report/attendance_list.js:0
+msgid "Missing punch %s"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__month
 msgid "Month"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__month_facts
+msgid "Month Facts"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_graph
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_list
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_pivot
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Monthly Attendance"
 msgstr ""
 
 #. module: KSW_attendance_report
@@ -305,6 +608,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:KSW_attendance_report.report_monthly_attendance_employee
 #: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_wizard_form
 msgid "Monthly Attendance Report"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model,name:KSW_attendance_report.model_attendance_report_line
+msgid "Monthly Attendance Report Day"
 msgstr ""
 
 #. module: KSW_attendance_report
@@ -328,9 +636,53 @@ msgid "Monthly Report"
 msgstr ""
 
 #. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__none
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "No record"
+msgstr ""
+
+#. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Nobody"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Not confirmed yet"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Not deducted"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__outside
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Not employed"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Not shown"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__note
 msgid "Note"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by_2__none
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by__none
+msgid "Nothing"
 msgstr ""
 
 #. module: KSW_attendance_report
@@ -341,6 +693,30 @@ msgstr ""
 #. module: KSW_attendance_report
 #: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__month__10
 msgid "October"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__layout
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_wizard_form
+msgid "On Paper"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__list_layout
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_wizard_form
+msgid "On Screen"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "On the Payslip"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__covered
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "On time off"
 msgstr ""
 
 #. module: KSW_attendance_report
@@ -368,32 +744,76 @@ msgid "One punch, to be decided"
 msgstr ""
 
 #. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Only"
+msgstr ""
+
+#. module: KSW_attendance_report
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__only_issues
 msgid "Only with a deduction or a day to check"
 msgstr ""
 
 #. module: KSW_attendance_report
 #. odoo-python
-#: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
-msgid "Out"
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Other Days to Check"
 msgstr ""
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+#: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__check_out
+msgid "Out"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__settled
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Paid with the vacation"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
 msgid "Payslip"
 msgstr ""
 
 #. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__payslip_differs
+msgid "Payslip Differs"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-javascript
+#: code:addons/KSW_attendance_report/static/src/report/attendance_list.js:0
+msgid "Payslip differs"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-javascript
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+#: code:addons/KSW_attendance_report/static/src/report/cells.xml:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__planned
 msgid "Planned"
 msgstr ""
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__present
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
 msgid "Present"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__day_present
+msgid "Present Days"
 msgstr ""
 
 #. module: KSW_attendance_report
@@ -407,9 +827,60 @@ msgid "Print Month"
 msgstr ""
 
 #. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__holiday
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Public holiday"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Punch to Decide"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__day_undecided
+msgid "Punches to Decide"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__source
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by_2__source
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by__source
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Recorded By"
+msgstr ""
+
+#. module: KSW_attendance_report
 #. odoo-python
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
 msgid "Recorded by"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__day_rest
+msgid "Rest Days"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__rest
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Rest day"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__rest_lost
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Rest day, deducted"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__rest_unpaid
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Rest day, not paid"
 msgstr ""
 
 #. module: KSW_attendance_report
@@ -420,8 +891,27 @@ msgstr ""
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Saturdays paid back: %s"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__schedule
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Schedule"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
 #: code:addons/KSW_attendance_report/models/attendance_month.py:0
 msgid "Scheduled hours only"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__screen_money
+msgid "Screen Money"
 msgstr ""
 
 #. module: KSW_attendance_report
@@ -430,7 +920,7 @@ msgid "September"
 msgstr ""
 
 #. module: KSW_attendance_report
-#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__layout
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_wizard_form
 msgid "Show"
 msgstr ""
 
@@ -442,6 +932,10 @@ msgstr ""
 #. module: KSW_attendance_report
 #. odoo-python
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__status
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by_2__status
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by__status
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
 msgid "Status"
 msgstr ""
 
@@ -464,8 +958,57 @@ msgstr ""
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "The Day"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "The Month"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-javascript
+#: code:addons/KSW_attendance_report/static/src/report/attendance_list.js:0
+msgid ""
+"The confirmed payslip took another amount for attendance than this month "
+"comes to."
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "The payslip and this record differ by %s: HR to review."
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "The sheet is not confirmed, so the payslip counted no attendance."
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__group_by_2
+msgid "Then By"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
 msgid "There is no attendance to print for this selection."
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__leave_id
+msgid "Time Off"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__day_leave
+msgid "Time Off Days"
 msgstr ""
 
 #. module: KSW_attendance_report
@@ -475,14 +1018,94 @@ msgid "Time off"
 msgstr ""
 
 #. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__to_check
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "To Check"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__tone
+msgid "Tone"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_list
+msgid "Total"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__day_unpaid
+msgid "Unpaid Time Off Days"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__unpaid
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Unpaid time off"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-javascript
+#: code:addons/KSW_attendance_report/static/src/report/attendance_list.js:0
+msgid "Unpaid time off %s"
+msgstr ""
+
+#. module: KSW_attendance_report
 #: model:ir.model.fields,help:KSW_attendance_report.field_attendance_report_wizard__show_amounts
 msgid ""
 "Untick to hand the paper to someone who should not see the employee's pay."
 msgstr ""
 
 #. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by_2__week
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by__week
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Week"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,help:KSW_attendance_report.field_attendance_report_line__note
+msgid "What covers the day, or why it is counted the way it is."
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,help:KSW_attendance_report.field_attendance_report_line__deduction
+msgid ""
+"What the day costs by the payslip's rules: a day's pay for a day not "
+"answered for, the minutes late or early otherwise."
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_wizard_form
+msgid "Which Month"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_wizard_form
+msgid "Whose Attendance"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "With a Deduction"
+msgstr ""
+
+#. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "With a deduction or a day to check"
+msgstr ""
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__wizard_id
+msgid "Wizard"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__worked
 msgid "Worked"
 msgstr ""
 
@@ -508,6 +1131,60 @@ msgid "You can print the attendance of your own team only."
 msgstr ""
 
 #. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "days"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "differs"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "employee"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "employees"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "includes %(days)s days of vacation or outside the contract: %(amount)s"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "includes %(days)s days outside the contract: %(amount)s"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "includes %(days)s vacation days: %(amount)s"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "min"
+msgstr ""
+
+#. module: KSW_attendance_report
 #: model:ir.actions.report,print_report_name:KSW_attendance_report.action_report_monthly_attendance
 msgid "object._file_name()"
+msgstr ""
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "on %s days"
 msgstr ""

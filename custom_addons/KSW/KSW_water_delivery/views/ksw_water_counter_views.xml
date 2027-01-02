@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- The counter: the form of a dispatch that is not made yet
+         (models/water_counter.py, static/src/counter/desk.*).
+
+         A desk enters a few hundred sales a day, with somebody waiting at
+         the window, so the page is read once from top to bottom, in the
+         order the sale is said: how it is paid and who takes it, the
+         product, the quantity, the driver; then one bar with the sale in a
+         line, what to collect, and the button. Each step is numbered and
+         ticked once answered; the first one that is not holds the keyboard.
+         The kind of sale and the product come from the dispatcher's last
+         sale; the quantity and the driver are answered every time. The
+         button makes the dispatch and dispatches it together: nothing is
+         saved before that.
+
+         Priority 90: never the form a link to a dispatch opens. A dispatch
+         that exists is read on view_water_dispatch_form. -->
+    <record id="view_water_dispatch_counter_form" model="ir.ui.view">
+        <field name="name">ksw.water.dispatch.counter.form</field>
+        <field name="model">ksw.water.dispatch</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form js_class="ksw_water_desk" create="0" duplicate="0" delete="0">
+                <sheet>
+                    <field name="allowed_picking_type_ids" invisible="1"/>
+                    <field name="allowed_partner_ids" invisible="1"/>
+                    <field name="allowed_product_ids" invisible="1"/>
+                    <field name="allowed_driver_user_ids" invisible="1"/>
+                    <field name="product_locked" invisible="1"/>
+                    <field name="client_located" invisible="1"/>
+                    <field name="branch_in_dispatch_mode" invisible="1"/>
+                    <field name="x_branch_given" invisible="1"/>
+                    <field name="x_is_pickup" invisible="1"/>
+                    <field name="x_currency_id" invisible="1"/>
+                    <field name="entered_uom" invisible="1"/>
+                    <field name="quantity_m3" invisible="1"/>
+                    <field name="vehicle_id" invisible="1"/>
+                    <field name="x_unit_name" invisible="1"/>
+                    <field name="x_product_unit" invisible="1"/>
+                    <field name="x_trip_allowed" invisible="1"/>
+                    <field name="x_quick_qtys" invisible="1"/>
+                    <field name="x_driver_choices" invisible="1"/>
+                    <field name="x_cash_amount" invisible="1"/>
+                    <field name="x_sale_note" invisible="1"/>
+
+                    <div class="alert alert-warning" role="alert"
+                         invisible="x_is_pickup or not picking_type_id or branch_in_dispatch_mode">
+                        This branch is set so that drivers start their own
+                        deliveries. Switch it to <b>Dispatcher dispatches,
+                        driver confirms</b> before dispatching.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not x_cash_problem">
+                        <field name="x_cash_problem" readonly="1" nolabel="1"/>
+                    </div>
+                    <div class="alert alert-info" role="alert"
+                         invisible="not partner_id or client_located or x_is_cash or x_is_pickup">
+                        This client has no approved location yet. The driver
+                        will be asked to send it from the site, and can deliver
+                        once a supervisor approves it.
+                    </div>
+
+                    <div class="o_ksw_desk">
+                        <!-- This desk: its branch, its day, and the sale just made. -->
+                        <div class="o_ksw_desk_top">
+                            <div class="o_ksw_desk_fact o_ksw_desk_branch">
+                                <label for="picking_type_id"/>
+                                <field name="picking_type_id" nolabel="1" readonly="x_branch_given"
+                                       options="{'no_create': True, 'no_open': True}"/>
+                            </div>
+                            <div class="o_ksw_desk_fact">
+                                <label for="x_desk_count"/>
+                                <field name="x_desk_count" nolabel="1"/>
+                            </div>
+                            <div class="o_ksw_desk_fact">
+                                <label for="x_desk_cash"/>
+                                <field name="x_desk_cash" nolabel="1"/>
+                            </div>
+                            <div class="o_ksw_desk_fact o_ksw_desk_last" role="status"
+                                 invisible="not x_desk_last_id">
+                                <label for="x_desk_last_id"/>
+                                <field name="x_desk_last_id" nolabel="1" readonly="1"/>
+                                <field name="x_desk_last_note" nolabel="1"/>
+                            </div>
+                        </div>
+
+                        <div class="o_ksw_desk_steps">
+                        <!-- How it is paid, and who takes it -->
+                        <div class="o_ksw_desk_step">
+                            <widget name="ksw_desk_step" step="kind" string="Sale Type"/>
+                            <div class="o_ksw_desk_answer o_ksw_desk_kind">
+                                <field name="x_is_cash" nolabel="1" widget="ksw_desk_pay"/>
+                                <field name="x_collected_by" nolabel="1" widget="ksw_desk_choice"
+                                       options="{'icons': {'ours': 'fa-truck', 'customer': 'fa-user'}}"/>
+                            </div>
+                        </div>
+                        <!-- The client of a cash sale is the branch's cash
+                             customer: given, not asked. -->
+                        <div class="o_ksw_desk_step" invisible="x_is_cash">
+                            <widget name="ksw_desk_step" step="client" string="Client"/>
+                            <div class="o_ksw_desk_answer o_ksw_desk_client">
+                                <field name="partner_id" nolabel="1"
+                                       options="{'no_create': True, 'no_open': True}"
+                                       context="{'res_partner_search_mode': 'customer'}"
+                                       placeholder="Name or number of the client"/>
+                            </div>
+                        </div>
+                        <div class="o_ksw_desk_step">
+                            <widget name="ksw_desk_step" step="product" string="Product"/>
+                            <div class="o_ksw_desk_answer">
+                                <field name="product_id" nolabel="1" widget="ksw_desk_choice"
+                                       placeholder="Choose the client first"/>
+                            </div>
+                        </div>
+                        <div class="o_ksw_desk_step">
+                            <widget name="ksw_desk_step" step="quantity" string="Quantity"/>
+                            <div class="o_ksw_desk_answer">
+                                <field name="entered_qty" nolabel="1" widget="ksw_desk_qty"
+                                       options="{'unit': 'x_product_unit', 'uom': 'entered_uom',
+                                                 'trips': 'x_trip_allowed', 'quick': 'x_quick_qtys',
+                                                 'volume': 'quantity_m3'}"/>
+                            </div>
+                        </div>
+                        <!-- Every driver of the branch under his tanker's
+                             number, with what he still carries. -->
+                        <div class="o_ksw_desk_step" invisible="x_is_pickup">
+                            <widget name="ksw_desk_step" step="driver" string="Driver"/>
+                            <div class="o_ksw_desk_answer">
+                                <field name="driver_user_id" nolabel="1" widget="ksw_desk_driver"
+                                       required="not x_is_pickup"
+                                       options="{'choices': 'x_driver_choices'}"
+                                       placeholder="Tanker number or driver name"/>
+                            </div>
+                        </div>
+
+                        </div>
+
+                        <!-- Asked by few desks: one click away, never in the way. -->
+                        <details class="o_ksw_desk_more">
+                            <summary>More details</summary>
+                            <div class="o_ksw_desk_more_rows">
+                                <div class="o_ksw_desk_more_row" invisible="not x_is_cash">
+                                    <label for="x_buyer_name"/>
+                                    <field name="x_buyer_name" nolabel="1" placeholder="Optional"/>
+                                </div>
+                                <div class="o_ksw_desk_more_row" invisible="not x_is_cash">
+                                    <label for="x_buyer_phone"/>
+                                    <field name="x_buyer_phone" nolabel="1" placeholder="Optional"/>
+                                </div>
+                                <div class="o_ksw_desk_more_row" invisible="not x_is_pickup">
+                                    <label for="x_pickup_plate"/>
+                                    <field name="x_pickup_plate" nolabel="1" placeholder="Optional"/>
+                                </div>
+                                <div class="o_ksw_desk_more_row" invisible="not x_is_pickup">
+                                    <label for="x_pickup_driver"/>
+                                    <field name="x_pickup_driver" nolabel="1" placeholder="Optional"/>
+                                </div>
+                                <div class="o_ksw_desk_more_row is_wide" invisible="x_is_pickup">
+                                    <label for="note"/>
+                                    <field name="note" nolabel="1"
+                                           placeholder="Anything the driver should know"/>
+                                </div>
+                            </div>
+                        </details>
+
+                        <!-- The sale in a line, what to collect, the button -->
+                        <widget name="ksw_desk_bar"/>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- The Dispatches page is the board, and its New is the counter. -->
+    <record id="action_water_dispatches_view_list" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_water_dispatch_list"/>
+        <field name="act_window_id" ref="action_water_dispatches"/>
+    </record>
+    <record id="action_water_dispatches_view_counter" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_water_dispatch_counter_form"/>
+        <field name="act_window_id" ref="action_water_dispatches"/>
+    </record>
+
+</odoo>

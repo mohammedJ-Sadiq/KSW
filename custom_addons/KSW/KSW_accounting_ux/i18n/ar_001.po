@@ -61,19 +61,26 @@ msgstr "مجموعة كاملة"
 #. module: KSW_accounting_ux
 #. odoo-javascript
 #. odoo-python
-#: model:ir.model,name:KSW_accounting_ux.model_account_account
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__account_id
-#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
-#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_cost_centre_statement_line_search
+#: code:addons/KSW_accounting_ux/models/aged_balance.py:0
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
 #: code:addons/KSW_accounting_ux/static/src/account_tree/account_tree.js:0
+#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
+#: model:ir.model,name:KSW_accounting_ux.model_account_account
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__account_id
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__account_id
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__account_id
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_line_search
-#: code:addons/KSW_accounting_ux/models/aged_balance.py:0
-#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_bas_account_list_ksw_worklist
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_cost_centre_statement_line_search
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_move_line_tree_ksw_worklist
 msgid "Account"
 msgstr "الحساب"
+
+
 
 #. module: KSW_accounting_ux
 #: model:ir.model,name:KSW_accounting_ux.model_account_group
@@ -125,9 +132,16 @@ msgid "All history"
 msgstr "كل السجل"
 
 #. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_pl_depreciation_line__amount
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_analytic_line_tree_ksw_worklist
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_payment_tree_ksw_worklist
 msgid "Amount"
 msgstr "المبلغ"
+
+
 
 #. module: KSW_accounting_ux
 #. odoo-javascript
@@ -188,13 +202,19 @@ msgstr "سطر سند BAS"
 
 #. module: KSW_accounting_ux
 #. odoo-javascript
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__running_balance
-#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
 #: code:addons/KSW_accounting_ux/static/src/account_tree/account_tree.js:0
+#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__running_balance
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__running_balance
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
 msgid "Balance"
 msgstr "الرصيد"
+
+
 
 #. module: KSW_accounting_ux
 #. odoo-python
@@ -377,19 +397,29 @@ msgid "Run Depreciation"
 msgstr "ترحيل الإهلاك"
 
 #. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
 #: model:ir.model,name:KSW_accounting_ux.model_res_partner
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_bas_customer_list_ksw_worklist
 msgid "Contact"
 msgstr "جهة الاتصال"
 
+
 #. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move_line__x_cost_centre_id
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement__analytic_account_id
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__cost_centre_id
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_analytic_line_tree_ksw_worklist
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_move_line_filter_ksw_cost_centres
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_cost_centre_statement_line_search
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_move_line_tree_ksw_worklist
 msgid "Cost Centre"
 msgstr "مركز التكلفة"
+
+
 
 #. module: KSW_accounting_ux
 #: model:ir.actions.act_window,name:KSW_accounting_ux.action_cost_centre_statement
@@ -450,12 +480,17 @@ msgid "Created on"
 msgstr "أنشئ في"
 
 #. module: KSW_accounting_ux
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__credit
-#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__credit
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__credit
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_move__x_sale_terms__credit
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_invoice_filter_ksw_bas_info
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_bas_account_list_ksw_worklist
 msgid "Credit"
-msgstr "دائن"
+msgstr "آجل"
+
+
 
 #. module: KSW_accounting_ux
 #: model:ir.ui.menu,name:KSW_accounting_ux.menu_ksw_config_migration
@@ -471,12 +506,15 @@ msgid "Date"
 msgstr "التاريخ"
 
 #. module: KSW_accounting_ux
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__debit
-#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__debit
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__debit
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_bas_account_list_ksw_worklist
 msgid "Debit"
 msgstr "مدين"
+
+
 
 #. module: KSW_accounting_ux
 #: model:ir.actions.act_window,name:KSW_accounting_ux.action_ksw_debit_notes
@@ -485,23 +523,35 @@ msgid "Debit Notes"
 msgstr "إشعارات مدينة"
 
 #. module: KSW_accounting_ux
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__label
-#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__label
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__label
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
 msgid "Description"
 msgstr "البيان"
 
+
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_account__display_name
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_analytic_line__display_name
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_group__display_name
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_journal__display_name
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move__display_name
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move_line__display_name
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_payment__display_name
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_payment_register__display_name
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_activity_statement_wizard__display_name
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ir_actions_report__display_name
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ir_ui_menu__display_name
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__display_name
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__display_name
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_aged_balance__display_name
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_account__display_name
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_customer__display_name
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_gl_import__display_name
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_ledger_line__display_name
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bs_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cf_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement__display_name
@@ -512,33 +562,37 @@ msgstr "البيان"
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_pl_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_mis_report__display_name
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_mis_report_instance__display_name
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_res_partner__display_name
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_statement_common_wizard__display_name
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_activity_statement_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_report_partner_statement_activity_statement__display_name
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_report_partner_statement_detailed_activity_statement__display_name
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_report_partner_statement_outstanding_statement__display_name
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_res_partner__display_name
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_statement_common__display_name
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__display_name
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__display_name
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ir_actions_report__display_name
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_aged_balance__display_name
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_statement_common_wizard__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
+
 #. module: KSW_accounting_ux
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__document
-#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__document
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__document
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_bas_ledger_line_list_ksw_worklist
 msgid "Document"
 msgstr "المستند"
 
+
+
 #. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move_line__x_employee_cost_centre_id
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_move_line_filter_ksw_cost_centres
 msgid "Employee Cost Centre"
 msgstr "مركز تكلفة الموظف"
+
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__ksw_cost_centre_statement__plan_filter__employee
@@ -569,10 +623,17 @@ msgid "Entries to Review"
 msgstr "قيود بانتظار المراجعة"
 
 #. module: KSW_accounting_ux
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__move_id
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__move_id
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__move_id
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_analytic_line_tree_ksw_worklist
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_move_line_tree_ksw_worklist
 msgid "Entry"
 msgstr "القيد"
+
+
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,help:KSW_accounting_ux.field_ksw_cost_centre_statement__group_plan_id
@@ -626,14 +687,23 @@ msgstr "المجموعة"
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_account__id
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_analytic_line__id
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_group__id
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_journal__id
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move__id
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move_line__id
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_payment__id
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_payment_register__id
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_activity_statement_wizard__id
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ir_actions_report__id
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ir_ui_menu__id
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__id
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__id
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_aged_balance__id
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_account__id
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_customer__id
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_gl_import__id
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_ledger_line__id
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bs_wizard__id
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cf_wizard__id
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement__id
@@ -644,19 +714,15 @@ msgstr "المجموعة"
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_pl_wizard__id
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_mis_report__id
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_mis_report_instance__id
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_res_partner__id
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_statement_common_wizard__id
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_activity_statement_wizard__id
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_report_partner_statement_activity_statement__id
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_report_partner_statement_detailed_activity_statement__id
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_report_partner_statement_outstanding_statement__id
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_res_partner__id
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_statement_common__id
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__id
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__id
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ir_actions_report__id
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_aged_balance__id
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_statement_common_wizard__id
 msgid "ID"
 msgstr "المعرف"
+
 
 #. module: KSW_accounting_ux
 #: model_terms:ir.actions.act_window,help:KSW_accounting_ux.action_ksw_bank_reconcile
@@ -675,18 +741,28 @@ msgid "Income and expenses only"
 msgstr "الإيرادات والمصروفات فقط"
 
 #. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
 #: model:ir.model,name:KSW_accounting_ux.model_account_journal
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__journal_id
-#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_cost_centre_statement_line_search
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__journal_id
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__journal_id
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_payment_tree_ksw_worklist
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_line_search
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_cost_centre_statement_line_search
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_move_tree_ksw_worklist
 msgid "Journal"
 msgstr "دفتر اليومية"
 
+
+
 #. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
 #: model:ir.model,name:KSW_accounting_ux.model_account_move
 msgid "Journal Entry"
 msgstr "قيد اليومية"
+
 
 #. module: KSW_accounting_ux
 #: model:ir.model,name:KSW_accounting_ux.model_account_move_line
@@ -859,11 +935,14 @@ msgid "Opening"
 msgstr "الافتتاحي"
 
 #. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__opening_balance
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement__opening_balance
 #: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_move__x_doc_category__opening
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__opening_balance
 msgid "Opening Balance"
 msgstr "الرصيد الافتتاحي"
+
 
 #. module: KSW_accounting_ux
 #. odoo-javascript
@@ -894,16 +973,23 @@ msgstr "مدفوعة في أودو"
 #. module: KSW_accounting_ux
 #. odoo-javascript
 #. odoo-python
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__partner_id
-#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_cost_centre_statement_line_search
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__partner_id
-#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
-#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_line_search
 #: code:addons/KSW_accounting_ux/models/aged_balance.py:0
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
 #: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__partner_id
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement_line__partner_id
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_aged_balance
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_analytic_line_tree_ksw_worklist
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_line_search
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_various_payment_tree_ksw_worklist
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_cost_centre_statement_line_search
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_move_line_tree_ksw_worklist
 msgid "Partner"
 msgstr "الشريك"
+
+
 
 #. module: KSW_accounting_ux
 #: model:ir.ui.menu,name:KSW_accounting_ux.menu_ksw_partner_ledger
@@ -911,11 +997,13 @@ msgid "Partner Ledger"
 msgstr "دفتر أستاذ الشركاء"
 
 #. module: KSW_accounting_ux
+#. odoo-javascript
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_activity_statement_wizard__partner_ids
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_detailed_activity_statement_wizard__partner_ids
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_outstanding_statement_wizard__partner_ids
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_statement_common_wizard__partner_ids
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement__partner_ids
+#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
 msgid "Partners"
 msgstr "الشركاء"
 
@@ -925,9 +1013,12 @@ msgid "Pay"
 msgstr "الدفع"
 
 #. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
 #: model:ir.model,name:KSW_accounting_ux.model_account_payment
 msgid "Payments"
 msgstr "الدفعات"
+
 
 #. module: KSW_accounting_ux
 #: model:ir.actions.act_window,name:KSW_accounting_ux.action_ksw_payments_due
@@ -1130,18 +1221,20 @@ msgstr "إلى الرمز"
 #. module: KSW_accounting_ux
 #. odoo-javascript
 #. odoo-python
+#: code:addons/KSW_accounting_ux/models/aged_balance.py:0
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.ksw_pl_depreciation_line_view_list
-#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
-#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_cost_centre_statement_line_list
-#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_cost_centre_statement_line_summary
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_account_statement
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_aged_balance
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_cost_centre_statement
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_line_list
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_statement_line_summary
-#: code:addons/KSW_accounting_ux/models/aged_balance.py:0
-#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
-#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_aged_balance
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_cost_centre_statement_line_list
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_cost_centre_statement_line_summary
 msgid "Total"
 msgstr "الإجمالي"
+
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_cost_centre_statement__total_credit
@@ -1244,10 +1337,13 @@ msgid "e.g. 142"
 msgstr "مثال: 142"
 
 #. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
 #: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_move__x_sale_terms__cash
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_invoice_filter_ksw_bas_info
 msgid "Cash"
 msgstr "نقدي"
+
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__credit
@@ -1260,11 +1356,14 @@ msgid "Credit"
 msgstr "آجل"
 
 #. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_bank_statement_line__x_sale_terms
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move__x_sale_terms
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_invoice_filter_ksw_bas_info
 msgid "Cash / Credit"
 msgstr "نقدي / آجل"
+
 
 #. module: KSW_accounting_ux
 #. odoo-javascript
@@ -1370,10 +1469,13 @@ msgstr "حسابات خارج أي مجموعة"
 
 #. module: KSW_accounting_ux
 #. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
 #: code:addons/KSW_accounting_ux/static/src/account_tree/account_tree.js:0
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_move_form_ksw_cost_centres
 msgid "Journal Items"
 msgstr "عناصر اليومية"
+
 
 #. module: KSW_accounting_ux
 #. odoo-javascript
@@ -1585,9 +1687,12 @@ msgid "Customer Invoice"
 msgstr "فاتورة العميل"
 
 #. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
 #: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_move__x_doc_category__customer_payment
 msgid "Customer Payment"
 msgstr "سداد العميل"
+
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_move__x_doc_category__depreciation
@@ -1766,14 +1871,20 @@ msgid "Vendor Bill"
 msgstr "فاتورة المورد"
 
 #. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
 #: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_move__x_doc_category__vendor_payment
 msgid "Vendor Payment"
 msgstr "مدفوعات المورد"
 
+
 #. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
 #: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_move__x_doc_category__vendor_refund
 msgid "Vendor Refund"
 msgstr "مرتجع مورد"
+
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_payment__x_bas_bill_count
@@ -2428,10 +2539,14 @@ msgstr "حركات هؤلاء الشركاء فقط. اتركه فارغاً ل�
 
 #. module: KSW_accounting_ux
 #. odoo-python
-#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__ref
 #: code:addons/KSW_accounting_ux/models/aged_balance.py:0
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_account_statement_line__ref
 msgid "Reference"
 msgstr "المرجع"
+
+
 
 #. module: KSW_accounting_ux
 #: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__ksw_account_statement__layout__summary
@@ -2461,8 +2576,10 @@ msgstr "مثال: 2107"
 #. module: KSW_accounting_ux
 #. odoo-python
 #: code:addons/KSW_accounting_ux/models/aged_balance.py:0
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
 msgid "%s days late"
 msgstr "متأخر %s يوم"
+
 
 #. module: KSW_accounting_ux
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_aged_balance
@@ -2558,21 +2675,21 @@ msgstr "كلاهما"
 #. odoo-javascript
 #. odoo-python
 #: code:addons/KSW_accounting_ux/models/aged_balance.py:0
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
 #: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_invoice_tree_ksw_worklist
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_move_tree_ksw_worklist
 msgid "Branch"
 msgstr "الفرع"
+
+
 
 #. module: KSW_accounting_ux
 #. odoo-javascript
 #: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
 msgid "Clear"
 msgstr "مسح"
-
-#. module: KSW_accounting_ux
-#. odoo-javascript
-#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
-msgid "Columns"
-msgstr "الأعمدة"
 
 #. module: KSW_accounting_ux
 #. odoo-javascript
@@ -2587,18 +2704,6 @@ msgstr "الحد الائتماني"
 #: code:addons/KSW_accounting_ux/models/aged_balance.py:0
 msgid "Current"
 msgstr "الحالي"
-
-#. module: KSW_accounting_ux
-#. odoo-javascript
-#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
-msgid "DPO"
-msgstr "أيام السداد (DPO)"
-
-#. module: KSW_accounting_ux
-#. odoo-javascript
-#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
-msgid "DSO"
-msgstr "أيام التحصيل (DSO)"
 
 #. module: KSW_accounting_ux
 #. odoo-javascript
@@ -2621,9 +2726,12 @@ msgstr "تاريخ المستند"
 
 #. module: KSW_accounting_ux
 #. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
 #: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
 msgid "Due"
 msgstr "الاستحقاق"
+
 
 #. module: KSW_accounting_ux
 #. odoo-javascript
@@ -2771,15 +2879,17 @@ msgstr "تجاوز الحد"
 
 #. module: KSW_accounting_ux
 #. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
 #: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_move__x_ep_stage__overdue
 msgid "Overdue"
 msgstr "متأخر"
 
+
 #. module: KSW_accounting_ux
-#. odoo-javascript
 #. odoo-python
 #: code:addons/KSW_accounting_ux/models/aged_balance.py:0
-#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
 #: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.report_aged_balance
 msgid "Overdue %"
 msgstr "نسبة المتأخر"
@@ -2827,8 +2937,10 @@ msgstr "دفعات وإشعارات دائنة لم تُطابق مع فاتور
 #. module: KSW_accounting_ux
 #. odoo-javascript
 #: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
+#: code:addons/KSW_accounting_ux/static/src/entry_list/entry_list.js:0
 msgid "Print"
 msgstr "طباعة"
+
 
 #. module: KSW_accounting_ux
 #. odoo-javascript
@@ -2840,27 +2952,17 @@ msgstr "الذمم المدينة"
 #. odoo-javascript
 #. odoo-python
 #: code:addons/KSW_accounting_ux/models/aged_balance.py:0
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
 #: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
 msgid "Salesperson"
 msgstr "مندوب المبيعات"
+
 
 #. module: KSW_accounting_ux
 #. odoo-javascript
 #: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
 msgid "Search partner or reference…"
 msgstr "ابحث باسم الشريك أو المرجع…"
-
-#. module: KSW_accounting_ux
-#. odoo-javascript
-#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
-msgid "Show documents"
-msgstr "عرض المستندات"
-
-#. module: KSW_accounting_ux
-#. odoo-javascript
-#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
-msgid "Showing"
-msgstr "عرض"
 
 #. module: KSW_accounting_ux
 #. odoo-javascript
@@ -2923,8 +3025,10 @@ msgstr "تاريخ المستند"
 #. module: KSW_accounting_ux
 #. odoo-python
 #: code:addons/KSW_accounting_ux/models/aged_balance.py:0
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
 msgid "due %s"
 msgstr "يستحق %s"
+
 
 #. module: KSW_accounting_ux
 #. odoo-python
@@ -2949,12 +3053,6 @@ msgstr "مهلة"
 #: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
 msgid "incl. opening balances"
 msgstr "منها أرصدة افتتاحية"
-
-#. module: KSW_accounting_ux
-#. odoo-javascript
-#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
-msgid "last 90 days"
-msgstr "آخر 90 يومًا"
 
 #. module: KSW_accounting_ux
 #. odoo-javascript
@@ -3031,3 +3129,1245 @@ msgstr "استيراد دفتر الأستاذ العام من BAS"
 #: model:ir.model,name:KSW_accounting_ux.model_ir_actions_report
 msgid "Report Action"
 msgstr "إجراء التقرير"
+
+#. module: KSW_accounting_ux
+#. odoo-javascript
+#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
+msgid "not matched yet"
+msgstr "لم تخصّص بعد"
+
+#. module: KSW_accounting_ux
+#. odoo-javascript
+#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
+msgid "unapplied"
+msgstr "غير مخصصة"
+
+#. module: KSW_accounting_ux
+#. odoo-javascript
+#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
+msgid "Overdue as a share of the open items"
+msgstr "نسبة المتأخر من البنود المفتوحة"
+
+#. module: KSW_accounting_ux
+#. odoo-javascript
+#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
+msgid "Days to collect"
+msgstr "متوسط أيام التحصيل"
+
+#. module: KSW_accounting_ux
+#. odoo-javascript
+#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
+msgid "Days to pay"
+msgstr "متوسط أيام السداد"
+
+#. module: KSW_accounting_ux
+#. odoo-javascript
+#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
+msgid "About"
+msgstr "معلومات"
+
+#. module: KSW_accounting_ux
+#. odoo-javascript
+#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
+msgid "Phone"
+msgstr "الهاتف"
+
+#. module: KSW_accounting_ux
+#. odoo-javascript
+#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+#. module: KSW_accounting_ux
+#. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_payment_tree_ksw_worklist
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_bas_customer_list_ksw_worklist
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_bas_ledger_line_list_ksw_worklist
+msgid "Customer"
+msgstr "العميل"
+
+
+
+#. module: KSW_accounting_ux
+#. odoo-javascript
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_supplier_payment_tree_ksw_worklist
+msgid "Vendor"
+msgstr "المورد"
+
+
+
+#. module: KSW_accounting_ux
+#. odoo-javascript
+#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
+msgid "Open documents"
+msgstr "المستندات المفتوحة"
+
+#. module: KSW_accounting_ux
+#. odoo-javascript
+#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
+msgid "Open as a list"
+msgstr "فتح كقائمة"
+
+#. module: KSW_accounting_ux
+#. odoo-javascript
+#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
+msgid "And more:"
+msgstr "ومستندات أخرى:"
+
+#. module: KSW_accounting_ux
+#. odoo-javascript
+#: code:addons/KSW_accounting_ux/static/src/aged_balance/aged_balance.js:0
+msgid "Partners and their documents"
+msgstr "الشركاء ومستنداتهم"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "%s days"
+msgstr "%s يوم"
+
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "%s left"
+msgstr "المتبقي %s"
+
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "A day"
+msgstr "يوم واحد"
+
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_analytic_line__x_ap_account
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move_line__x_ep_account
+msgid "Account in Words"
+msgstr "الحساب نصاً"
+
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "Accounting Date"
+msgstr "تاريخ القيد"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "Amounts"
+msgstr "المبالغ"
+
+#. module: KSW_accounting_ux
+#. odoo-javascript
+#: code:addons/KSW_accounting_ux/static/src/entry_list/entry_list.js:0
+msgid "Are you sure you want to delete these records?"
+msgstr "هل أنت متأكد من حذف هذه السجلات؟"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "BAS Document"
+msgstr "مستند BAS"
+
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "Before VAT"
+msgstr "قبل الضريبة"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_bank_statement_line__x_ep_amount_note
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move__x_ep_amount_note
+msgid "Before VAT, in Words"
+msgstr "قبل الضريبة نصاً"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "Bills"
+msgstr "فواتير الموردين"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_bank_statement_line__x_ep_branch
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move__x_ep_branch
+msgid "Branch Name"
+msgstr "اسم الفرع"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_bank_statement_line__x_ep_party_note
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move__x_ep_party_note
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_payment__x_pp_party_note
+msgid "Came From"
+msgstr "المصدر"
+
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_move__x_ep_stage__cancel
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_payment__x_pp_stage__canceled
+msgid "Cancelled"
+msgstr "ملغى"
+
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_analytic_line__x_ap_centre
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move_line__x_ep_cost_centre
+msgid "Cost Centre in Words"
+msgstr "مركز التكلفة نصاً"
+
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "Cr"
+msgstr "دائن"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "Credit Note"
+msgstr "إشعار دائن"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "Credit Notes"
+msgstr "الإشعارات الدائنة"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move_line__x_ep_party_note
+msgid "Department in Words"
+msgstr "القسم نصاً"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_bank_statement_line__x_ep_when
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move__x_ep_when
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_ledger_line__x_mp_when
+msgid "Document Day"
+msgstr "يوم المستند"
+
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_bank_statement_line__x_ep_journal_note
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move__x_ep_journal_note
+msgid "Document Type in Words"
+msgstr "نوع المستند نصاً"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "Documents"
+msgstr "المستندات"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "Dr"
+msgstr "مدين"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_move__x_ep_stage__draft
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_move_line__x_ep_stage__draft
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_payment__x_pp_stage__draft
+msgid "Draft"
+msgstr "مسودة"
+
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_bank_statement_line__x_ep_due_note
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move__x_ep_due_note
+msgid "Due Day"
+msgstr "يوم الاستحقاق"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "Entries"
+msgstr "القيود"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_move__x_ep_stage__in_payment
+msgid "In Payment"
+msgstr "بانتظار التسوية"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "Invoices"
+msgstr "الفواتير"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_analytic_line__x_ap_when
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move_line__x_ep_when
+msgid "Item Day"
+msgstr "يوم العنصر"
+
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_bank_statement_line__x_ep_journal
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move__x_ep_journal
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_payment__x_pp_journal
+msgid "Journal Name"
+msgstr "اسم دفتر اليومية"
+
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "Label"
+msgstr "البيان"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "Late By"
+msgstr "مدة التأخير"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "Left to Match"
+msgstr "المتبقي للمطابقة"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_invoice_tree_ksw_worklist
+msgid "Left to Pay"
+msgstr "المتبقي للسداد"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "Lines"
+msgstr "البنود"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_move_line__x_ep_stage__matched
+msgid "Matched"
+msgstr "مطابق"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_move_line_tree_ksw_worklist
+msgid "Matching"
+msgstr "المطابقة"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move_line__x_ep_stage_tone
+msgid "Matching Colour"
+msgstr "لون المطابقة"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move_line__x_ep_stage_note
+msgid "Matching Remarks"
+msgstr "ملاحظات المطابقة"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move_line__x_ep_stage
+msgid "Matching Status"
+msgstr "حالة المطابقة"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "No journal item on this entry."
+msgstr "لا عناصر يومية في هذا القيد."
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "No line on this document."
+msgstr "لا بنود في هذا المستند."
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_move_line__x_ep_stage__open
+msgid "Not Matched"
+msgstr "غير مطابق"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_move__x_ep_stage__not_paid
+msgid "Not Paid"
+msgstr "غير مدفوع"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "Not Posted"
+msgstr "غير مُرحّل"
+
+#. module: KSW_accounting_ux
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_payment_tree_ksw_worklist
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_invoice_tree_ksw_worklist
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_move_tree_ksw_worklist
+msgid "Number"
+msgstr "الرقم"
+
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_move__x_ep_stage__paid
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_payment__x_pp_stage__paid
+msgid "Paid"
+msgstr "مدفوع"
+
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_move__x_ep_stage__partial
+msgid "Partially Paid"
+msgstr "مسدد جزئياً"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_move__x_ep_stage__partial_overdue
+msgid "Partially Paid, Overdue"
+msgstr "مسدد جزئياً ومتأخر"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_move_line__x_ep_stage__partial
+msgid "Partly Matched"
+msgstr "مطابق جزئياً"
+
+#. module: KSW_accounting_ux
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_move_tree_ksw_worklist
+msgid "Partner / Reference"
+msgstr "الشريك / المرجع"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move_line__x_ep_party
+msgid "Partner or Employee"
+msgstr "الشريك أو الموظف"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "Payment"
+msgstr "سداد"
+
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_move__x_ep_stage__posted
+msgid "Posted"
+msgstr "مُرحّل"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "Purchase Order"
+msgstr "أمر شراء"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "Refunds"
+msgstr "مرتجعات الموردين"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "Reversal"
+msgstr "قيد عكسي"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_move__x_ep_stage__reversed
+msgid "Reversed"
+msgstr "معكوس"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_bank_statement_line__x_ep_branch_note
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move__x_ep_branch_note
+msgid "Sale Terms in Words"
+msgstr "شروط البيع نصاً"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "Sales Order"
+msgstr "أمر البيع"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_analytic_line__x_ap_centre_note
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move_line__x_ep_cost_centre_note
+msgid "Second Cost Centre"
+msgstr "مركز التكلفة الثاني"
+
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "Source Document"
+msgstr "المستند المصدر"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_bank_statement_line__x_ep_stage
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move__x_ep_stage
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_payment__x_pp_stage
+msgid "Stage"
+msgstr "المرحلة"
+
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_bank_statement_line__x_ep_stage_tone
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move__x_ep_stage_tone
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_payment__x_pp_stage_tone
+msgid "Stage Colour"
+msgstr "لون المرحلة"
+
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_bank_statement_line__x_ep_stage_note
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move__x_ep_stage_note
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_payment__x_pp_stage_note
+msgid "Stage Remarks"
+msgstr "ملاحظات المرحلة"
+
+
+#. module: KSW_accounting_ux
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_payment_tree_ksw_worklist
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_invoice_tree_ksw_worklist
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_move_tree_ksw_worklist
+msgid "Status"
+msgstr "الحالة"
+
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "The Whole Entry"
+msgstr "القيد كاملاً"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "This Item"
+msgstr "هذا العنصر"
+
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_move__x_ep_stage__to_review
+msgid "To Review"
+msgstr "بانتظار المراجعة"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "Total, Posted"
+msgstr "إجمالي المُرحّل"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "Transfer"
+msgstr "سند مخزني"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "VAT"
+msgstr "ضريبة القيمة المضافة"
+
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_bank_statement_line__x_ep_party
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_move__x_ep_party
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_payment__x_pp_party
+msgid "With"
+msgstr "الشريك"
+
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "a day late"
+msgstr "متأخر يوماً واحداً"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "at %s"
+msgstr "بسعر %s"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "before VAT %s"
+msgstr "قبل الضريبة %s"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/aged_balance.py:0
+msgid "branch"
+msgstr "الفرع"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "by %s"
+msgstr "بالمستند %s"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/aged_balance.py:0
+msgid "collector"
+msgstr "المحصل"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "debit less credit"
+msgstr "المدين ناقص الدائن"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "due in %s days"
+msgstr "يستحق خلال %s يوم"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "due today"
+msgstr "يستحق اليوم"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "due tomorrow"
+msgstr "يستحق غداً"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "in %s documents"
+msgstr "في %s مستند"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "matched with it"
+msgstr "مطابق معه"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "not posted yet"
+msgstr "لم يرحّل بعد"
+
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/aged_balance.py:0
+msgid "salesperson"
+msgstr "مندوب المبيعات"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/entry_pages.py:0
+msgid "still drafts"
+msgstr "ما زالت مسودات"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "%s invoices"
+msgstr "%s فواتير"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_account__x_mp_name
+msgid "Account Name"
+msgstr "اسم الحساب"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "Analytic Item"
+msgstr "العنصر التحليلي"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "Analytic Items"
+msgstr "العناصر التحليلية"
+
+#. module: KSW_accounting_ux
+#: model:ir.model,name:KSW_accounting_ux.model_account_analytic_line
+msgid "Analytic Line"
+msgstr "البند التحليلي"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "BAS Account"
+msgstr "حساب BAS"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "BAS Accounts"
+msgstr "حسابات BAS"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "BAS Customer"
+msgstr "عميل BAS"
+
+#. module: KSW_accounting_ux
+#: model:ir.model,name:KSW_accounting_ux.model_ksw_bas_customer
+msgid "BAS Customer Account"
+msgstr "حساب عميل في BAS"
+
+#. module: KSW_accounting_ux
+#: model:ir.model,name:KSW_accounting_ux.model_ksw_bas_ledger_line
+msgid "BAS Customer Ledger Line"
+msgstr "بند كشف حساب العميل في BAS"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "BAS Customers"
+msgstr "عملاء BAS"
+
+#. module: KSW_accounting_ux
+#: model:ir.model,name:KSW_accounting_ux.model_ksw_bas_account
+msgid "BAS GL Account (Loans & Advances)"
+msgstr "حساب BAS العام (القروض والسلف)"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "BAS Ledger Line"
+msgstr "بند كشف حساب في BAS"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_account__x_mp_stage_tone
+msgid "Balance Colour"
+msgstr "لون الرصيد"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_account__x_mp_stage
+msgid "Balance Side"
+msgstr "طبيعة الرصيد"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "Bank Account"
+msgstr "الحساب البنكي"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "Bank Loans"
+msgstr "قروض بنكية"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_account__x_mp_category
+msgid "Category in Words"
+msgstr "الفئة نصاً"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "Charged To"
+msgstr "محمل على"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "Collection Rep"
+msgstr "مندوب التحصيل"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_customer__x_mp_rep_note
+msgid "Collection Rep in Words"
+msgstr "مندوب التحصيل نصاً"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_customer__x_mp_stage
+msgid "Contact Status"
+msgstr "حالة جهة الاتصال"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "Cost"
+msgstr "تكلفة"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_analytic_line_filter_ksw_worklist
+msgid "Costs"
+msgstr "التكاليف"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__ksw_bas_account__x_mp_stage__credit
+msgid "Credit Balance"
+msgstr "رصيد دائن"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "Credit Line"
+msgstr "بند دائن"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "Credit Sales"
+msgstr "المبيعات الآجلة"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "Credit Term"
+msgstr "أجل الائتمان"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_ledger_line__x_mp_account
+msgid "Customer Account"
+msgstr "حساب العميل"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_customer__x_mp_name
+msgid "Customer Name"
+msgstr "اسم العميل"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "Customer Refund"
+msgstr "رد مبلغ لعميل"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__ksw_bas_account__x_mp_stage__debit
+msgid "Debit Balance"
+msgstr "رصيد مدين"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "Debit Line"
+msgstr "بند مدين"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_payment__x_pp_amount_note
+msgid "Direction in Words"
+msgstr "الاتجاه نصاً"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_ledger_line__x_mp_document
+msgid "Document in Words"
+msgstr "المستند نصاً"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "Employee Advances"
+msgstr "سلف الموظفين"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_ledger_line__x_mp_entered
+msgid "Entered Day"
+msgstr "يوم الإدخال"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_bas_ledger_line_list_ksw_worklist
+msgid "Entered in BAS"
+msgstr "الإدخال في BAS"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_analytic_line__x_ap_entry
+msgid "Entry Number"
+msgstr "رقم القيد"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "In BAS"
+msgstr "في BAS"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "In Its Currency"
+msgstr "بعملة الدفعة"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_payment__x_pp_stage__in_process
+msgid "In Process"
+msgstr "قيد التنفيذ"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_bas_customer_list_ksw_worklist
+msgid "Invoice Term"
+msgstr "أجل الفاتورة"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "Item"
+msgstr "الصنف"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "Last Edited in BAS"
+msgstr "آخر تعديل في BAS"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "Last Synced"
+msgstr "آخر مزامنة"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "Ledger Lines"
+msgstr "بنود كشف الحساب"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "Left on Account"
+msgstr "المتبقي على الحساب"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__ksw_bas_customer__x_mp_stage__linked
+msgid "Linked"
+msgstr "مربوط"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "Memo"
+msgstr "البيان"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "Method"
+msgstr "طريقة السداد"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_payment__x_pp_journal_note
+msgid "Method in Words"
+msgstr "طريقة السداد نصاً"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "Name (Arabic)"
+msgstr "الاسم (عربي)"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "Name (English)"
+msgstr "الاسم (إنجليزي)"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "Net"
+msgstr "الصافي"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__ksw_bas_customer__x_mp_stage__new
+msgid "New Contact"
+msgstr "جهة اتصال جديدة"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__ksw_bas_customer__x_mp_stage__unlinked
+msgid "No Contact"
+msgstr "دون جهة اتصال"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "No invoice on this payment."
+msgstr "لا فواتير على هذه الدفعة."
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "No invoice was set against this payment yet."
+msgstr "لم تخصص هذه الدفعة لأي فاتورة بعد."
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "Nothing"
+msgstr "لا شيء"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_payment__x_pp_stage__on_account
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_payment_search_ksw_worklist
+msgid "On Account"
+msgstr "على الحساب"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_account__x_mp_name_note
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_customer__x_mp_name_note
+msgid "Other Name"
+msgstr "الاسم الآخر"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "Paid Out"
+msgstr "المدفوع"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_analytic_line__x_ap_party
+msgid "Partner Name"
+msgstr "اسم الشريك"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_account_payment__x_pp_when
+msgid "Payment Day"
+msgstr "يوم السداد"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "Quantity"
+msgstr "الكمية"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "Receipts"
+msgstr "المقبوضات"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "Received"
+msgstr "المقبوض"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__account_payment__x_pp_stage__rejected
+msgid "Rejected"
+msgstr "مرفوض"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_ledger_line__x_mp_rep_note
+msgid "Rep Code in Words"
+msgstr "رمز المندوب نصاً"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_account_analytic_line_filter_ksw_worklist
+msgid "Revenue"
+msgstr "الإيرادات"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_bas_customer_list_ksw_worklist
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_bas_ledger_line_list_ksw_worklist
+msgid "Sales Rep"
+msgstr "مندوب المبيعات"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_customer__x_mp_rep
+msgid "Sales Rep in Words"
+msgstr "مندوب المبيعات نصاً"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "Set Against"
+msgstr "مخصصة لـ"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__ksw_bas_account__x_mp_stage__settled
+msgid "Settled"
+msgstr "مسوى"
+
+#. module: KSW_accounting_ux
+#: model_terms:ir.ui.view,arch_db:KSW_accounting_ux.view_bas_account_list_ksw_worklist
+msgid "Side"
+msgstr "الطبيعة"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_ledger_line__x_mp_side
+msgid "Side in Words"
+msgstr "الطبيعة نصاً"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_customer__x_mp_stage_tone
+msgid "Status Colour"
+msgstr "لون الحالة"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_customer__x_mp_stage_note
+msgid "Status Remarks"
+msgstr "ملاحظات الحالة"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+#: model:ir.model.fields.selection,name:KSW_accounting_ux.selection__ksw_bas_customer__x_mp_stage__stopped
+msgid "Stopped in BAS"
+msgstr "موقوف في BAS"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "Term"
+msgstr "الأجل"
+
+#. module: KSW_accounting_ux
+#: model:ir.model.fields,field_description:KSW_accounting_ux.field_ksw_bas_customer__x_mp_terms
+msgid "Terms in Words"
+msgstr "الأجل نصاً"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "The Whole Document"
+msgstr "المستند كاملاً"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid ""
+"What is left of the payments that no invoice was set against, or not for "
+"their whole amount."
+msgstr "المتبقي من الدفعات التي لم تخصص لفاتورة، أو لم تخصص بكامل مبلغها."
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "With a Balance"
+msgstr "لها رصيد"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "collects: %s"
+msgstr "التحصيل: %s"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "created from BAS"
+msgstr "أنشئت من BAS"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "credit"
+msgstr "دائن"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "debit"
+msgstr "مدين"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "in %s accounts"
+msgstr "في %s حساب"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "in %s items"
+msgstr "في %s عنصر"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "in %s lines"
+msgstr "في %s بند"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "in %s payments"
+msgstr "في %s دفعة"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "no invoice against it"
+msgstr "غير مخصصة لفاتورة"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "paid out"
+msgstr "مدفوع"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "received"
+msgstr "مقبوض"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/payment_pages.py:0
+msgid "revenue less costs"
+msgstr "الإيرادات ناقص التكاليف"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "stopped in BAS"
+msgstr "موقوف في BAS"
+
+#. module: KSW_accounting_ux
+#. odoo-python
+#: code:addons/KSW_accounting_ux/models/bas_mirror_pages.py:0
+msgid "to match or create"
+msgstr "للمطابقة أو الإنشاء"
+

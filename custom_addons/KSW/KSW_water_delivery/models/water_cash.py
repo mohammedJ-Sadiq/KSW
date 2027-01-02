@@ -6,13 +6,16 @@ a customer. Here the dispatcher does it on a dispatch ticked **Cash Sale**:
 * the client is the branch's **cash customer** (one contact per branch, its
   own pricelist = the branch's cash prices), with the buyer's name and phone
   optional on the dispatch; a known customer may be picked instead;
-* the money is taken **at the desk, before delivery**: Dispatch posts a
-  customer payment into the branch's **cash till** journal;
-* the driver delivers it like any dispatch; once the note is validated the
-  sale is invoiced at once in the **cash sales** journal and matched to that
-  payment, so month-end billing never sees it again;
-* sent back to draft or cancelled before delivery, the payment is cancelled
-  (the cash is handed back) and a new one is taken on the next Dispatch.
+* the money is taken **at the desk, before delivery**: Dispatch records the
+  amount received, and nothing is posted;
+* the driver delivers it like any dispatch; the note is never invoiced. As in
+  BAS, the ledger sees cash sales once a month, in one entry per company with
+  each branch's total (Dec 2026, see water_cash_settlement.py);
+* sent back to draft or cancelled before delivery, the cash is handed back and
+  taken again on the next Dispatch.
+
+Until Dec 2026 every cash sale posted its own payment and invoice. Those keep
+their `x_cash_payment_id` / `x_cash_invoice_id` and are never settled again.
 
 A cash dispatch works on any branch, whatever its issue mode: cash is always
 taken at the desk.
@@ -22,6 +25,10 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.addons.KSW_form_guide import at_field
+
+
+_CASH_FACTS = {'x_cash_received', 'x_cash_payment_id', 'x_cash_invoice_id',
+               'x_cash_invoice_ref', 'x_cash_settlement_id'}
 
 
 class StockPickingType(models.Model):
@@ -54,26 +61,13 @@ class StockPickingType(models.Model):
         return True
 
     def _water_till_problem(self):
-        """Why the till cannot take a receipt, or False. A cash journal whose
-        Manual Payment line has no account falls back to the company's
-        outstanding-receipts account, which KSW retired (101003): the receipt
-        must post straight to the till's own account, like the C00xx tills."""
+        """Why the month's cash cannot be booked to the till, or False."""
         self.ensure_one()
         till = self.sudo().x_cash_journal_id
-        if till and not till.inbound_payment_method_line_ids.filtered('payment_account_id'):
-            return _('The till %(till)s does not say where receipts post. In Accounting ▸ '
-                     'Configuration ▸ Journals ▸ %(till)s ▸ Incoming Payments, set the '
-                     'Manual Payment account to %(account)s (the till\'s own account).',
-                     till=till.display_name,
-                     account=till.default_account_id.display_name or _('its cash account'))
+        if till and not till.default_account_id:
+            return _('The till %s has no cash account. Set it in Accounting ▸ Configuration ▸ '
+                     'Journals.', till.display_name)
         return False
-
-    def _water_cash_sale_journal(self):
-        self.ensure_one()
-        return self.x_cash_sale_journal_id or self.env['account.journal'].sudo().search([
-            ('type', '=', 'sale'), ('code', '=', 'CSAL'),
-            ('company_id', '=', (self.company_id or self.env.company).id),
-        ], limit=1)
 
     @api.model
     def _water_cash_partner_ids(self):
@@ -101,11 +95,11 @@ class StockPicking(models.Model):
 
     def _action_done(self, *args, **kwargs):
         res = super()._action_done(*args, **kwargs)
-        # A cash note held for a dispatcher is invoiced when it is accepted.
+        # A cash note held for a dispatcher counts once it is accepted.
         dispatches = self.env['ksw.water.dispatch'].sudo().search([
             ('picking_id', 'in', self.ids), ('x_is_cash', '=', True),
             ('x_cash_invoice_id', '=', False)])
-        dispatches._water_invoice_cash()
+        dispatches._water_close_cash_note()
         return res
 
 
@@ -133,6 +127,10 @@ class KswWaterDispatch(models.Model):
     x_cash_received = fields.Monetary(string='Cash Received', readonly=True, copy=False,
                                       currency_field='x_currency_id')
     x_cash_invoice_ref = fields.Char(string='Invoice', readonly=True, copy=False)
+    x_cash_settlement_id = fields.Many2one(
+        'ksw.water.cash.settlement', string='Cash Settlement', readonly=True, copy=False,
+        index='btree_not_null', ondelete='set null', groups='account.group_account_invoice',
+        help='The month-end settlement that books this sale. Empty: not booked yet.')
 
     # Most cash sales are collected at the branch by the customer's own
     # tanker: nobody of ours drives, so the sale is delivered the moment it is
@@ -188,8 +186,6 @@ class KswWaterDispatch(models.Model):
                                 'Configuration ▸ Branches.', branch.display_name)
                 elif branch._water_till_problem():
                     problem = branch._water_till_problem()
-                elif dispatch.product_id and not dispatch._water_income_account():
-                    problem = dispatch._water_income_problem()
                 elif dispatch.x_is_pickup and dispatch.entered_uom == 'trip':
                     problem = _("The customer's tanker is not ours, so its trip volume is "
                                 "unknown: enter the quantity in the product's unit.")
@@ -205,6 +201,9 @@ class KswWaterDispatch(models.Model):
         # reaches the server from the web client (KSW gotcha #145).
         Type = self.env['stock.picking.type'].sudo()
         for vals in vals_list:
+            if not self.env.su:
+                for field in _CASH_FACTS:
+                    vals.pop(field, None)
             if vals.get('x_is_cash'):
                 vals.setdefault('x_collected_by', 'customer')
             if vals.get('x_is_cash') and vals.get('picking_type_id'):
@@ -214,6 +213,12 @@ class KswWaterDispatch(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
+        # The month-end settlement books what these say, so people change
+        # them only through Dispatch, Back to Draft and Cancel.
+        if not self.env.su and (_CASH_FACTS & set(vals) or (
+                'x_is_cash' in vals and any(d.state != 'draft' for d in self))):
+            raise UserError(_('The cash of a sale is changed only by dispatching it, or by '
+                              'sending it back to draft.'))
         res = super().write(vals)
         if {'x_is_cash', 'picking_type_id'} & set(vals):
             for dispatch in self.filtered('x_is_cash'):
@@ -289,26 +294,8 @@ class KswWaterDispatch(models.Model):
             dispatch._water_take_cash()
         return res
 
-    def _water_income_account(self):
-        """The account the cash invoice will credit: same order as
-        sale.order.line._prepare_invoice_line (product override for the branch,
-        the branch's Sales Account, then the product's own income account)."""
-        self.ensure_one()
-        product = self.product_id._origin or self.product_id
-        return (self.env['ksw.water.revenue.account']._account_for_branch(
-                    self.picking_type_id, product, self.vehicle_id)
-                or product.product_tmpl_id.sudo()._get_product_accounts().get('income'))
-
-    def _water_income_problem(self):
-        self.ensure_one()
-        return _('%(branch)s has no Sales Account, so the sale has nowhere to be booked. '
-                 'Set it on the branch: Water Delivery ▸ Configuration ▸ Branches ▸ '
-                 'Sales Account.', branch=self.picking_type_id.sudo().display_name)
-
     def _water_cash_checks(self):
         for dispatch in self:
-            if not dispatch._water_income_account():
-                raise UserError(dispatch._water_income_problem())
             branch = dispatch.picking_type_id.sudo()
             if not branch.x_cash_journal_id:
                 raise at_field(UserError(_(
@@ -324,8 +311,8 @@ class KswWaterDispatch(models.Model):
 
     def _water_sell_pickup(self):
         """Customer collects with his own tanker: delivered at once. A cash
-        sale is paid and invoiced now; a credit client's note waits for the
-        month-end invoice like any other of his notes."""
+        sale is paid now and booked by the month-end settlement; a credit
+        client's note waits for his month-end invoice."""
         self._check_branch_authority()
         for dispatch in self:
             if dispatch.state != 'draft':
@@ -350,7 +337,7 @@ class KswWaterDispatch(models.Model):
             if dispatch.x_is_cash:
                 dispatch._water_take_cash()
             dispatch._water_issue_pickup_note()
-            dispatch._water_invoice_cash()
+            dispatch._water_close_cash_note()
 
     def _water_credit_pickup_checks(self):
         Pricing = self.env['ksw.water.pricing']
@@ -415,32 +402,28 @@ class KswWaterDispatch(models.Model):
         self.ensure_one()
         branch = self.picking_type_id.sudo()
         amount = self._water_cash_total()
-        payment = self.env['account.payment'].sudo().create({
-            'payment_type': 'inbound',
-            'partner_type': 'customer',
-            'partner_id': self.partner_id.commercial_partner_id.id,
-            'amount': amount,
-            'journal_id': branch.x_cash_journal_id.id,
-            'date': fields.Date.context_today(self),
-            'memo': ' / '.join(filter(None, [self.name, self.x_buyer_name, self.x_buyer_phone])),
-            'company_id': self.company_id.id,
-        })
-        payment.action_post()
-        self.sudo().write({'x_cash_payment_id': payment.id, 'x_cash_received': amount})
+        self.sudo().write({'x_cash_received': amount})
         self.sudo().message_post(body=Markup(
             '<strong>%(title)s</strong> %(amount)s %(cur)s → %(till)s') % {
             'title': _('Cash received at the desk:'), 'amount': '%.2f' % amount,
             'cur': self.company_id.currency_id.name, 'till': branch.x_cash_journal_id.name})
 
-    def _water_refund_cash(self):
+    def _water_drop_old_payment(self):
+        """A sale dispatched before Dec 2026 posted its payment at once. Undone
+        while it is still open, so the settlement books it like the others."""
         for dispatch in self.sudo().filtered('x_cash_payment_id'):
-            payment = dispatch.x_cash_payment_id.sudo()
+            payment = dispatch.x_cash_payment_id
             if payment.state not in ('canceled', 'cancel'):
                 payment.action_draft()
                 payment.action_cancel()
-            dispatch.sudo().message_post(body=Markup('<strong>%(title)s</strong> %(amount)s') % {
-                'title': _('Cash handed back:'), 'amount': '%.2f' % payment.amount})
-            dispatch.sudo().write({'x_cash_payment_id': False, 'x_cash_received': 0.0})
+            dispatch.x_cash_payment_id = False
+
+    def _water_refund_cash(self):
+        for dispatch in self.sudo().filtered('x_cash_received'):
+            dispatch._water_drop_old_payment()
+            dispatch.message_post(body=Markup('<strong>%(title)s</strong> %(amount)s') % {
+                'title': _('Cash handed back:'), 'amount': '%.2f' % dispatch.x_cash_received})
+            dispatch.x_cash_received = 0.0
 
     def action_draft(self):
         res = super().action_draft()
@@ -454,65 +437,15 @@ class KswWaterDispatch(models.Model):
 
     def _water_on_capture_issued(self, capture):
         res = super()._water_on_capture_issued(capture)
-        self.filtered('x_is_cash')._water_invoice_cash()
+        self.filtered('x_is_cash')._water_close_cash_note()
         return res
 
-    def _water_invoice_cash(self):
-        """Invoice a delivered cash sale at once and match it to the cash."""
+    def _water_close_cash_note(self):
+        """A delivered cash sale: nothing to invoice and nothing to post. It
+        waits for the month-end settlement."""
         for dispatch in self.sudo().filtered(
                 lambda d: d.x_is_cash and not d.x_cash_invoice_id and d.picking_id):
-            picking = dispatch.picking_id
-            order = picking.sale_id
-            if picking.state != 'done' or not order:
-                continue   # held for a dispatcher: invoiced when accepted
-            journal = dispatch.picking_type_id._water_cash_sale_journal()
-            if journal:
-                order.journal_id = journal
-            invoice = order._create_invoices()
-            buyer = ' / '.join(filter(None, [dispatch.x_buyer_name, dispatch.x_buyer_phone]))
-            invoice.write({
-                'ref': ' / '.join(filter(None, [dispatch.name, buyer])),
-                'invoice_date': fields.Date.context_today(dispatch),
-            })
-            dispatch.write({'x_cash_invoice_id': invoice.id,
-                            'x_cash_invoice_ref': _('Draft invoice')})
-            try:
-                with self.env.cr.savepoint():
-                    invoice.action_post()
-            except UserError as error:
-                # ZATCA refuses to post until the company is onboarded; the
-                # cash is already in the till either way. Accounting posts the
-                # draft later and _post() settles it then.
-                dispatch.message_post(body=Markup(
-                    '<strong>%(title)s</strong><br/>%(error)s') % {
-                    'title': _('Cash invoice left in draft, accounting must post it:'),
-                    'error': str(error)})
-                continue
-            dispatch.write({'x_cash_invoice_ref': invoice.name})
-            dispatch._water_settle_cash()
-
-    def _water_settle_cash(self):
-        """Match the posted cash invoice with the cash taken at the desk."""
-        for dispatch in self.sudo():
-            invoice, payment = dispatch.x_cash_invoice_id, dispatch.x_cash_payment_id
-            if not (invoice and payment) or invoice.state != 'posted':
-                continue
-            if dispatch.x_cash_invoice_ref != invoice.name:
-                dispatch.x_cash_invoice_ref = invoice.name
-            lines = (invoice.line_ids | payment.move_id.line_ids).filtered(
-                lambda l: l.account_id.account_type == 'asset_receivable'
-                and not l.reconciled)
-            if len(lines.move_id) > 1:
-                lines.reconcile()
-
-
-class AccountMove(models.Model):
-    _inherit = 'account.move'
-
-    def _post(self, soft=True):
-        posted = super()._post(soft=soft)
-        invoices = posted.filtered(lambda m: m.move_type == 'out_invoice')
-        if invoices:
-            self.env['ksw.water.dispatch'].sudo().search(
-                [('x_cash_invoice_id', 'in', invoices.ids)])._water_settle_cash()
-        return posted
+            if dispatch.picking_id.state != 'done':
+                continue   # held for a dispatcher: counts when accepted
+            dispatch._water_drop_old_payment()
+            dispatch.picking_id.sale_id.x_water_cash = True

@@ -63,7 +63,10 @@ class TestViewConventions(TransactionCase):
                 if view.type == 'search' and not arch.xpath(
                         "//filter[contains(@domain, 'x_is_pending_my_action')]"):
                     found[module].append('%s: no Waiting for Me filter' % where)
-                if view.type == 'list' and not arch.xpath("//field[@widget='badge']"):
+                # The report kit's status cell is the badge of its lists: the
+                # same chip, with the reason under it.
+                if view.type == 'list' and not arch.xpath(
+                        "//field[@widget='badge' or @widget='ksw_rk_status']"):
                     found[module].append('%s: status is not a badge' % where)
         return found
 

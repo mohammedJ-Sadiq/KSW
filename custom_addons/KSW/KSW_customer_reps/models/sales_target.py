@@ -214,7 +214,17 @@ class KswSalesTarget(models.AbstractModel):
             },
             'company_trend': company_trend,
             'data_to': fields.Date.to_string(data_to) if data_to else False,
+            'can_open_bas': self.env['ksw.collection.target']._can_open_bas(),
         }
+
+    @api.model
+    def panel_invoices(self, account, options=None):
+        """The invoices of the month behind a customer's sales, without VAT
+        as every figure of this page."""
+        self._check_access()
+        cfg = self.env['ksw.sales.commission.bas'].sudo()._config()
+        return self.env['ksw.collection.target']._panel_lines(
+            self.action_invoices(account, options)['domain'], cfg['vat_divisor'])
 
     @api.model
     def action_invoices(self, account, options=None, ytd=False):

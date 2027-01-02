@@ -10,9 +10,22 @@ class KswStockMovementLine(models.TransientModel):
              'this movement. Summed in a group, it is the weighted load count. '
              'Empty when the row has no customer or the customer has none.')
 
+    def _peek_sections(self):
+        sections = super()._peek_sections()
+        if self.x_multiplier:
+            sections[0]['facts'].append(self._fact(
+                self._fields['x_multiplier']._description_string(self.env),
+                '%.2f' % self.x_multiplier))
+        return sections
+
 
 class KswStockMovementWizard(models.TransientModel):
     _inherit = 'ksw.stock.movement.wizard'
+
+    def _list_context(self, vals_list):
+        # No column of zeros for a stock whose customers have no multiplier.
+        return dict(super()._list_context(vals_list),
+                    ksw_sm_multiplier=any(vals.get('x_multiplier') for vals in vals_list))
 
     def _line_vals(self):
         vals_list = super()._line_vals()

@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- The transfer lists as worklists (Jan 2027). Odoo's own list, with its
+         columns folded into six that fit 1366 px: the number over its day,
+         our warehouse over the other end, who or what it is for, the items,
+         the documents, and the status with its reason. Every column it had
+         is still one tick away, and the fields other modules anchor on
+         (origin, partner_id, state...) keep their names.
+         Applied last (priority 99), over what the BAS modules add. -->
+    <record id="vpicktree_ksw_worklist" model="ir.ui.view">
+        <field name="name">stock.picking.list.ksw.worklist</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.vpicktree"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="/list" position="attributes">
+                <attribute name="js_class">ksw_report_list</attribute>
+                <!-- Read here, changed on the transfer's own page. -->
+                <attribute name="multi_edit">0</attribute>
+                <attribute name="default_order">scheduled_date desc, id desc</attribute>
+                <attribute name="decoration-muted">state == 'cancel'</attribute>
+            </xpath>
+            <field name="priority" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="name" position="attributes">
+                <attribute name="string">Transfer</attribute>
+                <attribute name="widget">ksw_rk_document</attribute>
+                <attribute name="options">{'open': 'action_open_transfer', 'sub': ['x_tr_when'], 'width': 150}</attribute>
+            </field>
+            <field name="name" position="after">
+                <!-- Carried for the cells; never columns of their own. -->
+                <field name="x_tr_when" column_invisible="1"/>
+                <field name="x_tr_other_end" column_invisible="1"/>
+                <field name="x_tr_party_note" column_invisible="1"/>
+                <field name="x_tr_items_note" column_invisible="1"/>
+                <field name="x_tr_document_note" column_invisible="1"/>
+                <field name="x_tr_state_note" column_invisible="1"/>
+
+                <field name="x_tr_warehouse" string="Warehouse" widget="ksw_rk_stack"
+                       options="{'sub': ['x_tr_other_end'], 'bare': True, 'wrap': True, 'width': [240]}"/>
+                <field name="x_tr_party" string="Contact / For" widget="ksw_rk_stack"
+                       options="{'sub': ['x_tr_party_note'], 'bare': True, 'wrap': True, 'width': [240]}"/>
+                <field name="x_tr_items" string="Items" widget="ksw_rk_stack"
+                       options="{'sub': ['x_tr_items_note'], 'bare': True, 'wrap': True, 'width': [220]}"/>
+                <field name="x_tr_document" string="Documents" widget="ksw_rk_stack"
+                       options="{'sub': ['x_tr_document_note'], 'bare': True, 'width': [185]}"/>
+            </field>
+            <field name="location_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="location_dest_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="partner_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="scheduled_date" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="origin" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="x_bas_document" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="x_bas_invoice_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="x_bas_branch_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <xpath expr="//field[@name='company_id'][@optional]" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <!-- Two unlabelled columns took a fifth of the page: a late
+                 transfer says so in its status, by how many days. -->
+            <field name="activity_exception_decoration" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </field>
+            <field name="json_popover" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </field>
+            <field name="state" position="attributes">
+                <attribute name="string">Status</attribute>
+                <attribute name="widget">ksw_rk_status</attribute>
+                <attribute name="optional"/>
+                <attribute name="options">{'note': 'x_tr_state_note', 'width': 160,
+                    'tones': {'draft': 'muted', 'waiting': 'warn', 'confirmed': 'warn',
+                              'assigned': 'info', 'done': 'ok', 'cancel': 'muted'}}</attribute>
+            </field>
+        </field>
+    </record>
+
+    <!-- The figures above the list are filters: these are theirs. A day
+         is the reader's day: without to_utc() "today" starts at Greenwich's
+         midnight, three hours late in Riyadh. -->
+    <record id="view_picking_internal_search_ksw_worklist" model="ir.ui.view">
+        <field name="name">stock.picking.search.ksw.worklist</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_internal_search"/>
+        <field name="arch" type="xml">
+            <filter name="available" position="after">
+                <filter name="ksw_open" string="Not Done Yet"
+                        domain="[('state', 'in', ('draft', 'waiting', 'confirmed', 'assigned'))]"/>
+                <filter name="ksw_late" string="Past Their Scheduled Day"
+                        domain="[('state', 'in', ('waiting', 'confirmed', 'assigned')), ('scheduled_date', '&lt;', datetime.datetime.combine(context_today(), datetime.time(0, 0, 0)).to_utc().strftime('%Y-%m-%d %H:%M:%S'))]"/>
+                <filter name="ksw_done_month" string="Done This Month"
+                        domain="[('state', '=', 'done'), ('date_done', '&gt;=', datetime.datetime.combine(context_today() + relativedelta(day=1), datetime.time(0, 0, 0)).to_utc().strftime('%Y-%m-%d %H:%M:%S'))]"/>
+            </filter>
+        </field>
+    </record>
+
+    <!-- Moves Analysis opened with one pair of columns per operation type:
+         63 columns, 2,400 px to the right of the screen. The operation types
+         are now the rows and the measures the only columns, so it opens on
+         one page; a row is expanded by month (or anything else) from its +. -->
+    <record id="view_move_pivot_ksw_fits" model="ir.ui.view">
+        <field name="name">stock.move.pivot.ksw.fits</field>
+        <field name="model">stock.move</field>
+        <field name="inherit_id" ref="stock.view_move_pivot"/>
+        <field name="arch" type="xml">
+            <field name="picking_type_id" position="attributes">
+                <attribute name="type">row</attribute>
+            </field>
+            <field name="date" position="replace"/>
+        </field>
+    </record>
+
+</odoo>

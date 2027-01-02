@@ -202,22 +202,24 @@ msgid "Description"
 msgstr "البيان"
 
 #. module: KSW_inventory
+#: model:ir.model.fields,field_description:KSW_inventory.field_account_move__display_name
 #: model:ir.model.fields,field_description:KSW_inventory.field_ksw_bas_inventory_setup__display_name
 #: model:ir.model.fields,field_description:KSW_inventory.field_ksw_bas_purchase_part__display_name
 #: model:ir.model.fields,field_description:KSW_inventory.field_ksw_bas_purchase_review__display_name
+#: model:ir.model.fields,field_description:KSW_inventory.field_ksw_item_card__display_name
 #: model:ir.model.fields,field_description:KSW_inventory.field_ksw_product_purchase_history__display_name
 #: model:ir.model.fields,field_description:KSW_inventory.field_product_product__display_name
 #: model:ir.model.fields,field_description:KSW_inventory.field_product_template__display_name
+#: model:ir.model.fields,field_description:KSW_inventory.field_res_company__display_name
+#: model:ir.model.fields,field_description:KSW_inventory.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:KSW_inventory.field_stock_location__display_name
 #: model:ir.model.fields,field_description:KSW_inventory.field_stock_move__display_name
 #: model:ir.model.fields,field_description:KSW_inventory.field_stock_picking__display_name
 #: model:ir.model.fields,field_description:KSW_inventory.field_stock_picking_type__display_name
 #: model:ir.model.fields,field_description:KSW_inventory.field_stock_warehouse__display_name
-#: model:ir.model.fields,field_description:KSW_inventory.field_account_move__display_name
-#: model:ir.model.fields,field_description:KSW_inventory.field_res_company__display_name
-#: model:ir.model.fields,field_description:KSW_inventory.field_res_config_settings__display_name
 msgid "Display Name"
-msgstr "اسم العرض"
+msgstr ""
+
 
 #. module: KSW_inventory
 #: model:ir.model.fields,field_description:KSW_inventory.field_ksw_product_purchase_history__document
@@ -247,22 +249,24 @@ msgid "From Odoo"
 msgstr "من أودو"
 
 #. module: KSW_inventory
+#: model:ir.model.fields,field_description:KSW_inventory.field_account_move__id
 #: model:ir.model.fields,field_description:KSW_inventory.field_ksw_bas_inventory_setup__id
 #: model:ir.model.fields,field_description:KSW_inventory.field_ksw_bas_purchase_part__id
 #: model:ir.model.fields,field_description:KSW_inventory.field_ksw_bas_purchase_review__id
+#: model:ir.model.fields,field_description:KSW_inventory.field_ksw_item_card__id
 #: model:ir.model.fields,field_description:KSW_inventory.field_ksw_product_purchase_history__id
 #: model:ir.model.fields,field_description:KSW_inventory.field_product_product__id
 #: model:ir.model.fields,field_description:KSW_inventory.field_product_template__id
+#: model:ir.model.fields,field_description:KSW_inventory.field_res_company__id
+#: model:ir.model.fields,field_description:KSW_inventory.field_res_config_settings__id
 #: model:ir.model.fields,field_description:KSW_inventory.field_stock_location__id
 #: model:ir.model.fields,field_description:KSW_inventory.field_stock_move__id
 #: model:ir.model.fields,field_description:KSW_inventory.field_stock_picking__id
 #: model:ir.model.fields,field_description:KSW_inventory.field_stock_picking_type__id
 #: model:ir.model.fields,field_description:KSW_inventory.field_stock_warehouse__id
-#: model:ir.model.fields,field_description:KSW_inventory.field_account_move__id
-#: model:ir.model.fields,field_description:KSW_inventory.field_res_company__id
-#: model:ir.model.fields,field_description:KSW_inventory.field_res_config_settings__id
 msgid "ID"
-msgstr "المعرف"
+msgstr ""
+
 
 #. module: KSW_inventory
 #: model:ir.model,name:KSW_inventory.model_stock_location
@@ -290,9 +294,12 @@ msgid "Issue stock for use"
 msgstr "صرف المخزون للاستخدام"
 
 #. module: KSW_inventory
+#. odoo-python
 #: model:ir.model.fields,field_description:KSW_inventory.field_ksw_bas_purchase_part__product_id
 #: model:ir.model.fields,field_description:KSW_inventory.field_ksw_bas_purchase_review__product_id
 #: model:ir.model.fields,field_description:KSW_inventory.field_ksw_product_purchase_history__product_id
+#: model_terms:ir.ui.view,arch_db:KSW_inventory.view_ksw_item_list
+#: code:addons/KSW_inventory/models/item_card.py:0
 msgid "Item"
 msgstr "الصنف"
 
@@ -312,10 +319,16 @@ msgid "Item class account (e.g. 3102020002 tyres)"
 msgstr "حساب فئة الصنف (مثل 3102020002 الكفرات)"
 
 #. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
 #: model:ir.model.fields,field_description:KSW_inventory.field_ksw_bas_purchase_review__part_ids
+#: model_terms:ir.ui.view,arch_db:KSW_inventory.view_ksw_item_list
 #: model_terms:ir.ui.view,arch_db:KSW_inventory.view_ksw_purchase_review_list
+#: model_terms:ir.ui.view,arch_db:KSW_inventory.vpicktree_ksw_worklist
 msgid "Items"
-msgstr "الأصناف"
+msgstr ""
+
 
 #. module: KSW_inventory
 #: model_terms:ir.ui.view,arch_db:KSW_inventory.view_ksw_purchase_review_form
@@ -444,12 +457,14 @@ msgid "Product Variant"
 msgstr ""
 
 #. module: KSW_inventory
+#. odoo-python
 #: model:ir.actions.act_window,name:KSW_inventory.action_ksw_product_purchase_history
 #: model_terms:ir.ui.view,arch_db:KSW_inventory.view_ksw_product_purchase_history_list
 #: model_terms:ir.ui.view,arch_db:KSW_inventory.view_ksw_product_purchase_history_pivot
 #: model_terms:ir.ui.view,arch_db:KSW_inventory.view_ksw_product_purchase_history_search
 #: model_terms:ir.ui.view,arch_db:KSW_inventory.view_ksw_purchase_part_list
 #: model_terms:ir.ui.view,arch_db:KSW_inventory.view_ksw_purchase_part_pivot
+#: code:addons/KSW_inventory/models/item_card.py:0
 msgid "Purchase History"
 msgstr "سجل المشتريات"
 
@@ -466,10 +481,13 @@ msgid "Purchase History for %s"
 msgstr "سجل مشتريات %s"
 
 #. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
 #: model:ir.model.fields,field_description:KSW_inventory.field_ksw_product_purchase_history__order_id
 #: model:ir.model.fields.selection,name:KSW_inventory.selection__ksw_product_purchase_history__kind__order
 msgid "Purchase Order"
-msgstr "أمر شراء"
+msgstr ""
+
 
 #. module: KSW_inventory
 #: model:ir.model.fields,field_description:KSW_inventory.field_ksw_bas_purchase_part__quantity
@@ -644,9 +662,13 @@ msgid "Total"
 msgstr "الإجمالي"
 
 #. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
 #: model:ir.model,name:KSW_inventory.model_stock_picking
+#: model_terms:ir.ui.view,arch_db:KSW_inventory.vpicktree_ksw_worklist
 msgid "Transfer"
-msgstr "تحويل"
+msgstr ""
+
 
 #. module: KSW_inventory
 #: model_terms:ir.ui.view,arch_db:KSW_inventory.view_ksw_purchase_review_form
@@ -685,22 +707,27 @@ msgid "Vendor"
 msgstr "المورد"
 
 #. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
 #: model:ir.model.fields,field_description:KSW_inventory.field_ksw_bas_purchase_part__move_id
 #: model:ir.model.fields,field_description:KSW_inventory.field_ksw_bas_purchase_review__move_id
 #: model:ir.model.fields,field_description:KSW_inventory.field_ksw_product_purchase_history__move_id
-#: model:ir.model.fields.selection,name:KSW_inventory.selection__ksw_product_purchase_history__kind__bill
 #: model:ir.model.fields,field_description:KSW_inventory.field_stock_picking__x_vendor_bill_id
+#: model:ir.model.fields.selection,name:KSW_inventory.selection__ksw_product_purchase_history__kind__bill
 #: model_terms:ir.ui.view,arch_db:KSW_inventory.view_picking_form_ksw_issue
 msgid "Vendor Bill"
-msgstr "فاتورة المورد"
+msgstr ""
+
 
 #. module: KSW_inventory
-#: model_terms:ir.ui.view,arch_db:KSW_inventory.view_product_product_vendor_bills_button
-#: model_terms:ir.ui.view,arch_db:KSW_inventory.view_product_template_vendor_bills_button
+#. odoo-python
 #: code:addons/KSW_inventory/models/stock.py:0
 #: model:ir.model.fields,field_description:KSW_inventory.field_stock_picking__x_vendor_bill_ids
+#: model_terms:ir.ui.view,arch_db:KSW_inventory.view_product_product_vendor_bills_button
+#: model_terms:ir.ui.view,arch_db:KSW_inventory.view_product_template_vendor_bills_button
 msgid "Vendor Bills"
-msgstr "فواتير الموردين"
+msgstr ""
+
 
 #. module: KSW_inventory
 #. odoo-python
@@ -712,8 +739,10 @@ msgstr "فواتير الموردين لـ %s"
 #. module: KSW_inventory
 #: model:ir.model,name:KSW_inventory.model_stock_warehouse
 #: model:ir.model.fields.selection,name:KSW_inventory.selection__stock_warehouse__x_bas_kind__warehouse
+#: model_terms:ir.ui.view,arch_db:KSW_inventory.vpicktree_ksw_worklist
 msgid "Warehouse"
-msgstr "مستودع"
+msgstr ""
+
 
 #. module: KSW_inventory
 #: model:ir.model.fields,help:KSW_inventory.field_stock_warehouse__x_bas_code
@@ -917,11 +946,13 @@ msgstr ""
 #. module: KSW_inventory
 #. odoo-python
 #: code:addons/KSW_inventory/models/stock.py:0
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
 #: model:ir.model.fields,field_description:KSW_inventory.field_account_bank_statement_line__x_picking_ids
 #: model:ir.model.fields,field_description:KSW_inventory.field_account_move__x_picking_ids
 #: model_terms:ir.ui.view,arch_db:KSW_inventory.view_move_form_ksw_pickings
 msgid "Transfers"
 msgstr ""
+
 
 #. module: KSW_inventory
 #: model:ir.model.fields,field_description:KSW_inventory.field_account_bank_statement_line__x_picking_count
@@ -933,3 +964,741 @@ msgstr ""
 #: model:ir.model.fields,field_description:KSW_inventory.field_ksw_bas_inventory_setup__year
 msgid "Year"
 msgstr ""
+
+#. module: KSW_inventory
+#: model:ir.model.fields,help:KSW_inventory.field_product_product__x_ksw_below_zero
+#: model:ir.model.fields,help:KSW_inventory.field_product_template__x_ksw_below_zero
+msgid "A stock went below zero: more went out than came in."
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: model:ir.model.fields,field_description:KSW_inventory.field_product_product__x_ksw_below_zero
+#: model:ir.model.fields,field_description:KSW_inventory.field_product_template__x_ksw_below_zero
+#: model_terms:ir.ui.view,arch_db:KSW_inventory.view_ksw_item_search
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Below Zero"
+msgstr ""
+
+#. module: KSW_inventory
+#: model:ir.model.fields,field_description:KSW_inventory.field_product_product__x_ksw_category
+#: model:ir.model.fields,field_description:KSW_inventory.field_product_template__x_ksw_category
+msgid "Category"
+msgstr ""
+
+#. module: KSW_inventory
+#: model:ir.model.fields,field_description:KSW_inventory.field_product_product__x_ksw_idle_days
+#: model:ir.model.fields,field_description:KSW_inventory.field_product_template__x_ksw_idle_days
+msgid "Days Since"
+msgstr ""
+
+#. module: KSW_inventory
+#: model_terms:ir.ui.view,arch_db:KSW_inventory.view_ksw_item_search
+msgid "Has Moved"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: model:ir.model.fields,field_description:KSW_inventory.field_product_product__x_ksw_in_stock
+#: model:ir.model.fields,field_description:KSW_inventory.field_product_template__x_ksw_in_stock
+#: model_terms:ir.ui.view,arch_db:KSW_inventory.view_ksw_item_search
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "In Stock"
+msgstr ""
+
+#. module: KSW_inventory
+#: model:ir.model.fields,help:KSW_inventory.field_product_product__x_ksw_not_moving
+#: model:ir.model.fields,help:KSW_inventory.field_product_template__x_ksw_not_moving
+msgid "In stock, and neither in nor out for 90 days or more."
+msgstr ""
+
+#. module: KSW_inventory
+#: model:ir.model,name:KSW_inventory.model_ksw_item_card
+msgid "Item Card"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: model:ir.model.fields,field_description:KSW_inventory.field_product_product__x_ksw_last_date
+#: model:ir.model.fields,field_description:KSW_inventory.field_product_template__x_ksw_last_date
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Last Movement"
+msgstr ""
+
+#. module: KSW_inventory
+#: model:ir.model.fields,field_description:KSW_inventory.field_product_product__x_ksw_last_operation
+#: model:ir.model.fields,field_description:KSW_inventory.field_product_template__x_ksw_last_operation
+msgid "Last Operation"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: model:ir.model.fields,field_description:KSW_inventory.field_product_product__x_ksw_never_moved
+#: model:ir.model.fields,field_description:KSW_inventory.field_product_template__x_ksw_never_moved
+#: model_terms:ir.ui.view,arch_db:KSW_inventory.view_ksw_item_search
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Never Moved"
+msgstr ""
+
+#. module: KSW_inventory
+#: model:ir.model.fields,help:KSW_inventory.field_product_product__x_ksw_never_moved
+#: model:ir.model.fields,help:KSW_inventory.field_product_template__x_ksw_never_moved
+msgid "No stock movement of the item was ever validated."
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: model:ir.model.fields,field_description:KSW_inventory.field_product_product__x_ksw_not_moving
+#: model:ir.model.fields,field_description:KSW_inventory.field_product_template__x_ksw_not_moving
+#: model_terms:ir.ui.view,arch_db:KSW_inventory.view_ksw_item_search
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Not Moving"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: model:ir.model.fields,field_description:KSW_inventory.field_product_product__x_ksw_on_hand
+#: model:ir.model.fields,field_description:KSW_inventory.field_product_template__x_ksw_on_hand
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "On Hand"
+msgstr ""
+
+#. module: KSW_inventory
+#: model:ir.model.fields,help:KSW_inventory.field_product_product__x_ksw_value
+#: model:ir.model.fields,help:KSW_inventory.field_product_template__x_ksw_value
+msgid "On hand at the unit cost, as Odoo values the stock."
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: model:ir.model.fields,field_description:KSW_inventory.field_product_product__x_ksw_where
+#: model:ir.model.fields,field_description:KSW_inventory.field_product_template__x_ksw_where
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Stock"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: model:ir.model.fields,field_description:KSW_inventory.field_product_product__x_ksw_value
+#: model:ir.model.fields,field_description:KSW_inventory.field_product_template__x_ksw_value
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Stock Value"
+msgstr ""
+
+#. module: KSW_inventory
+#: model:ir.model.fields,help:KSW_inventory.field_product_product__x_ksw_where
+#: model:ir.model.fields,help:KSW_inventory.field_product_template__x_ksw_where
+msgid "The stock that holds the item, or how many do."
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: model:ir.model.fields,field_description:KSW_inventory.field_product_product__x_ksw_unit_cost
+#: model:ir.model.fields,field_description:KSW_inventory.field_product_template__x_ksw_unit_cost
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Unit Cost"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_inventory.view_ksw_item_list
+msgid "Value"
+msgstr ""
+
+
+#. module: KSW_inventory
+#: model:ir.model.fields,help:KSW_inventory.field_product_product__x_ksw_on_hand
+#: model:ir.model.fields,help:KSW_inventory.field_product_template__x_ksw_on_hand
+msgid "What every stock holds of the item, added up."
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "%s days ago"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Where It Is"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Last Movements"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Nothing moved in a stock yet."
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "And %s earlier"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Last Purchases"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "No purchase of this item is recorded."
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Archived"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Below zero"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Not moving"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "In stock"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Never moved"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Ran out"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "It ran out in %s other stocks"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "None in any stock: it ran out in %s stocks."
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "None in any stock."
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "All Movements"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "About"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Open Item"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "in %s stocks"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Coming In"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Going Out"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Last Bought At"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "reserved %s"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "coming in %s"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "going out %s"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Movements"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Count"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "%s stocks"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "In stock, and neither in nor out for %s days or more"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Free to Use"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Sales Price"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Item Category"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Unit"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Barcode"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "%(count)s items, %(days)s days or more"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "more went out than came in"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "no stock movement yet"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "%s reserved"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "Reserved"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "not validated yet"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "last moved %s"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_card.py:0
+msgid "left %s"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/item_twins.py:0
+msgid "BAS item code %(code)s is now linked to this item. The second item the BAS import had made under the same code (%(twin)s) was never used and was archived."
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "%(item)s +%(more)s"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "%s days"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "%s item lines, done"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "%s items"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "A day"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "BAS Document"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "Charged To"
+msgstr ""
+
+#. module: KSW_inventory
+#: model:ir.model,name:KSW_inventory.model_res_company
+msgid "Companies"
+msgstr ""
+
+#. module: KSW_inventory
+#: model:ir.model,name:KSW_inventory.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "Contact"
+msgstr ""
+
+#. module: KSW_inventory
+#: model_terms:ir.ui.view,arch_db:KSW_inventory.vpicktree_ksw_worklist
+msgid "Contact / For"
+msgstr ""
+
+#. module: KSW_inventory
+#: model:ir.model.fields,field_description:KSW_inventory.field_stock_picking__x_tr_party
+msgid "Contact or Purpose"
+msgstr ""
+
+#. module: KSW_inventory
+#: model_terms:ir.ui.view,arch_db:KSW_inventory.vpicktree_ksw_worklist
+msgid "Documents"
+msgstr ""
+
+#. module: KSW_inventory
+#: model:ir.model.fields,field_description:KSW_inventory.field_stock_picking__x_tr_document
+msgid "Documents in Words"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "Done On"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_inventory.view_picking_internal_search_ksw_worklist
+msgid "Done This Month"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "First Part"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "From"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "Issued For"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "Issued, at Cost"
+msgstr ""
+
+#. module: KSW_inventory
+#: model:ir.model.fields,field_description:KSW_inventory.field_stock_picking__x_tr_items
+msgid "Items in Words"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+#: model:ir.model,name:KSW_inventory.model_account_move
+#: model_terms:ir.ui.view,arch_db:KSW_inventory.view_picking_form_ksw_issue
+msgid "Journal Entry"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "Late"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "Late By"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "No item on this transfer yet."
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_inventory.view_picking_internal_search_ksw_worklist
+msgid "Not Done Yet"
+msgstr ""
+
+#. module: KSW_inventory
+#: model:ir.model.fields,field_description:KSW_inventory.field_stock_picking__x_tr_party_note
+msgid "Operation in Words"
+msgstr ""
+
+#. module: KSW_inventory
+#: model:ir.model.fields,field_description:KSW_inventory.field_stock_picking__x_tr_other_end
+msgid "Other End"
+msgstr ""
+
+#. module: KSW_inventory
+#: model:ir.model.fields,field_description:KSW_inventory.field_stock_picking__x_tr_warehouse
+msgid "Our Warehouse"
+msgstr ""
+
+#. module: KSW_inventory
+#: model_terms:ir.ui.view,arch_db:KSW_inventory.view_picking_internal_search_ksw_worklist
+msgid "Past Their Scheduled Day"
+msgstr ""
+
+#. module: KSW_inventory
+#: model:ir.model.fields,field_description:KSW_inventory.field_stock_picking__x_tr_items_note
+msgid "Quantity in Words"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "Ready"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "Received, at Cost"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "Responsible"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "Sales Order"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "Scheduled"
+msgstr ""
+
+#. module: KSW_inventory
+#: model:ir.model.fields,field_description:KSW_inventory.field_stock_picking__x_tr_document_note
+msgid "Second Document"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "Source Document"
+msgstr ""
+
+#. module: KSW_inventory
+#: model_terms:ir.ui.view,arch_db:KSW_inventory.vpicktree_ksw_worklist
+msgid "Status"
+msgstr ""
+
+#. module: KSW_inventory
+#: model:ir.model.fields,field_description:KSW_inventory.field_stock_picking__x_tr_state_note
+msgid "Status Remarks"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "The Rest"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "To"
+msgstr ""
+
+#. module: KSW_inventory
+#: model:ir.model.fields,field_description:KSW_inventory.field_stock_picking__x_tr_when
+msgid "Transfer Day"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "Validate it on its page, once the quantities are right."
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "Value, at Cost"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "What Is Left"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "When"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "billed on %s"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "late by %s days"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "late by a day"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "past their scheduled day"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "scheduled %s"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "the items are there"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "the rest of %s"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "to %s"
+msgstr ""
+
+#. module: KSW_inventory
+#. odoo-python
+#: code:addons/KSW_inventory/models/transfer_pages.py:0
+msgid "to validate"
+msgstr ""
+

@@ -82,7 +82,8 @@ class TestHomeCounters(TransactionCase):
         # + 2 days paid in advance: to confirm, to settle (Dec 2026).
         # + 1 diesel events to check (Dec 2026).
         # + 1 payslip batches with postponed salaries (Dec 2026).
-        self.assertEqual(len(seeded), 42)
+        # + 1 water cash sales months to settle (Dec 2026).
+        self.assertEqual(len(seeded), 43)
         admin = self.env.ref('base.user_admin')
         for source in seeded:
             Model = self.env.get(source.model_name)

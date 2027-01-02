@@ -29,8 +29,9 @@ class KswFleetVehicle(models.Model):
     # less, which is why this is a property of the truck rather than a unit of
     # measure. A UoM factor is a global constant; this one varies per vehicle,
     # so the conversion happens when the note is issued.
+    # No total: the trip volumes of a branch added up are not a figure.
     x_capacity_m3 = fields.Float(
-        string='Trip Volume (m³)', digits='Product Unit',
+        string='Trip Volume (m³)', digits='Product Unit', aggregator=None,
         help='How many cubic metres one full trip of this tanker delivers. '
              'Used when the driver enters a quantity in trips instead of m³.',
     )

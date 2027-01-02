@@ -92,7 +92,17 @@
         <field name="name">stock.picking.water.note.list</field>
         <field name="model">stock.picking</field>
         <field name="arch" type="xml">
-            <list string="Delivery Notes" create="false" edit="false" sample="1">
+            <!-- Jan 2027: a worklist on the report kit. Six two-line columns
+                 and where each note stands (held, not signed, to invoice,
+                 invoiced); the note opens beside the list with its documents
+                 and its proof. Newest first.
+
+                 The fields KSW_mobile_ui hides on a phone keep their names
+                 (x_delivery_date, partner_id, x_branch_code, x_driver_id,
+                 x_off_route, x_location_exception, x_invoice_status). -->
+            <list string="Delivery Notes" js_class="ksw_report_list" create="false" edit="false"
+                  default_order="x_delivery_date desc, id desc"
+                  decoration-muted="x_wn_state == 'cancelled'">
                 <header>
                     <button name="%(KSW_water_delivery.action_water_driver_app)d"
                             type="action" string="New Delivery"
@@ -103,23 +113,48 @@
                             type="action" string="Invoice Selected Notes"
                             groups="KSW_water_delivery.group_water_billing"/>
                 </header>
-                <field name="name"/>
-                <field name="date_done" optional="hide"/>
-                <field name="x_delivery_date"/>
-                <field name="partner_id"/>
+                <!-- Carried for the cells; never columns of their own. -->
+                <field name="x_wn_when" column_invisible="1"/>
+                <field name="x_wn_client_note" column_invisible="1"/>
+                <field name="x_wn_driver_note" column_invisible="1"/>
+                <field name="x_wn_unit" column_invisible="1"/>
+                <field name="x_wn_amount_note" column_invisible="1"/>
+                <field name="x_wn_state_note" column_invisible="1"/>
+                <field name="x_currency_id" column_invisible="1"/>
                 <!-- Kept (hidden) for KSW_mobile_ui's xpath; the name is shown. -->
                 <field name="x_branch_code" column_invisible="1"/>
-                <field name="x_branch_name" optional="show"/>
-                <field name="x_driver_id" optional="show"/>
-                <field name="x_dispatcher_id" optional="show"/>
+
+                <field name="name" string="Note" widget="ksw_rk_document"
+                       options="{'open': 'action_open_note', 'sub': ['x_wn_when'], 'width': 176}"/>
+                <field name="partner_id" string="Client" widget="ksw_rk_stack"
+                       options="{'sub': ['x_wn_client_note'], 'bare': True, 'hide_grouped': True}"/>
+                <field name="x_driver_id" string="Driver" widget="ksw_rk_stack"
+                       options="{'sub': ['x_wn_driver_note'], 'fallback': 'x_vehicle_id', 'bare': True,
+                                 'hide_grouped': True, 'width': [220]}"/>
+                <!-- No total: cubic metres, trips and days are not added up.
+                     The figure above says each unit. -->
+                <field name="x_load_qty" string="Quantity" widget="ksw_rk_qty"
+                       options="{'unit': 'x_wn_unit'}"/>
+                <field name="x_amount_total" string="Amount" widget="ksw_rk_amount"
+                       options="{'currency': 'x_currency_id', 'note': 'x_wn_amount_note'}"
+                       sum="After Tax"/>
+                <field name="x_wn_state" string="Status" widget="ksw_rk_status"
+                       options="{'note': 'x_wn_state_note', 'width': 190,
+                                 'tones': {'held': 'bad', 'unsigned': 'warn', 'to_invoice': 'info',
+                                           'invoiced': 'ok', 'open': 'muted', 'issued': 'muted',
+                                           'cancelled': 'muted'}}"/>
+
+                <!-- The wide table, one tick away. -->
+                <field name="x_delivery_date" optional="hide"/>
+                <field name="date_done" optional="hide"/>
+                <field name="x_branch_name" optional="hide"/>
+                <field name="x_dispatcher_id" optional="hide"/>
                 <field name="x_vehicle_id" optional="hide"/>
-                <field name="x_load_qty" sum="Loads"/>
                 <field name="x_amount_untaxed" sum="Before Tax" optional="hide"/>
                 <field name="x_amount_tax" sum="VAT" optional="hide"/>
-                <field name="x_amount_total" sum="After Tax"/>
-                <field name="x_off_route" optional="show" widget="boolean_toggle" readonly="1"/>
+                <field name="x_off_route" optional="hide" widget="boolean_toggle" readonly="1"/>
                 <field name="x_issued_offline" optional="hide" widget="boolean_toggle" readonly="1"/>
-                <field name="x_location_exception" optional="show" widget="boolean_toggle" readonly="1"/>
+                <field name="x_location_exception" optional="hide" widget="boolean_toggle" readonly="1"/>
                 <field name="x_captured_at" optional="hide"/>
                 <field name="x_gps_latitude" optional="hide" digits="[10, 7]"/>
                 <field name="x_gps_longitude" optional="hide" digits="[10, 7]"/>
@@ -127,9 +162,8 @@
                 <field name="x_signed_by" optional="hide"/>
                 <field name="x_signature_origin" optional="hide"/>
                 <field name="is_signed" optional="hide" widget="boolean_toggle" readonly="1"/>
-                <field name="x_currency_id" column_invisible="1"/>
                 <field name="state" widget="badge" optional="hide"/>
-                <field name="x_invoice_status" optional="show"
+                <field name="x_invoice_status" optional="hide"
                        groups="KSW_water_delivery.group_water_billing"/>
                 <field name="x_invoice_id" optional="hide"
                        groups="account.group_account_invoice,account.group_account_readonly"/>
@@ -176,17 +210,30 @@
                 <field name="x_driver_id"/>
                 <field name="x_vehicle_id"/>
                 <field name="picking_type_id" string="Branch"/>
+                <!-- What the page opens on (Jan 2027): this month's notes, and
+                     any older one still owing an invoice. On "This Month"
+                     alone the page was empty on the first days of a month,
+                     the very days last month's pile is invoiced. -->
+                <filter name="current" string="This Month and Not Yet Invoiced"
+                        domain="['|', ('x_delivery_date', '&gt;=', (context_today() + relativedelta(day=1)).strftime('%Y-%m-%d')),
+                                 '&amp;', ('state', '=', 'done'), ('x_invoice_status', '=', 'to invoice')]"/>
                 <filter name="today" string="Today"
-                        domain="[('date_done', '&gt;=', datetime.datetime.combine(context_today(), datetime.time(0,0,0)))]"/>
+                        domain="[('date_done', '&gt;=', datetime.datetime.combine(context_today(), datetime.time(0,0,0)).to_utc().strftime('%Y-%m-%d %H:%M:%S'))]"/>
                 <filter name="this_month" string="This Month"
                         domain="[('date_done', '&gt;=', (context_today() + relativedelta(day=1)).strftime('%Y-%m-%d'))]"/>
+                <filter name="last_month" string="Last Month"
+                        domain="[('x_delivery_date', '&gt;=', (context_today() + relativedelta(months=-1, day=1)).strftime('%Y-%m-%d')),
+                                 ('x_delivery_date', '&lt;', (context_today() + relativedelta(day=1)).strftime('%Y-%m-%d'))]"/>
                 <separator/>
                 <!-- The gap the paper process cannot see: a note that was
                      issued and never signed. Notes issued while the branch was
                      running without signatures are not a gap, so they are
                      excluded by the stamp rather than by today's setting. -->
+                <!-- These say a note's stage exactly as the rows and the
+                     figures above the list do (stock.picking._water_note_stage):
+                     keep the three in step. -->
                 <filter name="unsigned" string="Not Signed"
-                        domain="[('x_signed_on', '=', False), ('x_signature_required', '=', True)]"/>
+                        domain="[('state', '=', 'done'), ('x_signed_on', '=', False), ('x_signature_required', '=', True)]"/>
                 <filter name="awaiting_signature_rollout" string="Issued Without a Signature"
                         domain="[('x_signature_required', '=', False)]"/>
                 <filter name="signed_at_depot" string="Signed at the Depot"
@@ -199,24 +246,29 @@
                      issued somewhere the rule does not recognise. Rare and
                      countable is what gives the rule teeth without refusing a
                      delivery that has already happened. -->
-                <filter name="location_held" string="Location Not Confirmed"
-                        domain="[('x_location_exception', '=', True)]"/>
+                <filter name="location_held" string="Held for Review"
+                        domain="[('x_location_exception', '=', True), ('state', 'not in', ['done', 'cancel'])]"/>
                 <filter name="no_position" string="No Position Recorded"
                         domain="[('x_gps_latitude', '=', 0.0)]"/>
                 <separator/>
                 <!-- On the stored mirror, not sale_id.invoice_status: searching
                      through sale_id is a read of sale.order, which the billing
                      role does not hold. -->
-                <filter name="to_invoice" string="Not Yet Invoiced"
-                        domain="[('x_invoice_status', '=', 'to invoice')]"
+                <!-- What can be invoiced now: issued, and signed where the
+                     branch asks for a signature (_water_invoiceable_domain). -->
+                <filter name="to_invoice" string="To Invoice"
+                        domain="[('state', '=', 'done'), ('x_invoice_status', '=', 'to invoice'),
+                                 '|', ('x_signature_required', '=', False), ('x_signed_on', '!=', False)]"
                         groups="KSW_water_delivery.group_water_billing"/>
                 <filter name="invoiced" string="Invoiced"
-                        domain="[('x_invoice_status', '=', 'invoiced')]"
+                        domain="[('state', '=', 'done'), ('x_invoice_status', '=', 'invoiced'),
+                                 '|', ('x_signature_required', '=', False), ('x_signed_on', '!=', False)]"
                         groups="KSW_water_delivery.group_water_billing"/>
                 <group>
                     <filter name="group_partner" string="Customer" context="{'group_by': 'partner_id'}"/>
                     <filter name="group_driver" string="Driver" context="{'group_by': 'x_driver_id'}"/>
                     <filter name="group_branch" string="Branch" context="{'group_by': 'picking_type_id'}"/>
+                    <filter name="group_tanker" string="Tanker" context="{'group_by': 'x_vehicle_id'}"/>
                     <filter name="group_date" string="Delivery Date" context="{'group_by': 'x_delivery_date'}"/>
                 </group>
             </search>
@@ -263,7 +315,7 @@
         <field name="res_model">stock.picking</field>
         <field name="view_mode">list,kanban,form</field>
         <field name="domain">[('x_is_water_delivery', '=', True)]</field>
-        <field name="context">{'search_default_this_month': 1, 'search_default_group_partner': 1}</field>
+        <field name="context">{'search_default_current': 1, 'search_default_group_partner': 1}</field>
         <field name="search_view_id" ref="view_water_delivery_note_search"/>
         <!-- Dec 2026: stock's own "No transfer found... install the barcode
              app" showed on an empty month. -->

@@ -1,6 +1,6 @@
 {
     'name': 'KSW Water Delivery Notes',
-    'version': '19.0.1.37.1',
+    'version': '19.0.1.42.0',
     'summary': 'Issue the water delivery note at the client, online or off',
     'description': """
 Water Delivery Notes
@@ -23,6 +23,9 @@ accounting the finished list.
     'category': 'Inventory/Delivery',
     'depends': [
         'KSW_form_guide',
+        # The dispatch board is a report-kit list (figures, two-line columns,
+        # the row opened beside the list).
+        'KSW_report_kit',
         'sale_management',
         'sale_stock',
         'stock',
@@ -65,6 +68,7 @@ accounting the finished list.
         # Before stock_picking_views.xml for the same reason: the notes list
         # carries "Invoice Selected Notes" -> action_water_invoice_wizard.
         'views/ksw_water_invoice_wizard_views.xml',
+        'views/ksw_water_cash_settlement_views.xml',
         'views/stock_picking_views.xml',
         'views/account_move_views.xml',
         'views/ksw_fleet_vehicle_views.xml',
@@ -72,6 +76,7 @@ accounting the finished list.
         'views/ksw_water_location_request_views.xml',
         'views/water_client_location_views.xml',
         'views/ksw_water_dispatch_views.xml',
+        'views/ksw_water_counter_views.xml',
         'views/ksw_water_delivery_menus.xml',
     ],
     'assets': {
@@ -81,6 +86,10 @@ accounting the finished list.
             'KSW_water_delivery/static/src/js/driver_kiosk.js',
             'KSW_water_delivery/static/src/scss/driver_kiosk.scss',
             'KSW_water_delivery/static/src/xml/geolocation_widget.xml',
+            # The dispatcher's counter (views/ksw_water_counter_views.xml).
+            'KSW_water_delivery/static/src/counter/*',
+            # Fleet Management: the tankers (views/ksw_fleet_vehicle_views.xml).
+            'KSW_water_delivery/static/src/tankers/*',
         ],
     },
     'installable': True,

@@ -1,6 +1,6 @@
 {
     'name': 'KSW Customer Reps from BAS',
-    'version': '19.0.1.3.0',
+    'version': '19.0.1.4.0',
     'author': 'Mohammed Albadr',
     'category': 'Sales',
     'summary': "Customer Salesperson and Collection Rep follow BAS's own assignment",
@@ -32,7 +32,7 @@ Sales Target (Sales > Reporting, and Sales & Collection): per salesperson,
 the month's and the year's sales against the profile targets, without VAT
 as in the commission summary; by month and by customer.
 """,
-    'depends': ['KSW_commissions', 'sale'],
+    'depends': ['KSW_commissions', 'KSW_report_kit', 'sale'],
     'data': [
         'views/res_partner_views.xml',
         'views/collection_target_views.xml',

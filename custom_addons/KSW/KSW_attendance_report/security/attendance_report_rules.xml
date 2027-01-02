@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- A run of the report is its reader's own. Odoo 19 has no built-in
+         "creator only" rule on a transient model: without these, anyone
+         allowed to open the dialog could read another reader's run, a
+         supervisor the amounts HR asked for (the rows, the Excel file). -->
+    <record id="rule_attendance_report_wizard_own" model="ir.rule">
+        <field name="name">Monthly Attendance Report: one's own selection</field>
+        <field name="model_id" ref="model_attendance_report_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_attendance_report_line_own" model="ir.rule">
+        <field name="name">Monthly Attendance Report: one's own days</field>
+        <field name="model_id" ref="model_attendance_report_line"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+</odoo>

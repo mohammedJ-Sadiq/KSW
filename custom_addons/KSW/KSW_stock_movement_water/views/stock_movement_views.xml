@@ -1,16 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
+    <!-- Who delivered goes under the customer, on the same cell: the driver
+         and the dispatcher are part of "to whom", not columns of their own.
+         The cost centres are in the opened row, and one tick away as columns. -->
     <record id="view_stock_movement_line_list_water" model="ir.ui.view">
         <field name="name">ksw.stock.movement.line.list.water</field>
         <field name="model">ksw.stock.movement.line</field>
         <field name="inherit_id" ref="KSW_stock_movement.view_stock_movement_line_list"/>
         <field name="arch" type="xml">
-            <field name="partner_id" position="after">
-                <field name="x_dispatcher"/>
-                <field name="x_driver" optional="show"/>
-                <field name="x_cc_branch_id" optional="show"/>
-                <field name="x_cc_vehicle_id" optional="show"/>
+            <field name="partner_id" position="attributes">
+                <attribute name="options">{'sub': ['x_driver', 'x_dispatcher']}</attribute>
+            </field>
+            <field name="location_id" position="before">
+                <field name="x_driver" optional="hide"/>
+                <field name="x_dispatcher" optional="hide"/>
+                <field name="x_tanker" optional="hide"/>
+                <field name="x_cc_branch_id" optional="hide"/>
+                <field name="x_cc_vehicle_id" optional="hide"/>
                 <field name="x_cc_employee_id" optional="hide"/>
             </field>
         </field>
@@ -24,6 +31,7 @@
             <field name="partner_id" position="after">
                 <field name="x_dispatcher"/>
                 <field name="x_driver"/>
+                <field name="x_tanker"/>
                 <field name="x_cc_branch_id"/>
                 <field name="x_cc_vehicle_id"/>
                 <field name="x_cc_employee_id"/>
@@ -31,6 +39,7 @@
             <filter name="g_invoice" position="after">
                 <filter name="g_dispatcher" string="Dispatcher" context="{'group_by': 'x_dispatcher'}"/>
                 <filter name="g_driver" string="Driver" context="{'group_by': 'x_driver'}"/>
+                <filter name="g_tanker" string="Tanker" context="{'group_by': 'x_tanker'}"/>
                 <filter name="g_cc_branch" string="Branch Cost Centre" context="{'group_by': 'x_cc_branch_id'}"/>
                 <filter name="g_cc_vehicle" string="Vehicle Cost Centre" context="{'group_by': 'x_cc_vehicle_id'}"/>
                 <filter name="g_cc_employee" string="Employee Cost Centre" context="{'group_by': 'x_cc_employee_id'}"/>

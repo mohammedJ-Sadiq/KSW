@@ -13,5 +13,17 @@
             <field name="interval_type">days</field>
             <field name="nextcall">2026-12-21 14:00:00</field>
         </record>
+        <!-- Prepares last month's cash settlement once there is something to
+             settle. Daily and idempotent; 22:00 UTC = 01:00 in Riyadh. -->
+        <record id="cron_water_cash_settlement" model="ir.cron">
+            <field name="name">Water: Prepare Last Month's Cash Sales Settlement</field>
+            <field name="model_id" ref="model_ksw_water_cash_settlement"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_prepare_last_month()</field>
+            <field name="active" eval="True"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall">2026-12-31 22:00:00</field>
+        </record>
     </data>
 </odoo>

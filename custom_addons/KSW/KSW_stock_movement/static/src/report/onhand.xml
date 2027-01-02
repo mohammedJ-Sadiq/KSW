@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="KSW_stock_movement.OnHandCell">
+        <div class="o_ksw_cell o_ksw_cell_num" t-att-class="{ is_bad: value &lt; 0 }">
+            <div class="o_ksw_cell_main" t-esc="text"/>
+            <div class="o_ksw_cell_sub" t-esc="unit"/>
+        </div>
+    </t>
+
+    <t t-name="KSW_stock_movement.LastMoveCell">
+        <div t-if="day" class="o_ksw_cell" t-att-title="hint">
+            <div class="o_ksw_cell_main o_ksw_cell_plain" t-esc="day"/>
+            <div class="o_ksw_cell_sub o_ksw_cell_parts">
+                <span t-if="operation" class="o_ksw_cell_part" t-esc="operation"/>
+                <t t-if="days">
+                    <span t-if="operation and !idle" class="o_ksw_cell_dot"/>
+                    <span t-if="idle" class="o_ksw_chip is_warn ms-1" t-esc="days"/>
+                    <span t-else="" class="o_ksw_cell_part" t-esc="days"/>
+                </t>
+            </div>
+        </div>
+    </t>
+
+</templates>

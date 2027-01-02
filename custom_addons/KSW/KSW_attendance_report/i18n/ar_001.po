@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0-20260609\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 08:34+0000\n"
-"PO-Revision-Date: 2026-12-24 08:34+0000\n"
+"POT-Creation-Date: 2026-12-30 21:08+0000\n"
+"PO-Revision-Date: 2026-12-30 21:08+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar_001\n"
@@ -21,6 +21,12 @@ msgstr ""
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
 msgid "%(count)s employees"
 msgstr "%(count)s موظفين"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "%(count)s, %(open)s to decide"
+msgstr "%(count)s، منها %(open)s بانتظار القرار"
 
 #. module: KSW_attendance_report
 #. odoo-python
@@ -42,15 +48,106 @@ msgstr ""
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "%s days"
+msgstr "%s يوم"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "%s employees"
+msgstr "%s موظف"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "%s min"
+msgstr "%s دقيقة"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "%s more days outside the pay period"
+msgstr "%s يوم إضافي خارج فترة الراتب"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "%s to decide"
+msgstr "%s بانتظار القرار"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,help:KSW_attendance_report.field_attendance_report_line__check_out
+msgid "+1: the shift ended on the next day."
+msgstr "+1: انتهت الوردية في اليوم التالي."
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "1 day"
+msgstr "يوم واحد"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "1 employee"
+msgstr "موظف واحد"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "A Day's Pay"
+msgstr "أجر اليوم"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,help:KSW_attendance_report.field_attendance_report_line__to_check
+msgid ""
+"A day with a deduction, an absence, a missing punch or minutes late or "
+"early."
+msgstr "يوم فيه خصم أو غياب أو بصمة ناقصة أو دقائق تأخير أو خروج مبكر."
+
+#. module: KSW_attendance_report
+#. odoo-python
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
 msgid "A day's pay"
 msgstr "أجر اليوم"
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__absent
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
 msgid "Absent"
 msgstr "غياب"
+
+#. module: KSW_attendance_report
+#. odoo-javascript
+#: code:addons/KSW_attendance_report/static/src/report/attendance_list.js:0
+msgid "Absent %s"
+msgstr "غياب %s"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__day_absent
+msgid "Absent Days"
+msgstr "أيام الغياب"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,help:KSW_attendance_report.field_attendance_report_line__day_absent
+msgid ""
+"Absent, no record at all, or a rest day lost with the absence around it."
+msgstr "غياب، أو يوم بلا أي سجل، أو يوم راحة خُصم بسبب الغياب قبله وبعده."
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__list_layout__flat
+msgid "All days, no grouping"
+msgstr "كل الأيام دون تجميع"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Amounts"
+msgstr "المبالغ"
 
 #. module: KSW_attendance_report
 #: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__month__4
@@ -65,7 +162,28 @@ msgstr "الحضور"
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Attendance Day"
+msgstr "يوم الحضور"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__attendance_id
+msgid "Attendance Record"
+msgstr "سجل الحضور"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__sheet_id
+msgid "Attendance Sheet"
+msgstr "كشف الحضور"
+
+#. module: KSW_attendance_report
+#. odoo-python
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__source__sheet
 msgid "Attendance sheet"
 msgstr "كشف الحضور"
 
@@ -88,16 +206,29 @@ msgstr "اختر الموظفين."
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Choose what to group by, or show all days without grouping."
+msgstr "اختر أساس التجميع، أو اعرض كل الأيام دون تجميع."
+
+#. module: KSW_attendance_report
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Counted as Absent"
+msgstr "يحتسب غياباً"
+
+#. module: KSW_attendance_report
+#. odoo-python
 #: code:addons/KSW_attendance_report/models/attendance_month.py:0
 msgid "Counted as absent"
 msgstr "يحتسب غياباً"
 
 #. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__create_uid
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
 #. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__create_date
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__create_date
 msgid "Created on"
 msgstr "أنشئ في"
@@ -111,6 +242,10 @@ msgstr "التاريخ"
 #. module: KSW_attendance_report
 #. odoo-python
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__date
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by_2__day
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by__day
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
 msgid "Day"
 msgstr "اليوم"
 
@@ -131,21 +266,47 @@ msgid "December"
 msgstr "ديسمبر"
 
 #. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__deduction_basis
+msgid "Deducted For"
+msgstr "أساس الخصم"
+
+#. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__deduction
 msgid "Deduction"
 msgstr "الخصم"
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Deduction and Payslip"
+msgstr "الخصم وكشف الراتب"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__department_id
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__department_id
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by_2__department
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by__department
 #: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__scope__department
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
 msgid "Department"
 msgstr "القسم"
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Differ from the Payslip"
+msgstr "تختلف عن كشف الراتب"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
 msgid "Difference"
 msgstr "الفرق"
@@ -156,6 +317,7 @@ msgid "Discard"
 msgstr "تجاهل"
 
 #. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__display_name
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__display_name
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_ksw_attendance_sheet__display_name
 msgid "Display Name"
@@ -166,31 +328,46 @@ msgstr "اسم العرض"
 msgid ""
 "Each day shows the planned hours, in and out, the minutes late or early,\n"
 "                        the deduction and what covers the day. The deduction follows the payslip's rules and is compared\n"
-"                        with the confirmed payslip."
+"                        with the confirmed payslip. One employee is shown as the plain month, day by day."
 msgstr ""
 "يظهر لكل يوم الدوام المقرر والدخول والخروج ودقائق التأخير أو الخروج المبكر "
 "والخصم وما يغطي اليوم. يحسب الخصم بقواعد كشف الراتب ويقارن بكشف الراتب "
-"المعتمد."
+"المعتمد. ويعرض الموظف الواحد شهره كاملاً يوماً بيوم."
 
 #. module: KSW_attendance_report
 #. odoo-python
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__early
 msgid "Early (min)"
 msgstr "خروج مبكر (دقيقة)"
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__employee_id
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by_2__employee
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by__employee
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
 msgid "Employee"
 msgstr "الموظف"
 
 #. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__employee_name
+msgid "Employee Name"
+msgstr "اسم الموظف"
+
+#. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__employee_no
 msgid "Employee No."
 msgstr "الرقم الوظيفي"
 
 #. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__employee_ids
 #: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__scope__employee
 msgid "Employees"
@@ -198,6 +375,7 @@ msgstr "الموظفون"
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
 #: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__scope__all
 msgid "Everyone"
@@ -216,15 +394,40 @@ msgstr "فبراير"
 #. module: KSW_attendance_report
 #. odoo-python
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__source__device
 msgid "Fingerprint"
 msgstr "بصمة"
 
 #. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__scope
 msgid "For"
 msgstr "التقرير لـ"
 
 #. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Full Days"
+msgstr "أيام كاملة"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__group_by
+msgid "Group By"
+msgstr "تجميع حسب"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__list_layout__collapsed
+msgid "Grouped, collapsed (totals per group)"
+msgstr "مجمّع ومطوي (إجماليات كل مجموعة)"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__list_layout__expanded
+msgid "Grouped, expanded (every day under its group)"
+msgstr "مجمّع ومفتوح (كل يوم تحت مجموعته)"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__id
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__id
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_ksw_attendance_sheet__id
 msgid "ID"
@@ -232,9 +435,16 @@ msgstr "المعرف"
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__check_in
 msgid "In"
 msgstr "دخول"
+
+#. module: KSW_attendance_report
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_list
+msgid "In / Out"
+msgstr "دخول / خروج"
 
 #. module: KSW_attendance_report
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__is_hr
@@ -257,20 +467,49 @@ msgid "June"
 msgstr "يونيو"
 
 #. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__write_uid
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
 #. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__write_date
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__late
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Late"
+msgstr "تأخير"
+
+#. module: KSW_attendance_report
+#. odoo-python
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__late
 msgid "Late (min)"
 msgstr "تأخير (دقيقة)"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Late and Early"
+msgstr "التأخير والخروج المبكر"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__late_early
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Late, left early"
+msgstr "تأخير وخروج مبكر"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__excused
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Late/early excused"
+msgstr "بعذر"
 
 #. module: KSW_attendance_report
 #. odoo-python
@@ -288,6 +527,23 @@ msgstr ""
 "خروج مبكر."
 
 #. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Left Early"
+msgstr "خروج مبكر"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__early
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Left early"
+msgstr "خروج مبكر"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__line_ids
+msgid "Line"
+msgstr "السطر"
+
+#. module: KSW_attendance_report
 #: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__month__3
 msgid "March"
 msgstr "مارس"
@@ -298,15 +554,62 @@ msgid "May"
 msgstr "مايو"
 
 #. module: KSW_attendance_report
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Minutes Early"
+msgstr "دقائق الخروج المبكر"
+
+#. module: KSW_attendance_report
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Minutes Late"
+msgstr "دقائق التأخير"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Missing Punch"
+msgstr "بصمة ناقصة"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__day_missing
+msgid "Missing Punches"
+msgstr "البصمات الناقصة"
+
+#. module: KSW_attendance_report
 #. odoo-python
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__missing
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
 msgid "Missing punch"
 msgstr "بصمة ناقصة"
 
 #. module: KSW_attendance_report
+#. odoo-javascript
+#: code:addons/KSW_attendance_report/static/src/report/attendance_list.js:0
+msgid "Missing punch %s"
+msgstr "بصمة ناقصة %s"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__month
 msgid "Month"
 msgstr "الشهر"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__month_facts
+msgid "Month Facts"
+msgstr "بيانات الشهر"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_graph
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_list
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_pivot
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Monthly Attendance"
+msgstr "الحضور الشهري"
 
 #. module: KSW_attendance_report
 #: model:ir.actions.act_window,name:KSW_attendance_report.action_attendance_report_wizard
@@ -315,6 +618,11 @@ msgstr "الشهر"
 #: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_wizard_form
 msgid "Monthly Attendance Report"
 msgstr "تقرير الحضور والانصراف الشهري"
+
+#. module: KSW_attendance_report
+#: model:ir.model,name:KSW_attendance_report.model_attendance_report_line
+msgid "Monthly Attendance Report Day"
+msgstr "يوم في تقرير الحضور الشهري"
 
 #. module: KSW_attendance_report
 #: model:ir.model,name:KSW_attendance_report.model_attendance_report_wizard
@@ -337,10 +645,54 @@ msgid "Monthly Report"
 msgstr "التقرير الشهري"
 
 #. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__none
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "No record"
+msgstr "لا يوجد سجل"
+
+#. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Nobody"
+msgstr "لا أحد"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Not confirmed yet"
+msgstr "لم يعتمد بعد"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Not deducted"
+msgstr "لا يخصم"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__outside
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Not employed"
+msgstr "خارج مدة العقد"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Not shown"
+msgstr "غير معروضة"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__note
 msgid "Note"
 msgstr "ملاحظة"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by_2__none
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by__none
+msgid "Nothing"
+msgstr "لا شيء"
 
 #. module: KSW_attendance_report
 #: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__month__11
@@ -351,6 +703,30 @@ msgstr "نوفمبر"
 #: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__month__10
 msgid "October"
 msgstr "أكتوبر"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__layout
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_wizard_form
+msgid "On Paper"
+msgstr "في الطباعة"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__list_layout
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_wizard_form
+msgid "On Screen"
+msgstr "على الشاشة"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "On the Payslip"
+msgstr "في كشف الراتب"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__covered
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "On time off"
+msgstr "إجازة"
 
 #. module: KSW_attendance_report
 #. odoo-python
@@ -377,33 +753,77 @@ msgid "One punch, to be decided"
 msgstr "بصمة واحدة، بانتظار القرار"
 
 #. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Only"
+msgstr "فقط"
+
+#. module: KSW_attendance_report
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__only_issues
 msgid "Only with a deduction or a day to check"
 msgstr "من لديهم خصم أو يوم يحتاج مراجعة فقط"
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Other Days to Check"
+msgstr "أيام أخرى تحتاج مراجعة"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__check_out
 msgid "Out"
 msgstr "خروج"
 
 #. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__settled
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Paid with the vacation"
+msgstr "صُرف مع الإجازة"
+
+#. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
 msgid "Payslip"
 msgstr "كشف الراتب"
 
 #. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__payslip_differs
+msgid "Payslip Differs"
+msgstr "كشف الراتب مختلف"
+
+#. module: KSW_attendance_report
+#. odoo-javascript
+#: code:addons/KSW_attendance_report/static/src/report/attendance_list.js:0
+msgid "Payslip differs"
+msgstr "كشف الراتب مختلف"
+
+#. module: KSW_attendance_report
+#. odoo-javascript
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+#: code:addons/KSW_attendance_report/static/src/report/cells.xml:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__planned
 msgid "Planned"
 msgstr "الدوام المقرر"
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__present
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
 msgid "Present"
 msgstr "حضور"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__day_present
+msgid "Present Days"
+msgstr "أيام الحضور"
 
 #. module: KSW_attendance_report
 #: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_wizard_form
@@ -416,10 +836,61 @@ msgid "Print Month"
 msgstr "طباعة الشهر"
 
 #. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__holiday
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Public holiday"
+msgstr "عطلة رسمية"
+
+#. module: KSW_attendance_report
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Punch to Decide"
+msgstr "بصمة بانتظار القرار"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__day_undecided
+msgid "Punches to Decide"
+msgstr "بصمات بانتظار القرار"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__source
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by_2__source
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by__source
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Recorded By"
+msgstr "طريقة التسجيل"
+
+#. module: KSW_attendance_report
 #. odoo-python
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
 msgid "Recorded by"
 msgstr "طريقة التسجيل"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__day_rest
+msgid "Rest Days"
+msgstr "أيام الراحة"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__rest
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Rest day"
+msgstr "راحة"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__rest_lost
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Rest day, deducted"
+msgstr "راحة مخصومة"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__rest_unpaid
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Rest day, not paid"
+msgstr "راحة غير مدفوعة"
 
 #. module: KSW_attendance_report
 #. odoo-python
@@ -429,9 +900,28 @@ msgstr "أيام الراحة"
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "Saturdays paid back: %s"
+msgstr "أيام السبت المعادة: %s"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__schedule
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Schedule"
+msgstr "جدول الدوام"
+
+#. module: KSW_attendance_report
+#. odoo-python
 #: code:addons/KSW_attendance_report/models/attendance_month.py:0
 msgid "Scheduled hours only"
 msgstr "ساعات الدوام المقررة فقط"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__screen_money
+msgid "Screen Money"
+msgstr "إظهار المبالغ على الشاشة"
 
 #. module: KSW_attendance_report
 #: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__month__9
@@ -439,9 +929,9 @@ msgid "September"
 msgstr "سبتمبر"
 
 #. module: KSW_attendance_report
-#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__layout
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_wizard_form
 msgid "Show"
-msgstr "العرض"
+msgstr "عرض"
 
 #. module: KSW_attendance_report
 #: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__show_amounts
@@ -451,6 +941,10 @@ msgstr "إظهار المبالغ"
 #. module: KSW_attendance_report
 #. odoo-python
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__status
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by_2__status
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by__status
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
 msgid "Status"
 msgstr "الحالة"
 
@@ -473,9 +967,59 @@ msgstr "المخصوم في كشف الراتب دون أيام الإجازة"
 
 #. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "The Day"
+msgstr "اليوم"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "The Month"
+msgstr "الشهر"
+
+#. module: KSW_attendance_report
+#. odoo-javascript
+#: code:addons/KSW_attendance_report/static/src/report/attendance_list.js:0
+msgid ""
+"The confirmed payslip took another amount for attendance than this month "
+"comes to."
+msgstr ""
+"المبلغ الذي خصمه كشف الراتب المعتمد عن الحضور يختلف عما يستحق على هذا الشهر."
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "The payslip and this record differ by %s: HR to review."
+msgstr "الفرق بين كشف الراتب وهذا السجل %s: تراجعه الموارد البشرية."
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "The sheet is not confirmed, so the payslip counted no attendance."
+msgstr "كشف الحضور غير معتمد، لذلك لم يحتسب كشف الراتب أي حضور."
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_wizard__group_by_2
+msgid "Then By"
+msgstr "ثم حسب"
+
+#. module: KSW_attendance_report
+#. odoo-python
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
 msgid "There is no attendance to print for this selection."
 msgstr "لا يوجد حضور لطباعته لهذا الاختيار."
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__leave_id
+msgid "Time Off"
+msgstr "الإجازة"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__day_leave
+msgid "Time Off Days"
+msgstr "أيام الإجازة"
 
 #. module: KSW_attendance_report
 #. odoo-python
@@ -484,14 +1028,96 @@ msgid "Time off"
 msgstr "إجازة"
 
 #. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__to_check
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "To Check"
+msgstr "تحتاج مراجعة"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__tone
+msgid "Tone"
+msgstr "اللون"
+
+#. module: KSW_attendance_report
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_list
+msgid "Total"
+msgstr "الإجمالي"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__day_unpaid
+msgid "Unpaid Time Off Days"
+msgstr "أيام الإجازة غير المدفوعة"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_line__status__unpaid
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Unpaid time off"
+msgstr "إجازة غير مدفوعة"
+
+#. module: KSW_attendance_report
+#. odoo-javascript
+#: code:addons/KSW_attendance_report/static/src/report/attendance_list.js:0
+msgid "Unpaid time off %s"
+msgstr "إجازة غير مدفوعة %s"
+
+#. module: KSW_attendance_report
 #: model:ir.model.fields,help:KSW_attendance_report.field_attendance_report_wizard__show_amounts
 msgid ""
 "Untick to hand the paper to someone who should not see the employee's pay."
 msgstr "ألغ التحديد عند تسليم الورقة لمن لا ينبغي أن يطلع على أجر الموظف."
 
 #. module: KSW_attendance_report
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by_2__week
+#: model:ir.model.fields.selection,name:KSW_attendance_report.selection__attendance_report_wizard__group_by__week
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "Week"
+msgstr "الأسبوع"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,help:KSW_attendance_report.field_attendance_report_line__note
+msgid "What covers the day, or why it is counted the way it is."
+msgstr "ما يغطي اليوم، أو سبب احتسابه بهذه الصورة."
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,help:KSW_attendance_report.field_attendance_report_line__deduction
+msgid ""
+"What the day costs by the payslip's rules: a day's pay for a day not "
+"answered for, the minutes late or early otherwise."
+msgstr ""
+"ما يخصم عن اليوم حسب قواعد كشف الراتب: أجر يوم عن اليوم الذي لا يغطيه شيء، "
+"وإلا فدقائق التأخير أو الخروج المبكر."
+
+#. module: KSW_attendance_report
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_wizard_form
+msgid "Which Month"
+msgstr "الشهر المطلوب"
+
+#. module: KSW_attendance_report
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_wizard_form
+msgid "Whose Attendance"
+msgstr "لمن التقرير"
+
+#. module: KSW_attendance_report
+#: model_terms:ir.ui.view,arch_db:KSW_attendance_report.view_attendance_report_line_search
+msgid "With a Deduction"
+msgstr "عليها خصم"
+
+#. module: KSW_attendance_report
 #. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "With a deduction or a day to check"
+msgstr "من لديهم خصم أو يوم يحتاج مراجعة"
+
+#. module: KSW_attendance_report
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__wizard_id
+msgid "Wizard"
+msgstr "المعالج"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
 #: code:addons/KSW_attendance_report/wizard/attendance_report_wizard.py:0
+#: model:ir.model.fields,field_description:KSW_attendance_report.field_attendance_report_line__worked
 msgid "Worked"
 msgstr "ساعات العمل"
 
@@ -517,6 +1143,60 @@ msgid "You can print the attendance of your own team only."
 msgstr "يمكنك طباعة حضور فريقك فقط."
 
 #. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "days"
+msgstr "يوم"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "differs"
+msgstr "مختلف"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "employee"
+msgstr "موظف"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "employees"
+msgstr "موظفين"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "includes %(days)s days of vacation or outside the contract: %(amount)s"
+msgstr "يشمل %(days)s أيام إجازة أو خارج مدة العقد: %(amount)s"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "includes %(days)s days outside the contract: %(amount)s"
+msgstr "يشمل %(days)s أيام خارج مدة العقد: %(amount)s"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "includes %(days)s vacation days: %(amount)s"
+msgstr "يشمل %(days)s أيام إجازة: %(amount)s"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "min"
+msgstr "دقيقة"
+
+#. module: KSW_attendance_report
 #: model:ir.actions.report,print_report_name:KSW_attendance_report.action_report_monthly_attendance
 msgid "object._file_name()"
 msgstr "object._file_name()"
+
+#. module: KSW_attendance_report
+#. odoo-python
+#: code:addons/KSW_attendance_report/models/attendance_screen.py:0
+msgid "on %s days"
+msgstr "في %s يوم"

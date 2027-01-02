@@ -366,12 +366,6 @@ msgid "Target"
 msgstr ""
 
 #. module: KSW_customer_reps
-#. odoo-javascript
-#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
-msgid "Term"
-msgstr ""
-
-#. module: KSW_customer_reps
 #. odoo-python
 #: code:addons/KSW_customer_reps/models/collection_target.py:0
 msgid "Term (days)"
@@ -679,4 +673,69 @@ msgstr ""
 msgid ""
 "BAS invoices credit customers at month end: this month fills in about 10 "
 "days after it closes"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Payment term"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "Open as a list"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "And more:"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "About"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "Open all"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "Close all"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "month still filling"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "of the target so far"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "of his sales"
+msgstr ""
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "Invoices of the Year"
 msgstr ""

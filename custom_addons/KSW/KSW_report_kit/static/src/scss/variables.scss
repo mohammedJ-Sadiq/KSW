@@ -1,0 +1,18 @@
+// The report kit is drawn with the KSW colour tokens. KSW_backend_theme defines
+// them (light and dark); this module depends on web only, so the same names
+// get a fallback here for a database without the theme. `!default`: the
+// theme's values win wherever it is installed, whichever file loads first.
+$ksw-ink: #1f2937 !default;
+$ksw-text: #374151 !default;
+$ksw-muted: #6b7280 !default;
+$ksw-line: #e5e7eb !default;
+$ksw-surface: #f8fafc !default;
+$ksw-card: #ffffff !default;
+$ksw-control-bg: #f3f4f6 !default;
+$ksw-border-hover: #9ca3af !default;
+$ksw-teal: #0b7899 !default;
+$ksw-accent-soft: #e6f2f6 !default;
+$ksw-accent-ink: #0b5f79 !default;
+$ksw-ok: #157347 !default;
+$ksw-star: #b45309 !default;
+$ksw-alert: #b42318 !default;

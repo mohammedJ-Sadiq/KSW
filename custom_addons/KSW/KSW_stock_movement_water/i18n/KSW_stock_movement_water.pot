@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-29 12:32+0000\n"
-"PO-Revision-Date: 2026-10-29 12:32+0000\n"
+"POT-Creation-Date: 2026-12-30 18:02+0000\n"
+"PO-Revision-Date: 2026-12-30 18:02+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -16,12 +16,33 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: KSW_stock_movement_water
+#. odoo-python
+#: code:addons/KSW_stock_movement_water/models/stock_movement.py:0
+#: model:ir.model.fields,field_description:KSW_stock_movement_water.field_ksw_stock_movement_line__x_branch
+msgid "Branch"
+msgstr ""
+
+#. module: KSW_stock_movement_water
 #: model:ir.model.fields,field_description:KSW_stock_movement_water.field_ksw_stock_movement_line__x_cc_branch_id
 #: model_terms:ir.ui.view,arch_db:KSW_stock_movement_water.view_stock_movement_line_search_water
 msgid "Branch Cost Centre"
 msgstr ""
 
 #. module: KSW_stock_movement_water
+#. odoo-python
+#: code:addons/KSW_stock_movement_water/models/stock_movement.py:0
+msgid "Cost Centres"
+msgstr ""
+
+#. module: KSW_stock_movement_water
+#. odoo-python
+#: code:addons/KSW_stock_movement_water/models/stock_movement.py:0
+msgid "Dispatch"
+msgstr ""
+
+#. module: KSW_stock_movement_water
+#. odoo-python
+#: code:addons/KSW_stock_movement_water/models/stock_movement.py:0
 #: model:ir.model.fields,field_description:KSW_stock_movement_water.field_ksw_stock_movement_line__x_dispatcher
 #: model_terms:ir.ui.view,arch_db:KSW_stock_movement_water.view_stock_movement_line_search_water
 msgid "Dispatcher"
@@ -34,9 +55,17 @@ msgid "Display Name"
 msgstr ""
 
 #. module: KSW_stock_movement_water
+#. odoo-python
+#: code:addons/KSW_stock_movement_water/models/stock_movement.py:0
 #: model:ir.model.fields,field_description:KSW_stock_movement_water.field_ksw_stock_movement_line__x_driver
 #: model_terms:ir.ui.view,arch_db:KSW_stock_movement_water.view_stock_movement_line_search_water
 msgid "Driver"
+msgstr ""
+
+#. module: KSW_stock_movement_water
+#. odoo-python
+#: code:addons/KSW_stock_movement_water/models/stock_movement.py:0
+msgid "Employee"
 msgstr ""
 
 #. module: KSW_stock_movement_water
@@ -66,6 +95,26 @@ msgstr ""
 #. module: KSW_stock_movement_water
 #: model:ir.model,name:KSW_stock_movement_water.model_ksw_stock_movement_line
 msgid "Stock Movement Line"
+msgstr ""
+
+#. module: KSW_stock_movement_water
+#. odoo-python
+#: code:addons/KSW_stock_movement_water/models/stock_movement.py:0
+#: model:ir.model.fields,field_description:KSW_stock_movement_water.field_ksw_stock_movement_line__x_tanker
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement_water.view_stock_movement_line_search_water
+msgid "Tanker"
+msgstr ""
+
+#. module: KSW_stock_movement_water
+#. odoo-python
+#: code:addons/KSW_stock_movement_water/models/stock_movement.py:0
+msgid "Trip"
+msgstr ""
+
+#. module: KSW_stock_movement_water
+#. odoo-python
+#: code:addons/KSW_stock_movement_water/models/stock_movement.py:0
+msgid "Vehicle"
 msgstr ""
 
 #. module: KSW_stock_movement_water

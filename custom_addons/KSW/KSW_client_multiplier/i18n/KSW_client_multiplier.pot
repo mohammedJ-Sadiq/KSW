@@ -96,10 +96,13 @@ msgid ""
 msgstr ""
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__bas_code
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__bas_code
 msgid "Account Code"
 msgstr ""
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_needaction
@@ -133,9 +136,12 @@ msgid "Activity Type Icon"
 msgstr ""
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
 msgid "Approve"
 msgstr ""
+
 
 #. module: KSW_client_multiplier
 #. odoo-python
@@ -165,9 +171,12 @@ msgid ""
 msgstr ""
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__gm_employee_id
 msgid "Approver (GM)"
 msgstr ""
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_attachment_count
@@ -228,24 +237,36 @@ msgid "Change"
 msgstr ""
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+#: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier__x_cm_state__scheduled
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_search
 msgid "Change Scheduled"
 msgstr ""
 
+
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__name
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_rate__client_id
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__client_id
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_list
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_list
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_search
 msgid "Client"
 msgstr ""
 
+
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model,name:KSW_client_multiplier.model_ksw_client_multiplier
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_form
 msgid "Client Multiplier"
 msgstr ""
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model,name:KSW_client_multiplier.model_ksw_client_multiplier_request
@@ -287,10 +308,13 @@ msgid "Company"
 msgstr ""
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model,name:KSW_client_multiplier.model_res_partner
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__partner_id
 msgid "Contact"
 msgstr ""
+
 
 #. module: KSW_client_multiplier
 #. odoo-python
@@ -327,10 +351,13 @@ msgid ""
 msgstr ""
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_rate__approved_by_id
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__approved_by_id
 msgid "Decided By"
 msgstr ""
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__approved_on
@@ -338,9 +365,12 @@ msgid "Decided On"
 msgstr ""
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
 msgid "Decision"
 msgstr ""
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_rate__source__default
@@ -348,15 +378,22 @@ msgid "Default for a new customer"
 msgstr ""
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__department_id
 msgid "Department"
 msgstr ""
 
+
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__differs_from_bas
+#: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier__x_cm_state__differs
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_search
 msgid "Differs from BAS"
 msgstr ""
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__display_name
@@ -368,18 +405,25 @@ msgid "Display Name"
 msgstr ""
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_request__state__draft
 msgid "Draft"
 msgstr ""
 
+
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_rate__date_from
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__effective_date
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__effective_date
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_form
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_list
 msgid "Effective From"
 msgstr ""
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_rate__date_from
@@ -417,11 +461,14 @@ msgid "Has Message"
 msgstr ""
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__rate_ids
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_form
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_partner_form_multiplier
 msgid "History"
 msgstr ""
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__id
@@ -501,11 +548,15 @@ msgid "Mode"
 msgstr ""
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__current_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_rate__multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_list
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_search
 msgid "Multiplier"
 msgstr ""
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_res_partner__x_multiplier
@@ -520,10 +571,13 @@ msgid "Multiplier Approvals"
 msgstr ""
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__old_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__old_multiplier
 msgid "Multiplier Before"
 msgstr ""
+
 
 #. module: KSW_client_multiplier
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
@@ -549,10 +603,14 @@ msgid "My Activity Deadline"
 msgstr ""
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__new_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__new_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_list
 msgid "New Multiplier"
 msgstr ""
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_calendar_event_id
@@ -594,9 +652,13 @@ msgid ""
 msgstr ""
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+#: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier__x_cm_state__none
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_search
 msgid "No Multiplier"
 msgstr ""
+
 
 #. module: KSW_client_multiplier
 #: model_terms:ir.actions.act_window,help:KSW_client_multiplier.action_client_multipliers
@@ -604,10 +666,12 @@ msgid "No clients yet"
 msgstr ""
 
 #. module: KSW_client_multiplier
-#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_list
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_search
 msgid "Not in BAS"
 msgstr ""
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_needaction_counter
@@ -676,9 +740,12 @@ msgid "Only the system administrator can refresh from BAS."
 msgstr ""
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_form
 msgid "Open Pending Request"
 msgstr ""
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_rate__source__opening
@@ -719,12 +786,14 @@ msgstr ""
 
 #. module: KSW_client_multiplier
 #. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
 #: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_refuse_wizard__mode__refuse
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
 msgid "Refuse"
 msgstr ""
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model,name:KSW_client_multiplier.model_ksw_client_multiplier_refuse_wizard
@@ -747,14 +816,20 @@ msgstr ""
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_rate__request_id
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__request_id
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__x_mr_ref
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_list
 msgid "Request"
 msgstr ""
 
+
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_form
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_list
 msgid "Request Change"
 msgstr ""
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__request_date
@@ -773,15 +848,22 @@ msgid "Requested"
 msgstr ""
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__requested_by_id
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_list
 msgid "Requested By"
 msgstr ""
 
+
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__request_ids
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_form
 msgid "Requests"
 msgstr ""
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_user_id
@@ -795,12 +877,14 @@ msgstr ""
 
 #. module: KSW_client_multiplier
 #. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
 #: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_refuse_wizard__mode__return
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
 msgid "Return to Requester"
 msgstr ""
+
 
 #. module: KSW_client_multiplier
 #. odoo-python
@@ -815,10 +899,13 @@ msgid "Returned to %(user)s by %(gm)s.<br/>Reason: %(reason)s"
 msgstr ""
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_request__state__returned
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_search
 msgid "Returned to Requester"
 msgstr ""
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_has_sms_error
@@ -833,14 +920,20 @@ msgid "Save one request at a time."
 msgstr ""
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
 msgid "Send Again to GM"
 msgstr ""
 
+
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
 msgid "Send to GM"
 msgstr ""
+
 
 #. module: KSW_client_multiplier
 #. odoo-python
@@ -864,9 +957,12 @@ msgstr ""
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__request_state
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__state
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_list
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_list
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_search
 msgid "Status"
 msgstr ""
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_state
@@ -879,8 +975,10 @@ msgstr ""
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__is_stopped
+#: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier__x_cm_state__stopped
 msgid "Stopped in BAS"
 msgstr ""
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,help:KSW_client_multiplier.field_res_partner__x_multiplier
@@ -937,16 +1035,22 @@ msgid "Type of the exception activity on record."
 msgstr ""
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_request__state__pending
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_search
 msgid "Waiting for GM"
 msgstr ""
 
+
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__x_is_pending_my_action
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_search
 msgid "Waiting for Me"
 msgstr ""
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__website_message_ids
@@ -1047,11 +1151,13 @@ msgstr ""
 
 #. module: KSW_client_multiplier
 #. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
 #: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_refuse_wizard__mode__review
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
 msgid "Review Decision"
 msgstr ""
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__can_review
@@ -1157,3 +1263,333 @@ msgstr ""
 #: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
 msgid "A request is sent, decided and cancelled only with its buttons."
 msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid ""
+"%(client)s goes to %(new)s from %(day)s. Deliveries before that keep "
+"%(old)s."
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "%(value)s from %(day)s"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "%(value)s from %(day)s (%(ref)s)"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "%s days"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__x_cm_client_note
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__x_mr_client_note
+msgid "Account in Words"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_search
+msgid "Approved This Month"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "Asked"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__x_mr_when
+msgid "Asked On"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_search
+msgid "At 1.00"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "BAS Says"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "BAS says %s"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "Came From"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__x_cm_change_waiting
+#: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier__x_cm_state__waiting
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_search
+msgid "Change Waiting for GM"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__x_mr_client
+msgid "Client Name"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "Clients"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "Compared On"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid ""
+"Deliveries to this client from %(day)s count %(new)s; earlier ones keep "
+"%(old)s."
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "In BAS"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+#: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier__x_cm_state__in_force
+msgid "In Force"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__x_cm_since
+msgid "In Force Since, in Words"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__x_mr_before
+msgid "Multiplier Before, in Words"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "Multiplier Request"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "Next"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "No change was ever asked for."
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "No value recorded"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "No value was ever recorded for this client."
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "Not in BAS: the customer was created in Odoo"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "On"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__x_mr_asker_note
+msgid "Requester's Department"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "Since"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__x_cm_state_note
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__x_mr_state_note
+msgid "Status Remarks"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "The Change"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_search
+msgid "Weighted"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "What It Changes"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__x_cm_state
+msgid "Where It Stands"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "Why"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "Why Refused"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "Why Returned"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "a trip counts once"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "approved request %s"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "ask for one"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "by %s"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "from %s"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "from the start"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "no GM is set"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "no value recorded: ask for one"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "not in BAS"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "not sent yet"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "other than 1.00"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "since %s"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "to correct and send again"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "was %s"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "with %s"
+msgstr ""
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "yours to decide or correct"
+msgstr ""
+

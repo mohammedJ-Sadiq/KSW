@@ -1,6 +1,10 @@
-from odoo import http
+from datetime import timedelta
+
+from odoo import fields, http
 from odoo.exceptions import UserError
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
+
+from odoo.addons.KSW_report_kit.tests.common import FITS_JS
 
 A = '2026-11-24'   # before the payment: everything still open
 B = '2026-12-05'   # after it: one invoice half paid, one payment unapplied
@@ -177,25 +181,36 @@ class TestAgedBalance(TransactionCase):
         self.assertIn(self.e1.name.encode(), html, 'details print the documents')
 
 
-UI_JS = """
+UI_JS = FITS_JS + """
     const t0 = Date.now();
     const fail = (msg) => console.error(msg);
     const q = (s) => document.querySelector(s);
     let step = 0;
     const tick = () => {
         if (Date.now() - t0 > 60000) { return fail('aged balance stuck at step ' + step); }
-        if (step === 0 && q('.o_ksw_ag_table')) {
+        if (step === 0 && q('.o_ksw_ag_table .o_ksw_ag_partner')) {
+            // Every partner, the ten-million one among them: the columns hold.
+            const wrong = fits();
+            if (wrong) { return fail(wrong); }
             const input = q('.o_ksw_ag_search input');
             input.value = 'ZZ UI Aged';
             input.dispatchEvent(new Event('input', { bubbles: true }));
             step = 1;
         } else if (step === 1 && document.querySelectorAll('.o_ksw_ag_partner').length === 1
                    && q('.o_ksw_ag_partner').textContent.includes('ZZ UI Aged')) {
-            q('.o_ksw_ag_details').click();
+            if (!q('.o_ksw_ag_kpis') || !q('.o_ksw_ag_bar .o_ksw_ag_seg')) { return fail('figures or aging bar missing'); }
+            // A click on the row opens the partner beside the table.
+            q('.o_ksw_ag_partner').click();
             step = 2;
-        } else if (step === 2 && q('.o_ksw_ag_line')) {
-            if (!q('.o_ksw_ag_kpis') || !q('.o_ksw_ag_bar .o_ksw_ag_seg')) { return fail('KPIs or aging bar missing'); }
-            q('.o_ksw_ag_partner td:nth-last-child(2) a.o_ksw_ag_cell').click();
+        } else if (step === 2 && q('.o_ksw_rk_peek .o_ksw_ag_line')) {
+            const panel = q('.o_ksw_rk_peek');
+            if (!q('.o_ksw_ag_partner.is_open')) { return fail('the opened row is not marked'); }
+            if (!panel.querySelector('[name=statement]') || !panel.querySelector('[name=ledger]')) {
+                return fail('the panel does not lead to the statement and the ledger');
+            }
+            if (!panel.textContent.includes('1,234.00')) { return fail('the open document is not listed'); }
+            if (!q('.o_ksw_ag_table')) { return fail('the table left the screen'); }
+            panel.querySelector('.o_ksw_ag_docs [name=as_list]').click();
             step = 3;
         } else if (step === 3 && q('.o_list_view .o_data_row')) {
             console.log('test successful');
@@ -207,14 +222,17 @@ UI_JS = """
 """
 
 
-AR_JS = """
+AR_JS = FITS_JS + """
     const t0 = Date.now();
     const tick = () => {
         const title = document.querySelector('.o_ksw_ag_head h4');
-        if (title && document.querySelector('.o_ksw_ag_table tbody tr')) {
+        if (title && document.querySelector('.o_ksw_ag_table .o_ksw_ag_partner')) {
             const rtl = document.documentElement.dir === 'rtl' || document.body.classList.contains('o_rtl');
             const kpi = document.querySelector('.o_ksw_ag_kpi_label').textContent.trim();
-            if (title.textContent.trim() === 'أعمار ذمم العملاء' && kpi === 'إجمالي الرصيد' && rtl) {
+            const wrong = fits();
+            if (wrong) {
+                console.error('Arabic: ' + wrong);
+            } else if (title.textContent.trim() === 'أعمار ذمم العملاء' && kpi === 'إجمالي الرصيد' && rtl) {
                 console.log('test successful');
             } else {
                 console.error('not Arabic/RTL: ' + title.textContent + ' | ' + kpi + ' | rtl=' + rtl);
@@ -244,8 +262,26 @@ class TestAgedBalanceUi(HttpCase):
                     'date_maturity': '2026-11-02'}),
             (0, 0, {'account_id': income.id, 'credit': 1234.0})]})
         move.action_post()
+        # A partner owing ten million in every age, with a long Arabic name
+        # and a payment not matched yet: the widest figures the columns hold.
+        today = fields.Date.context_today(cls.env.user)
+        big = cls.env['res.partner'].create({
+            'name': 'ZZ شركة الاختبار الكبرى للمقاولات والتجارة العامة المحدودة - فرع المنطقة الشرقية', 'ref': '1203999999'})
+        lines = [(0, 0, {'account_id': account.id, 'partner_id': big.id, 'debit': 12345678.91,
+                         'date_maturity': today - timedelta(days=days)})
+                 for days in (-20, 10, 40, 70, 100, 200)]
+        lines.append((0, 0, {'account_id': income.id, 'credit': 12345678.91 * 6}))
+        cls.env['account.move'].create({'move_type': 'entry', 'date': '2026-11-02', 'line_ids': lines}).action_post()
+        # His last payment, not matched yet, on a day of the month with the
+        # longest name in Arabic: the Last payment column must hold it.
+        bank = cls.env['account.journal'].search(
+            [('type', '=', 'bank'), ('company_id', '=', cls.env.company.id)], limit=1)
+        cls.env['account.move'].create({'move_type': 'entry', 'date': '2026-08-26', 'journal_id': bank.id, 'line_ids': [
+            (0, 0, {'account_id': account.id, 'partner_id': big.id, 'credit': 876543.21,
+                    'date_maturity': '2026-08-26'}),
+            (0, 0, {'account_id': bank.default_account_id.id, 'debit': 876543.21})]}).action_post()
 
-    def test_search_unfold_and_drill_down(self):
+    def test_fits_the_page_opens_a_partner_beside_and_drills_down(self):
         self.browser_js('/odoo/aged-receivables', UI_JS, login='admin', timeout=120)
 
     def test_the_excel_download_follows_the_same_access(self):
@@ -263,8 +299,12 @@ class TestAgedBalanceUi(HttpCase):
         self.assertTrue(served.content.startswith(b'PK'))
 
     def test_arabic_reads_right_to_left(self):
-        self.env['res.users'].create({
+        user = self.env['res.users'].create({
             'name': 'ZZ Aged Arabic', 'login': 'zz_aged_ar', 'password': 'zz_aged_ar', 'lang': 'ar_001',
             'group_ids': [(6, 0, [self.env.ref('base.group_user').id,
                                   self.env.ref('account.group_account_readonly').id])]})
+        # A new account is taken to Home for the quick tour 1.5 s after the
+        # page loads, which on a full database is before the report is drawn.
+        if 'ksw_tour_done' in user._fields:
+            user.ksw_tour_done = True
         self.browser_js('/odoo/aged-receivables', AR_JS, login='zz_aged_ar', timeout=120)

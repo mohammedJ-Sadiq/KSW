@@ -1,0 +1,1031 @@
+// ============================================================================
+// KSW report kit: a report that is Odoo's own list with a band above it and
+// the opened row beside it (KSW_report_kit/static/src/kit).
+//
+//   o_ksw_rk            the report: the list, and the opened row beside it
+//   o_ksw_rk_banner     above the list: the selection in words, the figures
+//   o_ksw_cell          a two-line cell (o_ksw_cell_main over o_ksw_cell_sub);
+//                       o_ksw_cell_text on a line that is a name
+//   o_ksw_chip          a short status inside a cell (is_warn / is_ok / is_bad /
+//                       is_muted / is_info)
+//   o_ksw_rk_peek       the opened row: document flow and facts
+//
+// Colours from the $ksw-* tokens only (scss/variables.scss gives the fallbacks),
+// so the dark bundle follows. Start / end, never left / right: a report is
+// read in Arabic as much as in English.
+// ============================================================================
+
+.o_ksw_rk {
+    position: relative;
+    display: flex;
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+}
+
+// Beside a search panel (Journal Items: the chart of accounts on the side)
+// the page is a row, and Odoo sizes its own renderer there by class. The
+// report takes the renderer's place: it takes what the panel leaves, or the
+// page is as wide as the list wants and scrolls sideways by the panel.
+.o_component_with_search_panel > .o_ksw_rk {
+    flex: 1 1 100%;
+}
+
+.o_ksw_rk_main {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+
+    // The list scrolls under the banner; the banner stays. The scrollbar's
+    // strip is kept from the start: the columns are sized before the second
+    // lines are drawn, and a list that grows tall enough to scroll only then
+    // would lose the strip's width and scroll sideways by it.
+    > .o_list_renderer {
+        flex: 1 1 0;
+        height: auto;
+        min-height: 0;
+        scrollbar-gutter: stable;
+    }
+}
+
+// ---------------------------------------------------------------- the banner
+.o_ksw_rk_banner {
+    flex: 0 0 auto;
+    padding: .7rem $o-horizontal-padding .8rem;
+    border-bottom: 1px solid $ksw-line;
+    background-color: $ksw-card;
+}
+
+.o_ksw_rk_selection {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem .45rem;
+    font-size: .85rem;
+}
+
+.o_ksw_rk_pick {
+    padding: .12rem .6rem;
+    border: 1px solid $ksw-line;
+    border-radius: 999px;
+    background-color: $ksw-surface;
+    color: $ksw-muted;
+    > b {
+        font-weight: 600;
+        color: $ksw-ink;
+    }
+}
+
+.o_ksw_rk_change {
+    padding-top: 0;
+    padding-bottom: 0;
+    font-weight: 600;
+}
+
+.o_ksw_rk_figures {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: .6rem;
+    margin-top: .65rem;
+}
+
+.o_ksw_rk_figure {
+    min-width: 8.5rem;
+    padding: .4rem .85rem .45rem;
+    border: 1px solid $ksw-line;
+    border-radius: 10px;
+    background-color: $ksw-card;
+    color: $ksw-text;
+    text-align: start;
+
+    &.is_action {
+        cursor: pointer;
+        &:hover {
+            border-color: $ksw-border-hover;
+        }
+    }
+    &.is_active {
+        border-color: $ksw-teal;
+        background-color: $ksw-accent-soft;
+    }
+    &.is_warn .o_ksw_rk_figure_value {
+        color: $ksw-star;
+    }
+    &.is_bad .o_ksw_rk_figure_value {
+        color: $ksw-alert;
+    }
+}
+
+.o_ksw_rk_figure_label {
+    font-size: .78rem;
+    font-weight: 600;
+    color: $ksw-muted;
+}
+
+// The figure and its note on one line: a band, not a dashboard.
+.o_ksw_rk_figure_line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 .5rem;
+}
+
+.o_ksw_rk_figure_value {
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: $ksw-ink;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    > small {
+        font-size: .8rem;
+        font-weight: 500;
+        color: $ksw-muted;
+    }
+    &.is_none {
+        font-weight: 500;
+        color: $ksw-muted;
+    }
+}
+
+.o_ksw_rk_figure_note {
+    font-size: .78rem;
+    color: $ksw-muted;
+}
+
+// From one kind of row to the next (receipts, deliveries...): shown when the
+// run holds more than one.
+.o_ksw_rk_shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: center;
+    gap: .35rem;
+    margin-inline-start: auto;
+}
+
+.o_ksw_rk_shortcut {
+    padding: .2rem .7rem;
+    border: 1px solid $ksw-line;
+    border-radius: 999px;
+    background-color: $ksw-card;
+    color: $ksw-text;
+    font-size: .85rem;
+    > b {
+        margin-inline-start: .25rem;
+        color: $ksw-muted;
+        font-variant-numeric: tabular-nums;
+    }
+    &:hover {
+        border-color: $ksw-border-hover;
+    }
+    &.is_active {
+        border-color: $ksw-teal;
+        background-color: $ksw-accent-soft;
+        color: $ksw-accent-ink;
+    }
+}
+
+// ------------------------------------------------------------------ the cells
+.o_ksw_rk .o_list_table {
+    > tbody > tr.o_data_row > td {
+        padding-top: .5rem;
+        padding-bottom: .5rem;
+        vertical-align: top;
+    }
+
+    // The opened row.
+    > tbody > tr.o_ksw_rk_row_open > td {
+        --table-bg: #{$ksw-accent-soft};
+        --table-accent-bg: #{$ksw-accent-soft};
+        --table-bg-type: #{$ksw-accent-soft};
+        --table-bg-state: #{$ksw-accent-soft};
+        background-color: $ksw-accent-soft;
+    }
+    > tbody > tr.o_ksw_rk_row_open > td:first-child {
+        box-shadow: inset 3px 0 0 $ksw-teal;
+    }
+}
+
+.o_ksw_cell {
+    min-width: 0;
+    line-height: 1.3;
+}
+
+// Odoo sizes the columns from what the cells hold. The second lines are the
+// long ones (a driver's full name, a stock's), and would take the width from
+// the first lines, which are what the reader looks for: they are left out of
+// the measure and take whatever width the column ends up with.
+.o_list_computing_widths .o_ksw_cell_sub {
+    display: none;
+}
+
+.o_ksw_cell_main,
+.o_ksw_cell_sub {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+// A long name (options="{'wrap': True}" on ksw_rk_stack) takes a second line
+// instead of being cut: a long warehouse name is read whole, and with nothing
+// under it the row is no taller than its neighbours. Past two lines it is cut.
+.o_ksw_cell_main.is_wrapped,
+.o_ksw_cell_status > .o_ksw_cell_sub {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    line-height: 1.3;
+}
+
+// The reason under a status is what the reader acts on ("1.8 km from the
+// client", why a request came back): it takes a second line before it is cut.
+.o_list_computing_widths .o_ksw_cell_status > .o_ksw_cell_sub {
+    display: none;
+}
+
+// Names here are Arabic as often as Latin, whatever language the screen is in.
+// A line that is a name (o_ksw_cell_text, and each part of a second line)
+// reads in the direction of its own words, so a name too long for the column
+// loses its end, never its beginning; it still starts at the column's own
+// edge. "left" is on purpose: Odoo turns it into "right" for an Arabic screen,
+// where "start" would follow the words instead.
+.o_ksw_cell_text,
+.o_ksw_cell_part {
+    unicode-bidi: plaintext;
+    text-align: left;
+}
+
+// A second line made of several facts ("Delivery · Main Stock"): each keeps
+// its own direction. When the line is too long for the column the long facts
+// give way (is_long, set by the cell) and the short ones stay whole: a part
+// that gives way by a fraction of a pixel already shows "...".
+.o_ksw_cell_parts {
+    display: flex;
+    align-items: baseline;
+    > * {
+        flex: 0 0 auto;
+    }
+    > .o_ksw_cell_part {
+        max-width: 100%;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        &.is_long {
+            flex: 0 1 auto;
+            min-width: 3ch;
+        }
+    }
+    > .o_ksw_cell_dot {
+        margin-inline: .3rem;
+        &::before {
+            content: "\00b7";
+        }
+    }
+    > .o_ksw_cell_tag {
+        margin-inline-end: .25rem;
+    }
+}
+
+.o_ksw_cell_main {
+    font-weight: 500;
+    color: $ksw-ink;
+    &.o_ksw_cell_plain {
+        font-weight: 400;
+        color: $ksw-text;
+    }
+}
+
+.o_ksw_cell_sub {
+    min-height: 1.1rem;
+    margin-top: .1rem;
+    font-size: .82rem;
+    color: $ksw-muted;
+}
+
+// The label of a fact on the second line ("Driver"), quieter than the fact.
+.o_ksw_cell_tag {
+    opacity: .8;
+}
+
+.o_ksw_cell_arrow {
+    font-size: .7rem;
+    margin-inline: .15rem;
+}
+
+.o_ksw_cell_link {
+    font-weight: 600;
+    color: $ksw-teal;
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.o_ksw_cell_num {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    // Below zero: a stock that went negative, a difference against us.
+    &.is_bad .o_ksw_cell_main {
+        color: $ksw-alert;
+    }
+}
+
+.o_ksw_chip {
+    display: inline-block;
+    padding: 0 .5rem;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1.55;
+    white-space: nowrap;
+    vertical-align: baseline;
+    &.is_warn {
+        background-color: rgba($ksw-star, .12);
+        color: $ksw-star;
+    }
+    &.is_ok {
+        background-color: rgba($ksw-ok, .12);
+        color: $ksw-ok;
+    }
+    &.is_bad {
+        background-color: rgba($ksw-alert, .12);
+        color: $ksw-alert;
+    }
+    &.is_muted {
+        background-color: $ksw-control-bg;
+        color: $ksw-muted;
+    }
+    // Neither good nor bad: a day on time off.
+    &.is_info {
+        background-color: $ksw-accent-soft;
+        color: $ksw-accent-ink;
+    }
+}
+
+// A group's heading: what the value is of, quieter than the value.
+.o_ksw_rk_group_label {
+    margin-inline-end: .35rem;
+    font-weight: 500;
+    color: $ksw-muted;
+}
+
+.o_ksw_rk_group_name {
+    margin-inline-end: .35rem;
+}
+
+// What a group holds, after its name and count ("Absent 2").
+.o_ksw_rk_group_chip {
+    margin-inline-start: .5rem;
+    font-weight: 600;
+}
+
+// A not-yet-validated row is quieter as a whole (decoration-muted).
+.o_ksw_rk tr.text-muted {
+    .o_ksw_cell_main,
+    .o_ksw_cell_link {
+        color: $ksw-muted;
+    }
+}
+
+// ------------------------------------------------------------- the opened row
+.o_ksw_rk_peek {
+    flex: 0 0 25rem;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-inline-start: 1px solid $ksw-line;
+    background-color: $ksw-card;
+    color: $ksw-text;
+}
+
+// On a screen too narrow for both, the panel lies over the end of the list:
+// the list keeps its width, and so its columns.
+@media (max-width: 1799.98px) {
+    .o_ksw_rk_peek {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        inset-inline-end: 0;
+        z-index: 3;
+        width: 25rem;
+        max-width: 100%;
+        box-shadow: 0 0 28px rgba(0, 0, 0, .16);
+    }
+}
+
+.o_ksw_rk_peek_head {
+    flex: 0 0 auto;
+    padding: .8rem 1.1rem .9rem;
+    border-bottom: 1px solid $ksw-line;
+}
+
+.o_ksw_rk_peek_bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+}
+
+.o_ksw_rk_peek_kind {
+    font-size: .82rem;
+    font-weight: 600;
+    color: $ksw-muted;
+}
+
+.o_ksw_rk_peek_tools {
+    display: inline-flex;
+    gap: .25rem;
+    flex: 0 0 auto;
+}
+
+.o_ksw_rk_peek_title {
+    margin-top: .2rem;
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: $ksw-ink;
+    overflow-wrap: anywhere;
+}
+
+.o_ksw_rk_peek_date {
+    font-size: .85rem;
+    color: $ksw-muted;
+}
+
+.o_ksw_rk_peek_body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: .25rem 1.1rem 1.5rem;
+}
+
+.o_ksw_rk_block {
+    padding-top: 1rem;
+    > h6 {
+        margin: 0 0 .5rem;
+        font-size: .82rem;
+        font-weight: 600;
+        color: $ksw-muted;
+    }
+}
+
+// The documents, first to last, on one line down the panel.
+.o_ksw_rk_flow {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    > li {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: .05rem;
+        padding-block: 0 .85rem;
+        padding-inline-start: 1.35rem;
+        &::before {
+            content: "";
+            position: absolute;
+            top: .3rem;
+            inset-inline-start: 0;
+            width: .6rem;
+            height: .6rem;
+            border: 2px solid $ksw-border-hover;
+            border-radius: 50%;
+            background-color: $ksw-card;
+        }
+        &::after {
+            content: "";
+            position: absolute;
+            top: 1rem;
+            bottom: -.2rem;
+            inset-inline-start: calc(.3rem - 1px);
+            border-inline-start: 2px solid $ksw-line;
+        }
+        &:last-child {
+            padding-bottom: 0;
+            &::after {
+                display: none;
+            }
+        }
+        &.is_current {
+            &::before {
+                border-color: $ksw-teal;
+                background-color: $ksw-teal;
+            }
+            .o_ksw_rk_flow_name {
+                color: $ksw-ink;
+            }
+        }
+    }
+}
+
+.o_ksw_rk_flow_kind {
+    font-size: .78rem;
+    color: $ksw-muted;
+}
+
+.o_ksw_rk_flow_name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+a.o_ksw_rk_flow_name {
+    color: $ksw-teal;
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.o_ksw_rk_flow_note {
+    font-size: .8rem;
+    color: $ksw-muted;
+}
+
+.o_ksw_rk_facts {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, 38%) 1fr;
+    gap: .35rem .9rem;
+    margin: 0;
+    > dt {
+        font-weight: 400;
+        color: $ksw-muted;
+    }
+    > dd {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: .35rem;
+        margin: 0;
+        font-weight: 500;
+        color: $ksw-ink;
+        overflow-wrap: anywhere;
+    }
+}
+
+.o_ksw_rk_only {
+    flex: 0 0 auto;
+    padding: 0 .25rem;
+    border: 0;
+    background: none;
+    color: $ksw-muted;
+    font-size: .8rem;
+    &:hover {
+        color: $ksw-teal;
+    }
+}
+
+.o_ksw_rk_siblings {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    > li {
+        display: flex;
+        justify-content: space-between;
+        gap: .75rem;
+        padding: .3rem 0;
+        border-top: 1px solid $ksw-line;
+        &:first-child {
+            border-top: 0;
+        }
+        > a {
+            color: $ksw-teal;
+            font-weight: 500;
+        }
+        > span {
+            flex: 0 0 auto;
+            color: $ksw-muted;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+}
+
+// ============================================================================
+// A report that is a page of its own (o_ksw_rp)
+//
+// Some reports are not a list of documents: a balance aged into columns as of
+// a date, a target against what came in. They keep their own page, and wear
+// the same screen: the selection on one line, the figures band, a table whose
+// columns fit the page, and the row opened beside it (ReportPanel).
+//
+//   o_ksw_rp            the page; o_ksw_rp_main is everything but the panel
+//   o_ksw_rp_head       the title and the selection, on one line
+//   o_ksw_rp_tools      search and the filters of the rows
+//   o_ksw_rp_scroll     the table's own scroll: the head and the band stay
+//   o_ksw_rp_table      fixed columns, the headings and the total stay in view
+//   o_ksw_rp_group      a heading row (a collector, a branch): folds its rows
+//   o_ksw_rp_row        a row that opens beside the table (is_open)
+// ============================================================================
+
+.o_ksw_rp {
+    position: relative;
+    display: flex;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    background-color: $ksw-card;
+    color: $ksw-text;
+}
+
+.o_ksw_rp_main {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+.o_ksw_rp_head,
+.o_ksw_rp_tools {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem .9rem;
+    padding: .5rem $o-horizontal-padding;
+    border-bottom: 1px solid $ksw-line;
+    background-color: $ksw-card;
+
+    .form-control,
+    .form-select {
+        width: auto;
+    }
+}
+
+.o_ksw_rp_title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: $ksw-ink;
+    white-space: nowrap;
+}
+
+// One choice of the selection: its name, quieter, then the control.
+.o_ksw_rp_pick {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.o_ksw_rp_pick_label,
+.o_ksw_rp_note {
+    font-size: .82rem;
+    color: $ksw-muted;
+}
+
+.o_ksw_rp_end {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    margin-inline-start: auto;
+}
+
+.o_ksw_rp_search {
+    position: relative;
+    flex: 0 1 19rem;
+    > .fa {
+        position: absolute;
+        top: 50%;
+        inset-inline-start: .6rem;
+        transform: translateY(-50%);
+        color: $ksw-muted;
+        pointer-events: none;
+    }
+    > .form-control {
+        width: 100%;
+        padding-inline-start: 1.9rem;
+    }
+}
+
+// The band of a page has no selection line above its figures.
+.o_ksw_rp .o_ksw_rk_banner {
+    padding-top: .55rem;
+    padding-bottom: .6rem;
+}
+
+.o_ksw_rp .o_ksw_rk_figures {
+    margin-top: 0;
+}
+
+// The figure the page is about: it takes the room the others leave, and
+// carries a meter of how far it got.
+.o_ksw_rk_figure.is_lead {
+    flex: 1 1 15rem;
+    max-width: 24rem;
+}
+
+.o_ksw_rk_figure_of {
+    font-size: .85rem;
+    color: $ksw-muted;
+    white-space: nowrap;
+}
+
+.o_ksw_rp_meter {
+    height: 6px;
+    border-radius: 3px;
+    background-color: rgba($ksw-teal, .16);
+    overflow: hidden;
+}
+
+.o_ksw_rp_meter_fill {
+    height: 100%;
+    border-radius: 3px;
+    background-color: $ksw-teal;
+    &.is_bad {
+        background-color: $ksw-alert;
+    }
+    &.is_ok {
+        background-color: $ksw-ok;
+    }
+}
+
+// A meter and its figure in a cell.
+.o_ksw_rp_progress {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    > .o_ksw_rp_meter {
+        flex: 1 1 auto;
+        min-width: 1.5rem;
+    }
+    > span {
+        flex: 0 0 3.1rem;
+        text-align: end;
+        font-size: .85rem;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.o_ksw_rp_scroll {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: auto;
+}
+
+.o_ksw_rp_table {
+    width: 100%;
+    margin: 0;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+
+    > thead > tr > th {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        height: 2.25rem;
+        padding: 0 .5rem;
+        border-bottom: 1px solid $ksw-line;
+        background-color: $ksw-surface;
+        font-size: .82rem;
+        font-weight: 600;
+        color: $ksw-ink;
+        text-align: start;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        &.is_sortable {
+            cursor: pointer;
+            user-select: none;
+            &:hover {
+                color: $ksw-teal;
+            }
+        }
+    }
+
+    > tbody > tr > td {
+        padding: .36rem .5rem;
+        border-bottom: 1px solid $ksw-line;
+        background-color: $ksw-card;
+        vertical-align: middle;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    > tbody > tr.o_ksw_rp_row {
+        cursor: pointer;
+        &:hover > td {
+            background-color: $ksw-surface;
+        }
+        &.is_open > td {
+            background-color: $ksw-accent-soft;
+        }
+        &.is_open > td:first-child {
+            box-shadow: inset 3px 0 0 $ksw-teal;
+        }
+    }
+
+    // A heading row stays under the column headings while its rows scroll.
+    > tbody > tr.o_ksw_rp_group > td {
+        position: sticky;
+        top: 2.25rem;
+        z-index: 2;
+        background-color: $ksw-surface;
+        font-weight: 600;
+        color: $ksw-ink;
+        cursor: pointer;
+    }
+
+    > tfoot > tr > td {
+        position: sticky;
+        bottom: 0;
+        z-index: 3;
+        padding: .5rem;
+        border-top: 2px solid $ksw-line;
+        background-color: $ksw-card;
+        font-weight: 600;
+        color: $ksw-ink;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    th:first-child,
+    td:first-child {
+        padding-inline-start: $o-horizontal-padding;
+    }
+    th:last-child,
+    td:last-child {
+        padding-inline-end: $o-horizontal-padding;
+    }
+
+    th.o_ksw_rp_num,
+    td.o_ksw_rp_num {
+        text-align: end;
+        font-variant-numeric: tabular-nums;
+    }
+
+    a.o_ksw_rp_link {
+        color: inherit;
+        &:hover {
+            color: $ksw-teal;
+            text-decoration: underline;
+        }
+    }
+}
+
+// Nothing in a cell: quieter than a figure.
+.o_ksw_rp_none {
+    color: $ksw-muted;
+    opacity: .7;
+}
+
+.o_ksw_rp_count {
+    margin-inline-start: .3rem;
+    font-size: .82rem;
+    font-weight: 400;
+    color: $ksw-muted;
+}
+
+// A name and what tells it apart (its account number), on one line: the name
+// gives way, the number stays whole.
+.o_ksw_rp_name {
+    display: flex;
+    align-items: baseline;
+    gap: .45rem;
+    min-width: 0;
+    > .o_ksw_rp_name_text {
+        flex: 0 1 auto;
+        min-width: 3ch;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        unicode-bidi: plaintext;
+        font-weight: 500;
+        color: $ksw-ink;
+    }
+    > .o_ksw_rp_name_ref {
+        flex: 0 0 auto;
+        font-size: .82rem;
+        color: $ksw-muted;
+    }
+    > .o_ksw_chip {
+        flex: 0 0 auto;
+    }
+}
+
+.o_ksw_rp_empty {
+    padding: 3rem 1rem !important;
+    text-align: center;
+    color: $ksw-muted;
+}
+
+// ------------------------------------------------ the panel of a page's row
+.o_ksw_rp_actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+    margin-top: .65rem;
+}
+
+// Amounts under one another: what the figure of the row is made of.
+.o_ksw_rk_values {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: .3rem .9rem;
+    margin: 0;
+    > dt {
+        font-weight: 400;
+        color: $ksw-muted;
+    }
+    > dd {
+        margin: 0;
+        text-align: end;
+        font-weight: 500;
+        color: $ksw-ink;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        > small {
+            margin-inline-start: .35rem;
+            font-weight: 400;
+            color: $ksw-muted;
+        }
+    }
+    > .is_sum {
+        padding-top: .3rem;
+        border-top: 1px solid $ksw-line;
+        font-weight: 600;
+        color: $ksw-ink;
+    }
+    > dd.is_bad {
+        color: $ksw-alert;
+    }
+}
+
+// The documents behind the row, each a line and a quieter one under it.
+.o_ksw_rk_docs_head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-top: .7rem;
+    font-size: .82rem;
+    font-weight: 600;
+    color: $ksw-ink;
+    > span:last-child {
+        font-variant-numeric: tabular-nums;
+    }
+    .o_ksw_rk_dot {
+        display: inline-block;
+        width: .6rem;
+        height: .6rem;
+        margin-inline-end: .35rem;
+        border-radius: 2px;
+    }
+}
+
+.o_ksw_rk_docs {
+    margin: .15rem 0 0;
+    padding: 0;
+    list-style: none;
+    > li {
+        padding: .35rem 0;
+        border-top: 1px solid $ksw-line;
+    }
+}
+
+.o_ksw_rk_doc_line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .75rem;
+    > :first-child {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        font-weight: 600;
+    }
+    > a:first-child {
+        color: $ksw-teal;
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+    > :last-child {
+        flex: 0 0 auto;
+        font-weight: 500;
+        color: $ksw-ink;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.o_ksw_rk_doc_note {
+    font-size: .8rem;
+    color: $ksw-muted;
+    overflow-wrap: anywhere;
+    > .is_bad {
+        font-weight: 600;
+        color: $ksw-alert;
+    }
+    > .is_warn {
+        color: $ksw-star;
+    }
+}
+
+.o_ksw_rk_more {
+    padding: .3rem 0 0;
+    font-weight: 600;
+}

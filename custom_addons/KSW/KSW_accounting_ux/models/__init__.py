@@ -10,3 +10,6 @@ from . import bas_native
 from . import account_tree
 from . import account_move
 from . import aged_balance
+from . import entry_pages
+from . import payment_pages
+from . import bas_mirror_pages

@@ -160,9 +160,11 @@
         <field name="model">account.move.line</field>
         <field name="inherit_id" ref="account.view_move_line_tree"/>
         <field name="arch" type="xml">
+            <!-- One tick away: the Journal Items list names the employee and
+                 the department under its Partner column (KSW_accounting_ux). -->
             <field name="account_id" position="after">
-                <field name="x_employee_id" optional="show" options="{'no_open': True}"/>
-                <field name="x_department_id" optional="show" options="{'no_open': True}"/>
+                <field name="x_employee_id" optional="hide" options="{'no_open': True}"/>
+                <field name="x_department_id" optional="hide" options="{'no_open': True}"/>
             </field>
         </field>
     </record>

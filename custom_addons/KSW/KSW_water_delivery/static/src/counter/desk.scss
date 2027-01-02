@@ -1,0 +1,783 @@
+// The counter (views/ksw_water_counter_views.xml, desk.js): a sale read from
+// top to bottom. A line about the desk, the numbered steps joined by a rail,
+// then the bar with the sale, what to collect and the button, which stays at
+// the foot of the screen. Colours are the KSW tokens (the report kit carries
+// their fallbacks). Start / end, never left / right.
+//
+// counter.scss beside this file styles the first page (.o_ksw_wd_*): it goes
+// with it.
+
+// The one token the report kit's fallbacks do not carry.
+$ksw-border-strong: #d1d5db !default;
+
+$ksw-desk-num: 1.7rem;     // the circle of a step
+$ksw-desk-head: 9.5rem;    // the column of the step heads
+$ksw-desk-tile: 2.9rem;    // the height a finger needs
+$ksw-desk-row: $ksw-desk-tile + .35rem;   // a row of drivers, with its gap
+// Everything on the screen but the drivers, for a sale with four steps: the
+// list of drivers takes what is left of the screen, so the page itself does
+// not scroll and the bar stays under the last step.
+$ksw-desk-rest: 34.5rem;
+
+.o_ksw_desk_view {
+    // Nothing is saved from this page: its bar offers no cloud button, only
+    // the arrow that clears what was typed.
+    .o_form_status_indicator .o_form_button_save {
+        display: none;
+    }
+    // One screen: the sheet keeps its edge, not its air.
+    .o_form_sheet_bg > .o_form_sheet {
+        padding-top: .9rem;
+        padding-bottom: .6rem;
+        margin-bottom: .5rem;
+    }
+}
+
+.o_form_view .o_ksw_desk {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    // On a wide screen the sale stays one column the eye can hold.
+    max-width: 82rem;
+    margin-inline: auto;
+}
+
+// --- this desk: its branch, its day, the sale just made ----------------------
+.o_form_view .o_ksw_desk_top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .15rem 1.6rem;
+    padding-bottom: .45rem;
+    border-bottom: 1px solid $ksw-line;
+    font-size: .88rem;
+
+    .o_form_label {
+        margin: 0;
+        font-weight: 400;
+        color: $ksw-muted;
+        white-space: nowrap;
+    }
+    .o_field_widget {
+        margin: 0;
+        width: auto;
+        font-weight: 600;
+        color: $ksw-ink;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.o_form_view .o_ksw_desk_fact {
+    display: flex;
+    align-items: baseline;
+    gap: .45rem;
+    min-width: 0;
+}
+
+.o_form_view .o_ksw_desk_branch .o_field_widget {
+    min-width: 9rem;
+}
+
+.o_form_view .o_ksw_desk_last {
+    flex: 1 1 22rem;
+    margin-inline: -.45rem;
+    padding: .1rem .45rem;
+    border-radius: 6px;
+
+    > .o_field_widget[name="x_desk_last_note"] {
+        flex: 1 1 0;
+        min-width: 0;
+        overflow: hidden;
+        font-weight: 400;
+        color: $ksw-text;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+
+        > span {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    }
+    // The sale just made: said here, where the eye already is.
+    &.is_lit {
+        animation: o_ksw_desk_lit 6s ease-out;
+
+        > .o_form_label::before {
+            content: "\f00c";
+            margin-inline-end: .35rem;
+            color: $ksw-ok;
+            font-family: FontAwesome;
+        }
+    }
+}
+
+@keyframes o_ksw_desk_lit {
+    0%,
+    60% {
+        background-color: rgba($ksw-ok, .16);
+        box-shadow: inset 0 0 0 1px rgba($ksw-ok, .45);
+    }
+    100% {
+        background-color: transparent;
+        box-shadow: inset 0 0 0 1px transparent;
+    }
+}
+
+// --- the steps: a head and its answer, joined by a rail -----------------------
+.o_form_view .o_ksw_desk_steps {
+    display: flex;
+    flex-direction: column;
+}
+
+.o_form_view .o_ksw_desk_step {
+    position: relative;
+    display: grid;
+    grid-template-columns: $ksw-desk-head minmax(0, 1fr);
+    gap: .2rem 1rem;
+    align-items: start;
+    padding: .42rem .6rem;
+    border-radius: 10px;
+
+    // The rail from this step to the next one.
+    &:not(:last-child)::before {
+        content: "";
+        position: absolute;
+        inset-inline-start: calc(.6rem + #{$ksw-desk-num} / 2 - 1px);
+        top: calc(.42rem + #{$ksw-desk-num} + .55rem);
+        bottom: calc(-.42rem - .55rem + .35rem);
+        width: 2px;
+        border-radius: 1px;
+        background-color: $ksw-line;
+    }
+    // The one being answered.
+    &:has(.o_ksw_desk_head.is_current) {
+        background-color: rgba($ksw-teal, .055);
+    }
+    > .o_widget {
+        min-width: 0;
+        padding-top: calc((#{$ksw-desk-tile} - #{$ksw-desk-num}) / 2);
+    }
+    @media (max-width: 700px) {
+        grid-template-columns: minmax(0, 1fr);
+
+        &::before {
+            display: none;
+        }
+        > .o_widget {
+            padding-top: 0;
+        }
+    }
+}
+
+.o_ksw_desk_head {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    min-width: 0;
+    color: $ksw-muted;
+    font-weight: 600;
+}
+
+.o_ksw_desk_num {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: $ksw-desk-num;
+    height: $ksw-desk-num;
+    border: 2px solid $ksw-border-strong;
+    border-radius: 50%;
+    background-color: $ksw-card;
+    font-size: .9rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+
+    .is_done > & {
+        border-color: $ksw-ok;
+        color: $ksw-ok;
+        font-size: .8rem;
+    }
+    .is_current > & {
+        border-color: $ksw-teal;
+        background-color: $ksw-teal;
+        color: $ksw-card;
+    }
+}
+
+.o_ksw_desk_title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    .is_done > &,
+    .is_current > & {
+        color: $ksw-ink;
+    }
+}
+
+.o_ksw_desk_hint {
+    font-size: .8rem;
+    font-weight: 400;
+}
+
+.o_form_view .o_ksw_desk_answer {
+    min-width: 0;
+
+    > .o_field_widget {
+        width: 100%;
+        margin: 0;
+    }
+}
+
+// Paid how, and taken by whom: two questions on one line.
+.o_form_view .o_ksw_desk_kind {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem 1.4rem;
+
+    > .o_field_widget {
+        width: auto;
+    }
+    > .o_field_widget + .o_field_widget {
+        padding-inline-start: 1.4rem;
+        border-inline-start: 1px solid $ksw-line;
+    }
+}
+
+// --- a choice: one button ---------------------------------------------------------
+.o_ksw_desk_tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+}
+
+.o_ksw_desk_tile {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    min-width: 8.5rem;
+    min-height: $ksw-desk-tile;
+    padding: .3rem .85rem;
+    border: 1px solid $ksw-border-strong;
+    border-radius: 8px;
+    background-color: $ksw-card;
+    color: $ksw-text;
+    text-align: start;
+    line-height: 1.25;
+
+    &:hover:not(:disabled) {
+        border-color: $ksw-border-hover;
+        background-color: $ksw-surface;
+    }
+    &:focus-visible {
+        outline: 2px solid $ksw-teal;
+        outline-offset: 1px;
+    }
+    &.is_on,
+    &.is_on:hover {
+        border-color: $ksw-teal;
+        background-color: $ksw-accent-soft;
+        color: $ksw-accent-ink;
+        box-shadow: inset 0 0 0 1px $ksw-teal;
+    }
+    &:disabled {
+        opacity: .7;
+    }
+}
+
+.o_ksw_desk_tile_icon {
+    flex: 0 0 auto;
+    width: 1.2rem;
+    font-size: 1.05rem;
+    text-align: center;
+    color: $ksw-muted;
+
+    .is_on > & {
+        color: $ksw-accent-ink;
+    }
+}
+
+.o_ksw_desk_tile_text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.o_ksw_desk_tile_name {
+    font-weight: 600;
+}
+
+.o_ksw_desk_tile_code {
+    font-size: .76rem;
+    color: $ksw-muted;
+    font-variant-numeric: tabular-nums;
+    unicode-bidi: plaintext;
+}
+
+.o_ksw_desk_tile_none {
+    align-self: center;
+    padding: .65rem 0;
+    color: $ksw-muted;
+}
+
+// Asked for and not chosen: the choices say so themselves.
+.o_field_invalid .o_ksw_desk_tile {
+    border-color: $ksw-alert;
+}
+
+.o_field_invalid .o_ksw_desk_tile_none {
+    color: $ksw-alert;
+}
+
+// --- the client of a sale on account ------------------------------------------------
+.o_form_view .o_ksw_desk_client {
+    max-width: 34rem;
+
+    .o_input {
+        min-height: $ksw-desk-tile;
+        padding: .3rem .75rem;
+        border: 1px solid $ksw-border-strong;
+        border-radius: 8px;
+        background-color: $ksw-card;
+        font-size: 1.05rem;
+
+        &:focus {
+            border-color: $ksw-teal;
+            box-shadow: inset 0 0 0 1px $ksw-teal;
+        }
+    }
+}
+
+// --- the quantity ---------------------------------------------------------------------
+.o_ksw_desk_qty {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: .4rem 1.4rem;
+}
+
+.o_ksw_desk_qty_box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem .6rem;
+
+    > .o_ksw_desk_qty_input {
+        flex: 0 0 auto;
+        width: 7.5rem;
+        height: $ksw-desk-tile;
+        padding: .2rem .7rem;
+        border: 1px solid $ksw-border-strong;
+        border-radius: 8px;
+        background-color: $ksw-card;
+        color: $ksw-ink;
+        font-size: 1.55rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+
+        &::placeholder {
+            color: $ksw-border-hover;
+            font-weight: 400;
+        }
+        &:focus {
+            border-color: $ksw-teal;
+            box-shadow: inset 0 0 0 1px $ksw-teal;
+        }
+    }
+}
+
+.o_ksw_desk_unit_name,
+.o_ksw_desk_qty_volume {
+    color: $ksw-muted;
+    font-weight: 600;
+}
+
+.o_ksw_desk_units {
+    display: inline-flex;
+    border: 1px solid $ksw-border-strong;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.o_ksw_desk_unit {
+    min-height: 2.2rem;
+    padding: .2rem .75rem;
+    border: 0;
+    background-color: $ksw-card;
+    color: $ksw-text;
+
+    & + & {
+        border-inline-start: 1px solid $ksw-border-strong;
+    }
+    &.is_on {
+        background-color: $ksw-accent-soft;
+        color: $ksw-accent-ink;
+        font-weight: 600;
+    }
+}
+
+.o_ksw_desk_quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    padding-inline-start: 1.4rem;
+    border-inline-start: 1px solid $ksw-line;
+}
+
+.o_ksw_desk_tile.o_ksw_desk_quick_qty {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    min-width: 6.25rem;
+    padding: .2rem .8rem;
+}
+
+.o_ksw_desk_quick_figure {
+    color: $ksw-muted;
+    font-size: .85rem;
+
+    > b {
+        color: $ksw-ink;
+        font-size: 1.15rem;
+        font-variant-numeric: tabular-nums;
+    }
+    .is_on > & {
+        color: $ksw-accent-ink;
+
+        > b {
+            color: $ksw-accent-ink;
+        }
+    }
+}
+
+.o_ksw_desk_quick_amount {
+    font-size: .78rem;
+    color: $ksw-muted;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    .is_on > & {
+        color: $ksw-accent-ink;
+    }
+}
+
+// --- the driver ---------------------------------------------------------------------------
+.o_ksw_desk_driver_bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem .8rem;
+    margin-bottom: .45rem;
+}
+
+.o_ksw_desk_filter {
+    position: relative;
+    flex: 0 1 19rem;
+
+    > .fa {
+        position: absolute;
+        inset-inline-start: .7rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: $ksw-muted;
+        pointer-events: none;
+    }
+    > .o_input {
+        height: 2.3rem;
+        padding: .2rem .75rem;
+        padding-inline-start: 2.1rem;
+        border: 1px solid $ksw-border-strong;
+        border-radius: 8px;
+        background-color: $ksw-card;
+
+        &:focus {
+            border-color: $ksw-teal;
+            box-shadow: inset 0 0 0 1px $ksw-teal;
+        }
+    }
+}
+
+.o_ksw_desk_driver_said {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 2.3rem;
+    padding: .2rem .7rem;
+    border: 1px solid $ksw-teal;
+    border-radius: 8px;
+    background-color: $ksw-accent-soft;
+    color: $ksw-accent-ink;
+    font-weight: 600;
+
+    > bdi {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    > .fa-times {
+        margin-inline-start: .25rem;
+        opacity: .6;
+    }
+    &:hover > .fa-times {
+        opacity: 1;
+    }
+}
+
+.o_ksw_desk_driver_none {
+    color: $ksw-alert;
+}
+
+.o_ksw_desk_drivers {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9.4rem, 1fr));
+    gap: .35rem;
+    // What is left of the screen, between three rows and eight: the list
+    // moves inside the page, the bar under it stays where it is. The half
+    // row that shows says there is more.
+    max-height: clamp(
+        #{3 * $ksw-desk-row + .5rem},
+        calc(100vh - #{$ksw-desk-rest}),
+        #{8 * $ksw-desk-row + .5rem}
+    );
+    padding: 1px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    // A sale on account has one step more above it.
+    .o_ksw_desk_steps:has(.o_ksw_desk_client) & {
+        max-height: clamp(
+            #{3 * $ksw-desk-row + .5rem},
+            calc(100vh - #{$ksw-desk-rest + $ksw-desk-row + .9rem}),
+            #{8 * $ksw-desk-row + .5rem}
+        );
+    }
+}
+
+.o_ksw_desk_tile.o_ksw_desk_driver_tile {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: .05rem;
+    min-width: 0;
+    padding: .25rem .6rem;
+
+    // The one Enter takes.
+    &.is_next:not(.is_on) {
+        border-color: $ksw-teal;
+        border-style: dashed;
+        background-color: rgba($ksw-teal, .05);
+    }
+}
+
+.o_ksw_desk_driver_line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .4rem;
+    min-width: 0;
+}
+
+.o_ksw_desk_driver_tanker {
+    overflow: hidden;
+    color: $ksw-ink;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    .is_on & {
+        color: $ksw-accent-ink;
+    }
+}
+
+.o_ksw_desk_driver_hand {
+    flex: 0 0 auto;
+    padding: 0 .4rem;
+    border-radius: 999px;
+    background-color: $ksw-control-bg;
+    color: $ksw-muted;
+    font-size: .7rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.o_ksw_desk_driver_name {
+    overflow: hidden;
+    color: $ksw-muted;
+    font-size: .72rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    .is_on > & {
+        color: $ksw-accent-ink;
+    }
+}
+
+// --- what few desks fill ------------------------------------------------------------------
+.o_form_view details.o_ksw_desk_more {
+    padding-inline: .6rem;
+
+    > summary {
+        display: inline-block;
+        padding: .15rem 0;
+        color: $ksw-muted;
+        font-weight: 600;
+        cursor: pointer;
+        user-select: none;
+
+        &::before {
+            content: "+ ";
+        }
+    }
+    &[open] > summary::before {
+        content: "\2212  ";
+    }
+}
+
+.o_form_view .o_ksw_desk_more_rows {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .3rem 2rem;
+    padding: .4rem 0 .2rem;
+
+    @media (max-width: 700px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.o_form_view .o_ksw_desk_more_row {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 0 .8rem;
+    align-items: center;
+
+    &.is_wide {
+        grid-column: 1 / -1;
+    }
+    > .o_form_label {
+        margin: 0;
+        font-weight: 600;
+        color: $ksw-muted;
+    }
+    > .o_field_widget {
+        width: 100%;
+        margin: 0;
+    }
+}
+
+// --- the bar: the sale in a line, what to collect, the button -----------------------------------
+.o_form_view .o_ksw_desk > .o_widget_ksw_desk_bar {
+    position: sticky;
+    bottom: .5rem;
+    z-index: 3;
+}
+
+.o_ksw_desk_bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .6rem 1.5rem;
+    padding: .7rem 1rem;
+    border: 1px solid $ksw-border-strong;
+    border-radius: 12px;
+    background-color: $ksw-surface;
+    box-shadow: 0 -2px 14px rgba($ksw-ink, .08);
+
+    &.is_ready {
+        border-color: $ksw-teal;
+    }
+}
+
+.o_ksw_desk_said {
+    flex: 1 1 18rem;
+    min-width: 0;
+}
+
+.o_ksw_desk_said_line {
+    color: $ksw-ink;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.o_ksw_desk_said_dot {
+    margin-inline: .4rem;
+    color: $ksw-border-hover;
+}
+
+.o_ksw_desk_said_note {
+    font-size: .85rem;
+    color: $ksw-muted;
+}
+
+.o_ksw_desk_due {
+    flex: 0 0 auto;
+    text-align: end;
+}
+
+.o_ksw_desk_due_label {
+    font-size: .78rem;
+    font-weight: 600;
+    color: $ksw-muted;
+}
+
+.o_ksw_desk_due_amount {
+    color: $ksw-ink;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.o_ksw_desk_due_none {
+    color: $ksw-ink;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+.o_ksw_desk_bar .o_ksw_desk_sell {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: .7rem;
+    min-width: 16.5rem;
+    min-height: 3.3rem;
+    margin: 0;
+    padding: .5rem 1.2rem;
+    border-radius: 10px;
+    font-size: 1.12rem;
+    font-weight: 700;
+
+    // Not ready: it says what it waits for, and takes the dispatcher there.
+    &.is_asking {
+        border: 1px dashed $ksw-border-hover;
+        background-color: $ksw-card;
+        color: $ksw-text;
+        font-weight: 600;
+    }
+    &:focus-visible {
+        outline: 3px solid rgba($ksw-teal, .45);
+        outline-offset: 2px;
+    }
+    @media (max-width: 700px) {
+        flex: 1 1 100%;
+    }
+}
+
+.o_ksw_desk_sell_key {
+    padding: .05rem .4rem;
+    border: 1px solid rgba($ksw-card, .55);
+    border-radius: 5px;
+    background-color: transparent;
+    box-shadow: none;
+    color: inherit;
+    font-size: .72rem;
+    font-weight: 600;
+    opacity: .9;
+}

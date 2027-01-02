@@ -275,7 +275,7 @@ class HrPayslip(models.Model):
         leave = self.sudo().x_leave_id
         first, last = leave.request_date_from, leave.request_date_to or leave.request_date_from
         if 'x_is_eos_leave' in leave._fields and leave.x_is_eos_leave:
-            last = self.date_to
+            first, last = leave._ksw_first_day_away(), self.date_to
         return {d for d in paid._ksw_advance_date_set() if first <= d <= last}
 
     def _ksw_advance_daily_rate(self):

@@ -15,8 +15,9 @@
                             <field name="only_differences"/>
                         </group>
                         <group string="Which Period">
-                            <field name="date_from"/>
-                            <field name="date_to"/>
+                            <field name="period" widget="selection_badge"/>
+                            <field name="date_from" readonly="period != 'custom'" force_save="1"/>
+                            <field name="date_to" readonly="period != 'custom'" force_save="1"/>
                         </group>
                     </group>
                     <group string="How to Show Them">

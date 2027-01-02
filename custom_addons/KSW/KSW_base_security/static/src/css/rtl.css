@@ -132,6 +132,10 @@ body.o_rtl .o_list_table .o_list_number,
 body.o_rtl .o_list_table .o_list_number_th {
     /*rtl:ignore*/
     direction: ltr;
+    /* Each declaration needs its own guard: without this one the converter
+       turned "right" into "left", and the heading and the total of every
+       number column sat at the far edge from the values under and over them. */
+    /*rtl:ignore*/
     text-align: right;
 }
 

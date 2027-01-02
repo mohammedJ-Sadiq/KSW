@@ -101,10 +101,13 @@ msgstr ""
 "يبقى الطلب المُعاد على العميل نفسه؛ ألغِه وقدّم طلباً جديداً لعميل آخر."
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__bas_code
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__bas_code
 msgid "Account Code"
 msgstr "رقم الحساب"
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_needaction
@@ -138,9 +141,12 @@ msgid "Activity Type Icon"
 msgstr "أيقونة نوع النشاط"
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
 msgid "Approve"
 msgstr "اعتماد"
+
 
 #. module: KSW_client_multiplier
 #. odoo-python
@@ -172,9 +178,12 @@ msgstr ""
 "%(day)s، والردود قبل ذلك تبقى على %(old)s."
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__gm_employee_id
 msgid "Approver (GM)"
 msgstr "المعتمد (المدير العام)"
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_attachment_count
@@ -235,24 +244,36 @@ msgid "Change"
 msgstr "التعديل"
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+#: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier__x_cm_state__scheduled
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_search
 msgid "Change Scheduled"
 msgstr "تعديل مجدول"
 
+
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__name
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_rate__client_id
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__client_id
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_list
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_list
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_search
 msgid "Client"
 msgstr "العميل"
 
+
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model,name:KSW_client_multiplier.model_ksw_client_multiplier
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_form
 msgid "Client Multiplier"
 msgstr "الرد المضاعف للعميل"
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model,name:KSW_client_multiplier.model_ksw_client_multiplier_request
@@ -294,10 +315,13 @@ msgid "Company"
 msgstr "الشركة"
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model,name:KSW_client_multiplier.model_res_partner
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__partner_id
 msgid "Contact"
 msgstr "جهة الاتصال"
+
 
 #. module: KSW_client_multiplier
 #. odoo-python
@@ -336,10 +360,13 @@ msgstr ""
 "تغيير."
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_rate__approved_by_id
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__approved_by_id
 msgid "Decided By"
 msgstr "القرار بواسطة"
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__approved_on
@@ -347,9 +374,12 @@ msgid "Decided On"
 msgstr "تاريخ القرار"
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
 msgid "Decision"
 msgstr "القرار"
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_rate__source__default
@@ -357,15 +387,22 @@ msgid "Default for a new customer"
 msgstr "افتراضي لعميل جديد"
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__department_id
 msgid "Department"
 msgstr "القسم"
 
+
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__differs_from_bas
+#: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier__x_cm_state__differs
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_search
 msgid "Differs from BAS"
 msgstr "يختلف عن BAS"
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__display_name
@@ -377,18 +414,25 @@ msgid "Display Name"
 msgstr "الاسم المعروض"
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_request__state__draft
 msgid "Draft"
 msgstr "مسودة"
 
+
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_rate__date_from
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__effective_date
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__effective_date
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_form
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_list
 msgid "Effective From"
 msgstr "ساري من"
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_rate__date_from
@@ -428,11 +472,14 @@ msgid "Has Message"
 msgstr "يحتوي على رسالة"
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__rate_ids
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_form
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_partner_form_multiplier
 msgid "History"
 msgstr "السجل"
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__id
@@ -512,11 +559,15 @@ msgid "Mode"
 msgstr "الإجراء"
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__current_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_rate__multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_list
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_search
 msgid "Multiplier"
 msgstr "الرد المضاعف"
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_res_partner__x_multiplier
@@ -531,10 +582,13 @@ msgid "Multiplier Approvals"
 msgstr "اعتمادات الرد المضاعف"
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__old_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__old_multiplier
 msgid "Multiplier Before"
 msgstr "الرد المضاعف قبل التعديل"
+
 
 #. module: KSW_client_multiplier
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
@@ -560,10 +614,14 @@ msgid "My Activity Deadline"
 msgstr "الموعد النهائي لنشاطاتي"
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__new_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__new_multiplier
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_list
 msgid "New Multiplier"
 msgstr "الرد المضاعف الجديد"
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_calendar_event_id
@@ -607,9 +665,13 @@ msgstr ""
 "الموارد البشرية تحديد المدير العام للقسم (أو المدير العام الافتراضي للشركة)."
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+#: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier__x_cm_state__none
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_search
 msgid "No Multiplier"
 msgstr "بدون رد مضاعف"
+
 
 #. module: KSW_client_multiplier
 #: model_terms:ir.actions.act_window,help:KSW_client_multiplier.action_client_multipliers
@@ -617,10 +679,12 @@ msgid "No clients yet"
 msgstr "لا يوجد عملاء بعد"
 
 #. module: KSW_client_multiplier
-#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_list
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_search
 msgid "Not in BAS"
 msgstr "غير موجود في BAS"
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_needaction_counter
@@ -690,9 +754,12 @@ msgid "Only the system administrator can refresh from BAS."
 msgstr "فقط مدير النظام يمكنه التحديث من BAS."
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_form
 msgid "Open Pending Request"
 msgstr "فتح الطلب المعلق"
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_rate__source__opening
@@ -733,12 +800,14 @@ msgstr "سبب الرفض"
 
 #. module: KSW_client_multiplier
 #. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
 #: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_refuse_wizard__mode__refuse
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
 msgid "Refuse"
 msgstr "رفض"
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model,name:KSW_client_multiplier.model_ksw_client_multiplier_refuse_wizard
@@ -761,14 +830,20 @@ msgstr "تم الرفض بواسطة %(gm)s.<br/>السبب: %(reason)s"
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_rate__request_id
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__request_id
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__x_mr_ref
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_list
 msgid "Request"
 msgstr "الطلب"
 
+
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_form
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_list
 msgid "Request Change"
 msgstr "طلب تعديل"
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__request_date
@@ -787,15 +862,22 @@ msgid "Requested"
 msgstr "الطلب"
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__requested_by_id
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_list
 msgid "Requested By"
 msgstr "مقدم الطلب"
 
+
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__request_ids
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_form
 msgid "Requests"
 msgstr "الطلبات"
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_user_id
@@ -809,12 +891,14 @@ msgstr "سبب الإعادة"
 
 #. module: KSW_client_multiplier
 #. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
 #: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_refuse_wizard__mode__return
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_refuse_wizard_form
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
 msgid "Return to Requester"
 msgstr "إعادة لمقدم الطلب"
+
 
 #. module: KSW_client_multiplier
 #. odoo-python
@@ -829,10 +913,13 @@ msgid "Returned to %(user)s by %(gm)s.<br/>Reason: %(reason)s"
 msgstr "أعاده %(gm)s إلى %(user)s.<br/>السبب: %(reason)s"
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_request__state__returned
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_search
 msgid "Returned to Requester"
 msgstr "مُعاد لمقدم الطلب"
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__message_has_sms_error
@@ -847,14 +934,20 @@ msgid "Save one request at a time."
 msgstr "احفظ طلباً واحداً في كل مرة."
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
 msgid "Send Again to GM"
 msgstr "إعادة الإرسال للمدير العام"
 
+
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
 msgid "Send to GM"
 msgstr "إرسال للمدير العام"
+
 
 #. module: KSW_client_multiplier
 #. odoo-python
@@ -880,9 +973,12 @@ msgstr "المصدر"
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_refuse_wizard__request_state
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__state
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_list
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_list
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_search
 msgid "Status"
 msgstr "الحالة"
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,help:KSW_client_multiplier.field_ksw_client_multiplier_request__activity_state
@@ -899,8 +995,10 @@ msgstr ""
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__is_stopped
+#: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier__x_cm_state__stopped
 msgid "Stopped in BAS"
 msgstr "موقوف في BAS"
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,help:KSW_client_multiplier.field_res_partner__x_multiplier
@@ -960,16 +1058,22 @@ msgid "Type of the exception activity on record."
 msgstr "نوع النشاط المستثنى في السجل."
 
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_request__state__pending
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_search
 msgid "Waiting for GM"
 msgstr "بانتظار المدير العام"
 
+
 #. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__x_is_pending_my_action
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_search
 msgid "Waiting for Me"
 msgstr "بانتظار قراري"
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__website_message_ids
@@ -1078,11 +1182,13 @@ msgstr "«الرد المضاعف» الساري اليوم."
 
 #. module: KSW_client_multiplier
 #. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
 #: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
 #: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier_refuse_wizard__mode__review
 #: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_form
 msgid "Review Decision"
 msgstr "مراجعة القرار"
+
 
 #. module: KSW_client_multiplier
 #: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__can_review
@@ -1205,3 +1311,337 @@ msgstr ""
 #: code:addons/KSW_client_multiplier/models/multiplier_request.py:0
 msgid "A request is sent, decided and cancelled only with its buttons."
 msgstr "لا يُرسل الطلب ولا يُعتمد ولا يُلغى إلا من أزراره."
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid ""
+"%(client)s goes to %(new)s from %(day)s. Deliveries before that keep "
+"%(old)s."
+msgstr ""
+"يصبح الرد المضاعف للعميل %(client)s %(new)s اعتباراً من %(day)s. الردود قبل "
+"ذلك تبقى على %(old)s."
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "%(value)s from %(day)s"
+msgstr "%(value)s اعتباراً من %(day)s"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "%(value)s from %(day)s (%(ref)s)"
+msgstr "%(value)s اعتباراً من %(day)s (%(ref)s)"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "%s days"
+msgstr "%s أيام"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__x_cm_client_note
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__x_mr_client_note
+msgid "Account in Words"
+msgstr "الحساب نصاً"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_multiplier_request_search
+msgid "Approved This Month"
+msgstr "اعتمد هذا الشهر"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "Asked"
+msgstr "الطلب"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__x_mr_when
+msgid "Asked On"
+msgstr "تاريخ الطلب"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_search
+msgid "At 1.00"
+msgstr "عند 1.00"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "BAS Says"
+msgstr "القيمة في BAS"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "BAS says %s"
+msgstr "في BAS: %s"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "Came From"
+msgstr "المصدر"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__x_cm_change_waiting
+#: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier__x_cm_state__waiting
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_search
+msgid "Change Waiting for GM"
+msgstr "تعديل بانتظار المدير العام"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__x_mr_client
+msgid "Client Name"
+msgstr "اسم العميل"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "Clients"
+msgstr "العملاء"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "Compared On"
+msgstr "تاريخ المقارنة"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid ""
+"Deliveries to this client from %(day)s count %(new)s; earlier ones keep "
+"%(old)s."
+msgstr ""
+"ردود هذا العميل اعتباراً من %(day)s تحتسب %(new)s؛ وما قبلها يبقى على "
+"%(old)s."
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "In BAS"
+msgstr "في BAS"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+#: model:ir.model.fields.selection,name:KSW_client_multiplier.selection__ksw_client_multiplier__x_cm_state__in_force
+msgid "In Force"
+msgstr "ساري"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__x_cm_since
+msgid "In Force Since, in Words"
+msgstr "ساري منذ، نصاً"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__x_mr_before
+msgid "Multiplier Before, in Words"
+msgstr "الرد المضاعف قبل التعديل، نصاً"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "Multiplier Request"
+msgstr "طلب تعديل الرد المضاعف"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "Next"
+msgstr "التالي"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "No change was ever asked for."
+msgstr "لم يطلب أي تعديل من قبل."
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "No value recorded"
+msgstr "لا قيمة مسجّلة"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "No value was ever recorded for this client."
+msgstr "لم تسجّل أي قيمة لهذا العميل من قبل."
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "Not in BAS: the customer was created in Odoo"
+msgstr "غير موجود في BAS: أنشئ العميل في أودو"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "On"
+msgstr "بتاريخ"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__x_mr_asker_note
+msgid "Requester's Department"
+msgstr "إدارة مقدم الطلب"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "Since"
+msgstr "منذ"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__x_cm_state_note
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier_request__x_mr_state_note
+msgid "Status Remarks"
+msgstr "ملاحظات الحالة"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "The Change"
+msgstr "التعديل"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+#: model_terms:ir.ui.view,arch_db:KSW_client_multiplier.view_client_multiplier_search
+msgid "Weighted"
+msgstr "مضاعف"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "What It Changes"
+msgstr "ما الذي يتغير"
+
+#. module: KSW_client_multiplier
+#: model:ir.model.fields,field_description:KSW_client_multiplier.field_ksw_client_multiplier__x_cm_state
+msgid "Where It Stands"
+msgstr "الوضع الحالي"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "Why"
+msgstr "السبب"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "Why Refused"
+msgstr "سبب الرفض"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "Why Returned"
+msgstr "سبب الإعادة"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "a trip counts once"
+msgstr "الردّة تحتسب مرة واحدة"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "approved request %s"
+msgstr "طلب معتمد %s"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "ask for one"
+msgstr "اطلب تسجيله"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "by %s"
+msgstr "بواسطة %s"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "from %s"
+msgstr "اعتباراً من %s"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "from the start"
+msgstr "من البداية"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "no GM is set"
+msgstr "لم يحدّد مدير عام"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "no value recorded: ask for one"
+msgstr "لا قيمة مسجّلة: اطلب تسجيلها"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "not in BAS"
+msgstr "غير موجود في BAS"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "not sent yet"
+msgstr "لم يرسل بعد"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "other than 1.00"
+msgstr "غير 1.00"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "since %s"
+msgstr "منذ %s"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "to correct and send again"
+msgstr "للتصحيح وإعادة الإرسال"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "was %s"
+msgstr "كان %s"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "with %s"
+msgstr "لدى %s"
+
+#. module: KSW_client_multiplier
+#. odoo-python
+#: code:addons/KSW_client_multiplier/models/multiplier_pages.py:0
+msgid "yours to decide or correct"
+msgstr "لك البتّ فيها أو تصحيحها"
+

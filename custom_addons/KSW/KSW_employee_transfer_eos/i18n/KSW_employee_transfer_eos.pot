@@ -37,7 +37,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/KSW_employee_transfer_eos/models/eos.py:0
 msgid ""
-"End of Service request for <b>%(e)s</b> opened in Time Off (termination date"
+"End of Service request for <b>%(e)s</b> opened in Time Off (last working day"
 " %(d)s): it continues there."
 msgstr ""
 

@@ -15,8 +15,9 @@
                                    options="{'no_create': True}" placeholder="All stock locations"/>
                         </group>
                         <group string="Which Period">
-                            <field name="date_from"/>
-                            <field name="date_to"/>
+                            <field name="period" widget="selection_badge"/>
+                            <field name="date_from" readonly="period != 'custom'" force_save="1"/>
+                            <field name="date_to" readonly="period != 'custom'" force_save="1"/>
                         </group>
                         <group string="Which Movements">
                             <field name="product_ids" widget="many2many_tags"

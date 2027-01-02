@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="KSW_report_kit.Peek">
+        <aside class="o_ksw_rk_peek">
+            <t t-set="row" t-value="state.data"/>
+            <div class="o_ksw_rk_peek_head">
+                <div class="o_ksw_rk_peek_bar">
+                    <span class="o_ksw_rk_peek_kind">
+                        <t t-esc="row.kind"/>
+                        <span t-if="row.chip" class="o_ksw_chip ms-1" t-attf-class="is_{{ row.chip.tone }}"
+                              t-esc="row.chip.text"/>
+                    </span>
+                    <span class="o_ksw_rk_peek_tools">
+                        <button type="button" class="btn btn-light btn-sm" name="previous" title="Previous row"
+                                t-att-disabled="!props.hasPrevious" t-on-click="() => props.onStep(-1)">
+                            <i class="fa fa-chevron-up"/>
+                        </button>
+                        <button type="button" class="btn btn-light btn-sm" name="next" title="Next row"
+                                t-att-disabled="!props.hasNext" t-on-click="() => props.onStep(1)">
+                            <i class="fa fa-chevron-down"/>
+                        </button>
+                        <button type="button" class="btn btn-light btn-sm" name="close" title="Close"
+                                t-on-click="props.onClose">
+                            <i class="fa fa-times"/>
+                        </button>
+                    </span>
+                </div>
+                <div class="o_ksw_rk_peek_title" t-esc="row.title"/>
+                <div class="o_ksw_rk_peek_date" t-esc="row.date"/>
+                <button t-if="row.open" type="button" class="btn btn-primary btn-sm mt-2" name="open"
+                        t-on-click="() => this.open(row.open)">
+                    Open Document
+                </button>
+                <!-- A row that is not a document says where it leads itself:
+                     to its movements, to its count, to the item. -->
+                <div t-if="row.actions and row.actions.length" class="o_ksw_rp_actions">
+                    <button t-foreach="row.actions" t-as="entry" t-key="entry.key" type="button"
+                            class="btn btn-sm" t-att-class="entry.primary ? 'btn-primary' : 'btn-light'"
+                            t-att-name="entry.key" t-att-disabled="state.busy"
+                            t-on-click="() => this.run(entry)" t-esc="entry.label"/>
+                </div>
+            </div>
+
+            <div class="o_ksw_rk_peek_body">
+                <section t-if="row.flow and row.flow.length > 1" class="o_ksw_rk_block">
+                    <h6>Document Flow</h6>
+                    <ol class="o_ksw_rk_flow">
+                        <li t-foreach="row.flow" t-as="doc" t-key="doc.key"
+                            t-att-class="{ is_current: doc.current }">
+                            <span class="o_ksw_rk_flow_kind" t-esc="doc.kind"/>
+                            <a t-if="doc.action and !doc.current" href="#" class="o_ksw_rk_flow_name"
+                               t-on-click.prevent="() => this.open(doc.action)" t-esc="doc.name"/>
+                            <span t-else="" class="o_ksw_rk_flow_name" t-esc="doc.name"/>
+                            <span class="o_ksw_rk_flow_note">
+                                <t t-esc="doc.date"/>
+                                <t t-if="doc.date and doc.status"> · </t>
+                                <t t-esc="doc.status"/>
+                            </span>
+                        </li>
+                    </ol>
+                </section>
+
+                <section t-foreach="row.sections" t-as="section" t-key="section_index"
+                         t-if="section.facts.length" class="o_ksw_rk_block">
+                    <h6 t-esc="section.title"/>
+                    <dl class="o_ksw_rk_facts">
+                        <t t-foreach="section.facts" t-as="fact" t-key="fact_index">
+                            <dt t-esc="fact.label"/>
+                            <dd>
+                                <span t-esc="fact.value"/>
+                                <button t-if="fact.filter" type="button" class="o_ksw_rk_only"
+                                        title="Show only the rows of this one"
+                                        t-on-click="() => this.only(fact.filter)">
+                                    <i class="fa fa-filter"/>
+                                </button>
+                            </dd>
+                        </t>
+                    </dl>
+                </section>
+
+                <!-- The documents behind the row (its last movements...):
+                     the name is a link for whoever may open it. -->
+                <section t-foreach="row.lists or []" t-as="block" t-key="block.key" class="o_ksw_rk_block">
+                    <h6 t-esc="block.title"/>
+                    <t t-call="KSW_report_kit.DocList"/>
+                </section>
+
+                <section t-if="row.siblings and row.siblings.length" class="o_ksw_rk_block">
+                    <h6 t-if="row.siblings_title" t-esc="row.siblings_title"/>
+                    <h6 t-else="">Also on This Document</h6>
+                    <ul class="o_ksw_rk_siblings">
+                        <li t-foreach="row.siblings" t-as="other" t-key="other.id">
+                            <a href="#" t-on-click.prevent="() => props.onSelect(other.id)" t-esc="other.item"/>
+                            <span><t t-esc="other.kind"/> <t t-esc="other.quantity"/></span>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+        </aside>
+    </t>
+
+    <!-- A short list of documents (`block`): the name is a link for whoever
+         may open it, or a step of its own (`method`, asked of the server when
+         pressed). Drawn by a component that has `open(action)` and
+         `run(entry)`: the opened row, an item's own page. -->
+    <t t-name="KSW_report_kit.DocList">
+        <ul t-if="block.lines.length" class="o_ksw_rk_docs">
+            <li t-foreach="block.lines" t-as="line" t-key="line.key">
+                <div class="o_ksw_rk_doc_line">
+                    <a t-if="line.action or line.method" href="#" dir="auto"
+                       t-on-click.prevent="() => this.run(line)" t-esc="line.name"/>
+                    <span t-else="" dir="auto" t-esc="line.name"/>
+                    <span t-esc="line.value"/>
+                </div>
+                <div t-if="line.note" class="o_ksw_rk_doc_note">
+                    <span t-att-class="{ is_bad: line.tone === 'bad', is_warn: line.tone === 'warn' }"
+                          t-esc="line.note"/>
+                </div>
+            </li>
+        </ul>
+        <div t-elif="block.empty" class="o_ksw_rp_note" t-esc="block.empty"/>
+        <!-- What the list left out, and (`more_entry`) the way to all of it. -->
+        <div t-if="block.more" class="o_ksw_rp_note o_ksw_rk_more">
+            <a t-if="block.more_entry" href="#" t-on-click.prevent="() => this.run(block.more_entry)"
+               t-esc="block.more"/>
+            <t t-else="" t-esc="block.more"/>
+        </div>
+    </t>
+
+    <!-- The frame of the panel on a report page: the page draws the body. -->
+    <t t-name="KSW_report_kit.Panel">
+        <aside class="o_ksw_rk_peek o_ksw_rp_panel">
+            <div class="o_ksw_rk_peek_head">
+                <div class="o_ksw_rk_peek_bar">
+                    <span class="o_ksw_rk_peek_kind">
+                        <t t-esc="props.kind"/>
+                        <span t-if="props.chip" class="o_ksw_chip ms-1" t-attf-class="is_{{ props.chip.tone }}"
+                              t-esc="props.chip.text"/>
+                    </span>
+                    <span class="o_ksw_rk_peek_tools">
+                        <button type="button" class="btn btn-light btn-sm" name="previous" title="Previous row"
+                                t-att-disabled="!props.hasPrevious" t-on-click="() => props.onStep(-1)">
+                            <i class="fa fa-chevron-up"/>
+                        </button>
+                        <button type="button" class="btn btn-light btn-sm" name="next" title="Next row"
+                                t-att-disabled="!props.hasNext" t-on-click="() => props.onStep(1)">
+                            <i class="fa fa-chevron-down"/>
+                        </button>
+                        <button type="button" class="btn btn-light btn-sm" name="close" title="Close"
+                                t-on-click="props.onClose">
+                            <i class="fa fa-times"/>
+                        </button>
+                    </span>
+                </div>
+                <div class="o_ksw_rk_peek_title" dir="auto" t-esc="props.title"/>
+                <div t-if="props.subtitle" class="o_ksw_rk_peek_date" t-esc="props.subtitle"/>
+                <div t-if="props.slots and props.slots.actions" class="o_ksw_rp_actions">
+                    <t t-slot="actions"/>
+                </div>
+            </div>
+            <div class="o_ksw_rk_peek_body">
+                <t t-slot="default"/>
+            </div>
+        </aside>
+    </t>
+
+</templates>

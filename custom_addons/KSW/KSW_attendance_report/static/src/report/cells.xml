@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="KSW_attendance_report.StatusCell">
+        <div class="o_ksw_cell">
+            <div class="o_ksw_cell_main">
+                <span t-if="label" class="o_ksw_chip" t-attf-class="is_{{ tone }}" t-esc="label"/>
+            </div>
+            <div class="o_ksw_cell_sub o_ksw_cell_text" t-att-title="note" t-esc="note"/>
+        </div>
+    </t>
+
+    <t t-name="KSW_attendance_report.PunchesCell">
+        <div class="o_ksw_cell">
+            <div class="o_ksw_cell_main" t-esc="punches"/>
+            <div class="o_ksw_cell_sub">
+                <t t-if="planned"><span class="o_ksw_cell_tag">Planned</span> <t t-esc="planned"/></t>
+            </div>
+        </div>
+    </t>
+
+</templates>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="KSW_report_kit.Band">
+        <div class="o_ksw_rk_banner">
+            <!-- A list that is not a run (the items themselves) has no
+                 selection to state. -->
+            <div t-if="wizardId or state.selection.length" class="o_ksw_rk_selection">
+                <span t-foreach="state.selection" t-as="pick" t-key="pick_index" class="o_ksw_rk_pick">
+                    <span class="o_ksw_rk_pick_label" t-esc="pick.label"/> <b t-esc="pick.value"/>
+                </span>
+                <button t-if="wizardId" type="button" class="btn btn-link btn-sm o_ksw_rk_change"
+                        t-on-click="changeSelection">
+                    <i class="fa fa-sliders me-1"/>Change Selection
+                </button>
+            </div>
+            <div t-if="state.summary" class="o_ksw_rk_figures">
+                <t t-foreach="figures" t-as="figure" t-key="figure.key">
+                    <button t-if="figure.filter" type="button" class="o_ksw_rk_figure is_action"
+                            t-att-name="figure.filter"
+                            t-attf-class="{{ isOn(figure.filter) ? 'is_active' : '' }} {{ toneOf(figure) }}"
+                            t-on-click="() => this.toggle(figure.filter)">
+                        <t t-call="KSW_report_kit.Figure"/>
+                    </button>
+                    <div t-else="" class="o_ksw_rk_figure" t-att-class="toneOf(figure)">
+                        <t t-call="KSW_report_kit.Figure"/>
+                    </div>
+                </t>
+                <div t-if="shortcuts.length" class="o_ksw_rk_shortcuts">
+                    <button t-foreach="shortcuts" t-as="shortcut" t-key="shortcut.key"
+                            type="button" class="o_ksw_rk_shortcut"
+                            t-att-class="{ is_active: isOn(shortcut.filter) }"
+                            t-on-click="() => this.toggle(shortcut.filter)">
+                        <t t-esc="shortcut.label"/> <b t-esc="shortcut.count"/>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <!-- One figure: its label, then each of its lines (a second currency is a
+         second line); the note sits beside the first. -->
+    <t t-name="KSW_report_kit.Figure">
+        <div class="o_ksw_rk_figure_label" t-esc="figure.label"/>
+        <t t-if="figure.values.length">
+            <div t-foreach="figure.values" t-as="value" t-key="value_index"
+                 class="o_ksw_rk_figure_line" t-att-title="figure.title">
+                <span class="o_ksw_rk_figure_value">
+                    <t t-esc="value.text"/> <small t-if="value.unit" t-esc="value.unit"/>
+                </span>
+                <span t-if="value_first and figure.note" class="o_ksw_rk_figure_note" t-esc="figure.note"/>
+            </div>
+        </t>
+        <div t-else="" class="o_ksw_rk_figure_line">
+            <span class="o_ksw_rk_figure_value is_none">None</span>
+        </div>
+    </t>
+
+</templates>

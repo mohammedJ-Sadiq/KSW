@@ -289,4 +289,22 @@
         <field name="perm_unlink" eval="False"/>
     </record>
 
+    <!-- Billing settles every branch's cash month, so it reads every dispatch.
+         Read only: a dispatch is the desk's. -->
+    <record id="rule_water_dispatch_billing" model="ir.rule">
+        <field name="name">Dispatches: all (billing)</field>
+        <field name="model_id" ref="model_ksw_water_dispatch"/>
+        <field name="groups" eval="[(4, ref('group_water_billing'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_water_cash_settlement_company" model="ir.rule">
+        <field name="name">Cash settlements: allowed companies</field>
+        <field name="model_id" ref="model_ksw_water_cash_settlement"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
 </odoo>

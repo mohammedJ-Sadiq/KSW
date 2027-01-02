@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Payments and Analytic Items as worklists (Jan 2027), on the report
+         kit like the invoice lists: the number with its day, who and what
+         for, the amount, a status. The columns they replace stay in the
+         list, hidden, for whoever wants one back. -->
+
+    <!-- ============================================================
+         Payments (Customer Payments, Vendor Payments, All Payments)
+         ============================================================ -->
+    <record id="view_account_payment_tree_ksw_worklist" model="ir.ui.view">
+        <field name="name">account.payment.list.ksw.worklist</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_tree"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="/list" position="attributes">
+                <attribute name="js_class">ksw_report_list</attribute>
+                <attribute name="default_order">date desc, id desc</attribute>
+            </xpath>
+            <field name="date" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <!-- The headings are named here: core's Arabic for them is the
+                 word-for-word one («عدد» for Number). -->
+            <field name="name" position="attributes">
+                <attribute name="string">Number</attribute>
+                <attribute name="widget">ksw_rk_document</attribute>
+                <attribute name="options">{'open': 'action_open_payment', 'sub': ['x_pp_when'], 'width': 176}</attribute>
+            </field>
+            <field name="name" position="after">
+                <field name="x_pp_when" column_invisible="1"/>
+                <field name="x_pp_party_note" column_invisible="1"/>
+                <field name="x_pp_journal_note" column_invisible="1"/>
+                <field name="x_pp_amount_note" column_invisible="1"/>
+                <field name="x_pp_stage_tone" column_invisible="1"/>
+                <field name="x_pp_stage_note" column_invisible="1"/>
+
+                <field name="x_pp_party" string="Customer" widget="ksw_rk_stack"
+                       options="{'sub': ['x_pp_party_note'], 'bare': True, 'wrap': True, 'width': [290],
+                                 'hide_grouped': 'partner_id'}"/>
+                <field name="x_pp_journal" string="Journal" widget="ksw_rk_stack"
+                       options="{'sub': ['x_pp_journal_note'], 'bare': True, 'wrap': True, 'width': [230],
+                                 'hide_grouped': 'journal_id'}"/>
+            </field>
+            <field name="journal_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="payment_method_line_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="partner_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="x_bas_document" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <!-- The amount in the payment's own currency, for who works in
+                 several: the opened row says it when it is not the company's. -->
+            <xpath expr="//field[@name='amount_signed'][@groups='base.group_multi_currency']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <field name="amount_company_currency_signed" position="attributes">
+                <attribute name="string">Amount</attribute>
+                <attribute name="widget">ksw_rk_amount</attribute>
+                <attribute name="options">{'currency': 'company_currency_id', 'note': 'x_pp_amount_note', 'width': 150}</attribute>
+            </field>
+            <field name="state" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="state" position="after">
+                <field name="x_pp_stage" string="Status" widget="ksw_rk_status"
+                       options="{'tone': 'x_pp_stage_tone', 'note': 'x_pp_stage_note', 'width': 190}"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- The two lists made from it name the other side their own way. -->
+    <record id="view_account_supplier_payment_tree_ksw_worklist" model="ir.ui.view">
+        <field name="name">account.supplier.payment.list.ksw.worklist</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_supplier_payment_tree"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <field name="x_pp_party" position="attributes">
+                <attribute name="string">Vendor</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_account_various_payment_tree_ksw_worklist" model="ir.ui.view">
+        <field name="name">account.various.payment.list.ksw.worklist</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_various_payment_tree"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <field name="x_pp_party" position="attributes">
+                <attribute name="string">Partner</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_account_payment_search_ksw_worklist" model="ir.ui.view">
+        <field name="name">account.payment.search.ksw.worklist</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_search"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <filter name="reconciled" position="after">
+                <filter string="On Account" name="ksw_on_account"
+                        domain="[('state', 'in', ('in_process', 'paid')), ('is_reconciled', '=', False), ('move_id', '!=', False)]"/>
+            </filter>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         Analytic Items
+         ============================================================ -->
+    <record id="view_account_analytic_line_tree_ksw_worklist" model="ir.ui.view">
+        <field name="name">account.analytic.line.list.ksw.worklist</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="analytic.view_account_analytic_line_tree"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="/list" position="attributes">
+                <attribute name="js_class">ksw_analytic_list</attribute>
+            </xpath>
+            <field name="date" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="name" position="before">
+                <field name="x_ap_when" column_invisible="1"/>
+                <field name="x_ap_account" column_invisible="1"/>
+                <field name="x_ap_centre_note" column_invisible="1"/>
+
+                <field name="x_ap_entry" string="Entry" widget="ksw_rk_document"
+                       options="{'open': 'action_open_entry', 'sub': ['x_ap_when'], 'width': 168}"/>
+            </field>
+            <field name="name" position="attributes">
+                <attribute name="widget">ksw_rk_stack</attribute>
+                <attribute name="options">{'sub': ['x_ap_account'], 'bare': True, 'wrap': True, 'width': [330]}</attribute>
+            </field>
+            <field name="name" position="after">
+                <field name="x_ap_centre" string="Cost Centre" widget="ksw_rk_stack"
+                       options="{'sub': ['x_ap_centre_note'], 'bare': True, 'wrap': True, 'width': [230]}"/>
+                <field name="x_ap_party" string="Partner" widget="ksw_rk_stack"
+                       options="{'bare': True, 'wrap': True, 'width': [210], 'hide_grouped': 'partner_id'}"/>
+            </field>
+            <!-- One column per analytic plan follows this one, made from it
+                 (account.analytic.line._patch_view): hidden here, they are
+                 hidden with it. The Cost Centre column says which are filled. -->
+            <field name="account_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <xpath expr="//field[@name='company_id'][@optional]" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <field name="amount" position="attributes">
+                <attribute name="string">Amount</attribute>
+                <attribute name="widget">ksw_rk_amount</attribute>
+                <attribute name="options">{'currency': 'currency_id', 'width': 140}</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_account_analytic_line_filter_ksw_worklist" model="ir.ui.view">
+        <field name="name">account.analytic.line.search.ksw.worklist</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="analytic.view_account_analytic_line_filter"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <filter name="month" position="before">
+                <filter string="Revenue" name="ksw_revenue" domain="[('amount', '&gt;', 0)]"/>
+                <filter string="Costs" name="ksw_costs" domain="[('amount', '&lt;', 0)]"/>
+                <separator/>
+            </filter>
+        </field>
+    </record>
+</odoo>

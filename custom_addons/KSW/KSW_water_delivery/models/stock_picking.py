@@ -120,8 +120,9 @@ class StockPicking(models.Model):
         'hr.employee', string='Driver', index=True, copy=False,
         help='The driver who delivered the load and collected the signature.',
     )
+    # Indexed: Fleet Management reads each tanker's last deliveries from here.
     x_vehicle_id = fields.Many2one(
-        'ksw.fleet.vehicle', string='Tanker', copy=False,
+        'ksw.fleet.vehicle', string='Tanker', index=True, copy=False,
     )
     # `stock.picking` carries a `signature` image but -- unlike `sale.order` --
     # no record of who signed it or when. The paper note has both, so we keep

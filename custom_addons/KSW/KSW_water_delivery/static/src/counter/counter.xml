@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- The choices of a field as buttons: the name, and its code under it
+         when the name came with one ("[11006] Sweet water"). -->
+    <t t-name="KSW_water_delivery.Choice">
+        <div class="o_ksw_wd_choices" role="radiogroup">
+            <span t-if="props.readonly" class="o_ksw_wd_choice_said" t-esc="string"/>
+            <t t-else="">
+                <button t-foreach="choices" t-as="choice" t-key="choice.value"
+                        type="button" class="o_ksw_wd_choice" role="radio"
+                        t-att-class="{ is_on: value === choice.value }"
+                        t-att-aria-checked="value === choice.value ? 'true' : 'false'"
+                        t-att-data-value="stringify(choice.value)"
+                        t-on-click="() => this.pick(choice.value)">
+                    <span class="o_ksw_wd_choice_name" t-esc="choice.name"/>
+                    <span t-if="choice.code" class="o_ksw_wd_choice_code" t-esc="choice.code"/>
+                </button>
+                <span t-if="!choices.length and props.placeholder"
+                      class="o_ksw_wd_choice_none" t-esc="props.placeholder"/>
+            </t>
+        </div>
+    </t>
+
+    <!-- Cash, or on account. -->
+    <t t-name="KSW_water_delivery.Pay">
+        <div class="o_ksw_wd_choices" role="radiogroup">
+            <button t-foreach="choices" t-as="choice" t-key="choice.name"
+                    type="button" class="o_ksw_wd_choice" role="radio"
+                    t-att-class="{ is_on: value === choice.value }"
+                    t-att-aria-checked="value === choice.value ? 'true' : 'false'"
+                    t-att-data-value="choice.value ? 'cash' : 'account'"
+                    t-att-disabled="props.readonly"
+                    t-on-click="() => this.pick(choice.value)">
+                <span class="o_ksw_wd_choice_name" t-esc="choice.name"/>
+            </button>
+        </div>
+    </t>
+
+    <!-- A quantity: the figure with its unit, and the usual quantities one
+         click away. The small buttons are for the mouse: Tab goes from the
+         figure straight to the next field. -->
+    <t t-name="KSW_water_delivery.Quantity">
+        <div class="o_ksw_wd_qty">
+            <div class="o_ksw_wd_qty_line">
+                <FloatField t-props="floatProps"/>
+                <div t-if="canTrips and !props.readonly" class="o_ksw_wd_units" role="radiogroup">
+                    <button type="button" class="o_ksw_wd_unit" tabindex="-1" role="radio"
+                            t-att-class="{ is_on: !inTrips }" data-unit="product"
+                            t-on-click="() => this.setTrips(false)" t-esc="unit"/>
+                    <button type="button" class="o_ksw_wd_unit" tabindex="-1" role="radio"
+                            t-att-class="{ is_on: inTrips }" data-unit="trip"
+                            t-on-click="() => this.setTrips(true)" t-esc="tripsLabel"/>
+                </div>
+                <span t-else="" class="o_ksw_wd_unit_name" t-esc="inTrips ? tripsLabel : unit"/>
+                <span t-if="volume" class="o_ksw_wd_qty_volume">= <t t-esc="volume"/></span>
+            </div>
+            <div t-if="usual.length and !props.readonly" class="o_ksw_wd_usual">
+                <button t-foreach="usual" t-as="quantity" t-key="quantity"
+                        type="button" class="o_ksw_wd_usual_qty" tabindex="-1"
+                        t-att-class="{ is_on: quantity === value }"
+                        t-att-data-qty="quantity"
+                        t-on-click="() => this.set(quantity)" t-esc="text(quantity)"/>
+            </div>
+        </div>
+    </t>
+
+</templates>

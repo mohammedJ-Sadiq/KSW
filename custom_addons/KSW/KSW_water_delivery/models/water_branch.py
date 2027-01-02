@@ -36,12 +36,13 @@ class StockWarehouse(models.Model):
     x_cash_journal_id = fields.Many2one(
         'account.journal', string='Cash Till', copy=False,
         domain="[('type', '=', 'cash')]",
-        help='Where the dispatcher\'s cash goes: the branch till.')
+        help='The branch till. The month-end cash settlement is booked to its account.')
+    # Unused since Dec 2026 (cash sales are settled monthly, not invoiced). Kept
+    # because migration 19.0.1.23.0 writes it.
     x_cash_sale_journal_id = fields.Many2one(
         'account.journal', string='Cash Sales Journal', copy=False,
         domain="[('type', '=', 'sale')]",
-        help='The journal cash sales are invoiced in. Empty uses the company\'s '
-             'Cash Sales (CSAL) journal.')
+        help='No longer used: cash sales are booked by the month-end settlement.')
     x_water_picking_type_ids = fields.One2many(
         'stock.picking.type', 'warehouse_id', string='Water Delivery Settings',
         domain=[('x_is_water_delivery', '=', True)])

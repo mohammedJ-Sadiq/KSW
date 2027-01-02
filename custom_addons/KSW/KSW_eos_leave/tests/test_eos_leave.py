@@ -18,7 +18,8 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase
 
 
-class TestEosLeave(TransactionCase):
+class EosCase(TransactionCase):
+    """Fixture and helpers shared by the EOS tests."""
 
     @classmethod
     def setUpClass(cls):
@@ -137,6 +138,9 @@ class TestEosLeave(TransactionCase):
             'res_id': leave.id,
         })
         leave.sudo().write({'x_attachment_ids': [(4, att.id)]})
+
+
+class TestEosLeave(EosCase):
 
     # ==================================================================
     # Leave creation

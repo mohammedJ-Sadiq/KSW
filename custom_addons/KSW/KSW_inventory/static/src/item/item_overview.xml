@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="KSW_inventory.ItemOverview">
+        <div t-if="shown" class="o_ksw_item_overview">
+            <div t-if="state.data.figures.length" class="o_ksw_rk_figures o_ksw_item_figures">
+                <div t-foreach="state.data.figures" t-as="figure" t-key="figure.key"
+                     class="o_ksw_rk_figure" t-att-class="toneOf(figure)" t-att-name="figure.key">
+                    <t t-call="KSW_report_kit.Figure"/>
+                </div>
+            </div>
+            <div t-if="state.data.lists.length" class="o_ksw_item_lists">
+                <section t-foreach="state.data.lists" t-as="block" t-key="block.key"
+                         class="o_ksw_card o_ksw_item_list" t-att-name="block.key">
+                    <div class="o_ksw_card_title">
+                        <span t-esc="block.title"/>
+                        <a t-if="block.link" href="#" class="o_ksw_item_link"
+                           t-on-click.prevent="() => this.run(block.link)" t-esc="block.link.label"/>
+                    </div>
+                    <t t-call="KSW_report_kit.DocList"/>
+                </section>
+            </div>
+        </div>
+    </t>
+
+</templates>

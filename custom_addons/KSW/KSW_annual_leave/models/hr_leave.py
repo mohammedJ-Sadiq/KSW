@@ -337,11 +337,18 @@ class HrLeave(models.Model):
         """
         return self._is_annual_leave(leave)
 
+    def _ksw_first_day_away(self):
+        """First day the employee is no longer at work: salary, attendance and
+        service run up to the day before. The request's own first day, except
+        an end of service, whose date is the last day worked (KSW_eos_leave)."""
+        self.ensure_one()
+        return self.request_date_from
+
     def _balance_panel_as_of(self, leave):
         """Date the panel's balance figure is accrued up to (None = today).
 
         An ordinary request is judged on today's accrual. KSW_eos_leave pins
-        it to the termination date so the panel shows the same figure
+        it to the last working day so the panel shows the same figure
         ``_build_vacation_input_lines`` settles as VACATION_BAL, rather than
         drifting upward every day the request sits in the chain.
         """
@@ -3326,7 +3333,7 @@ class HrLeave(models.Model):
             sub.append(self.env._('Nationality: %(country)s', country=emp.country_id.name or '—'))
             facts = [(self.env._('Type'), rec.holiday_status_id.name or '—')]
             if getattr(rec, 'x_is_eos_leave', False):
-                facts.append((self.env._('Termination Date'), day(rec.request_date_from)))
+                facts.append((self.env._('Last Working Day'), day(rec.request_date_from)))
             elif rec._ksw_time_off_measure() != 'days':
                 facts += rec._ksw_hour_facts(day)
             else:
@@ -3868,7 +3875,7 @@ class HrLeave(models.Model):
                 continue
             lines = Line.search([
                 ('sheet_id.employee_id', '=', emp.id),
-                ('date', '>=', leave.request_date_from),
+                ('date', '>=', leave._ksw_first_day_away()),
                 ('date', '<=', leave.request_date_to),
                 ('is_workday', '=', True),
                 ('is_attended', '=', True),

@@ -19,46 +19,121 @@
         </field>
     </record>
 
-    <!-- Water Delivery > Fleet Management: where dispatch sets each driver's
-         clients, the branch and the trip volume. The driver is shown, not
-         chosen: it changes in Vehicle Custody.
+    <!-- Water Delivery > Fleet Management: the tankers as a worklist, on the
+         report kit's screen (models/water_tankers.py).
 
-         Editable in the list on purpose: setting up 370 vehicles one form at
-         a time is the job nobody would finish. Only the columns that are
-         dispatch's are editable, and `ksw.fleet.vehicle.write` enforces the
-         same ones for a user without HR rights, since a list's `readonly` is
-         cosmetic against an RPC. The Clients column is the DRIVER's list:
-         saved onto him, and it follows him to another tanker. -->
+         Above the list, how many tankers can deliver and what stops the
+         others; each figure narrows the list to its own. A row says a tanker
+         in two lines a column, and a click on it opens the tanker beside the
+         list: what is missing and who fixes it, the driver, his clients one
+         by one, the last deliveries.
+
+         Still editable in the list, and on purpose: setting up 370 vehicles
+         one form at a time is the job nobody would finish. The two simple
+         things (branch, trip volume) are changed in the row, and for several
+         tankers at once by ticking them first (multi_edit). A driver's clients
+         are a list, not a cell: they open in the Set Up dialog. Only what is
+         dispatch's can be changed, and `ksw.fleet.vehicle.write` enforces the
+         same for a user without HR rights, since a list's `readonly` is
+         cosmetic against an RPC. The driver is shown, never chosen: he is
+         handed a vehicle in Vehicle Custody.
+
+         Order: the status is stored so that its keys sort as the page should
+         read (what needs the supervisor, what works, what stands). -->
     <record id="view_water_tanker_list" model="ir.ui.view">
         <field name="name">ksw.fleet.vehicle.list.water.tankers</field>
         <field name="model">ksw.fleet.vehicle</field>
         <field name="priority">90</field>
         <field name="arch" type="xml">
-            <list editable="bottom" create="0" delete="0"
-                  decoration-muted="not driver_id">
-                <field name="name" readonly="1"/>
-                <field name="state" widget="badge" readonly="1" optional="hide"
-                       decoration-success="state == 'confirmed'" decoration-warning="state == 'draft'"/>
-                <field name="vehicle_type" readonly="1"/>
-                <field name="plate_number" readonly="1"/>
+            <list js_class="ksw_water_tankers" editable="bottom" multi_edit="1"
+                  create="0" delete="0" default_order="x_water_state, name"
+                  decoration-muted="x_water_state in ('standing', 'tedder', 'vehicle')">
+                <!-- Carried for the cells; never columns of their own. -->
+                <field name="x_wt_driver" column_invisible="1"/>
+                <field name="x_wt_driver_note" column_invisible="1"/>
+                <field name="x_wt_clients_note" column_invisible="1"/>
+                <field name="x_wt_clients_tone" column_invisible="1"/>
+                <field name="x_wt_last_note" column_invisible="1"/>
+                <field name="x_wt_can_set_up" column_invisible="1"/>
+
+                <field name="name" string="Tanker" readonly="1" widget="ksw_rk_stack"
+                       options="{'sub': ['vehicle_type', 'plate_number'], 'bare': True, 'width': 170}"/>
                 <!-- Read only for everyone: the driver is handed a vehicle in
                      Vehicle Custody (handover, inspection, TAMM), never here. -->
-                <field name="driver_id" string="Driver" readonly="1"
-                       options="{'no_open': True}"/>
+                <field name="driver_id" string="Driver" readonly="1" widget="ksw_rk_stack"
+                       options="{'sub': ['x_wt_driver_note'], 'bare': True, 'fallback': 'x_wt_driver', 'width': [220]}"/>
                 <field name="x_picking_type_id" string="Branch"
+                       readonly="not x_wt_can_set_up" width="214px"
                        options="{'no_create': True, 'no_open': True}"/>
-                <field name="x_driver_client_ids" string="Clients"
-                       widget="many2many_tags"
-                       options="{'no_create': True}"
-                       context="{'res_partner_search_mode': 'customer'}"
-                       readonly="not driver_id"/>
-                <field name="x_capacity_m3"/>
+                <field name="x_capacity_m3" string="Trip (m³)"
+                       widget="ksw_wt_volume" readonly="not x_wt_can_set_up" width="92px"/>
+                <!-- The DRIVER's list: saved onto him, and it follows him to
+                     another tanker. -->
+                <field name="x_wt_clients" string="Clients" widget="ksw_wt_clients"
+                       options="{'width': 130}"/>
+                <field name="x_wt_last" string="Last Delivery" widget="ksw_rk_stack"
+                       options="{'sub': ['x_wt_last_note'], 'bare': True, 'width': 124}"/>
+                <!-- Wide enough for the longest status in Arabic. -->
+                <field name="x_water_state" string="Status" widget="badge" readonly="1" width="128px"
+                       decoration-success="x_water_state == 'ready'"
+                       decoration-warning="x_water_state in ('gap_branch', 'gap_double', 'gap_login')"/>
+
+                <!-- The wide table, one tick away. -->
+                <field name="vehicle_type" readonly="1" optional="hide"/>
+                <field name="plate_number" readonly="1" optional="hide"/>
                 <!-- The vehicle's cost centre is accounting's (BAS), shown only. -->
-                <field name="x_analytic_account_id" optional="show" readonly="1"/>
+                <field name="x_analytic_account_id" readonly="1" optional="hide"/>
                 <field name="x_tanker_group_ids" string="Groups" widget="many2many_tags"
-                       readonly="1" optional="show"/>
-                <field name="state" column_invisible="1"/>
+                       readonly="1" optional="hide"/>
+                <field name="state" widget="badge" readonly="1" optional="hide"
+                       decoration-success="state == 'confirmed'" decoration-warning="state == 'draft'"/>
             </list>
+        </field>
+    </record>
+
+    <!-- Set Up: what dispatch keeps on one tanker, with room for a list of
+         clients. Opened from the Clients cell and from the opened row; never
+         the page of a vehicle (that is KSW_fleet's form). -->
+    <record id="view_water_tanker_setup_form" model="ir.ui.view">
+        <field name="name">ksw.fleet.vehicle.form.water.tanker.setup</field>
+        <field name="model">ksw.fleet.vehicle</field>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0" duplicate="0">
+                <field name="x_wt_can_set_up" invisible="1"/>
+                <group>
+                    <group>
+                        <field name="name" string="Tanker" readonly="1"/>
+                        <field name="driver_id" string="Driver" readonly="1"
+                               options="{'no_open': True}"/>
+                    </group>
+                    <group>
+                        <field name="x_picking_type_id" string="Branch"
+                               readonly="not x_wt_can_set_up"
+                               options="{'no_create': True, 'no_open': True}"/>
+                        <field name="x_capacity_m3" readonly="not x_wt_can_set_up"/>
+                    </group>
+                </group>
+                <div class="text-muted mb-2" invisible="driver_id">
+                    No driver: the clients belong to the driver, who is handed this tanker in Vehicle Custody.
+                </div>
+                <group string="The Driver's Own Clients" invisible="not driver_id">
+                    <field name="x_driver_client_ids" nolabel="1" colspan="2"
+                           widget="many2many_tags"
+                           readonly="not x_wt_can_set_up"
+                           options="{'no_create': True}"
+                           context="{'res_partner_search_mode': 'customer'}"
+                           placeholder="Leave empty: he delivers to every client of his branch"/>
+                    <div colspan="2" class="text-muted">
+                        The list is the driver's: it follows him to another tanker. A client with no price of its own is not offered by the driver app.
+                    </div>
+                </group>
+                <footer>
+                    <button string="Save" special="save" class="btn-primary"
+                            invisible="not x_wt_can_set_up" data-hotkey="q"/>
+                    <button string="Discard" special="cancel" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
         </field>
     </record>
 
@@ -68,13 +143,18 @@
         <field name="priority">90</field>
         <field name="arch" type="xml">
             <search>
-                <field name="name" string="Fleet No."/>
-                <field name="plate_number"/>
+                <field name="name" string="Tanker"
+                       filter_domain="['|', ('name', 'ilike', self), ('plate_number', 'ilike', self)]"/>
                 <field name="driver_id" string="Driver"/>
+                <field name="x_picking_type_id" string="Branch"/>
                 <filter string="Waiting for Me" name="filter_waiting_for_me" domain="[('x_is_pending_my_action', '=', True)]"/>
                 <separator/>
-                <filter name="no_driver" string="No Driver" domain="[('driver_id', '=', False)]"/>
-                <filter name="has_driver" string="Assigned" domain="[('driver_id', '!=', False)]"/>
+                <!-- The figures above the list are these four. -->
+                <filter name="ready" string="Ready" domain="[('x_water_state', '=', 'ready')]"/>
+                <filter name="to_set_up" string="To Set Up"
+                        domain="[('x_water_state', 'in', ('gap_branch', 'gap_double', 'gap_login'))]"/>
+                <filter name="no_driver" string="No Driver" domain="[('x_water_state', '=', 'standing')]"/>
+                <filter name="has_driver" string="With a Driver" domain="[('driver_id', '!=', False)]"/>
                 <separator/>
                 <filter name="no_branch" string="No Branch" domain="[('x_picking_type_id', '=', False)]"/>
                 <filter name="no_capacity" string="No Trip Volume" domain="[('x_capacity_m3', '=', 0)]"/>
@@ -82,6 +162,7 @@
                 <filter name="trailer" string="Trailers" domain="[('vehicle_type', '=', 'trailer')]"/>
                 <filter name="isuzu" string="Isuzu" domain="[('vehicle_type', '=', 'isuzu')]"/>
                 <separator/>
+                <filter name="group_status" string="Status" context="{'group_by': 'x_water_state'}"/>
                 <filter name="group_branch" string="Branch" context="{'group_by': 'x_picking_type_id'}"/>
                 <filter name="group_type" string="Type" context="{'group_by': 'vehicle_type'}"/>
                 <filter name="group_tanker_group" string="Tanker Group" context="{'group_by': 'x_tanker_group_ids'}"/>
@@ -105,13 +186,12 @@
         <field name="context">{'ksw_water_tanker_assign': True}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_empty_folder">No tankers.</p>
-            <p>Set each tanker's branch, trip volume and its driver's clients
-               here. The driver is handed a vehicle in Vehicle Custody (Change a
-               Driver); the Water app then uses that tanker automatically.</p>
             <p>You see the tankers in your tanker groups. If one is missing,
                ask the Employees administrator to add it to one of your groups.</p>
-            <p>The Clients column is the driver's usual client list. Leave it
-               empty and he sees every client his branch serves.</p>
+            <p>A tanker's branch and trip volume are changed in its row; its
+               driver's clients under Set Up. The driver is handed a vehicle in
+               Vehicle Custody (Change a Driver); the Water app then uses that
+               tanker automatically.</p>
         </field>
     </record>
 

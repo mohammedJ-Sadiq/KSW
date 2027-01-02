@@ -322,12 +322,13 @@ class KswAttendanceSheet(models.Model):
         approved 16-day sick leave blocked the month until it was marked
         absent, i.e. until 16 paid days were deducted. Unpaid leave,
         extensions and annual vacations (paid by their own payslip) lock
-        the sheet; an EOS day stays absent as it always has.
+        the sheet. The last working day of an end of service is worked.
         """
         Leave = self.env['hr.leave']
         return super()._approved_leaves().filtered(
             lambda l: Leave._locks_attendance_sheet(l)
-            or getattr(l, 'x_is_eos_leave', False))
+            or (getattr(l, 'x_is_eos_leave', False)
+                and l._ksw_first_day_away() <= l.request_date_to))
 
     def _covered_line_vals(self, leave, day):
         """Lock a day born absent exactly as the leave would have locked it.

@@ -1,0 +1,118 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* KSW_report_kit
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-30 18:02+0000\n"
+"PO-Revision-Date: 2026-12-30 18:02+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar_001\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: KSW_report_kit
+#. odoo-python
+#: code:addons/KSW_report_kit/models/report_mixin.py:0
+msgid "%(from)s to %(to)s"
+msgstr "من %(from)s إلى %(to)s"
+
+#. module: KSW_report_kit
+#. odoo-python
+#: code:addons/KSW_report_kit/models/report_mixin.py:0
+msgid "%(names)s and %(count)s more"
+msgstr "%(names)s و%(count)s أخرى"
+
+#. module: KSW_report_kit
+#. odoo-javascript
+#: code:addons/KSW_report_kit/static/src/kit/peek.xml:0
+msgid "Also on This Document"
+msgstr "في المستند نفسه أيضاً"
+
+#. module: KSW_report_kit
+#. odoo-javascript
+#: code:addons/KSW_report_kit/static/src/kit/band.js:0
+#: code:addons/KSW_report_kit/static/src/kit/band.xml:0
+msgid "Change Selection"
+msgstr "تغيير الاختيار"
+
+#. module: KSW_report_kit
+#. odoo-javascript
+#: code:addons/KSW_report_kit/static/src/kit/peek.xml:0
+msgid "Close"
+msgstr "إغلاق"
+
+#. module: KSW_report_kit
+#: model:ir.model.fields,field_description:KSW_report_kit.field_ksw_report_line_mixin__display_name
+#: model:ir.model.fields,field_description:KSW_report_kit.field_ksw_report_wizard_mixin__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: KSW_report_kit
+#. odoo-javascript
+#: code:addons/KSW_report_kit/static/src/kit/peek.xml:0
+msgid "Document Flow"
+msgstr "تسلسل المستندات"
+
+#. module: KSW_report_kit
+#: model:ir.model.fields,field_description:KSW_report_kit.field_ksw_report_line_mixin__id
+#: model:ir.model.fields,field_description:KSW_report_kit.field_ksw_report_wizard_mixin__id
+msgid "ID"
+msgstr "المُعرف"
+
+#. module: KSW_report_kit
+#. odoo-javascript
+#: code:addons/KSW_report_kit/static/src/kit/peek.xml:0
+msgid "Next row"
+msgstr "السطر التالي"
+
+#. module: KSW_report_kit
+#. odoo-javascript
+#: code:addons/KSW_report_kit/static/src/kit/band.xml:0
+msgid "None"
+msgstr "لا يوجد"
+
+#. module: KSW_report_kit
+#. odoo-javascript
+#: code:addons/KSW_report_kit/static/src/kit/peek.xml:0
+msgid "Open Document"
+msgstr "فتح المستند"
+
+#. module: KSW_report_kit
+#. odoo-python
+#: code:addons/KSW_report_kit/models/report_mixin.py:0
+msgid "Period"
+msgstr "الفترة"
+
+#. module: KSW_report_kit
+#. odoo-javascript
+#: code:addons/KSW_report_kit/static/src/kit/peek.xml:0
+msgid "Previous row"
+msgstr "السطر السابق"
+
+#. module: KSW_report_kit
+#: model:ir.model,name:KSW_report_kit.model_ksw_report_line_mixin
+msgid "Report Row"
+msgstr "سطر تقرير"
+
+#. module: KSW_report_kit
+#: model:ir.model,name:KSW_report_kit.model_ksw_report_wizard_mixin
+msgid "Report Selection Screen"
+msgstr "شاشة اختيار التقرير"
+
+#. module: KSW_report_kit
+#. odoo-javascript
+#: code:addons/KSW_report_kit/static/src/kit/peek.xml:0
+msgid "Show only the rows of this one"
+msgstr "عرض سطور هذا فقط"
+
+#. module: KSW_report_kit
+#. odoo-python
+#: code:addons/KSW_report_kit/models/report_mixin.py:0
+msgid "and %s more units"
+msgstr "و%s وحدات أخرى"

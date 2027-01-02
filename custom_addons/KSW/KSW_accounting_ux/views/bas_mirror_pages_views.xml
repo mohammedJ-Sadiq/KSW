@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The BAS Mirror lists as worklists (Jan 2027), on the report kit: the
+         name once, a status, figures above the list. The lists belong to
+         KSW_ext_sync; the columns they replace stay in them, hidden. -->
+
+    <!-- ============================================================
+         BAS Customers
+         ============================================================ -->
+    <record id="view_bas_customer_list_ksw_worklist" model="ir.ui.view">
+        <field name="name">ksw.bas.customer.list.ksw.worklist</field>
+        <field name="model">ksw.bas.customer</field>
+        <field name="inherit_id" ref="KSW_ext_sync.view_bas_customer_list"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="/list" position="attributes">
+                <attribute name="js_class">ksw_report_list</attribute>
+                <attribute name="create">0</attribute>
+            </xpath>
+            <field name="bas_code" position="attributes">
+                <attribute name="widget">ksw_rk_stack</attribute>
+                <attribute name="options">{'width': 130}</attribute>
+            </field>
+            <field name="bas_code" position="after">
+                <field name="x_mp_name_note" column_invisible="1"/>
+                <field name="x_mp_rep_note" column_invisible="1"/>
+                <field name="x_mp_stage_tone" column_invisible="1"/>
+                <field name="x_mp_stage_note" column_invisible="1"/>
+
+                <field name="x_mp_name" string="Customer" widget="ksw_rk_stack"
+                       options="{'sub': ['x_mp_name_note'], 'bare': True, 'wrap': True, 'width': [330]}"/>
+                <field name="x_mp_rep" string="Sales Rep" widget="ksw_rk_stack"
+                       options="{'sub': ['x_mp_rep_note'], 'bare': True, 'wrap': True, 'width': [220]}"/>
+                <field name="x_mp_terms" string="Invoice Term" widget="ksw_rk_stack"
+                       options="{'width': 120}"/>
+                <field name="x_mp_stage" string="Contact" widget="ksw_rk_status"
+                       options="{'tone': 'x_mp_stage_tone', 'note': 'x_mp_stage_note', 'width': [210]}"/>
+            </field>
+            <field name="name_en" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="name_ar" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="seller_name" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="collector_name" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="invoice_term_days" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="partner_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="partner_created" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="is_stopped" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="last_synced" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         BAS Accounts (Loans and Advances)
+         ============================================================ -->
+    <record id="view_bas_account_list_ksw_worklist" model="ir.ui.view">
+        <field name="name">ksw.bas.account.list.ksw.worklist</field>
+        <field name="model">ksw.bas.account</field>
+        <field name="inherit_id" ref="KSW_ext_sync.view_bas_account_list"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="/list" position="attributes">
+                <attribute name="js_class">ksw_report_list</attribute>
+                <attribute name="create">0</attribute>
+            </xpath>
+            <field name="bas_code" position="attributes">
+                <attribute name="widget">ksw_rk_stack</attribute>
+                <attribute name="options">{'sub': ['x_mp_category'], 'bare': True, 'width': 150}</attribute>
+            </field>
+            <field name="bas_code" position="after">
+                <field name="x_mp_category" column_invisible="1"/>
+                <field name="x_mp_name_note" column_invisible="1"/>
+                <field name="x_mp_stage_tone" column_invisible="1"/>
+
+                <field name="x_mp_name" string="Account" widget="ksw_rk_stack"
+                       options="{'sub': ['x_mp_name_note'], 'bare': True, 'wrap': True, 'width': [300]}"/>
+            </field>
+            <field name="name_ar" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="name_en" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="category" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="opening_balance" position="attributes">
+                <attribute name="widget">ksw_rk_amount</attribute>
+                <attribute name="invisible">not opening_balance</attribute>
+                <attribute name="options">{'width': 140}</attribute>
+            </field>
+            <!-- Their own headings stay ("Current Debit", "Current Credit"): "Credit"
+                 alone is a sale term in this module's Arabic. -->
+            <field name="current_debit" position="attributes">
+                <attribute name="widget">ksw_rk_amount</attribute>
+                <attribute name="invisible">not current_debit</attribute>
+                <attribute name="options">{'width': 130}</attribute>
+            </field>
+            <field name="current_credit" position="attributes">
+                <attribute name="widget">ksw_rk_amount</attribute>
+                <attribute name="invisible">not current_credit</attribute>
+                <attribute name="options">{'width': 130}</attribute>
+            </field>
+            <field name="balance" position="attributes">
+                <attribute name="widget">ksw_rk_amount</attribute>
+                <attribute name="options">{'width': 140}</attribute>
+            </field>
+            <field name="balance" position="after">
+                <field name="x_mp_stage" string="Side" widget="ksw_rk_status"
+                       options="{'tone': 'x_mp_stage_tone', 'width': 100}"/>
+            </field>
+            <field name="last_synced" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         BAS Customer Ledger
+         ============================================================ -->
+    <record id="view_bas_ledger_line_list_ksw_worklist" model="ir.ui.view">
+        <field name="name">ksw.bas.ledger.line.list.ksw.worklist</field>
+        <field name="model">ksw.bas.ledger.line</field>
+        <field name="inherit_id" ref="KSW_ext_sync.view_bas_ledger_line_list"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="/list" position="attributes">
+                <attribute name="js_class">ksw_report_list</attribute>
+            </xpath>
+            <field name="date" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="date" position="after">
+                <field name="x_mp_when" column_invisible="1"/>
+                <field name="x_mp_account" column_invisible="1"/>
+                <field name="x_mp_side" column_invisible="1"/>
+                <field name="x_mp_rep_note" column_invisible="1"/>
+
+                <field name="x_mp_document" string="Document" widget="ksw_rk_stack"
+                       options="{'sub': ['x_mp_when'], 'bare': True, 'wrap': True, 'width': [210]}"/>
+            </field>
+            <field name="ftype" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="number" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="debit_account" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="credit_account" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="description" position="attributes">
+                <attribute name="string">Customer</attribute>
+                <attribute name="widget">ksw_rk_stack</attribute>
+                <attribute name="options">{'sub': ['x_mp_account'], 'bare': True, 'wrap': True, 'width': [330]}</attribute>
+            </field>
+            <field name="amount" position="attributes">
+                <attribute name="widget">ksw_rk_amount</attribute>
+                <attribute name="options">{'note': 'x_mp_side', 'width': 150}</attribute>
+            </field>
+            <field name="seller_code" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="seller_name" position="attributes">
+                <attribute name="string">Sales Rep</attribute>
+                <attribute name="widget">ksw_rk_stack</attribute>
+                <attribute name="options">{'sub': ['x_mp_rep_note'], 'bare': True, 'wrap': True, 'width': [200],
+                                           'hide_grouped': True}</attribute>
+            </field>
+            <field name="entered_date" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="entered_date" position="after">
+                <field name="x_mp_entered" string="Entered in BAS" widget="ksw_rk_stack"
+                       options="{'width': 150}" optional="show"/>
+            </field>
+        </field>
+    </record>
+</odoo>

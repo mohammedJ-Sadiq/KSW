@@ -1,150 +1,71 @@
-// Collection Target. Progress uses the accent (one ramp, no status colours);
-// status badges carry their label, never colour alone.
+// Collection Target (and Sales Target, which shares these classes). The screen
+// itself (head, band, table, the customer opened beside it) is the report
+// kit's page (o_ksw_rp, KSW_report_kit); this file holds only what is these
+// two reports' own: the widths of their columns and the status dots.
 .o_ksw_ct {
-    background: $body-bg;
-
-    .o_ksw_ct_head .form-control,
-    .o_ksw_ct_head .form-select {
-        width: auto;
-    }
     .o_ksw_ct_month {
-        max-width: 160px;
+        width: 10.5rem;
     }
-    .o_ksw_ct_search {
-        min-width: 220px;
-        max-width: 320px;
-        flex: 1 1 220px;
 
-        .form-control {
-            width: 100%;
-            padding-inline-start: 2rem;
-            border-radius: 2rem;
+    // The status a figure of the band counts.
+    .o_ksw_ct_dot {
+        display: inline-block;
+        width: .55rem;
+        height: .55rem;
+        margin-inline-end: .35rem;
+        border-radius: 50%;
+        &.is_bad {
+            background-color: $ksw-alert;
+        }
+        &.is_warn {
+            background-color: $ksw-star;
+        }
+        &.is_ok {
+            background-color: $ksw-ok;
+        }
+        &.is_info {
+            background-color: $ksw-teal;
         }
     }
-    .o_ksw_ct_search_icon {
-        inset-inline-start: 0.8rem;
-        top: 50%;
-        transform: translateY(-50%);
-    }
 
-    .o_ksw_ct_kpis {
-        display: grid;
-        grid-template-columns: minmax(280px, 2fr) repeat(auto-fit, minmax(140px, 1fr));
-        gap: 12px;
-    }
-    .o_ksw_ct_kpi {
-        display: block;
-        text-align: start;
-        padding: 10px 14px;
-        border: 1px solid $border-color;
-        border-radius: 8px;
-        background: $body-bg;
-        color: inherit;
-        min-width: 0;
-    }
-    .o_ksw_ct_kpi_click {
-        cursor: pointer;
-
-        &:hover {
-            border-color: $primary;
-        }
-    }
-    .o_ksw_ct_kpi_on {
-        border-color: $primary;
-        box-shadow: inset 0 0 0 1px $primary;
-    }
-    .o_ksw_ct_kpi_label {
-        font-size: 0.78rem;
-        color: $text-muted;
-    }
-    .o_ksw_ct_kpi_value {
-        font-size: 1.35rem;
-        font-weight: 600;
-    }
-    .o_ksw_ct_kpi_sub {
-        font-size: 0.75rem;
-        color: $text-muted;
-        line-height: 1.3;
-    }
-    .o_ksw_ct_hero {
-        font-size: 1.8rem;
-        font-weight: 600;
-        line-height: 1.2;
-    }
-
-    // Progress: filled part = accent, track = a light step of the same hue
-    .o_ksw_ct_meter {
-        height: 8px;
-        border-radius: 4px;
-        background: rgba(#2a78d6, 0.18);
-        overflow: hidden;
-        min-width: 40px;
-    }
-    .o_ksw_ct_meter_fill {
-        height: 100%;
-        border-radius: 4px;
-        background: #2a78d6;
-    }
-
+    // The customer takes what the figures leave.
     .o_ksw_ct_table {
-        font-size: 0.86rem;
-
-        thead th {
-            position: sticky;
-            top: 0;
-            z-index: 2;
-            background: $body-tertiary-bg;
-            font-size: 0.74rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            white-space: nowrap;
+        .o_ksw_ct_col_amount {
+            width: 110px;
         }
-        tfoot td {
-            position: sticky;
-            bottom: 0;
-            background: $body-tertiary-bg;
-            font-weight: 600;
-            border-top: 2px solid $border-color;
+        .o_ksw_ct_col_progress {
+            width: 128px;
         }
-        td {
-            vertical-align: middle;
+        .o_ksw_ct_col_last {
+            width: 104px;
         }
-    }
-    .o_ksw_ct_num {
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-    }
-    .o_ksw_ct_name_col {
-        min-width: 280px;
-        max-width: 460px;
-    }
-    .o_ksw_ct_progress_col {
-        width: 170px;
-    }
-    .o_ksw_ct_group td {
-        background: $body-secondary-bg;
-        cursor: pointer;
-    }
-    .o_ksw_ct_group_house td {
-        color: $text-muted;
-    }
-    .o_ksw_ct_indent {
-        padding-inline-start: 2rem;
-    }
-    .o_ksw_ct_actions {
-        visibility: hidden;
-    }
-    .o_ksw_ct_row:hover .o_ksw_ct_actions {
-        visibility: visible;
-    }
-    .o_ksw_ct_cell {
-        color: inherit;
-        text-decoration: none;
-
-        &:hover {
-            color: $primary;
-            text-decoration: underline;
+        .o_ksw_ct_col_status {
+            width: 126px;
+        }
+        .o_ksw_rp_num {
+            font-size: .8125rem;
+        }
+        > tbody > tr.o_ksw_ct_row > td {
+            vertical-align: top;
+        }
+        // A customer sits under his collector.
+        td.o_ksw_ct_indent {
+            padding-inline-start: calc(#{$o-horizontal-padding} + 1.45rem);
+        }
+        .o_ksw_ct_quiet {
+            color: $ksw-muted;
+        }
+        // Defaulted accounts and codes with no employee: apart, quieter.
+        > tbody > tr.o_ksw_ct_group_house > td {
+            font-weight: 500;
+            color: $ksw-muted;
+        }
+        // What a collector's customers are at, beside his name.
+        .o_ksw_ct_group_chips {
+            margin-inline-start: .6rem;
+            > .o_ksw_chip + .o_ksw_chip {
+                margin-inline-start: .3rem;
+            }
         }
     }
 }

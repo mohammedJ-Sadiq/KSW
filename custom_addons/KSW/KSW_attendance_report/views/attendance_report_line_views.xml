@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- The month on the screen: a row a day, in a handful of columns that fit
+         the page, each cell carrying two lines (the report kit,
+         KSW_report_kit): the day and its weekday, the employee and where he
+         works, the status and what covers the day, the punches over the
+         planned hours, the deduction and what it is for.
+
+         Grouped by employee, a closed group reads as the summary line of the
+         paper: its heading says what the month holds (absent days, missing
+         punches, a payslip that differs: attendance_list.js) and carries the
+         sums. A click on a day opens it beside the list.
+
+         A column the run has nothing to say in is not shown: punches for
+         people recorded on a sheet, amounts for a supervisor, the employee
+         when the run is one employee or the list is grouped by employee. -->
+    <record id="view_attendance_report_line_list" model="ir.ui.view">
+        <field name="name">attendance.report.line.list</field>
+        <field name="model">attendance.report.line</field>
+        <field name="arch" type="xml">
+            <list string="Monthly Attendance" js_class="ksw_attendance_list"
+                  create="0" edit="0" delete="0"
+                  decoration-muted="status in ('rest', 'holiday', 'outside', 'settled')">
+                <!-- Carried for the cells and the group headings; never
+                     columns of their own. -->
+                <field name="tone" column_invisible="1"/>
+                <field name="day_absent" column_invisible="1"/>
+                <field name="day_missing" column_invisible="1"/>
+                <field name="day_unpaid" column_invisible="1"/>
+                <field name="payslip_differs" column_invisible="1"/>
+
+                <field name="date" widget="ksw_rk_date" options="{'weekday': True}"/>
+                <field name="employee_id" widget="ksw_rk_stack"
+                       options="{'sub': ['employee_no', 'department_id'], 'bare': True, 'width': [170], 'hide_grouped': True}"
+                       column_invisible="context.get('ksw_ar_single')"/>
+                <field name="status" widget="ksw_ar_status"/>
+                <field name="check_in" string="In / Out" widget="ksw_ar_punches"
+                       column_invisible="not context.get('ksw_ar_punches', True)"/>
+                <!-- Wide enough for their Arabic headings on one line. -->
+                <field name="worked" sum="Total" widget="ksw_rk_hours" options="{'width': 98}"
+                       column_invisible="not context.get('ksw_ar_punches', True)"/>
+                <field name="late" sum="Total" widget="ksw_rk_number" options="{'width': 84}"
+                       column_invisible="not context.get('ksw_ar_punches', True)"/>
+                <field name="early" sum="Total" widget="ksw_rk_number" options="{'width': 120}"
+                       column_invisible="not context.get('ksw_ar_punches', True)"/>
+                <field name="deduction" sum="Total" widget="ksw_rk_amount"
+                       options="{'note': 'deduction_basis', 'width': 112}"
+                       column_invisible="not context.get('ksw_ar_money')"/>
+
+                <!-- The wide table, one tick away. Also what the cells and
+                     the side panel read from. -->
+                <field name="employee_no" optional="hide"/>
+                <field name="department_id" optional="hide"/>
+                <field name="note" optional="hide"/>
+                <field name="planned" optional="hide"/>
+                <field name="check_out" optional="hide"/>
+                <field name="deduction_basis" optional="hide"/>
+                <field name="schedule" optional="hide"/>
+                <field name="source" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_attendance_report_line_list_expanded" model="ir.ui.view">
+        <field name="name">attendance.report.line.list.expanded</field>
+        <field name="model">attendance.report.line</field>
+        <field name="inherit_id" ref="view_attendance_report_line_list"/>
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+            <list position="attributes">
+                <attribute name="expand">1</attribute>
+            </list>
+        </field>
+    </record>
+
+    <!-- Departments against the kinds of day: who was absent where. -->
+    <record id="view_attendance_report_line_pivot" model="ir.ui.view">
+        <field name="name">attendance.report.line.pivot</field>
+        <field name="model">attendance.report.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Monthly Attendance">
+                <field name="department_id" type="row"/>
+                <field name="day_present" type="measure"/>
+                <field name="day_absent" type="measure"/>
+                <field name="day_leave" type="measure"/>
+                <field name="day_missing" type="measure"/>
+                <field name="late" type="measure"/>
+                <!-- A yes or no of the employee, not a quantity of the day. -->
+                <field name="payslip_differs" invisible="1"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_attendance_report_line_graph" model="ir.ui.view">
+        <field name="name">attendance.report.line.graph</field>
+        <field name="model">attendance.report.line</field>
+        <field name="arch" type="xml">
+            <graph string="Monthly Attendance" type="bar">
+                <field name="date" interval="day"/>
+                <field name="day_absent" type="measure"/>
+                <field name="payslip_differs" invisible="1"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_attendance_report_line_search" model="ir.ui.view">
+        <field name="name">attendance.report.line.search</field>
+        <field name="model">attendance.report.line</field>
+        <field name="arch" type="xml">
+            <search string="Monthly Attendance">
+                <field name="employee_id"/>
+                <field name="employee_no"/>
+                <field name="department_id"/>
+                <field name="note"/>
+                <filter name="f_check" string="To Check" domain="[('to_check', '=', True)]"/>
+                <separator/>
+                <filter name="f_absent" string="Counted as Absent" domain="[('day_absent', '&gt;', 0)]"/>
+                <filter name="f_missing" string="Missing Punch" domain="[('day_missing', '&gt;', 0)]"/>
+                <filter name="f_undecided" string="Punch to Decide" domain="[('day_undecided', '&gt;', 0)]"/>
+                <filter name="f_late" string="Minutes Late" domain="[('late', '&gt;', 0)]"/>
+                <filter name="f_early" string="Minutes Early" domain="[('early', '&gt;', 0)]"/>
+                <separator/>
+                <filter name="f_deduction" string="With a Deduction" domain="[('deduction', '&gt;', 0)]"/>
+                <filter name="f_differs" string="Differ from the Payslip" domain="[('payslip_differs', '&gt;', 0)]"/>
+                <separator/>
+                <filter name="f_st_present" string="Present" domain="[('status', '=', 'present')]"/>
+                <filter name="f_st_late" string="Late" domain="[('status', '=', 'late')]"/>
+                <filter name="f_st_early" string="Left early" domain="[('status', '=', 'early')]"/>
+                <filter name="f_st_late_early" string="Late, left early" domain="[('status', '=', 'late_early')]"/>
+                <filter name="f_st_excused" string="Late/early excused" domain="[('status', '=', 'excused')]"/>
+                <filter name="f_st_missing" string="Missing punch" domain="[('status', '=', 'missing')]"/>
+                <filter name="f_st_absent" string="Absent" domain="[('status', '=', 'absent')]"/>
+                <filter name="f_st_covered" string="On time off" domain="[('status', '=', 'covered')]"/>
+                <filter name="f_st_rest" string="Rest day" domain="[('status', '=', 'rest')]"/>
+                <filter name="f_st_holiday" string="Public holiday" domain="[('status', '=', 'holiday')]"/>
+                <filter name="f_st_unpaid" string="Unpaid time off" domain="[('status', '=', 'unpaid')]"/>
+                <filter name="f_st_rest_lost" string="Rest day, deducted" domain="[('status', '=', 'rest_lost')]"/>
+                <filter name="f_st_rest_unpaid" string="Rest day, not paid" domain="[('status', '=', 'rest_unpaid')]"/>
+                <filter name="f_st_settled" string="Paid with the vacation" domain="[('status', '=', 'settled')]"/>
+                <filter name="f_st_none" string="No record" domain="[('status', '=', 'none')]"/>
+                <filter name="f_st_outside" string="Not employed" domain="[('status', '=', 'outside')]"/>
+                <group>
+                    <filter name="g_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+                    <filter name="g_department" string="Department" context="{'group_by': 'department_id'}"/>
+                    <filter name="g_status" string="Status" context="{'group_by': 'status'}"/>
+                    <filter name="g_day" string="Day" context="{'group_by': 'date:day'}"/>
+                    <filter name="g_week" string="Week" context="{'group_by': 'date:week'}"/>
+                    <filter name="g_source" string="Recorded By" context="{'group_by': 'source'}"/>
+                    <filter name="g_schedule" string="Schedule" context="{'group_by': 'schedule'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+</odoo>

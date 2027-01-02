@@ -31,7 +31,7 @@ class KswEmployeeReleaseDecisionWizard(models.TransientModel):
                                        domain="[('id', 'in', demand_line_ids)]")
     effective_date = fields.Date(default=fields.Date.context_today,
                                  help='Transfer: the day he starts in the new department. '
-                                      'End of service: his termination date.')
+                                      'End of service: his last working day.')
     note = fields.Text(string='Note')
     job_warning = fields.Char(compute='_compute_job_warning')
 

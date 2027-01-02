@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- The list of items, on the report kit's screen (KSW_report_kit): six
+         columns that fit the page, the figures above them, and a click on a
+         row opens the item beside the list: where it is, its last movements
+         and what it was last bought for.
+
+         It lists every item. An item that never moved has empty cells, and
+         the figures above (In Stock, Not Moving, Never Moved) narrow the
+         list in one click. No filter is on by default: a list of items that
+         hides some of them makes a search miss an item that exists, and the
+         next thing made is its duplicate.
+
+         It opens on the items that moved last, so the first screen is the
+         stock in use and the items that never moved (most of a catalogue
+         brought over from BAS) follow, by code.
+
+         On Hand, Value and Last Movement are read from Stock on Hand when the
+         list is (models/item_card.py): they do not total, the figures above
+         carry the totals. On Hand and Last Movement sort all the same. -->
+    <record id="view_ksw_item_list" model="ir.ui.view">
+        <field name="name">product.template.ksw.item.list</field>
+        <field name="model">product.template</field>
+        <!-- Not the list a picker falls back on: bound to its action below. -->
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Items" js_class="ksw_report_list" default_order="x_ksw_last_date desc, default_code">
+                <!-- Carried for the cells; never columns of their own. -->
+                <field name="default_code" column_invisible="1"/>
+                <field name="uom_id" column_invisible="1"/>
+                <field name="x_ksw_unit_cost" column_invisible="1"/>
+                <field name="x_ksw_last_operation" column_invisible="1"/>
+                <field name="x_ksw_idle_days" column_invisible="1"/>
+                <field name="x_ksw_not_moving" column_invisible="1"/>
+
+                <field name="name" string="Item" widget="ksw_rk_item" options="{'code': 'default_code'}"/>
+                <field name="x_ksw_category" widget="ksw_rk_stack" options="{'width': 200}"/>
+                <!-- A long warehouse name takes the row's second line. -->
+                <field name="x_ksw_where" widget="ksw_rk_stack" options="{'width': 180, 'wrap': True}"/>
+                <field name="x_ksw_on_hand" widget="ksw_rk_qty"/>
+                <!-- In the company's currency, named once by the figure
+                     above; nothing on hand is an empty cell. -->
+                <field name="x_ksw_value" string="Value" widget="ksw_rk_amount"
+                       options="{'currency': False, 'price': 'x_ksw_unit_cost'}"/>
+                <field name="x_ksw_last_date" widget="ksw_oh_last"
+                       options="{'operation': 'x_ksw_last_operation', 'days': 'x_ksw_idle_days', 'idle': 'x_ksw_not_moving'}"/>
+
+                <!-- The wide table, one tick away. -->
+                <field name="categ_id" optional="hide"/>
+                <field name="type" optional="hide"/>
+                <field name="barcode" optional="hide"/>
+                <field name="list_price" optional="hide"/>
+                <field name="standard_price" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- The figures above the list are these filters. Each stands alone, so
+         two of them together narrow the list (in stock and not moving). -->
+    <record id="view_ksw_item_search" model="ir.ui.view">
+        <field name="name">product.template.ksw.item.search</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="stock.product_template_search_form_view_stock"/>
+        <field name="arch" type="xml">
+            <filter name="goods" position="before">
+                <filter name="f_in_stock" string="In Stock" domain="[('x_ksw_in_stock', '=', True)]"/>
+                <separator/>
+                <filter name="f_not_moving" string="Not Moving" domain="[('x_ksw_not_moving', '=', True)]"/>
+                <separator/>
+                <filter name="f_below_zero" string="Below Zero" domain="[('x_ksw_below_zero', '=', True)]"/>
+                <separator/>
+                <filter name="f_moved" string="Has Moved" domain="[('x_ksw_never_moved', '=', False)]"/>
+                <filter name="f_never_moved" string="Never Moved" domain="[('x_ksw_never_moved', '=', True)]"/>
+                <separator/>
+            </filter>
+        </field>
+    </record>
+
+    <!-- Inventory ▸ Products opens on the list. The cards stay one click
+         away (the view switcher); they showed eighteen items a screen, each
+         with an empty picture, a price of 0.00 and 0.00 on hand.
+
+         The Goods filter is no longer on by default: every stock item is a
+         good, so it hid nothing but the one item typed as a service. -->
+    <record id="stock.product_template_action_product" model="ir.actions.act_window">
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{'default_is_storable': True}</field>
+    </record>
+
+    <record id="action_ksw_item_list_view" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_ksw_item_list"/>
+        <field name="act_window_id" ref="stock.product_template_action_product"/>
+    </record>
+
+</odoo>

@@ -16,14 +16,18 @@ MAX_PAGES = 100
 
 class AttendanceReportWizard(models.TransientModel):
     """Monthly Attendance Report: each day's planned hours, punches, minutes
-    and deduction, on paper to sign or in Excel.
+    and deduction, on the screen, on paper to sign or in Excel.
 
-    One page an employee, the way a time statement prints in SAP or a time
-    detail in UKG, or one line an employee. The month itself is built in
-    models/attendance_month.py.
+    On the screen, a row a day grouped by employee (models/attendance_screen.py).
+    On paper, one page an employee, the way a time statement prints in SAP or
+    a time detail in UKG, or one line an employee. All three read the same
+    month, built in models/attendance_month.py.
     """
     _name = 'attendance.report.wizard'
+    _inherit = ['ksw.report.wizard.mixin']
     _description = 'Monthly Attendance Report Wizard'
+    # A report can stay open on someone's screen for a working day.
+    _transient_max_hours = 12.0
 
     scope = fields.Selection([
         ('employee', 'Employees'),
@@ -35,7 +39,7 @@ class AttendanceReportWizard(models.TransientModel):
     layout = fields.Selection([
         ('days', 'Day by day, one page each'),
         ('summary', 'Summary, one line each'),
-    ], string='Show', default='days', required=True)
+    ], string='On Paper', default='days', required=True)
     only_issues = fields.Boolean(
         string='Only with a deduction or a day to check',
         help='Leaves out the employees whose month has no deduction, no absence, no missing punch '

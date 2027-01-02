@@ -1,28 +1,42 @@
 /** @odoo-module **/
-import { Component, onWillStart, useState } from "@odoo/owl";
+import { Component, onWillStart, useEffect, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
-import { deserializeDate, formatDate } from "@web/core/l10n/dates";
+import { deserializeDate } from "@web/core/l10n/dates";
+import { dateColumnWidth, dayOf, figureOf, monthOf } from "@KSW_report_kit/kit/cells";
 import { download } from "@web/core/network/download";
 import { registry } from "@web/core/registry";
 import { formatFloat } from "@web/core/utils/numbers";
 import { useService } from "@web/core/utils/hooks";
 import { useDebounced } from "@web/core/utils/timing";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
+import { ReportPanel, usePagePanel } from "@KSW_report_kit/kit/peek";
 
 /**
  * Collection Target: per collector, this month's target, what came in and
  * what is left; each collector opens into his customer worklist, largest
- * remaining first. All figures come from ksw.collection.target.get_report
- * (the commission engine), so the page and the commission sheet agree.
+ * remaining first, and a customer opens beside the table (the report kit's
+ * panel) with how his target is made and the receipts behind what he paid.
+ * All figures come from ksw.collection.target.get_report (the commission
+ * engine), so the page and the commission sheet agree.
  */
 export class KswCollectionTarget extends Component {
     static template = "KSW_customer_reps.CollectionTarget";
     static props = { ...standardActionServiceProps };
+    static components = { ReportPanel };
 
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
         this.ui = useService("ui");
+        this.panel = usePagePanel(() => this.rowsOnScreen);
+        // The receipts of the customer opened beside the table.
+        this.docs = useState({ key: null, loading: false, lines: null, more: 0 });
+        useEffect(
+            () => {
+                this.loadReceipts();
+            },
+            () => [this.panel.key, this.state.data]
+        );
         this.state = useState({
             loading: true,
             data: null,
@@ -61,7 +75,7 @@ export class KswCollectionTarget extends Component {
             customer: _t("Customer"),
             balance: _t("Balance"),
             balanceHelp: _t("Balance at the end of last month"),
-            term: _t("Term"),
+            termLong: _t("Payment term"),
             notDue: _t("Not yet due"),
             notDueHelp: _t("Invoices still inside the payment term"),
             lastReceipt: _t("Last receipt"),
@@ -73,6 +87,11 @@ export class KswCollectionTarget extends Component {
             statement: _t("Statement of account"),
             ledger: _t("BAS ledger"),
             receipts: _t("Receipts"),
+            asList: _t("Open as a list"),
+            andMore: _t("And more:"),
+            about: _t("About"),
+            openAll: _t("Open all"),
+            closeAll: _t("Close all"),
             noData: _t("No collection target for this month"),
             clear: _t("Clear"),
             total: _t("Total"),
@@ -105,6 +124,12 @@ export class KswCollectionTarget extends Component {
         return (this.state.options.month || "").slice(0, 7);
     }
 
+    /** December 2026, in the reader's language. */
+    get monthLabel() {
+        const month = this.state.options.month;
+        return month ? monthOf(deserializeDate(month)) : "";
+    }
+
     onSearch(ev) {
         this.state.options.search = ev.target.value;
         this.debouncedLoad();
@@ -124,8 +149,70 @@ export class KswCollectionTarget extends Component {
         return v === undefined ? this.state.data.groups.length === 1 : v;
     }
 
+    get allOpen() {
+        return this.state.data.groups.every((g) => this.isOpen(g));
+    }
+
+    toggleAll() {
+        const open = !this.allOpen;
+        for (const g of this.state.data.groups) {
+            this.state.open[g.key] = open;
+        }
+    }
+
     get kpi() {
         return this.state.data?.kpi;
+    }
+
+    // --- the customer opened beside the table ------------------------
+
+    rowKey(group, row) {
+        return `${group.key}|${row.account}`;
+    }
+
+    /** The customer rows on screen, top to bottom: what the panel steps through. */
+    get rowsOnScreen() {
+        const rows = [];
+        for (const group of this.state.data?.groups || []) {
+            if (this.isOpen(group)) {
+                for (const row of group.customers_rows) {
+                    rows.push({ key: this.rowKey(group, row), group, row });
+                }
+            }
+        }
+        return rows;
+    }
+
+    rowSubtitle(open) {
+        const term = open.row.term_days ? `${open.row.term_days} ${this.labels.days}` : "";
+        return [open.row.account, term].filter(Boolean).join(" · ");
+    }
+
+    /** BAS lines are finance's: whoever else reads this page gets the
+     *  receipts listed here, not the BAS list itself. */
+    get canOpenBas() {
+        return this.state.data.can_open_bas !== false;
+    }
+
+    async loadReceipts() {
+        const open = this.panel.row;
+        const key = open && open.row.collected ? `${open.key}|${this.state.options.month}|${this.state.options.amounts}` : null;
+        if (key === this.docs.key) {
+            return;
+        }
+        Object.assign(this.docs, { key, lines: null, more: 0, loading: Boolean(key) });
+        if (!key) {
+            return;
+        }
+        let result = { lines: null, more: 0 };
+        try {
+            result = await this.orm.silent.call("ksw.collection.target", "panel_receipts", [open.row.account, this.state.options]);
+        } catch {
+            // No list: the amount and "Open as a list" still say what came in.
+        }
+        if (this.docs.key === key) {
+            Object.assign(this.docs, { lines: result.lines, more: result.more, loading: false });
+        }
     }
 
     get filtered() {
@@ -181,22 +268,28 @@ export class KswCollectionTarget extends Component {
         if (!v || Math.abs(v) < 0.005) {
             return "–";
         }
-        return formatFloat(v, { digits: [16, this.state.data.currency.digits] });
+        return figureOf(formatFloat(v, { digits: [16, this.state.data.currency.digits] }));
     }
 
     compact(v) {
         if (!v || Math.abs(v) < 0.005) {
             return "0";
         }
-        return formatFloat(v, { humanReadable: true, decimals: 1 });
+        return figureOf(formatFloat(v, { humanReadable: true, decimals: 1 }));
     }
 
     pct(v) {
-        return `${formatFloat(v || 0, { digits: [16, 1] })}%`;
+        return figureOf(`${formatFloat(v || 0, { digits: [16, 1] })}%`);
     }
 
+    /** The date column is as wide as the widest day of this language. */
+    get dateColumn() {
+        return `width: ${dateColumnWidth()}px`;
+    }
+
+    /** 31 Dec 2026: a month in letters cannot be read as a day. */
     date(v) {
-        return v ? formatDate(deserializeDate(v)) : "";
+        return v ? dayOf(deserializeDate(v)) : "";
     }
 
     bar(v) {
@@ -207,13 +300,8 @@ export class KswCollectionTarget extends Component {
         return { not_started: this.labels.notStarted, partial: this.labels.partial, done: this.labels.done, extra: this.labels.extra }[s];
     }
 
-    statusClass(s) {
-        return {
-            not_started: "text-bg-danger",
-            partial: "text-bg-warning",
-            done: "text-bg-success",
-            extra: "text-bg-info",
-        }[s];
+    statusTone(s) {
+        return { not_started: "bad", partial: "warn", done: "ok", extra: "info" }[s];
     }
 }
 

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="KSW_report_kit.DateCell">
+        <div t-if="props.weekday" class="o_ksw_cell">
+            <div class="o_ksw_cell_main o_ksw_cell_plain" t-att-title="day" t-esc="day"/>
+            <div class="o_ksw_cell_sub" t-esc="weekday"/>
+        </div>
+        <div t-else="" class="o_ksw_cell_main o_ksw_cell_plain" t-att-title="day" t-esc="day"/>
+    </t>
+
+    <t t-name="KSW_report_kit.DocumentCell">
+        <div class="o_ksw_cell" t-att-title="hint">
+            <div class="o_ksw_cell_main">
+                <a t-if="canOpen" href="#" class="o_ksw_cell_link" t-on-click="onOpen" t-esc="number"/>
+                <span t-else="" t-esc="number"/>
+            </div>
+            <div class="o_ksw_cell_sub o_ksw_cell_parts">
+                <t t-foreach="subs" t-as="sub" t-key="sub_index">
+                    <span t-if="!sub_first" class="o_ksw_cell_dot"/>
+                    <span class="o_ksw_cell_part" t-att-class="{ is_long: longSubs[sub_index] }" t-esc="sub"/>
+                </t>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="KSW_report_kit.StackCell">
+        <div class="o_ksw_cell">
+            <div class="o_ksw_cell_main o_ksw_cell_text" t-att-class="{ is_wrapped: wrapped }" t-att-title="main" t-esc="main"/>
+            <div t-if="!wrapped or subs.length" class="o_ksw_cell_sub o_ksw_cell_parts" t-att-title="hint">
+                <t t-foreach="subs" t-as="sub" t-key="sub.name">
+                    <span t-if="!sub_first" class="o_ksw_cell_dot"/>
+                    <span t-if="sub.label" class="o_ksw_cell_tag" t-esc="sub.label"/>
+                    <span class="o_ksw_cell_part" t-att-class="{ is_long: longSubs[sub_index] }" t-esc="sub.value"/>
+                </t>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="KSW_report_kit.StatusCell">
+        <div t-if="text" class="o_ksw_cell o_ksw_cell_status">
+            <div class="o_ksw_cell_main"><span class="o_ksw_chip" t-att-class="tone" t-esc="text"/></div>
+            <div t-if="note" class="o_ksw_cell_sub o_ksw_cell_text" t-att-title="note" t-esc="note"/>
+        </div>
+    </t>
+
+    <t t-name="KSW_report_kit.ItemCell">
+        <div class="o_ksw_cell">
+            <div class="o_ksw_cell_main o_ksw_cell_text" t-att-title="name" t-esc="name"/>
+            <div class="o_ksw_cell_sub" t-esc="code"/>
+        </div>
+    </t>
+
+    <t t-name="KSW_report_kit.QuantityCell">
+        <div t-if="text" class="o_ksw_cell o_ksw_cell_num" t-att-class="{ is_bad: value &lt; 0 }">
+            <div class="o_ksw_cell_main"><t t-esc="text"/></div>
+            <div t-if="!props.bare" class="o_ksw_cell_sub" t-esc="unit"/>
+        </div>
+    </t>
+
+    <t t-name="KSW_report_kit.AmountCell">
+        <div t-if="amount" class="o_ksw_cell o_ksw_cell_num">
+            <div class="o_ksw_cell_main" t-esc="amount"/>
+            <div t-if="note" class="o_ksw_cell_sub" t-att-title="note" t-esc="note"/>
+            <div t-elif="price" class="o_ksw_cell_sub"><t t-esc="price"/><t t-if="unit"> / <t t-esc="unit"/></t></div>
+        </div>
+    </t>
+
+</templates>

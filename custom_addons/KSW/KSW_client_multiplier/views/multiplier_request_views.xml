@@ -84,23 +84,44 @@
         </field>
     </record>
 
+    <!-- Jan 2027: a worklist on the report kit, for the Supervisor's page
+         and the GM's. What is asked is read in one cell (the new value over
+         the one it replaces), the status says who holds it, and a row opens
+         beside the list where the GM decides. -->
     <record id="view_multiplier_request_list" model="ir.ui.view">
         <field name="name">ksw.client.multiplier.request.list</field>
         <field name="model">ksw.client.multiplier.request</field>
         <field name="arch" type="xml">
-            <list string="Multiplier Requests" create="0"
-                  decoration-info="state == 'pending'" decoration-warning="state == 'returned'" decoration-muted="state in ('refused', 'cancel')">
-                <field name="name"/>
-                <field name="request_date"/>
-                <field name="client_id"/>
-                <field name="old_multiplier"/>
-                <field name="new_multiplier"/>
-                <field name="effective_date"/>
-                <field name="requested_by_id"/>
-                <field name="gm_employee_id"/>
-                <field name="state" widget="badge" decoration-info="state == 'pending'"
-                       decoration-success="state == 'approved'" decoration-danger="state == 'refused'"
-                       decoration-warning="state == 'returned'"/>
+            <list string="Multiplier Requests" js_class="ksw_report_list" create="0"
+                  decoration-muted="state in ('refused', 'cancel')">
+                <!-- Carried for the cells; never columns of their own. -->
+                <field name="x_mr_when" column_invisible="1"/>
+                <field name="x_mr_client_note" column_invisible="1"/>
+                <field name="x_mr_before" column_invisible="1"/>
+                <field name="x_mr_asker_note" column_invisible="1"/>
+                <field name="x_mr_state_note" column_invisible="1"/>
+
+                <field name="x_mr_ref" string="Request" widget="ksw_rk_stack"
+                       options="{'sub': ['x_mr_when'], 'bare': True, 'width': 150}"/>
+                <field name="x_mr_client" string="Client" widget="ksw_rk_stack"
+                       options="{'sub': ['x_mr_client_note'], 'bare': True, 'wrap': True}"/>
+                <field name="new_multiplier" string="New Multiplier" widget="ksw_rk_qty"
+                       options="{'unit': 'x_mr_before', 'width': 140}"/>
+                <field name="effective_date" string="Effective From" widget="ksw_rk_date"
+                       options="{'width': 130}"/>
+                <field name="requested_by_id" string="Requested By" widget="ksw_rk_stack"
+                       options="{'sub': ['x_mr_asker_note'], 'bare': True, 'width': [190]}"/>
+                <field name="state" string="Status" widget="ksw_rk_status"
+                       options="{'note': 'x_mr_state_note', 'width': 270,
+                                 'tones': {'draft': 'muted', 'pending': 'warn', 'returned': 'warn',
+                                           'approved': 'ok', 'refused': 'bad', 'cancel': 'muted'}}"/>
+
+                <!-- The wide table, one tick away. -->
+                <field name="name" optional="hide"/>
+                <field name="client_id" optional="hide"/>
+                <field name="request_date" optional="hide"/>
+                <field name="old_multiplier" optional="hide"/>
+                <field name="gm_employee_id" optional="hide"/>
             </list>
         </field>
     </record>
@@ -119,6 +140,8 @@
                 <filter name="returned" string="Returned to Requester"
                         domain="[('state', '=', 'returned')]"/>
                 <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <filter name="approved_month" string="Approved This Month"
+                        domain="[('state', '=', 'approved'), ('approved_on', '&gt;=', context_today().strftime('%Y-%m-01'))]"/>
                 <group>
                     <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
                     <filter name="g_client" string="Client" context="{'group_by': 'client_id'}"/>

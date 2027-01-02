@@ -1,0 +1,53 @@
+// Water Delivery ▸ Fleet Management (views/ksw_fleet_vehicle_views.xml).
+// The list is the report kit's; only what this page adds is here.
+
+.o_ksw_rk .o_list_renderer {
+    // A cell the supervisor can change says so before he clicks it, with the
+    // same pencil as the clients (always there, never only on hover). Not on
+    // a row being edited (the input is there) nor for a reader who cannot
+    // change it. An empty cell shows the pencil alone: "set it".
+    tr.o_data_row:not(.o_selected_row) {
+        td[name="x_picking_type_id"]:not(.o_readonly_modifier)::after,
+        td[name="x_capacity_m3"]:not(.o_readonly_modifier) .o_field_widget::after {
+            content: "\f040";
+            font-family: FontAwesome;
+            font-size: .72em;
+            margin-inline-start: .35rem;
+            color: $ksw-muted;
+            opacity: .5;
+        }
+        td[name="x_picking_type_id"]:not(.o_readonly_modifier),
+        td[name="x_capacity_m3"]:not(.o_readonly_modifier) {
+            cursor: text;
+            &:hover::after,
+            &:hover .o_field_widget::after {
+                color: $ksw-teal;
+                opacity: 1;
+            }
+        }
+    }
+
+    .o_ksw_wt_clients {
+        &.is_quiet .o_ksw_cell_main {
+            color: $ksw-muted;
+            font-weight: 400;
+        }
+        &.is_warn .o_ksw_cell_sub {
+            color: $ksw-star;
+        }
+        .o_ksw_wt_clients_open {
+            color: inherit;
+            .fa {
+                margin-inline-start: .25rem;
+                font-size: .72em;
+                color: $ksw-muted;
+                opacity: .5;
+            }
+            &:hover,
+            &:hover .fa {
+                color: $ksw-teal;
+                opacity: 1;
+            }
+        }
+    }
+}

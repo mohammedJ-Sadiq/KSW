@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- What each stock holds of each item, on the report kit's screen
+         (KSW_report_kit): a handful of columns that fit the page, two lines
+         to a cell, the figures above, and a click on a row opens it beside
+         the list with its last movements and the ways on.
+
+         A column the run has nothing to say in is not drawn: nothing
+         reserved, nothing on its way, no shelf inside a warehouse.
+
+         A group heading states the value it holds; a quantity only under one
+         item, where pieces of one thing are what is added up
+         (static/src/report/onhand.js). -->
+    <record id="view_stock_onhand_line_list" model="ir.ui.view">
+        <field name="name">ksw.stock.onhand.line.list</field>
+        <field name="model">ksw.stock.onhand.line</field>
+        <field name="arch" type="xml">
+            <list string="Stock on Hand" js_class="ksw_stock_onhand_list"
+                  create="0" edit="0" delete="0"
+                  decoration-muted="state == 'zero'">
+                <!-- Carried for the cells; never columns of their own. -->
+                <field name="item_code" column_invisible="1"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="idle" column_invisible="1"/>
+                <field name="last_kind" column_invisible="1"/>
+                <field name="last_operation" column_invisible="1"/>
+                <!-- What a group heading says it holds. -->
+                <field name="negative_rows" column_invisible="1"/>
+                <field name="idle_rows" column_invisible="1"/>
+
+                <field name="product_id" widget="ksw_rk_item" options="{'hide_grouped': True}"/>
+                <field name="warehouse_id" string="Stock" widget="ksw_rk_stack"
+                       options="{'fallback': 'location_id', 'hide_grouped': True}"/>
+                <field name="sublocation"
+                       column_invisible="not context.get('ksw_oh_sublocation')"/>
+                <field name="qty" widget="ksw_oh_qty"/>
+                <field name="reserved" widget="ksw_rk_qty"
+                       column_invisible="not context.get('ksw_oh_reserved')"/>
+                <field name="incoming" widget="ksw_rk_qty"
+                       column_invisible="not context.get('ksw_oh_incoming')"/>
+                <field name="outgoing" widget="ksw_rk_qty"
+                       column_invisible="not context.get('ksw_oh_outgoing')"/>
+                <!-- Wider than the kit's 132: the total under it names the
+                     currency, and hundreds of millions in the Arabic font
+                     were cut there. -->
+                <field name="value" sum="Total" widget="ksw_rk_amount"
+                       options="{'price': 'unit_cost', 'width': 152}"
+                       column_invisible="not context.get('ksw_oh_value', True)"/>
+                <field name="last_date" widget="ksw_oh_last"/>
+
+                <!-- The wide table, one tick away. Also what the cells and
+                     the side panel read from. -->
+                <field name="location_id" optional="hide"/>
+                <field name="categ_id" optional="hide"/>
+                <field name="uom_id" optional="hide"/>
+                <field name="free" optional="hide"/>
+                <field name="unit_cost" optional="hide"/>
+                <field name="state" optional="hide"/>
+                <field name="last_reference" optional="hide"/>
+                <field name="idle_days" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stock_onhand_line_list_expanded" model="ir.ui.view">
+        <field name="name">ksw.stock.onhand.line.list.expanded</field>
+        <field name="model">ksw.stock.onhand.line</field>
+        <field name="inherit_id" ref="view_stock_onhand_line_list"/>
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+            <list position="attributes">
+                <attribute name="expand">1</attribute>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stock_onhand_line_pivot" model="ir.ui.view">
+        <field name="name">ksw.stock.onhand.line.pivot</field>
+        <field name="model">ksw.stock.onhand.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Stock on Hand">
+                <field name="categ_id" type="row"/>
+                <field name="warehouse_id" type="col"/>
+                <field name="value" type="measure"/>
+                <!-- Counters for the group headings, not measures. -->
+                <field name="negative_rows" invisible="1"/>
+                <field name="idle_rows" invisible="1"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_stock_onhand_line_graph" model="ir.ui.view">
+        <field name="name">ksw.stock.onhand.line.graph</field>
+        <field name="model">ksw.stock.onhand.line</field>
+        <field name="arch" type="xml">
+            <graph string="Stock on Hand" type="bar">
+                <field name="warehouse_id"/>
+                <field name="value" type="measure"/>
+                <field name="negative_rows" invisible="1"/>
+                <field name="idle_rows" invisible="1"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_stock_onhand_line_search" model="ir.ui.view">
+        <field name="name">ksw.stock.onhand.line.search</field>
+        <field name="model">ksw.stock.onhand.line</field>
+        <field name="arch" type="xml">
+            <search string="Stock on Hand">
+                <field name="product_id"/>
+                <field name="item_code"/>
+                <field name="warehouse_id"/>
+                <field name="location_id"/>
+                <field name="categ_id"/>
+                <filter name="f_stock" string="In Stock" domain="[('state', '=', 'stock')]"/>
+                <filter name="f_zero" string="Ran Out" domain="[('state', '=', 'zero')]"/>
+                <filter name="f_negative" string="Below Zero" domain="[('state', '=', 'negative')]"/>
+                <separator/>
+                <filter name="f_idle" string="Not Moving" domain="[('idle', '=', True)]"/>
+                <separator/>
+                <filter name="f_reserved" string="Reserved" domain="[('reserved', '!=', 0)]"/>
+                <filter name="f_pending" string="Coming In or Going Out"
+                        domain="['|', ('incoming', '!=', 0), ('outgoing', '!=', 0)]"/>
+                <group>
+                    <filter name="g_warehouse" string="Warehouse" context="{'group_by': 'warehouse_id'}"/>
+                    <filter name="g_location" string="Location" context="{'group_by': 'location_id'}"/>
+                    <filter name="g_product" string="Item" context="{'group_by': 'product_id'}"/>
+                    <filter name="g_categ" string="Item Category" context="{'group_by': 'categ_id'}"/>
+                    <filter name="g_state" string="Stock Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+</odoo>

@@ -3226,8 +3226,8 @@ msgstr "الملخص"
 #. module: KSW_annual_leave
 #. odoo-python
 #: code:addons/KSW_annual_leave/models/hr_leave.py:0
-msgid "Termination Date"
-msgstr "تاريخ انتهاء الخدمة"
+msgid "Last Working Day"
+msgstr "آخر يوم عمل"
 
 #. module: KSW_annual_leave
 #. odoo-python

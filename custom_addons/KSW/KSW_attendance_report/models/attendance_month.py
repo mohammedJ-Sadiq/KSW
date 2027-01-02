@@ -22,7 +22,9 @@ DAY_STATUS = {
     'rest':       ('Rest day', 'راحة', 'kd-muted', 'rest'),
     'holiday':    ('Public holiday', 'عطلة رسمية', 'kd-muted', 'rest'),
     'unpaid':     ('Unpaid time off', 'إجازة غير مدفوعة', 'neg', 'leave'),
-    'rest_lost':  ('Rest day, not paid', 'راحة غير مدفوعة', 'neg', 'absent'),
+    # Two rest days nobody is paid for, and not the same thing: the first is
+    # deducted as an absence, the second lies outside the pay period.
+    'rest_lost':  ('Rest day, deducted', 'راحة مخصومة', 'neg', 'absent'),
     'rest_unpaid': ('Rest day, not paid', 'راحة غير مدفوعة', 'neg', 'rest'),
     'settled':    ('Paid with the vacation', 'صُرف مع الإجازة', 'kd-muted', 'leave'),
     'none':       ('No record', 'لا يوجد سجل', 'neg', 'absent'),
@@ -224,6 +226,10 @@ class AttendanceReportWizard(models.TransientModel):
                 key = 'none'
                 row['note'] = _('Counted as absent')
 
+            # What the screen opens from the day (the paper has no use for them).
+            row.setdefault('leave_id', leave.id if leave else False)
+            row.setdefault('attendance_id', False)
+
             if key in FULL_DAY:
                 row['deduction'] = daily
                 if day in short_saturdays:
@@ -249,7 +255,7 @@ class AttendanceReportWizard(models.TransientModel):
                 totals['vacation_days'] += 1
             for column in ('late', 'early', 'worked', 'deduction'):
                 totals[column] += row[column]
-            totals['undecided'] += bool(row.pop('undecided', False))
+            totals['undecided'] += bool(row.setdefault('undecided', False))
             days.append(row)
 
         return {
@@ -273,6 +279,7 @@ class AttendanceReportWizard(models.TransientModel):
         # The vacation's own days, its Fridays included; then the other days of
         # the month it settled (a vacation marks the whole sheet month absent).
         locked = line.x_leave_id or leave
+        row['leave_id'] = locked.id if locked else False
         if locked and not locked.holiday_status_id.is_annual_leave:
             row['note'] = self._leave_label(locked)
             return 'unpaid'
@@ -288,6 +295,8 @@ class AttendanceReportWizard(models.TransientModel):
         """A day read from the fingerprint device."""
         main = next((a for a in atts if a.x_is_exception), atts[0])
         key = main.x_day_status
+        linked = main.x_leave_ids.filtered(lambda l: l.state == 'validate')[:1] or leave
+        row.update(attendance_id=main.id, leave_id=linked.id if linked else False)
         if key in PUNCHED:
             start, end = self._local(atts[0].check_in, tz), atts[-1].check_out
             row['in'] = start.strftime('%H:%M')
@@ -342,8 +351,11 @@ class AttendanceReportWizard(models.TransientModel):
             off_days = sum(slip.worked_days_line_ids.filtered(
                 lambda w: w.code == 'OFF_PERIOD').mapped('number_of_days'))
             figures.append({
-                'number': slip.number or slip.name or '', 'taken': taken.get(slip.id, 0.0),
+                'id': slip.id, 'number': slip.number or slip.name or '', 'taken': taken.get(slip.id, 0.0),
                 'off_amount': off_days * daily, 'difference': 0.0, 'unreleased': False,
+                # The same in figures, for the screen to word in the reader's language.
+                'off_days': off_days, 'saturday_credit': 0.0, 'elsewhere': 0, 'elsewhere_amount': 0.0,
+                'elsewhere_kind': '',
                 # What the figure holds besides attendance: (English, Arabic).
                 'notes': [('%d more days outside the pay period' % off_days,
                            '%d يوم خارج فترة الراتب' % off_days)] if off_days else []})
@@ -356,9 +368,14 @@ class AttendanceReportWizard(models.TransientModel):
                         max(0, round((due - record) / daily))) if daily else 0
         figure['due'] = round(due - elsewhere * daily)
         if saturday_credit:
+            figure['saturday_credit'] = saturday_credit
             figure['notes'].append(('Saturdays paid back: {:,.2f}'.format(saturday_credit),
                                     'أيام السبت المعادة'))
         if elsewhere and not figure['off_amount']:
+            figure.update(
+                elsewhere=elsewhere, elsewhere_amount=elsewhere * daily,
+                elsewhere_kind='vacation' if not totals['outside_days'] else
+                'outside' if not totals['vacation_days'] else 'both')
             english, arabic = ('vacation days', 'أيام إجازة') if not totals['outside_days'] else \
                 ('days outside the contract', 'أيام خارج مدة العقد') if not totals['vacation_days'] else \
                 ('days of vacation or outside the contract', 'أيام إجازة أو خارج العقد')

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="KSW_report_kit.ListRenderer" t-inherit="web.ListRenderer" t-inherit-mode="primary">
+        <xpath expr="//div[hasclass('o_list_renderer')]" position="replace">
+            <div class="o_ksw_rk" t-att-class="{ o_ksw_rk_peeking: kswPeek.resId }">
+                <div class="o_ksw_rk_main">
+                    <ReportBand list="props.list"/>
+                    <t>$0</t>
+                </div>
+                <ReportPeek t-if="kswPeek.resId"
+                            resId="kswPeek.resId"
+                            resModel="props.list.resModel"
+                            hasPrevious="kswHasPrevious"
+                            hasNext="kswHasNext"
+                            onStep.bind="kswStep"
+                            onSelect.bind="kswSelect"
+                            onClose.bind="kswClose"
+                            onChanged.bind="kswChanged"
+                            context="props.list.context"/>
+            </div>
+        </xpath>
+    </t>
+
+    <!-- A group's heading. The name is an element of its own, so the count
+         after it stays after it: as plain text, "(4)" behind an Arabic name
+         in an English screen is drawn in front of the name, and behind a
+         Latin name in an Arabic screen it loses a bracket. And a group that
+         is only a number or yes / no says what the number is. -->
+    <t t-name="KSW_report_kit.ListRenderer.GroupRow" t-inherit="web.ListRenderer.GroupRow" t-inherit-mode="primary">
+        <xpath expr="//t[@t-esc='group.displayName']" position="replace">
+            <span t-if="kswGroupLabel(group)" class="o_ksw_rk_group_label" t-esc="kswGroupLabel(group)"/>
+            <span class="o_ksw_rk_group_name" t-esc="group.displayName"/>
+        </xpath>
+        <!-- After the count: what the group holds that is worth opening it for. -->
+        <xpath expr="//div[hasclass('o_group_buttons')]" position="before">
+            <span t-foreach="kswGroupChips(group)" t-as="chip" t-key="chip.key"
+                  class="o_ksw_chip o_ksw_rk_group_chip" t-attf-class="is_{{ chip.tone }}"
+                  t-att-title="chip.title" t-esc="chip.text"/>
+        </xpath>
+    </t>
+
+</templates>

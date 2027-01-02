@@ -12,3 +12,7 @@ from . import test_account_tree
 from . import test_account_tree_ui
 from . import test_account_statement
 from . import test_aged_balance
+from . import test_entry_pages
+from . import test_entry_pages_ui
+from . import test_payment_pages
+from . import test_bas_mirror_pages

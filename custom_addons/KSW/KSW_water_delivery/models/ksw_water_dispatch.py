@@ -78,7 +78,7 @@ class KswWaterDispatch(models.Model):
     # Fetched from the fleet assignment, never chosen -- the same rule as the
     # driver's own app. Stamped at dispatch: the trip volume it carries is
     # what "2 trips" meant when the dispatcher wrote it.
-    vehicle_id = fields.Many2one('ksw.fleet.vehicle', string='Tanker', readonly=True)
+    vehicle_id = fields.Many2one('ksw.fleet.vehicle', string='Tanker', readonly=True, index=True)
     note = fields.Char(string='Instructions')
     # Set when the driver says he could not deliver (KSW driver app 2.0): the
     # dispatch is back in draft for the dispatcher to reassign or cancel.

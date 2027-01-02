@@ -12,7 +12,9 @@ from . import test_tanker_driver_clients
 from . import test_water_dispatch
 from . import test_client_pricelist
 from . import test_water_cash
-from . import test_water_cash_ui
+from . import test_water_cash_settlement
+from . import test_water_counter
+from . import test_water_counter_ui
 from . import test_water_analytic
 from . import test_water_credit
 from . import test_water_branch
@@ -20,3 +22,7 @@ from . import test_location_request_notify
 from . import test_water_waiting_and_proof
 from . import test_location_setter
 from . import test_client_location_reset
+from . import test_water_tankers
+from . import test_water_tankers_ui
+from . import test_water_pages
+from . import test_water_pages_ui

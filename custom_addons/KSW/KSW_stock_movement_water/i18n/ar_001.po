@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-29 12:13+0000\n"
-"PO-Revision-Date: 2026-10-29 12:13+0000\n"
+"POT-Creation-Date: 2026-12-30 18:02+0000\n"
+"PO-Revision-Date: 2026-12-30 18:02+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar_001\n"
@@ -17,6 +17,33 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: KSW_stock_movement_water
+#. odoo-python
+#: code:addons/KSW_stock_movement_water/models/stock_movement.py:0
+#: model:ir.model.fields,field_description:KSW_stock_movement_water.field_ksw_stock_movement_line__x_branch
+msgid "Branch"
+msgstr "الفرع"
+
+#. module: KSW_stock_movement_water
+#: model:ir.model.fields,field_description:KSW_stock_movement_water.field_ksw_stock_movement_line__x_cc_branch_id
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement_water.view_stock_movement_line_search_water
+msgid "Branch Cost Centre"
+msgstr "مركز تكلفة الفرع"
+
+#. module: KSW_stock_movement_water
+#. odoo-python
+#: code:addons/KSW_stock_movement_water/models/stock_movement.py:0
+msgid "Cost Centres"
+msgstr "مراكز التكلفة"
+
+#. module: KSW_stock_movement_water
+#. odoo-python
+#: code:addons/KSW_stock_movement_water/models/stock_movement.py:0
+msgid "Dispatch"
+msgstr "أمر توزيع"
+
+#. module: KSW_stock_movement_water
+#. odoo-python
+#: code:addons/KSW_stock_movement_water/models/stock_movement.py:0
 #: model:ir.model.fields,field_description:KSW_stock_movement_water.field_ksw_stock_movement_line__x_dispatcher
 #: model_terms:ir.ui.view,arch_db:KSW_stock_movement_water.view_stock_movement_line_search_water
 msgid "Dispatcher"
@@ -29,10 +56,24 @@ msgid "Display Name"
 msgstr "اسم العرض"
 
 #. module: KSW_stock_movement_water
+#. odoo-python
+#: code:addons/KSW_stock_movement_water/models/stock_movement.py:0
 #: model:ir.model.fields,field_description:KSW_stock_movement_water.field_ksw_stock_movement_line__x_driver
 #: model_terms:ir.ui.view,arch_db:KSW_stock_movement_water.view_stock_movement_line_search_water
 msgid "Driver"
 msgstr "السائق"
+
+#. module: KSW_stock_movement_water
+#. odoo-python
+#: code:addons/KSW_stock_movement_water/models/stock_movement.py:0
+msgid "Employee"
+msgstr "الموظف"
+
+#. module: KSW_stock_movement_water
+#: model:ir.model.fields,field_description:KSW_stock_movement_water.field_ksw_stock_movement_line__x_cc_employee_id
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement_water.view_stock_movement_line_search_water
+msgid "Employee Cost Centre"
+msgstr "مركز تكلفة الموظف"
 
 #. module: KSW_stock_movement_water
 #: model:ir.model.fields,field_description:KSW_stock_movement_water.field_ksw_stock_movement_line__id
@@ -50,12 +91,38 @@ msgstr "سائقنا الذي سلّمها. فارغ إذا استلمها ال�
 #. module: KSW_stock_movement_water
 #: model:ir.model,name:KSW_stock_movement_water.model_ksw_stock_movement_wizard
 msgid "Stock Movement"
-msgstr ""
+msgstr "حركة المخزون"
 
 #. module: KSW_stock_movement_water
 #: model:ir.model,name:KSW_stock_movement_water.model_ksw_stock_movement_line
 msgid "Stock Movement Line"
-msgstr ""
+msgstr "سطر حركة المخزون"
+
+#. module: KSW_stock_movement_water
+#. odoo-python
+#: code:addons/KSW_stock_movement_water/models/stock_movement.py:0
+#: model:ir.model.fields,field_description:KSW_stock_movement_water.field_ksw_stock_movement_line__x_tanker
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement_water.view_stock_movement_line_search_water
+msgid "Tanker"
+msgstr "الوايت"
+
+#. module: KSW_stock_movement_water
+#. odoo-python
+#: code:addons/KSW_stock_movement_water/models/stock_movement.py:0
+msgid "Trip"
+msgstr "الرد"
+
+#. module: KSW_stock_movement_water
+#. odoo-python
+#: code:addons/KSW_stock_movement_water/models/stock_movement.py:0
+msgid "Vehicle"
+msgstr "المركبة"
+
+#. module: KSW_stock_movement_water
+#: model:ir.model.fields,field_description:KSW_stock_movement_water.field_ksw_stock_movement_line__x_cc_vehicle_id
+#: model_terms:ir.ui.view,arch_db:KSW_stock_movement_water.view_stock_movement_line_search_water
+msgid "Vehicle Cost Centre"
+msgstr "مركز تكلفة السيارة"
 
 #. module: KSW_stock_movement_water
 #: model:ir.model.fields,help:KSW_stock_movement_water.field_ksw_stock_movement_line__x_dispatcher
@@ -65,21 +132,3 @@ msgid ""
 msgstr ""
 "من أرسلها أو باعها في المكتب (سندات التسليم الناتجة عن إرسالية). فارغ إذا "
 "أصدرها السائق بنفسه."
-
-#. module: KSW_stock_movement_water
-#: model:ir.model.fields,field_description:KSW_stock_movement_water.field_ksw_stock_movement_line__x_cc_branch_id
-#: model_terms:ir.ui.view,arch_db:KSW_stock_movement_water.view_stock_movement_line_search_water
-msgid "Branch Cost Centre"
-msgstr "مركز تكلفة الفرع"
-
-#. module: KSW_stock_movement_water
-#: model:ir.model.fields,field_description:KSW_stock_movement_water.field_ksw_stock_movement_line__x_cc_employee_id
-#: model_terms:ir.ui.view,arch_db:KSW_stock_movement_water.view_stock_movement_line_search_water
-msgid "Employee Cost Centre"
-msgstr "مركز تكلفة الموظف"
-
-#. module: KSW_stock_movement_water
-#: model:ir.model.fields,field_description:KSW_stock_movement_water.field_ksw_stock_movement_line__x_cc_vehicle_id
-#: model_terms:ir.ui.view,arch_db:KSW_stock_movement_water.view_stock_movement_line_search_water
-msgid "Vehicle Cost Centre"
-msgstr "مركز تكلفة السيارة"

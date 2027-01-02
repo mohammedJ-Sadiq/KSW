@@ -1,6 +1,6 @@
 {
     'name': 'KSW Accounting UX',
-    'version': '19.0.1.22.1',
+    'version': '19.0.1.24.0',
     'author': 'Mohammed Albadr',
     'category': 'Accounting',
     'summary': 'Accounting menus laid out like Odoo Enterprise, plus the statements Community lacks',
@@ -28,6 +28,7 @@ Partner Ledger and Bills Analysis.
 """,
     'depends': [
         'KSW_form_guide',
+        'KSW_report_kit',
         'account', 'account_debit_note', 'account_financial_report',
         'account_tax_balance', 'mis_builder', 'mis_builder_budget',
         'account_asset_management', 'account_budget_oca', 'account_usability',
@@ -57,6 +58,9 @@ Partner Ledger and Bills Analysis.
         'wizard/account_statement_views.xml',
         'views/bas_supplier_payment_views.xml',
         'views/bas_document_info_views.xml',
+        'views/entry_pages_views.xml',
+        'views/payment_pages_views.xml',
+        'views/bas_mirror_pages_views.xml',
         'views/account_tree_views.xml',
         'views/aged_balance_views.xml',
         'report/aged_balance_templates.xml',
@@ -65,6 +69,7 @@ Partner Ledger and Bills Analysis.
     'assets': {
         'web.assets_backend': [
             'KSW_accounting_ux/static/src/account_tree/*',
+            'KSW_accounting_ux/static/src/entry_list/*',
             'KSW_accounting_ux/static/src/aged_balance/aged_balance.js',
             'KSW_accounting_ux/static/src/aged_balance/aged_balance.xml',
             'KSW_accounting_ux/static/src/aged_balance/aged_balance.scss',

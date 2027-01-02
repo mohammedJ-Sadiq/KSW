@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- The head of a step: its number, a tick once it is answered. -->
+    <t t-name="KSW_water_delivery.DeskStep">
+        <div class="o_ksw_desk_head" t-att-class="{ is_done: done, is_current: current }"
+             t-att-data-step="props.step">
+            <span class="o_ksw_desk_num">
+                <i t-if="done" class="fa fa-check" role="img" aria-label="Answered" title="Answered"/>
+                <t t-else="" t-esc="number"/>
+            </span>
+            <span class="o_ksw_desk_title" t-esc="props.title"/>
+            <span t-if="props.hint" class="o_ksw_desk_hint" t-esc="props.hint"/>
+        </div>
+    </t>
+
+    <!-- The choices of a field as buttons: a picture when one is given, the
+         name, and its code under it when the name came with one
+         ("[11006] Sweet water"). -->
+    <t t-name="KSW_water_delivery.DeskChoice">
+        <div class="o_ksw_desk_tiles" role="radiogroup">
+            <span t-if="props.readonly" class="o_ksw_desk_tile_said" t-esc="string"/>
+            <t t-else="">
+                <button t-foreach="choices" t-as="choice" t-key="choice.value"
+                        type="button" class="o_ksw_desk_tile" role="radio"
+                        t-att-class="{ is_on: value === choice.value }"
+                        t-att-aria-checked="value === choice.value ? 'true' : 'false'"
+                        t-att-data-value="stringify(choice.value)"
+                        t-on-click="() => this.pick(choice.value)">
+                    <i t-if="choice.icon" t-attf-class="o_ksw_desk_tile_icon fa {{ choice.icon }}"/>
+                    <span class="o_ksw_desk_tile_text">
+                        <span class="o_ksw_desk_tile_name" t-esc="choice.name"/>
+                        <span t-if="choice.code" class="o_ksw_desk_tile_code" t-esc="choice.code"/>
+                    </span>
+                </button>
+                <span t-if="!choices.length and props.placeholder"
+                      class="o_ksw_desk_tile_none" t-esc="props.placeholder"/>
+            </t>
+        </div>
+    </t>
+
+    <!-- Cash, or on account. -->
+    <t t-name="KSW_water_delivery.DeskPay">
+        <div class="o_ksw_desk_tiles" role="radiogroup">
+            <button t-foreach="choices" t-as="choice" t-key="choice.key"
+                    type="button" class="o_ksw_desk_tile" role="radio"
+                    t-att-class="{ is_on: value === choice.value }"
+                    t-att-aria-checked="value === choice.value ? 'true' : 'false'"
+                    t-att-data-value="choice.key"
+                    t-att-disabled="props.readonly"
+                    t-on-click="() => this.pick(choice.value)">
+                <i t-attf-class="o_ksw_desk_tile_icon fa {{ choice.icon }}"/>
+                <span class="o_ksw_desk_tile_text">
+                    <span class="o_ksw_desk_tile_name" t-esc="choice.name"/>
+                </span>
+            </button>
+        </div>
+    </t>
+
+    <!-- The figure of a quantity: empty until one is given. -->
+    <t t-name="KSW_water_delivery.DeskQuantityInput">
+        <span t-if="props.readonly" t-esc="formattedValue"/>
+        <input t-else=""
+               t-on-focusin="onFocusIn"
+               t-on-focusout="onFocusOut"
+               t-att-id="props.id"
+               t-ref="numpadDecimal"
+               type="text"
+               inputmode="decimal"
+               class="o_input o_ksw_desk_qty_input"
+               autocomplete="off"
+               placeholder="0"/>
+    </t>
+
+    <!-- A quantity: the figure with its unit, then the usual quantities, each
+         saying what it costs. The buttons are for the mouse: Tab goes from
+         the figure straight to the next step. -->
+    <t t-name="KSW_water_delivery.DeskQuantity">
+        <div class="o_ksw_desk_qty">
+            <div class="o_ksw_desk_qty_box">
+                <DeskQuantityInput t-props="inputProps"/>
+                <div t-if="canTrips and !props.readonly" class="o_ksw_desk_units" role="radiogroup">
+                    <button type="button" class="o_ksw_desk_unit" tabindex="-1" role="radio"
+                            t-att-class="{ is_on: !inTrips }" data-unit="product"
+                            t-on-click="() => this.setTrips(false)" t-esc="unit"/>
+                    <button type="button" class="o_ksw_desk_unit" tabindex="-1" role="radio"
+                            t-att-class="{ is_on: inTrips }" data-unit="trip"
+                            t-on-click="() => this.setTrips(true)" t-esc="tripsLabel"/>
+                </div>
+                <span t-else="" class="o_ksw_desk_unit_name" t-esc="inTrips ? tripsLabel : unit"/>
+                <span t-if="volume" class="o_ksw_desk_qty_volume">= <t t-esc="volume"/></span>
+            </div>
+            <div t-if="quick.length and !props.readonly" class="o_ksw_desk_quick">
+                <button t-foreach="quick" t-as="one" t-key="one.qty"
+                        type="button" class="o_ksw_desk_tile o_ksw_desk_quick_qty" tabindex="-1"
+                        t-att-class="{ is_on: one.qty === value }"
+                        t-att-data-qty="one.qty"
+                        t-on-click="() => this.set(one.qty)">
+                    <span class="o_ksw_desk_quick_figure">
+                        <b t-esc="text(one.qty)"/> <span t-esc="unit"/>
+                    </span>
+                    <bdi t-if="one.amount" class="o_ksw_desk_quick_amount" t-esc="one.amount"/>
+                </button>
+            </div>
+        </div>
+    </t>
+
+    <!-- The driver: a box that narrows, the chosen one said beside it, and
+         every driver of the branch as a button under his tanker's number. -->
+    <t t-name="KSW_water_delivery.DeskDriver">
+        <div class="o_ksw_desk_driver">
+            <div class="o_ksw_desk_driver_bar">
+                <div class="o_ksw_desk_filter">
+                    <i class="fa fa-search" role="img" aria-hidden="true"/>
+                    <input type="text" class="o_input" autocomplete="off" spellcheck="false"
+                           t-att-id="props.id" t-att-placeholder="props.placeholder"
+                           t-att-value="state.query"
+                           t-on-input="onInput" t-on-keydown="onKeydown"/>
+                </div>
+                <button t-if="chosen" type="button" class="o_ksw_desk_driver_said" tabindex="-1"
+                        t-on-click="clear">
+                    <i class="fa fa-check" role="img" aria-hidden="true"/>
+                    <bdi t-if="chosen.tanker" class="o_ksw_desk_driver_tanker" t-esc="chosen.tanker"/>
+                    <bdi t-esc="chosen.name"/>
+                    <i class="fa fa-times" role="img" aria-label="Choose another driver" title="Choose another driver"/>
+                </button>
+                <span t-if="words.length and !shown.length" class="o_ksw_desk_driver_none">
+                    No driver of this branch by that number or name
+                </span>
+            </div>
+            <div t-if="all.length" class="o_ksw_desk_drivers" role="radiogroup" t-ref="list">
+                <button t-foreach="shown" t-as="row" t-key="row.id"
+                        type="button" class="o_ksw_desk_tile o_ksw_desk_driver_tile" role="radio" tabindex="-1"
+                        t-att-class="{ is_on: row.id === value, is_next: next and next.id === row.id }"
+                        t-att-aria-checked="row.id === value ? 'true' : 'false'"
+                        t-att-data-driver="row.id"
+                        t-att-title="row.name"
+                        t-on-click="() => this.pick(row)">
+                    <span class="o_ksw_desk_driver_line">
+                        <bdi class="o_ksw_desk_driver_tanker" t-esc="row.tanker or row.name"/>
+                        <span t-if="row.hand" class="o_ksw_desk_driver_hand" t-esc="handText(row)"/>
+                    </span>
+                    <bdi t-if="row.tanker" class="o_ksw_desk_driver_name" t-esc="row.name"/>
+                </button>
+            </div>
+            <div t-else="" class="o_ksw_desk_tile_none">
+                No driver has a tanker of this branch
+            </div>
+        </div>
+    </t>
+
+    <!-- The bar under the sale: the sale in a line, what to collect, and the
+         button, which says what it does or what is still missing. -->
+    <t t-name="KSW_water_delivery.DeskBar">
+        <div class="o_ksw_desk_bar" t-att-class="{ is_ready: !missing, is_cash: data.x_is_cash }">
+            <div class="o_ksw_desk_said">
+                <div class="o_ksw_desk_said_line">
+                    <t t-foreach="parts" t-as="part" t-key="part_index">
+                        <span t-if="part_index" class="o_ksw_desk_said_dot" aria-hidden="true">·</span>
+                        <bdi t-esc="part"/>
+                    </t>
+                </div>
+                <div t-if="data.x_is_cash and data.x_sale_note" class="o_ksw_desk_said_note"
+                     t-esc="data.x_sale_note"/>
+                <div t-elif="!data.x_is_cash" class="o_ksw_desk_said_note">
+                    Billed to the client at month end
+                </div>
+            </div>
+            <div class="o_ksw_desk_due">
+                <!-- Nothing is said to collect before there is a quantity. -->
+                <t t-if="data.x_is_cash and amount">
+                    <div class="o_ksw_desk_due_label">To Collect</div>
+                    <div class="o_ksw_desk_due_amount"><bdi t-esc="amount"/></div>
+                </t>
+                <t t-elif="!data.x_is_cash">
+                    <div class="o_ksw_desk_due_label">On Account</div>
+                    <div class="o_ksw_desk_due_none">Nothing to collect</div>
+                </t>
+            </div>
+            <button type="button" class="btn o_ksw_desk_sell"
+                    t-att-class="missing ? 'btn-secondary is_asking' : 'btn-primary'"
+                    t-att-disabled="desk.busy"
+                    t-att-data-missing="missing or ''"
+                    t-on-click="press">
+                <t t-if="missing">
+                    <span class="o_ksw_desk_sell_label" t-esc="ask"/>
+                </t>
+                <t t-else="">
+                    <span class="o_ksw_desk_sell_label" t-esc="label"/>
+                    <kbd class="o_ksw_desk_sell_key">Enter</kbd>
+                </t>
+            </button>
+        </div>
+    </t>
+
+</templates>

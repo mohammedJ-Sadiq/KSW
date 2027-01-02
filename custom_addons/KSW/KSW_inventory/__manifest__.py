@@ -1,6 +1,6 @@
 {
     'name': 'KSW Inventory',
-    'version': '19.0.1.3.1',
+    'version': '19.0.1.5.0',
     'author': 'Mohammed Albadr',
     'category': 'Inventory/Inventory',
     'summary': 'BAS warehouses and item classes, perpetual stock valuation, stock issues to an account and cost centre',
@@ -24,16 +24,29 @@ Inventory / Odoo Enterprise:
   and free text, so the vendor bills carried no product. A review screen
   suggests the item and quantity per bill line; a person confirms (or splits),
   and the product gets a Vendor Bills history. No stock moves are created.
+* Products as a list, not cards: six columns that fit the page, the figures
+  above them, an item opened beside the list. An item's own page is one page:
+  what is on hand, where, the last movements and the last purchases, then the
+  form's tabs as sections. Every figure is the Stock on Hand report's own.
 """,
-    'depends': ['KSW_form_guide', 'stock_account', 'purchase_stock', 'stock_analytic', 'KSW_bas_gl_import'],
+    'depends': ['KSW_form_guide', 'stock_account', 'purchase_stock', 'stock_analytic', 'KSW_bas_gl_import',
+                'KSW_stock_movement'],
     'data': [
         'security/ir.model.access.csv',
         'data/stock_data.xml',
         'views/stock_views.xml',
+        'views/transfer_views.xml',
         'wizard/bas_inventory_setup_views.xml',
         'views/purchase_link_views.xml',
+        'views/item_views.xml',
         'views/menus.xml',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'KSW_inventory/static/src/item/*',
+        ],
+    },
+    'uninstall_hook': 'uninstall_hook',
     'installable': True,
     'auto_install': False,
     'license': 'LGPL-3',

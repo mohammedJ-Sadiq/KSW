@@ -375,12 +375,6 @@ msgid "Target"
 msgstr "الهدف"
 
 #. module: KSW_customer_reps
-#. odoo-javascript
-#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
-msgid "Term"
-msgstr "عمر الدين"
-
-#. module: KSW_customer_reps
 #. odoo-python
 #: code:addons/KSW_customer_reps/models/collection_target.py:0
 msgid "Term (days)"
@@ -695,3 +689,68 @@ msgid ""
 msgstr ""
 "فواتير العملاء الآجلة تصدر في BAS نهاية الشهر: تكتمل أرقام الشهر بعد نحو 10 "
 "أيام من انتهائه"
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+msgid "Payment term"
+msgstr "مهلة السداد"
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "Open as a list"
+msgstr "فتح كقائمة"
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "And more:"
+msgstr "ومستندات أخرى:"
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "About"
+msgstr "معلومات"
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "Open all"
+msgstr "فتح الكل"
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/collection_target/collection_target.js:0
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "Close all"
+msgstr "طي الكل"
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "month still filling"
+msgstr "الشهر لم يكتمل بعد"
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "of the target so far"
+msgstr "من الهدف حتى تاريخه"
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "of his sales"
+msgstr "من مبيعاته"
+
+#. module: KSW_customer_reps
+#. odoo-javascript
+#: code:addons/KSW_customer_reps/static/src/sales_target/sales_target.js:0
+msgid "Invoices of the Year"
+msgstr "فواتير السنة"

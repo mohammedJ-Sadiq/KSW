@@ -77,7 +77,7 @@ class KswEmployeeReleaseLine(models.Model):
                 'name': _('End of service: GM decision on %s', line.request_id.name),
             })
             line.request_id.message_post(body=Markup(_(
-                'End of Service request for <b>%(e)s</b> opened in Time Off (termination date %(d)s): '
+                'End of Service request for <b>%(e)s</b> opened in Time Off (last working day %(d)s): '
                 'it continues there.')) % {'e': line.employee_id.name, 'd': date},
                 subtype_xmlid='mail.mt_note')
             leave.message_post(body=Markup(_('Opened by the GM\'s end-of-service decision on %s.'))

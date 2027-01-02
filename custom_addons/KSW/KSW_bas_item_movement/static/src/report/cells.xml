@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="KSW_bas_item_movement.FactorCell">
+        <div t-if="text or isMissing" class="o_ksw_cell o_ksw_cell_num">
+            <div class="o_ksw_cell_main">
+                <span t-if="isMissing" class="o_ksw_chip is_bad">None</span>
+                <t t-else="" t-esc="text"/>
+            </div>
+            <div t-if="props.compare" class="o_ksw_cell_sub">
+                <span t-if="difference" class="o_ksw_chip is_warn" t-esc="difference"/>
+            </div>
+        </div>
+    </t>
+
+</templates>

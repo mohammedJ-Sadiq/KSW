@@ -66,15 +66,40 @@ class HrLeave(models.Model):
     # does not even use).  Both hooks live in KSW_annual_leave.
     # ------------------------------------------------------------------
 
+    # ------------------------------------------------------------------
+    # The date of an EOS request is the last day worked
+    # ------------------------------------------------------------------
+    # It used to be asked as "Termination Date" and read as the first day not
+    # paid, while people typed the last working day: KSWCO leave 5268 (31 Dec
+    # 2026) and 5117 (3 Sep) lost a day they worked. Requests the GM approved
+    # under the old meaning keep it (migration 19.0.1.5.0): their payslips are
+    # paid and the form must go on showing the same figures.
+    x_eos_old_date_meaning = fields.Boolean(
+        string='EOS Date Not Paid', copy=False, readonly=True,
+        help='Approved before the date became the last working day: on this '
+             'request it is the first day not paid.',
+    )
+
+    def _ksw_first_day_away(self):
+        day = super()._ksw_first_day_away()
+        if day and self.x_is_eos_leave and not self.x_eos_old_date_meaning:
+            return day + timedelta(days=1)
+        return day
+
+    def _excuses_absence(self):
+        """Absent on his last working day is an ordinary absence: the EOS
+        request does not make it a paid one."""
+        return super()._excuses_absence().filtered(lambda l: not l.x_is_eos_leave)
+
     def _shows_annual_balance(self, leave):
         return super()._shows_annual_balance(leave) or leave.x_is_eos_leave
 
     def _balance_panel_as_of(self, leave):
         if leave.x_is_eos_leave:
             # Same pin as _build_vacation_input_lines: accrue to the
-            # termination date, so the number the GM approved is the number
+            # last working day, so the number the GM approved is the number
             # the payslip pays, however long the chain took.
-            return leave.request_date_from
+            return leave._ksw_first_day_away()
         return super()._balance_panel_as_of(leave)
 
     # ------------------------------------------------------------------
@@ -96,7 +121,7 @@ class HrLeave(models.Model):
         compute='_compute_eos_system_unpaid_days',
         digits=(10, 2),
         help='Unpaid days recorded in the system between the joining date '
-             'and the termination date: validated unpaid leaves, plus the '
+             'and the last working day: validated unpaid leaves, plus the '
              'excess accepted as unpaid on annual leaves. Same rule as the '
              'annual leave balance. Counted live up to the HR Approval step '
              'and frozen once HR approves.',
@@ -240,6 +265,7 @@ class HrLeave(models.Model):
 
     @api.depends(
         'x_is_eos_leave',
+        'x_eos_old_date_meaning',
         'request_date_from',
         'employee_id',
         'employee_id.version_ids.contract_date_start',
@@ -255,7 +281,7 @@ class HrLeave(models.Model):
                 leave.x_eos_termination_amount = 0.0
                 leave.x_eos_resignation_amount = 0.0
                 continue
-            as_of = leave.request_date_from or today
+            as_of = leave._ksw_first_day_away() or today
             emp = leave.employee_id.sudo()
             wage = emp.current_version_id.wage or 0.0
             versions = emp.version_ids.filtered(lambda v: v.contract_date_start)
@@ -275,7 +301,7 @@ class HrLeave(models.Model):
 
     def _eos_system_unpaid_leaves(self, leave):
         """Validated leaves of the EOS employee that reduce service, from
-        joining up to the termination date (sudo recordset)."""
+        joining up to the last working day (sudo recordset)."""
         if not leave.x_is_eos_leave or not leave.employee_id:
             return self.env['hr.leave']
         emp = leave.employee_id.sudo()
@@ -283,13 +309,13 @@ class HrLeave(models.Model):
             'contract_date_start')
         if not starts:
             return self.env['hr.leave']
-        as_of = leave.request_date_from or fields.Date.context_today(self)
+        as_of = leave._ksw_first_day_away() or fields.Date.context_today(self)
         leaves = self.env['ksw.annual.leave'].sudo()._get_unpaid_leaves(
             emp.id, since_date=min(starts))
         return leaves.filtered(
             lambda l: l.request_date_from and l.request_date_from < as_of)
 
-    @api.depends('x_is_eos_leave', 'employee_id', 'request_date_from',
+    @api.depends('x_is_eos_leave', 'x_eos_old_date_meaning', 'employee_id', 'request_date_from',
                  'x_eos_system_unpaid_locked', 'x_eos_system_unpaid_snapshot')
     def _compute_eos_system_unpaid_days(self):
         Annual = self.env['ksw.annual.leave'].sudo()
@@ -330,6 +356,7 @@ class HrLeave(models.Model):
 
     @api.depends(
         'x_is_eos_leave',
+        'x_eos_old_date_meaning',
         'x_eos_unpaid_days',
         'x_eos_system_unpaid_days',
         'request_date_from',
@@ -347,7 +374,7 @@ class HrLeave(models.Model):
                 leave.x_eos_adjusted_resignation_amount = 0.0
                 continue
 
-            as_of = leave.request_date_from or today
+            as_of = leave._ksw_first_day_away() or today
             emp = leave.employee_id.sudo()
             wage = emp.current_version_id.wage or 0.0
             versions = emp.version_ids.filtered(lambda v: v.contract_date_start)
@@ -483,6 +510,12 @@ class HrLeave(models.Model):
                 'x_eos_system_unpaid_locked': True,
                 'x_eos_system_unpaid_snapshot': days,
             })
+        if ('x_annual_approval_state' in vals and vals['x_annual_approval_state']
+                not in ('pending_employee_signature', 'approved')):
+            # Reopened: it is decided again, under today's meaning of the date.
+            reopened = self.filtered('x_eos_old_date_meaning')
+            if reopened:
+                reopened.sudo().write({'x_eos_old_date_meaning': False})
         if ('x_annual_approval_state' in vals
                 and vals['x_annual_approval_state']
                 in _EOS_UNPAID_LIVE_STATES):
@@ -752,7 +785,7 @@ class HrLeave(models.Model):
                 ('state', '=', 'done'),
                 ('date_from', '>=', prev_month_start),
                 ('date_from', '<=', prev_month_end),
-            ], limit=1)
+            ]).filtered(lambda s: not s._ksw_back_before_month_end())
 
             if not done_prev:
                 month_start = prev_month_start

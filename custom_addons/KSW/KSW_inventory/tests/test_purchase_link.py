@@ -23,7 +23,8 @@ class TestPurchaseLink(TransactionCase):
         cls.vendor = cls.env['res.partner'].create({'name': 'التميمي'})
         cls.manager = new_test_user(cls.env, 'pl_manager',
                                     groups='base.group_user,stock.group_stock_manager')
-        cls.stock_user = new_test_user(cls.env, 'pl_user', groups='base.group_user,stock.group_stock_user')
+        cls.stock_user = new_test_user(
+            cls.env, 'pl_stock_user', groups='base.group_user,stock.group_stock_user')
         cls.Review = cls.env['ksw.bas.purchase.review']
 
     def _bill(self, text, amount):

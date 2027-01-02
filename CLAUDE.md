@@ -120,7 +120,7 @@ read it before touching the module.
 | BAS and accounting | `KSW_ext_sync` (read-only BAS sync), `KSW_bas_gl_import`, `KSW_bas_item_movement`, `KSW_bas_sales_dimensions`, `KSW_employee_ledger`, `KSW_accounting_ux`, `KSW_fixed_assets`, `KSW_credit_risk`, `KSW_erp_dashboard` |
 | Inventory and purchasing | `KSW_inventory`, `KSW_purchase_request`, `KSW_stock_movement` (+ `_multiplier`, `_water`) |
 | IT and signatures | `KSW_helpdesk`, `KSW_asset_handover`, `KSW_wacom_signature` |
-| UI and platform | `KSW_backend_theme` (look, Home "Waiting for you", record kit, view lint `test_view_conventions`), `KSW_mobile_ui`, `KSW_mobile_db_list`, `KSW_ai_assistant` |
+| UI and platform | `KSW_backend_theme` (look, Home "Waiting for you", record kit, view lint `test_view_conventions`), `KSW_report_kit` (the screen every wizard → list report shares: figures band, two-line columns that fit the page, the row opened beside the list), `KSW_mobile_ui`, `KSW_mobile_db_list`, `KSW_ai_assistant` |
 
 ## Dependency Chain
 Core HR / payroll spine (full tree, bridges and the reasons behind each edge:

@@ -74,3 +74,38 @@ class TestMovementMultiplier(TransactionCase):
         })._action_confirm()._action_done()
         rows = self._rows()
         self.assertFalse(any(rows.mapped('x_multiplier')))
+
+    def test_the_opened_row_states_its_multiplier(self):
+        client = self.env['ksw.client.multiplier'].search([('partner_id', '=', self.client.id)])
+        self.env['ksw.client.multiplier.rate'].create({
+            'client_id': client.id, 'multiplier': 1.5,
+            'date_from': self.today - timedelta(days=2), 'source': 'request'})
+        self._deliver(self.client)
+        row = self._rows(show_opening=False).filtered(lambda r: r.kind == 'out')
+        movement = {f['label']: f['value'] for f in row.ksw_peek()['sections'][0]['facts']}
+        self.assertEqual(movement['Client Multiplier'], '1.50')
+
+    def test_a_row_without_a_multiplier_says_nothing_about_it(self):
+        move = self.env['stock.move'].create({
+            'product_id': self.product.id, 'product_uom': self.product.uom_id.id,
+            'product_uom_qty': 3.0, 'location_id': self.supplier.id,
+            'location_dest_id': self.loc.id,
+        })
+        move._action_confirm()
+        move.quantity = 3.0
+        move.picked = True
+        move._action_done()
+        row = self._rows(show_opening=False)
+        self.assertEqual(len(row), 1)
+        labels = [f['label'] for f in row.ksw_peek()['sections'][0]['facts']]
+        self.assertNotIn('Client Multiplier', labels)
+
+    def test_the_column_is_there_only_when_a_row_has_a_multiplier(self):
+        wizard = self.env['ksw.stock.movement.wizard'].create({
+            'location_ids': [(6, 0, self.loc.ids)], 'product_ids': [(6, 0, self.product.ids)],
+            'show_opening': False})
+        self.assertFalse(wizard.action_show()['context']['ksw_sm_multiplier'], 'nothing moved')
+        self._deliver(self.client)
+        context = wizard.action_show()['context']
+        self.assertTrue(context['ksw_sm_multiplier'])
+        self.assertTrue(context['ksw_sm_out'], 'the base columns are still decided')

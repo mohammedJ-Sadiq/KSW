@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
 
-    <!-- Monthly Attendance Report dialog: for whom, which month, a page or a
-         line each; on paper or in Excel. -->
+    <!-- Monthly Attendance Report dialog: for whom, which month, how to show
+         it; then on the screen (Show), on paper or in Excel. -->
     <record id="view_attendance_report_wizard_form" model="ir.ui.view">
         <field name="name">attendance.report.wizard.form</field>
         <field name="model">attendance.report.wizard</field>
@@ -11,32 +11,39 @@
                 <sheet>
                     <field name="is_hr" invisible="1"/>
                     <group>
-                        <group>
+                        <group string="Whose Attendance">
                             <field name="scope" widget="radio" options="{'horizontal': true}"/>
                             <field name="employee_ids" widget="many2many_tags" invisible="scope != 'employee'"
                                    required="scope == 'employee'" options="{'no_create': True}"
                                    domain="[] if is_hr else [('parent_id.user_id', '=', uid)]"/>
                             <field name="department_id" invisible="scope != 'department'" required="scope == 'department'"
                                    options="{'no_create': True}"/>
+                            <field name="only_issues" invisible="scope == 'employee'"/>
                         </group>
-                        <group>
+                        <group string="Which Month">
                             <field name="month"/>
                             <field name="year" options="{'enable_formatting': false}"/>
-                        </group>
-                        <group>
-                            <field name="layout" widget="radio"/>
-                        </group>
-                        <group>
-                            <field name="only_issues" invisible="scope == 'employee'"/>
                             <field name="show_amounts" invisible="not is_hr"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="On Screen">
+                            <field name="list_layout" widget="radio" nolabel="1" colspan="2"/>
+                            <field name="group_by" invisible="list_layout == 'flat'"
+                                   required="list_layout != 'flat'"/>
+                            <field name="group_by_2" invisible="list_layout == 'flat' or group_by == 'none'"/>
+                        </group>
+                        <group string="On Paper">
+                            <field name="layout" widget="radio" nolabel="1" colspan="2"/>
                         </group>
                     </group>
                     <div class="text-muted small">Each day shows the planned hours, in and out, the minutes late or early,
                         the deduction and what covers the day. The deduction follows the payslip's rules and is compared
-                        with the confirmed payslip.</div>
+                        with the confirmed payslip. One employee is shown as the plain month, day by day.</div>
                 </sheet>
                 <footer>
-                    <button name="action_print" string="Print" icon="fa-print" type="object" class="btn-primary"/>
+                    <button name="action_show" string="Show" icon="fa-list" type="object" class="btn-primary"/>
+                    <button name="action_print" string="Print" icon="fa-print" type="object" class="btn-secondary"/>
                     <button name="action_excel" string="Excel" icon="fa-file-excel-o" type="object" class="btn-secondary"/>
                     <button string="Discard" class="btn-secondary" special="cancel"/>
                 </footer>

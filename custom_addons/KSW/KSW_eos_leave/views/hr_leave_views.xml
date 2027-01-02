@@ -15,12 +15,13 @@
             <!-- ===== Hidden EOS helper fields ===== -->
             <xpath expr="//field[@name='x_is_annual_leave_type']" position="after">
                 <field name="x_is_eos_leave" invisible="1"/>
+                <field name="x_eos_old_date_meaning" invisible="1"/>
                 <field name="x_eos_inputs_editable" invisible="1"/>
                 <field name="x_eos_payslip_id" invisible="1"
                        groups="om_hr_payroll.group_hr_payroll_user"/>
             </xpath>
 
-            <!-- ===== Replace date-range picker with single Termination Date for EOS ===== -->
+            <!-- ===== Replace date-range picker with single Last Working Day for EOS ===== -->
             <!-- Hide the "Dates" label (shown for full-day leaves) when EOS -->
             <xpath expr="//label[@for='request_date_from' and @invisible='request_unit_half or request_unit_hours']"
                    position="attributes">
@@ -35,15 +36,16 @@
             <xpath expr="//div[@id='full_date']" position="attributes">
                 <attribute name="invisible">x_is_eos_leave</attribute>
             </xpath>
-            <!-- Add single Termination Date field after the hidden range div -->
+            <!-- Add single Last Working Day field after the hidden range div -->
             <xpath expr="//div[@id='full_date']" position="after">
-                <label for="request_date_from" string="Termination Date"
+                <label for="request_date_from" string="Last Working Day"
                        invisible="not x_is_eos_leave"/>
                 <div class="o_row" invisible="not x_is_eos_leave">
                     <field name="request_date_from"
                            widget="date"
                            readonly="state != 'confirm'"
                            required="x_is_eos_leave"/>
+                    <div class="text-muted ms-2" invisible="x_eos_old_date_meaning">Paid up to and including this day</div>
                 </div>
             </xpath>
 
@@ -63,7 +65,7 @@
             </xpath>
 
             <!-- "Total Days Requested" is the span the employee asked to be
-                 away.  An EOS request is a single termination date, so the
+                 away.  An EOS request is a single last working day, so the
                  figure is always 1 and reads as a mistake next to a 38-day
                  balance.  Hide it rather than explain it. -->
             <xpath expr="//group[@name='ksw_annual_balance']/field[@name='x_requested_days']"
@@ -220,6 +222,35 @@
     <!-- The Time Off Request (the one print since Dec 2026): the end-of-service
          figures, on an EOS request only. -->
     <template id="report_leave_request_eos" inherit_id="KSW_annual_leave.report_leave_request">
+        <!-- He is leaving: one date, the last working day, and no return. -->
+        <xpath expr="//tr[td/div[@t-out=&quot;rd['back_en']&quot;]]" position="attributes">
+            <attribute name="t-if">not r.x_is_eos_leave</attribute>
+        </xpath>
+        <xpath expr="//tr[td/div[@t-out=&quot;rd['back_en']&quot;]]" position="before">
+            <tr t-if="r.x_is_eos_leave" t-translation="off">
+                <td colspan="3">
+                    <div class="kd-l" t-if="r.x_eos_old_date_meaning">Termination date<span class="ar">تاريخ انتهاء الخدمة</span></div>
+                    <div class="kd-l" t-else="">Last working day<span class="ar">آخر يوم عمل</span></div>
+                    <div class="kd-v" t-out="rd['from_en']"/><div class="kd-sub rtl" t-out="rd['from_ar']"/></td>
+            </tr>
+        </xpath>
+        <xpath expr="//tr[td/div[@t-out=&quot;'%g' % round(rd['days'], 2)&quot;]]" position="attributes">
+            <attribute name="t-if">not r.x_is_eos_leave</attribute>
+        </xpath>
+        <xpath expr="//div[b[@t-out=&quot;rd['back_en']&quot;]]" position="before">
+            <div t-if="r.x_is_eos_leave" t-translation="off" class="kd-sub avoid" style="font-size: 10.5px; color: #222;">
+                <t t-if="r.x_eos_old_date_meaning">I, <b t-out="emp.name"/>, acknowledge that my service ends on <b t-out="rd['from_en']"/>.</t>
+                <t t-else="">I, <b t-out="emp.name"/>, acknowledge that my last working day is <b t-out="rd['from_en']"/>, and that
+                    my salary is calculated up to and including that day.</t>
+                <div class="rtl" style="margin-top: 3px;">
+                    <t t-if="r.x_eos_old_date_meaning">أقر أنا <b t-out="emp.name"/> بأن خدمتي تنتهي في <b t-out="rd['from_ar']"/>.</t>
+                    <t t-else="">أقر أنا <b t-out="emp.name"/> بأن آخر يوم عمل لي هو <b t-out="rd['from_ar']"/>، وأن راتبي يُحتسب حتى نهاية هذا اليوم.</t>
+                </div>
+            </div>
+        </xpath>
+        <xpath expr="//div[b[@t-out=&quot;rd['back_en']&quot;]]" position="attributes">
+            <attribute name="t-if">not r.x_is_eos_leave</attribute>
+        </xpath>
         <xpath expr="//div[@name='ksw_eos']" position="inside">
             <t t-if="r.x_is_eos_leave" t-translation="off">
                 <h6 class="kd-sec">End of Service (Labour Law Art. 84 to 88)<span class="ar">مكافأة نهاية الخدمة (المواد 84 إلى 88)</span></h6>
